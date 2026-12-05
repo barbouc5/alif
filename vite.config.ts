@@ -15,8 +15,8 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
           id: '/',
-          name: 'Alif & Compagnie',
-          short_name: 'Alif & Cie',
+          name: 'Alif & MBA',
+          short_name: 'Alif & MBA',
           description: "Jeu éducatif interactif pour enfants afin d'apprendre la langue arabe avec des mini-jeux et des récompenses ludiques.",
           theme_color: '#0284C7',
           background_color: '#F7F9FC',

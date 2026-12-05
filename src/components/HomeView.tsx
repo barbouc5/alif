@@ -132,7 +132,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onStartGame }) =
             src="/src/assets/images/hero_arabic_mascot_1796453063479.jpg"
             alt="Le petit fennec explorateur lisant un livre d'arabe illustré"
             className="w-full h-44 sm:h-52 lg:h-full lg:max-h-[380px] xl:max-h-none object-cover"
-            fallbackLabel="Alif & Compagnie"
+            fallbackLabel="Alif & MBA"
           />
         </div>
       </section>
