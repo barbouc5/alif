@@ -1,0 +1,6 @@
+{
+  "name": "Alif & Compagnie",
+  "description": "Jeu éducatif interactif pour enfants afin d'apprendre la langue arabe avec des mini-jeux, un abécédaire sonore, de la calligraphie guidée et des récompenses ludiques.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

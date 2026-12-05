@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0284C7" />
+  <rect x="36" y="36" width="440" height="440" rx="88" fill="none" stroke="#38BDF8" stroke-width="8" opacity="0.45" />
+  <!-- Golden Explorer Star -->
+  <polygon
+    points="256,112 292,196 382,204 314,264 334,352 256,306 178,352 198,264 130,204 220,196"
+    fill="#F59E0B"
+    stroke="#FEF3C7"
+    stroke-width="10"
+    stroke-linejoin="round"
+  />
+  <!-- Bold Alif Pillar -->
+  <rect x="242" y="182" width="28" height="118" rx="14" fill="#FFFFFF" />
+  <circle cx="256" cy="152" r="14" fill="#FFFFFF" />
+</svg>
