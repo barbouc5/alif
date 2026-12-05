@@ -2,8 +2,10 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Eraser,
   Play,
   Star,
@@ -43,6 +45,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
   const [hitWaypoints, setHitWaypoints] = useState<boolean[]>([]);
   const [completed, setCompleted] = useState(false);
   const [isAnimatingDemo, setIsAnimatingDemo] = useState(false);
+  const [showLetterPicker, setShowLetterPicker] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const isDrawingRef = useRef(false);
@@ -221,10 +224,10 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
 
   if (phase === 'INTRO') {
     return (
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+      <section className="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] mb-6 py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
+          className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] mb-3 sm:mb-4 py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-4 h-4" />
           Retour aux mini-jeux
@@ -235,25 +238,25 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
             <SafeImage
               src="/src/assets/images/game_calligraphy_trace_1796453063879.jpg"
               alt="Ardoise tactile pour tracer les lettres arabes"
-              className="w-full h-64 lg:h-full object-cover"
+              className="w-full h-40 sm:h-48 lg:h-full object-cover"
               fallbackLabel="L'Ardoise Magique"
             />
           </div>
-          <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between gap-6">
+          <div className="lg:col-span-7 p-4 sm:p-6 lg:p-8 flex flex-col justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-[#0284C7] mb-2">
+              <p className="text-xs sm:text-sm font-medium text-[#0284C7] mb-1">
                 Mini-jeu 03 · Calligraphie guidée
               </p>
-              <h1 className="text-2xl sm:text-3xl font-bold text-[#0F172A] mb-3">
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#0F172A] mb-2">
                 L’Ardoise Magique
               </h1>
-              <p className="text-[#475569] leading-relaxed mb-6">
+              <p className="text-xs sm:text-sm text-[#475569] leading-relaxed mb-4">
                 Suis les points lumineux du doigt ou à la souris pour dessiner chaque lettre arabe avec grâce. Tu peux regarder la démonstration animée avant d’essayer, et changer de couleur d’encre !
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#E2E8F0]">
-              <div className="text-sm text-[#64748B]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E2E8F0]">
+              <div className="text-xs sm:text-sm text-[#64748B]">
                 28 lettres guidées · +3 étoiles par lettre tracée
               </div>
               <button
@@ -261,7 +264,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
                   playSoundEffect('pop', progress.soundEnabled);
                   setPhase('PLAYING');
                 }}
-                className="px-6 py-3 bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold rounded-xl transition-colors whitespace-nowrap"
+                className="min-h-[44px] px-5 py-2.5 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
               >
                 Ouvrir l’ardoise
               </button>
@@ -277,30 +280,30 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
     allTargets.length > 0 ? Math.min(100, Math.round((hitCount / allTargets.length) * 100)) : 0;
 
   return (
-    <section className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-[#E2E8F0]">
+    <section className="max-w-5xl mx-auto px-3 sm:px-6 py-3 sm:py-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3 sm:mb-4 pb-3 border-b border-[#E2E8F0]">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
+          className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-4 h-4" />
           Retour aux mini-jeux
         </button>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <button
             onClick={() => setLetterIdx((i) => (i - 1 + ARABIC_LETTERS.length) % ARABIC_LETTERS.length)}
-            className="p-2.5 rounded-xl bg-white border border-[#E2E8F0] hover:bg-[#EEF2F6] text-[#0F172A]"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white border border-[#E2E8F0] hover:bg-[#EEF2F6] text-[#0F172A]"
             aria-label="Lettre précédente"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
-          <span className="text-sm font-semibold text-[#0F172A] tabular-nums px-2">
+          <span className="text-xs sm:text-sm font-semibold text-[#0F172A] tabular-nums px-1.5">
             Lettre {currentLetter.order} / 28 · {currentLetter.nameFr}
           </span>
           <button
             onClick={() => setLetterIdx((i) => (i + 1) % ARABIC_LETTERS.length)}
-            className="p-2.5 rounded-xl bg-white border border-[#E2E8F0] hover:bg-[#EEF2F6] text-[#0F172A]"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white border border-[#E2E8F0] hover:bg-[#EEF2F6] text-[#0F172A]"
             aria-label="Lettre suivante"
           >
             <ChevronRight className="w-5 h-5" />
@@ -308,10 +311,10 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
         {/* Interactive Canvas Slate */}
-        <div className="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-6">
-          <div className="relative aspect-square max-w-[440px] mx-auto rounded-2xl bg-[#F8FAFC] border-2 border-[#CBD5E1] overflow-hidden select-none touch-none">
+        <div className="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-2xl p-3 sm:p-5">
+          <div className="relative aspect-square w-full max-w-[min(420px,max(230px,calc(100dvh-230px)))] mx-auto rounded-2xl bg-[#F8FAFC] border-2 border-[#CBD5E1] overflow-hidden select-none touch-none">
             {/* Baseline writing guides */}
             <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-[#CBD5E1] pointer-events-none" />
             <div className="absolute inset-y-0 left-1/2 border-l border-dashed border-[#E2E8F0] pointer-events-none" />
@@ -373,7 +376,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
           </div>
 
           {/* Slate Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 mt-5 pt-4 border-t border-[#E2E8F0]">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 mt-3.5 pt-3 border-t border-[#E2E8F0]">
             <div className="flex items-center gap-2">
               {INK_COLORS.map((c) => (
                 <button
@@ -381,7 +384,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
                   onClick={() => setInkHex(c.hex)}
                   title={c.label}
                   aria-label={c.label}
-                  className={`w-9 h-9 rounded-xl border-2 transition-transform ${
+                  className={`w-10 h-10 rounded-xl border-2 transition-transform ${
                     inkHex === c.hex ? 'border-[#0F172A] scale-110' : 'border-white'
                   }`}
                   style={{ backgroundColor: c.hex }}
@@ -393,14 +396,14 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
               <button
                 onClick={playDemoStroke}
                 disabled={isAnimatingDemo}
-                className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-sm font-medium transition-colors whitespace-nowrap"
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
               >
                 <Play className="w-4 h-4 text-[#D97706]" />
                 Voir le tracé
               </button>
               <button
                 onClick={clearSlate}
-                className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-sm font-medium transition-colors whitespace-nowrap"
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
               >
                 <Eraser className="w-4 h-4" />
                 Effacer
@@ -410,14 +413,14 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
         </div>
 
         {/* Right Concept & Progress Deck */}
-        <div className="lg:col-span-5 space-y-5">
-          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6">
-            <div className="flex items-start justify-between gap-4 mb-4">
+        <div className="lg:col-span-5 space-y-4">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-3 mb-3">
               <div>
-                <p className="text-xs font-medium text-[#64748B] mb-1">
+                <p className="text-xs font-medium text-[#64748B] mb-0.5">
                   Lettre à tracer · Son [{currentLetter.phonetic}]
                 </p>
-                <h2 className="text-2xl font-bold text-[#0F172A]">
+                <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A]">
                   {currentLetter.nameFr}
                 </h2>
               </div>
@@ -428,18 +431,18 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
                     style: 'letter',
                   })
                 }
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-sm font-semibold text-[#0F172A] whitespace-nowrap"
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-xs sm:text-sm font-semibold text-[#0F172A] whitespace-nowrap"
               >
                 <Volume2 className="w-4 h-4 text-[#0284C7]" />
                 Écouter
               </button>
             </div>
 
-            <p className="text-sm text-[#475569] leading-relaxed mb-5">
+            <p className="text-xs sm:text-sm text-[#475569] leading-relaxed mb-4">
               {currentLetter.tipFr}
             </p>
 
-            <div className="mb-4">
+            <div className="mb-3">
               <div className="flex items-center justify-between text-xs font-semibold text-[#334155] mb-1.5 tabular-nums">
                 <span>Points suivis sur le guide</span>
                 <span>{percentDone}%</span>
@@ -453,21 +456,21 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
             </div>
 
             {completed ? (
-              <div className="p-4 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] space-y-3">
-                <div className="flex items-center gap-2 text-[#065F46] font-semibold text-sm">
-                  <CheckCircle2 className="w-5 h-5 text-[#059669]" />
+              <div className="p-3.5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] space-y-2.5">
+                <div className="flex items-center gap-2 text-[#065F46] font-semibold text-xs sm:text-sm">
+                  <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0" />
                   <span>Superbe calligraphie ! Tu as gagné 3 étoiles.</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => setLetterIdx((i) => (i + 1) % ARABIC_LETTERS.length)}
-                    className="px-4 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-sm font-semibold transition-colors whitespace-nowrap"
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
                   >
                     Lettre suivante
                   </button>
                   <button
                     onClick={clearSlate}
-                    className="px-4 py-2.5 rounded-xl bg-white border border-[#A7F3D0] text-[#065F46] text-sm font-semibold hover:bg-[#F0FDF4] transition-colors whitespace-nowrap"
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-white border border-[#A7F3D0] text-[#065F46] text-xs sm:text-sm font-semibold hover:bg-[#F0FDF4] transition-colors whitespace-nowrap"
                   >
                     Tracer encore
                   </button>
@@ -475,39 +478,52 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
               </div>
             ) : (
               <p className="text-xs text-[#64748B] flex items-center gap-1.5">
-                <Star className="w-4 h-4 text-[#D97706]" />
+                <Star className="w-4 h-4 text-[#D97706] shrink-0" />
                 Commence par le point doré et trace la forme jusqu’à 75% !
               </p>
             )}
           </div>
 
-          {/* Quick Letter Picker */}
-          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5">
-            <h3 className="text-sm font-semibold text-[#0F172A] mb-3">
-              Choisir une autre lettre
-            </h3>
-            <div className="grid grid-cols-7 gap-1.5" dir="rtl">
-              {ARABIC_LETTERS.map((item, i) => {
-                const isActive = i === letterIdx;
-                const isMastered = progress.masteredLetterIds.includes(item.id);
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => setLetterIdx(i)}
-                    className={`h-11 rounded-lg border text-lg font-arabic flex items-center justify-center transition-colors ${
-                      isActive
-                        ? 'bg-[#0284C7] text-white border-[#0284C7]'
-                        : isMastered
-                        ? 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0] hover:border-[#059669]'
-                        : 'bg-[#F8FAFC] text-[#0F172A] border-[#E2E8F0] hover:bg-[#EEF2F6]'
-                    }`}
-                    title={item.nameFr}
-                  >
-                    {item.letter}
-                  </button>
-                );
-              })}
-            </div>
+          {/* Collapsible Quick Letter Picker */}
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5">
+            <button
+              type="button"
+              onClick={() => setShowLetterPicker((v) => !v)}
+              aria-expanded={showLetterPicker}
+              className="w-full min-h-[40px] flex items-center justify-between gap-2 text-sm font-semibold text-[#0F172A]"
+            >
+              <span>Choisir une autre lettre ({currentLetter.order}/28)</span>
+              {showLetterPicker ? (
+                <ChevronUp className="w-4 h-4 text-[#64748B]" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-[#64748B]" />
+              )}
+            </button>
+
+            {showLetterPicker && (
+              <div className="grid grid-cols-7 gap-1.5 mt-3" dir="rtl">
+                {ARABIC_LETTERS.map((item, i) => {
+                  const isActive = i === letterIdx;
+                  const isMastered = progress.masteredLetterIds.includes(item.id);
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => setLetterIdx(i)}
+                      className={`h-10 sm:h-11 rounded-lg border text-lg font-arabic flex items-center justify-center transition-colors ${
+                        isActive
+                          ? 'bg-[#0284C7] text-white border-[#0284C7]'
+                          : isMastered
+                          ? 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0] hover:border-[#059669]'
+                          : 'bg-[#F8FAFC] text-[#0F172A] border-[#E2E8F0] hover:bg-[#EEF2F6]'
+                      }`}
+                      title={item.nameFr}
+                    >
+                      {item.letter}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       </div>

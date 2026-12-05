@@ -175,18 +175,18 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
   const progressPercent = Math.round((correctCount / Math.max(1, expectedOrder.length)) * 100);
 
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <section className="max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-6">
       {/* Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-[#E2E8F0]">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3 sm:mb-4 pb-3 border-b border-[#E2E8F0]">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
+          className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-4 h-4" />
           Retour aux mini-jeux
         </button>
 
-        <div className="flex flex-wrap items-center gap-3 text-sm font-medium text-[#334155] tabular-nums">
+        <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm font-medium text-[#334155] tabular-nums">
           <span>
             Bien placées : {correctCount} / {expectedOrder.length}
           </span>
@@ -196,22 +196,22 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
       </div>
 
       {/* Title & Range Tabs */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 mb-4">
         <div>
-          <p className="text-sm font-medium text-[#0284C7] mb-1">
+          <p className="text-xs sm:text-sm font-medium text-[#0284C7] mb-0.5">
             Mini-jeu 05 · Classement de l’alphabet (de droite à gauche)
           </p>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#0F172A]">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#0F172A]">
             Le Tableau de l’Alphabet
           </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-[#EEF2F6] rounded-xl">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-[#EEF2F6] rounded-xl w-fit">
           {RANGE_OPTIONS.map((opt) => (
             <button
               key={opt.id}
               onClick={() => handleRangeChange(opt.id)}
-              className={`px-3 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap ${
+              className={`min-h-[40px] px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
                 range === opt.id
                   ? 'bg-white text-[#0F172A] shadow-xs'
                   : 'text-[#475569] hover:text-[#0F172A]'
@@ -224,13 +224,13 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
       </div>
 
       {/* Main Board Card */}
-      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-8 space-y-6">
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3.5 sm:p-5 lg:p-6 space-y-4">
         {/* Action Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#E2E8F0]">
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3.5 border-b border-[#E2E8F0]">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={handleShuffle}
-              className="inline-flex items-center gap-2 px-5 py-3 bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold rounded-xl transition-colors whitespace-nowrap"
+              className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
             >
               <Shuffle className="w-4 h-4" />
               {boardState === 'SHUFFLED' ? 'Mélanger à nouveau' : 'Mélanger aléatoirement'}
@@ -240,14 +240,14 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
               <>
                 <button
                   onClick={handleHint}
-                  className="inline-flex items-center gap-2 px-4 py-3 bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
+                  className="min-h-[44px] inline-flex items-center gap-2 px-3.5 py-2 bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-xs sm:text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
                 >
                   <Lightbulb className="w-4 h-4 text-[#D97706]" />
                   Indice
                 </button>
                 <button
                   onClick={handleResetOrdered}
-                  className="inline-flex items-center gap-2 px-4 py-3 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-sm font-medium rounded-xl transition-colors whitespace-nowrap"
+                  className="min-h-[44px] inline-flex items-center gap-2 px-3.5 py-2 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-xs sm:text-sm font-medium rounded-xl transition-colors whitespace-nowrap"
                 >
                   <RotateCcw className="w-4 h-4" />
                   Voir en ordre
@@ -258,42 +258,42 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
 
           <button
             onClick={() => setShowNames((s) => !s)}
-            className={`px-3.5 py-2.5 text-xs sm:text-sm font-medium rounded-xl border transition-colors whitespace-nowrap ${
+            className={`min-h-[44px] px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border transition-colors whitespace-nowrap ${
               showNames
                 ? 'bg-[#F8FAFC] text-[#0F172A] border-[#CBD5E1]'
                 : 'bg-[#0F172A] text-white border-[#0F172A]'
             }`}
           >
-            {showNames ? 'Masquer les noms français' : 'Afficher les noms français'}
+            {showNames ? 'Masquer les noms' : 'Afficher les noms'}
           </button>
         </div>
 
         {/* Instruction / Status Banner */}
         {boardState === 'ORDERED' && (
-          <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-sm text-[#334155]">
+          <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs sm:text-sm text-[#334155]">
             <span>
-              Observe bien le tableau dans le bon ordre (de droite à gauche, case 1 à {expectedOrder.length}), puis appuie sur <strong>Mélanger aléatoirement</strong> pour commencer à le ranger !
+              Observe le tableau de droite à gauche, puis appuie sur <strong>Mélanger aléatoirement</strong> !
             </span>
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0284C7]">
               <Volume2 className="w-4 h-4" />
-              Clique sur une lettre pour l’entendre en arabe
+              Clique sur une lettre pour l’entendre
             </span>
           </div>
         )}
 
         {boardState === 'SHUFFLED' && (
-          <div className="space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-[#475569]">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#475569]">
               <span>
                 {selectedIdx !== null
-                  ? `Lettre « ${tiles[selectedIdx]?.nameFr} » sélectionnée — touche une autre case pour l’échanger.`
-                  : 'Touche deux lettres pour les échanger (ou glisse une tuile) jusqu’à remettre tout le tableau en ordre.'}
+                  ? `Lettre « ${tiles[selectedIdx]?.nameFr} » sélectionnée — touche une autre case.`
+                  : 'Touche deux lettres pour les échanger jusqu’à remettre tout le tableau en ordre.'}
               </span>
               <span className="text-xs font-semibold text-[#059669] tabular-nums">
                 {progressPercent}% rangé
               </span>
             </div>
-            <div className="w-full h-2.5 bg-[#E2E8F0] rounded-full overflow-hidden">
+            <div className="w-full h-2 bg-[#E2E8F0] rounded-full overflow-hidden">
               <div
                 className="h-full bg-[#059669] transition-transform duration-200 origin-left"
                 style={{ transform: `scaleX(${progressPercent / 100})` }}
@@ -303,26 +303,26 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
         )}
 
         {boardState === 'SOLVED' && (
-          <div className="p-5 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="p-4 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <CheckCircle2 className="w-8 h-8 text-[#059669] shrink-0" />
+              <CheckCircle2 className="w-7 h-7 text-[#059669] shrink-0" />
               <div>
-                <h2 className="text-lg font-bold text-[#065F46]">
+                <h2 className="text-base sm:text-lg font-bold text-[#065F46]">
                   Bravo ! Tout l’alphabet est parfaitement rangé !
                 </h2>
-                <p className="text-sm text-[#047857]">
+                <p className="text-xs sm:text-sm text-[#047857]">
                   Tu as réussi en {moves} échanges et gagné +{earnedStars} étoiles.
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-3 shrink-0">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#A7F3D0] text-sm font-bold text-[#D97706] tabular-nums">
+            <div className="flex items-center gap-2.5 shrink-0">
+              <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#A7F3D0] text-sm font-bold text-[#D97706] tabular-nums">
                 <Star className="w-4 h-4 fill-[#F59E0B] text-[#D97706]" />
                 +{earnedStars}
               </span>
               <button
                 onClick={handleShuffle}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#059669] hover:bg-[#047857] text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
+                className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 bg-[#059669] hover:bg-[#047857] text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
               >
                 <Shuffle className="w-4 h-4" />
                 Rejouer
@@ -334,10 +334,10 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
         {/* RTL Alphabet Grid */}
         <div
           dir="rtl"
-          className={`grid gap-2.5 sm:gap-3 ${
+          className={`grid gap-2 ${
             expectedOrder.length <= 7
-              ? 'grid-cols-3 sm:grid-cols-4 md:grid-cols-7'
-              : 'grid-cols-4 sm:grid-cols-5 md:grid-cols-7'
+              ? 'grid-cols-4 min-[520px]:grid-cols-7'
+              : 'grid-cols-4 min-[520px]:grid-cols-7'
           }`}
         >
           {tiles.map((tile, idx) => {
@@ -370,7 +370,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
                 }}
                 onDragEnd={() => setDragIdx(null)}
                 onClick={() => handleTileClick(idx)}
-                className={`relative min-h-[92px] sm:min-h-[104px] rounded-2xl border-2 p-2.5 flex flex-col items-center justify-between transition-transform duration-150 active:scale-95 ${
+                className={`relative min-h-[70px] sm:min-h-[80px] rounded-xl sm:rounded-2xl border-2 p-1.5 sm:p-2 flex flex-col items-center justify-between transition-transform duration-150 active:scale-95 ${
                   isSelected
                     ? 'bg-[#E0F2FE] border-[#0284C7] ring-2 ring-[#0284C7]/30 text-[#0369A1]'
                     : showCorrectHighlight
@@ -380,7 +380,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
                     : 'bg-[#F8FAFC] border-[#CBD5E1] hover:border-[#0284C7] hover:bg-white text-[#0F172A]'
                 }`}
               >
-                <div className="w-full flex items-center justify-between text-[11px] font-semibold tabular-nums">
+                <div className="w-full flex items-center justify-between text-[10px] font-semibold tabular-nums">
                   <span className={isSelected ? 'text-[#0284C7]' : 'text-[#64748B]'}>
                     {expectedLetter?.order}
                   </span>
@@ -389,11 +389,11 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
                   )}
                 </div>
 
-                <span className="font-arabic text-3xl sm:text-4xl leading-none my-1">
+                <span className="font-arabic text-2xl sm:text-3xl leading-none my-0.5">
                   {tile.letter}
                 </span>
 
-                <span className="text-xs font-medium truncate max-w-full text-[#475569]">
+                <span className="text-[11px] font-medium truncate max-w-full text-[#475569]">
                   {showNames ? tile.nameFr : isSelected ? 'Choisie' : '···'}
                 </span>
               </button>

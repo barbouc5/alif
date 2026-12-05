@@ -137,18 +137,18 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
 
   if (phase === 'INTRO') {
     return (
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+      <section className="max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] mb-6 py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
+          className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] mb-3 sm:mb-4 py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-4 h-4" />
           Retour aux mini-jeux
         </button>
 
-        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-          <div className="md:col-span-5 flex flex-col items-center justify-center bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-8">
-            <div className="grid grid-cols-2 gap-3 mb-4">
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-7 grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 items-center">
+          <div className="md:col-span-5 flex flex-col items-center justify-center bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-5 sm:p-6">
+            <div className="grid grid-cols-2 gap-3 mb-3">
               <div className="w-20 h-24 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center font-arabic text-2xl font-bold text-[#0284C7]">
                 قَمَر
               </div>
@@ -160,24 +160,24 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
             <span className="text-xs text-[#64748B]">Associe chaque mot à son dessin</span>
           </div>
 
-          <div className="md:col-span-7 space-y-5">
+          <div className="md:col-span-7 space-y-4">
             <div>
-              <p className="text-sm font-medium text-[#0284C7] mb-2">
+              <p className="text-xs sm:text-sm font-medium text-[#0284C7] mb-1">
                 Mini-jeu 04 · Mémoire sonore et visuelle
               </p>
-              <h1 className="text-2xl sm:text-3xl font-bold text-[#0F172A] mb-3">
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#0F172A] mb-2">
                 Mémo des Mots & Images
               </h1>
-              <p className="text-[#475569] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
                 Retourne les cartes deux par deux pour associer chaque mot arabe à son illustration en français. Lorsque tu retournes une carte arabe, tu entends sa prononciation !
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#E2E8F0]">
-              <span className="text-sm text-[#64748B]">6 paires · Jusqu’à 6 étoiles</span>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E2E8F0]">
+              <span className="text-xs sm:text-sm text-[#64748B]">6 paires · Jusqu’à 6 étoiles</span>
               <button
                 onClick={startGame}
-                className="px-6 py-3 bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold rounded-xl transition-colors whitespace-nowrap"
+                className="min-h-[44px] px-5 py-2.5 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
               >
                 Mélanger les cartes
               </button>
@@ -232,27 +232,27 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
   }
 
   return (
-    <section className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-[#E2E8F0]">
+    <section className="max-w-4xl mx-auto px-3 sm:px-6 py-3 sm:py-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-[#E2E8F0]">
         <button
           onClick={() => {
             if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
             setPhase('INTRO');
           }}
-          className="inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
+          className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-4 h-4" />
           Quitter
         </button>
 
-        <div className="flex items-center gap-4 text-sm font-medium text-[#334155] tabular-nums">
+        <div className="flex items-center gap-3 text-xs sm:text-sm font-medium text-[#334155] tabular-nums">
           <span>Paires : {matchedPairIds.length} / 6</span>
           <span aria-hidden="true">·</span>
           <span>Essais : {moves}</span>
         </div>
       </div>
 
-      <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 sm:gap-4 max-w-3xl mx-auto">
+      <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-3.5 max-w-3xl mx-auto">
         {cards.map((card) => {
           const isMatched = matchedPairIds.includes(card.pairId);
           const isRevealed = isMatched || flippedUids.includes(card.uid);
@@ -262,7 +262,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
               key={card.uid}
               onClick={() => handleCardClick(card)}
               disabled={isRevealed}
-              className={`min-h-[126px] sm:min-h-[144px] rounded-2xl border-2 p-3 flex flex-col items-center justify-center transition-transform duration-150 ${
+              className={`min-h-[100px] sm:min-h-[114px] rounded-2xl border-2 p-2.5 flex flex-col items-center justify-center transition-transform duration-150 ${
                 isMatched
                   ? 'bg-[#ECFDF5] border-[#059669] text-[#065F46]'
                   : isRevealed
@@ -276,16 +276,16 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
                 </span>
               ) : card.kind === 'arabic' ? (
                 <div className="flex flex-col items-center gap-1">
-                  <span className="font-arabic text-3xl sm:text-4xl font-bold" dir="rtl">
+                  <span className="font-arabic text-2xl sm:text-3xl font-bold" dir="rtl">
                     {card.arabicWord}
                   </span>
-                  <span className="text-xs text-[#64748B]">{card.translit}</span>
+                  <span className="text-[11px] sm:text-xs text-[#64748B]">{card.translit}</span>
                   {isMatched && <CheckCircle2 className="w-4 h-4 text-[#059669] mt-0.5" />}
                 </div>
               ) : (
                 <div className="flex flex-col items-center gap-1">
-                  <StoryIllustration id={card.illustrationId} className="w-12 h-12" />
-                  <span className="text-sm font-semibold">{card.french}</span>
+                  <StoryIllustration id={card.illustrationId} className="w-10 h-10 sm:w-12 sm:h-12" />
+                  <span className="text-xs sm:text-sm font-semibold">{card.french}</span>
                   {isMatched && <CheckCircle2 className="w-4 h-4 text-[#059669]" />}
                 </div>
               )}

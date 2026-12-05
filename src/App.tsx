@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Star, Volume2, VolumeX, X } from 'lucide-react';
+import { BookOpen, Gamepad2, Gem, Home, Palette, Star, Volume2, VolumeX, X } from 'lucide-react';
 import { ProgressProvider, useProgress } from './context/ProgressContext';
 import { AppSection, GameId, HomeView } from './components/HomeView';
 import { MiniGamesHub } from './components/MiniGamesHub';
@@ -16,6 +16,18 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { OfflineAudioPackControl } from './components/OfflineAudioPackControl';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { playSoundEffect } from './utils/soundEngine';
+
+const NAV_ITEMS: Array<{
+  id: AppSection;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { id: 'home', label: 'Accueil', icon: Home },
+  { id: 'games', label: 'Mini-jeux', icon: Gamepad2 },
+  { id: 'alphabet', label: 'Abécédaire', icon: BookOpen },
+  { id: 'draw', label: 'Dessiner', icon: Palette },
+  { id: 'chest', label: 'Trésors', icon: Gem },
+];
 
 const AppShell: React.FC = () => {
   const { progress, rewardToast, toggleSound, dismissToast } = useProgress();
@@ -43,42 +55,38 @@ const AppShell: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F9FC] text-[#0F172A]">
-      {/* Strict 3-Zone Top Bar */}
+    <div className="min-h-screen flex flex-col bg-[#F7F9FC] text-[#0F172A] overflow-x-clip">
+      {/* Top Bar with Alif & MBA Title + Big Touch-Friendly Navigation Buttons */}
       <header className="bg-white border-b border-[#E2E8F0]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+        <div className="max-w-6xl mx-auto px-3 sm:px-5 min-h-[64px] py-2 flex items-center justify-between gap-2 lg:gap-5">
           {/* Zone 1: Single-line Brand Wordmark */}
           <button
             onClick={() => handleNavigate('home')}
-            className="font-display text-lg sm:text-xl font-bold tracking-tight text-[#0F172A] whitespace-nowrap shrink-0 text-left"
+            className="font-display text-lg sm:text-xl lg:text-2xl font-bold tracking-tight text-[#0F172A] whitespace-nowrap shrink-0 text-left min-h-[46px] px-1 flex items-center"
           >
-            Alif &amp; Compagnie
+            Alif &amp; MBA
           </button>
 
-          {/* Zone 2: 4 Single-line Text Navigation Links */}
+          {/* Zone 2: Big Readable Finger-Friendly Menu Buttons (Landscape Tablet & Desktop) */}
           <nav
             aria-label="Navigation principale"
-            className="hidden md:flex items-center gap-7 text-sm font-medium"
+            className="hidden md:flex items-center gap-1.5 lg:gap-2"
           >
-            {[
-              { id: 'home' as const, label: 'Accueil' },
-              { id: 'games' as const, label: 'Mini-jeux' },
-              { id: 'alphabet' as const, label: 'Abécédaire' },
-              { id: 'draw' as const, label: 'Dessiner' },
-              { id: 'chest' as const, label: 'Trésors' },
-            ].map((link) => {
+            {NAV_ITEMS.map((link) => {
+              const Icon = link.icon;
               const isCurrent = section === link.id && (!activeGame || link.id === 'games');
               return (
                 <button
                   key={link.id}
                   onClick={() => handleNavigate(link.id)}
-                  className={`py-1 whitespace-nowrap shrink-0 transition-colors border-b-2 ${
+                  className={`min-h-[46px] px-3 lg:px-3.5 py-2 rounded-xl border text-sm lg:text-[15px] font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors active:scale-[0.98] ${
                     isCurrent
-                      ? 'text-[#0284C7] border-[#0284C7] font-semibold'
-                      : 'text-[#475569] border-transparent hover:text-[#0F172A] hover:border-[#CBD5E1]'
+                      ? 'bg-[#E0F2FE] border-2 border-[#0284C7] text-[#0369A1]'
+                      : 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A] hover:bg-[#EEF2F6]'
                   }`}
                 >
-                  {link.label}
+                  <Icon className="hidden lg:block w-4 h-4 shrink-0" />
+                  <span>{link.label}</span>
                 </button>
               );
             })}
@@ -88,35 +96,34 @@ const AppShell: React.FC = () => {
           <div className="shrink-0">
             <button
               onClick={() => handleStartGame('letter-hunt')}
-              className="px-4 py-2 text-sm font-semibold text-white bg-[#0284C7] hover:bg-[#0369A1] rounded-xl transition-colors whitespace-nowrap shrink-0"
+              className="px-4 min-h-[46px] text-sm font-bold text-white bg-[#0284C7] hover:bg-[#0369A1] rounded-xl transition-colors whitespace-nowrap shrink-0 active:scale-[0.98]"
             >
               Jouer un défi
             </button>
           </div>
         </div>
 
-        {/* Mobile Compact Nav Row */}
+        {/* Portrait Tablet & Mobile Big 2-Row Touch Menu Buttons */}
         <nav
           aria-label="Navigation mobile"
-          className="md:hidden flex items-center justify-around border-t border-[#E2E8F0] px-2 py-2 bg-[#F8FAFC]"
+          className="md:hidden grid grid-cols-6 gap-2 border-t border-[#E2E8F0] px-2.5 py-2 bg-[#F8FAFC]"
         >
-          {[
-            { id: 'home' as const, label: 'Accueil' },
-            { id: 'games' as const, label: 'Mini-jeux' },
-            { id: 'alphabet' as const, label: 'Abécédaire' },
-            { id: 'draw' as const, label: 'Dessiner' },
-            { id: 'chest' as const, label: 'Trésors' },
-          ].map((link) => {
-            const isCurrent = section === link.id;
+          {NAV_ITEMS.map((link, idx) => {
+            const Icon = link.icon;
+            const isCurrent = section === link.id && (!activeGame || link.id === 'games');
+            const spanClass = idx < 3 ? 'col-span-2' : 'col-span-3';
             return (
               <button
                 key={link.id}
                 onClick={() => handleNavigate(link.id)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap ${
-                  isCurrent ? 'text-[#0284C7] bg-white' : 'text-[#475569]'
+                className={`${spanClass} min-h-[48px] px-2.5 py-2 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap transition-colors active:scale-[0.98] ${
+                  isCurrent
+                    ? 'bg-[#E0F2FE] border-2 border-[#0284C7] text-[#0369A1] shadow-xs'
+                    : 'bg-white border-[#CBD5E1] text-[#0F172A] hover:bg-[#EEF2F6]'
                 }`}
               >
-                {link.label}
+                <Icon className="w-4 h-4 shrink-0" />
+                <span>{link.label}</span>
               </button>
             );
           })}
@@ -128,13 +135,13 @@ const AppShell: React.FC = () => {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 max-w-sm bg-white border border-[#FDE68A] shadow-lg rounded-2xl p-4 flex items-center gap-3"
+          className="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-5 sm:bottom-5 z-50 sm:max-w-sm bg-white border border-[#FDE68A] shadow-lg rounded-2xl p-3.5 sm:p-4 flex items-center gap-3"
         >
           <div className="w-10 h-10 rounded-xl bg-[#FFFBEB] flex items-center justify-center shrink-0">
             <Star className="w-5 h-5 fill-[#F59E0B] text-[#D97706]" />
           </div>
-          <div className="flex-1 text-sm">
-            <p className="font-semibold text-[#0F172A]">{rewardToast.message}</p>
+          <div className="flex-1 min-w-0 text-sm">
+            <p className="font-semibold text-[#0F172A] truncate">{rewardToast.message}</p>
             {rewardToast.starsDelta && (
               <p className="text-xs font-medium text-[#D97706] tabular-nums">
                 +{rewardToast.starsDelta} étoiles ajoutées à ton coffre
@@ -144,7 +151,7 @@ const AppShell: React.FC = () => {
           <button
             onClick={dismissToast}
             aria-label="Fermer la notification"
-            className="p-1.5 rounded-lg text-[#64748B] hover:bg-[#F1F5F9]"
+            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-[#64748B] hover:bg-[#F1F5F9]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -152,7 +159,7 @@ const AppShell: React.FC = () => {
       )}
 
       {/* Main Content */}
-      <main className="flex-1">
+      <main className="flex-1 min-w-0">
         {activeGame === 'letter-hunt' ? (
           <LetterHuntGame
             initialChapter={huntChapter}
@@ -193,12 +200,12 @@ const AppShell: React.FC = () => {
       <OfflineIndicator />
 
       {/* Clean Quiet Footer with Sound & Install Controls */}
-      <footer className="border-t border-[#E2E8F0] bg-white mt-12">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-4 text-xs text-[#64748B]">
+      <footer className="border-t border-[#E2E8F0] bg-white mt-6 sm:mt-10">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#64748B]">
           <span>
-            Alif &amp; Compagnie · Apprendre l’arabe par le jeu
+            Alif &amp; MBA · Apprendre l’arabe par le jeu
           </span>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <span className="tabular-nums font-medium text-[#D97706] inline-flex items-center gap-1">
               <Star className="w-3.5 h-3.5 fill-[#F59E0B] text-[#D97706]" />
               {progress.stars} étoiles
@@ -213,7 +220,7 @@ const AppShell: React.FC = () => {
                   playSoundEffect('success', true);
                 }
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:bg-[#EEF2F6] text-[#334155] font-medium transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 min-h-[40px] py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:bg-[#EEF2F6] text-[#334155] font-medium transition-colors whitespace-nowrap"
             >
               {progress.soundEnabled ? (
                 <>

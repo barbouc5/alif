@@ -1,6 +1,8 @@
 import 'dotenv/config';
 import express from 'express';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI } from '@google/genai';
@@ -24,27 +26,135 @@ const ttsAi = process.env.GEMINI_API_KEY
     })
   : null;
 
-const MAX_CACHE_ENTRIES = 250;
+const MAX_CACHE_ENTRIES = 350;
 const ttsCache = new Map<string, Buffer>();
+const DISK_CACHE_DIR = path.join(os.tmpdir(), 'alif_compagnie_tts_cache');
+try {
+  fs.mkdirSync(DISK_CACHE_DIR, { recursive: true });
+} catch {
+  // Ignore disk cache dir creation errors
+}
+
+function cacheFilePath(key: string): string {
+  const hash = crypto.createHash('sha1').update(key).digest('hex');
+  return path.join(DISK_CACHE_DIR, `${hash}.wav`);
+}
 
 function getCachedAudio(key: string): Buffer | undefined {
   const existing = ttsCache.get(key);
-  if (!existing) return undefined;
-  // Refresh LRU order
-  ttsCache.delete(key);
-  ttsCache.set(key, existing);
-  return existing;
+  if (existing) {
+    ttsCache.delete(key);
+    ttsCache.set(key, existing);
+    return existing;
+  }
+
+  try {
+    const filePath = cacheFilePath(key);
+    if (fs.existsSync(filePath)) {
+      const buf = fs.readFileSync(filePath);
+      if (buf.byteLength > 44) {
+        setCachedAudio(key, buf, false);
+        return buf;
+      }
+    }
+  } catch {
+    // Ignore disk read errors
+  }
+
+  return undefined;
 }
 
-function setCachedAudio(key: string, audio: Buffer): void {
+function setCachedAudio(key: string, audio: Buffer, writeDisk = true): void {
   if (ttsCache.size >= MAX_CACHE_ENTRIES) {
     const oldestKey = ttsCache.keys().next().value;
     if (oldestKey) ttsCache.delete(oldestKey);
   }
   ttsCache.set(key, audio);
+
+  if (writeDisk) {
+    try {
+      fs.writeFileSync(cacheFilePath(key), audio);
+    } catch {
+      // Ignore disk write errors
+    }
+  }
 }
 
 const ARABIC_CHAR_REGEX = /[\u0600-\u06FF]/;
+let quotaCooldownUntil = 0;
+
+function isQuotaError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  return msg.includes('429') || msg.includes('RESOURCE_EXHAUSTED') || msg.includes('quota');
+}
+
+function ensureWavBuffer(raw: Buffer): Buffer {
+  if (raw.byteLength >= 4 && raw.subarray(0, 4).toString('ascii') === 'RIFF') {
+    return raw;
+  }
+  const header = Buffer.alloc(44);
+  const dataSize = raw.byteLength;
+  header.write('RIFF', 0, 'ascii');
+  header.writeUInt32LE(36 + dataSize, 4);
+  header.write('WAVE', 8, 'ascii');
+  header.write('fmt ', 12, 'ascii');
+  header.writeUInt32LE(16, 16); // PCM chunk size
+  header.writeUInt16LE(1, 20); // PCM format
+  header.writeUInt16LE(1, 22); // Mono
+  header.writeUInt32LE(24000, 24); // 24kHz sample rate
+  header.writeUInt32LE(24000 * 2, 28); // Byte rate
+  header.writeUInt16LE(2, 32); // Block align
+  header.writeUInt16LE(16, 34); // Bits per sample
+  header.write('data', 36, 'ascii');
+  header.writeUInt32LE(dataSize, 40);
+  return Buffer.concat([header, raw]);
+}
+
+async function generateTtsWithModel(
+  model: string,
+  text: string,
+  stylePrompt: string
+): Promise<Buffer | null> {
+  if (!ttsAi) return null;
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 5500);
+
+  try {
+    const response = await ttsAi.models.generateContent({
+      model,
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            {
+              text,
+              speechMetadata: {
+                style: stylePrompt,
+              },
+            },
+          ],
+        },
+      ],
+      config: {
+        abortSignal: controller.signal,
+        responseModalities: ['AUDIO'],
+        speechConfig: {
+          voiceConfig: {
+            prebuiltVoiceConfig: { voiceName: 'Kore' },
+          },
+        },
+      },
+    });
+
+    const base64Audio =
+      response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+    if (!base64Audio) return null;
+    return ensureWavBuffer(Buffer.from(base64Audio, 'base64'));
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
 
 async function startServer() {
   const app = express();
@@ -86,6 +196,13 @@ async function startServer() {
       return;
     }
 
+    if (Date.now() < quotaCooldownUntil) {
+      res.status(429).json({
+        error: 'Quota vocal temporairement atteint.',
+      });
+      return;
+    }
+
     const stylePrompt =
       validKind === 'letter'
         ? 'Warm, cheerful native Modern Standard Arabic teacher for children. Pronounce only this Arabic letter name slowly and clearly in pure Arabic.'
@@ -93,50 +210,40 @@ async function startServer() {
         ? 'Warm, cheerful native Modern Standard Arabic teacher for children. Pronounce only this single Arabic syllable with its exact short vowel clearly and slowly in pure Arabic.'
         : 'Warm, cheerful native Modern Standard Arabic teacher for children. Pronounce only this Arabic word clearly and naturally in pure Modern Standard Arabic.';
 
-    try {
-      const response = await ttsAi.models.generateContent({
-        model: 'gemini-3.8-flash-lite-tts',
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              {
-                text,
-                speechMetadata: {
-                  style: stylePrompt,
-                },
-              },
-            ],
-          },
-        ],
-        config: {
-          responseModalities: ['AUDIO'],
-          speechConfig: {
-            voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: 'Kore' },
-            },
-          },
-        },
-      });
+    const modelsToTry = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'];
+    let lastError: unknown = null;
 
-      const base64Audio =
-        response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-
-      if (!base64Audio) {
-        res.status(502).json({ error: 'Aucune donnée audio renvoyée par le service vocal.' });
-        return;
+    for (const model of modelsToTry) {
+      try {
+        const wavBuffer = await generateTtsWithModel(model, text, stylePrompt);
+        if (wavBuffer && wavBuffer.byteLength > 44) {
+          setCachedAudio(cacheKey, wavBuffer);
+          res.setHeader('Content-Type', 'audio/wav');
+          res.setHeader('Cache-Control', 'public, max-age=86400');
+          res.send(wavBuffer);
+          return;
+        }
+      } catch (err) {
+        lastError = err;
+        if (!isQuotaError(err)) {
+          break;
+        }
       }
-
-      const wavBuffer = Buffer.from(base64Audio, 'base64');
-      setCachedAudio(cacheKey, wavBuffer);
-
-      res.setHeader('Content-Type', 'audio/wav');
-      res.setHeader('Cache-Control', 'public, max-age=86400');
-      res.send(wavBuffer);
-    } catch (err) {
-      console.error('Erreur TTS Gemini:', err);
-      res.status(502).json({ error: 'Impossible de générer la prononciation arabe.' });
     }
+
+    if (isQuotaError(lastError)) {
+      quotaCooldownUntil = Date.now() + 30_000;
+      res.status(429).json({
+        error: 'Quota vocal temporairement atteint.',
+      });
+      return;
+    }
+
+    const msg = lastError instanceof Error ? lastError.message : String(lastError || 'unknown');
+    console.error('Erreur TTS Gemini:', msg);
+    res.status(502).json({
+      error: 'Impossible de générer la prononciation arabe.',
+    });
   });
 
   if (!isProd) {

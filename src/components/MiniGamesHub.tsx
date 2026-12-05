@@ -64,27 +64,27 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({ onStartGame }) => {
   ];
 
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
-      <div className="mb-8">
-        <p className="text-sm font-medium text-[#0284C7] mb-1">
+    <section className="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-7">
+      <div className="mb-5 sm:mb-7">
+        <p className="text-xs sm:text-sm font-medium text-[#0284C7] mb-1">
           Salle de jeux éducatifs
         </p>
-        <h1 className="text-2xl sm:text-3xl font-bold text-[#0F172A] mb-2">
+        <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#0F172A] mb-1.5">
           Tous les mini-jeux pour apprendre l’arabe
         </h1>
-        <p className="text-[#475569]">
+        <p className="text-sm sm:text-base text-[#475569]">
           Choisis une activité pour gagner des étoiles et débloquer de nouveaux trésors.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
         {games.map((game) => (
           <div
             key={game.id}
             className="bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden flex flex-col justify-between"
           >
             <div>
-              <div className="h-52 bg-[#F8FAFC] border-b border-[#E2E8F0] overflow-hidden flex items-center justify-center">
+              <div className="h-36 sm:h-44 lg:h-48 bg-[#F8FAFC] border-b border-[#E2E8F0] overflow-hidden flex items-center justify-center">
                 {game.imageSrc ? (
                   <SafeImage
                     src={game.imageSrc}
@@ -93,8 +93,8 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({ onStartGame }) => {
                     fallbackLabel={game.title}
                   />
                 ) : game.id === 'alphabet-order' ? (
-                  <div className="flex flex-col items-center justify-center gap-3 px-4">
-                    <div className="flex items-center gap-2.5" dir="rtl">
+                  <div className="flex flex-col items-center justify-center gap-2.5 px-4">
+                    <div className="flex items-center gap-2" dir="rtl">
                       {[
                         { glyph: 'أ', label: '1', ok: true },
                         { glyph: 'ب', label: '2', ok: true },
@@ -103,13 +103,13 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({ onStartGame }) => {
                       ].map((item) => (
                         <div
                           key={item.glyph}
-                          className={`w-14 h-16 rounded-xl border flex flex-col items-center justify-center ${
+                          className={`w-12 h-14 sm:w-14 sm:h-16 rounded-xl border flex flex-col items-center justify-center ${
                             item.ok
                               ? 'bg-[#ECFDF5] border-[#10B981] text-[#047857]'
                               : 'bg-white border-[#CBD5E1] text-[#0F172A]'
                           }`}
                         >
-                          <span className="font-arabic text-2xl font-bold leading-none">
+                          <span className="font-arabic text-xl sm:text-2xl font-bold leading-none">
                             {item.glyph}
                           </span>
                           <span className="text-[10px] font-semibold mt-1 text-[#64748B]">
@@ -124,41 +124,41 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({ onStartGame }) => {
                     </span>
                   </div>
                 ) : game.id === 'draw-word' ? (
-                  <div className="flex flex-col items-center justify-center gap-3 px-4">
+                  <div className="flex flex-col items-center justify-center gap-2.5 px-4">
                     <div className="flex items-center gap-2.5" dir="rtl">
-                      <span className="w-12 h-14 rounded-xl border-2 border-dashed border-[#0284C7] bg-[#E0F2FE]/60 flex items-center justify-center text-[#0284C7]">
+                      <span className="w-11 h-13 sm:w-12 sm:h-14 rounded-xl border-2 border-dashed border-[#0284C7] bg-[#E0F2FE]/60 flex items-center justify-center text-[#0284C7]">
                         <PenTool className="w-5 h-5" />
                       </span>
-                      <span className="font-arabic text-4xl font-bold text-[#0F172A]">سَد</span>
+                      <span className="font-arabic text-3xl sm:text-4xl font-bold text-[#0F172A]">سَد</span>
                     </div>
                     <span className="text-xs font-semibold text-[#0284C7]">
                       Choisis « أ » et dessine la lettre manquante
                     </span>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-6">
-                    <div className="w-24 h-28 rounded-2xl bg-white border border-[#CBD5E1] flex items-center justify-center font-arabic text-3xl font-bold text-[#0284C7]">
+                  <div className="flex items-center gap-5">
+                    <div className="w-20 h-24 sm:w-24 sm:h-28 rounded-2xl bg-white border border-[#CBD5E1] flex items-center justify-center font-arabic text-2xl sm:text-3xl font-bold text-[#0284C7]">
                       نَجْم
                     </div>
-                    <div className="w-24 h-28 rounded-2xl bg-white border border-[#CBD5E1] flex flex-col items-center justify-center">
-                      <StoryIllustration id="star" className="w-14 h-14" />
+                    <div className="w-20 h-24 sm:w-24 sm:h-28 rounded-2xl bg-white border border-[#CBD5E1] flex flex-col items-center justify-center">
+                      <StoryIllustration id="star" className="w-12 h-12 sm:w-14 sm:h-14" />
                       <span className="text-xs font-semibold text-[#0F172A] mt-1">Étoile</span>
                     </div>
                   </div>
                 )}
               </div>
 
-              <div className="p-6">
-                <p className="text-xs text-[#64748B] mb-1.5">{game.meta}</p>
-                <h2 className="text-xl font-bold text-[#0F172A] mb-2">{game.title}</h2>
-                <p className="text-sm text-[#475569] leading-relaxed">{game.description}</p>
+              <div className="p-4 sm:p-5">
+                <p className="text-xs text-[#64748B] mb-1">{game.meta}</p>
+                <h2 className="text-lg sm:text-xl font-bold text-[#0F172A] mb-1.5">{game.title}</h2>
+                <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">{game.description}</p>
               </div>
             </div>
 
-            <div className="px-6 pb-6">
+            <div className="px-4 sm:px-5 pb-4 sm:pb-5">
               <button
                 onClick={() => onStartGame(game.id)}
-                className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold rounded-xl transition-colors whitespace-nowrap"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 py-2.5 px-4 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
               >
                 {game.id === 'calligraphy' || game.id === 'draw-word' ? (
                   <PenTool className="w-4 h-4" />

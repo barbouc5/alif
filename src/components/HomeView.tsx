@@ -79,48 +79,48 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onStartGame }) =
   ];
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-12">
+    <div className="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 lg:py-8 space-y-6 sm:space-y-8">
       {/* Hero Split */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-        <div className="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-10 flex flex-col justify-between gap-6">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
+        <div className="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 xl:p-9 flex flex-col justify-between gap-4 sm:gap-5">
           <div>
-            <p className="text-sm font-medium text-[#0284C7] mb-3">
+            <p className="text-xs sm:text-sm font-medium text-[#0284C7] mb-2">
               Apprentissage ludique de l’arabe · {rank.title}
             </p>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#0F172A] tracking-tight leading-[1.12] mb-4 max-w-xl">
+            <h1 className="text-2xl sm:text-3xl xl:text-5xl font-bold text-[#0F172A] tracking-tight leading-[1.14] mb-3 max-w-xl">
               Apprends l’arabe comme une grande aventure
             </h1>
-            <p className="text-base sm:text-lg text-[#475569] leading-relaxed max-w-xl mb-6">
+            <p className="text-sm sm:text-base xl:text-lg text-[#475569] leading-relaxed max-w-xl mb-4 sm:mb-5">
               Découvre les 28 lettres sonores, trace tes premiers mots de droite à gauche et remplis ton coffre aux trésors d’étoiles et d’autocollants.
             </p>
 
             {/* Companion Row (Clean unboxed inline metadata) */}
-            <div className="flex items-center gap-3.5 py-3 px-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] w-fit mb-6">
-              <StoryIllustration id={activeCompanion.illustrationId} className="w-10 h-10 shrink-0" />
-              <div className="text-sm">
-                <span className="font-semibold text-[#0F172A] block">
+            <div className="flex items-center gap-3 py-2.5 px-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] w-full sm:w-fit mb-4">
+              <StoryIllustration id={activeCompanion.illustrationId} className="w-9 h-9 sm:w-10 sm:h-10 shrink-0" />
+              <div className="text-xs sm:text-sm min-w-0">
+                <span className="font-semibold text-[#0F172A] block truncate">
                   Compagnon : {activeCompanion.title}
                 </span>
-                <span className="text-xs text-[#64748B]">
+                <span className="text-xs text-[#64748B] block truncate">
                   Prêt pour ton prochain défi · {progress.stars} étoiles en poche
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <button
               onClick={() => onStartGame('letter-hunt')}
-              className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold rounded-xl transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 min-h-[44px] py-2.5 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm sm:text-base font-semibold rounded-xl transition-colors whitespace-nowrap"
             >
-              <Gamepad2 className="w-5 h-5" />
+              <Gamepad2 className="w-4 h-4 sm:w-5 sm:h-5" />
               Commencer à jouer
             </button>
             <button
               onClick={() => onNavigate('alphabet')}
-              className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] font-semibold rounded-xl transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 min-h-[44px] py-2.5 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-sm sm:text-base font-semibold rounded-xl transition-colors whitespace-nowrap"
             >
-              <BookOpen className="w-5 h-5 text-[#0284C7]" />
+              <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-[#0284C7]" />
               Explorer l’abécédaire
             </button>
             <PWAInstallButton variant="primary" />
@@ -131,33 +131,33 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onStartGame }) =
           <SafeImage
             src="/src/assets/images/hero_arabic_mascot_1796453063479.jpg"
             alt="Le petit fennec explorateur lisant un livre d'arabe illustré"
-            className="w-full h-64 lg:h-full object-cover"
+            className="w-full h-44 sm:h-52 lg:h-full lg:max-h-[380px] xl:max-h-none object-cover"
             fallbackLabel="Alif & Compagnie"
           />
         </div>
       </section>
 
       {/* Full-Width 4-Column Progress Strip Below Hero */}
-      <section aria-label="Progression du joueur" className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5">
+      <section aria-label="Progression du joueur" className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3.5 sm:p-5">
           <div className="text-xs font-medium text-[#64748B] mb-1">Étoiles récoltées</div>
-          <div className="text-2xl font-bold text-[#D97706] tabular-nums flex items-center gap-2">
+          <div className="text-xl sm:text-2xl font-bold text-[#D97706] tabular-nums flex items-center gap-2">
             <Star className="w-5 h-5 fill-[#F59E0B] text-[#D97706]" />
             {progress.stars}
           </div>
         </div>
 
-        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5">
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3.5 sm:p-5">
           <div className="text-xs font-medium text-[#64748B] mb-1">Lettres maîtrisées</div>
-          <div className="text-2xl font-bold text-[#0F172A] tabular-nums flex items-center gap-2">
+          <div className="text-xl sm:text-2xl font-bold text-[#0F172A] tabular-nums flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-[#0284C7]" />
             {progress.masteredLetterIds.length} / 28
           </div>
         </div>
 
-        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5">
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3.5 sm:p-5">
           <div className="text-xs font-medium text-[#64748B] mb-1">Parties jouées</div>
-          <div className="text-2xl font-bold text-[#0F172A] tabular-nums flex items-center gap-2">
+          <div className="text-xl sm:text-2xl font-bold text-[#0F172A] tabular-nums flex items-center gap-2">
             <Compass className="w-5 h-5 text-[#059669]" />
             {progress.gamesPlayed}
           </div>
@@ -165,10 +165,10 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onStartGame }) =
 
         <button
           onClick={() => onNavigate('chest')}
-          className="bg-white border border-[#E2E8F0] hover:border-[#0284C7] rounded-2xl p-5 text-left transition-colors"
+          className="bg-white border border-[#E2E8F0] hover:border-[#0284C7] rounded-2xl p-3.5 sm:p-5 text-left transition-colors min-h-[44px]"
         >
           <div className="text-xs font-medium text-[#64748B] mb-1">Trésors débloqués</div>
-          <div className="text-2xl font-bold text-[#0F172A] tabular-nums flex items-center gap-2">
+          <div className="text-xl sm:text-2xl font-bold text-[#0F172A] tabular-nums flex items-center gap-2">
             <Award className="w-5 h-5 text-[#D97706]" />
             {progress.unlockedStickerIds.length} / {TREASURE_STICKERS.length}
           </div>
@@ -180,44 +180,44 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onStartGame }) =
 
       {/* Mini-Games Grid */}
       <section>
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div className="flex flex-wrap items-end justify-between gap-3 mb-4 sm:mb-5">
           <div>
-            <p className="text-sm font-medium text-[#0284C7] mb-1">
+            <p className="text-xs sm:text-sm font-medium text-[#0284C7] mb-0.5">
               6 activités interactives
             </p>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A]">
+            <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#0F172A]">
               Choisis ton mini-jeu
             </h2>
           </div>
           <button
             onClick={() => onNavigate('games')}
-            className="text-sm font-semibold text-[#0284C7] hover:text-[#0369A1] hover:underline whitespace-nowrap"
+            className="text-sm font-semibold text-[#0284C7] hover:text-[#0369A1] hover:underline whitespace-nowrap min-h-[40px] px-2"
           >
             Voir tous les défis
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
           {miniGames.map((game) => (
             <div
               key={game.id}
               className="bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden flex flex-col sm:flex-row items-stretch"
             >
-              <div className="sm:w-44 bg-[#F8FAFC] shrink-0 flex items-center justify-center">
+              <div className="sm:w-36 lg:w-44 bg-[#F8FAFC] shrink-0 flex items-center justify-center">
                 {game.imageSrc ? (
                   <SafeImage
                     src={game.imageSrc}
                     alt={game.title}
-                    className="w-full h-44 sm:h-full object-cover"
+                    className="w-full h-36 sm:h-full object-cover"
                     fallbackLabel={game.title}
                   />
                 ) : game.id === 'alphabet-order' ? (
-                  <div className="p-4 flex flex-col items-center justify-center gap-2.5">
+                  <div className="p-3 sm:p-4 flex flex-col items-center justify-center gap-2">
                     <div className="grid grid-cols-3 gap-1.5" dir="rtl">
                       {['أ', 'ب', 'ت'].map((glyph, idx) => (
                         <span
                           key={glyph}
-                          className={`w-10 h-11 rounded-lg border flex items-center justify-center font-arabic text-xl font-bold ${
+                          className={`w-9 h-10 rounded-lg border flex items-center justify-center font-arabic text-lg font-bold ${
                             idx === 0
                               ? 'bg-[#ECFDF5] border-[#10B981] text-[#047857]'
                               : 'bg-white border-[#CBD5E1] text-[#0F172A]'
@@ -233,7 +233,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onStartGame }) =
                     </span>
                   </div>
                 ) : game.id === 'draw-word' ? (
-                  <div className="p-4 flex flex-col items-center justify-center gap-2.5">
+                  <div className="p-3 sm:p-4 flex flex-col items-center justify-center gap-2">
                     <div className="flex items-center gap-1.5" dir="rtl">
                       <span className="font-arabic text-2xl font-bold text-[#0F172A]">بَـ</span>
                       <span className="w-9 h-10 rounded-lg border-2 border-dashed border-[#0284C7] bg-[#E0F2FE]/60 flex items-center justify-center text-[#0284C7]">
@@ -246,24 +246,24 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onStartGame }) =
                     </span>
                   </div>
                 ) : (
-                  <div className="p-6 flex flex-col items-center justify-center gap-2">
-                    <StoryIllustration id={game.illustrationId || 'moon'} className="w-16 h-16" />
-                    <span className="font-arabic text-2xl font-bold text-[#0284C7]" dir="rtl">
+                  <div className="p-4 sm:p-6 flex flex-col items-center justify-center gap-1.5">
+                    <StoryIllustration id={game.illustrationId || 'moon'} className="w-14 h-14" />
+                    <span className="font-arabic text-xl font-bold text-[#0284C7]" dir="rtl">
                       قَمَر
                     </span>
                   </div>
                 )}
               </div>
 
-              <div className="p-6 flex flex-col justify-between flex-1 gap-4">
+              <div className="p-4 sm:p-5 flex flex-col justify-between flex-1 gap-3">
                 <div>
                   <div className="text-xs text-[#64748B] mb-1">
                     {game.subtitle} · {game.rewardLabel}
                   </div>
-                  <h3 className="text-lg font-bold text-[#0F172A] mb-1.5">
+                  <h3 className="text-base sm:text-lg font-bold text-[#0F172A] mb-1">
                     {game.title}
                   </h3>
-                  <p className="text-sm text-[#475569] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
                     {game.description}
                   </p>
                 </div>
@@ -271,7 +271,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onStartGame }) =
                 <div>
                   <button
                     onClick={() => onStartGame(game.id)}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-2 px-4 min-h-[44px] py-2 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
                   >
                     {game.id === 'calligraphy' || game.id === 'draw-word' ? (
                       <PenTool className="w-4 h-4" />

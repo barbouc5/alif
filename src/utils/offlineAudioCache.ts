@@ -19,6 +19,7 @@ export interface OfflinePackProgress {
   cached: number;
   failed: number;
   inProgress: boolean;
+  rateLimited?: boolean;
 }
 
 const DB_NAME = 'alif_offline_audio_v1';
@@ -212,12 +213,17 @@ export async function getOfflineAudioStatus(): Promise<{ total: number; cached: 
   return { total: entries.length, cached };
 }
 
+interface ClipFetchResult {
+  buffer: ArrayBuffer | null;
+  rateLimited: boolean;
+}
+
 async function fetchSingleClipWithRetry(
   entry: AudioPackEntry,
   signal?: AbortSignal
-): Promise<ArrayBuffer | null> {
+): Promise<ClipFetchResult> {
   for (let attempt = 0; attempt < 2; attempt++) {
-    if (signal?.aborted) return null;
+    if (signal?.aborted) return { buffer: null, rateLimited: false };
     try {
       const res = await fetch('/api/tts', {
         method: 'POST',
@@ -225,18 +231,23 @@ async function fetchSingleClipWithRetry(
         body: JSON.stringify({ text: entry.text, style: entry.style }),
         signal,
       });
+      if (res.status === 429 || res.status === 503) {
+        return { buffer: null, rateLimited: true };
+      }
       if (res.ok) {
         const buf = await res.arrayBuffer();
-        if (buf.byteLength > 44) return buf;
+        if (buf.byteLength > 44) {
+          return { buffer: buf, rateLimited: false };
+        }
       }
     } catch {
-      if (signal?.aborted) return null;
+      if (signal?.aborted) return { buffer: null, rateLimited: false };
     }
     if (attempt === 0) {
-      await new Promise((r) => setTimeout(r, 350));
+      await new Promise((r) => setTimeout(r, 450));
     }
   }
-  return null;
+  return { buffer: null, rateLimited: false };
 }
 
 export async function downloadOfflineAudioPack(options: {
@@ -249,43 +260,64 @@ export async function downloadOfflineAudioPack(options: {
 
   let cached = entries.length - missing.length;
   let failed = 0;
+  let rateLimited = false;
   const total = entries.length;
 
-  options.onProgress?.({ total, cached, failed, inProgress: missing.length > 0 });
+  options.onProgress?.({
+    total,
+    cached,
+    failed,
+    inProgress: missing.length > 0,
+    rateLimited: false,
+  });
 
   if (missing.length === 0) {
-    return { total, cached, failed: 0, inProgress: false };
+    return { total, cached, failed: 0, inProgress: false, rateLimited: false };
   }
 
-  let cursor = 0;
-  const concurrency = 2;
+  for (let i = 0; i < missing.length; i++) {
+    if (options.signal?.aborted) break;
+    const entry = missing[i];
+    if (!entry) break;
 
-  const worker = async () => {
-    while (cursor < missing.length && !options.signal?.aborted) {
-      const idx = cursor++;
-      const entry = missing[idx];
-      if (!entry) break;
+    const { buffer, rateLimited: hitLimit } = await fetchSingleClipWithRetry(
+      entry,
+      options.signal
+    );
+    if (options.signal?.aborted) break;
 
-      const wav = await fetchSingleClipWithRetry(entry, options.signal);
-      if (options.signal?.aborted) break;
-
-      if (wav) {
-        await putCachedWav(entry.key, wav);
-        cached += 1;
-      } else {
-        failed += 1;
-      }
-      options.onProgress?.({ total, cached, failed, inProgress: true });
+    if (hitLimit) {
+      rateLimited = true;
+      failed += 1;
+      break;
     }
-  };
 
-  await Promise.all(Array.from({ length: concurrency }, () => worker()));
+    if (buffer) {
+      await putCachedWav(entry.key, buffer);
+      cached += 1;
+    } else {
+      failed += 1;
+    }
+
+    options.onProgress?.({
+      total,
+      cached,
+      failed,
+      inProgress: true,
+      rateLimited: false,
+    });
+
+    if (i < missing.length - 1 && !options.signal?.aborted) {
+      await new Promise((r) => setTimeout(r, 400));
+    }
+  }
 
   const finalStats: OfflinePackProgress = {
     total,
     cached,
     failed,
     inProgress: false,
+    rateLimited,
   };
   options.onProgress?.(finalStats);
   return finalStats;

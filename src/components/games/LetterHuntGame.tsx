@@ -286,10 +286,10 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
 
   if (phase === 'INTRO') {
     return (
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+      <section className="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] mb-6 py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
+          className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] mb-3 sm:mb-4 py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-4 h-4" />
           Retour aux mini-jeux
@@ -300,31 +300,31 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
             <SafeImage
               src="/src/assets/images/game_letter_hunt_1796453062443.jpg"
               alt="Blocs en bois et tuiles de lettres arabes"
-              className="w-full h-64 lg:h-full object-cover"
+              className="w-full h-40 sm:h-48 lg:h-full object-cover"
               fallbackLabel="Chasse aux Lettres"
             />
           </div>
-          <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div className="lg:col-span-7 p-4 sm:p-6 flex flex-col justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-[#0284C7] mb-2">
+              <p className="text-xs sm:text-sm font-medium text-[#0284C7] mb-1">
                 Mini-jeu 01 · 28 chapitres progressifs
               </p>
-              <h1 className="text-2xl sm:text-3xl font-bold text-[#0F172A] mb-3">
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#0F172A] mb-2">
                 La Chasse aux Lettres
               </h1>
-              <p className="text-[#475569] leading-relaxed mb-5">
+              <p className="text-xs sm:text-sm text-[#475569] leading-relaxed mb-4">
                 Choisis un chapitre précis pour maîtriser une lettre sous toutes ses formes (voyelles et positions dans le mot), ou lance le grand défi des 28 chapitres !
               </p>
 
               {/* Mode Switcher */}
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-[#0F172A]">
+                  <span className="text-xs sm:text-sm font-semibold text-[#0F172A]">
                     Sélection : {chapterLabel}
                   </span>
                   <button
                     onClick={() => setChapterFilter('all')}
-                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap ${
+                    className={`min-h-[40px] px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap ${
                       chapterFilter === 'all'
                         ? 'bg-[#0284C7] text-white border-[#0284C7]'
                         : 'bg-[#F8FAFC] text-[#334155] border-[#E2E8F0] hover:bg-[#EEF2F6]'
@@ -337,7 +337,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                 {/* Compact 28-Chapter RTL Picker */}
                 <div
                   dir="rtl"
-                  className="grid grid-cols-7 gap-1.5 p-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]"
+                  className="grid grid-cols-7 gap-1.5 p-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]"
                 >
                   {CHAPTERS.map((ch) => {
                     const active = chapterFilter === ch.id;
@@ -347,7 +347,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                         key={ch.id}
                         onClick={() => setChapterFilter(ch.id)}
                         title={ch.title}
-                        className={`h-12 rounded-lg border flex flex-col items-center justify-center transition-colors ${
+                        className={`h-10 sm:h-11 rounded-lg border flex flex-col items-center justify-center transition-colors ${
                           active
                             ? 'bg-[#0284C7] text-white border-[#0369A1]'
                             : mastered
@@ -355,10 +355,10 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                             : 'bg-white text-[#0F172A] border-[#E2E8F0] hover:border-[#0284C7]'
                         }`}
                       >
-                        <span className="text-[10px] leading-none opacity-75 tabular-nums">
+                        <span className="text-[9px] sm:text-[10px] leading-none opacity-75 tabular-nums">
                           {ch.id}
                         </span>
-                        <span className="font-arabic text-lg leading-tight">{ch.letter}</span>
+                        <span className="font-arabic text-base sm:text-lg leading-tight">{ch.letter}</span>
                       </button>
                     );
                   })}
@@ -366,13 +366,13 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#E2E8F0]">
-              <div className="text-sm text-[#64748B]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E2E8F0]">
+              <div className="text-xs sm:text-sm text-[#64748B]">
                 8 manches · Jusqu’à 19 étoiles par partie
               </div>
               <button
                 onClick={startGame}
-                className="px-6 py-3 bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold rounded-xl transition-colors whitespace-nowrap"
+                className="min-h-[44px] px-5 py-2.5 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
               >
                 Commencer le chapitre
               </button>
@@ -464,21 +464,21 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   }
 
   return (
-    <section className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <section className="max-w-4xl mx-auto px-3 sm:px-6 py-3 sm:py-6">
       {/* Compact Game HUD */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-[#E2E8F0]">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3 sm:mb-4 pb-3 border-b border-[#E2E8F0]">
         <button
           onClick={() => {
             if (timerRef.current) window.clearTimeout(timerRef.current);
             setPhase('INTRO');
           }}
-          className="inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
+          className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-4 h-4" />
           Quitter
         </button>
 
-        <div className="flex flex-wrap items-center gap-3 text-sm font-medium text-[#334155] tabular-nums">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm font-medium text-[#334155] tabular-nums">
           <span>{chapterLabel}</span>
           <span aria-hidden="true">·</span>
           <span>
@@ -495,7 +495,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       </div>
 
       {/* Progress Bar */}
-      <div className="w-full h-2.5 bg-[#E2E8F0] rounded-full overflow-hidden mb-8">
+      <div className="w-full h-2 bg-[#E2E8F0] rounded-full overflow-hidden mb-4 sm:mb-6">
         <div
           className="h-full bg-[#0284C7] transition-transform duration-200 origin-left"
           style={{
@@ -505,18 +505,18 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       </div>
 
       {currentQuestion && (
-        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-10">
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-7">
           {/* Prompt Zone */}
-          <div className="text-center max-w-xl mx-auto mb-8">
-            <p className="text-sm font-medium text-[#64748B] mb-2">
+          <div className="text-center max-w-xl mx-auto mb-5 sm:mb-6">
+            <p className="text-xs sm:text-sm font-medium text-[#64748B] mb-1">
               {chapterFilter === 'all'
                 ? 'Trouve la lettre arabe correspondante'
                 : `Chapitre ${currentQuestion.target.chapter} · Maîtrise de la lettre`}
             </p>
-            <h2 className="text-3xl sm:text-4xl font-bold text-[#0F172A] mb-2">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A] mb-1.5">
               {currentQuestion.promptHeading}
             </h2>
-            <p className="text-base text-[#475569] mb-5">{currentQuestion.promptDetail}</p>
+            <p className="text-xs sm:text-sm text-[#475569] mb-3.5">{currentQuestion.promptDetail}</p>
 
             <button
               onClick={() =>
@@ -525,7 +525,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                   style: currentQuestion.speechStyle,
                 })
               }
-              className="inline-flex items-center gap-2.5 px-5 py-3 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] font-semibold rounded-xl transition-colors whitespace-nowrap"
+              className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
             >
               <Volume2 className="w-5 h-5 text-[#0284C7]" />
               Écouter le son
@@ -533,7 +533,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
           </div>
 
           {/* 4 Large Letter Tiles */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto mb-6">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-3xl mx-auto mb-4">
             {currentQuestion.options.map((opt) => {
               const isSelected = selectedId === opt.id;
               const showCorrect = roundStatus === 'correct' && opt.isCorrect;
@@ -545,7 +545,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                   key={opt.id}
                   onClick={() => handleOptionClick(opt)}
                   disabled={roundStatus === 'correct'}
-                  className={`relative min-h-[136px] rounded-2xl border-2 flex flex-col items-center justify-center p-4 transition-transform duration-150 active:scale-95 ${
+                  className={`relative min-h-[104px] sm:min-h-[124px] rounded-2xl border-2 flex flex-col items-center justify-center p-3 transition-transform duration-150 active:scale-95 ${
                     showCorrect
                       ? 'bg-[#ECFDF5] border-[#059669] text-[#065F46]'
                       : showWrong
@@ -554,8 +554,8 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                   }`}
                 >
                   <span
-                    className={`font-arabic leading-none mb-2 ${
-                      isWord ? 'text-3xl sm:text-4xl' : 'text-5xl sm:text-6xl'
+                    className={`font-arabic leading-none mb-1.5 ${
+                      isWord ? 'text-2xl sm:text-3xl' : 'text-4xl sm:text-5xl'
                     }`}
                     dir="rtl"
                   >
@@ -579,9 +579,9 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
           </div>
 
           {/* Explicit Non-Hue Feedback Banner */}
-          <div className="min-h-[56px] flex items-center justify-center">
+          <div className="min-h-[48px] flex items-center justify-center">
             {roundStatus === 'correct' && (
-              <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] text-sm font-semibold">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] text-xs sm:text-sm font-semibold">
                 <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0" />
                 <span>
                   Bravo ! C’est bien la lettre {currentQuestion.target.nameFr} ({currentQuestion.target.letter}).
@@ -589,7 +589,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
               </div>
             )}
             {roundStatus === 'wrong' && (
-              <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-sm font-medium">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-xs sm:text-sm font-medium">
                 <XCircle className="w-5 h-5 text-[#DC2626] shrink-0" />
                 <span>Indice : {currentQuestion.target.tipFr}</span>
               </div>

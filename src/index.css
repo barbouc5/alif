@@ -10,6 +10,13 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  body {
+    max-width: 100%;
+    overflow-x: clip;
   }
 
   h1, h2, h3, .font-display {
@@ -32,6 +39,20 @@
 .font-arabic {
   font-family: var(--font-arabic);
   font-feature-settings: "kern" 1, "liga" 1;
+}
+
+.a4-sheet-frame {
+  width: 100%;
+  aspect-ratio: 210 / 297;
+  max-width: min(680px, max(240px, calc((100vh - 195px) * 210 / 297)));
+  max-width: min(680px, max(240px, calc((100dvh - 195px) * 210 / 297)));
+}
+
+@media (max-width: 767px) {
+  .a4-sheet-frame {
+    max-width: min(560px, max(240px, calc((100vh - 375px) * 210 / 297)));
+    max-width: min(560px, max(240px, calc((100dvh - 375px) * 210 / 297)));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

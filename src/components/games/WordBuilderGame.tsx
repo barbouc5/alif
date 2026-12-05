@@ -146,10 +146,10 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
 
   if (phase === 'INTRO') {
     return (
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+      <section className="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] mb-6 py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
+          className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] mb-3 sm:mb-4 py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-4 h-4" />
           Retour aux mini-jeux
@@ -160,30 +160,30 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
             <SafeImage
               src="/src/assets/images/game_word_builder_1796453063457.jpg"
               alt="Pièces de puzzle en bois illustrant des mots arabes"
-              className="w-full h-64 lg:h-full object-cover"
+              className="w-full h-40 sm:h-48 lg:h-full object-cover"
               fallbackLabel="Mots Mêlés du Désert"
             />
           </div>
-          <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between gap-6">
+          <div className="lg:col-span-7 p-4 sm:p-6 lg:p-8 flex flex-col justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-[#0284C7] mb-2">
+              <p className="text-xs sm:text-sm font-medium text-[#0284C7] mb-1">
                 Mini-jeu 02 · Lecture de droite à gauche
               </p>
-              <h1 className="text-2xl sm:text-3xl font-bold text-[#0F172A] mb-3">
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#0F172A] mb-2">
                 Les Mots Mêlés du Désert
               </h1>
-              <p className="text-[#475569] leading-relaxed mb-6">
+              <p className="text-xs sm:text-sm text-[#475569] leading-relaxed mb-4">
                 Observe l’image, écoute le mot en arabe, puis assemble les lettres dans le bon ordre — de droite à gauche ! Parfait pour comprendre comment les lettres forment de vrais mots.
               </p>
 
-              <div className="space-y-3">
-                <span className="block text-sm font-semibold text-[#0F172A]">
+              <div className="space-y-2.5">
+                <span className="block text-xs sm:text-sm font-semibold text-[#0F172A]">
                   Niveau de défi
                 </span>
                 <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => setIncludeDistractors(false)}
-                    className={`px-4 py-2.5 text-sm font-medium rounded-xl border transition-colors whitespace-nowrap ${
+                    className={`min-h-[44px] px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border transition-colors whitespace-nowrap ${
                       !includeDistractors
                         ? 'bg-[#0284C7] text-white border-[#0284C7]'
                         : 'bg-[#F8FAFC] text-[#334155] border-[#E2E8F0] hover:bg-[#EEF2F6]'
@@ -193,7 +193,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
                   </button>
                   <button
                     onClick={() => setIncludeDistractors(true)}
-                    className={`px-4 py-2.5 text-sm font-medium rounded-xl border transition-colors whitespace-nowrap ${
+                    className={`min-h-[44px] px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border transition-colors whitespace-nowrap ${
                       includeDistractors
                         ? 'bg-[#0284C7] text-white border-[#0284C7]'
                         : 'bg-[#F8FAFC] text-[#334155] border-[#E2E8F0] hover:bg-[#EEF2F6]'
@@ -205,13 +205,13 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#E2E8F0]">
-              <div className="text-sm text-[#64748B]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E2E8F0]">
+              <div className="text-xs sm:text-sm text-[#64748B]">
                 6 mots illustrés · +3 étoiles par mot réussi
               </div>
               <button
                 onClick={startGame}
-                className="px-6 py-3 bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold rounded-xl transition-colors whitespace-nowrap"
+                className="min-h-[44px] px-5 py-2.5 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
               >
                 Assembler les mots
               </button>
@@ -268,18 +268,18 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
   }
 
   return (
-    <section className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <section className="max-w-4xl mx-auto px-3 sm:px-6 py-3 sm:py-6">
       {/* Top HUD */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-[#E2E8F0]">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3 sm:mb-4 pb-3 border-b border-[#E2E8F0]">
         <button
           onClick={() => setPhase('INTRO')}
-          className="inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
+          className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-4 h-4" />
           Quitter
         </button>
 
-        <div className="flex items-center gap-4 text-sm font-medium text-[#334155] tabular-nums">
+        <div className="flex items-center gap-3 text-xs sm:text-sm font-medium text-[#334155] tabular-nums">
           <span>
             Mot {idx + 1} / {deck.length}
           </span>
@@ -292,17 +292,17 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
       </div>
 
       {currentWord && (
-        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-10">
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-6">
           {/* Illustration + Word Target */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mb-8 pb-6 border-b border-[#E2E8F0]">
-            <div className="w-28 h-28 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center shrink-0">
-              <StoryIllustration id={currentWord.illustrationId} className="w-20 h-20" />
+          <div className="flex flex-row items-center justify-center gap-4 sm:gap-6 mb-5 pb-4 border-b border-[#E2E8F0]">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center shrink-0">
+              <StoryIllustration id={currentWord.illustrationId} className="w-14 h-14 sm:w-18 sm:h-18" />
             </div>
-            <div className="text-center sm:text-left">
-              <p className="text-sm text-[#64748B] mb-1">
-                {currentWord.category} · Prononciation : {currentWord.translit}
+            <div className="text-left min-w-0">
+              <p className="text-xs sm:text-sm text-[#64748B] mb-0.5 truncate">
+                {currentWord.category} · {currentWord.translit}
               </p>
-              <h2 className="text-3xl font-bold text-[#0F172A] mb-3">
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A] mb-2">
                 {currentWord.french}
               </h2>
               <button
@@ -312,7 +312,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
                     style: 'word',
                   })
                 }
-                className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
+                className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-xs sm:text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
               >
                 <Volume2 className="w-4 h-4 text-[#0284C7]" />
                 Écouter le mot
@@ -321,20 +321,20 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
           </div>
 
           {/* RTL Assembly Slots */}
-          <div className="mb-8">
-            <p className="text-center text-xs font-medium text-[#64748B] mb-3">
+          <div className="mb-5">
+            <p className="text-center text-xs font-medium text-[#64748B] mb-2.5">
               Sens d’écriture arabe : de droite à gauche (1er bloc à droite ←)
             </p>
             <div
               dir="rtl"
-              className="flex flex-wrap items-center justify-center gap-3 sm:gap-4"
+              className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5"
             >
               {currentWord.letters.map((_, slotIndex) => {
                 const token = placed[slotIndex];
                 return (
                   <div
                     key={slotIndex}
-                    className={`w-20 h-24 sm:w-24 sm:h-28 rounded-2xl border-2 flex flex-col items-center justify-center transition-colors ${
+                    className={`w-16 h-20 sm:w-20 sm:h-24 rounded-2xl border-2 flex flex-col items-center justify-center transition-colors ${
                       status === 'correct'
                         ? 'bg-[#ECFDF5] border-[#059669] text-[#065F46]'
                         : status === 'wrong'
@@ -345,7 +345,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
                     }`}
                   >
                     {token ? (
-                      <span className="font-arabic text-4xl sm:text-5xl leading-none">
+                      <span className="font-arabic text-3xl sm:text-4xl leading-none">
                         {token.letter}
                       </span>
                     ) : (
@@ -360,11 +360,11 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
           </div>
 
           {/* Scrambled Bank */}
-          <div className="mb-8">
-            <p className="text-center text-sm font-medium text-[#475569] mb-4">
+          <div className="mb-5">
+            <p className="text-center text-xs sm:text-sm font-medium text-[#475569] mb-3">
               Touche les lettres dans l’ordre pour former le mot :
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-3">
+            <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
               {bank.map((tile) => {
                 const isUsed = usedUids.has(tile.uid);
                 return (
@@ -372,13 +372,13 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
                     key={tile.uid}
                     onClick={() => handleSelectTile(tile)}
                     disabled={isUsed || status === 'correct'}
-                    className={`w-20 h-20 rounded-2xl border-2 flex items-center justify-center transition-transform duration-150 ${
+                    className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 flex items-center justify-center transition-transform duration-150 ${
                       isUsed
                         ? 'bg-[#F1F5F9] border-[#E2E8F0] text-[#CBD5E1] opacity-40 cursor-not-allowed'
                         : 'bg-white border-[#CBD5E1] hover:border-[#0284C7] hover:-translate-y-0.5 text-[#0F172A] active:scale-95'
                     }`}
                   >
-                    <span className="font-arabic text-4xl leading-none">{tile.letter}</span>
+                    <span className="font-arabic text-3xl sm:text-4xl leading-none">{tile.letter}</span>
                   </button>
                 );
               })}
@@ -386,12 +386,12 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
           </div>
 
           {/* Controls & Status */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-[#E2E8F0]">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-[#E2E8F0]">
             <div className="flex items-center gap-2">
               <button
                 onClick={handleRemoveLast}
                 disabled={placed.length === 0 || status === 'correct'}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] disabled:opacity-40 text-sm font-medium text-[#0F172A] transition-colors whitespace-nowrap"
+                className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] disabled:opacity-40 text-xs sm:text-sm font-medium text-[#0F172A] transition-colors whitespace-nowrap"
               >
                 <Delete className="w-4 h-4" />
                 Effacer dernière
@@ -399,7 +399,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
               <button
                 onClick={handleHint}
                 disabled={status === 'correct' || placed.length >= currentWord.letters.length}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FFFBEB] hover:bg-[#FEF3C7] disabled:opacity-40 text-sm font-medium text-[#92400E] border border-[#FDE68A] transition-colors whitespace-nowrap"
+                className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#FFFBEB] hover:bg-[#FEF3C7] disabled:opacity-40 text-xs sm:text-sm font-medium text-[#92400E] border border-[#FDE68A] transition-colors whitespace-nowrap"
               >
                 <Lightbulb className="w-4 h-4 text-[#D97706]" />
                 Indice
@@ -407,25 +407,25 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
             </div>
 
             {status === 'correct' ? (
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#059669]">
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <span className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#059669]">
                   <CheckCircle2 className="w-5 h-5" />
                   <span className="font-arabic text-xl">{currentWord.arabicWord}</span> — Parfait !
                 </span>
                 <button
                   onClick={handleNextWord}
-                  className="px-5 py-2.5 bg-[#059669] hover:bg-[#047857] text-white font-semibold rounded-xl transition-colors whitespace-nowrap"
+                  className="min-h-[44px] px-5 py-2 bg-[#059669] hover:bg-[#047857] text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
                 >
                   {idx + 1 >= deck.length ? 'Voir la récompense' : 'Mot suivant'}
                 </button>
               </div>
             ) : status === 'wrong' ? (
-              <div className="inline-flex items-center gap-2 text-sm font-medium text-[#DC2626]">
+              <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#DC2626]">
                 <XCircle className="w-5 h-5" />
                 Ordre incorrect ! Efface ou réessaie de droite à gauche.
               </div>
             ) : (
-              <span className="text-sm text-[#64748B]">
+              <span className="text-xs sm:text-sm text-[#64748B]">
                 Complète les {currentWord.letters.length} cases
               </span>
             )}

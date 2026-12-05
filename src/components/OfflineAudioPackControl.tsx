@@ -104,7 +104,7 @@ export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = (
       <button
         onClick={handleStartDownload}
         disabled={!isOnline}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:bg-[#EEF2F6] disabled:opacity-50 text-[#334155] font-medium transition-colors whitespace-nowrap"
+        className="inline-flex items-center gap-1.5 px-3 min-h-[40px] py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:bg-[#EEF2F6] disabled:opacity-50 text-[#334155] font-medium transition-colors whitespace-nowrap"
       >
         <CloudDownload className="w-3.5 h-3.5 text-[#0284C7]" />
         Voix hors ligne ({status.cached}/{status.total || '...'})
@@ -115,11 +115,11 @@ export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = (
   return (
     <section
       aria-label="Cache audio hors ligne"
-      className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4"
+      className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3.5 sm:gap-4"
     >
-      <div className="flex items-start gap-3.5">
+      <div className="flex items-start gap-3">
         <div
-          className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
+          className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 ${
             isComplete
               ? 'bg-[#ECFDF5] text-[#059669]'
               : 'bg-[#E0F2FE] text-[#0284C7]'
@@ -132,9 +132,9 @@ export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = (
           )}
         </div>
 
-        <div className="space-y-1">
+        <div className="space-y-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-base font-bold text-[#0F172A]">
+            <h2 className="text-sm sm:text-base font-bold text-[#0F172A]">
               {isComplete
                 ? 'Mode hors ligne prêt à 100 %'
                 : 'Préparer les voix arabes sans connexion'}
@@ -144,7 +144,7 @@ export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = (
             </span>
           </div>
 
-          <p className="text-sm text-[#475569]">
+          <p className="text-xs sm:text-sm text-[#475569]">
             {isComplete
               ? 'Toutes les lettres, voyelles et mots arabes sont enregistrés sur cet appareil pour jouer partout sans internet.'
               : status.inProgress
@@ -163,7 +163,13 @@ export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = (
             </div>
           )}
 
-          {status.failed > 0 && !status.inProgress && !isComplete && (
+          {status.rateLimited && !status.inProgress && !isComplete && (
+            <p className="text-xs text-[#D97706]">
+              Limite temporaire du service vocal atteinte. Réessaie dans 1 minute pour continuer le téléchargement.
+            </p>
+          )}
+
+          {!status.rateLimited && status.failed > 0 && !status.inProgress && !isComplete && (
             <p className="text-xs text-[#D97706]">
               {status.failed} audio(s) n’ont pas pu être récupérés — réessaie avec une connexion stable.
             </p>
@@ -173,14 +179,14 @@ export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = (
 
       <div className="flex items-center gap-2 shrink-0">
         {isComplete ? (
-          <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-sm font-semibold text-[#065F46] whitespace-nowrap">
+          <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-xs sm:text-sm font-semibold text-[#065F46] whitespace-nowrap">
             <CheckCircle2 className="w-4 h-4 text-[#059669]" />
             Enregistré hors ligne
           </span>
         ) : status.inProgress ? (
           <button
             onClick={handleStopDownload}
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-sm font-semibold transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-4 sm:px-5 min-h-[44px] py-2.5 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
           >
             <Square className="w-4 h-4 fill-current text-[#475569]" />
             Arrêter ({percent}%)
@@ -189,7 +195,7 @@ export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = (
           <button
             onClick={handleStartDownload}
             disabled={!isOnline}
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] disabled:opacity-50 text-white text-sm font-semibold transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-4 sm:px-5 min-h-[44px] py-2.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] disabled:opacity-50 text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
           >
             <CloudDownload className="w-4 h-4" />
             {status.cached > 0
