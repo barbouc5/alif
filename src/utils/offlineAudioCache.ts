@@ -4,6 +4,7 @@ import {
   WORD_CHALLENGES,
 } from '../data/arabicCurriculum';
 import { SLATE_WORDS_BANK } from '../data/wordSlateBank';
+import { ANIMAL_DRAWING_BANK } from '../data/animalDrawingBank';
 
 export type CachedSpeechStyle = 'letter' | 'vowel' | 'word';
 
@@ -186,6 +187,9 @@ export function getFullAudioPackEntries(): AudioPackEntry[] {
   }
   for (const slateWord of SLATE_WORDS_BANK) {
     pushEntry(slateWord.arabicWord, 'word');
+  }
+  for (const animal of ANIMAL_DRAWING_BANK) {
+    pushEntry(animal.arabicWord, 'word');
   }
 
   // 3. All short vowel syllables (fatha, kasra, damma)

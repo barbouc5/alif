@@ -4,6 +4,7 @@ import { ProgressProvider, useProgress } from './context/ProgressContext';
 import { AppSection, GameId, HomeView } from './components/HomeView';
 import { MiniGamesHub } from './components/MiniGamesHub';
 import { AlphabetExplorer } from './components/AlphabetExplorer';
+import { DrawAnimalsView } from './components/DrawAnimalsView';
 import { TreasureChestView } from './components/TreasureChestView';
 import { LetterHuntGame } from './components/games/LetterHuntGame';
 import { WordBuilderGame } from './components/games/WordBuilderGame';
@@ -63,6 +64,7 @@ const AppShell: React.FC = () => {
               { id: 'home' as const, label: 'Accueil' },
               { id: 'games' as const, label: 'Mini-jeux' },
               { id: 'alphabet' as const, label: 'Abécédaire' },
+              { id: 'draw' as const, label: 'Dessiner' },
               { id: 'chest' as const, label: 'Trésors' },
             ].map((link) => {
               const isCurrent = section === link.id && (!activeGame || link.id === 'games');
@@ -102,6 +104,7 @@ const AppShell: React.FC = () => {
             { id: 'home' as const, label: 'Accueil' },
             { id: 'games' as const, label: 'Mini-jeux' },
             { id: 'alphabet' as const, label: 'Abécédaire' },
+            { id: 'draw' as const, label: 'Dessiner' },
             { id: 'chest' as const, label: 'Trésors' },
           ].map((link) => {
             const isCurrent = section === link.id;
@@ -180,6 +183,8 @@ const AppShell: React.FC = () => {
             onPracticeTrace={(letterId) => handleStartGame('calligraphy', { letterId })}
             onPlayChapter={(chapter) => handleStartGame('letter-hunt', { chapter })}
           />
+        ) : section === 'draw' ? (
+          <DrawAnimalsView />
         ) : (
           <TreasureChestView />
         )}
