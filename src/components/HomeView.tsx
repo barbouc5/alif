@@ -7,7 +7,7 @@ import { StoryIllustration } from './StoryIllustration';
 import { PWAInstallButton } from './PWAInstallButton';
 import { OfflineAudioPackControl } from './OfflineAudioPackControl';
 
-export type GameId = 'letter-hunt' | 'word-builder' | 'calligraphy' | 'memory' | 'alphabet-order';
+export type GameId = 'letter-hunt' | 'word-builder' | 'calligraphy' | 'memory' | 'alphabet-order' | 'draw-word';
 export type AppSection = 'home' | 'games' | 'alphabet' | 'chest';
 
 interface HomeViewProps {
@@ -68,6 +68,13 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onStartGame }) =
       subtitle: 'Ordre alphabétique · 28 lettres',
       description: 'Mélange les lettres aléatoirement puis replace tout l’alphabet arabe de droite à gauche.',
       rewardLabel: 'Jusqu’à 12 étoiles',
+    },
+    {
+      id: 'draw-word',
+      title: 'L’Ardoise des Mots',
+      subtitle: 'Écriture & mot à compléter',
+      description: 'Choisis une lettre arabe, découvre un mot qui la contient et dessine la lettre manquante à la main.',
+      rewardLabel: '+3 étoiles par mot',
     },
   ];
 
@@ -176,7 +183,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onStartGame }) =
         <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
           <div>
             <p className="text-sm font-medium text-[#0284C7] mb-1">
-              5 activités interactives
+              6 activités interactives
             </p>
             <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A]">
               Choisis ton mini-jeu
@@ -225,6 +232,19 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onStartGame }) =
                       Mélanger &amp; ranger
                     </span>
                   </div>
+                ) : game.id === 'draw-word' ? (
+                  <div className="p-4 flex flex-col items-center justify-center gap-2.5">
+                    <div className="flex items-center gap-1.5" dir="rtl">
+                      <span className="font-arabic text-2xl font-bold text-[#0F172A]">بَـ</span>
+                      <span className="w-9 h-10 rounded-lg border-2 border-dashed border-[#0284C7] bg-[#E0F2FE]/60 flex items-center justify-center text-[#0284C7]">
+                        <PenTool className="w-4 h-4" />
+                      </span>
+                      <span className="font-arabic text-2xl font-bold text-[#0F172A]">ـت</span>
+                    </div>
+                    <span className="text-[11px] font-semibold text-[#0284C7]">
+                      Compléter à la main
+                    </span>
+                  </div>
                 ) : (
                   <div className="p-6 flex flex-col items-center justify-center gap-2">
                     <StoryIllustration id={game.illustrationId || 'moon'} className="w-16 h-16" />
@@ -253,7 +273,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onStartGame }) =
                     onClick={() => onStartGame(game.id)}
                     className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
                   >
-                    {game.id === 'calligraphy' ? (
+                    {game.id === 'calligraphy' || game.id === 'draw-word' ? (
                       <PenTool className="w-4 h-4" />
                     ) : game.id === 'alphabet-order' ? (
                       <Shuffle className="w-4 h-4" />

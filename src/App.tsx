@@ -10,6 +10,7 @@ import { WordBuilderGame } from './components/games/WordBuilderGame';
 import { CalligraphyTraceGame } from './components/games/CalligraphyTraceGame';
 import { MemoryPairsGame } from './components/games/MemoryPairsGame';
 import { AlphabetOrderGame } from './components/games/AlphabetOrderGame';
+import { DrawMissingLetterGame } from './components/games/DrawMissingLetterGame';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { OfflineAudioPackControl } from './components/OfflineAudioPackControl';
 import { PWAInstallButton } from './components/PWAInstallButton';
@@ -165,6 +166,8 @@ const AppShell: React.FC = () => {
           <MemoryPairsGame onBack={() => setActiveGame(null)} />
         ) : activeGame === 'alphabet-order' ? (
           <AlphabetOrderGame onBack={() => setActiveGame(null)} />
+        ) : activeGame === 'draw-word' ? (
+          <DrawMissingLetterGame onBack={() => setActiveGame(null)} />
         ) : section === 'home' ? (
           <HomeView
             onNavigate={handleNavigate}

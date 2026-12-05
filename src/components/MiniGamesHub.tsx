@@ -54,6 +54,13 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({ onStartGame }) => {
       description:
         'Affiche tout le tableau de l’alphabet arabe, mélange les lettres aléatoirement et replace-les dans le bon ordre de droite à gauche.',
     },
+    {
+      id: 'draw-word',
+      title: 'L’Ardoise des Mots',
+      meta: 'Écriture à la main · Compléter un mot sur ardoise',
+      description:
+        'Choisis une lettre de l’alphabet arabe, découvre un mot généré avec cette lettre manquante et dessine-la à la main pour le compléter.',
+    },
   ];
 
   return (
@@ -116,6 +123,18 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({ onStartGame }) => {
                       Clique sur deux lettres pour les remettre en ordre
                     </span>
                   </div>
+                ) : game.id === 'draw-word' ? (
+                  <div className="flex flex-col items-center justify-center gap-3 px-4">
+                    <div className="flex items-center gap-2.5" dir="rtl">
+                      <span className="w-12 h-14 rounded-xl border-2 border-dashed border-[#0284C7] bg-[#E0F2FE]/60 flex items-center justify-center text-[#0284C7]">
+                        <PenTool className="w-5 h-5" />
+                      </span>
+                      <span className="font-arabic text-4xl font-bold text-[#0F172A]">سَد</span>
+                    </div>
+                    <span className="text-xs font-semibold text-[#0284C7]">
+                      Choisis « أ » et dessine la lettre manquante
+                    </span>
+                  </div>
                 ) : (
                   <div className="flex items-center gap-6">
                     <div className="w-24 h-28 rounded-2xl bg-white border border-[#CBD5E1] flex items-center justify-center font-arabic text-3xl font-bold text-[#0284C7]">
@@ -141,7 +160,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({ onStartGame }) => {
                 onClick={() => onStartGame(game.id)}
                 className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold rounded-xl transition-colors whitespace-nowrap"
               >
-                {game.id === 'calligraphy' ? (
+                {game.id === 'calligraphy' || game.id === 'draw-word' ? (
                   <PenTool className="w-4 h-4" />
                 ) : game.id === 'memory' ? (
                   <Sparkles className="w-4 h-4" />
