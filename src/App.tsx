@@ -70,7 +70,7 @@ const AppShell: React.FC = () => {
           {/* Zone 2: Big Readable Finger-Friendly Menu Buttons (Landscape Tablet & Desktop) */}
           <nav
             aria-label="Navigation principale"
-            className="hidden md:flex items-center gap-1.5 lg:gap-2"
+            className="hidden md:flex items-center gap-2 lg:gap-3"
           >
             {NAV_ITEMS.map((link) => {
               const Icon = link.icon;
@@ -79,28 +79,18 @@ const AppShell: React.FC = () => {
                 <button
                   key={link.id}
                   onClick={() => handleNavigate(link.id)}
-                  className={`min-h-[46px] px-3 lg:px-3.5 py-2 rounded-xl border text-sm lg:text-[15px] font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors active:scale-[0.98] ${
+                  className={`min-h-[46px] px-3.5 lg:px-4 py-2 rounded-xl border text-sm lg:text-[15px] font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-colors active:scale-[0.98] ${
                     isCurrent
                       ? 'bg-[#E0F2FE] border-2 border-[#0284C7] text-[#0369A1]'
                       : 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A] hover:bg-[#EEF2F6]'
                   }`}
                 >
-                  <Icon className="hidden lg:block w-4 h-4 shrink-0" />
+                  <Icon className="w-4 h-4 shrink-0" />
                   <span>{link.label}</span>
                 </button>
               );
             })}
           </nav>
-
-          {/* Zone 3: 1 Primary CTA */}
-          <div className="shrink-0">
-            <button
-              onClick={() => handleStartGame('letter-hunt')}
-              className="px-4 min-h-[46px] text-sm font-bold text-white bg-[#0284C7] hover:bg-[#0369A1] rounded-xl transition-colors whitespace-nowrap shrink-0 active:scale-[0.98]"
-            >
-              Jouer un défi
-            </button>
-          </div>
         </div>
 
         {/* Portrait Tablet & Mobile Big 2-Row Touch Menu Buttons */}
@@ -184,7 +174,7 @@ const AppShell: React.FC = () => {
             onStartGame={(g) => handleStartGame(g)}
           />
         ) : section === 'games' ? (
-          <MiniGamesHub onStartGame={(g) => handleStartGame(g)} />
+          <MiniGamesHub onStartGame={handleStartGame} />
         ) : section === 'alphabet' ? (
           <AlphabetExplorer
             onPracticeTrace={(letterId) => handleStartGame('calligraphy', { letterId })}

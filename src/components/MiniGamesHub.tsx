@@ -1,22 +1,40 @@
 import React from 'react';
-import { Gamepad2, PenTool, Shuffle, Sparkles } from 'lucide-react';
+import { Gamepad2, PenTool, Shuffle, Sparkles, Trophy } from 'lucide-react';
 import { GameId } from './HomeView';
 import { SafeImage } from './SafeImage';
 import { StoryIllustration } from './StoryIllustration';
 
 interface MiniGamesHubProps {
-  onStartGame: (game: GameId) => void;
+  onStartGame: (
+    game: GameId,
+    options?: { letterId?: string; chapter?: number | 'all' }
+  ) => void;
 }
 
 export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({ onStartGame }) => {
   const games: Array<{
+    key: string;
     id: GameId;
     title: string;
     meta: string;
     description: string;
     imageSrc?: string;
+    buttonLabel?: string;
+    options?: { letterId?: string; chapter?: number | 'all' };
   }> = [
     {
+      key: 'challenge-all',
+      id: 'letter-hunt',
+      title: 'Grand Défi des 28 Lettres',
+      meta: 'Défi mixte · Tous les chapitres · Étoiles bonus',
+      description:
+        'Relève une série de 8 questions tirées de tout l’alphabet arabe pour tester ton oreille et gagner un maximum d’étoiles.',
+      imageSrc: '/src/assets/images/game_arabic_challenge_1796500468925.jpg',
+      buttonLabel: 'Jouer un défi',
+      options: { chapter: 'all' },
+    },
+    {
+      key: 'letter-hunt',
       id: 'letter-hunt',
       title: 'La Chasse aux Lettres',
       meta: 'Écoute · Reconnaissance visuelle · 28 chapitres',
@@ -25,6 +43,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({ onStartGame }) => {
       imageSrc: '/src/assets/images/game_letter_hunt_1796453062443.jpg',
     },
     {
+      key: 'word-builder',
       id: 'word-builder',
       title: 'Les Mots Mêlés du Désert',
       meta: 'Vocabulaire · Lecture de droite à gauche',
@@ -33,6 +52,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({ onStartGame }) => {
       imageSrc: '/src/assets/images/game_word_builder_1796453063457.jpg',
     },
     {
+      key: 'calligraphy',
       id: 'calligraphy',
       title: 'L’Ardoise Magique',
       meta: 'Calligraphie · Tracé guidé au doigt ou souris',
@@ -41,6 +61,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({ onStartGame }) => {
       imageSrc: '/src/assets/images/game_calligraphy_trace_1796453063879.jpg',
     },
     {
+      key: 'memory',
       id: 'memory',
       title: 'Mémo des Mots & Images',
       meta: 'Mémoire · Association image & son',
@@ -48,6 +69,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({ onStartGame }) => {
         'Retourne les cartes et associe chaque mot arabe prononcé à son dessin en français.',
     },
     {
+      key: 'alphabet-order',
       id: 'alphabet-order',
       title: 'Le Tableau de l’Alphabet',
       meta: 'Ordre alphabétique · Mélanger & ranger · 28 lettres',
@@ -55,6 +77,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({ onStartGame }) => {
         'Affiche tout le tableau de l’alphabet arabe, mélange les lettres aléatoirement et replace-les dans le bon ordre de droite à gauche.',
     },
     {
+      key: 'draw-word',
       id: 'draw-word',
       title: 'L’Ardoise des Mots',
       meta: 'Écriture à la main · Compléter un mot sur ardoise',
@@ -80,7 +103,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({ onStartGame }) => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
         {games.map((game) => (
           <div
-            key={game.id}
+            key={game.key}
             className="bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden flex flex-col justify-between"
           >
             <div>
@@ -157,10 +180,12 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({ onStartGame }) => {
 
             <div className="px-4 sm:px-5 pb-4 sm:pb-5">
               <button
-                onClick={() => onStartGame(game.id)}
+                onClick={() => onStartGame(game.id, game.options)}
                 className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 py-2.5 px-4 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
               >
-                {game.id === 'calligraphy' || game.id === 'draw-word' ? (
+                {game.key === 'challenge-all' ? (
+                  <Trophy className="w-4 h-4" />
+                ) : game.id === 'calligraphy' || game.id === 'draw-word' ? (
                   <PenTool className="w-4 h-4" />
                 ) : game.id === 'memory' ? (
                   <Sparkles className="w-4 h-4" />
@@ -169,7 +194,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({ onStartGame }) => {
                 ) : (
                   <Gamepad2 className="w-4 h-4" />
                 )}
-                Lancer {game.title}
+                {game.buttonLabel || `Lancer ${game.title}`}
               </button>
             </div>
           </div>
