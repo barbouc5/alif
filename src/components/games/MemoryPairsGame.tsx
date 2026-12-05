@@ -89,9 +89,13 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
     if (lockRef.current) return;
     if (flippedUids.includes(card.uid) || matchedPairIds.includes(card.pairId)) return;
 
-    playSoundEffect('pop', progress.soundEnabled);
     if (card.kind === 'arabic') {
-      speakArabicText(card.arabicWord, progress.soundEnabled);
+      speakArabicText(card.arabicWord, {
+        enabled: progress.soundEnabled,
+        style: 'word',
+      });
+    } else {
+      playSoundEffect('pop', progress.soundEnabled);
     }
 
     const nextFlipped = [...flippedUids, card.uid];

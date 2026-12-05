@@ -64,9 +64,10 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
     setBank(buildBank(word, distractors));
     setPlaced([]);
     setStatus('idle');
-    window.setTimeout(() => {
-      speakArabicText(word.arabicWord, progress.soundEnabled);
-    }, 200);
+    speakArabicText(word.arabicWord, {
+      enabled: progress.soundEnabled,
+      style: 'word',
+    });
   };
 
   const startGame = () => {
@@ -76,7 +77,6 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
     setEarnedStars(0);
     setSolvedCount(0);
     setPhase('PLAYING');
-    playSoundEffect('pop', progress.soundEnabled);
     startRound(chosen[0], includeDistractors);
   };
 
@@ -87,7 +87,10 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
     const isMatch = nextPlaced.every((tile, pos) => tile.letter === word.letters[pos]);
     if (isMatch) {
       playSoundEffect('success', progress.soundEnabled);
-      speakArabicText(word.arabicWord, progress.soundEnabled);
+      speakArabicText(word.arabicWord, {
+        enabled: progress.soundEnabled,
+        style: 'word',
+      });
       setStatus('correct');
       setEarnedStars((s) => s + 3);
       setSolvedCount((c) => c + 1);
@@ -303,7 +306,12 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
                 {currentWord.french}
               </h2>
               <button
-                onClick={() => speakArabicText(currentWord.arabicWord, progress.soundEnabled)}
+                onClick={() =>
+                  speakArabicText(currentWord.arabicWord, {
+                    enabled: progress.soundEnabled,
+                    style: 'word',
+                  })
+                }
                 className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
               >
                 <Volume2 className="w-4 h-4 text-[#0284C7]" />

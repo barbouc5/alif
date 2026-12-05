@@ -1,12 +1,13 @@
 import React from 'react';
-import { Award, BookOpen, Compass, Gamepad2, PenTool, Sparkles, Star } from 'lucide-react';
+import { Award, BookOpen, Compass, Gamepad2, PenTool, Shuffle, Sparkles, Star } from 'lucide-react';
 import { getExplorerRank, TREASURE_STICKERS } from '../data/arabicCurriculum';
 import { useProgress } from '../context/ProgressContext';
 import { SafeImage } from './SafeImage';
 import { StoryIllustration } from './StoryIllustration';
 import { PWAInstallButton } from './PWAInstallButton';
+import { OfflineAudioPackControl } from './OfflineAudioPackControl';
 
-export type GameId = 'letter-hunt' | 'word-builder' | 'calligraphy' | 'memory';
+export type GameId = 'letter-hunt' | 'word-builder' | 'calligraphy' | 'memory' | 'alphabet-order';
 export type AppSection = 'home' | 'games' | 'alphabet' | 'chest';
 
 interface HomeViewProps {
@@ -60,6 +61,13 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onStartGame }) =
       description: 'Retourne les cartes pour relier chaque mot arabe à son illustration.',
       illustrationId: 'moon',
       rewardLabel: 'Jusqu’à 6 étoiles',
+    },
+    {
+      id: 'alphabet-order',
+      title: 'Le Tableau de l’Alphabet',
+      subtitle: 'Ordre alphabétique · 28 lettres',
+      description: 'Mélange les lettres aléatoirement puis replace tout l’alphabet arabe de droite à gauche.',
+      rewardLabel: 'Jusqu’à 12 étoiles',
     },
   ];
 
@@ -160,12 +168,15 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onStartGame }) =
         </button>
       </section>
 
-      {/* 4 Mini-Games Grid */}
+      {/* Persistent Offline Audio Pack Banner */}
+      <OfflineAudioPackControl variant="banner" />
+
+      {/* Mini-Games Grid */}
       <section>
         <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
           <div>
             <p className="text-sm font-medium text-[#0284C7] mb-1">
-              4 activités interactives
+              5 activités interactives
             </p>
             <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A]">
               Choisis ton mini-jeu
@@ -193,6 +204,27 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onStartGame }) =
                     className="w-full h-44 sm:h-full object-cover"
                     fallbackLabel={game.title}
                   />
+                ) : game.id === 'alphabet-order' ? (
+                  <div className="p-4 flex flex-col items-center justify-center gap-2.5">
+                    <div className="grid grid-cols-3 gap-1.5" dir="rtl">
+                      {['أ', 'ب', 'ت'].map((glyph, idx) => (
+                        <span
+                          key={glyph}
+                          className={`w-10 h-11 rounded-lg border flex items-center justify-center font-arabic text-xl font-bold ${
+                            idx === 0
+                              ? 'bg-[#ECFDF5] border-[#10B981] text-[#047857]'
+                              : 'bg-white border-[#CBD5E1] text-[#0F172A]'
+                          }`}
+                        >
+                          {glyph}
+                        </span>
+                      ))}
+                    </div>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0284C7]">
+                      <Shuffle className="w-3.5 h-3.5" />
+                      Mélanger &amp; ranger
+                    </span>
+                  </div>
                 ) : (
                   <div className="p-6 flex flex-col items-center justify-center gap-2">
                     <StoryIllustration id={game.illustrationId || 'moon'} className="w-16 h-16" />
@@ -223,6 +255,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onStartGame }) =
                   >
                     {game.id === 'calligraphy' ? (
                       <PenTool className="w-4 h-4" />
+                    ) : game.id === 'alphabet-order' ? (
+                      <Shuffle className="w-4 h-4" />
                     ) : (
                       <Sparkles className="w-4 h-4" />
                     )}

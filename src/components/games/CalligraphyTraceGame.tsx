@@ -116,7 +116,10 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
         if (!completed && hitCount >= threshold) {
           setCompleted(true);
           playSoundEffect('success', progress.soundEnabled);
-          speakArabicText(currentLetter.vowels.fatha, progress.soundEnabled);
+          speakArabicText(currentLetter.arabicName, {
+            enabled: progress.soundEnabled,
+            style: 'letter',
+          });
           awardStars(3, `Tracé réussi pour ${currentLetter.nameFr} !`);
           markLetterMastered(currentLetter.id);
           incrementGamesPlayed();
@@ -419,7 +422,12 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
                 </h2>
               </div>
               <button
-                onClick={() => speakArabicText(currentLetter.vowels.fatha, progress.soundEnabled)}
+                onClick={() =>
+                  speakArabicText(currentLetter.arabicName, {
+                    enabled: progress.soundEnabled,
+                    style: 'letter',
+                  })
+                }
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-sm font-semibold text-[#0F172A] whitespace-nowrap"
               >
                 <Volume2 className="w-4 h-4 text-[#0284C7]" />

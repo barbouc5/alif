@@ -9,14 +9,18 @@ import { LetterHuntGame } from './components/games/LetterHuntGame';
 import { WordBuilderGame } from './components/games/WordBuilderGame';
 import { CalligraphyTraceGame } from './components/games/CalligraphyTraceGame';
 import { MemoryPairsGame } from './components/games/MemoryPairsGame';
+import { AlphabetOrderGame } from './components/games/AlphabetOrderGame';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { OfflineAudioPackControl } from './components/OfflineAudioPackControl';
 import { PWAInstallButton } from './components/PWAInstallButton';
+import { playSoundEffect } from './utils/soundEngine';
 
 const AppShell: React.FC = () => {
   const { progress, rewardToast, toggleSound, dismissToast } = useProgress();
   const [section, setSection] = useState<AppSection>('home');
   const [activeGame, setActiveGame] = useState<GameId | null>(null);
   const [traceLetterId, setTraceLetterId] = useState<string | undefined>(undefined);
+  const [huntChapter, setHuntChapter] = useState<number | 'all'>(1);
 
   const handleNavigate = (next: AppSection) => {
     setActiveGame(null);
@@ -24,8 +28,14 @@ const AppShell: React.FC = () => {
     setSection(next);
   };
 
-  const handleStartGame = (game: GameId, initialLetter?: string) => {
-    setTraceLetterId(initialLetter);
+  const handleStartGame = (
+    game: GameId,
+    options?: { letterId?: string; chapter?: number | 'all' }
+  ) => {
+    setTraceLetterId(options?.letterId);
+    if (options?.chapter !== undefined) {
+      setHuntChapter(options.chapter);
+    }
     setSection('games');
     setActiveGame(game);
   };
@@ -140,7 +150,10 @@ const AppShell: React.FC = () => {
       {/* Main Content */}
       <main className="flex-1">
         {activeGame === 'letter-hunt' ? (
-          <LetterHuntGame onBack={() => setActiveGame(null)} />
+          <LetterHuntGame
+            initialChapter={huntChapter}
+            onBack={() => setActiveGame(null)}
+          />
         ) : activeGame === 'word-builder' ? (
           <WordBuilderGame onBack={() => setActiveGame(null)} />
         ) : activeGame === 'calligraphy' ? (
@@ -150,6 +163,8 @@ const AppShell: React.FC = () => {
           />
         ) : activeGame === 'memory' ? (
           <MemoryPairsGame onBack={() => setActiveGame(null)} />
+        ) : activeGame === 'alphabet-order' ? (
+          <AlphabetOrderGame onBack={() => setActiveGame(null)} />
         ) : section === 'home' ? (
           <HomeView
             onNavigate={handleNavigate}
@@ -159,7 +174,8 @@ const AppShell: React.FC = () => {
           <MiniGamesHub onStartGame={(g) => handleStartGame(g)} />
         ) : section === 'alphabet' ? (
           <AlphabetExplorer
-            onPracticeTrace={(letterId) => handleStartGame('calligraphy', letterId)}
+            onPracticeTrace={(letterId) => handleStartGame('calligraphy', { letterId })}
+            onPlayChapter={(chapter) => handleStartGame('letter-hunt', { chapter })}
           />
         ) : (
           <TreasureChestView />
@@ -179,9 +195,16 @@ const AppShell: React.FC = () => {
               <Star className="w-3.5 h-3.5 fill-[#F59E0B] text-[#D97706]" />
               {progress.stars} étoiles
             </span>
+            <OfflineAudioPackControl variant="compact" />
             <PWAInstallButton variant="subtle" />
             <button
-              onClick={toggleSound}
+              onClick={() => {
+                const nextEnabled = !progress.soundEnabled;
+                toggleSound();
+                if (nextEnabled) {
+                  playSoundEffect('success', true);
+                }
+              }}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:bg-[#EEF2F6] text-[#334155] font-medium transition-colors"
             >
               {progress.soundEnabled ? (

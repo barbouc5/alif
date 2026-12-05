@@ -1,9 +1,10 @@
 export interface ArabicLetter {
   id: string;
   order: number;
-  chapter: 1 | 2 | 3 | 4;
+  chapter: number;
   letter: string;
   nameFr: string;
+  arabicName: string;
   phonetic: string;
   tipFr: string;
   forms: {
@@ -65,12 +66,14 @@ export type IllustrationId =
   | 'crown'
   | 'lantern';
 
-export const CHAPTERS = [
-  { id: 1 as const, title: 'Chapitre 1 : Les premières lettres', range: 'Alif à Khâ' },
-  { id: 2 as const, title: 'Chapitre 2 : Les sœurs courbes', range: 'Dâl à Sâd' },
-  { id: 3 as const, title: 'Chapitre 3 : Les sons solaires', range: 'Dâd à Qâf' },
-  { id: 4 as const, title: 'Chapitre 4 : Les dernières étoiles', range: 'Kâf à Yâ' },
-];
+export interface ArabicChapter {
+  id: number;
+  letterId: string;
+  letter: string;
+  nameFr: string;
+  title: string;
+  range: string;
+}
 
 export const ARABIC_LETTERS: ArabicLetter[] = [
   {
@@ -79,6 +82,7 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
     chapter: 1,
     letter: 'أ',
     nameFr: 'Alif',
+    arabicName: 'أَلِف',
     phonetic: 'a / â',
     tipFr: 'Grande barre droite comme un palmier, surmontée d’une petite hamza.',
     forms: { initial: 'أ', medial: 'ـأ', final: 'ـا' },
@@ -98,9 +102,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'ba',
     order: 2,
-    chapter: 1,
+    chapter: 2,
     letter: 'ب',
     nameFr: 'Bâ',
+    arabicName: 'بَاء',
     phonetic: 'b',
     tipFr: 'Un petit bateau souriant avec 1 point caché en dessous.',
     forms: { initial: 'بـ', medial: 'ـبـ', final: 'ـب' },
@@ -122,9 +127,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'ta',
     order: 3,
-    chapter: 1,
+    chapter: 3,
     letter: 'ت',
     nameFr: 'Tâ',
+    arabicName: 'تَاء',
     phonetic: 't',
     tipFr: 'Le même bateau que Bâ, mais avec 2 yeux (points) à l’intérieur.',
     forms: { initial: 'تـ', medial: 'ـتـ', final: 'ـت' },
@@ -149,9 +155,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'tha',
     order: 4,
-    chapter: 1,
+    chapter: 4,
     letter: 'ث',
     nameFr: 'Thâ',
+    arabicName: 'ثَاء',
     phonetic: 'th (doux)',
     tipFr: 'Bateau à 3 points en triangle, prononcé en plaçant le bout de la langue.',
     forms: { initial: 'ثـ', medial: 'ـثـ', final: 'ـث' },
@@ -177,9 +184,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'jim',
     order: 5,
-    chapter: 1,
+    chapter: 5,
     letter: 'ج',
     nameFr: 'Jîm',
+    arabicName: 'جِيم',
     phonetic: 'j / dj',
     tipFr: 'Une grande vague arrondie avec 1 point précieux dans son ventre.',
     forms: { initial: 'جـ', medial: 'ـجـ', final: 'ـج' },
@@ -202,9 +210,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'ha',
     order: 6,
-    chapter: 1,
+    chapter: 6,
     letter: 'ح',
     nameFr: 'Hâ',
+    arabicName: 'حَاء',
     phonetic: 'h (soufflé)',
     tipFr: 'La sœur du Jîm, toute lisse et sans aucun point.',
     forms: { initial: 'حـ', medial: 'ـحـ', final: 'ـح' },
@@ -226,9 +235,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'kha',
     order: 7,
-    chapter: 1,
+    chapter: 7,
     letter: 'خ',
     nameFr: 'Khâ',
+    arabicName: 'خَاء',
     phonetic: 'kh',
     tipFr: 'La même courbe que Hâ, mais avec 1 point posé tout en haut.',
     forms: { initial: 'خـ', medial: 'ـخـ', final: 'ـخ' },
@@ -251,9 +261,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'dal',
     order: 8,
-    chapter: 2,
+    chapter: 8,
     letter: 'د',
     nameFr: 'Dâl',
+    arabicName: 'دَال',
     phonetic: 'd',
     tipFr: 'Un petit coin ouvert vers la gauche, sans point.',
     forms: { initial: 'د', medial: 'ـد', final: 'ـد' },
@@ -273,9 +284,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'dhal',
     order: 9,
-    chapter: 2,
+    chapter: 9,
     letter: 'ذ',
     nameFr: 'Dhâl',
+    arabicName: 'ذَال',
     phonetic: 'dh (z doux)',
     tipFr: 'Identique au Dâl, avec 1 chapeau-point au-dessus.',
     forms: { initial: 'ذ', medial: 'ـذ', final: 'ـذ' },
@@ -296,9 +308,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'ra',
     order: 10,
-    chapter: 2,
+    chapter: 10,
     letter: 'ر',
     nameFr: 'Râ',
+    arabicName: 'رَاء',
     phonetic: 'r (roulé)',
     tipFr: 'Un toboggan qui glisse doucement vers la gauche.',
     forms: { initial: 'ر', medial: 'ـر', final: 'ـر' },
@@ -317,9 +330,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'zay',
     order: 11,
-    chapter: 2,
+    chapter: 11,
     letter: 'ز',
     nameFr: 'Zây',
+    arabicName: 'زَاي',
     phonetic: 'z',
     tipFr: 'Le toboggan Râ avec 1 petite étoile au sommet.',
     forms: { initial: 'ز', medial: 'ـز', final: 'ـز' },
@@ -339,9 +353,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'sin',
     order: 12,
-    chapter: 2,
+    chapter: 12,
     letter: 'س',
     nameFr: 'Sîn',
+    arabicName: 'سِين',
     phonetic: 's',
     tipFr: 'Trois petites vagues suivies d’un grand bol profond.',
     forms: { initial: 'سـ', medial: 'ـسـ', final: 'ـس' },
@@ -363,9 +378,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'shin',
     order: 13,
-    chapter: 2,
+    chapter: 13,
     letter: 'ش',
     nameFr: 'Shîn',
+    arabicName: 'شِين',
     phonetic: 'ch',
     tipFr: 'Comme Sîn, mais avec 3 points posés comme un petit nuage.',
     forms: { initial: 'شـ', medial: 'ـشـ', final: 'ـش' },
@@ -392,9 +408,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'sad',
     order: 14,
-    chapter: 2,
+    chapter: 14,
     letter: 'ص',
     nameFr: 'Sâd',
+    arabicName: 'صَاد',
     phonetic: 's (grave)',
     tipFr: 'Une grande boucle allongée suivie d’un bol profond.',
     forms: { initial: 'صـ', medial: 'ـصـ', final: 'ـص' },
@@ -415,9 +432,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'dad',
     order: 15,
-    chapter: 3,
+    chapter: 15,
     letter: 'ض',
     nameFr: 'Dâd',
+    arabicName: 'ضَاد',
     phonetic: 'd (grave)',
     tipFr: 'La lettre unique de la langue arabe : Sâd avec 1 point au-dessus.',
     forms: { initial: 'ضـ', medial: 'ـضـ', final: 'ـض' },
@@ -439,9 +457,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'ta_emph',
     order: 16,
-    chapter: 3,
+    chapter: 16,
     letter: 'ط',
     nameFr: 'Tâ (grave)',
+    arabicName: 'طَاء',
     phonetic: 't (grave)',
     tipFr: 'Une boucle avec un grand mât vertical sur la droite.',
     forms: { initial: 'طـ', medial: 'ـطـ', final: 'ـط' },
@@ -461,9 +480,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'dha_emph',
     order: 17,
-    chapter: 3,
+    chapter: 17,
     letter: 'ظ',
     nameFr: 'Dhâ (grave)',
+    arabicName: 'ظَاء',
     phonetic: 'dh (grave)',
     tipFr: 'Comme Tâ, avec 1 petit point juste à côté du mât.',
     forms: { initial: 'ظـ', medial: 'ـظـ', final: 'ـظ' },
@@ -484,9 +504,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'ayn',
     order: 18,
-    chapter: 3,
+    chapter: 18,
     letter: 'ع',
     nameFr: '‘Ayn',
+    arabicName: 'عَيْن',
     phonetic: '‘a (gorge)',
     tipFr: 'Une petite demi-lune en haut posée sur une grande demi-lune en bas.',
     forms: { initial: 'عـ', medial: 'ـعـ', final: 'ـع' },
@@ -507,9 +528,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'ghayn',
     order: 19,
-    chapter: 3,
+    chapter: 19,
     letter: 'غ',
     nameFr: 'Ghayn',
+    arabicName: 'غَيْن',
     phonetic: 'gh (r grasseyé)',
     tipFr: 'Comme ‘Ayn, avec 1 point tout en haut.',
     forms: { initial: 'غـ', medial: 'ـغـ', final: 'ـغ' },
@@ -531,9 +553,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'fa',
     order: 20,
-    chapter: 3,
+    chapter: 20,
     letter: 'ف',
     nameFr: 'Fâ',
+    arabicName: 'فَاء',
     phonetic: 'f',
     tipFr: 'Une petite tête ronde à droite, suivie d’un bateau à 1 point en haut.',
     forms: { initial: 'فـ', medial: 'ـفـ', final: 'ـف' },
@@ -555,9 +578,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'qaf',
     order: 21,
-    chapter: 3,
+    chapter: 21,
     letter: 'ق',
     nameFr: 'Qâf',
+    arabicName: 'قَاف',
     phonetic: 'q (profond)',
     tipFr: 'Tête ronde avec un bol plus rond et 2 points au-dessus.',
     forms: { initial: 'قـ', medial: 'ـقـ', final: 'ـق' },
@@ -581,9 +605,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'kaf',
     order: 22,
-    chapter: 4,
+    chapter: 22,
     letter: 'ك',
     nameFr: 'Kâf',
+    arabicName: 'كَاف',
     phonetic: 'k',
     tipFr: 'Un grand L tourné vers la gauche, avec une mini-vague à l’intérieur.',
     forms: { initial: 'كـ', medial: 'ـكـ', final: 'ـك' },
@@ -603,9 +628,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'lam',
     order: 23,
-    chapter: 4,
+    chapter: 23,
     letter: 'ل',
     nameFr: 'Lâm',
+    arabicName: 'لَام',
     phonetic: 'l',
     tipFr: 'Un grand hameçon élégant qui plonge en courbe.',
     forms: { initial: 'لـ', medial: 'ـلـ', final: 'ـل' },
@@ -625,9 +651,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'mim',
     order: 24,
-    chapter: 4,
+    chapter: 24,
     letter: 'م',
     nameFr: 'Mîm',
+    arabicName: 'مِيم',
     phonetic: 'm',
     tipFr: 'Une petite boucle qui descend tout droit comme une queue de cerf-volant.',
     forms: { initial: 'مـ', medial: 'ـمـ', final: 'ـم' },
@@ -647,9 +674,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'nun',
     order: 25,
-    chapter: 4,
+    chapter: 25,
     letter: 'ن',
     nameFr: 'Nûn',
+    arabicName: 'نُون',
     phonetic: 'n',
     tipFr: 'Un bol bien rond rempli d’une seule perle au milieu.',
     forms: { initial: 'نـ', medial: 'ـنـ', final: 'ـن' },
@@ -670,9 +698,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'ha_round',
     order: 26,
-    chapter: 4,
+    chapter: 26,
     letter: 'ه',
     nameFr: 'Hâ (doux)',
+    arabicName: 'هَاء',
     phonetic: 'h (doux)',
     tipFr: 'Un joli ruban en goutte d’eau sans point.',
     forms: { initial: 'هـ', medial: 'ـهـ', final: 'ـه' },
@@ -692,9 +721,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'waw',
     order: 27,
-    chapter: 4,
+    chapter: 27,
     letter: 'و',
     nameFr: 'Wâw',
+    arabicName: 'وَاو',
     phonetic: 'w / ou',
     tipFr: 'Une tête ronde posée sur un toboggan incliné.',
     forms: { initial: 'و', medial: 'ـو', final: 'ـو' },
@@ -714,9 +744,10 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
   {
     id: 'ya',
     order: 28,
-    chapter: 4,
+    chapter: 28,
     letter: 'ي',
     nameFr: 'Yâ',
+    arabicName: 'يَاء',
     phonetic: 'y / î',
     tipFr: 'Un canard qui nage avec 2 petits points sous le ventre.',
     forms: { initial: 'يـ', medial: 'ـيـ', final: 'ـي' },
@@ -739,6 +770,15 @@ export const ARABIC_LETTERS: ArabicLetter[] = [
     ],
   },
 ];
+
+export const CHAPTERS: ArabicChapter[] = ARABIC_LETTERS.map((item) => ({
+  id: item.order,
+  letterId: item.id,
+  letter: item.letter,
+  nameFr: item.nameFr,
+  title: `Chapitre ${item.order} : ${item.nameFr} (${item.letter})`,
+  range: `${item.nameFr} · [${item.phonetic}]`,
+}));
 
 export const WORD_CHALLENGES: ArabicWordChallenge[] = [
   {

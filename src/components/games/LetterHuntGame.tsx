@@ -8,12 +8,24 @@ import { StoryIllustration } from '../StoryIllustration';
 
 type GamePhase = 'INTRO' | 'PLAYING' | 'ROUND_SUMMARY';
 
+interface OptionTile {
+  id: string;
+  displayGlyph: string;
+  nameFr: string;
+  isCorrect: boolean;
+}
+
 interface RoundQuestion {
   target: ArabicLetter;
-  options: ArabicLetter[];
+  promptHeading: string;
+  promptDetail: string;
+  spokenText: string;
+  speechStyle: 'letter' | 'vowel' | 'word';
+  options: OptionTile[];
 }
 
 interface LetterHuntGameProps {
+  initialChapter?: number | 'all';
   onBack: () => void;
 }
 
@@ -29,38 +41,149 @@ function shuffleArray<T>(items: T[]): T[] {
 }
 
 function buildQuestions(chapterFilter: number | 'all'): RoundQuestion[] {
-  const pool =
-    chapterFilter === 'all'
-      ? ARABIC_LETTERS
-      : ARABIC_LETTERS.filter((l) => l.chapter === chapterFilter);
+  // Single-chapter dedicated mastery mode (8 varied rounds on the chosen letter!)
+  if (chapterFilter !== 'all') {
+    const target =
+      ARABIC_LETTERS.find((l) => l.chapter === chapterFilter) || ARABIC_LETTERS[0];
+    const distractors = shuffleArray(ARABIC_LETTERS.filter((l) => l.id !== target.id));
 
-  const shuffledPool = shuffleArray(pool);
-  const selectedTargets: ArabicLetter[] = [];
-  while (selectedTargets.length < TOTAL_ROUNDS) {
-    selectedTargets.push(...shuffledPool);
+    const pick3 = (offset: number) => [
+      distractors[offset % distractors.length],
+      distractors[(offset + 1) % distractors.length],
+      distractors[(offset + 2) % distractors.length],
+    ];
+
+    const stages: Array<{
+      heading: string;
+      detail: string;
+      spoken: string;
+      speechStyle: 'letter' | 'vowel' | 'word';
+      getGlyph: (l: ArabicLetter) => string;
+    }> = [
+      {
+        heading: `Trouve la lettre « ${target.nameFr} »`,
+        detail: `Forme isolée · Son [${target.phonetic}]`,
+        spoken: target.arabicName,
+        speechStyle: 'letter',
+        getGlyph: (l) => l.letter,
+      },
+      {
+        heading: `« ${target.nameFr} » avec Fatha`,
+        detail: 'Voyelle courte [a] placée au-dessus',
+        spoken: target.vowels.fatha,
+        speechStyle: 'vowel',
+        getGlyph: (l) => l.vowels.fatha,
+      },
+      {
+        heading: `« ${target.nameFr} » avec Kasra`,
+        detail: 'Voyelle courte [i] placée en dessous',
+        spoken: target.vowels.kasra,
+        speechStyle: 'vowel',
+        getGlyph: (l) => l.vowels.kasra,
+      },
+      {
+        heading: `« ${target.nameFr} » avec Damma`,
+        detail: 'Voyelle courte [ou] en petite boucle',
+        spoken: target.vowels.damma,
+        speechStyle: 'vowel',
+        getGlyph: (l) => l.vowels.damma,
+      },
+      {
+        heading: `« ${target.nameFr} » au début d’un mot`,
+        detail: 'Forme initiale prête à s’attacher à gauche',
+        spoken: target.arabicName,
+        speechStyle: 'letter',
+        getGlyph: (l) => l.forms.initial,
+      },
+      {
+        heading: `« ${target.nameFr} » au milieu d’un mot`,
+        detail: 'Forme médiane attachée des deux côtés',
+        spoken: target.arabicName,
+        speechStyle: 'letter',
+        getGlyph: (l) => l.forms.medial,
+      },
+      {
+        heading: `« ${target.nameFr} » à la fin d’un mot`,
+        detail: 'Forme finale qui ferme le mot',
+        spoken: target.arabicName,
+        speechStyle: 'letter',
+        getGlyph: (l) => l.forms.final,
+      },
+      {
+        heading: `Le mot du chapitre : ${target.exampleFr}`,
+        detail: `Prononciation : ${target.exampleTranslit}`,
+        spoken: target.exampleWord,
+        speechStyle: 'word',
+        getGlyph: (l) => l.exampleWord,
+      },
+    ];
+
+    return stages.map((stage, idx) => {
+      const others = pick3(idx * 3);
+      const options: OptionTile[] = shuffleArray([
+        {
+          id: `${target.id}_${idx}`,
+          displayGlyph: stage.getGlyph(target),
+          nameFr: idx === 7 ? target.exampleFr : target.nameFr,
+          isCorrect: true,
+        },
+        ...others.map((o) => ({
+          id: `${o.id}_${idx}`,
+          displayGlyph: stage.getGlyph(o),
+          nameFr: idx === 7 ? o.exampleFr : o.nameFr,
+          isCorrect: false,
+        })),
+      ]);
+
+      return {
+        target,
+        promptHeading: stage.heading,
+        promptDetail: stage.detail,
+        spokenText: stage.spoken,
+        speechStyle: stage.speechStyle,
+        options,
+      };
+    });
   }
 
-  return selectedTargets.slice(0, TOTAL_ROUNDS).map((target) => {
-    const others = shuffleArray(pool.filter((l) => l.id !== target.id)).slice(0, 3);
-    // Fallback if pool is somehow smaller than 4
-    while (others.length < 3) {
-      const extra = ARABIC_LETTERS.find(
-        (l) => l.id !== target.id && !others.some((o) => o.id === l.id)
-      );
-      if (extra) others.push(extra);
-      else break;
-    }
+  // All 28 chapters mixed challenge
+  const selectedTargets = shuffleArray(ARABIC_LETTERS).slice(0, TOTAL_ROUNDS);
+
+  return selectedTargets.map((target, idx) => {
+    const others = shuffleArray(ARABIC_LETTERS.filter((l) => l.id !== target.id)).slice(0, 3);
+    const options: OptionTile[] = shuffleArray([
+      {
+        id: `${target.id}_${idx}`,
+        displayGlyph: target.letter,
+        nameFr: target.nameFr,
+        isCorrect: true,
+      },
+      ...others.map((o) => ({
+        id: `${o.id}_${idx}`,
+        displayGlyph: o.letter,
+        nameFr: o.nameFr,
+        isCorrect: false,
+      })),
+    ]);
+
     return {
       target,
-      options: shuffleArray([target, ...others]),
+      promptHeading: `« ${target.nameFr} »`,
+      promptDetail: `Chapitre ${target.chapter} · Son [${target.phonetic}] · Comme dans ${target.exampleTranslit} (${target.exampleFr})`,
+      spokenText: target.arabicName,
+      speechStyle: 'letter',
+      options,
     };
   });
 }
 
-export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({ onBack }) => {
+export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
+  initialChapter = 1,
+  onBack,
+}) => {
   const { progress, awardStars, markLetterMastered, incrementGamesPlayed } = useProgress();
   const [phase, setPhase] = useState<GamePhase>('INTRO');
-  const [chapterFilter, setChapterFilter] = useState<number | 'all'>(1);
+  const [chapterFilter, setChapterFilter] = useState<number | 'all'>(initialChapter);
   const [questions, setQuestions] = useState<RoundQuestion[]>([]);
   const [roundIdx, setRoundIdx] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
@@ -70,6 +193,10 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({ onBack }) => {
   const [hadWrongAttempt, setHadWrongAttempt] = useState(false);
   const [earnedStarsInRun, setEarnedStarsInRun] = useState(0);
   const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setChapterFilter(initialChapter);
+  }, [initialChapter]);
 
   useEffect(() => {
     return () => {
@@ -91,11 +218,13 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({ onBack }) => {
     setHadWrongAttempt(false);
     setEarnedStarsInRun(0);
     setPhase('PLAYING');
-    playSoundEffect('pop', progress.soundEnabled);
     if (built[0]) {
-      window.setTimeout(() => {
-        speakArabicText(built[0].target.vowels.fatha, progress.soundEnabled);
-      }, 250);
+      speakArabicText(built[0].spokenText, {
+        enabled: progress.soundEnabled,
+        style: built[0].speechStyle,
+      });
+    } else {
+      playSoundEffect('pop', progress.soundEnabled);
     }
   };
 
@@ -114,15 +243,18 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({ onBack }) => {
       setSelectedId(null);
       setRoundStatus('idle');
       setHadWrongAttempt(false);
-      speakArabicText(questions[nextIdx].target.vowels.fatha, progress.soundEnabled);
+      speakArabicText(questions[nextIdx].spokenText, {
+        enabled: progress.soundEnabled,
+        style: questions[nextIdx].speechStyle,
+      });
     }
   };
 
-  const handleOptionClick = (option: ArabicLetter) => {
+  const handleOptionClick = (option: OptionTile) => {
     if (!currentQuestion || roundStatus === 'correct') return;
     setSelectedId(option.id);
 
-    if (option.id === currentQuestion.target.id) {
+    if (option.isCorrect) {
       playSoundEffect('success', progress.soundEnabled);
       setRoundStatus('correct');
       const nextCorrect = hadWrongAttempt ? correctCount : correctCount + 1;
@@ -148,8 +280,8 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({ onBack }) => {
   };
 
   const chapterLabel = useMemo(() => {
-    if (chapterFilter === 'all') return 'Toutes les 28 lettres';
-    return CHAPTERS.find((c) => c.id === chapterFilter)?.title || 'Chapitre';
+    if (chapterFilter === 'all') return 'Tous les 28 chapitres';
+    return CHAPTERS.find((c) => c.id === chapterFilter)?.title || `Chapitre ${chapterFilter}`;
   }, [chapterFilter]);
 
   if (phase === 'INTRO') {
@@ -172,42 +304,64 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({ onBack }) => {
               fallbackLabel="Chasse aux Lettres"
             />
           </div>
-          <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between gap-6">
+          <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div>
               <p className="text-sm font-medium text-[#0284C7] mb-2">
-                Mini-jeu 01 · Écoute et reconnaissance
+                Mini-jeu 01 · 28 chapitres progressifs
               </p>
               <h1 className="text-2xl sm:text-3xl font-bold text-[#0F172A] mb-3">
                 La Chasse aux Lettres
               </h1>
-              <p className="text-[#475569] leading-relaxed mb-6">
-                Écoute le son ou lis l’indice du fennec, puis touche la bonne tuile arabe parmi les quatre choix proposés. Plus tu enchaînes de bonnes réponses, plus tu récoltes d’étoiles !
+              <p className="text-[#475569] leading-relaxed mb-5">
+                Choisis un chapitre précis pour maîtriser une lettre sous toutes ses formes (voyelles et positions dans le mot), ou lance le grand défi des 28 chapitres !
               </p>
 
+              {/* Mode Switcher */}
               <div className="space-y-3">
-                <span className="block text-sm font-semibold text-[#0F172A]">
-                  Choisis ton niveau de lettres
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    { value: 1 as const, label: 'Chapitre 1 (Alif–Khâ)' },
-                    { value: 2 as const, label: 'Chapitre 2 (Dâl–Sâd)' },
-                    { value: 3 as const, label: 'Chapitre 3 (Dâd–Qâf)' },
-                    { value: 4 as const, label: 'Chapitre 4 (Kâf–Yâ)' },
-                    { value: 'all' as const, label: 'Toutes (28 lettres)' },
-                  ].map((opt) => (
-                    <button
-                      key={String(opt.value)}
-                      onClick={() => setChapterFilter(opt.value)}
-                      className={`px-3.5 py-2.5 text-sm font-medium rounded-xl border transition-colors whitespace-nowrap ${
-                        chapterFilter === opt.value
-                          ? 'bg-[#0284C7] text-white border-[#0284C7]'
-                          : 'bg-[#F8FAFC] text-[#334155] border-[#E2E8F0] hover:bg-[#EEF2F6]'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-[#0F172A]">
+                    Sélection : {chapterLabel}
+                  </span>
+                  <button
+                    onClick={() => setChapterFilter('all')}
+                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap ${
+                      chapterFilter === 'all'
+                        ? 'bg-[#0284C7] text-white border-[#0284C7]'
+                        : 'bg-[#F8FAFC] text-[#334155] border-[#E2E8F0] hover:bg-[#EEF2F6]'
+                    }`}
+                  >
+                    Tous les 28 chapitres
+                  </button>
+                </div>
+
+                {/* Compact 28-Chapter RTL Picker */}
+                <div
+                  dir="rtl"
+                  className="grid grid-cols-7 gap-1.5 p-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]"
+                >
+                  {CHAPTERS.map((ch) => {
+                    const active = chapterFilter === ch.id;
+                    const mastered = progress.masteredLetterIds.includes(ch.letterId);
+                    return (
+                      <button
+                        key={ch.id}
+                        onClick={() => setChapterFilter(ch.id)}
+                        title={ch.title}
+                        className={`h-12 rounded-lg border flex flex-col items-center justify-center transition-colors ${
+                          active
+                            ? 'bg-[#0284C7] text-white border-[#0369A1]'
+                            : mastered
+                            ? 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0] hover:border-[#059669]'
+                            : 'bg-white text-[#0F172A] border-[#E2E8F0] hover:border-[#0284C7]'
+                        }`}
+                      >
+                        <span className="text-[10px] leading-none opacity-75 tabular-nums">
+                          {ch.id}
+                        </span>
+                        <span className="font-arabic text-lg leading-tight">{ch.letter}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -220,7 +374,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({ onBack }) => {
                 onClick={startGame}
                 className="px-6 py-3 bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold rounded-xl transition-colors whitespace-nowrap"
               >
-                Commencer la partie
+                Commencer le chapitre
               </button>
             </div>
           </div>
@@ -243,7 +397,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({ onBack }) => {
             Bravo jeune explorateur !
           </h2>
           <p className="text-[#475569] mb-8">
-            Tu as identifié {correctCount} lettres du premier coup sur {TOTAL_ROUNDS} manches.
+            Tu as identifié {correctCount} réponses du premier coup sur {TOTAL_ROUNDS} manches.
           </p>
 
           <div className="grid grid-cols-2 gap-4 max-w-md mx-auto mb-8">
@@ -270,6 +424,33 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({ onBack }) => {
               <RotateCcw className="w-4 h-4" />
               Rejouer
             </button>
+            {typeof chapterFilter === 'number' && chapterFilter < 28 && (
+              <button
+                onClick={() => {
+                  const next = chapterFilter + 1;
+                  setChapterFilter(next);
+                  const built = buildQuestions(next);
+                  setQuestions(built);
+                  setRoundIdx(0);
+                  setCorrectCount(0);
+                  setStreak(0);
+                  setSelectedId(null);
+                  setRoundStatus('idle');
+                  setHadWrongAttempt(false);
+                  setEarnedStarsInRun(0);
+                  setPhase('PLAYING');
+                  if (built[0]) {
+                    speakArabicText(built[0].spokenText, {
+                      enabled: progress.soundEnabled,
+                      style: built[0].speechStyle,
+                    });
+                  }
+                }}
+                className="px-6 py-3 bg-[#059669] hover:bg-[#047857] text-white font-semibold rounded-xl transition-colors whitespace-nowrap"
+              >
+                Chapitre suivant ({chapterFilter + 1})
+              </button>
+            )}
             <button
               onClick={onBack}
               className="px-6 py-3 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] font-semibold rounded-xl transition-colors whitespace-nowrap"
@@ -297,7 +478,9 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({ onBack }) => {
           Quitter
         </button>
 
-        <div className="flex items-center gap-4 text-sm font-medium text-[#334155] tabular-nums">
+        <div className="flex flex-wrap items-center gap-3 text-sm font-medium text-[#334155] tabular-nums">
+          <span>{chapterLabel}</span>
+          <span aria-hidden="true">·</span>
           <span>
             Manche {roundIdx + 1} / {TOTAL_ROUNDS}
           </span>
@@ -326,20 +509,21 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({ onBack }) => {
           {/* Prompt Zone */}
           <div className="text-center max-w-xl mx-auto mb-8">
             <p className="text-sm font-medium text-[#64748B] mb-2">
-              Trouve la lettre arabe correspondante
+              {chapterFilter === 'all'
+                ? 'Trouve la lettre arabe correspondante'
+                : `Chapitre ${currentQuestion.target.chapter} · Maîtrise de la lettre`}
             </p>
             <h2 className="text-3xl sm:text-4xl font-bold text-[#0F172A] mb-2">
-              « {currentQuestion.target.nameFr} »
+              {currentQuestion.promptHeading}
             </h2>
-            <p className="text-base text-[#475569] mb-5">
-              Son phonétique : <strong className="text-[#0369A1]">[{currentQuestion.target.phonetic}]</strong>
-              <span aria-hidden="true"> · </span>
-              Comme dans {currentQuestion.target.exampleTranslit} ({currentQuestion.target.exampleFr})
-            </p>
+            <p className="text-base text-[#475569] mb-5">{currentQuestion.promptDetail}</p>
 
             <button
               onClick={() =>
-                speakArabicText(currentQuestion.target.vowels.fatha, progress.soundEnabled)
+                speakArabicText(currentQuestion.spokenText, {
+                  enabled: progress.soundEnabled,
+                  style: currentQuestion.speechStyle,
+                })
               }
               className="inline-flex items-center gap-2.5 px-5 py-3 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] font-semibold rounded-xl transition-colors whitespace-nowrap"
             >
@@ -352,9 +536,9 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({ onBack }) => {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto mb-6">
             {currentQuestion.options.map((opt) => {
               const isSelected = selectedId === opt.id;
-              const isTarget = opt.id === currentQuestion.target.id;
-              const showCorrect = roundStatus === 'correct' && isTarget;
-              const showWrong = roundStatus === 'wrong' && isSelected && !isTarget;
+              const showCorrect = roundStatus === 'correct' && opt.isCorrect;
+              const showWrong = roundStatus === 'wrong' && isSelected && !opt.isCorrect;
+              const isWord = opt.displayGlyph.length > 3;
 
               return (
                 <button
@@ -369,8 +553,13 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({ onBack }) => {
                       : 'bg-[#F8FAFC] border-[#CBD5E1] hover:border-[#0284C7] hover:bg-white text-[#0F172A]'
                   }`}
                 >
-                  <span className="font-arabic text-6xl sm:text-7xl leading-none mb-2" dir="rtl">
-                    {opt.letter}
+                  <span
+                    className={`font-arabic leading-none mb-2 ${
+                      isWord ? 'text-3xl sm:text-4xl' : 'text-5xl sm:text-6xl'
+                    }`}
+                    dir="rtl"
+                  >
+                    {opt.displayGlyph}
                   </span>
                   {showCorrect && (
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#059669] mt-1">
