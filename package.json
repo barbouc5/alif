@@ -11,10 +11,11 @@
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "generate:audio": "tsx scripts/generate-audio-pack.ts --clean-orphans",
-    "verify:audio": "tsx scripts/generate-audio-pack.ts --check"
+    "verify:audio": "tsx scripts/generate-audio-pack.ts --check",
+    "generate:poc": "tsx scripts/generate-audio-poc.ts"
   },
   "dependencies": {
-    "@google/genai": "^2.4.0",
+    "@google/genai": "^2.32.0",
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.1.1",
     "lucide-react": "^0.546.0",

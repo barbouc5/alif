@@ -78,26 +78,13 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
    */
   workbox.precacheAndRoute([{
     "url": "index.html",
-    "revision": "0.5v3tfcuujio"
+    "revision": "0.1oftkdjfgoo"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html"), {
     allowlist: [/^\/$/],
     denylist: [/^\/api\//]
   }));
-  workbox.registerRoute(({
-    url,
-    sameOrigin,
-    request
-  }) => sameOrigin && request.method === "GET" && url.pathname === "/api/tts", new workbox.CacheFirst({
-    "cacheName": "tts-api-wav-cache",
-    plugins: [new workbox.ExpirationPlugin({
-      maxEntries: 350,
-      maxAgeSeconds: 15552000
-    }), new workbox.CacheableResponsePlugin({
-      statuses: [200]
-    })]
-  }), 'GET');
   workbox.registerRoute(({
     url,
     sameOrigin

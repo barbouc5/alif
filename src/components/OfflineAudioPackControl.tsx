@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Loader2, Volume2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, FlaskConical, Loader2, Volume2 } from 'lucide-react';
 import {
   AUDIO_ERROR_EVENT,
   AudioPackStatus,
@@ -8,6 +8,7 @@ import {
   speakArabicText,
   speakFrenchAudio,
 } from '../utils/soundEngine';
+import { AudioQualityComparisonModal } from './AudioQualityComparisonModal';
 
 interface OfflineAudioPackControlProps {
   variant?: 'banner' | 'compact';
@@ -23,6 +24,7 @@ export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = (
     error: null,
   });
   const [playbackError, setPlaybackError] = useState<string | null>(null);
+  const [isPocModalOpen, setIsPocModalOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -130,32 +132,47 @@ export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = (
         </div>
       </div>
 
-      {status.ready && (
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          <button
-            type="button"
-            onClick={() => {
-              setPlaybackError(null);
-              speakArabicText('أَلِف', { style: 'letter', enabled: true });
-            }}
-            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#E0F2FE] hover:bg-[#BAE6FD] text-[#0369A1] text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
-          >
-            <Volume2 className="w-4 h-4 shrink-0" />
-            <span>Tester Arabe</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setPlaybackError(null);
-              speakFrenchAudio('enc_bravo_1', { enabled: true });
-            }}
-            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
-          >
-            <Volume2 className="w-4 h-4 text-[#0284C7] shrink-0" />
-            <span>Tester Français</span>
-          </button>
-        </div>
-      )}
+      <div className="flex flex-wrap items-center gap-2 pt-1">
+        {status.ready && (
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                setPlaybackError(null);
+                speakArabicText('أَلِف', { style: 'letter', enabled: true });
+              }}
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#E0F2FE] hover:bg-[#BAE6FD] text-[#0369A1] text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+            >
+              <Volume2 className="w-4 h-4 shrink-0" />
+              <span>Tester Arabe</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPlaybackError(null);
+                speakFrenchAudio('enc_bravo_1', { enabled: true });
+              }}
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+            >
+              <Volume2 className="w-4 h-4 text-[#0284C7] shrink-0" />
+              <span>Tester Français</span>
+            </button>
+          </>
+        )}
+        <button
+          type="button"
+          onClick={() => setIsPocModalOpen(true)}
+          className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#92400E] text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+        >
+          <FlaskConical className="w-4 h-4 shrink-0" />
+          <span>Comparer les voix (POC)</span>
+        </button>
+      </div>
+
+      <AudioQualityComparisonModal
+        isOpen={isPocModalOpen}
+        onClose={() => setIsPocModalOpen(false)}
+      />
     </section>
   );
 };

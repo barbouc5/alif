@@ -136,8 +136,25 @@ export async function getAudioPackStatus(): Promise<AudioPackStatus> {
   }
 }
 
+export interface AudioPlayOptions {
+  enabled?: boolean;
+  onEnd?: () => void;
+  onStart?: (latencyMs: number) => void;
+  onError?: (error: AudioPlaybackError) => void;
+}
+
 /**
- * Stops any ongoing voice playback cleanly and frees HTMLAudioElement buffers.
+ * Triggers non-blocking manifest warm-up once at app startup (JSON metadata only; 0 MP3 RAM).
+ */
+export function warmAudioManifest(): void {
+  if (manifestCache || typeof window === 'undefined') return;
+  void loadAudioManifest().catch(() => {
+    // Error will be surfaced cleanly when playback or pack status is queried
+  });
+}
+
+/**
+ * Stops any ongoing voice playback without tearing down the underlying MediaPlayer on WebView.
  */
 export function stopSpeech(): void {
   activePlaybackToken += 1;
@@ -145,10 +162,11 @@ export function stopSpeech(): void {
     try {
       activeSpeechAudio.onended = null;
       activeSpeechAudio.onerror = null;
+      activeSpeechAudio.onplaying = null;
       activeSpeechAudio.pause();
-      activeSpeechAudio.currentTime = 0;
-      activeSpeechAudio.removeAttribute('src');
-      activeSpeechAudio.load();
+      if (activeSpeechAudio.readyState > 0) {
+        activeSpeechAudio.currentTime = 0;
+      }
     } catch {
       // Ignore cleanup errors on older WebViews
     }
@@ -158,61 +176,28 @@ export function stopSpeech(): void {
 function getReusableSpeechAudio(): HTMLAudioElement {
   if (!activeSpeechAudio) {
     activeSpeechAudio = new Audio();
-    activeSpeechAudio.preload = 'none';
+    activeSpeechAudio.preload = 'auto';
   }
   return activeSpeechAudio;
 }
 
-async function playManifestEntry(
-  key: string,
-  options: {
-    enabled?: boolean;
-    onEnd?: () => void;
-    onError?: (error: AudioPlaybackError) => void;
-  } = {}
+function startAssetPlayback(
+  relativePath: string,
+  keyForErrors: string,
+  options: AudioPlayOptions,
+  token: number
 ): Promise<void> {
-  if (options.enabled === false) {
-    options.onEnd?.();
-    return;
-  }
-
-  stopSpeech();
-  const token = activePlaybackToken;
-
-  let manifest: AudioManifest;
-  try {
-    manifest = await loadAudioManifest();
-  } catch (err) {
-    if (token !== activePlaybackToken) return;
-    const msg = err instanceof Error ? err.message : String(err);
-    emitAudioError(
-      {
-        code: 'MANIFEST_LOAD_FAILED',
-        key,
-        message: `Impossible de charger le manifeste audio : ${msg}`,
-      },
-      options.onError
-    );
-    return;
-  }
-
-  if (token !== activePlaybackToken) return;
-
-  const entry: AudioManifestEntry | undefined = manifest.entries[key];
-  if (!entry || !entry.file) {
-    emitAudioError(
-      {
-        code: 'ENTRY_MISSING',
-        key,
-        message: `Ressource audio absente du manifeste pour la clé "${key}".`,
-      },
-      options.onError
-    );
-    return;
-  }
-
   const audio = getReusableSpeechAudio();
-  const assetUrl = resolvePublicAssetUrl(entry.file);
+  const assetUrl = resolvePublicAssetUrl(relativePath);
+  const startedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  let startReported = false;
+
+  const reportStart = () => {
+    if (startReported || token !== activePlaybackToken) return;
+    startReported = true;
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    options.onStart?.(Math.max(0, Math.round(now - startedAt)));
+  };
 
   return new Promise<void>((resolve) => {
     let settled = false;
@@ -221,7 +206,12 @@ async function playManifestEntry(
       settled = true;
       audio.onended = null;
       audio.onerror = null;
+      audio.onplaying = null;
       resolve();
+    };
+
+    audio.onplaying = () => {
+      reportStart();
     };
 
     audio.onended = () => {
@@ -236,8 +226,8 @@ async function playManifestEntry(
         emitAudioError(
           {
             code: 'FILE_LOAD_FAILED',
-            key,
-            message: `Fichier audio introuvable ou illisible : "${entry.file}".`,
+            key: keyForErrors,
+            message: `Fichier audio introuvable ou illisible : "${relativePath}".`,
           },
           options.onError
         );
@@ -248,42 +238,117 @@ async function playManifestEntry(
     try {
       audio.src = assetUrl;
       const playPromise = audio.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch((err) => {
-          if (token !== activePlaybackToken) {
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            reportStart();
+          })
+          .catch((err) => {
+            if (token !== activePlaybackToken) {
+              finish();
+              return;
+            }
+            const msg = err instanceof Error ? err.message : String(err);
+            // AbortError happens naturally when interrupted by a newer click; do not report as failure.
+            if (err instanceof DOMException && err.name === 'AbortError') {
+              finish();
+              return;
+            }
+            emitAudioError(
+              {
+                code: 'PLAYBACK_FAILED',
+                key: keyForErrors,
+                message: `Lecture audio impossible pour "${relativePath}" (${msg}).`,
+              },
+              options.onError
+            );
             finish();
-            return;
-          }
-          const msg = err instanceof Error ? err.message : String(err);
-          // AbortError happens naturally when interrupted by a newer click; do not report as failure.
-          if (err instanceof DOMException && err.name === 'AbortError') {
-            finish();
-            return;
-          }
-          emitAudioError(
-            {
-              code: 'PLAYBACK_FAILED',
-              key,
-              message: `Lecture audio impossible pour "${entry.file}" (${msg}).`,
-            },
-            options.onError
-          );
-          finish();
-        });
+          });
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       emitAudioError(
         {
           code: 'PLAYBACK_FAILED',
-          key,
-          message: `Erreur de lecture audio pour "${entry.file}" (${msg}).`,
+          key: keyForErrors,
+          message: `Erreur de lecture audio pour "${relativePath}" (${msg}).`,
         },
         options.onError
       );
       finish();
     }
   });
+}
+
+/**
+ * Plays a specific relative MP3 asset path (e.g. "audio-poc/edge-zariyah/alif.mp3")
+ * using the exact shared low-latency WebView audio element.
+ */
+export function playAudioFileUrl(relativePath: string, options: AudioPlayOptions = {}): Promise<void> {
+  if (options.enabled === false) {
+    options.onEnd?.();
+    return Promise.resolve();
+  }
+  stopSpeech();
+  const token = activePlaybackToken;
+  return startAssetPlayback(relativePath, relativePath, options, token);
+}
+
+function playManifestEntry(key: string, options: AudioPlayOptions = {}): Promise<void> {
+  if (options.enabled === false) {
+    options.onEnd?.();
+    return Promise.resolve();
+  }
+
+  stopSpeech();
+  const token = activePlaybackToken;
+
+  // Fast synchronous path inside the user gesture stack once manifestCache is warm
+  if (manifestCache) {
+    const entry: AudioManifestEntry | undefined = manifestCache.entries[key];
+    if (!entry || !entry.file) {
+      emitAudioError(
+        {
+          code: 'ENTRY_MISSING',
+          key,
+          message: `Ressource audio absente du manifeste pour la clé "${key}".`,
+        },
+        options.onError
+      );
+      return Promise.resolve();
+    }
+    return startAssetPlayback(entry.file, key, options, token);
+  }
+
+  return loadAudioManifest()
+    .then((manifest) => {
+      if (token !== activePlaybackToken) return;
+      const entry: AudioManifestEntry | undefined = manifest.entries[key];
+      if (!entry || !entry.file) {
+        emitAudioError(
+          {
+            code: 'ENTRY_MISSING',
+            key,
+            message: `Ressource audio absente du manifeste pour la clé "${key}".`,
+          },
+          options.onError
+        );
+        return;
+      }
+      return startAssetPlayback(entry.file, key, options, token);
+    })
+    .catch((err) => {
+      if (token !== activePlaybackToken) return;
+      const msg = err instanceof Error ? err.message : String(err);
+      emitAudioError(
+        {
+          code: 'MANIFEST_LOAD_FAILED',
+          key,
+          message: `Impossible de charger le manifeste audio : ${msg}`,
+        },
+        options.onError
+      );
+    });
 }
 
 /**

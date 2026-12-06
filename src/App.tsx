@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   BookOpen,
   Gamepad2,
@@ -27,7 +27,7 @@ import { AlphabetOrderGame } from './components/games/AlphabetOrderGame';
 import { DrawMissingLetterGame } from './components/games/DrawMissingLetterGame';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { SettingsPanel } from './components/ui/SettingsPanel';
-import { playSoundEffect, stopSpeech } from './utils/soundEngine';
+import { playSoundEffect, stopSpeech, warmAudioManifest } from './utils/soundEngine';
 
 const NAV_ITEMS: Array<{
   id: AppSection;
@@ -50,6 +50,10 @@ const AppShell: React.FC = () => {
   const [traceLetterId, setTraceLetterId] = useState<string | undefined>(undefined);
   const [huntChapter, setHuntChapter] = useState<number | 'all'>(1);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+
+  useEffect(() => {
+    warmAudioManifest();
+  }, []);
 
   const handleNavigate = (next: AppSection) => {
     setActiveGame(null);
