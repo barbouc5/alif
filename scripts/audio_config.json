@@ -1,0 +1,75 @@
+{
+  "arabic": {
+    "voice": "ar-JO-SanaNeural",
+    "pitch": "+2Hz",
+    "rates": {
+      "letter": "-14%",
+      "vowel": "-16%",
+      "word": "-8%"
+    }
+  },
+  "french": {
+    "voice": "fr-FR-YvetteNeural",
+    "pitch": "+2Hz",
+    "rates": {
+      "cues": "-5%",
+      "encouragements": "-4%"
+    }
+  },
+  "cues": [
+    {
+      "id": "cue_listen_letter",
+      "text": "Écoute bien la lettre."
+    },
+    {
+      "id": "cue_find_letter",
+      "text": "Écoute le son et touche la bonne lettre !"
+    },
+    {
+      "id": "cue_trace_letter",
+      "text": "Suis les points lumineux avec ton doigt."
+    },
+    {
+      "id": "cue_build_word",
+      "text": "Assemble les lettres de droite à gauche pour former le mot."
+    },
+    {
+      "id": "cue_speak_now",
+      "text": "Appuie sur le micro et prononce la lettre à voix haute !"
+    },
+    {
+      "id": "cue_memory_pairs",
+      "text": "Retourne deux cartes pour trouver chaque mot et son dessin."
+    },
+    {
+      "id": "cue_alphabet_order",
+      "text": "Replace les lettres de l'alphabet arabe de droite à gauche."
+    },
+    {
+      "id": "cue_draw_missing",
+      "text": "Dessine la lettre qui manque dans le mot."
+    }
+  ],
+  "encouragements": [
+    {
+      "id": "enc_bravo_1",
+      "text": "Bravo ! C'est très bien !"
+    },
+    {
+      "id": "enc_bravo_2",
+      "text": "Super ! Tu as gagné des étoiles !"
+    },
+    {
+      "id": "enc_bravo_pronounce",
+      "text": "Bravo ! Tu as très bien prononcé la lettre !"
+    },
+    {
+      "id": "enc_try_again",
+      "text": "Essaie encore, tu vas y arriver !"
+    },
+    {
+      "id": "enc_listen_again",
+      "text": "Écoute encore une fois, puis recommence doucement."
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ArrowLeft, CheckCircle2, Delete, Lightbulb, RotateCcw, Star, Volume2, XCircle } from 'lucide-react';
 import { ARABIC_LETTERS, ArabicWordChallenge, WORD_CHALLENGES } from '../../data/arabicCurriculum';
 import { useProgress } from '../../context/ProgressContext';
-import { playSoundEffect, speakArabicText } from '../../utils/soundEngine';
+import { playSoundEffect, playVoiceCue, speakArabicText, stopAllAudioPlayback } from '../../utils/soundEngine';
 import { SafeImage } from '../SafeImage';
 import { StoryIllustration } from '../StoryIllustration';
 
@@ -77,7 +77,18 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
     setEarnedStars(0);
     setSolvedCount(0);
     setPhase('PLAYING');
-    startRound(chosen[0], includeDistractors);
+    setBank(buildBank(chosen[0], includeDistractors));
+    setPlaced([]);
+    setStatus('idle');
+    playVoiceCue('cue_build_word', {
+      enabled: progress.soundEnabled,
+      onEnd: () => {
+        speakArabicText(chosen[0].arabicWord, {
+          enabled: progress.soundEnabled,
+          style: 'word',
+        });
+      },
+    });
   };
 
   const usedUids = useMemo(() => new Set(placed.map((p) => p.uid)), [placed]);
@@ -136,6 +147,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
       awardStars(total, `Atelier des Mots terminé (${solvedCount}/${deck.length}) !`);
       incrementGamesPlayed();
       playSoundEffect('fanfare', progress.soundEnabled);
+      playVoiceCue('enc_bravo_2', { enabled: progress.soundEnabled });
       setPhase('ROUND_SUMMARY');
     } else {
       const nextIdx = idx + 1;
@@ -272,7 +284,10 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
       {/* Top HUD */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-3 sm:mb-4 pb-3 border-b border-[#E2E8F0]">
         <button
-          onClick={() => setPhase('INTRO')}
+          onClick={() => {
+            stopAllAudioPlayback();
+            setPhase('INTRO');
+          }}
           className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-4 h-4" />

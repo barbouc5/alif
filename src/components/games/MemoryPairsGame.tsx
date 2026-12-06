@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, CheckCircle2, RotateCcw, Star } from 'lucide-react';
 import { WORD_CHALLENGES, IllustrationId } from '../../data/arabicCurriculum';
 import { useProgress } from '../../context/ProgressContext';
-import { playSoundEffect, speakArabicText } from '../../utils/soundEngine';
+import { playSoundEffect, playVoiceCue, speakArabicText, stopAllAudioPlayback } from '../../utils/soundEngine';
 import { StoryIllustration } from '../StoryIllustration';
 
 type GamePhase = 'INTRO' | 'PLAYING' | 'ROUND_SUMMARY';
@@ -83,6 +83,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
     setEarnedStars(0);
     setPhase('PLAYING');
     playSoundEffect('pop', progress.soundEnabled);
+    playVoiceCue('cue_memory_pairs', { enabled: progress.soundEnabled });
   };
 
   const handleCardClick = (card: MemoryCard) => {
@@ -123,6 +124,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
           incrementGamesPlayed();
           timeoutRef.current = window.setTimeout(() => {
             playSoundEffect('fanfare', progress.soundEnabled);
+            playVoiceCue('enc_bravo_2', { enabled: progress.soundEnabled });
             setPhase('ROUND_SUMMARY');
           }, 700);
         }
@@ -237,6 +239,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
         <button
           onClick={() => {
             if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
+            stopAllAudioPlayback();
             setPhase('INTRO');
           }}
           className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"

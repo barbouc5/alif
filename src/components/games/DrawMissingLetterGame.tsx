@@ -22,7 +22,7 @@ import {
 import { ARABIC_LETTERS, ArabicLetter } from '../../data/arabicCurriculum';
 import { getWordsForLetter, SlateWordItem } from '../../data/wordSlateBank';
 import { useProgress } from '../../context/ProgressContext';
-import { playSoundEffect, speakArabicText } from '../../utils/soundEngine';
+import { playSoundEffect, playVoiceCue, speakArabicText } from '../../utils/soundEngine';
 import { StoryIllustration } from '../StoryIllustration';
 
 type SlatePhase = 'PICK_LETTER' | 'DRAW_WORD';
@@ -133,6 +133,9 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
     speakArabicText(currentWord.arabicWord, {
       enabled: progress.soundEnabled,
       style: 'word',
+      onEnd: () => {
+        playVoiceCue('enc_bravo_1', { enabled: progress.soundEnabled });
+      },
     });
     awardStars(3, `Mot « ${currentWord.french} » complété à la main !`);
     markLetterMastered(selectedLetter.id);
@@ -157,18 +160,28 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
     setPhase('DRAW_WORD');
     setOpenDrawer(null);
 
-    speakArabicText(letter.arabicName, {
-      enabled: progress.soundEnabled,
-      style: 'letter',
-      onEnd: () => {
-        if (chosenWord) {
-          speakArabicText(chosenWord.arabicWord, {
-            enabled: progress.soundEnabled,
-            style: 'word',
-          });
-        }
-      },
-    });
+    const playTarget = () =>
+      speakArabicText(letter.arabicName, {
+        enabled: progress.soundEnabled,
+        style: 'letter',
+        onEnd: () => {
+          if (chosenWord) {
+            speakArabicText(chosenWord.arabicWord, {
+              enabled: progress.soundEnabled,
+              style: 'word',
+            });
+          }
+        },
+      });
+
+    if (phase === 'PICK_LETTER') {
+      playVoiceCue('cue_draw_missing', {
+        enabled: progress.soundEnabled,
+        onEnd: playTarget,
+      });
+    } else {
+      playTarget();
+    }
   };
 
   const handleRandomLetter = () => {

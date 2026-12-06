@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { ARABIC_LETTERS, ArabicLetter } from '../../data/arabicCurriculum';
 import { useProgress } from '../../context/ProgressContext';
-import { playSoundEffect, speakArabicText } from '../../utils/soundEngine';
+import { playSoundEffect, playVoiceCue, speakArabicText } from '../../utils/soundEngine';
 
 type BoardRange = 'all' | 'g1' | 'g2' | 'g3' | 'g4';
 type BoardState = 'ORDERED' | 'SHUFFLED' | 'SOLVED';
@@ -87,6 +87,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
     setMoves(0);
     setEarnedStars(0);
     playSoundEffect('pop', progress.soundEnabled);
+    playVoiceCue('cue_alphabet_order', { enabled: progress.soundEnabled });
   };
 
   const handleResetOrdered = () => {
@@ -115,6 +116,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
       setBoardState('SOLVED');
       setEarnedStars(reward);
       playSoundEffect('fanfare', progress.soundEnabled);
+      playVoiceCue('enc_bravo_2', { enabled: progress.soundEnabled });
       awardStars(
         reward,
         range === 'all'

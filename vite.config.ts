@@ -56,13 +56,13 @@ export default defineConfig(() => {
               urlPattern: ({ url, sameOrigin, request }) =>
                 sameOrigin &&
                 request.method === 'GET' &&
-                url.pathname === '/api/tts',
+                url.pathname.startsWith('/audio/'),
               handler: 'CacheFirst',
               options: {
-                cacheName: 'tts-api-wav-cache',
+                cacheName: 'static-audio-pack-cache',
                 expiration: {
                   maxEntries: 350,
-                  maxAgeSeconds: 60 * 60 * 24 * 180,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
                 },
                 cacheableResponse: {
                   statuses: [200],

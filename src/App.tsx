@@ -16,7 +16,7 @@ import { DrawMissingLetterGame } from './components/games/DrawMissingLetterGame'
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { OfflineAudioPackControl } from './components/OfflineAudioPackControl';
 import { PWAInstallButton } from './components/PWAInstallButton';
-import { playSoundEffect } from './utils/soundEngine';
+import { playSoundEffect, stopAllAudioPlayback } from './utils/soundEngine';
 
 const NAV_ITEMS: Array<{
   id: AppSection;
@@ -39,6 +39,7 @@ const AppShell: React.FC = () => {
   const [huntChapter, setHuntChapter] = useState<number | 'all'>(1);
 
   const handleNavigate = (next: AppSection) => {
+    stopAllAudioPlayback();
     setActiveGame(null);
     setTraceLetterId(undefined);
     setSection(next);
@@ -48,12 +49,18 @@ const AppShell: React.FC = () => {
     game: GameId,
     options?: { letterId?: string; chapter?: number | 'all' }
   ) => {
+    stopAllAudioPlayback();
     setTraceLetterId(options?.letterId);
     if (options?.chapter !== undefined) {
       setHuntChapter(options.chapter);
     }
     setSection('games');
     setActiveGame(game);
+  };
+
+  const handleExitGame = () => {
+    stopAllAudioPlayback();
+    setActiveGame(null);
   };
 
   return (
@@ -154,21 +161,21 @@ const AppShell: React.FC = () => {
         {activeGame === 'letter-hunt' ? (
           <LetterHuntGame
             initialChapter={huntChapter}
-            onBack={() => setActiveGame(null)}
+            onBack={handleExitGame}
           />
         ) : activeGame === 'word-builder' ? (
-          <WordBuilderGame onBack={() => setActiveGame(null)} />
+          <WordBuilderGame onBack={handleExitGame} />
         ) : activeGame === 'calligraphy' ? (
           <CalligraphyTraceGame
             initialLetterId={traceLetterId}
-            onBack={() => setActiveGame(null)}
+            onBack={handleExitGame}
           />
         ) : activeGame === 'memory' ? (
-          <MemoryPairsGame onBack={() => setActiveGame(null)} />
+          <MemoryPairsGame onBack={handleExitGame} />
         ) : activeGame === 'alphabet-order' ? (
-          <AlphabetOrderGame onBack={() => setActiveGame(null)} />
+          <AlphabetOrderGame onBack={handleExitGame} />
         ) : activeGame === 'draw-word' ? (
-          <DrawMissingLetterGame onBack={() => setActiveGame(null)} />
+          <DrawMissingLetterGame onBack={handleExitGame} />
         ) : section === 'home' ? (
           <HomeView
             onNavigate={handleNavigate}
@@ -211,6 +218,8 @@ const AppShell: React.FC = () => {
                 toggleSound();
                 if (nextEnabled) {
                   playSoundEffect('success', true);
+                } else {
+                  stopAllAudioPlayback();
                 }
               }}
               className="inline-flex items-center gap-1.5 px-3 min-h-[40px] py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:bg-[#EEF2F6] text-[#334155] font-medium transition-colors whitespace-nowrap"

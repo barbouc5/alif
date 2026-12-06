@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { ARABIC_LETTERS, ArabicLetter } from '../../data/arabicCurriculum';
 import { useProgress } from '../../context/ProgressContext';
-import { playSoundEffect, speakArabicText } from '../../utils/soundEngine';
+import { playSoundEffect, playVoiceCue, speakArabicText } from '../../utils/soundEngine';
 import { SafeImage } from '../SafeImage';
 
 type GamePhase = 'INTRO' | 'PLAYING';
@@ -122,6 +122,9 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
           speakArabicText(currentLetter.arabicName, {
             enabled: progress.soundEnabled,
             style: 'letter',
+            onEnd: () => {
+              playVoiceCue('enc_bravo_1', { enabled: progress.soundEnabled });
+            },
           });
           awardStars(3, `Tracé réussi pour ${currentLetter.nameFr} !`);
           markLetterMastered(currentLetter.id);
@@ -262,6 +265,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
               <button
                 onClick={() => {
                   playSoundEffect('pop', progress.soundEnabled);
+                  playVoiceCue('cue_trace_letter', { enabled: progress.soundEnabled });
                   setPhase('PLAYING');
                 }}
                 className="min-h-[44px] px-5 py-2.5 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"

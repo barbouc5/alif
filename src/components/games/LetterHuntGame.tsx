@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, CheckCircle2, RotateCcw, Star, Volume2, XCircle } from 'lucide-react';
 import { ARABIC_LETTERS, ArabicLetter, CHAPTERS } from '../../data/arabicCurriculum';
 import { useProgress } from '../../context/ProgressContext';
-import { playSoundEffect, speakArabicText } from '../../utils/soundEngine';
+import { playSoundEffect, playVoiceCue, speakArabicText, stopAllAudioPlayback } from '../../utils/soundEngine';
 import { SafeImage } from '../SafeImage';
 import { StoryIllustration } from '../StoryIllustration';
 
@@ -219,9 +219,13 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
     setEarnedStarsInRun(0);
     setPhase('PLAYING');
     if (built[0]) {
-      speakArabicText(built[0].spokenText, {
+      playVoiceCue('cue_find_letter', {
         enabled: progress.soundEnabled,
-        style: built[0].speechStyle,
+        onEnd: () =>
+          speakArabicText(built[0].spokenText, {
+            enabled: progress.soundEnabled,
+            style: built[0].speechStyle,
+          }),
       });
     } else {
       playSoundEffect('pop', progress.soundEnabled);
@@ -236,6 +240,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       awardStars(totalAward, `Chasse aux Lettres terminée (${nextCorrectCount}/${TOTAL_ROUNDS}) !`);
       incrementGamesPlayed();
       playSoundEffect('fanfare', progress.soundEnabled);
+      playVoiceCue('enc_bravo_2', { enabled: progress.soundEnabled });
       setPhase('ROUND_SUMMARY');
     } else {
       const nextIdx = roundIdx + 1;
@@ -470,6 +475,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
         <button
           onClick={() => {
             if (timerRef.current) window.clearTimeout(timerRef.current);
+            stopAllAudioPlayback();
             setPhase('INTRO');
           }}
           className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"

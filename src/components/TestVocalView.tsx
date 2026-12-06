@@ -20,6 +20,7 @@ import { ARABIC_LETTERS, ArabicLetter } from '../data/arabicCurriculum';
 import { useProgress } from '../context/ProgressContext';
 import {
   playSoundEffect,
+  playVoiceCue,
   preloadArabicSpeech,
   speakArabicText,
 } from '../utils/soundEngine';
@@ -157,6 +158,7 @@ export const TestVocalView: React.FC = () => {
 
       if (result.status === 'correct') {
         playSoundEffect('success', progress.soundEnabled);
+        playVoiceCue('enc_bravo_pronounce', { enabled: progress.soundEnabled });
         setCorrectCount((prev) => prev + 1);
         setAttemptsCount((prev) => prev + 1);
         setSessionSolvedIds((prev) => {
@@ -167,10 +169,12 @@ export const TestVocalView: React.FC = () => {
         });
       } else if (result.status === 'incorrect') {
         playSoundEffect('tryAgain', progress.soundEnabled);
+        playVoiceCue('enc_try_again', { enabled: progress.soundEnabled });
         setAttemptsCount((prev) => prev + 1);
       } else {
         // Uncertain or silence: gently prompt retry WITHOUT counting an error
         playSoundEffect('pop', progress.soundEnabled);
+        playVoiceCue('enc_listen_again', { enabled: progress.soundEnabled });
       }
     },
     [awardStars, markLetterMastered, progress.soundEnabled]
@@ -809,6 +813,15 @@ export const TestVocalView: React.FC = () => {
                 >
                   <Volume2 className="w-5 h-5 shrink-0" />
                   <span>Écouter la lettre</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => playVoiceCue('cue_speak_now', { enabled: progress.soundEnabled })}
+                  className="min-h-[48px] px-4 py-2.5 rounded-xl bg-white hover:bg-[#F1F5F9] border border-[#CBD5E1] text-[#334155] text-sm font-bold inline-flex items-center gap-2 transition-colors active:scale-[0.98]"
+                >
+                  <Volume2 className="w-4 h-4 text-[#0284C7] shrink-0" />
+                  <span>Consigne</span>
                 </button>
 
                 <button
