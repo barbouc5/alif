@@ -1,4 +1,5 @@
 import {
+  buildTtsRequestUrl,
   getCachedWav,
   makeAudioCacheKey,
   putCachedWav,
@@ -11,11 +12,27 @@ let activeHtmlAudio: HTMLAudioElement | null = null;
 let activeHtmlAudioUrl: string | null = null;
 let playbackRequestSeq = 0;
 let unlockAttached = false;
+let silentBufferPlayed = false;
 let serverTtsCooldownUntil = 0;
 let cachedSpeechVoices: SpeechSynthesisVoice[] = [];
 
+export type ArabicSpeechStyle = 'letter' | 'vowel' | 'word';
+export type ListenCueType = 'fatha' | 'kasra' | 'damma' | 'word';
+
+export interface SpeakOptions {
+  enabled?: boolean;
+  style?: ArabicSpeechStyle;
+  cue?: ListenCueType;
+  onEnd?: () => void;
+}
+
+interface LoadedAudioAsset {
+  wavBytes: ArrayBuffer;
+  decoded: AudioBuffer | null;
+}
+
 const decodedTtsCache = new Map<string, AudioBuffer>();
-const inflightTtsRequests = new Map<string, Promise<ArrayBuffer | null>>();
+const inflightLoads = new Map<string, Promise<LoadedAudioAsset | null>>();
 
 function refreshSpeechVoices(): void {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
@@ -45,6 +62,35 @@ function createOrGetContext(): AudioContext | null {
   return audioCtx;
 }
 
+/**
+ * Unlocks AudioContext synchronously inside a user tap/pointer gesture so that
+ * async playback completing seconds later (e.g. after a first TTS fetch on tablet)
+ * is not blocked by Android / Fire OS / iOS autoplay restrictions.
+ */
+function primeAudioContextInGesture(): AudioContext | null {
+  const ctx = createOrGetContext();
+  if (!ctx) return null;
+
+  if (ctx.state === 'suspended') {
+    ctx.resume().catch(() => {});
+  }
+
+  if (!silentBufferPlayed) {
+    try {
+      const buffer = ctx.createBuffer(1, 1, 22050);
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(ctx.destination);
+      source.start(0);
+      silentBufferPlayed = true;
+    } catch {
+      // Ignore if context cannot start yet
+    }
+  }
+
+  return ctx;
+}
+
 export function initAudioUnlock(): void {
   if (typeof window === 'undefined' || unlockAttached) return;
   unlockAttached = true;
@@ -55,14 +101,12 @@ export function initAudioUnlock(): void {
   }
 
   const unlock = () => {
-    const ctx = createOrGetContext();
-    if (ctx && ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
-    }
+    primeAudioContextInGesture();
     refreshSpeechVoices();
   };
 
   window.addEventListener('pointerdown', unlock, { passive: true });
+  window.addEventListener('touchstart', unlock, { passive: true });
   window.addEventListener('keydown', unlock, { passive: true });
 }
 
@@ -110,6 +154,7 @@ export type SoundEffectType = 'pop' | 'success' | 'tryAgain' | 'unlock' | 'fanfa
 
 export function playSoundEffect(type: SoundEffectType, enabled = true): void {
   if (!enabled) return;
+  primeAudioContextInGesture();
 
   void ensureRunningAudio().then((audio) => {
     if (!audio) return;
@@ -136,16 +181,6 @@ export function playSoundEffect(type: SoundEffectType, enabled = true): void {
       });
     }
   });
-}
-
-export type ArabicSpeechStyle = 'letter' | 'vowel' | 'word';
-export type ListenCueType = 'fatha' | 'kasra' | 'damma' | 'word';
-
-export interface SpeakOptions {
-  enabled?: boolean;
-  style?: ArabicSpeechStyle;
-  cue?: ListenCueType;
-  onEnd?: () => void;
 }
 
 function stopCurrentTtsPlayback(): void {
@@ -249,40 +284,115 @@ async function fetchArabicTtsWav(
     return null;
   }
 
-  const key = makeAudioCacheKey(text, style);
-  const existing = inflightTtsRequests.get(key);
-  if (existing) {
-    const buf = await existing;
-    return buf ? buf.slice(0) : null;
-  }
+  const url = buildTtsRequestUrl(text, style);
 
-  const reqPromise = (async () => {
+  for (let attempt = 0; attempt < 2; attempt++) {
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 3800);
+    const timer = window.setTimeout(() => controller.abort(), 12_000);
     try {
-      const res = await fetch('/api/tts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, style }),
+      const res = await fetch(url, {
+        method: 'GET',
         signal: controller.signal,
       });
-      if (res.status === 429 || res.status === 503) {
-        serverTtsCooldownUntil = Date.now() + 45_000;
+
+      if (res.status === 429) {
+        serverTtsCooldownUntil = Date.now() + 8_000;
         return null;
       }
-      if (!res.ok) return null;
-      return await res.arrayBuffer();
+
+      if (res.ok) {
+        const buf = await res.arrayBuffer();
+        if (buf.byteLength > 44) {
+          return buf;
+        }
+      }
     } catch {
-      return null;
+      // Retry once on transient network hiccup or timeout
     } finally {
       window.clearTimeout(timer);
-      inflightTtsRequests.delete(key);
+    }
+
+    if (attempt === 0) {
+      await new Promise((r) => setTimeout(r, 400));
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Ensures the WAV clip for (text, style) is fetched, saved into IndexedDB & CacheStorage,
+ * and decoded into memory. Detached from playback cancellation so even if the user taps
+ * a second time or navigates away during tap #1, the download finishes and caches locally
+ * so tap #2 (and offline taps later) play instantaneously from cache.
+ */
+async function ensureAudioLoadedAndDecoded(
+  cleanText: string,
+  style: ArabicSpeechStyle,
+  ctxHint: AudioContext | null
+): Promise<LoadedAudioAsset | null> {
+  const cacheKey = makeAudioCacheKey(cleanText, style);
+
+  const existingInflight = inflightLoads.get(cacheKey);
+  if (existingInflight) {
+    return existingInflight;
+  }
+
+  const task = (async (): Promise<LoadedAudioAsset | null> => {
+    try {
+      let wavBytes = await getCachedWav(cacheKey);
+
+      if (!wavBytes || wavBytes.byteLength <= 44) {
+        wavBytes = await fetchArabicTtsWav(cleanText, style);
+        if (wavBytes && wavBytes.byteLength > 44) {
+          // Await persistence BEFORE resolving so tap #2 is guaranteed to find it in cache
+          await putCachedWav(cacheKey, wavBytes.slice(0));
+        }
+      }
+
+      if (!wavBytes || wavBytes.byteLength <= 44) {
+        return null;
+      }
+
+      let decoded = decodedTtsCache.get(cacheKey) || null;
+      if (!decoded) {
+        const ctx = ctxHint || createOrGetContext();
+        if (ctx) {
+          try {
+            decoded = await ctx.decodeAudioData(wavBytes.slice(0));
+            decodedTtsCache.set(cacheKey, decoded);
+          } catch {
+            decoded = null;
+          }
+        }
+      }
+
+      return { wavBytes, decoded };
+    } finally {
+      inflightLoads.delete(cacheKey);
     }
   })();
 
-  inflightTtsRequests.set(key, reqPromise);
-  const result = await reqPromise;
-  return result ? result.slice(0) : null;
+  inflightLoads.set(cacheKey, task);
+  return task;
+}
+
+/**
+ * Quietly preloads & decodes a specific Arabic clip into local cache (no playback).
+ * Useful when displaying a letter so the speaker button is ready offline or on first tap.
+ */
+export async function preloadArabicSpeech(
+  arabicText: string,
+  style: ArabicSpeechStyle = 'letter'
+): Promise<boolean> {
+  const cleanText = arabicText.trim();
+  if (!cleanText) return false;
+
+  const cacheKey = makeAudioCacheKey(cleanText, style);
+  if (decodedTtsCache.has(cacheKey)) return true;
+
+  const loaded = await ensureAudioLoadedAndDecoded(cleanText, style, createOrGetContext());
+  return Boolean(loaded && (loaded.decoded || loaded.wavBytes.byteLength > 44));
 }
 
 function tryBrowserNativeArabicSpeech(
@@ -357,17 +467,14 @@ export function speakArabicText(
     return false;
   }
 
-  // Eagerly unlock AudioContext synchronously inside the user gesture
-  const ctx = createOrGetContext();
-  if (ctx && ctx.state === 'suspended') {
-    ctx.resume().catch(() => {});
-  }
+  // Unlock AudioContext synchronously inside user gesture before any async awaits
+  const ctx = primeAudioContextInGesture();
 
   const reqSeq = ++playbackRequestSeq;
   const cleanText = arabicText.trim();
   const cacheKey = makeAudioCacheKey(cleanText, style);
 
-  // Fast synchronous path if already decoded in RAM
+  // 1. Fast synchronous path if already decoded in RAM
   const memBuffer = decodedTtsCache.get(cacheKey);
   if (memBuffer && ctx) {
     if (ctx.state === 'running') {
@@ -381,58 +488,46 @@ export function speakArabicText(
     return true;
   }
 
+  // 2. Start or join detached loader (cache -> GET /api/tts -> save to cache -> decode)
+  const loadPromise = ensureAudioLoadedAndDecoded(cleanText, style, ctx);
+
   void (async () => {
     const audio = await ensureRunningAudio();
-    if (reqSeq !== playbackRequestSeq) return;
+    const asset = await loadPromise;
+    if (reqSeq !== playbackRequestSeq) {
+      // A newer tap superseded playback, but `loadPromise` still saved the audio to cache!
+      return;
+    }
 
-    // 1. Check persistent IndexedDB cache first (instant & offline)
-    const persistedWav = await getCachedWav(cacheKey);
-    if (reqSeq !== playbackRequestSeq) return;
-
-    if (persistedWav && persistedWav.byteLength > 44) {
-      if (audio) {
+    if (asset) {
+      let decoded = asset.decoded || decodedTtsCache.get(cacheKey) || null;
+      if (!decoded && audio && asset.wavBytes.byteLength > 44) {
         try {
-          const decoded = await audio.ctx.decodeAudioData(persistedWav.slice(0));
-          if (reqSeq !== playbackRequestSeq) return;
+          decoded = await audio.ctx.decodeAudioData(asset.wavBytes.slice(0));
           decodedTtsCache.set(cacheKey, decoded);
-          playDecodedBuffer(audio.ctx, audio.dest, decoded, onEnd);
-          return;
         } catch {
-          // Try HTMLAudio fallback below
+          decoded = null;
         }
       }
-      if (await playWavViaHtmlAudio(persistedWav.slice(0), onEnd)) {
+
+      if (reqSeq !== playbackRequestSeq) return;
+
+      if (decoded && audio) {
+        playDecodedBuffer(audio.ctx, audio.dest, decoded, onEnd);
         return;
+      }
+
+      if (asset.wavBytes.byteLength > 44) {
+        if (await playWavViaHtmlAudio(asset.wavBytes.slice(0), onEnd)) {
+          return;
+        }
       }
       if (reqSeq !== playbackRequestSeq) return;
     }
 
-    // 2. Fetch from server TTS if online and not in quota cooldown
-    const wavBytes = await fetchArabicTtsWav(cleanText, style);
-    if (reqSeq !== playbackRequestSeq) return;
-
-    if (wavBytes && wavBytes.byteLength > 44) {
-      void putCachedWav(cacheKey, wavBytes);
-      if (audio) {
-        try {
-          const decoded = await audio.ctx.decodeAudioData(wavBytes.slice(0));
-          if (reqSeq !== playbackRequestSeq) return;
-          decodedTtsCache.set(cacheKey, decoded);
-          playDecodedBuffer(audio.ctx, audio.dest, decoded, onEnd);
-          return;
-        } catch {
-          // Try HTMLAudio fallback below
-        }
-      }
-      if (await playWavViaHtmlAudio(wavBytes.slice(0), onEnd)) {
-        return;
-      }
-      if (reqSeq !== playbackRequestSeq) return;
-    }
-
-    // 3. Fallback to native Arabic OS speech or clear audible cue
+    // 3. Fallback to native Arabic OS speech or soft cue when completely offline & uncached
     if (!tryBrowserNativeArabicSpeech(cleanText, enabled, onEnd)) {
-      playSoundEffect('success', enabled);
+      playSoundEffect('pop', enabled);
       onEnd?.();
     }
   })();

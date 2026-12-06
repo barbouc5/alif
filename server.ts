@@ -1,11 +1,11 @@
 import 'dotenv/config';
-import express from 'express';
+import express, { Request, Response } from 'express';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -18,6 +18,17 @@ const ttsAi = process.env.GEMINI_API_KEY
   ? new GoogleGenAI({
       apiKey: process.env.GEMINI_API_KEY,
       apiVersion: 'v1beta',
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    })
+  : null;
+
+const evalAi = process.env.GEMINI_API_KEY
+  ? new GoogleGenAI({
+      apiKey: process.env.GEMINI_API_KEY,
       httpOptions: {
         headers: {
           'User-Agent': 'aistudio-build',
@@ -118,7 +129,7 @@ async function generateTtsWithModel(
   if (!ttsAi) return null;
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 5500);
+  const timeoutId = setTimeout(() => controller.abort(), 9500);
 
   try {
     const response = await ttsAi.models.generateContent({
@@ -156,94 +167,224 @@ async function generateTtsWithModel(
   }
 }
 
-async function startServer() {
-  const app = express();
-  app.use(express.json({ limit: '16kb' }));
+async function handleTtsRequest(
+  rawText: unknown,
+  styleKind: unknown,
+  res: Response
+): Promise<void> {
+  if (typeof rawText !== 'string') {
+    res.status(400).json({ error: 'Le texte arabe est requis.' });
+    return;
+  }
 
-  app.post('/api/tts', async (req, res) => {
-    const rawText = req.body?.text;
-    const styleKind = req.body?.style;
+  const text = rawText.trim();
+  if (text.length === 0 || text.length > 120 || !ARABIC_CHAR_REGEX.test(text)) {
+    res.status(400).json({ error: 'Texte arabe invalide.' });
+    return;
+  }
 
-    if (typeof rawText !== 'string') {
-      res.status(400).json({ error: 'Le texte arabe est requis.' });
-      return;
-    }
+  const validKind =
+    styleKind === 'letter' || styleKind === 'vowel' || styleKind === 'word'
+      ? styleKind
+      : 'word';
 
-    const text = rawText.trim();
-    if (text.length === 0 || text.length > 120 || !ARABIC_CHAR_REGEX.test(text)) {
-      res.status(400).json({ error: 'Texte arabe invalide.' });
-      return;
-    }
+  const cacheKey = `${validKind}:${text}`;
+  const cached = getCachedAudio(cacheKey);
+  if (cached) {
+    res.setHeader('Content-Type', 'audio/wav');
+    res.setHeader('Cache-Control', 'public, max-age=604800');
+    res.send(cached);
+    return;
+  }
 
-    const validKind =
-      styleKind === 'letter' || styleKind === 'vowel' || styleKind === 'word'
-        ? styleKind
-        : 'word';
+  if (!ttsAi) {
+    res.status(503).json({
+      error: 'Clé GEMINI_API_KEY absente sur le serveur.',
+    });
+    return;
+  }
 
-    const cacheKey = `${validKind}:${text}`;
-    const cached = getCachedAudio(cacheKey);
-    if (cached) {
-      res.setHeader('Content-Type', 'audio/wav');
-      res.setHeader('Cache-Control', 'public, max-age=86400');
-      res.send(cached);
-      return;
-    }
+  if (Date.now() < quotaCooldownUntil) {
+    res.status(429).json({
+      error: 'Quota vocal temporairement atteint.',
+    });
+    return;
+  }
 
-    if (!ttsAi) {
-      res.status(503).json({
-        error: 'Clé GEMINI_API_KEY absente sur le serveur.',
-      });
-      return;
-    }
+  const stylePrompt =
+    validKind === 'letter'
+      ? 'Warm, cheerful native Modern Standard Arabic teacher for children. Pronounce only this Arabic letter name slowly and clearly in pure Arabic.'
+      : validKind === 'vowel'
+      ? 'Warm, cheerful native Modern Standard Arabic teacher for children. Pronounce only this single Arabic syllable with its exact short vowel clearly and slowly in pure Arabic.'
+      : 'Warm, cheerful native Modern Standard Arabic teacher for children. Pronounce only this Arabic word clearly and naturally in pure Modern Standard Arabic.';
 
-    if (Date.now() < quotaCooldownUntil) {
-      res.status(429).json({
-        error: 'Quota vocal temporairement atteint.',
-      });
-      return;
-    }
+  const modelsToTry = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'];
+  let lastError: unknown = null;
 
-    const stylePrompt =
-      validKind === 'letter'
-        ? 'Warm, cheerful native Modern Standard Arabic teacher for children. Pronounce only this Arabic letter name slowly and clearly in pure Arabic.'
-        : validKind === 'vowel'
-        ? 'Warm, cheerful native Modern Standard Arabic teacher for children. Pronounce only this single Arabic syllable with its exact short vowel clearly and slowly in pure Arabic.'
-        : 'Warm, cheerful native Modern Standard Arabic teacher for children. Pronounce only this Arabic word clearly and naturally in pure Modern Standard Arabic.';
-
-    const modelsToTry = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'];
-    let lastError: unknown = null;
-
-    for (const model of modelsToTry) {
-      try {
-        const wavBuffer = await generateTtsWithModel(model, text, stylePrompt);
-        if (wavBuffer && wavBuffer.byteLength > 44) {
-          setCachedAudio(cacheKey, wavBuffer);
-          res.setHeader('Content-Type', 'audio/wav');
-          res.setHeader('Cache-Control', 'public, max-age=86400');
-          res.send(wavBuffer);
-          return;
-        }
-      } catch (err) {
-        lastError = err;
-        if (!isQuotaError(err)) {
-          break;
-        }
+  for (const model of modelsToTry) {
+    try {
+      const wavBuffer = await generateTtsWithModel(model, text, stylePrompt);
+      if (wavBuffer && wavBuffer.byteLength > 44) {
+        setCachedAudio(cacheKey, wavBuffer);
+        res.setHeader('Content-Type', 'audio/wav');
+        res.setHeader('Cache-Control', 'public, max-age=604800');
+        res.send(wavBuffer);
+        return;
+      }
+    } catch (err) {
+      lastError = err;
+      if (!isQuotaError(err)) {
+        break;
       }
     }
+  }
 
-    if (isQuotaError(lastError)) {
-      quotaCooldownUntil = Date.now() + 30_000;
-      res.status(429).json({
-        error: 'Quota vocal temporairement atteint.',
-      });
+  if (isQuotaError(lastError)) {
+    quotaCooldownUntil = Date.now() + 15_000;
+    res.status(429).json({
+      error: 'Quota vocal temporairement atteint.',
+    });
+    return;
+  }
+
+  const msg = lastError instanceof Error ? lastError.message : String(lastError || 'unknown');
+  console.error('Erreur TTS Gemini:', msg);
+  res.status(502).json({
+    error: 'Impossible de générer la prononciation arabe.',
+  });
+}
+
+async function startServer() {
+  const app = express();
+  app.use(express.json({ limit: '4mb' }));
+
+  app.get('/api/tts', async (req: Request, res: Response) => {
+    await handleTtsRequest(req.query.text, req.query.style, res);
+  });
+
+  app.post('/api/tts', async (req: Request, res: Response) => {
+    await handleTtsRequest(req.body?.text, req.body?.style, res);
+  });
+
+  // In-memory transient pronunciation evaluator (audio is never stored on disk)
+  app.post('/api/evaluate-pronunciation', async (req: Request, res: Response) => {
+    const { audioBase64, mimeType, letter, arabicName, nameFr, phonetic } = req.body || {};
+
+    if (
+      typeof audioBase64 !== 'string' ||
+      audioBase64.length < 32 ||
+      audioBase64.length > 3_500_000 ||
+      typeof letter !== 'string' ||
+      typeof arabicName !== 'string' ||
+      typeof nameFr !== 'string'
+    ) {
+      res.status(400).json({ error: 'Données audio ou lettre invalides.' });
       return;
     }
 
-    const msg = lastError instanceof Error ? lastError.message : String(lastError || 'unknown');
-    console.error('Erreur TTS Gemini:', msg);
-    res.status(502).json({
-      error: 'Impossible de générer la prononciation arabe.',
-    });
+    if (!evalAi) {
+      res.status(503).json({ error: 'Service d’analyse vocale indisponible.' });
+      return;
+    }
+
+    const safeMime =
+      typeof mimeType === 'string' && /^audio\/[a-z0-9.+-]+/i.test(mimeType)
+        ? mimeType.split(';')[0].trim()
+        : 'audio/webm';
+
+    try {
+      const prompt = [
+        `Tu es un professeur bienveillant de langue arabe pour enfants.`,
+        `Écoute attentivement l'enregistrement audio d'un élève (souvent une voix d'enfant).`,
+        `La lettre arabe attendue est : "${letter}" (nom arabe : "${arabicName}", nom français : "${nameFr}", son : "[${phonetic || ''}]").`,
+        `L'élève peut prononcer le nom complet de la lettre (ex: "${arabicName}") ou bien son son isolé (ex: "${phonetic || nameFr}").`,
+        `Règles d'évaluation strictes et justes :`,
+        `- Réponds status = "uncertain" si l'audio ne contient que du silence, un souffle, un bruit de fond ou un son trop bref/incompréhensible pour juger.`,
+        `- Réponds status = "correct" si l'élève prononce la lettre attendue de façon reconnaissable (sois tolérant sur l'accent ou l'articulation d'un jeune enfant tant que c'est bien cette lettre).`,
+        `- Réponds status = "incorrect" si l'élève prononce clairement une autre lettre ou un autre mot.`,
+        `- Ne conserve aucune donnée et réponds uniquement en JSON français simple pour un enfant.`,
+      ].join('\n');
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 11000);
+
+      try {
+        const response = await evalAi.models.generateContent({
+          model: 'gemini-4-hydrogen',
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                {
+                  inlineData: {
+                    mimeType: safeMime,
+                    data: audioBase64,
+                  },
+                },
+                { text: prompt },
+              ],
+            },
+          ],
+          config: {
+            abortSignal: controller.signal,
+            thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                status: {
+                  type: Type.STRING,
+                  description: 'Exactement "correct", "incorrect", ou "uncertain".',
+                },
+                heardSummary: {
+                  type: Type.STRING,
+                  description: 'Courte phrase bienveillante en français résumant ce qui a été entendu.',
+                },
+                tipFr: {
+                  type: Type.STRING,
+                  description: 'Court conseil simple pour aider l’enfant si besoin.',
+                },
+              },
+              required: ['status', 'heardSummary', 'tipFr'],
+            },
+          },
+        });
+
+        const raw = (response.text ?? '{}').trim();
+        const parsed = JSON.parse(raw) as {
+          status?: string;
+          heardSummary?: string;
+          tipFr?: string;
+        };
+
+        const normalizedStatus =
+          parsed.status === 'correct' || parsed.status === 'incorrect' || parsed.status === 'uncertain'
+            ? parsed.status
+            : 'uncertain';
+
+        res.json({
+          status: normalizedStatus,
+          heardSummary:
+            typeof parsed.heardSummary === 'string' && parsed.heardSummary.trim()
+              ? parsed.heardSummary.trim()
+              : '',
+          tipFr:
+            typeof parsed.tipFr === 'string' && parsed.tipFr.trim()
+              ? parsed.tipFr.trim()
+              : '',
+        });
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err || 'unknown');
+      if (isQuotaError(err)) {
+        res.status(429).json({ error: 'Limite temporaire d’analyse vocale atteinte.' });
+        return;
+      }
+      console.error('Erreur analyse vocale:', msg);
+      res.status(502).json({ error: 'Impossible d’analyser l’audio pour le moment.' });
+    }
   });
 
   if (!isProd) {
@@ -271,7 +412,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Serveur Alif & Compagnie prêt sur http://localhost:${PORT}`);
+    console.log(`Serveur Alif & MBA prêt sur http://localhost:${PORT}`);
   });
 }
 

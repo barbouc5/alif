@@ -25,6 +25,8 @@ export interface OfflinePackProgress {
 const DB_NAME = 'alif_offline_audio_v1';
 const DB_VERSION = 1;
 const STORE_NAME = 'wav_clips';
+const CACHE_STORAGE_NAME = 'alif-audio-wav-v1';
+const CACHE_KEY_PREFIX = '/__alif_audio_cache__/';
 export const AUDIO_CACHE_UPDATED_EVENT = 'alif-audio-cache-updated';
 
 interface StoredClip {
@@ -40,6 +42,18 @@ function notifyCacheUpdated(): void {
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(AUDIO_CACHE_UPDATED_EVENT));
   }
+}
+
+export function buildTtsRequestUrl(text: string, style: CachedSpeechStyle): string {
+  const params = new URLSearchParams({
+    style,
+    text: text.trim(),
+  });
+  return `/api/tts?${params.toString()}`;
+}
+
+function makeCacheStorageRequestUrl(key: string): string {
+  return `${CACHE_KEY_PREFIX}${encodeURIComponent(key)}`;
 }
 
 function openAudioDb(): Promise<IDBDatabase | null> {
@@ -72,35 +86,109 @@ function openAudioDb(): Promise<IDBDatabase | null> {
   return dbPromise;
 }
 
+async function getFromCacheStorage(key: string): Promise<ArrayBuffer | null> {
+  if (typeof window === 'undefined' || !('caches' in window)) return null;
+  try {
+    const cache = await window.caches.open(CACHE_STORAGE_NAME);
+    const match = await cache.match(makeCacheStorageRequestUrl(key));
+    if (!match || !match.ok) return null;
+    const buf = await match.arrayBuffer();
+    return buf.byteLength > 44 ? buf : null;
+  } catch {
+    return null;
+  }
+}
+
+async function putInCacheStorage(key: string, buffer: ArrayBuffer): Promise<void> {
+  if (typeof window === 'undefined' || !('caches' in window)) return;
+  try {
+    const cache = await window.caches.open(CACHE_STORAGE_NAME);
+    const res = new Response(buffer.slice(0), {
+      status: 200,
+      headers: {
+        'Content-Type': 'audio/wav',
+        'X-Alif-Audio-Key': encodeURIComponent(key),
+      },
+    });
+    await cache.put(makeCacheStorageRequestUrl(key), res);
+  } catch {
+    // Ignore Cache API quota/security errors on restricted WebViews
+  }
+}
+
+async function getKeysFromCacheStorage(): Promise<string[]> {
+  if (typeof window === 'undefined' || !('caches' in window)) return [];
+  try {
+    const cache = await window.caches.open(CACHE_STORAGE_NAME);
+    const requests = await cache.keys();
+    const out: string[] = [];
+    for (const req of requests) {
+      const idx = req.url.indexOf(CACHE_KEY_PREFIX);
+      if (idx !== -1) {
+        const encoded = req.url.slice(idx + CACHE_KEY_PREFIX.length);
+        try {
+          out.push(decodeURIComponent(encoded));
+        } catch {
+          // Ignore malformed key
+        }
+      }
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
 export function makeAudioCacheKey(text: string, style: CachedSpeechStyle): string {
-  return `${style}:${text}`;
+  return `${style}:${text.trim()}`;
+}
+
+export function hasMemoryCachedWav(key: string): boolean {
+  return fallbackMemoryStore.has(key);
 }
 
 export async function getCachedWav(key: string): Promise<ArrayBuffer | null> {
   const mem = fallbackMemoryStore.get(key);
-  if (mem) return mem.slice(0);
+  if (mem && mem.byteLength > 44) {
+    return mem.slice(0);
+  }
 
+  // 1. Try IndexedDB
   const db = await openAudioDb();
-  if (!db) return null;
+  if (db) {
+    const idbBuffer = await new Promise<ArrayBuffer | null>((resolve) => {
+      try {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.get(key);
+        req.onsuccess = () => {
+          const record = req.result as StoredClip | undefined;
+          if (record?.buffer && record.buffer.byteLength > 44) {
+            resolve(record.buffer.slice(0));
+          } else {
+            resolve(null);
+          }
+        };
+        req.onerror = () => resolve(null);
+      } catch {
+        resolve(null);
+      }
+    });
 
-  return new Promise((resolve) => {
-    try {
-      const tx = db.transaction(STORE_NAME, 'readonly');
-      const store = tx.objectStore(STORE_NAME);
-      const req = store.get(key);
-      req.onsuccess = () => {
-        const record = req.result as StoredClip | undefined;
-        if (record?.buffer && record.buffer.byteLength > 44) {
-          resolve(record.buffer.slice(0));
-        } else {
-          resolve(null);
-        }
-      };
-      req.onerror = () => resolve(null);
-    } catch {
-      resolve(null);
+    if (idbBuffer) {
+      fallbackMemoryStore.set(key, idbBuffer.slice(0));
+      return idbBuffer;
     }
-  });
+  }
+
+  // 2. Fallback to Browser Cache API mirror (reliable across PWA & Fire/Android WebViews)
+  const cacheApiBuffer = await getFromCacheStorage(key);
+  if (cacheApiBuffer) {
+    fallbackMemoryStore.set(key, cacheApiBuffer.slice(0));
+    return cacheApiBuffer;
+  }
+
+  return null;
 }
 
 export async function putCachedWav(key: string, buffer: ArrayBuffer): Promise<void> {
@@ -108,54 +196,61 @@ export async function putCachedWav(key: string, buffer: ArrayBuffer): Promise<vo
   const copy = buffer.slice(0);
   fallbackMemoryStore.set(key, copy);
 
-  const db = await openAudioDb();
-  if (!db) {
-    notifyCacheUpdated();
-    return;
-  }
+  const idbTask = (async () => {
+    const db = await openAudioDb();
+    if (!db) return;
+    await new Promise<void>((resolve) => {
+      try {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        const record: StoredClip = {
+          key,
+          buffer: copy.slice(0),
+          updatedAt: Date.now(),
+        };
+        const req = store.put(record);
+        req.onsuccess = () => resolve();
+        req.onerror = () => resolve();
+      } catch {
+        resolve();
+      }
+    });
+  })();
 
-  await new Promise<void>((resolve) => {
-    try {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      const store = tx.objectStore(STORE_NAME);
-      const record: StoredClip = {
-        key,
-        buffer: copy,
-        updatedAt: Date.now(),
-      };
-      const req = store.put(record);
-      req.onsuccess = () => resolve();
-      req.onerror = () => resolve();
-    } catch {
-      resolve();
-    }
-  });
+  const cacheApiTask = putInCacheStorage(key, copy);
 
+  await Promise.allSettled([idbTask, cacheApiTask]);
   notifyCacheUpdated();
 }
 
 export async function getCachedKeySet(): Promise<Set<string>> {
   const keys = new Set<string>(fallbackMemoryStore.keys());
-  const db = await openAudioDb();
-  if (!db) return keys;
 
-  return new Promise((resolve) => {
-    try {
-      const tx = db.transaction(STORE_NAME, 'readonly');
-      const store = tx.objectStore(STORE_NAME);
-      const req = store.getAllKeys();
-      req.onsuccess = () => {
-        const result = req.result as Array<IDBValidKey>;
-        for (const k of result) {
-          if (typeof k === 'string') keys.add(k);
+  const [idbKeys, cacheKeys] = await Promise.all([
+    (async () => {
+      const db = await openAudioDb();
+      if (!db) return [] as string[];
+      return new Promise<string[]>((resolve) => {
+        try {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.getAllKeys();
+          req.onsuccess = () => {
+            const result = req.result as Array<IDBValidKey>;
+            resolve(result.filter((k): k is string => typeof k === 'string'));
+          };
+          req.onerror = () => resolve([]);
+        } catch {
+          resolve([]);
         }
-        resolve(keys);
-      };
-      req.onerror = () => resolve(keys);
-    } catch {
-      resolve(keys);
-    }
-  });
+      });
+    })(),
+    getKeysFromCacheStorage(),
+  ]);
+
+  for (const k of idbKeys) keys.add(k);
+  for (const k of cacheKeys) keys.add(k);
+  return keys;
 }
 
 export function getFullAudioPackEntries(): AudioPackEntry[] {
@@ -222,16 +317,22 @@ async function fetchSingleClipWithRetry(
   entry: AudioPackEntry,
   signal?: AbortSignal
 ): Promise<ClipFetchResult> {
+  const url = buildTtsRequestUrl(entry.text, entry.style);
+
   for (let attempt = 0; attempt < 2; attempt++) {
     if (signal?.aborted) return { buffer: null, rateLimited: false };
+
+    const timeoutController = new AbortController();
+    const timer = window.setTimeout(() => timeoutController.abort(), 12_000);
+    const onExternalAbort = () => timeoutController.abort();
+    signal?.addEventListener('abort', onExternalAbort, { once: true });
+
     try {
-      const res = await fetch('/api/tts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: entry.text, style: entry.style }),
-        signal,
+      const res = await fetch(url, {
+        method: 'GET',
+        signal: timeoutController.signal,
       });
-      if (res.status === 429 || res.status === 503) {
+      if (res.status === 429) {
         return { buffer: null, rateLimited: true };
       }
       if (res.ok) {
@@ -242,7 +343,11 @@ async function fetchSingleClipWithRetry(
       }
     } catch {
       if (signal?.aborted) return { buffer: null, rateLimited: false };
+    } finally {
+      window.clearTimeout(timer);
+      signal?.removeEventListener('abort', onExternalAbort);
     }
+
     if (attempt === 0) {
       await new Promise((r) => setTimeout(r, 450));
     }

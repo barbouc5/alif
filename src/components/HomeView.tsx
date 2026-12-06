@@ -8,7 +8,7 @@ import { PWAInstallButton } from './PWAInstallButton';
 import { OfflineAudioPackControl } from './OfflineAudioPackControl';
 
 export type GameId = 'letter-hunt' | 'word-builder' | 'calligraphy' | 'memory' | 'alphabet-order' | 'draw-word';
-export type AppSection = 'home' | 'games' | 'alphabet' | 'draw' | 'chest';
+export type AppSection = 'home' | 'games' | 'alphabet' | 'draw' | 'vocal' | 'chest';
 
 interface HomeViewProps {
   onNavigate: (section: AppSection) => void;

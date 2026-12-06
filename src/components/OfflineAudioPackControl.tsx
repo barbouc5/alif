@@ -10,6 +10,7 @@ import { useOnlineStatus } from './OfflineIndicator';
 
 const APP_IMAGE_ASSETS = [
   '/src/assets/images/hero_arabic_mascot_1796453063479.jpg',
+  '/src/assets/images/game_arabic_challenge_1796500468925.jpg',
   '/src/assets/images/game_letter_hunt_1796453062443.jpg',
   '/src/assets/images/game_word_builder_1796453063457.jpg',
   '/src/assets/images/game_calligraphy_trace_1796453063879.jpg',

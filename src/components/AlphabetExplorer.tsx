@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { ARABIC_LETTERS, ArabicLetter } from '../data/arabicCurriculum';
 import { useProgress } from '../context/ProgressContext';
-import { speakArabicText } from '../utils/soundEngine';
+import { preloadArabicSpeech, speakArabicText } from '../utils/soundEngine';
 import { StoryIllustration } from './StoryIllustration';
 
 interface AlphabetExplorerProps {
@@ -49,6 +49,10 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
     ARABIC_LETTERS.find((l) => l.id === selectedId) || visibleLetters[0] || ARABIC_LETTERS[0];
 
   const isMastered = progress.masteredLetterIds.includes(selectedLetter.id);
+
+  useEffect(() => {
+    void preloadArabicSpeech(selectedLetter.arabicName, 'letter');
+  }, [selectedLetter.arabicName]);
 
   useEffect(() => {
     if (!isChaptersOpen) return;

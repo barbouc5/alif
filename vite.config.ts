@@ -53,6 +53,23 @@ export default defineConfig(() => {
           clientsClaim: true,
           runtimeCaching: [
             {
+              urlPattern: ({ url, sameOrigin, request }) =>
+                sameOrigin &&
+                request.method === 'GET' &&
+                url.pathname === '/api/tts',
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'tts-api-wav-cache',
+                expiration: {
+                  maxEntries: 350,
+                  maxAgeSeconds: 60 * 60 * 24 * 180,
+                },
+                cacheableResponse: {
+                  statuses: [200],
+                },
+              },
+            },
+            {
               urlPattern: ({ url, sameOrigin }) =>
                 sameOrigin &&
                 (url.pathname.startsWith('/src/assets/') ||

@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { BookOpen, Gamepad2, Gem, Home, Palette, Star, Volume2, VolumeX, X } from 'lucide-react';
+import { BookOpen, Gamepad2, Gem, Home, Mic, Palette, Star, Volume2, VolumeX, X } from 'lucide-react';
 import { ProgressProvider, useProgress } from './context/ProgressContext';
 import { AppSection, GameId, HomeView } from './components/HomeView';
 import { MiniGamesHub } from './components/MiniGamesHub';
 import { AlphabetExplorer } from './components/AlphabetExplorer';
 import { DrawAnimalsView } from './components/DrawAnimalsView';
+import { TestVocalView } from './components/TestVocalView';
 import { TreasureChestView } from './components/TreasureChestView';
 import { LetterHuntGame } from './components/games/LetterHuntGame';
 import { WordBuilderGame } from './components/games/WordBuilderGame';
@@ -26,6 +27,7 @@ const NAV_ITEMS: Array<{
   { id: 'games', label: 'Mini-jeux', icon: Gamepad2 },
   { id: 'alphabet', label: 'Abécédaire', icon: BookOpen },
   { id: 'draw', label: 'Dessiner', icon: Palette },
+  { id: 'vocal', label: 'Test Vocal', icon: Mic },
   { id: 'chest', label: 'Trésors', icon: Gem },
 ];
 
@@ -70,7 +72,7 @@ const AppShell: React.FC = () => {
           {/* Zone 2: Big Readable Finger-Friendly Menu Buttons (Landscape Tablet & Desktop) */}
           <nav
             aria-label="Navigation principale"
-            className="hidden md:flex items-center gap-2 lg:gap-3"
+            className="hidden md:flex items-center gap-1.5 lg:gap-2"
           >
             {NAV_ITEMS.map((link) => {
               const Icon = link.icon;
@@ -79,13 +81,13 @@ const AppShell: React.FC = () => {
                 <button
                   key={link.id}
                   onClick={() => handleNavigate(link.id)}
-                  className={`min-h-[46px] px-3.5 lg:px-4 py-2 rounded-xl border text-sm lg:text-[15px] font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-colors active:scale-[0.98] ${
+                  className={`min-h-[46px] px-2.5 lg:px-3.5 py-2 rounded-xl border text-xs lg:text-sm font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors active:scale-[0.98] ${
                     isCurrent
                       ? 'bg-[#E0F2FE] border-2 border-[#0284C7] text-[#0369A1]'
                       : 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A] hover:bg-[#EEF2F6]'
                   }`}
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
+                  <Icon className="w-4 h-4 shrink-0 hidden lg:block" />
                   <span>{link.label}</span>
                 </button>
               );
@@ -96,17 +98,16 @@ const AppShell: React.FC = () => {
         {/* Portrait Tablet & Mobile Big 2-Row Touch Menu Buttons */}
         <nav
           aria-label="Navigation mobile"
-          className="md:hidden grid grid-cols-6 gap-2 border-t border-[#E2E8F0] px-2.5 py-2 bg-[#F8FAFC]"
+          className="md:hidden grid grid-cols-3 gap-2 border-t border-[#E2E8F0] px-2.5 py-2 bg-[#F8FAFC]"
         >
-          {NAV_ITEMS.map((link, idx) => {
+          {NAV_ITEMS.map((link) => {
             const Icon = link.icon;
             const isCurrent = section === link.id && (!activeGame || link.id === 'games');
-            const spanClass = idx < 3 ? 'col-span-2' : 'col-span-3';
             return (
               <button
                 key={link.id}
                 onClick={() => handleNavigate(link.id)}
-                className={`${spanClass} min-h-[48px] px-2.5 py-2 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap transition-colors active:scale-[0.98] ${
+                className={`min-h-[48px] px-2 py-2 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors active:scale-[0.98] ${
                   isCurrent
                     ? 'bg-[#E0F2FE] border-2 border-[#0284C7] text-[#0369A1] shadow-xs'
                     : 'bg-white border-[#CBD5E1] text-[#0F172A] hover:bg-[#EEF2F6]'
@@ -182,6 +183,8 @@ const AppShell: React.FC = () => {
           />
         ) : section === 'draw' ? (
           <DrawAnimalsView />
+        ) : section === 'vocal' ? (
+          <TestVocalView />
         ) : (
           <TreasureChestView />
         )}
