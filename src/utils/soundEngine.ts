@@ -281,7 +281,7 @@ function startAssetPlayback(
 }
 
 /**
- * Plays a specific relative MP3 asset path (e.g. "audio-poc/edge-zariyah/alif.mp3")
+ * Plays a specific relative MP3 asset path (e.g. "audio/ar/word-bayt.mp3")
  * using the exact shared low-latency WebView audio element.
  */
 export function playAudioFileUrl(relativePath: string, options: AudioPlayOptions = {}): Promise<void> {
@@ -292,6 +292,106 @@ export function playAudioFileUrl(relativePath: string, options: AudioPlayOptions
   stopSpeech();
   const token = activePlaybackToken;
   return startAssetPlayback(relativePath, relativePath, options, token);
+}
+
+/**
+ * Plays a direct media URL (e.g. blob: or data:audio/wav URL from Gemini Live cache)
+ * through the exact same single reusable HTMLAudioElement to protect 1 GB RAM on Fire 7 Kids.
+ */
+export function playAudioMediaUrl(
+  mediaUrl: string,
+  keyForErrors = 'live-audio',
+  options: AudioPlayOptions = {}
+): Promise<void> {
+  if (options.enabled === false) {
+    options.onEnd?.();
+    return Promise.resolve();
+  }
+  stopSpeech();
+  const token = activePlaybackToken;
+  const audio = getReusableSpeechAudio();
+  const startedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  let startReported = false;
+
+  const reportStart = () => {
+    if (startReported || token !== activePlaybackToken) return;
+    startReported = true;
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    options.onStart?.(Math.max(0, Math.round(now - startedAt)));
+  };
+
+  return new Promise<void>((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      audio.onended = null;
+      audio.onerror = null;
+      audio.onplaying = null;
+      resolve();
+    };
+
+    audio.onplaying = () => reportStart();
+    audio.onended = () => {
+      if (token === activePlaybackToken) {
+        options.onEnd?.();
+      }
+      finish();
+    };
+    audio.onerror = () => {
+      if (token === activePlaybackToken) {
+        emitAudioError(
+          {
+            code: 'PLAYBACK_FAILED',
+            key: keyForErrors,
+            message: 'Audio dynamique illisible.',
+          },
+          options.onError
+        );
+      }
+      finish();
+    };
+
+    try {
+      audio.src = mediaUrl;
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => reportStart())
+          .catch((err) => {
+            if (token !== activePlaybackToken) {
+              finish();
+              return;
+            }
+            if (err instanceof DOMException && err.name === 'AbortError') {
+              finish();
+              return;
+            }
+            const msg = err instanceof Error ? err.message : String(err);
+            emitAudioError(
+              {
+                code: 'PLAYBACK_FAILED',
+                key: keyForErrors,
+                message: `Lecture audio dynamique impossible (${msg}).`,
+              },
+              options.onError
+            );
+            finish();
+          });
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      emitAudioError(
+        {
+          code: 'PLAYBACK_FAILED',
+          key: keyForErrors,
+          message: `Erreur lecture audio dynamique (${msg}).`,
+        },
+        options.onError
+      );
+      finish();
+    }
+  });
 }
 
 function playManifestEntry(key: string, options: AudioPlayOptions = {}): Promise<void> {

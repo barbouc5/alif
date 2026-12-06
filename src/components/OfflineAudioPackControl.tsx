@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, CheckCircle2, FlaskConical, Loader2, Volume2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Loader2, Sliders, Volume2 } from 'lucide-react';
 import {
   AUDIO_ERROR_EVENT,
   AudioPackStatus,
@@ -8,7 +8,8 @@ import {
   speakArabicText,
   speakFrenchAudio,
 } from '../utils/soundEngine';
-import { AudioQualityComparisonModal } from './AudioQualityComparisonModal';
+import { useAudioConfig } from '../utils/audioModeConfig';
+import { AudioConfigModal } from './AudioConfigModal';
 
 interface OfflineAudioPackControlProps {
   variant?: 'banner' | 'compact';
@@ -17,6 +18,7 @@ interface OfflineAudioPackControlProps {
 export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = ({
   variant = 'banner',
 }) => {
+  const audioConfig = useAudioConfig();
   const [status, setStatus] = useState<AudioPackStatus>({
     ready: false,
     loading: true,
@@ -24,7 +26,7 @@ export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = (
     error: null,
   });
   const [playbackError, setPlaybackError] = useState<string | null>(null);
-  const [isPocModalOpen, setIsPocModalOpen] = useState(false);
+  const [isConfigOpen, setIsConfigOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -50,6 +52,13 @@ export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = (
   const totalMb = status.manifest?.stats?.totalBytes
     ? (status.manifest.stats.totalBytes / 1024 / 1024).toFixed(2)
     : null;
+
+  const activeModeLabel =
+    audioConfig.mode === 'gemini-live'
+      ? audioConfig.liveStatus === 'live_fallback_mp3'
+        ? 'Gemini Live (secours MP3)'
+        : 'Gemini Live — Kore'
+      : 'MP3 — Hors connexion';
 
   if (variant === 'compact') {
     if (status.loading) {
@@ -80,7 +89,7 @@ export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = (
 
   return (
     <section
-      aria-label="Pack audio autonome hors ligne"
+      aria-label="Configuration audio et pack hors ligne"
       className="bg-white border border-[#E2E8F0] rounded-2xl p-4 flex flex-col gap-3"
     >
       <div className="flex items-start gap-3">
@@ -119,9 +128,10 @@ export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = (
           </div>
 
           <p className="text-xs text-[#475569] leading-relaxed">
-            {status.ready
-              ? 'Toutes les lettres, voyelles, mots arabes et consignes en français sont intégrés directement dans l’application, sans Internet.'
-              : status.error || 'Les fichiers audio intégrés n’ont pas pu être vérifiés.'}
+            Mode actif : <strong className="text-[#0F172A]">{activeModeLabel}</strong>.
+            {audioConfig.mode === 'mp3'
+              ? ' Toutes les lettres, voyelles, mots arabes et consignes fonctionnent sans Internet.'
+              : ' Mots dynamiques avec voix Kore sur la page Alif (repli MP3 automatique).'}
           </p>
 
           {playbackError && (
@@ -161,18 +171,15 @@ export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = (
         )}
         <button
           type="button"
-          onClick={() => setIsPocModalOpen(true)}
+          onClick={() => setIsConfigOpen(true)}
           className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#92400E] text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
         >
-          <FlaskConical className="w-4 h-4 shrink-0" />
-          <span>Comparer les voix (POC)</span>
+          <Sliders className="w-4 h-4 shrink-0" />
+          <span>Configuration audio</span>
         </button>
       </div>
 
-      <AudioQualityComparisonModal
-        isOpen={isPocModalOpen}
-        onClose={() => setIsPocModalOpen(false)}
-      />
+      <AudioConfigModal isOpen={isConfigOpen} onClose={() => setIsConfigOpen(false)} />
     </section>
   );
 };

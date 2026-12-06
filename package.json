@@ -11,8 +11,7 @@
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "generate:audio": "tsx scripts/generate-audio-pack.ts --clean-orphans",
-    "verify:audio": "tsx scripts/generate-audio-pack.ts --check",
-    "generate:poc": "tsx scripts/generate-audio-poc.ts"
+    "verify:audio": "tsx scripts/generate-audio-pack.ts --check"
   },
   "dependencies": {
     "@google/genai": "^2.32.0",

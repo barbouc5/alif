@@ -6,6 +6,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import {
+  generateGroupedKorePack,
+  probeGeminiTtsModels,
+} from './scripts/batchKoreGenerator';
+import {
+  closeAllActiveAlifLiveSessions,
+  generateDynamicAlifLiveWord,
+  getAlifLiveHealth,
+} from './scripts/alifLiveService';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -266,6 +275,66 @@ async function startServer() {
     await handleTtsRequest(req.body?.text, req.body?.style, res);
   });
 
+  // Alif dynamic word generation & pronunciation via Gemini Live (Kore)
+  app.get('/api/alif-live/health', (_req: Request, res: Response) => {
+    res.json(getAlifLiveHealth());
+  });
+
+  app.post('/api/alif-live/close', (_req: Request, res: Response) => {
+    res.json(closeAllActiveAlifLiveSessions());
+  });
+
+  app.post('/api/alif-live/word', async (req: Request, res: Response) => {
+    try {
+      const result = await generateDynamicAlifLiveWord({
+        letterId: req.body?.letterId,
+        excludeWords: req.body?.excludeWords,
+        skipCache: req.body?.skipCache === true,
+      });
+      res.json(result);
+    } catch (err) {
+      const status =
+        typeof (err as { statusCode?: unknown })?.statusCode === 'number'
+          ? ((err as { statusCode: number }).statusCode)
+          : 502;
+      const message =
+        err instanceof Error ? err.message : 'Service Gemini Live indisponible.';
+      console.error('[AlifLive]', status, message);
+      res.status(status).json({ error: message });
+    }
+  });
+
+  if (!isProd) {
+    app.get('/api/dev/probe-kore', async (_req: Request, res: Response) => {
+      try {
+        const result = await probeGeminiTtsModels();
+        res.json(result);
+      } catch (err) {
+        res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+      }
+    });
+
+    app.post('/api/dev/generate-kore-batch', async (req: Request, res: Response) => {
+      try {
+        const maxItemsPerRequest =
+          typeof req.body?.maxItemsPerRequest === 'number'
+            ? req.body.maxItemsPerRequest
+            : undefined;
+        const preferredModel =
+          typeof req.body?.preferredModel === 'string'
+            ? req.body.preferredModel
+            : undefined;
+        const report = await generateGroupedKorePack({
+          maxItemsPerRequest,
+          preferredModel,
+        });
+        res.status(report.success ? 200 : 502).json(report);
+      } catch (err) {
+        res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+      }
+    });
+  }
+
   // In-memory transient pronunciation evaluator (audio is never stored on disk)
   app.post('/api/evaluate-pronunciation', async (req: Request, res: Response) => {
     const { audioBase64, mimeType, letter, arabicName, nameFr, phonetic } = req.body || {};
@@ -386,6 +455,9 @@ async function startServer() {
       res.status(502).json({ error: 'Impossible d’analyser l’audio pour le moment.' });
     }
   });
+
+  const audioExportDir = path.resolve(__dirname, 'public/audio-export');
+  app.use('/audio-export', express.static(audioExportDir));
 
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');

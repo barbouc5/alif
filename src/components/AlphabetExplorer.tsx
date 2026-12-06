@@ -1,23 +1,45 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Gamepad2,
   LayoutGrid,
+  Loader2,
   PenTool,
+  RefreshCw,
   Star,
   Volume2,
 } from 'lucide-react';
 import { ARABIC_LETTERS, ArabicLetter } from '../data/arabicCurriculum';
 import { useProgress } from '../context/ProgressContext';
+import { AudioManifest } from '../utils/audioInventory';
 import {
+  AlifWordEntry,
+  getLocalMp3WordsForLetter,
+  normalizeArabicKey,
+  parseVisualToken,
+  pickNextLocalWord,
+  putCachedLiveWord,
+  splitArabicWordForHighlight,
+  validateDynamicArabicWord,
+} from '../utils/alifWordBank';
+import {
+  markLiveAvailable,
+  markLiveFallbackToMp3,
+  requestCloseLiveSession,
+  resolveLiveApiUrl,
+  useAudioConfig,
+} from '../utils/audioModeConfig';
+import {
+  loadAudioManifest,
+  playAudioMediaUrl,
   preloadArabicSpeech,
   speakArabicText,
   speakFrenchAudio,
   stopSpeech,
 } from '../utils/soundEngine';
-import { StoryIllustration } from './StoryIllustration';
+import { WordVisual } from './WordVisual';
 import { ActivityStage } from './ui/ActivityStage';
 import { EdgePullHandle } from './ui/EdgePullHandle';
 import { LetterPickerGrid } from './ui/LetterPickerGrid';
@@ -28,25 +50,318 @@ interface AlphabetExplorerProps {
   onPlayChapter?: (chapterNumber: number) => void;
 }
 
+const LIVE_CLIENT_TIMEOUT_MS = 14_000;
+const LIVE_FALLBACK_COOLDOWN_MS = 15_000;
+
+interface ServerLiveWordPayload {
+  arabicWord?: unknown;
+  french?: unknown;
+  visual?: { type?: string; id?: string };
+  audioBase64?: unknown;
+  mimeType?: unknown;
+}
+
 export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
   onPracticeTrace,
   onPlayChapter,
 }) => {
   const { progress, markLetterMastered } = useProgress();
+  const audioConfig = useAudioConfig();
+
   const [selectedId, setSelectedId] = useState<string>(ARABIC_LETTERS[0].id);
   const [isChaptersOpen, setIsChaptersOpen] = useState(false);
+  const [manifest, setManifest] = useState<AudioManifest | null>(null);
+  const [isRefreshingWord, setIsRefreshingWord] = useState(false);
 
   const selectedLetter: ArabicLetter =
     ARABIC_LETTERS.find((l) => l.id === selectedId) || ARABIC_LETTERS[0];
   const isMastered = progress.masteredLetterIds.includes(selectedLetter.id);
 
+  // Per-letter session history of displayed words to avoid repetitions
+  const seenWordsByLetterRef = useRef<Map<string, Set<string>>>(new Map());
+  const activeFetchAbortRef = useRef<AbortController | null>(null);
+  const liveCooldownUntilRef = useRef<number>(0);
+
+  const getSeenSet = useCallback((letterId: string): Set<string> => {
+    let set = seenWordsByLetterRef.current.get(letterId);
+    if (!set) {
+      set = new Set<string>();
+      seenWordsByLetterRef.current.set(letterId, set);
+    }
+    return set;
+  }, []);
+
+  // Load static production manifest once so local MP3 pool is 100% verified
+  useEffect(() => {
+    let active = true;
+    void loadAudioManifest()
+      .then((m) => {
+        if (active) setManifest(m);
+      })
+      .catch(() => {
+        // Fallback pool still works from built-in curriculum
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const localWordPool = useMemo(
+    () => getLocalMp3WordsForLetter(selectedLetter, manifest),
+    [selectedLetter, manifest]
+  );
+
+  const [activeWord, setActiveWord] = useState<AlifWordEntry>(() => {
+    const initialPool = getLocalMp3WordsForLetter(ARABIC_LETTERS[0], null);
+    return initialPool[Math.floor(Math.random() * initialPool.length)] || initialPool[0];
+  });
+
+  // Keep activeWord aligned whenever the selected letter changes
+  useEffect(() => {
+    if (activeFetchAbortRef.current) {
+      activeFetchAbortRef.current.abort();
+      activeFetchAbortRef.current = null;
+    }
+    setIsRefreshingWord(false);
+
+    const seen = getSeenSet(selectedLetter.id);
+    const pool = getLocalMp3WordsForLetter(selectedLetter, manifest);
+    const picked =
+      pickNextLocalWord(pool, null, seen) ||
+      pool[Math.floor(Math.random() * pool.length)] ||
+      pool[0];
+
+    if (picked) {
+      seen.add(normalizeArabicKey(picked.arabicWord));
+      setActiveWord(picked);
+    }
+  }, [selectedLetter.id, manifest, getSeenSet]);
+
+  // Immediate clean reversion to MP3 mode when user switches back in Settings
+  useEffect(() => {
+    if (audioConfig.mode !== 'mp3') return;
+
+    if (activeFetchAbortRef.current) {
+      activeFetchAbortRef.current.abort();
+      activeFetchAbortRef.current = null;
+    }
+    setIsRefreshingWord(false);
+    liveCooldownUntilRef.current = 0;
+
+    setActiveWord((current) => {
+      if (current.source !== 'gemini-live') return current;
+      const pool = getLocalMp3WordsForLetter(selectedLetter, manifest);
+      const seen = getSeenSet(selectedLetter.id);
+      const fallback = pickNextLocalWord(pool, null, seen) || pool[0];
+      if (fallback) {
+        seen.add(normalizeArabicKey(fallback.arabicWord));
+        return fallback;
+      }
+      return current;
+    });
+  }, [audioConfig.mode, selectedLetter, manifest, getSeenSet]);
+
   useEffect(() => {
     void preloadArabicSpeech(selectedLetter.arabicName, 'letter');
   }, [selectedLetter.arabicName]);
 
+  const audioModeRef = useRef(audioConfig.mode);
+  audioModeRef.current = audioConfig.mode;
+
   useEffect(() => {
-    return () => stopSpeech();
+    return () => {
+      if (activeFetchAbortRef.current) {
+        activeFetchAbortRef.current.abort();
+        activeFetchAbortRef.current = null;
+      }
+      stopSpeech();
+      if (audioModeRef.current === 'gemini-live') {
+        requestCloseLiveSession();
+      }
+    };
   }, []);
+
+  const playWordEntry = useCallback(
+    (entry: AlifWordEntry) => {
+      if (entry.source === 'gemini-live' && entry.audioUrl) {
+        void playAudioMediaUrl(entry.audioUrl, entry.id, {
+          enabled: progress.soundEnabled,
+          onError: () => {
+            // Silent automatic fallback to local MP3 word if cached Live audio fails
+            markLiveFallbackToMp3('Lecture audio Live impossible');
+            const fallback =
+              localWordPool.find(
+                (w) => normalizeArabicKey(w.arabicWord) === normalizeArabicKey(entry.arabicWord)
+              ) || localWordPool[0];
+            if (fallback) {
+              setActiveWord(fallback);
+              speakArabicText(fallback.arabicWord, {
+                enabled: progress.soundEnabled,
+                style: 'word',
+              });
+            }
+          },
+        });
+        return;
+      }
+
+      speakArabicText(entry.arabicWord, {
+        enabled: progress.soundEnabled,
+        style: 'word',
+      });
+    },
+    [localWordPool, progress.soundEnabled]
+  );
+
+  const fallbackToLocalMp3Word = useCallback(
+    (reason: string | null) => {
+      if (reason && audioConfig.mode === 'gemini-live') {
+        markLiveFallbackToMp3(reason);
+      }
+      const seen = getSeenSet(selectedLetter.id);
+      const nextLocal = pickNextLocalWord(localWordPool, activeWord.arabicWord, seen);
+      if (nextLocal) {
+        seen.add(normalizeArabicKey(nextLocal.arabicWord));
+        setActiveWord(nextLocal);
+        playWordEntry(nextLocal);
+      } else {
+        playWordEntry(activeWord);
+      }
+    },
+    [activeWord, audioConfig.mode, getSeenSet, localWordPool, playWordEntry, selectedLetter.id]
+  );
+
+  const handleRefreshWord = useCallback(async () => {
+    if (isRefreshingWord) return;
+
+    const seen = getSeenSet(selectedLetter.id);
+
+    // Strictly offline local MP3 mode: zero Gemini calls
+    if (audioConfig.mode === 'mp3') {
+      const nextLocal = pickNextLocalWord(localWordPool, activeWord.arabicWord, seen);
+      if (!nextLocal) return;
+      seen.add(normalizeArabicKey(nextLocal.arabicWord));
+      setActiveWord(nextLocal);
+      playWordEntry(nextLocal);
+      return;
+    }
+
+    // Gemini Live (Kore) mode: verify connectivity & cooldown before network call
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      fallbackToLocalMp3Word('Appareil hors connexion');
+      return;
+    }
+
+    if (Date.now() < liveCooldownUntilRef.current) {
+      fallbackToLocalMp3Word('Repli temporaire actif');
+      return;
+    }
+
+    if (activeFetchAbortRef.current) {
+      activeFetchAbortRef.current.abort();
+    }
+
+    const controller = new AbortController();
+    activeFetchAbortRef.current = controller;
+    const timeoutId = window.setTimeout(() => controller.abort(), LIVE_CLIENT_TIMEOUT_MS);
+
+    setIsRefreshingWord(true);
+    const requestLetterId = selectedLetter.id;
+    const requestTargetChar = selectedLetter.letter;
+    const requestFallbackIllustration = selectedLetter.illustrationId;
+
+    try {
+      const excludeList = Array.from(seen);
+      excludeList.push(activeWord.arabicWord);
+
+      const res = await fetch(resolveLiveApiUrl('/api/alif-live/word'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          letterId: requestLetterId,
+          excludeWords: excludeList.slice(-40),
+        }),
+        signal: controller.signal,
+      });
+
+      if (!res.ok) {
+        liveCooldownUntilRef.current = Date.now() + LIVE_FALLBACK_COOLDOWN_MS;
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      const payload = (await res.json()) as ServerLiveWordPayload;
+      if (controller.signal.aborted) return;
+
+      const validation = validateDynamicArabicWord(
+        payload.arabicWord,
+        payload.french,
+        requestTargetChar
+      );
+      if (!validation.valid) {
+        throw new Error(validation.reason);
+      }
+
+      if (typeof payload.audioBase64 !== 'string' || payload.audioBase64.length < 100) {
+        throw new Error('Audio Live vide');
+      }
+
+      const visualToken =
+        payload.visual?.type && payload.visual?.id
+          ? `${payload.visual.type}:${payload.visual.id}`
+          : undefined;
+      const visual = parseVisualToken(visualToken, requestFallbackIllustration);
+
+      const cachedEntry = putCachedLiveWord(
+        requestLetterId,
+        validation.arabicWord,
+        validation.french,
+        visual,
+        payload.audioBase64,
+        typeof payload.mimeType === 'string' ? payload.mimeType : 'audio/wav'
+      );
+
+      if (!cachedEntry) {
+        throw new Error('Décodage audio Live invalide');
+      }
+
+      markLiveAvailable();
+      seen.add(normalizeArabicKey(cachedEntry.arabicWord));
+      setActiveWord(cachedEntry);
+      playWordEntry(cachedEntry);
+    } catch (err) {
+      if (controller.signal.aborted) {
+        // User switched letter or mode to MP3 while request was running
+        if (audioConfig.mode === 'gemini-live') {
+          liveCooldownUntilRef.current = Date.now() + LIVE_FALLBACK_COOLDOWN_MS;
+          fallbackToLocalMp3Word('Délai dépassé');
+        }
+        return;
+      }
+      liveCooldownUntilRef.current = Date.now() + LIVE_FALLBACK_COOLDOWN_MS;
+      const reason =
+        err instanceof Error && err.message.includes('429')
+          ? 'Quota temporairement atteint'
+          : 'Service Live indisponible';
+      fallbackToLocalMp3Word(reason);
+    } finally {
+      window.clearTimeout(timeoutId);
+      if (activeFetchAbortRef.current === controller) {
+        activeFetchAbortRef.current = null;
+      }
+      setIsRefreshingWord(false);
+    }
+  }, [
+    activeWord,
+    audioConfig.mode,
+    fallbackToLocalMp3Word,
+    getSeenSet,
+    isRefreshingWord,
+    localWordPool,
+    playWordEntry,
+    selectedLetter.id,
+    selectedLetter.illustrationId,
+    selectedLetter.letter,
+  ]);
 
   const handleSelectLetter = (item: ArabicLetter, closeAfterSelect = false) => {
     setSelectedId(item.id);
@@ -64,6 +379,15 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
     const nextIdx = (idx + delta + ARABIC_LETTERS.length) % ARABIC_LETTERS.length;
     handleSelectLetter(ARABIC_LETTERS[nextIdx]);
   };
+
+  const wordParts = useMemo(
+    () => splitArabicWordForHighlight(activeWord.arabicWord, selectedLetter.letter),
+    [activeWord.arabicWord, selectedLetter.letter]
+  );
+
+  // In MP3 mode, disable Refresh if strictly no other local word exists for this letter
+  const canRefreshWord =
+    audioConfig.mode === 'gemini-live' ? true : localWordPool.length > 1;
 
   return (
     <ActivityStage
@@ -123,7 +447,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
       {/* Maximized Central Chapter Stage */}
       <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-3 sm:p-5 overflow-y-auto md:overflow-hidden flex flex-col justify-between gap-3">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-5 items-stretch flex-1 min-h-0">
-          {/* Left Zone: Big Letter + Example Word + Tip */}
+          {/* Left Zone: Big Letter + Dynamic Word Card + Tip */}
           <div className="md:col-span-5 flex flex-col justify-between gap-2.5 sm:gap-3">
             <div className="grid grid-cols-2 gap-2.5 sm:gap-3 flex-1">
               <button
@@ -148,30 +472,61 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
                 </span>
               </button>
 
-              <button
-                type="button"
-                onClick={() =>
-                  speakArabicText(selectedLetter.exampleWord, {
-                    enabled: progress.soundEnabled,
-                    style: 'word',
-                  })
-                }
-                className="min-h-[120px] bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#0284C7] rounded-2xl p-3 flex flex-col items-center justify-center text-center transition-colors active:scale-[0.98]"
-              >
-                <StoryIllustration
-                  id={selectedLetter.illustrationId}
-                  className="w-10 h-10 sm:w-12 sm:h-12 mb-1"
-                />
-                <span
-                  className="font-arabic text-2xl font-bold text-[#0369A1]"
-                  dir="rtl"
+              {/* Dynamic Associated Word Card with Letter Highlight & Refresh Button */}
+              <div className="relative min-h-[120px] bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#0284C7] rounded-2xl transition-colors flex flex-col">
+                <button
+                  type="button"
+                  onClick={() => playWordEntry(activeWord)}
+                  aria-label={`Écouter le mot ${activeWord.french}`}
+                  className="flex-1 w-full p-3 pt-4 flex flex-col items-center justify-center text-center rounded-2xl active:scale-[0.98] transition-transform"
                 >
-                  {selectedLetter.exampleWord}
-                </span>
-                <span className="text-[11px] sm:text-xs font-semibold text-[#334155] truncate max-w-full">
-                  {selectedLetter.exampleFr}
-                </span>
-              </button>
+                  <WordVisual
+                    visual={activeWord.visual}
+                    className="w-11 h-11 sm:w-12 sm:h-12 mb-1.5 shrink-0"
+                  />
+                  <span
+                    className="font-arabic text-2xl sm:text-[26px] font-bold text-[#0F172A] leading-snug"
+                    dir="rtl"
+                  >
+                    {wordParts.map((part, idx) =>
+                      part.isTarget ? (
+                        <span
+                          key={idx}
+                          className="text-[#D97706] underline decoration-[#F59E0B] decoration-2 underline-offset-4"
+                        >
+                          {part.cluster}
+                        </span>
+                      ) : (
+                        <React.Fragment key={idx}>{part.cluster}</React.Fragment>
+                      )
+                    )}
+                  </span>
+                  <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-[#334155] max-w-full">
+                    <Volume2 className="w-3 h-3 text-[#0284C7] shrink-0" aria-hidden="true" />
+                    <span className="truncate">{activeWord.french}</span>
+                  </span>
+                </button>
+
+                {/* Refresh word icon button */}
+                <button
+                  type="button"
+                  onClick={() => void handleRefreshWord()}
+                  disabled={!canRefreshWord || isRefreshingWord}
+                  aria-label="Afficher un autre mot avec cette lettre"
+                  title={
+                    canRefreshWord
+                      ? 'Autre mot'
+                      : 'Un seul mot disponible pour cette lettre'
+                  }
+                  className="absolute top-1.5 right-1.5 w-9 h-9 rounded-xl bg-white/95 border border-[#CBD5E1] hover:border-[#0284C7] hover:text-[#0284C7] disabled:opacity-40 disabled:cursor-not-allowed text-[#475569] inline-flex items-center justify-center shadow-xs transition-colors active:scale-95"
+                >
+                  {isRefreshingWord ? (
+                    <Loader2 className="w-4 h-4 animate-spin text-[#0284C7]" />
+                  ) : (
+                    <RefreshCw className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
             </div>
 
             <button

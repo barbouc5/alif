@@ -1,0 +1,1113 @@
+{
+  "generatedAt": "2026-12-06T15:50:03.351Z",
+  "success": false,
+  "partial": true,
+  "modelUsed": "gemini-3.8-flash-tts",
+  "modelsAttempted": [
+    "gemini-3.8-flash-lite-tts",
+    "gemini-3.8-flash-tts"
+  ],
+  "voiceUsed": "Kore",
+  "apiRequestsMade": 4,
+  "maxItemsPerRequest": 40,
+  "batchCount": 6,
+  "completedBatches": 1,
+  "reusedBatches": 0,
+  "expectedItemCount": 234,
+  "completedItemCount": 40,
+  "detectedSegmentCount": 40,
+  "totalDurationSec": null,
+  "fileBytes": null,
+  "formatVerified": {
+    "codec": null,
+    "sampleRateHz": null,
+    "channels": null,
+    "bitrateKbps": null
+  },
+  "lots": [
+    {
+      "lotNumber": 1,
+      "status": "generated",
+      "itemCount": 40,
+      "orderRange": [
+        1,
+        40
+      ],
+      "modelUsed": "gemini-3.8-flash-tts",
+      "mp3DownloadUrl": "/audio-export/alif-ar-kore-lot-01.mp3",
+      "jsonDownloadUrl": "/audio-export/alif-ar-kore-lot-01.json",
+      "bytes": 967725,
+      "durationSec": 60.456,
+      "detectedSegmentCount": 40,
+      "error": null
+    },
+    {
+      "lotNumber": 2,
+      "status": "failed",
+      "itemCount": 40,
+      "orderRange": [
+        41,
+        80
+      ],
+      "modelUsed": null,
+      "mp3DownloadUrl": null,
+      "jsonDownloadUrl": null,
+      "bytes": null,
+      "durationSec": null,
+      "detectedSegmentCount": null,
+      "error": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 10, model: gemini-3.8-flash-tts, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 16h9m56.658164177s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.Help\",\"links\":[{\"description\":\"Learn more about Gemini API quotas\",\"url\":\"https://aistudio.google.com/docs/rate-limits\"}]},{\"@type\":\"type.googleapis.com/google.rpc.QuotaFailure\",\"violations\":[{\"description\":\"Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\"quotaMetric\":\"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\"quotaId\":\"GenerateRequestsPerDayPerProjectPerModel-FreeTier\",\"quotaDimensions\":{\"location\":\"global\",\"model\":\"gemini-3.8-flash-tts\"},\"quotaValue\":\"10\"}]},{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"58196s\"}]}}"
+    },
+    {
+      "lotNumber": 3,
+      "status": "pending",
+      "itemCount": 40,
+      "orderRange": [
+        81,
+        120
+      ],
+      "modelUsed": null,
+      "mp3DownloadUrl": null,
+      "jsonDownloadUrl": null,
+      "bytes": null,
+      "durationSec": null,
+      "detectedSegmentCount": null,
+      "error": "Non tenté : quota quotidien Gemini épuisé."
+    },
+    {
+      "lotNumber": 4,
+      "status": "pending",
+      "itemCount": 40,
+      "orderRange": [
+        121,
+        160
+      ],
+      "modelUsed": null,
+      "mp3DownloadUrl": null,
+      "jsonDownloadUrl": null,
+      "bytes": null,
+      "durationSec": null,
+      "detectedSegmentCount": null,
+      "error": "Non tenté : quota quotidien Gemini épuisé."
+    },
+    {
+      "lotNumber": 5,
+      "status": "pending",
+      "itemCount": 40,
+      "orderRange": [
+        161,
+        200
+      ],
+      "modelUsed": null,
+      "mp3DownloadUrl": null,
+      "jsonDownloadUrl": null,
+      "bytes": null,
+      "durationSec": null,
+      "detectedSegmentCount": null,
+      "error": "Non tenté : quota quotidien Gemini épuisé."
+    },
+    {
+      "lotNumber": 6,
+      "status": "pending",
+      "itemCount": 34,
+      "orderRange": [
+        201,
+        234
+      ],
+      "modelUsed": null,
+      "mp3DownloadUrl": null,
+      "jsonDownloadUrl": null,
+      "bytes": null,
+      "durationSec": null,
+      "detectedSegmentCount": null,
+      "error": "Non tenté : quota quotidien Gemini épuisé."
+    }
+  ],
+  "anomalies": [
+    "Lot 2/6 en échec : {\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 10, model: gemini-3.8-flash-tts, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 16h9m56.658164177s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.Help\",\"links\":[{\"description\":\"Learn more about Gemini API quotas\",\"url\":\"https://aistudio.google.com/docs/rate-limits\"}]},{\"@type\":\"type.googleapis.com/google.rpc.QuotaFailure\",\"violations\":[{\"description\":\"Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\"quotaMetric\":\"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\"quotaId\":\"GenerateRequestsPerDayPerProjectPerModel-FreeTier\",\"quotaDimensions\":{\"location\":\"global\",\"model\":\"gemini-3.8-flash-tts\"},\"quotaValue\":\"10\"}]},{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"58196s\"}]}}"
+  ],
+  "missingItems": [
+    {
+      "order": 41,
+      "id": "ar_letter_09_dhal",
+      "text": "ذَال"
+    },
+    {
+      "order": 42,
+      "id": "ar_vowel_09_dhal_fatha",
+      "text": "ذَ"
+    },
+    {
+      "order": 43,
+      "id": "ar_vowel_09_dhal_kasra",
+      "text": "ذِ"
+    },
+    {
+      "order": 44,
+      "id": "ar_vowel_09_dhal_damma",
+      "text": "ذُ"
+    },
+    {
+      "order": 45,
+      "id": "ar_word_09_couronne_d_or",
+      "text": "ذَهَب"
+    },
+    {
+      "order": 46,
+      "id": "ar_letter_10_ra",
+      "text": "رَاء"
+    },
+    {
+      "order": 47,
+      "id": "ar_vowel_10_ra_fatha",
+      "text": "رَ"
+    },
+    {
+      "order": 48,
+      "id": "ar_vowel_10_ra_kasra",
+      "text": "رِ"
+    },
+    {
+      "order": 49,
+      "id": "ar_vowel_10_ra_damma",
+      "text": "رُ"
+    },
+    {
+      "order": 50,
+      "id": "ar_word_10_fruit_rouge",
+      "text": "رُمَّان"
+    },
+    {
+      "order": 51,
+      "id": "ar_letter_11_zay",
+      "text": "زَاي"
+    },
+    {
+      "order": 52,
+      "id": "ar_vowel_11_zay_fatha",
+      "text": "زَ"
+    },
+    {
+      "order": 53,
+      "id": "ar_vowel_11_zay_kasra",
+      "text": "زِ"
+    },
+    {
+      "order": 54,
+      "id": "ar_vowel_11_zay_damma",
+      "text": "زُ"
+    },
+    {
+      "order": 55,
+      "id": "ar_word_11_fleur",
+      "text": "زَهْرَة"
+    },
+    {
+      "order": 56,
+      "id": "ar_letter_12_sin",
+      "text": "سِين"
+    },
+    {
+      "order": 57,
+      "id": "ar_vowel_12_sin_fatha",
+      "text": "سَ"
+    },
+    {
+      "order": 58,
+      "id": "ar_vowel_12_sin_kasra",
+      "text": "سِ"
+    },
+    {
+      "order": 59,
+      "id": "ar_vowel_12_sin_damma",
+      "text": "سُ"
+    },
+    {
+      "order": 60,
+      "id": "ar_word_12_poisson",
+      "text": "سَمَك"
+    },
+    {
+      "order": 61,
+      "id": "ar_letter_13_shin",
+      "text": "شِين"
+    },
+    {
+      "order": 62,
+      "id": "ar_vowel_13_shin_fatha",
+      "text": "شَ"
+    },
+    {
+      "order": 63,
+      "id": "ar_vowel_13_shin_kasra",
+      "text": "شِ"
+    },
+    {
+      "order": 64,
+      "id": "ar_vowel_13_shin_damma",
+      "text": "شُ"
+    },
+    {
+      "order": 65,
+      "id": "ar_word_13_soleil",
+      "text": "شَمْس"
+    },
+    {
+      "order": 66,
+      "id": "ar_letter_14_sad",
+      "text": "صَاد"
+    },
+    {
+      "order": 67,
+      "id": "ar_vowel_14_sad_fatha",
+      "text": "صَ"
+    },
+    {
+      "order": 68,
+      "id": "ar_vowel_14_sad_kasra",
+      "text": "صِ"
+    },
+    {
+      "order": 69,
+      "id": "ar_vowel_14_sad_damma",
+      "text": "صُ"
+    },
+    {
+      "order": 70,
+      "id": "ar_word_14_oiseau_du_desert",
+      "text": "صَقْر"
+    },
+    {
+      "order": 71,
+      "id": "ar_letter_15_dad",
+      "text": "ضَاد"
+    },
+    {
+      "order": 72,
+      "id": "ar_vowel_15_dad_fatha",
+      "text": "ضَ"
+    },
+    {
+      "order": 73,
+      "id": "ar_vowel_15_dad_kasra",
+      "text": "ضِ"
+    },
+    {
+      "order": 74,
+      "id": "ar_vowel_15_dad_damma",
+      "text": "ضُ"
+    },
+    {
+      "order": 75,
+      "id": "ar_word_15_lumiere",
+      "text": "ضَوْء"
+    },
+    {
+      "order": 76,
+      "id": "ar_letter_16_ta_emph",
+      "text": "طَاء"
+    },
+    {
+      "order": 77,
+      "id": "ar_vowel_16_ta_emph_fatha",
+      "text": "طَ"
+    },
+    {
+      "order": 78,
+      "id": "ar_vowel_16_ta_emph_kasra",
+      "text": "طِ"
+    },
+    {
+      "order": 79,
+      "id": "ar_vowel_16_ta_emph_damma",
+      "text": "طُ"
+    },
+    {
+      "order": 80,
+      "id": "ar_word_16_oiseau",
+      "text": "طَيْر"
+    },
+    {
+      "order": 81,
+      "id": "ar_letter_17_dha_emph",
+      "text": "ظَاء"
+    },
+    {
+      "order": 82,
+      "id": "ar_vowel_17_dha_emph_fatha",
+      "text": "ظَ"
+    },
+    {
+      "order": 83,
+      "id": "ar_vowel_17_dha_emph_kasra",
+      "text": "ظِ"
+    },
+    {
+      "order": 84,
+      "id": "ar_vowel_17_dha_emph_damma",
+      "text": "ظُ"
+    },
+    {
+      "order": 85,
+      "id": "ar_word_17_carnet",
+      "text": "ظَرْف"
+    },
+    {
+      "order": 86,
+      "id": "ar_letter_18_ayn",
+      "text": "عَيْن"
+    },
+    {
+      "order": 87,
+      "id": "ar_vowel_18_ayn_fatha",
+      "text": "عَ"
+    },
+    {
+      "order": 88,
+      "id": "ar_vowel_18_ayn_kasra",
+      "text": "عِ"
+    },
+    {
+      "order": 89,
+      "id": "ar_vowel_18_ayn_damma",
+      "text": "عُ"
+    },
+    {
+      "order": 90,
+      "id": "ar_word_18_miel_dore",
+      "text": "عَسَل"
+    },
+    {
+      "order": 91,
+      "id": "ar_letter_19_ghayn",
+      "text": "غَيْن"
+    },
+    {
+      "order": 92,
+      "id": "ar_vowel_19_ghayn_fatha",
+      "text": "غَ"
+    },
+    {
+      "order": 93,
+      "id": "ar_vowel_19_ghayn_kasra",
+      "text": "غِ"
+    },
+    {
+      "order": 94,
+      "id": "ar_vowel_19_ghayn_damma",
+      "text": "غُ"
+    },
+    {
+      "order": 95,
+      "id": "ar_word_19_foret",
+      "text": "غَابَة"
+    },
+    {
+      "order": 96,
+      "id": "ar_letter_20_fa",
+      "text": "فَاء"
+    },
+    {
+      "order": 97,
+      "id": "ar_vowel_20_fa_fatha",
+      "text": "فَ"
+    },
+    {
+      "order": 98,
+      "id": "ar_vowel_20_fa_kasra",
+      "text": "فِ"
+    },
+    {
+      "order": 99,
+      "id": "ar_vowel_20_fa_damma",
+      "text": "فُ"
+    },
+    {
+      "order": 100,
+      "id": "ar_word_20_lanterne",
+      "text": "فَانُوس"
+    },
+    {
+      "order": 101,
+      "id": "ar_letter_21_qaf",
+      "text": "قَاف"
+    },
+    {
+      "order": 102,
+      "id": "ar_vowel_21_qaf_fatha",
+      "text": "قَ"
+    },
+    {
+      "order": 103,
+      "id": "ar_vowel_21_qaf_kasra",
+      "text": "قِ"
+    },
+    {
+      "order": 104,
+      "id": "ar_vowel_21_qaf_damma",
+      "text": "قُ"
+    },
+    {
+      "order": 105,
+      "id": "ar_word_21_lune",
+      "text": "قَمَر"
+    },
+    {
+      "order": 106,
+      "id": "ar_letter_22_kaf",
+      "text": "كَاف"
+    },
+    {
+      "order": 107,
+      "id": "ar_vowel_22_kaf_fatha",
+      "text": "كَ"
+    },
+    {
+      "order": 108,
+      "id": "ar_vowel_22_kaf_kasra",
+      "text": "كِ"
+    },
+    {
+      "order": 109,
+      "id": "ar_vowel_22_kaf_damma",
+      "text": "كُ"
+    },
+    {
+      "order": 110,
+      "id": "ar_word_22_livre",
+      "text": "كِتَاب"
+    },
+    {
+      "order": 111,
+      "id": "ar_letter_23_lam",
+      "text": "لَام"
+    },
+    {
+      "order": 112,
+      "id": "ar_vowel_23_lam_fatha",
+      "text": "لَ"
+    },
+    {
+      "order": 113,
+      "id": "ar_vowel_23_lam_kasra",
+      "text": "لِ"
+    },
+    {
+      "order": 114,
+      "id": "ar_vowel_23_lam_damma",
+      "text": "لُ"
+    },
+    {
+      "order": 115,
+      "id": "ar_word_23_citron_fruit",
+      "text": "لَيْمُون"
+    },
+    {
+      "order": 116,
+      "id": "ar_letter_24_mim",
+      "text": "مِيم"
+    },
+    {
+      "order": 117,
+      "id": "ar_vowel_24_mim_fatha",
+      "text": "مَ"
+    },
+    {
+      "order": 118,
+      "id": "ar_vowel_24_mim_kasra",
+      "text": "مِ"
+    },
+    {
+      "order": 119,
+      "id": "ar_vowel_24_mim_damma",
+      "text": "مُ"
+    },
+    {
+      "order": 120,
+      "id": "ar_word_24_roi_couronne",
+      "text": "مَلِك"
+    },
+    {
+      "order": 121,
+      "id": "ar_letter_25_nun",
+      "text": "نُون"
+    },
+    {
+      "order": 122,
+      "id": "ar_vowel_25_nun_fatha",
+      "text": "نَ"
+    },
+    {
+      "order": 123,
+      "id": "ar_vowel_25_nun_kasra",
+      "text": "نِ"
+    },
+    {
+      "order": 124,
+      "id": "ar_vowel_25_nun_damma",
+      "text": "نُ"
+    },
+    {
+      "order": 125,
+      "id": "ar_word_25_etoile",
+      "text": "نَجْم"
+    },
+    {
+      "order": 126,
+      "id": "ar_letter_26_ha_round",
+      "text": "هَاء"
+    },
+    {
+      "order": 127,
+      "id": "ar_vowel_26_ha_round_fatha",
+      "text": "هَ"
+    },
+    {
+      "order": 128,
+      "id": "ar_vowel_26_ha_round_kasra",
+      "text": "هِ"
+    },
+    {
+      "order": 129,
+      "id": "ar_vowel_26_ha_round_damma",
+      "text": "هُ"
+    },
+    {
+      "order": 130,
+      "id": "ar_word_26_croissant_de_lune",
+      "text": "هِلَال"
+    },
+    {
+      "order": 131,
+      "id": "ar_letter_27_waw",
+      "text": "وَاو"
+    },
+    {
+      "order": 132,
+      "id": "ar_vowel_27_waw_fatha",
+      "text": "وَ"
+    },
+    {
+      "order": 133,
+      "id": "ar_vowel_27_waw_kasra",
+      "text": "وِ"
+    },
+    {
+      "order": 134,
+      "id": "ar_vowel_27_waw_damma",
+      "text": "وُ"
+    },
+    {
+      "order": 135,
+      "id": "ar_word_27_rose",
+      "text": "وَرْد"
+    },
+    {
+      "order": 136,
+      "id": "ar_letter_28_ya",
+      "text": "يَاء"
+    },
+    {
+      "order": 137,
+      "id": "ar_vowel_28_ya_fatha",
+      "text": "يَ"
+    },
+    {
+      "order": 138,
+      "id": "ar_vowel_28_ya_kasra",
+      "text": "يِ"
+    },
+    {
+      "order": 139,
+      "id": "ar_vowel_28_ya_damma",
+      "text": "يُ"
+    },
+    {
+      "order": 140,
+      "id": "ar_word_28_jasmin",
+      "text": "يَاسَمِين"
+    },
+    {
+      "order": 141,
+      "id": "ar_word_ch_w_jabal",
+      "text": "جَبَل"
+    },
+    {
+      "order": 142,
+      "id": "ar_word_tr_stk_star",
+      "text": "نَجْمَة"
+    },
+    {
+      "order": 143,
+      "id": "ar_word_tr_stk_crown",
+      "text": "تَاج"
+    },
+    {
+      "order": 144,
+      "id": "ar_word_sl_sw_alif_2",
+      "text": "أَمِير"
+    },
+    {
+      "order": 145,
+      "id": "ar_word_sl_sw_alif_3",
+      "text": "أَرْنَب"
+    },
+    {
+      "order": 146,
+      "id": "ar_word_sl_sw_alif_4",
+      "text": "أَنَانَاس"
+    },
+    {
+      "order": 147,
+      "id": "ar_word_sl_sw_ba_4",
+      "text": "بَاب"
+    },
+    {
+      "order": 148,
+      "id": "ar_word_sl_sw_ba_5",
+      "text": "بَحْر"
+    },
+    {
+      "order": 149,
+      "id": "ar_word_sl_sw_ta_5",
+      "text": "تَمْر"
+    },
+    {
+      "order": 150,
+      "id": "ar_word_sl_sw_tha_2",
+      "text": "ثَمَر"
+    },
+    {
+      "order": 151,
+      "id": "ar_word_sl_sw_tha_3",
+      "text": "ثَلْج"
+    },
+    {
+      "order": 152,
+      "id": "ar_word_sl_sw_tha_4",
+      "text": "ثَوْب"
+    },
+    {
+      "order": 153,
+      "id": "ar_word_sl_sw_jim_5",
+      "text": "جَزَر"
+    },
+    {
+      "order": 154,
+      "id": "ar_word_sl_sw_ha_4",
+      "text": "حِصَان"
+    },
+    {
+      "order": 155,
+      "id": "ar_word_sl_sw_ha_5",
+      "text": "حَلِيب"
+    },
+    {
+      "order": 156,
+      "id": "ar_word_sl_sw_kha_2",
+      "text": "نَخْلَة"
+    },
+    {
+      "order": 157,
+      "id": "ar_word_sl_sw_kha_3",
+      "text": "خُبْز"
+    },
+    {
+      "order": 158,
+      "id": "ar_word_sl_sw_kha_4",
+      "text": "خَيْمَة"
+    },
+    {
+      "order": 159,
+      "id": "ar_word_sl_sw_dal_4",
+      "text": "دَفْتَر"
+    },
+    {
+      "order": 160,
+      "id": "ar_word_sl_sw_dal_5",
+      "text": "دُبّ"
+    },
+    {
+      "order": 161,
+      "id": "ar_word_sl_sw_dhal_2",
+      "text": "ذِئْب"
+    },
+    {
+      "order": 162,
+      "id": "ar_word_sl_sw_dhal_3",
+      "text": "ذُرَة"
+    },
+    {
+      "order": 163,
+      "id": "ar_word_sl_sw_dhal_4",
+      "text": "أُذُن"
+    },
+    {
+      "order": 164,
+      "id": "ar_word_sl_sw_ra_4",
+      "text": "رِيشَة"
+    },
+    {
+      "order": 165,
+      "id": "ar_word_sl_sw_zay_2",
+      "text": "كَنْز"
+    },
+    {
+      "order": 166,
+      "id": "ar_word_sl_sw_zay_3",
+      "text": "زَرَافَة"
+    },
+    {
+      "order": 167,
+      "id": "ar_word_sl_sw_zay_4",
+      "text": "زَيْتُون"
+    },
+    {
+      "order": 168,
+      "id": "ar_word_sl_sw_sin_4",
+      "text": "سَحَاب"
+    },
+    {
+      "order": 169,
+      "id": "ar_word_sl_sw_sin_5",
+      "text": "سَاعَة"
+    },
+    {
+      "order": 170,
+      "id": "ar_word_sl_sw_shin_2",
+      "text": "شَجَرَة"
+    },
+    {
+      "order": 171,
+      "id": "ar_word_sl_sw_shin_4",
+      "text": "فَرَاشَة"
+    },
+    {
+      "order": 172,
+      "id": "ar_word_sl_sw_sad_2",
+      "text": "قَصْر"
+    },
+    {
+      "order": 173,
+      "id": "ar_word_sl_sw_sad_3",
+      "text": "صَابُون"
+    },
+    {
+      "order": 174,
+      "id": "ar_word_sl_sw_sad_4",
+      "text": "صُنْدُوق"
+    },
+    {
+      "order": 175,
+      "id": "ar_word_sl_sw_dad_2",
+      "text": "أَرْض"
+    },
+    {
+      "order": 176,
+      "id": "ar_word_sl_sw_dad_3",
+      "text": "ضِفْدَع"
+    },
+    {
+      "order": 177,
+      "id": "ar_word_sl_sw_dad_4",
+      "text": "بَيْض"
+    },
+    {
+      "order": 178,
+      "id": "ar_word_sl_sw_ta_e_2",
+      "text": "مَطَر"
+    },
+    {
+      "order": 179,
+      "id": "ar_word_sl_sw_ta_e_3",
+      "text": "طَمَاطِم"
+    },
+    {
+      "order": 180,
+      "id": "ar_word_sl_sw_ta_e_4",
+      "text": "طَبْل"
+    },
+    {
+      "order": 181,
+      "id": "ar_word_sl_sw_dha_e_2",
+      "text": "ظِلّ"
+    },
+    {
+      "order": 182,
+      "id": "ar_word_sl_sw_dha_e_3",
+      "text": "ظَبْي"
+    },
+    {
+      "order": 183,
+      "id": "ar_word_sl_sw_dha_e_4",
+      "text": "نَظَّارَة"
+    },
+    {
+      "order": 184,
+      "id": "ar_word_sl_sw_ayn_3",
+      "text": "عِنَب"
+    },
+    {
+      "order": 185,
+      "id": "ar_word_sl_sw_ayn_4",
+      "text": "عُصْفُور"
+    },
+    {
+      "order": 186,
+      "id": "ar_word_sl_sw_ghayn_2",
+      "text": "غَزَال"
+    },
+    {
+      "order": 187,
+      "id": "ar_word_sl_sw_ghayn_3",
+      "text": "غَيْمَة"
+    },
+    {
+      "order": 188,
+      "id": "ar_word_sl_sw_ghayn_4",
+      "text": "غُصْن"
+    },
+    {
+      "order": 189,
+      "id": "ar_word_sl_sw_fa_3",
+      "text": "فِيل"
+    },
+    {
+      "order": 190,
+      "id": "ar_word_sl_sw_qaf_3",
+      "text": "قَلَم"
+    },
+    {
+      "order": 191,
+      "id": "ar_word_sl_sw_qaf_4",
+      "text": "قِطّ"
+    },
+    {
+      "order": 192,
+      "id": "ar_word_sl_sw_kaf_4",
+      "text": "كُرْسِي"
+    },
+    {
+      "order": 193,
+      "id": "ar_word_sl_sw_lam_4",
+      "text": "لُعْبَة"
+    },
+    {
+      "order": 194,
+      "id": "ar_word_sl_sw_mim_4",
+      "text": "مَوْز"
+    },
+    {
+      "order": 195,
+      "id": "ar_word_sl_sw_nun_4",
+      "text": "نَحْلَة"
+    },
+    {
+      "order": 196,
+      "id": "ar_word_sl_sw_ha_r_4",
+      "text": "هَدِيَّة"
+    },
+    {
+      "order": 197,
+      "id": "ar_word_sl_sw_ha_r_5",
+      "text": "هَرَم"
+    },
+    {
+      "order": 198,
+      "id": "ar_word_sl_sw_waw_4",
+      "text": "وَلَد"
+    },
+    {
+      "order": 199,
+      "id": "ar_word_sl_sw_ya_4",
+      "text": "يَد"
+    },
+    {
+      "order": 200,
+      "id": "ar_word_an_an_alif_3",
+      "text": "أَخْطَبُوط"
+    },
+    {
+      "order": 201,
+      "id": "ar_word_an_an_ba_1",
+      "text": "بَقَرَة"
+    },
+    {
+      "order": 202,
+      "id": "ar_word_an_an_ba_2",
+      "text": "بَطَّة"
+    },
+    {
+      "order": 203,
+      "id": "ar_word_an_an_ba_3",
+      "text": "بُومَة"
+    },
+    {
+      "order": 204,
+      "id": "ar_word_an_an_ta_1",
+      "text": "تِمْسَاح"
+    },
+    {
+      "order": 205,
+      "id": "ar_word_an_an_ta_3",
+      "text": "عَنْكَبُوت"
+    },
+    {
+      "order": 206,
+      "id": "ar_word_an_an_tha_2",
+      "text": "ثُعْبَان"
+    },
+    {
+      "order": 207,
+      "id": "ar_word_an_an_jim_2",
+      "text": "دَجَاجَة"
+    },
+    {
+      "order": 208,
+      "id": "ar_word_an_an_ha_3",
+      "text": "حَمَامَة"
+    },
+    {
+      "order": 209,
+      "id": "ar_word_an_an_kha_1",
+      "text": "خَرُوف"
+    },
+    {
+      "order": 210,
+      "id": "ar_word_an_an_kha_2",
+      "text": "خُنْفُسَاء"
+    },
+    {
+      "order": 211,
+      "id": "ar_word_an_an_dal_3",
+      "text": "دُلْفِين"
+    },
+    {
+      "order": 212,
+      "id": "ar_word_an_an_dhal_2",
+      "text": "قُنْفُذ"
+    },
+    {
+      "order": 213,
+      "id": "ar_word_an_an_ra_1",
+      "text": "رَنَّة"
+    },
+    {
+      "order": 214,
+      "id": "ar_word_an_an_ra_2",
+      "text": "فَأْر"
+    },
+    {
+      "order": 215,
+      "id": "ar_word_an_an_ra_3",
+      "text": "نَمِر"
+    },
+    {
+      "order": 216,
+      "id": "ar_word_an_an_zay_3",
+      "text": "وَزَّة"
+    },
+    {
+      "order": 217,
+      "id": "ar_word_an_an_sin_1",
+      "text": "سَمَكَة"
+    },
+    {
+      "order": 218,
+      "id": "ar_word_an_an_sin_2",
+      "text": "سُلَحْفَاة"
+    },
+    {
+      "order": 219,
+      "id": "ar_word_an_an_sin_3",
+      "text": "سِنْجَاب"
+    },
+    {
+      "order": 220,
+      "id": "ar_word_an_an_shin_1",
+      "text": "شِبْل"
+    },
+    {
+      "order": 221,
+      "id": "ar_word_an_an_shin_3",
+      "text": "قِرْش"
+    },
+    {
+      "order": 222,
+      "id": "ar_word_an_an_dad_2",
+      "text": "ضَبْع"
+    },
+    {
+      "order": 223,
+      "id": "ar_word_an_an_ta_e_1",
+      "text": "طَاوُوس"
+    },
+    {
+      "order": 224,
+      "id": "ar_word_an_an_ta_e_2",
+      "text": "طَائِر"
+    },
+    {
+      "order": 225,
+      "id": "ar_word_an_an_dha_e_2",
+      "text": "عَظَايَة"
+    },
+    {
+      "order": 226,
+      "id": "ar_word_an_an_ghayn_2",
+      "text": "غُرَاب"
+    },
+    {
+      "order": 227,
+      "id": "ar_word_an_an_qaf_2",
+      "text": "قِرْد"
+    },
+    {
+      "order": 228,
+      "id": "ar_word_an_an_kaf_1",
+      "text": "كَلْب"
+    },
+    {
+      "order": 229,
+      "id": "ar_word_an_an_lam_1",
+      "text": "لَقْلَق"
+    },
+    {
+      "order": 230,
+      "id": "ar_word_an_an_mim_1",
+      "text": "مَاعِز"
+    },
+    {
+      "order": 231,
+      "id": "ar_word_an_an_ha_r_1",
+      "text": "هِرَّة"
+    },
+    {
+      "order": 232,
+      "id": "ar_word_an_an_ha_r_2",
+      "text": "هُدْهُد"
+    },
+    {
+      "order": 233,
+      "id": "ar_word_an_an_ya_1",
+      "text": "يَمَامَة"
+    },
+    {
+      "order": 234,
+      "id": "ar_word_an_an_ya_2",
+      "text": "يَعْسُوب"
+    }
+  ],
+  "error": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 10, model: gemini-3.8-flash-tts, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 16h9m56.658164177s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.Help\",\"links\":[{\"description\":\"Learn more about Gemini API quotas\",\"url\":\"https://aistudio.google.com/docs/rate-limits\"}]},{\"@type\":\"type.googleapis.com/google.rpc.QuotaFailure\",\"violations\":[{\"description\":\"Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\"quotaMetric\":\"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\"quotaId\":\"GenerateRequestsPerDayPerProjectPerModel-FreeTier\",\"quotaDimensions\":{\"location\":\"global\",\"model\":\"gemini-3.8-flash-tts\"},\"quotaValue\":\"10\"}]},{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"58196s\"}]}}",
+  "files": {
+    "mp3": null,
+    "segmentsJson": null,
+    "reportJson": "/audio-export/alif-ar-kore-generation-report.json",
+    "zip": "/audio-export/alif-ar-kore-complete.zip",
+    "lotMp3s": [
+      "/audio-export/alif-ar-kore-lot-01.mp3"
+    ],
+    "lotJsons": [
+      "/audio-export/alif-ar-kore-lot-01.json"
+    ]
+  }
+}
