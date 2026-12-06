@@ -11,9 +11,13 @@ import {
   probeGeminiTtsModels,
 } from './scripts/batchKoreGenerator';
 import {
+  clearClientServerDynamicCache,
   closeAllActiveAlifLiveSessions,
+  generateDynamicAlifAudio,
   generateDynamicAlifLiveWord,
+  generateDynamicAlifSvg,
   getAlifLiveHealth,
+  selectDynamicAlifWord,
 } from './scripts/alifLiveService';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -275,13 +279,79 @@ async function startServer() {
     await handleTtsRequest(req.body?.text, req.body?.style, res);
   });
 
-  // Alif dynamic word generation & pronunciation via Gemini Live (Kore)
+  // Alif dynamic resource services (word selection, SVG outline, Kore audio, scoped cache clear)
   app.get('/api/alif-live/health', (_req: Request, res: Response) => {
     res.json(getAlifLiveHealth());
   });
 
-  app.post('/api/alif-live/close', (_req: Request, res: Response) => {
-    res.json(closeAllActiveAlifLiveSessions());
+  app.post('/api/alif-live/close', (req: Request, res: Response) => {
+    const clientId = req.header('x-alif-client-id');
+    res.json(closeAllActiveAlifLiveSessions(clientId || undefined));
+  });
+
+  app.post('/api/alif-live/cache/clear', (req: Request, res: Response) => {
+    const clientId = req.header('x-alif-client-id');
+    res.json(clearClientServerDynamicCache(clientId));
+  });
+
+  app.post('/api/alif-live/select-word', async (req: Request, res: Response) => {
+    try {
+      const result = await selectDynamicAlifWord({
+        letterId: req.body?.letterId,
+        excludeWords: req.body?.excludeWords,
+        purpose: req.body?.purpose,
+        maxBaseLetters: req.body?.maxBaseLetters,
+      });
+      res.json(result);
+    } catch (err) {
+      const status =
+        typeof (err as { statusCode?: unknown })?.statusCode === 'number'
+          ? ((err as { statusCode: number }).statusCode)
+          : 502;
+      const message =
+        err instanceof Error ? err.message : 'Service Gemini Live indisponible.';
+      console.error('[AlifLive:select-word]', status, message);
+      res.status(status).json({ error: message });
+    }
+  });
+
+  app.post('/api/alif-live/svg', async (req: Request, res: Response) => {
+    try {
+      const result = await generateDynamicAlifSvg({
+        arabicWord: req.body?.arabicWord,
+        french: req.body?.french,
+        clientId: req.header('x-alif-client-id'),
+      });
+      res.json(result);
+    } catch (err) {
+      const status =
+        typeof (err as { statusCode?: unknown })?.statusCode === 'number'
+          ? ((err as { statusCode: number }).statusCode)
+          : 502;
+      const message =
+        err instanceof Error ? err.message : 'Génération SVG indisponible.';
+      console.error('[AlifLive:svg]', status, message);
+      res.status(status).json({ error: message });
+    }
+  });
+
+  app.post('/api/alif-live/audio', async (req: Request, res: Response) => {
+    try {
+      const result = await generateDynamicAlifAudio({
+        arabicWord: req.body?.arabicWord,
+        clientId: req.header('x-alif-client-id'),
+      });
+      res.json(result);
+    } catch (err) {
+      const status =
+        typeof (err as { statusCode?: unknown })?.statusCode === 'number'
+          ? ((err as { statusCode: number }).statusCode)
+          : 502;
+      const message =
+        err instanceof Error ? err.message : 'Synthèse Kore Live indisponible.';
+      console.error('[AlifLive:audio]', status, message);
+      res.status(status).json({ error: message });
+    }
   });
 
   app.post('/api/alif-live/word', async (req: Request, res: Response) => {
@@ -289,7 +359,10 @@ async function startServer() {
       const result = await generateDynamicAlifLiveWord({
         letterId: req.body?.letterId,
         excludeWords: req.body?.excludeWords,
+        purpose: req.body?.purpose,
+        maxBaseLetters: req.body?.maxBaseLetters,
         skipCache: req.body?.skipCache === true,
+        clientId: req.header('x-alif-client-id'),
       });
       res.json(result);
     } catch (err) {

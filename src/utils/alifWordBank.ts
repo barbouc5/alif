@@ -5,7 +5,11 @@ import {
   TREASURE_STICKERS,
   WORD_CHALLENGES,
 } from '../data/arabicCurriculum';
-import { ANIMAL_DRAWING_BANK, AnimalShapeKey } from '../data/animalDrawingBank';
+import {
+  ANIMAL_DRAWING_BANK,
+  AnimalShapeGeometry,
+  AnimalShapeKey,
+} from '../data/animalDrawingBank';
 import { SLATE_WORDS_BANK } from '../data/wordSlateBank';
 import { AudioManifest, resolveArabicCanonicalKey } from './audioInventory';
 
@@ -152,6 +156,7 @@ export interface AlifWordEntry {
   french: string;
   translit?: string;
   visual: AlifVisualKind;
+  customOutline?: AnimalShapeGeometry;
   source: 'mp3' | 'gemini-live';
   audioUrl?: string;
   audioByteLength?: number;
@@ -395,6 +400,75 @@ export function getLocalMp3WordsForLetter(
   return result;
 }
 
+const NON_LEFT_CONNECTING_ARABIC = new Set(['ا', 'أ', 'إ', 'آ', 'د', 'ذ', 'ر', 'ز', 'و', 'ة']);
+
+/**
+ * Extracts clean base Arabic letters (no harakat) for tile-building games.
+ */
+export function extractBaseArabicLetters(arabicWord: string): string[] {
+  return Array.from(stripArabicDiacritics(arabicWord)).filter((ch) =>
+    /^[\u0621-\u064A]$/.test(ch)
+  );
+}
+
+/**
+ * Splits any vocalized Arabic word into beforeGap / afterGap around the first occurrence
+ * of `targetLetter`, inserting proper Arabic tatweel joiners when neighboring letters connect.
+ */
+export function buildMissingLetterGap(
+  arabicWord: string,
+  targetLetter: string
+): { beforeGap: string; afterGap: string } | null {
+  const parts = splitArabicWordForHighlight(arabicWord, targetLetter);
+  const targetIdx = parts.findIndex((p) => p.isTarget);
+  if (targetIdx === -1) return null;
+
+  const beforeParts = parts.slice(0, targetIdx);
+  const afterParts = parts.slice(targetIdx + 1);
+
+  let beforeGap = beforeParts.map((p) => p.cluster).join('');
+  let afterGap = afterParts.map((p) => p.cluster).join('');
+
+  const prevBase = beforeParts[beforeParts.length - 1]?.base;
+  const targetBase = parts[targetIdx]?.base;
+
+  if (prevBase && !NON_LEFT_CONNECTING_ARABIC.has(prevBase)) {
+    beforeGap += 'ـ';
+  }
+  if (afterParts.length > 0 && targetBase && !NON_LEFT_CONNECTING_ARABIC.has(targetBase)) {
+    afterGap = `ـ${afterGap}`;
+  }
+
+  return { beforeGap, afterGap };
+}
+
+/**
+ * Returns all deduplicated local words verified against the MP3 manifest,
+ * suitable for WordBuilder, MemoryPairs, and cross-letter games.
+ */
+export function getAllVerifiedLocalWords(manifest: AudioManifest | null): AlifWordEntry[] {
+  const catalog = buildLocalCatalog();
+  const entries: AlifWordEntry[] = [];
+
+  for (const item of catalog) {
+    if (manifest) {
+      const audioKey = resolveArabicCanonicalKey(item.arabicWord, 'word');
+      const mEntry = manifest.entries[audioKey];
+      if (!mEntry || !mEntry.file) continue;
+    }
+    entries.push({
+      id: `mp3:all:${stripArabicDiacritics(item.arabicWord)}`,
+      arabicWord: item.arabicWord,
+      french: item.french,
+      translit: item.translit,
+      visual: item.visual,
+      source: 'mp3',
+    });
+  }
+
+  return entries;
+}
+
 export function pickNextLocalWord(
   pool: AlifWordEntry[],
   currentArabicWord: string | null,
@@ -523,7 +597,8 @@ export function putCachedLiveWord(
   french: string,
   visual: AlifVisualKind,
   audioBase64: string,
-  mimeType: string
+  mimeType: string,
+  customOutline?: AnimalShapeGeometry
 ): AlifWordEntry | null {
   try {
     const binaryStr = atob(audioBase64);
@@ -560,6 +635,7 @@ export function putCachedLiveWord(
       arabicWord,
       french,
       visual,
+      ...(customOutline ? { customOutline } : {}),
       source: 'gemini-live',
       audioUrl: objectUrl,
       audioByteLength: len,

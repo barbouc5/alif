@@ -8,7 +8,11 @@ import {
   speakArabicText,
   speakFrenchAudio,
 } from '../utils/soundEngine';
-import { useAudioConfig } from '../utils/audioModeConfig';
+import {
+  getEffectiveAudioMode,
+  getHomeAudioLabel,
+  useAudioConfig,
+} from '../utils/audioModeConfig';
 import { AudioConfigModal } from './AudioConfigModal';
 
 interface OfflineAudioPackControlProps {
@@ -53,12 +57,14 @@ export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = (
     ? (status.manifest.stats.totalBytes / 1024 / 1024).toFixed(2)
     : null;
 
+  const effectiveMode = getEffectiveAudioMode(audioConfig);
+  const effectiveLabel = getHomeAudioLabel(audioConfig);
   const activeModeLabel =
     audioConfig.mode === 'gemini-live'
-      ? audioConfig.liveStatus === 'live_fallback_mp3'
-        ? 'Gemini Live (secours MP3)'
-        : 'Gemini Live — Kore'
-      : 'MP3 — Hors connexion';
+      ? effectiveMode === 'online-live'
+        ? 'Gemini Live — Kore (Voix en ligne)'
+        : 'Gemini Live (secours MP3 · Voix hors ligne)'
+      : 'MP3 — Hors connexion (Voix hors ligne)';
 
   if (variant === 'compact') {
     if (status.loading) {
@@ -82,7 +88,7 @@ export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = (
     return (
       <span className="inline-flex items-center gap-1.5 text-[#059669] font-medium whitespace-nowrap">
         <CheckCircle2 className="w-3.5 h-3.5" />
-        Voix intégrées ({totalCount})
+        {effectiveLabel} ({totalCount})
       </span>
     );
   }
@@ -130,8 +136,8 @@ export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = (
           <p className="text-xs text-[#475569] leading-relaxed">
             Mode actif : <strong className="text-[#0F172A]">{activeModeLabel}</strong>.
             {audioConfig.mode === 'mp3'
-              ? ' Toutes les lettres, voyelles, mots arabes et consignes fonctionnent sans Internet.'
-              : ' Mots dynamiques avec voix Kore sur la page Alif (repli MP3 automatique).'}
+              ? ' Toutes les activités et consignes fonctionnent sans Internet.'
+              : ' Contenus pédagogiques dynamiques avec voix Kore sur Alif, Dessiner et les jeux de mots (repli MP3 automatique).'}
           </p>
 
           {playbackError && (

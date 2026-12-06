@@ -94,9 +94,18 @@ export function subscribeAudioConfig(listener: () => void): () => void {
 export function requestCloseLiveSession(): void {
   if (typeof window === 'undefined' || typeof fetch !== 'function') return;
   try {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    try {
+      const clientId = window.localStorage.getItem('alif_installation_id_v1');
+      if (clientId && /^[a-zA-Z0-9_-]{8,64}$/.test(clientId)) {
+        headers['X-Alif-Client-Id'] = clientId;
+      }
+    } catch {
+      // Ignore storage read error
+    }
     void fetch(resolveLiveApiUrl('/api/alif-live/close'), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: '{}',
       keepalive: true,
     }).catch(() => {});
@@ -221,6 +230,28 @@ export async function checkLiveAvailability(): Promise<boolean> {
   } finally {
     clearTimeout(timer);
   }
+}
+
+export type EffectiveAudioMode = 'offline-mp3' | 'online-live';
+
+/**
+ * Computes the actually active audio mode (distinguishing requested mode vs effective mode).
+ * Used across HomeView, Settings, and pedagogical services.
+ */
+export function getEffectiveAudioMode(snapshot: AudioConfigSnapshot): EffectiveAudioMode {
+  if (snapshot.mode === 'gemini-live' && snapshot.liveStatus === 'live_available') {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return 'offline-mp3';
+    }
+    return 'online-live';
+  }
+  return 'offline-mp3';
+}
+
+export function getHomeAudioLabel(snapshot: AudioConfigSnapshot): 'Voix en ligne' | 'Voix hors ligne' {
+  return getEffectiveAudioMode(snapshot) === 'online-live'
+    ? 'Voix en ligne'
+    : 'Voix hors ligne';
 }
 
 export function useAudioConfig(): AudioConfigSnapshot {

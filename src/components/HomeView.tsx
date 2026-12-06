@@ -1,18 +1,26 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   Award,
   BookOpen,
   Gamepad2,
   Gem,
+  HardDrive,
   Mic,
   Palette,
   PenTool,
   Play,
+  Radio,
   Sparkles,
   Star,
 } from 'lucide-react';
 import { getExplorerRank, TREASURE_STICKERS } from '../data/arabicCurriculum';
 import { useProgress } from '../context/ProgressContext';
+import {
+  checkLiveAvailability,
+  getEffectiveAudioMode,
+  getHomeAudioLabel,
+  useAudioConfig,
+} from '../utils/audioModeConfig';
 import { SafeImage } from './SafeImage';
 import { StoryIllustration } from './StoryIllustration';
 
@@ -22,8 +30,9 @@ export type GameId =
   | 'calligraphy'
   | 'memory'
   | 'alphabet-order'
-  | 'draw-word';
-export type AppSection = 'home' | 'games' | 'alphabet' | 'draw' | 'vocal' | 'chest';
+  | 'draw-word'
+  | 'treasure-chest';
+export type AppSection = 'home' | 'games' | 'alphabet' | 'draw' | 'vocal';
 
 interface HomeViewProps {
   onNavigate: (section: AppSection) => void;
@@ -37,6 +46,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onOpenSettings,
 }) => {
   const { progress } = useProgress();
+  const audioConfig = useAudioConfig();
+  const effectiveAudioMode = getEffectiveAudioMode(audioConfig);
+  const homeAudioLabel = getHomeAudioLabel(audioConfig);
+  const isOnlineLiveActive = effectiveAudioMode === 'online-live';
+
+  useEffect(() => {
+    if (audioConfig.mode === 'gemini-live') {
+      void checkLiveAvailability();
+    }
+  }, [audioConfig.mode]);
+
   const rank = getExplorerRank(progress.totalEarnedStars);
   const activeCompanion =
     TREASURE_STICKERS.find((s) => s.id === progress.activeCompanionId) ||
@@ -103,14 +123,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
       onClick: () => onStartGame('calligraphy'),
     },
     {
-      key: 'chest',
-      label: 'Trésors',
-      sublabel: `${progress.unlockedStickerIds.length}/${TREASURE_STICKERS.length} cadeaux`,
+      key: 'treasure-chest',
+      label: 'Coffre Trésors',
+      sublabel: 'Mots & étoiles',
       icon: Gem,
-      tintBg: 'bg-[#FDF4FF]/70 hover:bg-[#FAE8FF]/60',
-      tintBorder: 'border-[#F5D0FE]',
-      iconColor: 'text-[#A21CAF]',
-      onClick: () => onNavigate('chest'),
+      tintBg: 'bg-[#FFFBEB]/85 hover:bg-[#FEF3C7]/80',
+      tintBorder: 'border-[#FDE68A]',
+      iconColor: 'text-[#D97706]',
+      onClick: () => onStartGame('treasure-chest'),
     },
   ];
 
@@ -173,9 +193,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <button
               type="button"
               onClick={onOpenSettings}
-              className="min-h-[48px] px-3.5 py-2 rounded-2xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#475569] text-xs sm:text-sm font-semibold whitespace-nowrap"
+              aria-label={`Configuration audio : ${homeAudioLabel}`}
+              className={`min-h-[48px] px-3.5 py-2 rounded-2xl border text-xs sm:text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap transition-colors ${
+                isOnlineLiveActive
+                  ? 'border-[#7DD3FC] bg-[#F0F9FF] hover:bg-[#E0F2FE] text-[#0369A1]'
+                  : 'border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#475569]'
+              }`}
             >
-              Voix hors ligne
+              {isOnlineLiveActive ? (
+                <Radio className="w-4 h-4 text-[#0284C7] shrink-0" />
+              ) : (
+                <HardDrive className="w-4 h-4 text-[#64748B] shrink-0" />
+              )}
+              <span>{homeAudioLabel}</span>
             </button>
           </div>
         </div>

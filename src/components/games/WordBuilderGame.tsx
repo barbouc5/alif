@@ -1,28 +1,49 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Delete,
   Lightbulb,
+  Loader2,
+  RefreshCw,
   RotateCcw,
   SlidersHorizontal,
   Star,
   Volume2,
   XCircle,
 } from 'lucide-react';
-import { ARABIC_LETTERS, ArabicWordChallenge, WORD_CHALLENGES } from '../../data/arabicCurriculum';
+import { ARABIC_LETTERS } from '../../data/arabicCurriculum';
 import { useProgress } from '../../context/ProgressContext';
+import { AudioManifest } from '../../utils/audioInventory';
+import { AudioMode, useAudioConfig } from '../../utils/audioModeConfig';
 import {
+  AlifWordEntry,
+  extractBaseArabicLetters,
+  getAllVerifiedLocalWords,
+} from '../../utils/alifWordBank';
+import {
+  buildSessionWordDeck,
+  fetchNextPedagogicalWord,
+  playPedagogicalWord,
+  resetLiveServiceCooldown,
+} from '../../utils/pedagogicalContentService';
+import {
+  loadAudioManifest,
   playSoundEffect,
-  speakArabicText,
   speakFrenchAudio,
   stopSpeech,
 } from '../../utils/soundEngine';
 import { StoryIllustration } from '../StoryIllustration';
+import { WordVisual } from '../WordVisual';
 import { ActivityStage } from '../ui/ActivityStage';
 import { SlidingPanel } from '../ui/SlidingPanel';
 import { EdgePullHandle } from '../ui/EdgePullHandle';
 
 type GamePhase = 'PLAYING' | 'ROUND_SUMMARY';
+
+interface BuilderWordItem {
+  entry: AlifWordEntry;
+  letters: string[];
+}
 
 interface TileToken {
   uid: string;
@@ -44,9 +65,28 @@ function shuffle<T>(arr: T[]): T[] {
   return copy;
 }
 
-function buildBank(challenge: ArabicWordChallenge, addDistractors: boolean): TileToken[] {
+function toBuilderItem(entry: AlifWordEntry): BuilderWordItem {
+  return {
+    entry,
+    letters: extractBaseArabicLetters(entry.arabicWord),
+  };
+}
+
+function createWordDeck(manifest: AudioManifest | null, mode: AudioMode): BuilderWordItem[] {
+  const entries = buildSessionWordDeck({
+    scope: 'word-builder',
+    count: TOTAL_WORDS,
+    manifest,
+    mode,
+    minLetters: 3,
+    maxLetters: 5,
+  });
+  return entries.map(toBuilderItem);
+}
+
+function buildBank(challenge: BuilderWordItem, addDistractors: boolean): TileToken[] {
   const base: TileToken[] = challenge.letters.map((letter, idx) => ({
-    uid: `${challenge.id}_req_${idx}_${letter}`,
+    uid: `${challenge.entry.id}_req_${idx}_${letter}`,
     letter,
   }));
 
@@ -55,7 +95,7 @@ function buildBank(challenge: ArabicWordChallenge, addDistractors: boolean): Til
       ARABIC_LETTERS.map((l) => l.letter).filter((ch) => !challenge.letters.includes(ch))
     ).slice(0, 2);
     extras.forEach((letter, idx) => {
-      base.push({ uid: `${challenge.id}_dist_${idx}_${letter}`, letter });
+      base.push({ uid: `${challenge.entry.id}_dist_${idx}_${letter}`, letter });
     });
   }
 
@@ -64,62 +104,181 @@ function buildBank(challenge: ArabicWordChallenge, addDistractors: boolean): Til
 
 export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
   const { progress, awardStars, incrementGamesPlayed } = useProgress();
+  const audioConfig = useAudioConfig();
+
+  const [manifest, setManifest] = useState<AudioManifest | null>(null);
   const [includeDistractors, setIncludeDistractors] = useState(false);
-  const [deck, setDeck] = useState<ArabicWordChallenge[]>(() =>
-    shuffle(WORD_CHALLENGES).slice(0, TOTAL_WORDS)
+  const [deck, setDeck] = useState<BuilderWordItem[]>(() =>
+    createWordDeck(null, audioConfig.mode)
   );
   const [idx, setIdx] = useState(0);
-  const [bank, setBank] = useState<TileToken[]>(() => buildBank(deck[0], false));
+  const [bank, setBank] = useState<TileToken[]>(() =>
+    deck[0] ? buildBank(deck[0], false) : []
+  );
   const [placed, setPlaced] = useState<TileToken[]>([]);
   const [status, setStatus] = useState<'idle' | 'correct' | 'wrong'>('idle');
   const [phase, setPhase] = useState<GamePhase>('PLAYING');
   const [earnedStars, setEarnedStars] = useState(0);
   const [solvedCount, setSolvedCount] = useState(0);
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
+  const [isRefreshingWord, setIsRefreshingWord] = useState(false);
+
+  const refreshAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void loadAudioManifest()
+      .then((m) => {
+        if (active) setManifest(m);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const currentWord = deck[idx];
 
-  const startRound = (word: ArabicWordChallenge, distractors: boolean, speak = true) => {
-    setBank(buildBank(word, distractors));
-    setPlaced([]);
-    setStatus('idle');
-    if (speak) {
-      speakArabicText(word.arabicWord, {
+  const playWordEntry = useCallback(
+    (entry: AlifWordEntry) => {
+      playPedagogicalWord(entry, {
         enabled: progress.soundEnabled,
-        style: 'word',
+        fallbackPool: getAllVerifiedLocalWords(manifest),
       });
-    }
-  };
+    },
+    [manifest, progress.soundEnabled]
+  );
+
+  const startRound = useCallback(
+    (word: BuilderWordItem, distractors: boolean, speak = true) => {
+      setBank(buildBank(word, distractors));
+      setPlaced([]);
+      setStatus('idle');
+      if (speak) {
+        playWordEntry(word.entry);
+      }
+    },
+    [playWordEntry]
+  );
 
   const startGame = (distractors = includeDistractors) => {
-    const chosen = shuffle(WORD_CHALLENGES).slice(0, TOTAL_WORDS);
+    refreshAbortRef.current?.abort();
+    refreshAbortRef.current = null;
+    setIsRefreshingWord(false);
+
+    const chosen = createWordDeck(manifest, audioConfig.mode);
     setDeck(chosen);
     setIdx(0);
     setEarnedStars(0);
     setSolvedCount(0);
     setPhase('PLAYING');
-    startRound(chosen[0], distractors, true);
+    if (chosen[0]) {
+      startRound(chosen[0], distractors, true);
+    }
   };
 
   useEffect(() => {
     if (deck[0]) {
       setBank(buildBank(deck[0], includeDistractors));
     }
-    return () => stopSpeech();
+    return () => {
+      refreshAbortRef.current?.abort();
+      stopSpeech();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Clean reversion when user switches back to offline MP3 mode
+  useEffect(() => {
+    if (audioConfig.mode === 'gemini-live') {
+      resetLiveServiceCooldown();
+      return;
+    }
+    refreshAbortRef.current?.abort();
+    refreshAbortRef.current = null;
+    setIsRefreshingWord(false);
+
+    if (currentWord && currentWord.entry.source === 'gemini-live') {
+      const replacement = createWordDeck(manifest, 'mp3')[0];
+      if (replacement) {
+        setDeck((prev) => prev.map((item, i) => (i === idx ? replacement : item)));
+        startRound(replacement, includeDistractors, false);
+      }
+    }
+  }, [audioConfig.mode, currentWord, idx, includeDistractors, manifest, startRound]);
+
+  /**
+   * Refreshes ONLY the current word slot without losing round index, stars, or difficulty mode.
+   */
+  const handleRefreshCurrentWord = useCallback(async () => {
+    if (!currentWord || status === 'correct' || isRefreshingWord) return;
+
+    refreshAbortRef.current?.abort();
+    const controller = new AbortController();
+    refreshAbortRef.current = controller;
+    setIsRefreshingWord(true);
+
+    try {
+      const randomLetter =
+        ARABIC_LETTERS[Math.floor(Math.random() * ARABIC_LETTERS.length)] || ARABIC_LETTERS[0];
+
+      const { word } = await fetchNextPedagogicalWord({
+        scope: 'word-builder',
+        letter: randomLetter,
+        manifest,
+        currentArabicWord: currentWord.entry.arabicWord,
+        purpose: 'builder',
+        maxBaseLetters: 5,
+        mode: audioConfig.mode,
+        signal: controller.signal,
+      });
+
+      if (controller.signal.aborted) return;
+
+      const nextEntry =
+        word &&
+        extractBaseArabicLetters(word.arabicWord).length >= 3 &&
+        extractBaseArabicLetters(word.arabicWord).length <= 5
+          ? word
+          : buildSessionWordDeck({
+              scope: 'word-builder',
+              count: 1,
+              manifest,
+              mode: 'mp3',
+              minLetters: 3,
+              maxLetters: 5,
+            })[0];
+
+      if (nextEntry) {
+        const nextItem = toBuilderItem(nextEntry);
+        setDeck((prev) => prev.map((item, i) => (i === idx ? nextItem : item)));
+        startRound(nextItem, includeDistractors, true);
+      }
+    } finally {
+      if (refreshAbortRef.current === controller) {
+        refreshAbortRef.current = null;
+      }
+      setIsRefreshingWord(false);
+    }
+  }, [
+    audioConfig.mode,
+    currentWord,
+    idx,
+    includeDistractors,
+    isRefreshingWord,
+    manifest,
+    startRound,
+    status,
+  ]);
+
   const usedUids = useMemo(() => new Set(placed.map((p) => p.uid)), [placed]);
 
-  const verifyAttempt = (nextPlaced: TileToken[], word: ArabicWordChallenge) => {
+  const verifyAttempt = (nextPlaced: TileToken[], word: BuilderWordItem) => {
     if (nextPlaced.length < word.letters.length) return;
     const isMatch = nextPlaced.every((tile, pos) => tile.letter === word.letters[pos]);
     if (isMatch) {
       playSoundEffect('success', progress.soundEnabled);
-      speakArabicText(word.arabicWord, {
-        enabled: progress.soundEnabled,
-        style: 'word',
-      });
+      playWordEntry(word.entry);
       setStatus('correct');
       setEarnedStars((s) => s + 3);
       setSolvedCount((c) => c + 1);
@@ -270,35 +429,51 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
             {/* Illustration + Target Word Banner */}
             <div className="shrink-0 flex items-center justify-between gap-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl px-3.5 py-2.5">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border border-[#E2E8F0] flex items-center justify-center shrink-0">
-                  <StoryIllustration
-                    id={currentWord.illustrationId}
-                    className="w-11 h-11 sm:w-12 sm:h-12"
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border border-[#E2E8F0] p-1.5 flex items-center justify-center shrink-0">
+                  <WordVisual
+                    visual={currentWord.entry.visual}
+                    customOutline={currentWord.entry.customOutline}
+                    className="w-full h-full"
                   />
                 </div>
                 <div className="min-w-0">
                   <p className="text-[11px] sm:text-xs font-medium text-[#64748B] truncate">
-                    {currentWord.category} · {currentWord.translit}
+                    {currentWord.entry.translit ||
+                      (currentWord.entry.source === 'gemini-live'
+                        ? 'Mot en ligne · Voix Kore'
+                        : `${currentWord.letters.length} lettres`)}
                   </p>
                   <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A] truncate">
-                    {currentWord.french}
+                    {currentWord.entry.french}
                   </h2>
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() =>
-                  speakArabicText(currentWord.arabicWord, {
-                    enabled: progress.soundEnabled,
-                    style: 'word',
-                  })
-                }
-                className="min-h-[48px] inline-flex items-center gap-2 px-4 py-2 bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs sm:text-sm font-bold rounded-2xl transition-colors whitespace-nowrap shrink-0 active:scale-[0.98]"
-              >
-                <Volume2 className="w-5 h-5" />
-                Écouter
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => void handleRefreshCurrentWord()}
+                  disabled={status === 'correct' || isRefreshingWord}
+                  aria-label="Changer ce mot"
+                  title="Proposer un autre mot sans perdre ta série"
+                  className="min-w-[46px] min-h-[48px] px-3 rounded-2xl border border-[#CBD5E1] bg-white hover:bg-[#F0F9FF] hover:border-[#7DD3FC] disabled:opacity-45 text-[#0369A1] inline-flex items-center justify-center transition-colors active:scale-[0.98]"
+                >
+                  {isRefreshingWord ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <RefreshCw className="w-4 h-4" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => playWordEntry(currentWord.entry)}
+                  className="min-h-[48px] inline-flex items-center gap-2 px-4 py-2 bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs sm:text-sm font-bold rounded-2xl transition-colors whitespace-nowrap shrink-0 active:scale-[0.98]"
+                >
+                  <Volume2 className="w-5 h-5" />
+                  Écouter
+                </button>
+              </div>
             </div>
 
             {/* RTL Assembly Slots */}
@@ -399,7 +574,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
                   <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#059669]">
                     <CheckCircle2 className="w-5 h-5 shrink-0" />
                     <span className="font-arabic text-xl leading-none" dir="rtl">
-                      {currentWord.arabicWord}
+                      {currentWord.entry.arabicWord}
                     </span>
                   </span>
                   <button

@@ -1,7 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   CheckCircle2,
+  Loader2,
+  RefreshCw,
   RotateCcw,
   Star,
   Volume2,
@@ -9,7 +11,21 @@ import {
 } from 'lucide-react';
 import { ARABIC_LETTERS, ArabicLetter, CHAPTERS } from '../../data/arabicCurriculum';
 import { useProgress } from '../../context/ProgressContext';
+import { AudioManifest } from '../../utils/audioInventory';
+import { useAudioConfig } from '../../utils/audioModeConfig';
 import {
+  AlifWordEntry,
+  getLocalMp3WordsForLetter,
+  normalizeArabicKey,
+} from '../../utils/alifWordBank';
+import {
+  fetchNextPedagogicalWord,
+  pickInitialLocalWordForLetter,
+  playPedagogicalWord,
+  resetLiveServiceCooldown,
+} from '../../utils/pedagogicalContentService';
+import {
+  loadAudioManifest,
   playSoundEffect,
   speakArabicText,
   speakFrenchAudio,
@@ -36,6 +52,7 @@ interface RoundQuestion {
   promptDetail: string;
   spokenText: string;
   speechStyle: 'letter' | 'vowel' | 'word';
+  wordEntry?: AlifWordEntry;
   options: OptionTile[];
 }
 
@@ -55,7 +72,58 @@ function shuffleArray<T>(items: T[]): T[] {
   return copy;
 }
 
-function buildQuestions(chapterFilter: number | 'all'): RoundQuestion[] {
+function buildWordStageQuestion(
+  target: ArabicLetter,
+  wordEntry: AlifWordEntry,
+  manifest: AudioManifest | null
+): RoundQuestion {
+  const targetNorm = normalizeArabicKey(wordEntry.arabicWord);
+  const distractorLetters = shuffleArray(ARABIC_LETTERS.filter((l) => l.id !== target.id));
+  const distractorTiles: OptionTile[] = [];
+  const usedNorms = new Set<string>([targetNorm]);
+
+  for (const letter of distractorLetters) {
+    if (distractorTiles.length >= 3) break;
+    const pool = getLocalMp3WordsForLetter(letter, manifest);
+    const picked =
+      pool.find((w) => !usedNorms.has(normalizeArabicKey(w.arabicWord))) || pool[0];
+    if (!picked) continue;
+    const norm = normalizeArabicKey(picked.arabicWord);
+    if (usedNorms.has(norm)) continue;
+    usedNorms.add(norm);
+    distractorTiles.push({
+      id: `${letter.id}_word_${norm}`,
+      displayGlyph: picked.arabicWord,
+      nameFr: picked.french,
+      isCorrect: false,
+    });
+  }
+
+  return {
+    target,
+    promptHeading: `Mot : ${wordEntry.french}`,
+    promptDetail: wordEntry.translit
+      ? `Prononciation : ${wordEntry.translit}`
+      : `Contient la lettre ${target.nameFr} (${target.letter})`,
+    spokenText: wordEntry.arabicWord,
+    speechStyle: 'word',
+    wordEntry,
+    options: shuffleArray([
+      {
+        id: `${target.id}_word_${targetNorm}`,
+        displayGlyph: wordEntry.arabicWord,
+        nameFr: wordEntry.french,
+        isCorrect: true,
+      },
+      ...distractorTiles,
+    ]),
+  };
+}
+
+function buildQuestions(
+  chapterFilter: number | 'all',
+  manifest: AudioManifest | null
+): RoundQuestion[] {
   if (chapterFilter !== 'all') {
     const target =
       ARABIC_LETTERS.find((l) => l.chapter === chapterFilter) || ARABIC_LETTERS[0];
@@ -71,7 +139,7 @@ function buildQuestions(chapterFilter: number | 'all'): RoundQuestion[] {
       heading: string;
       detail: string;
       spoken: string;
-      speechStyle: 'letter' | 'vowel' | 'word';
+      speechStyle: 'letter' | 'vowel';
       getGlyph: (l: ArabicLetter) => string;
     }> = [
       {
@@ -123,28 +191,21 @@ function buildQuestions(chapterFilter: number | 'all'): RoundQuestion[] {
         speechStyle: 'letter',
         getGlyph: (l) => l.forms.final,
       },
-      {
-        heading: `Mot : ${target.exampleFr}`,
-        detail: `Prononciation : ${target.exampleTranslit}`,
-        spoken: target.exampleWord,
-        speechStyle: 'word',
-        getGlyph: (l) => l.exampleWord,
-      },
     ];
 
-    return stages.map((stage, idx) => {
+    const staticQuestions: RoundQuestion[] = stages.map((stage, idx) => {
       const others = pick3(idx * 3);
       const options: OptionTile[] = shuffleArray([
         {
           id: `${target.id}_${idx}`,
           displayGlyph: stage.getGlyph(target),
-          nameFr: idx === 7 ? target.exampleFr : target.nameFr,
+          nameFr: target.nameFr,
           isCorrect: true,
         },
         ...others.map((o) => ({
           id: `${o.id}_${idx}`,
           displayGlyph: stage.getGlyph(o),
-          nameFr: idx === 7 ? o.exampleFr : o.nameFr,
+          nameFr: o.nameFr,
           isCorrect: false,
         })),
       ]);
@@ -158,12 +219,27 @@ function buildQuestions(chapterFilter: number | 'all'): RoundQuestion[] {
         options,
       };
     });
+
+    const dynamicWord = pickInitialLocalWordForLetter({
+      scope: `letter-hunt:${target.id}`,
+      letter: target,
+      manifest,
+      purpose: 'vocabulary',
+    });
+
+    return [...staticQuestions, buildWordStageQuestion(target, dynamicWord, manifest)];
   }
 
   const selectedTargets = shuffleArray(ARABIC_LETTERS).slice(0, TOTAL_ROUNDS);
 
   return selectedTargets.map((target, idx) => {
     const others = shuffleArray(ARABIC_LETTERS.filter((l) => l.id !== target.id)).slice(0, 3);
+    const hintWord = pickInitialLocalWordForLetter({
+      scope: `letter-hunt-hint:${target.id}`,
+      letter: target,
+      manifest,
+      purpose: 'vocabulary',
+    });
     const options: OptionTile[] = shuffleArray([
       {
         id: `${target.id}_${idx}`,
@@ -182,7 +258,7 @@ function buildQuestions(chapterFilter: number | 'all'): RoundQuestion[] {
     return {
       target,
       promptHeading: `« ${target.nameFr} »`,
-      promptDetail: `Son [${target.phonetic}] · ${target.exampleTranslit} (${target.exampleFr})`,
+      promptDetail: `Son [${target.phonetic}] · Exemple : ${hintWord.french} (${hintWord.arabicWord})`,
       spokenText: target.arabicName,
       speechStyle: 'letter',
       options,
@@ -195,9 +271,14 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   onBack,
 }) => {
   const { progress, awardStars, markLetterMastered, incrementGamesPlayed } = useProgress();
+  const audioConfig = useAudioConfig();
+
+  const [manifest, setManifest] = useState<AudioManifest | null>(null);
   const [chapterFilter, setChapterFilter] = useState<number | 'all'>(initialChapter);
   const [phase, setPhase] = useState<GamePhase>('PLAYING');
-  const [questions, setQuestions] = useState<RoundQuestion[]>(() => buildQuestions(initialChapter));
+  const [questions, setQuestions] = useState<RoundQuestion[]>(() =>
+    buildQuestions(initialChapter, null)
+  );
   const [roundIdx, setRoundIdx] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [streak, setStreak] = useState(0);
@@ -206,11 +287,47 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   const [hadWrongAttempt, setHadWrongAttempt] = useState(false);
   const [earnedStarsInRun, setEarnedStarsInRun] = useState(0);
   const [isChapterDrawerOpen, setIsChapterDrawerOpen] = useState(false);
+  const [isRefreshingWord, setIsRefreshingWord] = useState(false);
+
   const timerRef = useRef<number | null>(null);
+  const refreshAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void loadAudioManifest()
+      .then((m) => {
+        if (active) setManifest(m);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const speakQuestion = useCallback(
+    (q: RoundQuestion) => {
+      if (q.speechStyle === 'word' && q.wordEntry) {
+        playPedagogicalWord(q.wordEntry, {
+          enabled: progress.soundEnabled,
+          fallbackPool: getLocalMp3WordsForLetter(q.target, manifest),
+        });
+        return;
+      }
+      speakArabicText(q.spokenText, {
+        enabled: progress.soundEnabled,
+        style: q.speechStyle,
+      });
+    },
+    [manifest, progress.soundEnabled]
+  );
 
   const launchRoundSet = (targetFilter: number | 'all', speakFirst: boolean) => {
     if (timerRef.current) window.clearTimeout(timerRef.current);
-    const built = buildQuestions(targetFilter);
+    refreshAbortRef.current?.abort();
+    refreshAbortRef.current = null;
+    setIsRefreshingWord(false);
+
+    const built = buildQuestions(targetFilter, manifest);
     setChapterFilter(targetFilter);
     setQuestions(built);
     setRoundIdx(0);
@@ -222,10 +339,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
     setEarnedStarsInRun(0);
     setPhase('PLAYING');
     if (speakFirst && built[0]) {
-      speakArabicText(built[0].spokenText, {
-        enabled: progress.soundEnabled,
-        style: built[0].speechStyle,
-      });
+      speakQuestion(built[0]);
     }
   };
 
@@ -235,13 +349,67 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   }, [initialChapter]);
 
   useEffect(() => {
+    if (audioConfig.mode === 'gemini-live') {
+      resetLiveServiceCooldown();
+      return;
+    }
+    refreshAbortRef.current?.abort();
+    refreshAbortRef.current = null;
+    setIsRefreshingWord(false);
+  }, [audioConfig.mode]);
+
+  useEffect(() => {
     return () => {
+      refreshAbortRef.current?.abort();
       if (timerRef.current) window.clearTimeout(timerRef.current);
       stopSpeech();
     };
   }, []);
 
   const currentQuestion = questions[roundIdx];
+
+  const handleRefreshWordStage = useCallback(async () => {
+    if (
+      !currentQuestion ||
+      currentQuestion.speechStyle !== 'word' ||
+      roundStatus === 'correct' ||
+      isRefreshingWord
+    ) {
+      return;
+    }
+
+    refreshAbortRef.current?.abort();
+    const controller = new AbortController();
+    refreshAbortRef.current = controller;
+    setIsRefreshingWord(true);
+
+    try {
+      const { word } = await fetchNextPedagogicalWord({
+        scope: `letter-hunt:${currentQuestion.target.id}`,
+        letter: currentQuestion.target,
+        manifest,
+        currentArabicWord: currentQuestion.spokenText,
+        purpose: 'vocabulary',
+        mode: audioConfig.mode,
+        signal: controller.signal,
+      });
+
+      if (controller.signal.aborted) return;
+
+      if (word) {
+        const refreshedQuestion = buildWordStageQuestion(currentQuestion.target, word, manifest);
+        setQuestions((prev) => prev.map((q, i) => (i === roundIdx ? refreshedQuestion : q)));
+        setSelectedId(null);
+        setRoundStatus('idle');
+        speakQuestion(refreshedQuestion);
+      }
+    } finally {
+      if (refreshAbortRef.current === controller) {
+        refreshAbortRef.current = null;
+      }
+      setIsRefreshingWord(false);
+    }
+  }, [audioConfig.mode, currentQuestion, isRefreshingWord, manifest, roundIdx, roundStatus, speakQuestion]);
 
   const advanceRound = (nextCorrectCount: number, nextStars: number) => {
     if (roundIdx + 1 >= TOTAL_ROUNDS) {
@@ -259,10 +427,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       setSelectedId(null);
       setRoundStatus('idle');
       setHadWrongAttempt(false);
-      speakArabicText(questions[nextIdx].spokenText, {
-        enabled: progress.soundEnabled,
-        style: questions[nextIdx].speechStyle,
-      });
+      speakQuestion(questions[nextIdx]);
     }
   };
 
@@ -432,19 +597,33 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() =>
-                    speakArabicText(currentQuestion.spokenText, {
-                      enabled: progress.soundEnabled,
-                      style: currentQuestion.speechStyle,
-                    })
-                  }
-                  className="min-h-[48px] px-5 py-2.5 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-bold rounded-2xl inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 active:scale-[0.98]"
-                >
-                  <Volume2 className="w-5 h-5" />
-                  Écouter
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  {currentQuestion.speechStyle === 'word' && (
+                    <button
+                      type="button"
+                      onClick={() => void handleRefreshWordStage()}
+                      disabled={roundStatus === 'correct' || isRefreshingWord}
+                      aria-label="Proposer un autre mot"
+                      title="Autre mot pour cette lettre"
+                      className="min-w-[46px] min-h-[48px] px-3 rounded-2xl border border-[#CBD5E1] bg-white hover:bg-[#F0F9FF] hover:border-[#7DD3FC] disabled:opacity-45 text-[#0369A1] inline-flex items-center justify-center transition-colors active:scale-[0.98]"
+                    >
+                      {isRefreshingWord ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <RefreshCw className="w-4 h-4" />
+                      )}
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => speakQuestion(currentQuestion)}
+                    className="min-h-[48px] px-5 py-2.5 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-bold rounded-2xl inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 active:scale-[0.98]"
+                  >
+                    <Volume2 className="w-5 h-5" />
+                    Écouter
+                  </button>
+                </div>
               </div>
 
               {/* 4 Oversized Answer Tiles */}

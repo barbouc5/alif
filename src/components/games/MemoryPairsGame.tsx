@@ -1,14 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, HelpCircle, RotateCcw, Star, Volume2 } from 'lucide-react';
-import { WORD_CHALLENGES, IllustrationId } from '../../data/arabicCurriculum';
 import { useProgress } from '../../context/ProgressContext';
+import { AudioManifest } from '../../utils/audioInventory';
+import { AudioMode, useAudioConfig } from '../../utils/audioModeConfig';
+import { AlifWordEntry, getAllVerifiedLocalWords } from '../../utils/alifWordBank';
 import {
+  buildSessionWordDeck,
+  playPedagogicalWord,
+} from '../../utils/pedagogicalContentService';
+import {
+  loadAudioManifest,
   playSoundEffect,
-  speakArabicText,
   speakFrenchAudio,
   stopSpeech,
 } from '../../utils/soundEngine';
 import { StoryIllustration } from '../StoryIllustration';
+import { WordVisual } from '../WordVisual';
 import { ActivityStage } from '../ui/ActivityStage';
 import { SlidingPanel } from '../ui/SlidingPanel';
 
@@ -18,10 +25,7 @@ interface MemoryCard {
   uid: string;
   pairId: string;
   kind: 'arabic' | 'french';
-  arabicWord: string;
-  french: string;
-  translit: string;
-  illustrationId: IllustrationId;
+  entry: AlifWordEntry;
 }
 
 interface MemoryPairsGameProps {
@@ -37,27 +41,28 @@ function shuffle<T>(arr: T[]): T[] {
   return copy;
 }
 
-function createDeck(): MemoryCard[] {
-  const chosen = shuffle(WORD_CHALLENGES).slice(0, 6);
+function createDeck(manifest: AudioManifest | null, mode: AudioMode): MemoryCard[] {
+  const chosen = buildSessionWordDeck({
+    scope: 'memory',
+    count: 6,
+    manifest,
+    mode,
+    uniqueVisuals: true,
+  });
   const cards: MemoryCard[] = [];
-  chosen.forEach((w) => {
+  chosen.forEach((entry, idx) => {
+    const pairId = `${entry.id}_${idx}`;
     cards.push({
-      uid: `${w.id}_ar`,
-      pairId: w.id,
+      uid: `${pairId}_ar`,
+      pairId,
       kind: 'arabic',
-      arabicWord: w.arabicWord,
-      french: w.french,
-      translit: w.translit,
-      illustrationId: w.illustrationId,
+      entry,
     });
     cards.push({
-      uid: `${w.id}_fr`,
-      pairId: w.id,
+      uid: `${pairId}_fr`,
+      pairId,
       kind: 'french',
-      arabicWord: w.arabicWord,
-      french: w.french,
-      translit: w.translit,
-      illustrationId: w.illustrationId,
+      entry,
     });
   });
   return shuffle(cards);
@@ -65,8 +70,11 @@ function createDeck(): MemoryCard[] {
 
 export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
   const { progress, awardStars, incrementGamesPlayed } = useProgress();
+  const audioConfig = useAudioConfig();
+
+  const [manifest, setManifest] = useState<AudioManifest | null>(null);
   const [phase, setPhase] = useState<GamePhase>('PLAYING');
-  const [cards, setCards] = useState<MemoryCard[]>(() => createDeck());
+  const [cards, setCards] = useState<MemoryCard[]>(() => createDeck(null, audioConfig.mode));
   const [flippedUids, setFlippedUids] = useState<string[]>([]);
   const [matchedPairIds, setMatchedPairIds] = useState<string[]>([]);
   const [moves, setMoves] = useState(0);
@@ -76,7 +84,14 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
   const timeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
+    let active = true;
+    void loadAudioManifest()
+      .then((m) => {
+        if (active) setManifest(m);
+      })
+      .catch(() => {});
     return () => {
+      active = false;
       if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
       stopSpeech();
     };
@@ -85,7 +100,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
   const startGame = () => {
     if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
     lockRef.current = false;
-    setCards(createDeck());
+    setCards(createDeck(manifest, audioConfig.mode));
     setFlippedUids([]);
     setMatchedPairIds([]);
     setMoves(0);
@@ -99,9 +114,9 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
     if (flippedUids.includes(card.uid) || matchedPairIds.includes(card.pairId)) return;
 
     if (card.kind === 'arabic') {
-      speakArabicText(card.arabicWord, {
+      playPedagogicalWord(card.entry, {
         enabled: progress.soundEnabled,
-        style: 'word',
+        fallbackPool: getAllVerifiedLocalWords(manifest),
       });
     } else {
       playSoundEffect('pop', progress.soundEnabled);
@@ -244,21 +259,24 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
                 ) : card.kind === 'arabic' ? (
                   <div className="flex flex-col items-center gap-0.5">
                     <span className="font-arabic text-2xl sm:text-3xl font-bold leading-tight" dir="rtl">
-                      {card.arabicWord}
+                      {card.entry.arabicWord}
                     </span>
-                    <span className="text-[11px] sm:text-xs font-medium text-[#64748B]">
-                      {card.translit}
-                    </span>
+                    {card.entry.translit && (
+                      <span className="text-[11px] sm:text-xs font-medium text-[#64748B]">
+                        {card.entry.translit}
+                      </span>
+                    )}
                     {isMatched && <CheckCircle2 className="w-4 h-4 text-[#059669]" />}
                   </div>
                 ) : (
                   <div className="flex flex-col items-center gap-1">
-                    <StoryIllustration
-                      id={card.illustrationId}
+                    <WordVisual
+                      visual={card.entry.visual}
+                      customOutline={card.entry.customOutline}
                       className="w-10 h-10 sm:w-12 sm:h-12"
                     />
-                    <span className="text-xs sm:text-sm font-bold leading-tight">
-                      {card.french}
+                    <span className="text-xs sm:text-sm font-bold leading-tight text-center">
+                      {card.entry.french}
                     </span>
                     {isMatched && <CheckCircle2 className="w-4 h-4 text-[#059669]" />}
                   </div>

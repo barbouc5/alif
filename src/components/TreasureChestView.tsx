@@ -1,152 +1,828 @@
-import React from 'react';
-import { Award, CheckCircle2, Lock, Star } from 'lucide-react';
-import { getExplorerRank, TREASURE_STICKERS } from '../data/arabicCurriculum';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  CheckCircle2,
+  Gem,
+  GripVertical,
+  HelpCircle,
+  Loader2,
+  Lock,
+  RotateCcw,
+  Sparkles,
+  Star,
+  Volume2,
+} from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
+import { AudioManifest } from '../utils/audioInventory';
+import { useAudioConfig } from '../utils/audioModeConfig';
+import { getAllVerifiedLocalWords } from '../utils/alifWordBank';
+import { playPedagogicalWord } from '../utils/pedagogicalContentService';
+import {
+  loadAudioManifest,
+  playSoundEffect,
+  speakFrenchBravo,
+  stopSpeech,
+} from '../utils/soundEngine';
+import {
+  buildStaticTreasureDeck,
+  buildTreasureDeck,
+  createTreasureRound,
+  evaluateTreasureDrop,
+  TREASURE_DIFFICULTIES,
+  TreasureDifficulty,
+  TreasureRoundState,
+  TreasureSlot,
+} from '../utils/treasureGameEngine';
 import { SafeImage } from './SafeImage';
-import { StoryIllustration } from './StoryIllustration';
+import { WordVisual } from './WordVisual';
 import { ActivityStage } from './ui/ActivityStage';
+import { SlidingPanel } from './ui/SlidingPanel';
 
-export const TreasureChestView: React.FC = () => {
-  const { progress, unlockSticker, setActiveCompanion } = useProgress();
+interface TreasureChestViewProps {
+  onBack?: () => void;
+}
 
-  const rank = getExplorerRank(progress.totalEarnedStars);
-  const progressPercent = rank.nextAt
-    ? Math.min(100, Math.round((progress.totalEarnedStars / rank.nextAt) * 100))
-    : 100;
+interface ActiveDragState {
+  slotId: string;
+  arabicWord: string;
+  pointerId: number;
+  startX: number;
+  startY: number;
+  currentX: number;
+  currentY: number;
+  isDragging: boolean;
+}
+
+const DRAG_THRESHOLD_PX = 8;
+
+const ClosedChestBadge: React.FC = () => (
+  <span
+    aria-label="Récompense cachée"
+    className="inline-flex items-center gap-1 text-xs font-extrabold text-[#B45309] tabular-nums"
+  >
+    <Lock className="w-3.5 h-3.5 text-[#D97706] shrink-0" aria-hidden="true" />
+    <span>?</span>
+  </span>
+);
+
+export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) => {
+  const { progress, awardStars, incrementGamesPlayed } = useProgress();
+  const audioConfig = useAudioConfig();
+
+  const [manifest, setManifest] = useState<AudioManifest | null>(null);
+  const [difficulty, setDifficulty] = useState<TreasureDifficulty>('medium');
+  const [isPreparingRound, setIsPreparingRound] = useState(false);
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
+
+  const roundSeqRef = useRef(1);
+  const [round, setRound] = useState<TreasureRoundState>(() =>
+    createTreasureRound({
+      roundId: 1,
+      difficulty: 'medium',
+      candidates: buildStaticTreasureDeck({ difficulty: 'medium', manifest: null }),
+    })
+  );
+
+  const [selectedWordId, setSelectedWordId] = useState<string | null>(null);
+  const [dragState, setDragState] = useState<ActiveDragState | null>(null);
+  const [hoveredTargetId, setHoveredTargetId] = useState<string | null>(null);
+  const [wrongTargetId, setWrongTargetId] = useState<string | null>(null);
+  const [recentlyOpenedId, setRecentlyOpenedId] = useState<string | null>(null);
+
+  // Strict single-award guards to guarantee points can never be counted twice
+  const awardedSlotIdsRef = useRef<Set<string>>(new Set());
+  const roundCompletedRef = useRef(false);
+  const dropZoneRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const roundAbortRef = useRef<AbortController | null>(null);
+  const feedbackTimerRef = useRef<number | null>(null);
+  const dragRef = useRef<ActiveDragState | null>(null);
+  const roundRef = useRef<TreasureRoundState>(round);
+
+  useEffect(() => {
+    dragRef.current = dragState;
+  }, [dragState]);
+
+  useEffect(() => {
+    roundRef.current = round;
+  }, [round]);
+
+  const startNewRound = useCallback(
+    async (nextDifficulty: TreasureDifficulty, activeManifest: AudioManifest | null) => {
+      roundAbortRef.current?.abort();
+      const controller = new AbortController();
+      roundAbortRef.current = controller;
+
+      if (feedbackTimerRef.current) {
+        window.clearTimeout(feedbackTimerRef.current);
+        feedbackTimerRef.current = null;
+      }
+
+      stopSpeech();
+      setSelectedWordId(null);
+      setDragState(null);
+      setHoveredTargetId(null);
+      setWrongTargetId(null);
+      setRecentlyOpenedId(null);
+
+      const nextRoundId = roundSeqRef.current + 1;
+      roundSeqRef.current = nextRoundId;
+
+      // Offline MP3 mode: instant synchronous static deck (0 network calls)
+      if (
+        audioConfig.mode === 'mp3' ||
+        (typeof navigator !== 'undefined' && navigator.onLine === false)
+      ) {
+        awardedSlotIdsRef.current = new Set();
+        roundCompletedRef.current = false;
+        const staticDeck = buildStaticTreasureDeck({
+          difficulty: nextDifficulty,
+          manifest: activeManifest,
+        });
+        setRound(
+          createTreasureRound({
+            roundId: nextRoundId,
+            difficulty: nextDifficulty,
+            candidates: staticDeck,
+          })
+        );
+        setIsPreparingRound(false);
+        return;
+      }
+
+      // Online Gemini Live mode: build validated mixed deck before starting the round
+      setIsPreparingRound(true);
+      try {
+        const deck = await buildTreasureDeck({
+          difficulty: nextDifficulty,
+          manifest: activeManifest,
+          mode: audioConfig.mode,
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+
+        awardedSlotIdsRef.current = new Set();
+        roundCompletedRef.current = false;
+        setRound(
+          createTreasureRound({
+            roundId: nextRoundId,
+            difficulty: nextDifficulty,
+            candidates: deck,
+          })
+        );
+      } catch {
+        if (controller.signal.aborted) return;
+        awardedSlotIdsRef.current = new Set();
+        roundCompletedRef.current = false;
+        const fallbackDeck = buildStaticTreasureDeck({
+          difficulty: nextDifficulty,
+          manifest: activeManifest,
+        });
+        setRound(
+          createTreasureRound({
+            roundId: nextRoundId,
+            difficulty: nextDifficulty,
+            candidates: fallbackDeck,
+          })
+        );
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsPreparingRound(false);
+        }
+      }
+    },
+    [audioConfig.mode]
+  );
+
+  // Load static audio manifest once on mount and initialize round
+  useEffect(() => {
+    let active = true;
+    void loadAudioManifest()
+      .then((loaded) => {
+        if (!active) return;
+        setManifest(loaded);
+        if (audioConfig.mode === 'gemini-live') {
+          void startNewRound(difficulty, loaded);
+        } else {
+          // Ensure static deck strictly matches verified manifest entries
+          awardedSlotIdsRef.current = new Set();
+          roundCompletedRef.current = false;
+          const nextRoundId = roundSeqRef.current + 1;
+          roundSeqRef.current = nextRoundId;
+          setRound(
+            createTreasureRound({
+              roundId: nextRoundId,
+              difficulty,
+              candidates: buildStaticTreasureDeck({ difficulty, manifest: loaded }),
+            })
+          );
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+      roundAbortRef.current?.abort();
+      if (feedbackTimerRef.current) window.clearTimeout(feedbackTimerRef.current);
+      stopSpeech();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const speakSlotWord = useCallback(
+    (slot: TreasureSlot) => {
+      playPedagogicalWord(slot.entry, {
+        enabled: progress.soundEnabled,
+        fallbackPool: getAllVerifiedLocalWords(manifest),
+      });
+    },
+    [manifest, progress.soundEnabled]
+  );
+
+  const handleAttemptMatch = useCallback(
+    (draggedSlotId: string, targetSlotId: string) => {
+      const currentRound = roundRef.current;
+      const result = evaluateTreasureDrop(currentRound, draggedSlotId, targetSlotId);
+      if (result.outcome === 'ignored') {
+        return;
+      }
+
+      if (result.outcome === 'wrong') {
+        playSoundEffect('tryAgain', progress.soundEnabled);
+        setWrongTargetId(targetSlotId);
+        setSelectedWordId(null);
+        if (feedbackTimerRef.current) window.clearTimeout(feedbackTimerRef.current);
+        feedbackTimerRef.current = window.setTimeout(() => {
+          setWrongTargetId(null);
+        }, 750);
+        return;
+      }
+
+      // Valid match! Update round state immediately and fire side effects cleanly once
+      roundRef.current = result.nextState;
+      setRound(result.nextState);
+
+      const matched = result.matchedSlot!;
+      setSelectedWordId(null);
+      setWrongTargetId(null);
+      setRecentlyOpenedId(matched.id);
+
+      if (!awardedSlotIdsRef.current.has(matched.id)) {
+        awardedSlotIdsRef.current.add(matched.id);
+        awardStars(
+          result.awardedStars,
+          `Trésor ouvert : ${matched.entry.arabicWord} !`
+        );
+      }
+
+      playSoundEffect('unlock', progress.soundEnabled);
+      speakSlotWord(matched);
+
+      if (result.nextState.completed && !roundCompletedRef.current) {
+        roundCompletedRef.current = true;
+        incrementGamesPlayed();
+        window.setTimeout(() => {
+          playSoundEffect('fanfare', progress.soundEnabled);
+          speakFrenchBravo({ enabled: progress.soundEnabled });
+        }, 650);
+      }
+    },
+    [awardStars, incrementGamesPlayed, progress.soundEnabled, speakSlotWord]
+  );
+
+  const findDropTargetAtPoint = useCallback((clientX: number, clientY: number): string | null => {
+    for (const [slotId, el] of dropZoneRefs.current.entries()) {
+      const rect = el.getBoundingClientRect();
+      // Slight 8px hit-test margin for forgiving child touch accuracy on 7-inch screen
+      if (
+        clientX >= rect.left - 8 &&
+        clientX <= rect.right + 8 &&
+        clientY >= rect.top - 8 &&
+        clientY <= rect.bottom + 8
+      ) {
+        return slotId;
+      }
+    }
+    return null;
+  }, []);
+
+  // Global Pointer Events listeners for smooth mouse + touch drag-and-drop (WebView 114 compatible)
+  useEffect(() => {
+    if (!dragState) return;
+
+    const handlePointerMove = (e: PointerEvent) => {
+      const current = dragRef.current;
+      if (!current || e.pointerId !== current.pointerId) return;
+
+      const dx = e.clientX - current.startX;
+      const dy = e.clientY - current.startY;
+      const movedEnough = current.isDragging || Math.hypot(dx, dy) >= DRAG_THRESHOLD_PX;
+
+      if (movedEnough) {
+        e.preventDefault();
+        const targetId = findDropTargetAtPoint(e.clientX, e.clientY);
+        setHoveredTargetId(targetId);
+      }
+
+      setDragState((prev) =>
+        prev && prev.pointerId === e.pointerId
+          ? {
+              ...prev,
+              currentX: e.clientX,
+              currentY: e.clientY,
+              isDragging: movedEnough,
+            }
+          : prev
+      );
+    };
+
+    const handlePointerEnd = (e: PointerEvent) => {
+      const current = dragRef.current;
+      if (!current || e.pointerId !== current.pointerId) return;
+
+      if (current.isDragging) {
+        const dropTargetId = findDropTargetAtPoint(e.clientX, e.clientY);
+        if (dropTargetId) {
+          handleAttemptMatch(current.slotId, dropTargetId);
+        } else {
+          playSoundEffect('pop', progress.soundEnabled);
+        }
+      } else {
+        // Short tap -> select/deselect word for tap-to-place mode
+        const tappedSlot = round.slots.find((s) => s.id === current.slotId);
+        setSelectedWordId((prev) => {
+          const next = prev === current.slotId ? null : current.slotId;
+          if (next && tappedSlot) {
+            speakSlotWord(tappedSlot);
+          }
+          return next;
+        });
+      }
+
+      setDragState(null);
+      setHoveredTargetId(null);
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: false });
+    window.addEventListener('pointerup', handlePointerEnd);
+    window.addEventListener('pointercancel', handlePointerEnd);
+
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerEnd);
+      window.removeEventListener('pointercancel', handlePointerEnd);
+    };
+  }, [dragState !== null, findDropTargetAtPoint, handleAttemptMatch, progress.soundEnabled, round.slots, speakSlotWord]);
+
+  const handleWordPointerDown = (e: React.PointerEvent, slot: TreasureSlot) => {
+    if (slot.solved || isPreparingRound) return;
+    // Ignore secondary mouse buttons
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    setDragState({
+      slotId: slot.id,
+      arabicWord: slot.entry.arabicWord,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      currentX: e.clientX,
+      currentY: e.clientY,
+      isDragging: false,
+    });
+  };
+
+  const handleTreasureCardTap = (slot: TreasureSlot) => {
+    if (slot.solved) {
+      speakSlotWord(slot);
+      return;
+    }
+    if (selectedWordId) {
+      handleAttemptMatch(selectedWordId, slot.id);
+    } else {
+      playSoundEffect('pop', progress.soundEnabled);
+    }
+  };
+
+  const handleSelectDifficulty = (nextDiff: TreasureDifficulty) => {
+    if (nextDiff === difficulty && !round.completed) return;
+    setDifficulty(nextDiff);
+    playSoundEffect('pop', progress.soundEnabled);
+    void startNewRound(nextDiff, manifest);
+  };
+
+  const remainingWordSlots = round.wordOrder
+    .map((id) => round.slots.find((s) => s.id === id))
+    .filter((s): s is TreasureSlot => Boolean(s && !s.solved));
+
+  const gridColsClass =
+    round.totalCount <= 4
+      ? 'grid-cols-2'
+      : round.totalCount <= 6
+      ? 'grid-cols-2 sm:grid-cols-3'
+      : 'grid-cols-2 sm:grid-cols-4';
 
   return (
     <ActivityStage
       title="Coffre aux Trésors"
-      subtitle={`${progress.unlockedStickerIds.length} / ${TREASURE_STICKERS.length} autocollants · Rang : ${rank.title}`}
+      subtitle={`Score : ${round.score} ★ · ${round.solvedCount} / ${round.totalCount} trésors`}
+      onBack={onBack}
       actions={
-        <div className="inline-flex items-center gap-3 text-xs sm:text-sm font-bold text-[#0F172A] tabular-nums bg-white border border-[#E2E8F0] rounded-xl px-3 min-h-[44px]">
-          <span className="inline-flex items-center gap-1 text-[#D97706]">
-            <Star className="w-4 h-4 fill-[#F59E0B] text-[#D97706]" />
-            {progress.stars}
-          </span>
-          <span className="text-[#CBD5E1]">·</span>
-          <span className="inline-flex items-center gap-1 text-[#0284C7]">
-            <Award className="w-4 h-4" />
-            {progress.masteredLetterIds.length}/28
-          </span>
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Difficulty segmented buttons (4 / 6 / 8) */}
+          <div
+            role="group"
+            aria-label="Niveau de difficulté"
+            className="inline-flex items-center p-0.5 rounded-xl bg-[#EEF2F6] border border-[#E2E8F0]"
+          >
+            {(['easy', 'medium', 'hard'] as TreasureDifficulty[]).map((diffKey) => {
+              const cfg = TREASURE_DIFFICULTIES[diffKey];
+              const isActive = difficulty === diffKey;
+              return (
+                <button
+                  key={diffKey}
+                  type="button"
+                  onClick={() => handleSelectDifficulty(diffKey)}
+                  disabled={isPreparingRound}
+                  className={`min-h-[38px] px-2 sm:px-2.5 rounded-lg text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap ${
+                    isActive
+                      ? 'bg-white text-[#B45309] shadow-xs'
+                      : 'text-[#475569] hover:text-[#0F172A]'
+                  }`}
+                >
+                  <span className="hidden sm:inline">{cfg.label}</span>
+                  <span className="sm:hidden">{cfg.count}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              playSoundEffect('pop', progress.soundEnabled);
+              void startNewRound(difficulty, manifest);
+            }}
+            disabled={isPreparingRound}
+            aria-label="Nouvelle partie"
+            className="min-w-[44px] min-h-[44px] px-2.5 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-[0.97]"
+          >
+            <RotateCcw className={`w-4 h-4 shrink-0 ${isPreparingRound ? 'animate-spin' : ''}`} />
+            <span className="hidden lg:inline">Rejouer</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsHelpOpen(true)}
+            aria-label="Règles du jeu"
+            className="min-w-[44px] min-h-[44px] rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[#475569] flex items-center justify-center"
+          >
+            <HelpCircle className="w-4 h-4" />
+          </button>
         </div>
       }
     >
-      <div className="flex-1 min-h-0 overflow-y-auto space-y-3 sm:space-y-4 pb-2">
-        {/* Compact Banner with Rank Progress */}
-        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+      {/* Compact Score & Progress Strip (Unboxed clean metrics) */}
+      <div className="shrink-0 bg-white border border-[#E2E8F0] rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
           <SafeImage
             src="/src/assets/images/reward_treasure_chest_1796453063653.jpg"
-            alt="Coffre aux trésors"
-            className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover shrink-0 bg-[#FFFBEB]"
+            alt="Coffre aux Trésors"
+            className="w-8 h-8 rounded-lg object-cover shrink-0 bg-[#FFFBEB]"
             fallbackLabel="Trésors"
           />
-
-          <div className="flex-1 min-w-0 space-y-1.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-              <span className="font-bold text-[#0F172A]">
-                Débloque un autocollant avec tes étoiles !
-              </span>
-              {rank.nextAt && (
-                <span className="text-xs font-semibold text-[#D97706] tabular-nums">
-                  {progress.totalEarnedStars} / {rank.nextAt} ★ vers le rang suivant
-                </span>
-              )}
-            </div>
-            <div className="w-full h-2.5 bg-[#E2E8F0] rounded-full overflow-hidden">
-              <div
-                className="h-full bg-[#D97706] transition-transform duration-200 origin-left"
-                style={{ transform: `scaleX(${progressPercent / 100})` }}
-              />
-            </div>
+          <div className="flex items-center gap-2.5 text-xs sm:text-sm font-bold tabular-nums">
+            <span className="inline-flex items-center gap-1 text-[#D97706]">
+              <Star className="w-4 h-4 fill-[#F59E0B] text-[#D97706] shrink-0" />
+              {round.score} étoiles
+            </span>
+            <span className="text-[#CBD5E1]" aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-1 text-[#0369A1]">
+              <Gem className="w-4 h-4 text-[#0284C7] shrink-0" />
+              {round.solvedCount} / {round.totalCount} ouverts
+            </span>
           </div>
         </div>
 
-        {/* Sticker Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
-          {TREASURE_STICKERS.map((sticker) => {
-            const isUnlocked = progress.unlockedStickerIds.includes(sticker.id);
-            const isEquipped = progress.activeCompanionId === sticker.id;
-            const canAfford = progress.stars >= sticker.costStars;
+        <p className="text-[11px] sm:text-xs font-medium text-[#64748B] truncate">
+          {isPreparingRound
+            ? 'Préparation des nouveaux trésors…'
+            : selectedWordId
+            ? 'Touche maintenant l’illustration correspondante !'
+            : 'Glisse un mot arabe (ou touche-le) vers son image'}
+        </p>
+      </div>
 
-            return (
-              <div
-                key={sticker.id}
-                className={`bg-white rounded-2xl border p-3 sm:p-4 flex flex-col justify-between gap-2.5 ${
-                  isEquipped
-                    ? 'border-[#0284C7] ring-2 ring-[#0284C7]/20'
-                    : 'border-[#E2E8F0]'
-                }`}
+      {/* Main Game Workspace or Victory Celebration */}
+      {isPreparingRound ? (
+        <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-3 bg-white border border-[#E2E8F0] rounded-3xl p-6 text-center">
+          <Loader2 className="w-8 h-8 text-[#D97706] animate-spin" />
+          <p className="text-sm font-bold text-[#0F172A]">Préparation des trésors…</p>
+        </div>
+      ) : round.completed ? (
+        <div className="flex-1 min-h-0 overflow-y-auto flex items-center justify-center">
+          <div className="w-full max-w-xl bg-white border border-[#FDE68A] rounded-3xl p-5 sm:p-7 text-center space-y-4 animate-treasure-pop">
+            <SafeImage
+              src="/src/assets/images/reward_treasure_chest_1796453063653.jpg"
+              alt="Coffre ouvert"
+              className="w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-2xl object-cover bg-[#FFFBEB] border border-[#FDE68A]"
+              fallbackLabel="Bravo"
+            />
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#059669]">
+                <Sparkles className="w-4 h-4 shrink-0" />
+                <span>Tous les trésors sont ouverts !</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A]">
+                Bravo ! +{round.score} étoiles
+              </h2>
+              <p className="text-xs sm:text-sm text-[#475569]">
+                Tu as associé les {round.totalCount} mots arabes avec leurs illustrations.
+              </p>
+            </div>
+
+            {/* Mini recap of opened treasures */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+              {round.slots.map((slot) => (
+                <button
+                  key={slot.id}
+                  type="button"
+                  onClick={() => speakSlotWord(slot)}
+                  className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F0F9FF] p-2 flex flex-col items-center gap-1 transition-colors"
+                >
+                  <WordVisual
+                    visual={slot.entry.visual}
+                    customOutline={slot.entry.customOutline}
+                    className="w-9 h-9"
+                  />
+                  <span className="font-arabic text-base font-bold text-[#0F172A]" dir="rtl">
+                    {slot.entry.arabicWord}
+                  </span>
+                  <span className="text-[11px] font-bold text-[#D97706] tabular-nums">
+                    +{slot.rewardStars} ★
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  playSoundEffect('pop', progress.soundEnabled);
+                  void startNewRound(difficulty, manifest);
+                }}
+                className="min-h-[50px] px-6 py-2.5 rounded-2xl bg-[#D97706] hover:bg-[#B45309] text-white text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] whitespace-nowrap"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-1 text-[11px] text-[#64748B] mb-1">
-                    <span className="truncate">{sticker.category}</span>
+                <RotateCcw className="w-4 h-4 shrink-0" />
+                <span>Nouvelle partie</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 gap-2.5 sm:gap-3.5 overflow-hidden">
+          {/* Bloc 1 — Les trésors à découvrir */}
+          <section
+            aria-label="Les trésors à découvrir"
+            className="md:col-span-8 min-h-0 flex flex-col bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-2.5 sm:p-3.5 overflow-y-auto"
+          >
+            <div className="shrink-0 flex items-center justify-between gap-2 mb-2 px-0.5">
+              <h2 className="text-xs sm:text-sm font-extrabold text-[#0F172A]">
+                1. Les trésors à découvrir
+              </h2>
+              <span className="text-[11px] text-[#64748B] tabular-nums">
+                {round.totalCount - round.solvedCount} restant
+                {round.totalCount - round.solvedCount > 1 ? 's' : ''}
+              </span>
+            </div>
+
+            <div className={`grid ${gridColsClass} gap-2 sm:gap-3 flex-1 content-start`}>
+              {round.slots.map((slot) => {
+                const isHovered = hoveredTargetId === slot.id && !slot.solved;
+                const isWrong = wrongTargetId === slot.id;
+                const isRecentlyOpened = recentlyOpenedId === slot.id && slot.solved;
+                const isTapCandidate = Boolean(selectedWordId) && !slot.solved;
+
+                return (
+                  <div
+                    key={slot.id}
+                    ref={(el) => {
+                      if (el) dropZoneRefs.current.set(slot.id, el);
+                      else dropZoneRefs.current.delete(slot.id);
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={
+                      slot.solved
+                        ? `Trésor ouvert : ${slot.entry.arabicWord}, ${slot.rewardStars} étoiles`
+                        : 'Trésor fermé à associer'
+                    }
+                    onClick={() => handleTreasureCardTap(slot)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleTreasureCardTap(slot);
+                      }
+                    }}
+                    className={`rounded-2xl border-2 p-2.5 sm:p-3 flex flex-col items-center justify-between gap-2 transition-colors select-none cursor-pointer ${
+                      slot.solved
+                        ? `bg-[#ECFDF5] border-[#10B981] ${isRecentlyOpened ? 'animate-treasure-pop' : ''}`
+                        : isWrong
+                        ? 'bg-[#FEF2F2] border-[#EF4444] animate-treasure-wiggle'
+                        : isHovered
+                        ? 'bg-[#FFFBEB] border-[#D97706] ring-2 ring-[#F59E0B]/35'
+                        : isTapCandidate
+                        ? 'bg-[#FFFBEB]/45 border-dashed border-[#D97706] hover:bg-[#FFFBEB]'
+                        : 'bg-[#F8FAFC] border-[#E2E8F0] hover:border-[#CBD5E1]'
+                    }`}
+                  >
+                    {/* Top status row: hidden reward (?) OR revealed stars (+X ★) + checkmark */}
+                    <div className="w-full flex items-center justify-between gap-1">
+                      {slot.solved ? (
+                        <>
+                          <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#D97706] tabular-nums">
+                            <Star className="w-3.5 h-3.5 fill-[#F59E0B] text-[#D97706] shrink-0" />
+                            +{slot.rewardStars}
+                          </span>
+                          <CheckCircle2
+                            className="w-4 h-4 text-[#059669] shrink-0"
+                            aria-hidden="true"
+                          />
+                        </>
+                      ) : (
+                        <>
+                          <ClosedChestBadge />
+                          {isWrong && (
+                            <span className="text-[10px] font-bold text-[#DC2626]">
+                              Essaie encore
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </div>
+
+                    {/* Large clear SVG illustration (NO French name, NO Arabic word before solve) */}
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-white border border-[#E2E8F0]/80 flex items-center justify-center p-1.5">
+                      <WordVisual
+                        visual={slot.entry.visual}
+                        customOutline={slot.entry.customOutline}
+                        className="w-full h-full"
+                      />
+                    </div>
+
+                    {/* Drop slot / Locked Arabic word */}
+                    {slot.solved ? (
+                      <div className="w-full min-h-[38px] px-2 py-1 rounded-xl bg-white border border-[#A7F3D0] flex items-center justify-center gap-1.5">
+                        <span
+                          className="font-arabic text-xl sm:text-2xl font-bold text-[#065F46] leading-tight"
+                          dir="rtl"
+                        >
+                          {slot.entry.arabicWord}
+                        </span>
+                        <Volume2 className="w-3.5 h-3.5 text-[#059669] shrink-0" aria-hidden="true" />
+                      </div>
+                    ) : (
+                      <div
+                        className={`w-full min-h-[38px] px-2 py-1 rounded-xl border border-dashed flex items-center justify-center text-[11px] font-bold transition-colors ${
+                          isHovered
+                            ? 'border-[#D97706] bg-[#FEF3C7] text-[#92400E]'
+                            : isTapCandidate
+                            ? 'border-[#D97706] bg-white text-[#B45309]'
+                            : 'border-[#CBD5E1] bg-white/80 text-[#64748B]'
+                        }`}
+                      >
+                        {isHovered
+                          ? 'Relâche ici'
+                          : isTapCandidate
+                          ? 'Touche ici'
+                          : 'Mot arabe ?'}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Bloc 2 — Les mots arabes */}
+          <section
+            aria-label="Les mots arabes à placer"
+            className="md:col-span-4 min-h-0 flex flex-col bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-2.5 sm:p-3.5 overflow-y-auto"
+          >
+            <div className="shrink-0 flex items-center justify-between gap-2 mb-2 px-0.5">
+              <h2 className="text-xs sm:text-sm font-extrabold text-[#0F172A]">
+                2. Les mots arabes
+              </h2>
+              <span className="text-[11px] text-[#64748B] tabular-nums">
+                {remainingWordSlots.length} mot{remainingWordSlots.length > 1 ? 's' : ''}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-1 gap-2 content-start">
+              {remainingWordSlots.map((slot) => {
+                const isSelected = selectedWordId === slot.id;
+                const isBeingDragged = dragState?.isDragging && dragState.slotId === slot.id;
+
+                return (
+                  <div
+                    key={slot.id}
+                    onPointerDown={(e) => handleWordPointerDown(e, slot)}
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={isSelected}
+                    aria-label={`Mot arabe ${slot.entry.arabicWord}. Glisser vers son illustration ou toucher pour sélectionner.`}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedWordId((prev) => {
+                          const next = prev === slot.id ? null : slot.id;
+                          if (next) speakSlotWord(slot);
+                          return next;
+                        });
+                      }
+                    }}
+                    className={`min-h-[54px] sm:min-h-[58px] pl-2 pr-2.5 py-1.5 rounded-2xl border-2 flex items-center justify-between gap-2 touch-none select-none cursor-grab active:cursor-grabbing transition-colors ${
+                      isBeingDragged
+                        ? 'opacity-35 border-dashed border-[#94A3B8] bg-[#F1F5F9]'
+                        : isSelected
+                        ? 'bg-[#FFFBEB] border-[#D97706] ring-2 ring-[#F59E0B]/30'
+                        : 'bg-[#F8FAFC] border-[#CBD5E1] hover:border-[#0284C7] hover:bg-[#F0F9FF]/60'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        speakSlotWord(slot);
+                      }}
+                      aria-label={`Écouter ${slot.entry.arabicWord}`}
+                      className="min-w-[44px] min-h-[44px] rounded-xl bg-white border border-[#E2E8F0] hover:border-[#0284C7] text-[#0284C7] flex items-center justify-center shrink-0 active:scale-[0.95]"
+                    >
+                      <Volume2 className="w-5 h-5" />
+                    </button>
+
                     <span
-                      className="font-arabic text-sm font-semibold text-[#0369A1] shrink-0"
+                      className="flex-1 text-center font-arabic text-2xl sm:text-[28px] font-bold text-[#0F172A] leading-tight"
                       dir="rtl"
                     >
-                      {sticker.arabicTitle}
+                      {slot.entry.arabicWord}
                     </span>
-                  </div>
 
-                  <div
-                    className={`w-14 h-14 sm:w-16 sm:h-16 mx-auto my-1.5 rounded-xl flex items-center justify-center ${
-                      isUnlocked ? 'bg-[#F8FAFC]' : 'bg-[#F1F5F9] opacity-65'
-                    }`}
-                  >
-                    <StoryIllustration
-                      id={sticker.illustrationId}
-                      className="w-11 h-11 sm:w-12 sm:h-12"
+                    <GripVertical
+                      className="w-4 h-4 text-[#94A3B8] shrink-0 hidden sm:block"
+                      aria-hidden="true"
                     />
                   </div>
-
-                  <h3 className="text-sm font-bold text-[#0F172A] text-center truncate">
-                    {sticker.title}
-                  </h3>
-                </div>
-
-                {isEquipped ? (
-                  <div className="w-full min-h-[44px] py-2 px-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] text-xs font-bold flex items-center justify-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0" />
-                    <span className="truncate">Compagnon actif</span>
-                  </div>
-                ) : isUnlocked ? (
-                  <button
-                    type="button"
-                    onClick={() => setActiveCompanion(sticker.id)}
-                    className="w-full min-h-[44px] py-2 px-2 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-xs font-bold transition-colors whitespace-nowrap truncate active:scale-[0.98]"
-                  >
-                    Choisir
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => unlockSticker(sticker.id)}
-                    disabled={!canAfford}
-                    className={`w-full min-h-[44px] py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap active:scale-[0.98] ${
-                      canAfford
-                        ? 'bg-[#D97706] hover:bg-[#B45309] text-white'
-                        : 'bg-[#F1F5F9] text-[#94A3B8] cursor-not-allowed'
-                    }`}
-                  >
-                    {canAfford ? (
-                      <>
-                        <Star className="w-3.5 h-3.5 fill-white shrink-0" />
-                        <span>Ouvrir ({sticker.costStars} ★)</span>
-                      </>
-                    ) : (
-                      <>
-                        <Lock className="w-3.5 h-3.5 shrink-0" />
-                        <span>{sticker.costStars} ★</span>
-                      </>
-                    )}
-                  </button>
-                )}
-              </div>
-            );
-          })}
+                );
+              })}
+            </div>
+          </section>
         </div>
-      </div>
+      )}
+
+      {/* Lightweight GPU-composited Floating Drag Ghost */}
+      {dragState?.isDragging && (
+        <div
+          aria-hidden="true"
+          className="fixed top-0 left-0 z-50 pointer-events-none will-change-transform"
+          style={{
+            transform: `translate3d(${dragState.currentX - 72}px, ${dragState.currentY - 28}px, 0)`,
+          }}
+        >
+          <div className="min-w-[144px] px-4 py-2.5 rounded-2xl bg-[#FFFBEB] border-2 border-[#D97706] shadow-lg text-center">
+            <span className="font-arabic text-2xl sm:text-3xl font-bold text-[#0F172A]" dir="rtl">
+              {dragState.arabicWord}
+            </span>
+          </div>
+        </div>
+      )}
+
+      <SlidingPanel
+        isOpen={isHelpOpen}
+        onClose={() => setIsHelpOpen(false)}
+        title="Comment jouer au Coffre aux Trésors ?"
+      >
+        <div className="space-y-3 text-sm text-[#334155]">
+          <p>
+            Chaque illustration cache une récompense mystère de <strong>1 à 10 étoiles</strong> !
+          </p>
+          <ul className="list-disc pl-5 space-y-1.5">
+            <li>
+              Touche le haut-parleur à côté d’un mot arabe pour écouter sa prononciation.
+            </li>
+            <li>
+              <strong>Glisse le mot arabe</strong> sur l’illustration correspondante (ou{' '}
+              <strong>touche le mot puis l’illustration</strong>).
+            </li>
+            <li>
+              Si l’association est bonne, le trésor s’ouvre et tu gagnes ses étoiles ! En cas
+              d’erreur, aucune étoile n’est retirée : tu peux réessayer librement.
+            </li>
+            <li>
+              Choisis ton niveau en haut : <strong>Facile (4)</strong>,{' '}
+              <strong>Intermédiaire (6)</strong> ou <strong>Difficile (8)</strong>.
+            </li>
+          </ul>
+        </div>
+      </SlidingPanel>
     </ActivityStage>
   );
 };

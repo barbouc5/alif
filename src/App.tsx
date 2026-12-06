@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   BookOpen,
   Gamepad2,
-  Gem,
   Home,
   Mic,
   Palette,
@@ -40,7 +39,6 @@ const NAV_ITEMS: Array<{
   { id: 'alphabet', label: 'Abécédaire', shortLabel: 'Lettres', icon: BookOpen },
   { id: 'draw', label: 'Dessiner', shortLabel: 'Dessin', icon: Palette },
   { id: 'vocal', label: 'Test Vocal', shortLabel: 'Micro', icon: Mic },
-  { id: 'chest', label: 'Trésors', shortLabel: 'Trésors', icon: Gem },
 ];
 
 const AppShell: React.FC = () => {
@@ -207,6 +205,8 @@ const AppShell: React.FC = () => {
           <AlphabetOrderGame onBack={() => setActiveGame(null)} />
         ) : activeGame === 'draw-word' ? (
           <DrawMissingLetterGame onBack={() => setActiveGame(null)} />
+        ) : activeGame === 'treasure-chest' ? (
+          <TreasureChestView onBack={() => setActiveGame(null)} />
         ) : section === 'home' ? (
           <HomeView
             onNavigate={handleNavigate}
@@ -222,17 +222,15 @@ const AppShell: React.FC = () => {
           />
         ) : section === 'draw' ? (
           <DrawAnimalsView />
-        ) : section === 'vocal' ? (
-          <TestVocalView />
         ) : (
-          <TreasureChestView />
+          <TestVocalView />
         )}
       </main>
 
       {/* Portrait Thumb-Zone Bottom Tab Bar (< 768px) */}
       <nav
         aria-label="Navigation tactile"
-        className="md:hidden shrink-0 h-[62px] bg-white border-t border-[#E2E8F0] grid grid-cols-6 items-center px-1"
+        className="md:hidden shrink-0 h-[62px] bg-white border-t border-[#E2E8F0] grid grid-cols-5 items-center px-1"
       >
         {NAV_ITEMS.map((link) => {
           const Icon = link.icon;

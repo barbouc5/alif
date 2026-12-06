@@ -1,10 +1,11 @@
 import React from 'react';
-import { ANIMAL_SHAPES, AnimalShapeKey } from '../data/animalDrawingBank';
+import { ANIMAL_SHAPES, AnimalShapeGeometry, AnimalShapeKey } from '../data/animalDrawingBank';
 import { AlifVisualKind, EverydayPictogramId } from '../utils/alifWordBank';
 import { StoryIllustration } from './StoryIllustration';
 
 interface WordVisualProps {
   visual: AlifVisualKind;
+  customOutline?: AnimalShapeGeometry;
   className?: string;
 }
 
@@ -334,7 +335,44 @@ const EverydayPictogramSvg: React.FC<{ id: EverydayPictogramId; className: strin
   );
 };
 
-export const WordVisual: React.FC<WordVisualProps> = ({ visual, className = 'w-12 h-12' }) => {
+const CustomOutlineThumbnailSvg: React.FC<{
+  outline: AnimalShapeGeometry;
+  className: string;
+}> = ({ outline, className }) => (
+  <svg
+    viewBox="0 0 210 297"
+    className={`${className} rounded-2xl bg-[#F0F9FF]`}
+    aria-hidden="true"
+  >
+    <g
+      fill="none"
+      stroke="#0284C7"
+      strokeWidth="6.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeDasharray="6 7"
+    >
+      {outline.paths.map((d, i) => (
+        <path key={`cp-${i}`} d={d} />
+      ))}
+      {outline.circles?.map((c, i) => (
+        <circle key={`cc-${i}`} cx={c.cx} cy={c.cy} r={c.r} />
+      ))}
+      {outline.ellipses?.map((el, i) => (
+        <ellipse key={`ce-${i}`} cx={el.cx} cy={el.cy} rx={el.rx} ry={el.ry} />
+      ))}
+    </g>
+  </svg>
+);
+
+export const WordVisual: React.FC<WordVisualProps> = ({
+  visual,
+  customOutline,
+  className = 'w-12 h-12',
+}) => {
+  if (customOutline) {
+    return <CustomOutlineThumbnailSvg outline={customOutline} className={className} />;
+  }
   if (visual.type === 'story') {
     return <StoryIllustration id={visual.id} className={className} />;
   }

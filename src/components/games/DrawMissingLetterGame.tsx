@@ -5,6 +5,7 @@ import {
   Eye,
   EyeOff,
   Grid2x2,
+  Loader2,
   PenTool,
   Play,
   RefreshCw,
@@ -13,16 +14,31 @@ import {
   Volume2,
 } from 'lucide-react';
 import { ARABIC_LETTERS, ArabicLetter } from '../../data/arabicCurriculum';
-import { getWordsForLetter, SlateWordItem } from '../../data/wordSlateBank';
+import { getWordsForLetter } from '../../data/wordSlateBank';
 import { useProgress } from '../../context/ProgressContext';
+import { AudioManifest } from '../../utils/audioInventory';
+import { useAudioConfig } from '../../utils/audioModeConfig';
 import {
+  AlifWordEntry,
+  buildMissingLetterGap,
+  getLocalMp3WordsForLetter,
+  normalizeArabicKey,
+} from '../../utils/alifWordBank';
+import {
+  fetchNextPedagogicalWord,
+  pickInitialLocalWordForLetter,
+  playPedagogicalWord,
+  resetLiveServiceCooldown,
+} from '../../utils/pedagogicalContentService';
+import {
+  loadAudioManifest,
   playSoundEffect,
   speakArabicText,
   speakFrenchAudio,
   speakFrenchBravo,
   stopSpeech,
 } from '../../utils/soundEngine';
-import { StoryIllustration } from '../StoryIllustration';
+import { WordVisual } from '../WordVisual';
 import { ActivityStage } from '../ui/ActivityStage';
 import { SlidingPanel } from '../ui/SlidingPanel';
 import { EdgePullHandle } from '../ui/EdgePullHandle';
@@ -42,9 +58,20 @@ const INK_COLORS = [
 
 export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ onBack }) => {
   const { progress, awardStars, markLetterMastered, incrementGamesPlayed } = useProgress();
+  const audioConfig = useAudioConfig();
 
+  const [manifest, setManifest] = useState<AudioManifest | null>(null);
   const [selectedLetter, setSelectedLetter] = useState<ArabicLetter>(ARABIC_LETTERS[0]);
-  const [wordIndex, setWordIndex] = useState(0);
+  const [currentWord, setCurrentWord] = useState<AlifWordEntry>(() =>
+    pickInitialLocalWordForLetter({
+      scope: `slate:${ARABIC_LETTERS[0].id}`,
+      letter: ARABIC_LETTERS[0],
+      manifest: null,
+      purpose: 'slate',
+    })
+  );
+  const [isRefreshingWord, setIsRefreshingWord] = useState(false);
+
   const [showGuide, setShowGuide] = useState(true);
   const [inkHex, setInkHex] = useState(INK_COLORS[0].hex);
   const [hitWaypoints, setHitWaypoints] = useState<boolean[]>([]);
@@ -62,13 +89,45 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
   const lastPointRef = useRef<{ x: number; y: number } | null>(null);
   const demoTimerRef = useRef<number | null>(null);
   const completedRef = useRef(false);
+  const refreshAbortRef = useRef<AbortController | null>(null);
 
-  const wordsForLetter = useMemo(
+  useEffect(() => {
+    let active = true;
+    void loadAudioManifest()
+      .then((m) => {
+        if (active) setManifest(m);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const localWordsForLetter = useMemo(
+    () => getLocalMp3WordsForLetter(selectedLetter, manifest),
+    [selectedLetter, manifest]
+  );
+
+  const curatedSlateWords = useMemo(
     () => getWordsForLetter(selectedLetter.id),
     [selectedLetter.id]
   );
 
-  const currentWord: SlateWordItem = wordsForLetter[wordIndex % wordsForLetter.length];
+  const missingGap = useMemo(() => {
+    const norm = normalizeArabicKey(currentWord.arabicWord);
+    const curated = curatedSlateWords.find(
+      (item) => normalizeArabicKey(item.arabicWord) === norm
+    );
+    if (curated) {
+      return { beforeGap: curated.beforeGap, afterGap: curated.afterGap };
+    }
+    return (
+      buildMissingLetterGap(currentWord.arabicWord, selectedLetter.letter) || {
+        beforeGap: '',
+        afterGap: '',
+      }
+    );
+  }, [currentWord.arabicWord, curatedSlateWords, selectedLetter.letter]);
 
   const allTargets = useMemo(
     () => [...selectedLetter.tracePoints, ...(selectedLetter.traceDots || [])],
@@ -99,14 +158,41 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
 
   useEffect(() => {
     clearSlate();
-  }, [selectedLetter.id, wordIndex, clearSlate]);
+  }, [selectedLetter.id, currentWord.id, clearSlate]);
 
   useEffect(() => {
     return () => {
+      refreshAbortRef.current?.abort();
       if (demoTimerRef.current) window.clearInterval(demoTimerRef.current);
       stopSpeech();
     };
   }, []);
+
+  // Cleanly revert Live words when user switches back to MP3 mode
+  useEffect(() => {
+    if (audioConfig.mode === 'gemini-live') {
+      resetLiveServiceCooldown();
+      return;
+    }
+    refreshAbortRef.current?.abort();
+    refreshAbortRef.current = null;
+    setIsRefreshingWord(false);
+    setCurrentWord((prev) =>
+      prev.source === 'gemini-live' ? localWordsForLetter[0] || prev : prev
+    );
+  }, [audioConfig.mode, localWordsForLetter]);
+
+  const playCurrentWordAudio = useCallback(
+    (entry: AlifWordEntry, onEnd?: () => void) => {
+      playPedagogicalWord(entry, {
+        enabled: progress.soundEnabled,
+        fallbackPool: localWordsForLetter,
+        onFallbackEntry: (fallback) => setCurrentWord(fallback),
+        onEnd,
+      });
+    },
+    [progress.soundEnabled, localWordsForLetter]
+  );
 
   const triggerCompletion = useCallback(() => {
     if (completedRef.current) return;
@@ -115,34 +201,36 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
     setFeedbackHint(null);
     setWordsSolvedCount((c) => c + 1);
     playSoundEffect('success', progress.soundEnabled);
-    speakArabicText(currentWord.arabicWord, {
-      enabled: progress.soundEnabled,
-      style: 'word',
-      onEnd: () => {
-        speakFrenchBravo({ enabled: progress.soundEnabled });
-      },
+    playCurrentWordAudio(currentWord, () => {
+      speakFrenchBravo({ enabled: progress.soundEnabled });
     });
     awardStars(3, `Mot « ${currentWord.french} » complété à la main !`);
     markLetterMastered(selectedLetter.id);
     incrementGamesPlayed();
   }, [
     awardStars,
-    currentWord.arabicWord,
-    currentWord.french,
+    currentWord,
     incrementGamesPlayed,
     markLetterMastered,
+    playCurrentWordAudio,
     progress.soundEnabled,
     selectedLetter.id,
   ]);
 
   const handleChooseLetter = (letter: ArabicLetter) => {
-    const candidateWords = getWordsForLetter(letter.id);
-    const nextWordIdx =
-      candidateWords.length > 0 ? Math.floor(Math.random() * candidateWords.length) : 0;
-    const chosenWord = candidateWords[nextWordIdx];
+    refreshAbortRef.current?.abort();
+    refreshAbortRef.current = null;
+    setIsRefreshingWord(false);
+
+    const chosenWord = pickInitialLocalWordForLetter({
+      scope: `slate:${letter.id}`,
+      letter,
+      manifest,
+      purpose: 'slate',
+    });
 
     setSelectedLetter(letter);
-    setWordIndex(nextWordIdx);
+    setCurrentWord(chosenWord);
     setIsDrawerOpen(false);
 
     speakArabicText(letter.arabicName, {
@@ -150,9 +238,10 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
       style: 'letter',
       onEnd: () => {
         if (chosenWord) {
-          speakArabicText(chosenWord.arabicWord, {
+          playPedagogicalWord(chosenWord, {
             enabled: progress.soundEnabled,
-            style: 'word',
+            fallbackPool: getLocalMp3WordsForLetter(letter, manifest),
+            onFallbackEntry: (fallback) => setCurrentWord(fallback),
           });
         }
       },
@@ -160,27 +249,60 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
   };
 
   const handleRandomLetter = () => {
-    const random = ARABIC_LETTERS[Math.floor(Math.random() * ARABIC_LETTERS.length)];
+    const others = ARABIC_LETTERS.filter((l) => l.id !== selectedLetter.id);
+    const random = others[Math.floor(Math.random() * others.length)] || ARABIC_LETTERS[0];
     handleChooseLetter(random);
   };
 
-  const handleGenerateNewWord = () => {
-    if (wordsForLetter.length === 0) return;
-    let nextIdx = 0;
-    if (wordsForLetter.length > 1) {
-      const candidateIndices = wordsForLetter
-        .map((_, i) => i)
-        .filter((i) => i !== wordIndex);
-      nextIdx = candidateIndices[Math.floor(Math.random() * candidateIndices.length)];
+  const handleGenerateNewWord = useCallback(async () => {
+    if (isRefreshingWord) return;
+
+    refreshAbortRef.current?.abort();
+    const controller = new AbortController();
+    refreshAbortRef.current = controller;
+    setIsRefreshingWord(true);
+
+    try {
+      const { word } = await fetchNextPedagogicalWord({
+        scope: `slate:${selectedLetter.id}`,
+        letter: selectedLetter,
+        manifest,
+        currentArabicWord: currentWord.arabicWord,
+        purpose: 'slate',
+        mode: audioConfig.mode,
+        signal: controller.signal,
+      });
+
+      if (controller.signal.aborted) return;
+
+      if (word) {
+        setCurrentWord(word);
+        clearSlate();
+        playPedagogicalWord(word, {
+          enabled: progress.soundEnabled,
+          fallbackPool: localWordsForLetter,
+          onFallbackEntry: (fallback) => setCurrentWord(fallback),
+        });
+      } else {
+        playCurrentWordAudio(currentWord);
+      }
+    } finally {
+      if (refreshAbortRef.current === controller) {
+        refreshAbortRef.current = null;
+      }
+      setIsRefreshingWord(false);
     }
-    const nextWord = wordsForLetter[nextIdx];
-    setWordIndex(nextIdx);
-    clearSlate();
-    speakArabicText(nextWord.arabicWord, {
-      enabled: progress.soundEnabled,
-      style: 'word',
-    });
-  };
+  }, [
+    isRefreshingWord,
+    selectedLetter,
+    manifest,
+    currentWord,
+    audioConfig.mode,
+    clearSlate,
+    progress.soundEnabled,
+    localWordsForLetter,
+    playCurrentWordAudio,
+  ]);
 
   const getRelativeCoords = (
     e: React.PointerEvent<HTMLCanvasElement>
@@ -371,13 +493,15 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
           {/* Word + Audio + Swap Word */}
           <div className="flex items-center justify-between gap-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
-              <StoryIllustration
-                id={currentWord.illustrationId}
+              <WordVisual
+                visual={currentWord.visual}
+                customOutline={currentWord.customOutline}
                 className="w-11 h-11 sm:w-13 sm:h-13 shrink-0"
               />
               <div className="min-w-0">
                 <p className="text-[11px] font-medium text-[#64748B] truncate">
-                  {currentWord.translit}
+                  {currentWord.translit ||
+                    (currentWord.source === 'gemini-live' ? 'Voix Kore en ligne' : selectedLetter.nameFr)}
                 </p>
                 <p className="text-base sm:text-lg font-bold text-[#0F172A] truncate">
                   {currentWord.french}
@@ -388,26 +512,27 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
-                onClick={() =>
-                  speakArabicText(currentWord.arabicWord, {
-                    enabled: progress.soundEnabled,
-                    style: 'word',
-                  })
-                }
+                onClick={() => playCurrentWordAudio(currentWord)}
                 aria-label="Écouter le mot"
                 className="min-h-[44px] px-3 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
               >
                 <Volume2 className="w-4 h-4" />
                 <span>Écouter</span>
               </button>
-              {wordsForLetter.length > 1 && (
+              {(audioConfig.mode === 'gemini-live' || localWordsForLetter.length > 1) && (
                 <button
                   type="button"
-                  onClick={handleGenerateNewWord}
+                  onClick={() => void handleGenerateNewWord()}
+                  disabled={isRefreshingWord}
                   aria-label="Autre mot"
-                  className="min-w-[44px] min-h-[44px] rounded-xl bg-white border border-[#CBD5E1] hover:bg-[#EEF2F6] text-[#0F172A] inline-flex items-center justify-center"
+                  title="Proposer un autre mot avec cette lettre"
+                  className="min-w-[44px] min-h-[44px] rounded-xl bg-white border border-[#CBD5E1] hover:bg-[#EEF2F6] disabled:opacity-50 text-[#0F172A] inline-flex items-center justify-center"
                 >
-                  <RefreshCw className="w-4 h-4 text-[#0284C7]" />
+                  {isRefreshingWord ? (
+                    <Loader2 className="w-4 h-4 text-[#0284C7] animate-spin" />
+                  ) : (
+                    <RefreshCw className="w-4 h-4 text-[#0284C7]" />
+                  )}
                 </button>
               )}
             </div>
@@ -420,9 +545,9 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
               completed ? 'bg-[#ECFDF5] border-[#059669]' : 'bg-[#F8FAFC] border-[#CBD5E1]'
             }`}
           >
-            {currentWord.beforeGap && (
+            {missingGap.beforeGap && (
               <span className="font-arabic text-3xl sm:text-4xl font-bold text-[#0F172A] leading-normal">
-                {currentWord.beforeGap}
+                {missingGap.beforeGap}
               </span>
             )}
 
@@ -441,9 +566,9 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
               {completed ? selectedLetter.letter : <PenTool className="w-5 h-5" />}
             </span>
 
-            {currentWord.afterGap && (
+            {missingGap.afterGap && (
               <span className="font-arabic text-3xl sm:text-4xl font-bold text-[#0F172A] leading-normal">
-                {currentWord.afterGap}
+                {missingGap.afterGap}
               </span>
             )}
           </div>
@@ -458,13 +583,15 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
-                {wordsForLetter.length > 1 && (
+                {(audioConfig.mode === 'gemini-live' || localWordsForLetter.length > 1) && (
                   <button
                     type="button"
-                    onClick={handleGenerateNewWord}
-                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold transition-colors whitespace-nowrap"
+                    onClick={() => void handleGenerateNewWord()}
+                    disabled={isRefreshingWord}
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] disabled:opacity-50 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
                   >
-                    Nouveau mot
+                    {isRefreshingWord && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    <span>Nouveau mot</span>
                   </button>
                 )}
                 <button

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Gamepad2, PenTool, Play, Shuffle, Sparkles, Trophy } from 'lucide-react';
+import { Gamepad2, Gem, PenTool, Play, Shuffle, Sparkles, Trophy } from 'lucide-react';
 import { GameId } from './HomeView';
 import { SafeImage } from './SafeImage';
 import { StoryIllustration } from './StoryIllustration';
@@ -69,6 +69,13 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({ onStartGame }) => {
       id: 'draw-word',
       title: 'Ardoise des Mots',
       shortTag: 'Compléter un mot',
+    },
+    {
+      key: 'treasure-chest',
+      id: 'treasure-chest',
+      title: 'Coffre aux Trésors',
+      shortTag: 'Associer mots & trésors',
+      imageSrc: '/src/assets/images/reward_treasure_chest_1796453063653.jpg',
     },
   ];
 
@@ -142,6 +149,8 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({ onStartGame }) => {
                 >
                   {game.key === 'challenge-all' ? (
                     <Trophy className="w-4 h-4 shrink-0" />
+                  ) : game.id === 'treasure-chest' ? (
+                    <Gem className="w-4 h-4 shrink-0" />
                   ) : game.id === 'calligraphy' || game.id === 'draw-word' ? (
                     <PenTool className="w-4 h-4 shrink-0" />
                   ) : game.id === 'memory' ? (

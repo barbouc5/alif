@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Eraser,
   LayoutGrid,
+  Loader2,
   PenTool,
   RefreshCw,
   SlidersHorizontal,
@@ -15,18 +16,29 @@ import {
   Volume2,
 } from 'lucide-react';
 import { ARABIC_LETTERS, ArabicLetter } from '../data/arabicCurriculum';
-import {
-  ANIMAL_SHAPES,
-  AnimalTemplate,
-  getAnimalsForLetter,
-} from '../data/animalDrawingBank';
 import { useProgress } from '../context/ProgressContext';
+import { AudioManifest } from '../utils/audioInventory';
+import { useAudioConfig } from '../utils/audioModeConfig';
 import {
+  AlifWordEntry,
+  getLocalMp3WordsForLetter,
+  splitArabicWordForHighlight,
+} from '../utils/alifWordBank';
+import { getLocalDottedOutlineForVisual } from '../utils/drawingOutlineShapes';
+import {
+  fetchNextPedagogicalWord,
+  pickInitialLocalWordForLetter,
+  playPedagogicalWord,
+  resetLiveServiceCooldown,
+} from '../utils/pedagogicalContentService';
+import {
+  loadAudioManifest,
   playSoundEffect,
   speakArabicText,
   speakFrenchAudio,
   stopSpeech,
 } from '../utils/soundEngine';
+import { WordVisual } from './WordVisual';
 import { ActivityStage } from './ui/ActivityStage';
 import { EdgePullHandle } from './ui/EdgePullHandle';
 import { LetterPickerGrid } from './ui/LetterPickerGrid';
@@ -66,19 +78,6 @@ const BRUSH_SIZES = [
   { id: 'thick', label: 'Épais', size: 24, dotPx: 16 },
 ];
 
-const ARABIC_DIACRITIC_REGEX = /[\u064B-\u065F\u0670]/;
-
-function splitArabicClusters(word: string): string[] {
-  const clusters: string[] = [];
-  for (const ch of word) {
-    if (ARABIC_DIACRITIC_REGEX.test(ch) && clusters.length > 0) {
-      clusters[clusters.length - 1] += ch;
-    } else {
-      clusters.push(ch);
-    }
-  }
-  return clusters;
-}
 
 function drawStrokeOnContext(ctx: CanvasRenderingContext2D, stroke: DrawingStroke) {
   if (stroke.points.length === 0) return;
@@ -116,9 +115,21 @@ function drawStrokeOnContext(ctx: CanvasRenderingContext2D, stroke: DrawingStrok
 
 export const DrawAnimalsView: React.FC = () => {
   const { progress, awardStars, markLetterMastered, incrementGamesPlayed } = useProgress();
+  const audioConfig = useAudioConfig();
 
+  const [manifest, setManifest] = useState<AudioManifest | null>(null);
   const [letterIdx, setLetterIdx] = useState(0);
-  const [animalIdx, setAnimalIdx] = useState(0);
+  const [currentSuggestion, setCurrentSuggestion] = useState<AlifWordEntry>(() =>
+    pickInitialLocalWordForLetter({
+      scope: `draw:${ARABIC_LETTERS[0].id}`,
+      letter: ARABIC_LETTERS[0],
+      manifest: null,
+      purpose: 'drawing',
+      preferAnimalShape: true,
+    })
+  );
+  const [isRefreshingSuggestion, setIsRefreshingSuggestion] = useState(false);
+
   const [openPanel, setOpenPanel] = useState<DrawerPanelId | null>(null);
   const [lastPanel, setLastPanel] = useState<DrawerPanelId>('tools');
 
@@ -131,20 +142,38 @@ export const DrawAnimalsView: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const activeStrokeRef = useRef<DrawingStroke | null>(null);
   const isDrawingRef = useRef(false);
+  const refreshAbortRef = useRef<AbortController | null>(null);
 
   const selectedLetter: ArabicLetter = ARABIC_LETTERS[letterIdx] || ARABIC_LETTERS[0];
-  const animalsForLetter: AnimalTemplate[] = useMemo(
-    () => getAnimalsForLetter(selectedLetter.id),
-    [selectedLetter.id]
-  );
-  const currentAnimal: AnimalTemplate =
-    animalsForLetter[animalIdx % animalsForLetter.length] || animalsForLetter[0];
-  const shapeGeometry = ANIMAL_SHAPES[currentAnimal.shape];
 
-  const wordClusters = useMemo(
-    () => splitArabicClusters(currentAnimal.arabicWord),
-    [currentAnimal.arabicWord]
+  const localWordsForLetter = useMemo(
+    () => getLocalMp3WordsForLetter(selectedLetter, manifest),
+    [selectedLetter, manifest]
   );
+
+  const shapeGeometry = useMemo(
+    () => currentSuggestion.customOutline ?? getLocalDottedOutlineForVisual(currentSuggestion.visual),
+    [currentSuggestion.customOutline, currentSuggestion.visual]
+  );
+
+  const highlightedClusters = useMemo(
+    () => splitArabicWordForHighlight(currentSuggestion.arabicWord, selectedLetter.letter),
+    [currentSuggestion.arabicWord, selectedLetter.letter]
+  );
+
+  const startsWithLetter = Boolean(highlightedClusters[0]?.isTarget);
+
+  useEffect(() => {
+    let active = true;
+    void loadAudioManifest()
+      .then((loaded) => {
+        if (active) setManifest(loaded);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const redrawAllStrokes = useCallback((allStrokes: DrawingStroke[]) => {
     const canvas = canvasRef.current;
@@ -161,8 +190,26 @@ export const DrawAnimalsView: React.FC = () => {
   }, [strokes, redrawAllStrokes]);
 
   useEffect(() => {
-    return () => stopSpeech();
+    return () => {
+      refreshAbortRef.current?.abort();
+      stopSpeech();
+    };
   }, []);
+
+  // Switching to MP3 mode aborts any in-flight Live request and reverts Live suggestions
+  // to a local MP3 word WITHOUT clearing the child's current canvas strokes.
+  useEffect(() => {
+    if (audioConfig.mode === 'gemini-live') {
+      resetLiveServiceCooldown();
+      return;
+    }
+    refreshAbortRef.current?.abort();
+    refreshAbortRef.current = null;
+    setIsRefreshingSuggestion(false);
+    setCurrentSuggestion((prev) =>
+      prev.source === 'gemini-live' ? localWordsForLetter[0] || prev : prev
+    );
+  }, [audioConfig.mode, localWordsForLetter]);
 
   const togglePanel = (panel: DrawerPanelId) => {
     setLastPanel(panel);
@@ -181,54 +228,112 @@ export const DrawAnimalsView: React.FC = () => {
     }
   }, []);
 
-  const announceLetterAndAnimal = useCallback(
-    (letter: ArabicLetter, animal: AnimalTemplate) => {
+  const playSuggestionAudio = useCallback(
+    (entry: AlifWordEntry, onEnd?: () => void) => {
+      playPedagogicalWord(entry, {
+        enabled: progress.soundEnabled,
+        fallbackPool: localWordsForLetter,
+        onFallbackEntry: (fallback) => setCurrentSuggestion(fallback),
+        onEnd,
+      });
+    },
+    [progress.soundEnabled, localWordsForLetter]
+  );
+
+  const announceLetterAndSuggestion = useCallback(
+    (letter: ArabicLetter, suggestion: AlifWordEntry) => {
       speakArabicText(letter.arabicName, {
         enabled: progress.soundEnabled,
         style: 'letter',
         onEnd: () => {
-          speakArabicText(animal.arabicWord, {
+          playPedagogicalWord(suggestion, {
             enabled: progress.soundEnabled,
-            style: 'word',
+            fallbackPool: getLocalMp3WordsForLetter(letter, manifest),
+            onFallbackEntry: (fallback) => setCurrentSuggestion(fallback),
           });
         },
       });
     },
-    [progress.soundEnabled]
+    [progress.soundEnabled, manifest]
   );
 
   const selectLetterByIndex = (nextIdx: number, closeAfter = false) => {
+    refreshAbortRef.current?.abort();
+    refreshAbortRef.current = null;
+    setIsRefreshingSuggestion(false);
+
     const normalized = (nextIdx + ARABIC_LETTERS.length) % ARABIC_LETTERS.length;
     const nextLetter = ARABIC_LETTERS[normalized];
-    const nextAnimals = getAnimalsForLetter(nextLetter.id);
+    const nextSuggestion = pickInitialLocalWordForLetter({
+      scope: `draw:${nextLetter.id}`,
+      letter: nextLetter,
+      manifest,
+      purpose: 'drawing',
+      preferAnimalShape: true,
+    });
+
     setLetterIdx(normalized);
-    setAnimalIdx(0);
+    setCurrentSuggestion(nextSuggestion);
     handleClearSheet();
     if (closeAfter) {
       setOpenPanel(null);
     }
-    if (nextAnimals[0]) {
-      announceLetterAndAnimal(nextLetter, nextAnimals[0]);
+    if (nextSuggestion) {
+      announceLetterAndSuggestion(nextLetter, nextSuggestion);
     }
   };
 
-  const handleNextAnimal = () => {
-    if (animalsForLetter.length <= 1) {
-      speakArabicText(currentAnimal.arabicWord, {
-        enabled: progress.soundEnabled,
-        style: 'word',
+  /**
+   * Refreshes ONLY the drawing suggestion for the currently selected letter.
+   * NEVER changes selectedLetter and NEVER erases the child's strokes in progress.
+   */
+  const handleRefreshSuggestion = useCallback(async () => {
+    if (isRefreshingSuggestion) return;
+
+    refreshAbortRef.current?.abort();
+    const controller = new AbortController();
+    refreshAbortRef.current = controller;
+    setIsRefreshingSuggestion(true);
+
+    try {
+      const { word } = await fetchNextPedagogicalWord({
+        scope: `draw:${selectedLetter.id}`,
+        letter: selectedLetter,
+        manifest,
+        currentArabicWord: currentSuggestion.arabicWord,
+        purpose: 'drawing',
+        mode: audioConfig.mode,
+        signal: controller.signal,
       });
-      return;
+
+      if (controller.signal.aborted) return;
+
+      if (word) {
+        setCurrentSuggestion(word);
+        playPedagogicalWord(word, {
+          enabled: progress.soundEnabled,
+          fallbackPool: localWordsForLetter,
+          onFallbackEntry: (fallback) => setCurrentSuggestion(fallback),
+        });
+      } else {
+        playSuggestionAudio(currentSuggestion);
+      }
+    } finally {
+      if (refreshAbortRef.current === controller) {
+        refreshAbortRef.current = null;
+      }
+      setIsRefreshingSuggestion(false);
     }
-    const nextIdx = (animalIdx + 1) % animalsForLetter.length;
-    const nextAnimal = animalsForLetter[nextIdx];
-    setAnimalIdx(nextIdx);
-    handleClearSheet();
-    speakArabicText(nextAnimal.arabicWord, {
-      enabled: progress.soundEnabled,
-      style: 'word',
-    });
-  };
+  }, [
+    isRefreshingSuggestion,
+    selectedLetter,
+    manifest,
+    currentSuggestion,
+    audioConfig.mode,
+    progress.soundEnabled,
+    localWordsForLetter,
+    playSuggestionAudio,
+  ]);
 
   const handleUndo = () => {
     if (strokes.length === 0) return;
@@ -240,14 +345,10 @@ export const DrawAnimalsView: React.FC = () => {
     if (strokes.length === 0 || finishedRewarded) return;
     setFinishedRewarded(true);
     playSoundEffect('success', progress.soundEnabled);
-    speakArabicText(currentAnimal.arabicWord, {
-      enabled: progress.soundEnabled,
-      style: 'word',
-      onEnd: () => {
-        speakFrenchAudio('enc_draw_success', { enabled: progress.soundEnabled });
-      },
+    playSuggestionAudio(currentSuggestion, () => {
+      speakFrenchAudio('enc_draw_success', { enabled: progress.soundEnabled });
     });
-    awardStars(2, `Super dessin : ${currentAnimal.french} !`);
+    awardStars(2, `Super dessin : ${currentSuggestion.french} !`);
     markLetterMastered(selectedLetter.id);
     incrementGamesPlayed();
   };
@@ -316,14 +417,16 @@ export const DrawAnimalsView: React.FC = () => {
     openPanel === 'tools'
       ? `Outils & Lettre ${selectedLetter.nameFr}`
       : openPanel === 'animal'
-      ? currentAnimal.startsWithLetter
+      ? startsWithLetter
         ? 'Commence par cette lettre'
         : 'Contient cette lettre'
       : 'Choisir une lettre';
 
+  const canRefresh = audioConfig.mode === 'gemini-live' || localWordsForLetter.length > 1;
+
   return (
     <ActivityStage
-      title={`Dessiner · ${currentAnimal.french}`}
+      title={`Dessiner · ${currentSuggestion.french}`}
       subtitle={`Lettre ${selectedLetter.nameFr} (${selectedLetter.letter}) · ${selectedLetter.order}/28`}
       actions={
         <>
@@ -376,13 +479,24 @@ export const DrawAnimalsView: React.FC = () => {
 
           <button
             type="button"
-            onClick={() =>
-              speakArabicText(currentAnimal.arabicWord, {
-                enabled: progress.soundEnabled,
-                style: 'word',
-              })
-            }
-            aria-label={`Écouter ${currentAnimal.french}`}
+            onClick={() => void handleRefreshSuggestion()}
+            disabled={isRefreshingSuggestion || !canRefresh}
+            aria-label="Proposer un autre dessin pour cette lettre"
+            title="Proposer un autre dessin (conserve ton dessin en cours)"
+            className="min-w-[44px] min-h-[44px] px-2.5 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F0F9FF] hover:border-[#7DD3FC] disabled:opacity-45 text-[#0369A1] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+          >
+            {isRefreshingSuggestion ? (
+              <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+            ) : (
+              <RefreshCw className="w-4 h-4 shrink-0" />
+            )}
+            <span className="hidden md:inline">Autre idée</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => playSuggestionAudio(currentSuggestion)}
+            aria-label={`Écouter ${currentSuggestion.french}`}
             className="min-h-[44px] px-3 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Volume2 className="w-4 h-4 shrink-0" />
@@ -395,55 +509,71 @@ export const DrawAnimalsView: React.FC = () => {
       <div className="flex-1 min-h-0 bg-[#E2E8F0]/65 px-2 py-2 rounded-2xl sm:rounded-3xl border border-[#CBD5E1] flex items-center justify-center overflow-hidden">
         <div className="a4-sheet-frame relative mx-auto bg-white rounded-xl border border-[#CBD5E1] shadow-sm overflow-hidden select-none touch-none">
           <div className="absolute top-2 inset-x-3 z-0 flex items-center justify-between gap-2 pointer-events-none">
-            <span className="text-xs sm:text-sm font-bold text-[#475569]">
-              {currentAnimal.french}
+            <span className="text-xs sm:text-sm font-bold text-[#475569] truncate">
+              {currentSuggestion.french}
             </span>
             <span
-              className="font-arabic text-xl sm:text-2xl font-bold text-[#0F172A]/85"
+              className="font-arabic text-xl sm:text-2xl font-bold text-[#0F172A]/85 shrink-0"
               dir="rtl"
             >
-              {wordClusters.map((cluster, idx) => {
-                const isMatch = cluster.startsWith(currentAnimal.targetChar);
-                return (
-                  <span
-                    key={idx}
-                    className={
-                      isMatch
-                        ? 'text-[#D97706] underline decoration-2 underline-offset-4'
-                        : undefined
-                    }
-                  >
-                    {cluster}
-                  </span>
-                );
-              })}
+              {highlightedClusters.map((part, idx) => (
+                <span
+                  key={idx}
+                  className={
+                    part.isTarget
+                      ? 'text-[#D97706] underline decoration-2 underline-offset-4'
+                      : undefined
+                  }
+                >
+                  {part.cluster}
+                </span>
+              ))}
             </span>
           </div>
 
-          <svg
-            viewBox="0 0 210 297"
-            className="absolute inset-0 w-full h-full pointer-events-none z-0"
-            aria-label={`Contour : ${currentAnimal.french}`}
-          >
-            <g
-              fill="none"
-              stroke="#64748B"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeDasharray="2.2 5.4"
+          {shapeGeometry ? (
+            <svg
+              viewBox="0 0 210 297"
+              className="absolute inset-0 w-full h-full pointer-events-none z-0"
+              aria-label={`Contour : ${currentSuggestion.french}`}
             >
-              {shapeGeometry.paths.map((d, i) => (
-                <path key={`p-${i}`} d={d} />
-              ))}
-              {shapeGeometry.circles?.map((c, i) => (
-                <circle key={`c-${i}`} cx={c.cx} cy={c.cy} r={c.r} />
-              ))}
-              {shapeGeometry.ellipses?.map((el, i) => (
-                <ellipse key={`e-${i}`} cx={el.cx} cy={el.cy} rx={el.rx} ry={el.ry} />
-              ))}
-            </g>
-          </svg>
+              <g
+                fill="none"
+                stroke="#64748B"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeDasharray="2.2 5.4"
+              >
+                {shapeGeometry.paths.map((d, i) => (
+                  <path key={`p-${i}`} d={d} />
+                ))}
+                {shapeGeometry.circles?.map((c, i) => (
+                  <circle key={`c-${i}`} cx={c.cx} cy={c.cy} r={c.r} />
+                ))}
+                {shapeGeometry.ellipses?.map((el, i) => (
+                  <ellipse key={`e-${i}`} cx={el.cx} cy={el.cy} rx={el.rx} ry={el.ry} />
+                ))}
+              </g>
+            </svg>
+          ) : (
+            <>
+              {/* Non-intrusive reference card in top-left for objects/fruits/nature */}
+              <div
+                className="absolute top-10 left-3 z-0 w-14 h-14 sm:w-16 sm:h-16 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]/90 p-1.5 flex items-center justify-center pointer-events-none"
+                aria-hidden="true"
+              >
+                <WordVisual visual={currentSuggestion.visual} className="w-full h-full" />
+              </div>
+              {/* Gentle centered tracing watermark */}
+              <div
+                className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none opacity-[0.18] p-12"
+                aria-label={`Modèle : ${currentSuggestion.french}`}
+              >
+                <WordVisual visual={currentSuggestion.visual} className="w-48 h-48 sm:w-64 sm:h-64" />
+              </div>
+            </>
+          )}
 
           <canvas
             ref={canvasRef}
@@ -677,56 +807,73 @@ export const DrawAnimalsView: React.FC = () => {
 
           {openPanel === 'animal' && (
             <div className="space-y-4">
-              <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-4 flex items-center justify-between gap-3">
-                <div>
-                  <div className="text-xl font-bold text-[#0F172A]">
-                    {currentAnimal.french}
-                  </div>
-                  <div className="text-xs font-medium text-[#64748B]">
-                    {currentAnimal.translit}
-                  </div>
+              <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-4 flex items-center gap-3">
+                <div className="w-16 h-16 rounded-xl bg-white border border-[#E2E8F0] p-1.5 flex items-center justify-center shrink-0">
+                  <WordVisual
+                    visual={currentSuggestion.visual}
+                    customOutline={currentSuggestion.customOutline}
+                    className="w-full h-full"
+                  />
                 </div>
-                <div className="font-arabic text-4xl font-bold text-[#0F172A]" dir="rtl">
-                  {wordClusters.map((cluster, idx) => {
-                    const isMatch = cluster.startsWith(currentAnimal.targetChar);
-                    return (
-                      <span
-                        key={idx}
-                        className={
-                          isMatch
-                            ? 'text-[#D97706] underline decoration-2 underline-offset-8'
-                            : undefined
-                        }
-                      >
-                        {cluster}
-                      </span>
-                    );
-                  })}
+                <div className="min-w-0 flex-1">
+                  <div className="text-lg font-bold text-[#0F172A] truncate">
+                    {currentSuggestion.french}
+                  </div>
+                  {currentSuggestion.translit ? (
+                    <div className="text-xs font-medium text-[#64748B]">
+                      {currentSuggestion.translit}
+                    </div>
+                  ) : currentSuggestion.customOutline ? (
+                    <div className="text-[11px] font-semibold text-[#0284C7]">
+                      Contour généré · Voix Kore
+                    </div>
+                  ) : currentSuggestion.source === 'gemini-live' ? (
+                    <div className="text-[11px] font-semibold text-[#0284C7]">
+                      Suggestion en ligne (Kore)
+                    </div>
+                  ) : null}
+                </div>
+                <div className="font-arabic text-3xl sm:text-4xl font-bold text-[#0F172A] shrink-0" dir="rtl">
+                  {highlightedClusters.map((part, idx) => (
+                    <span
+                      key={idx}
+                      className={
+                        part.isTarget
+                          ? 'text-[#D97706] underline decoration-2 underline-offset-8'
+                          : undefined
+                      }
+                    >
+                      {part.cluster}
+                    </span>
+                  ))}
                 </div>
               </div>
 
               <button
                 type="button"
-                onClick={() =>
-                  speakArabicText(currentAnimal.arabicWord, {
-                    enabled: progress.soundEnabled,
-                    style: 'word',
-                  })
-                }
+                onClick={() => playSuggestionAudio(currentSuggestion)}
                 className="w-full min-h-[48px] px-4 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-bold inline-flex items-center justify-center gap-2"
               >
                 <Volume2 className="w-5 h-5" />
-                Écouter « {currentAnimal.french} »
+                Écouter « {currentSuggestion.french} »
               </button>
 
               <button
                 type="button"
-                onClick={handleNextAnimal}
-                className="w-full min-h-[48px] px-4 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-sm font-bold inline-flex items-center justify-center gap-2"
+                onClick={() => void handleRefreshSuggestion()}
+                disabled={isRefreshingSuggestion || !canRefresh}
+                className="w-full min-h-[48px] px-4 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] disabled:opacity-50 text-[#0F172A] text-sm font-bold inline-flex items-center justify-center gap-2"
               >
-                <RefreshCw className="w-4 h-4 text-[#0284C7]" />
-                Autre modèle ({(animalIdx % animalsForLetter.length) + 1}/{animalsForLetter.length})
+                {isRefreshingSuggestion ? (
+                  <Loader2 className="w-4 h-4 text-[#0284C7] animate-spin" />
+                ) : (
+                  <RefreshCw className="w-4 h-4 text-[#0284C7]" />
+                )}
+                <span>Autre idée de dessin</span>
               </button>
+              <p className="text-[11px] text-[#64748B] text-center">
+                Changer de modèle garde la lettre {selectedLetter.nameFr} et ton dessin en cours.
+              </p>
 
               <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#E2E8F0]">
                 <button

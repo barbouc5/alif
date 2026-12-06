@@ -1,0 +1,350 @@
+import { ARABIC_LETTERS } from '../data/arabicCurriculum';
+import { AudioManifest } from './audioInventory';
+import { AlifWordEntry, normalizeArabicKey } from './alifWordBank';
+import { AudioMode } from './audioModeConfig';
+import { getAllCachedDynamicWords } from './dynamicCacheService';
+import {
+  buildSessionWordDeck,
+  fetchNextPedagogicalWord,
+  markSessionWordSeen,
+} from './pedagogicalContentService';
+import { resolveResourcesForWord, ResourceOrigin } from './resourceResolverService';
+
+export type TreasureDifficulty = 'easy' | 'medium' | 'hard';
+
+export interface TreasureDifficultyConfig {
+  id: TreasureDifficulty;
+  label: string;
+  count: number;
+}
+
+export const TREASURE_DIFFICULTIES: Record<TreasureDifficulty, TreasureDifficultyConfig> = {
+  easy: { id: 'easy', label: 'Facile', count: 4 },
+  medium: { id: 'medium', label: 'Intermédiaire', count: 6 },
+  hard: { id: 'hard', label: 'Difficile', count: 8 },
+};
+
+export interface TreasureRewardRange {
+  min: number;
+  max: number;
+}
+
+export const DEFAULT_TREASURE_REWARD_RANGE: TreasureRewardRange = {
+  min: 1,
+  max: 10,
+};
+
+export interface TreasureSlot {
+  id: string;
+  entry: AlifWordEntry;
+  rewardStars: number;
+  solved: boolean;
+  visualOrigin: ResourceOrigin;
+  audioOrigin: ResourceOrigin;
+}
+
+export interface TreasureRoundState {
+  roundId: number;
+  difficulty: TreasureDifficulty;
+  slots: TreasureSlot[];
+  /** Shuffled slot IDs defining the order of Arabic word labels in Bloc 2 */
+  wordOrder: string[];
+  score: number;
+  solvedCount: number;
+  totalCount: number;
+  completed: boolean;
+}
+
+export interface TreasureDropEvaluation {
+  outcome: 'correct' | 'wrong' | 'ignored';
+  awardedStars: number;
+  matchedSlot?: TreasureSlot;
+  nextState: TreasureRoundState;
+}
+
+export function shuffleItems<T>(items: T[], rng: () => number = Math.random): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+export function randomRewardStars(
+  range: TreasureRewardRange = DEFAULT_TREASURE_REWARD_RANGE,
+  rng: () => number = Math.random
+): number {
+  const min = Math.max(1, Math.floor(range.min));
+  const max = Math.max(min, Math.floor(range.max));
+  return min + Math.floor(rng() * (max - min + 1));
+}
+
+function visualIdentityKey(entry: AlifWordEntry): string {
+  if (entry.customOutline) {
+    return `custom:${normalizeArabicKey(entry.arabicWord)}`;
+  }
+  return `${entry.visual.type}:${entry.visual.id}`;
+}
+
+export interface TreasureDeckCandidate {
+  entry: AlifWordEntry;
+  visualOrigin: ResourceOrigin;
+  audioOrigin: ResourceOrigin;
+}
+
+/**
+ * Creates an initialized Treasure Chest round:
+ * - Shuffles illustration order and word label order independently (never identical when count >= 2)
+ * - Assigns fixed random star rewards (1..10) ONCE per treasure
+ * - Starts with all rewards hidden, solved=false, score=0
+ */
+export function createTreasureRound(params: {
+  roundId: number;
+  difficulty: TreasureDifficulty;
+  candidates: TreasureDeckCandidate[];
+  rewardRange?: TreasureRewardRange;
+  rng?: () => number;
+}): TreasureRoundState {
+  const {
+    roundId,
+    difficulty,
+    candidates,
+    rewardRange = DEFAULT_TREASURE_REWARD_RANGE,
+    rng = Math.random,
+  } = params;
+
+  const targetCount = TREASURE_DIFFICULTIES[difficulty].count;
+  const deduplicated: TreasureDeckCandidate[] = [];
+  const usedWords = new Set<string>();
+  const usedVisuals = new Set<string>();
+
+  for (const c of candidates) {
+    if (deduplicated.length >= targetCount) break;
+    if (!c.entry?.arabicWord?.trim()) continue;
+    const wKey = normalizeArabicKey(c.entry.arabicWord);
+    const vKey = visualIdentityKey(c.entry);
+    if (!wKey || usedWords.has(wKey) || usedVisuals.has(vKey)) continue;
+    usedWords.add(wKey);
+    usedVisuals.add(vKey);
+    deduplicated.push(c);
+  }
+
+  const shuffledSlots = shuffleItems(deduplicated, rng).map<TreasureSlot>((item, idx) => ({
+    id: `tr_${roundId}_${idx}_${normalizeArabicKey(item.entry.arabicWord)}`,
+    entry: item.entry,
+    rewardStars: randomRewardStars(rewardRange, rng),
+    solved: false,
+    visualOrigin: item.visualOrigin,
+    audioOrigin: item.audioOrigin,
+  }));
+
+  const slotIds = shuffledSlots.map((s) => s.id);
+  let wordOrder = shuffleItems(slotIds, rng);
+
+  // Guarantee the word list order differs from the illustration grid order when >= 2 items
+  if (slotIds.length >= 2 && wordOrder.every((id, idx) => id === slotIds[idx])) {
+    wordOrder = [...wordOrder.slice(1), wordOrder[0]];
+  }
+
+  return {
+    roundId,
+    difficulty,
+    slots: shuffledSlots,
+    wordOrder,
+    score: 0,
+    solvedCount: 0,
+    totalCount: shuffledSlots.length,
+    completed: false,
+  };
+}
+
+/**
+ * Pure transition for dropping/placing an Arabic word (`draggedSlotId`) onto an illustration (`targetSlotId`).
+ * - Guarantees a validated treasure can NEVER award points more than once.
+ * - On wrong match: preserves rewardStars and score (zero penalty, zero reward reveal).
+ */
+export function evaluateTreasureDrop(
+  state: TreasureRoundState,
+  draggedSlotId: string,
+  targetSlotId: string
+): TreasureDropEvaluation {
+  const draggedSlot = state.slots.find((s) => s.id === draggedSlotId);
+  const targetSlot = state.slots.find((s) => s.id === targetSlotId);
+
+  if (!draggedSlot || !targetSlot || draggedSlot.solved || targetSlot.solved) {
+    return {
+      outcome: 'ignored',
+      awardedStars: 0,
+      nextState: state,
+    };
+  }
+
+  if (draggedSlot.id !== targetSlot.id) {
+    return {
+      outcome: 'wrong',
+      awardedStars: 0,
+      nextState: state,
+    };
+  }
+
+  const nextSlots = state.slots.map((slot) =>
+    slot.id === targetSlot.id ? { ...slot, solved: true } : slot
+  );
+  const nextSolvedCount = state.solvedCount + 1;
+  const nextScore = state.score + targetSlot.rewardStars;
+  const nextCompleted = nextSolvedCount >= state.totalCount;
+  const matchedSlot = nextSlots.find((s) => s.id === targetSlot.id)!;
+
+  return {
+    outcome: 'correct',
+    awardedStars: targetSlot.rewardStars,
+    matchedSlot,
+    nextState: {
+      ...state,
+      slots: nextSlots,
+      score: nextScore,
+      solvedCount: nextSolvedCount,
+      completed: nextCompleted,
+    },
+  };
+}
+
+/**
+ * Builds a synchronous static offline deck (0 network calls, works with empty dynamic cache).
+ */
+export function buildStaticTreasureDeck(params: {
+  difficulty: TreasureDifficulty;
+  manifest: AudioManifest | null;
+}): TreasureDeckCandidate[] {
+  const { difficulty, manifest } = params;
+  const count = TREASURE_DIFFICULTIES[difficulty].count;
+  const words = buildSessionWordDeck({
+    scope: 'treasure-chest',
+    count,
+    manifest,
+    mode: 'mp3',
+    uniqueVisuals: true,
+  });
+
+  return words.map((entry) => ({
+    entry,
+    visualOrigin: 'static',
+    audioOrigin: 'static',
+  }));
+}
+
+/**
+ * Builds a validated Treasure Chest deck respecting ALIF-DYNAMIC-03 priorities:
+ * - In MP3 (offline) mode: 100% static words, static SVGs, static MP3s (0 network calls).
+ * - In Gemini Live (online) mode: reuses persistent cached dynamic words + discovers up to 2 fresh
+ *   words via `fetchNextPedagogicalWord` (which strictly resolves Static -> Cache -> Gemini Kore/SVG),
+ *   filling remaining slots with non-repeating static words so every card has valid coherent resources.
+ */
+export async function buildTreasureDeck(params: {
+  difficulty: TreasureDifficulty;
+  manifest: AudioManifest | null;
+  mode: AudioMode;
+  signal?: AbortSignal;
+}): Promise<TreasureDeckCandidate[]> {
+  const { difficulty, manifest, mode, signal } = params;
+  const count = TREASURE_DIFFICULTIES[difficulty].count;
+
+  // Strict offline MP3 mode: zero network calls, zero dependency on dynamic cache
+  if (mode === 'mp3' || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+    return buildStaticTreasureDeck({ difficulty, manifest });
+  }
+
+  const chosen: TreasureDeckCandidate[] = [];
+  const usedWords = new Set<string>();
+  const usedVisuals = new Set<string>();
+
+  const tryAdd = (candidate: TreasureDeckCandidate): boolean => {
+    if (chosen.length >= count) return false;
+    const wKey = normalizeArabicKey(candidate.entry.arabicWord);
+    const vKey = visualIdentityKey(candidate.entry);
+    if (!wKey || usedWords.has(wKey) || usedVisuals.has(vKey)) return false;
+    usedWords.add(wKey);
+    usedVisuals.add(vKey);
+    chosen.push(candidate);
+    return true;
+  };
+
+  // 1. Mix in up to 2 persistent cached dynamic words (reused with 0 API calls!)
+  try {
+    const cachedWords = shuffleItems(await getAllCachedDynamicWords());
+    for (const record of cachedWords) {
+      if (chosen.length >= Math.min(2, Math.floor(count / 2)) || signal?.aborted) break;
+      const letter = ARABIC_LETTERS.find((l) => l.id === record.letterId) || ARABIC_LETTERS[0];
+      const resolved = await resolveResourcesForWord({
+        letter,
+        arabicWord: record.arabicWord,
+        french: record.french,
+        manifest,
+        suggestedVisualToken: record.visualToken,
+        mode: 'gemini-live',
+        signal,
+        persistWordMetadata: false,
+      });
+      if (resolved && tryAdd({
+        entry: resolved.entry,
+        visualOrigin: resolved.visualOrigin,
+        audioOrigin: resolved.audioOrigin,
+      })) {
+        markSessionWordSeen('treasure-chest', resolved.entry.arabicWord);
+      }
+    }
+  } catch {
+    // Graceful fallback if IndexedDB is unavailable
+  }
+
+  // 2. Discover 1-2 fresh dynamic words online (strict Static -> Cache -> Gemini priority)
+  const freshTarget = Math.min(2, Math.max(1, count - chosen.length));
+  const randomLetters = shuffleItems(ARABIC_LETTERS).slice(0, freshTarget);
+
+  const liveDiscoveries = await Promise.all(
+    randomLetters.map((letter) =>
+      fetchNextPedagogicalWord({
+        scope: 'treasure-chest',
+        letter,
+        manifest,
+        currentArabicWord: null,
+        purpose: 'drawing',
+        mode: 'gemini-live',
+        signal,
+      }).catch(() => ({ word: null, usedFallback: true as const }))
+    )
+  );
+
+  for (const res of liveDiscoveries) {
+    if (signal?.aborted) break;
+    if (res.word && !res.usedFallback) {
+      tryAdd({
+        entry: res.word,
+        visualOrigin: res.visualOrigin ?? 'static',
+        audioOrigin: res.audioOrigin ?? 'static',
+      });
+    }
+  }
+
+  // 3. Complete remaining slots with verified non-repeating static entries (guarantees full valid round)
+  if (chosen.length < count) {
+    const staticFill = buildSessionWordDeck({
+      scope: 'treasure-chest',
+      count: count + 6,
+      manifest,
+      mode: 'mp3',
+      uniqueVisuals: true,
+    });
+    for (const entry of staticFill) {
+      if (chosen.length >= count) break;
+      tryAdd({
+        entry,
+        visualOrigin: 'static',
+        audioOrigin: 'static',
+      });
+    }
+  }
+
+  return chosen;
+}
