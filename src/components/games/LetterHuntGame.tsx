@@ -1,12 +1,21 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, CheckCircle2, RotateCcw, Star, Volume2, XCircle } from 'lucide-react';
+import {
+  BookOpen,
+  CheckCircle2,
+  RotateCcw,
+  Star,
+  Volume2,
+  XCircle,
+} from 'lucide-react';
 import { ARABIC_LETTERS, ArabicLetter, CHAPTERS } from '../../data/arabicCurriculum';
 import { useProgress } from '../../context/ProgressContext';
 import { playSoundEffect, speakArabicText } from '../../utils/soundEngine';
-import { SafeImage } from '../SafeImage';
 import { StoryIllustration } from '../StoryIllustration';
+import { ActivityStage } from '../ui/ActivityStage';
+import { SlidingPanel } from '../ui/SlidingPanel';
+import { EdgePullHandle } from '../ui/EdgePullHandle';
 
-type GamePhase = 'INTRO' | 'PLAYING' | 'ROUND_SUMMARY';
+type GamePhase = 'PLAYING' | 'ROUND_SUMMARY';
 
 interface OptionTile {
   id: string;
@@ -41,7 +50,6 @@ function shuffleArray<T>(items: T[]): T[] {
 }
 
 function buildQuestions(chapterFilter: number | 'all'): RoundQuestion[] {
-  // Single-chapter dedicated mastery mode (8 varied rounds on the chosen letter!)
   if (chapterFilter !== 'all') {
     const target =
       ARABIC_LETTERS.find((l) => l.chapter === chapterFilter) || ARABIC_LETTERS[0];
@@ -61,56 +69,56 @@ function buildQuestions(chapterFilter: number | 'all'): RoundQuestion[] {
       getGlyph: (l: ArabicLetter) => string;
     }> = [
       {
-        heading: `Trouve la lettre « ${target.nameFr} »`,
+        heading: `Trouve « ${target.nameFr} »`,
         detail: `Forme isolée · Son [${target.phonetic}]`,
         spoken: target.arabicName,
         speechStyle: 'letter',
         getGlyph: (l) => l.letter,
       },
       {
-        heading: `« ${target.nameFr} » avec Fatha`,
-        detail: 'Voyelle courte [a] placée au-dessus',
+        heading: `« ${target.nameFr} » + Fatha`,
+        detail: 'Voyelle courte [a] au-dessus',
         spoken: target.vowels.fatha,
         speechStyle: 'vowel',
         getGlyph: (l) => l.vowels.fatha,
       },
       {
-        heading: `« ${target.nameFr} » avec Kasra`,
-        detail: 'Voyelle courte [i] placée en dessous',
+        heading: `« ${target.nameFr} » + Kasra`,
+        detail: 'Voyelle courte [i] en dessous',
         spoken: target.vowels.kasra,
         speechStyle: 'vowel',
         getGlyph: (l) => l.vowels.kasra,
       },
       {
-        heading: `« ${target.nameFr} » avec Damma`,
-        detail: 'Voyelle courte [ou] en petite boucle',
+        heading: `« ${target.nameFr} » + Damma`,
+        detail: 'Voyelle courte [ou] en boucle',
         spoken: target.vowels.damma,
         speechStyle: 'vowel',
         getGlyph: (l) => l.vowels.damma,
       },
       {
-        heading: `« ${target.nameFr} » au début d’un mot`,
-        detail: 'Forme initiale prête à s’attacher à gauche',
+        heading: `« ${target.nameFr} » au début`,
+        detail: 'Forme initiale du mot',
         spoken: target.arabicName,
         speechStyle: 'letter',
         getGlyph: (l) => l.forms.initial,
       },
       {
-        heading: `« ${target.nameFr} » au milieu d’un mot`,
-        detail: 'Forme médiane attachée des deux côtés',
+        heading: `« ${target.nameFr} » au milieu`,
+        detail: 'Forme médiane du mot',
         spoken: target.arabicName,
         speechStyle: 'letter',
         getGlyph: (l) => l.forms.medial,
       },
       {
-        heading: `« ${target.nameFr} » à la fin d’un mot`,
-        detail: 'Forme finale qui ferme le mot',
+        heading: `« ${target.nameFr} » à la fin`,
+        detail: 'Forme finale du mot',
         spoken: target.arabicName,
         speechStyle: 'letter',
         getGlyph: (l) => l.forms.final,
       },
       {
-        heading: `Le mot du chapitre : ${target.exampleFr}`,
+        heading: `Mot : ${target.exampleFr}`,
         detail: `Prononciation : ${target.exampleTranslit}`,
         spoken: target.exampleWord,
         speechStyle: 'word',
@@ -146,7 +154,6 @@ function buildQuestions(chapterFilter: number | 'all'): RoundQuestion[] {
     });
   }
 
-  // All 28 chapters mixed challenge
   const selectedTargets = shuffleArray(ARABIC_LETTERS).slice(0, TOTAL_ROUNDS);
 
   return selectedTargets.map((target, idx) => {
@@ -169,7 +176,7 @@ function buildQuestions(chapterFilter: number | 'all'): RoundQuestion[] {
     return {
       target,
       promptHeading: `« ${target.nameFr} »`,
-      promptDetail: `Chapitre ${target.chapter} · Son [${target.phonetic}] · Comme dans ${target.exampleTranslit} (${target.exampleFr})`,
+      promptDetail: `Son [${target.phonetic}] · ${target.exampleTranslit} (${target.exampleFr})`,
       spokenText: target.arabicName,
       speechStyle: 'letter',
       options,
@@ -182,9 +189,9 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   onBack,
 }) => {
   const { progress, awardStars, markLetterMastered, incrementGamesPlayed } = useProgress();
-  const [phase, setPhase] = useState<GamePhase>('INTRO');
   const [chapterFilter, setChapterFilter] = useState<number | 'all'>(initialChapter);
-  const [questions, setQuestions] = useState<RoundQuestion[]>([]);
+  const [phase, setPhase] = useState<GamePhase>('PLAYING');
+  const [questions, setQuestions] = useState<RoundQuestion[]>(() => buildQuestions(initialChapter));
   const [roundIdx, setRoundIdx] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [streak, setStreak] = useState(0);
@@ -192,23 +199,13 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   const [roundStatus, setRoundStatus] = useState<'idle' | 'correct' | 'wrong'>('idle');
   const [hadWrongAttempt, setHadWrongAttempt] = useState(false);
   const [earnedStarsInRun, setEarnedStarsInRun] = useState(0);
+  const [isChapterDrawerOpen, setIsChapterDrawerOpen] = useState(false);
   const timerRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    setChapterFilter(initialChapter);
-  }, [initialChapter]);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) window.clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  const currentQuestion = questions[roundIdx];
-
-  const startGame = () => {
+  const launchRoundSet = (targetFilter: number | 'all', speakFirst: boolean) => {
     if (timerRef.current) window.clearTimeout(timerRef.current);
-    const built = buildQuestions(chapterFilter);
+    const built = buildQuestions(targetFilter);
+    setChapterFilter(targetFilter);
     setQuestions(built);
     setRoundIdx(0);
     setCorrectCount(0);
@@ -218,15 +215,26 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
     setHadWrongAttempt(false);
     setEarnedStarsInRun(0);
     setPhase('PLAYING');
-    if (built[0]) {
+    if (speakFirst && built[0]) {
       speakArabicText(built[0].spokenText, {
         enabled: progress.soundEnabled,
         style: built[0].speechStyle,
       });
-    } else {
-      playSoundEffect('pop', progress.soundEnabled);
     }
   };
+
+  useEffect(() => {
+    launchRoundSet(initialChapter, false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialChapter]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const currentQuestion = questions[roundIdx];
 
   const advanceRound = (nextCorrectCount: number, nextStars: number) => {
     if (roundIdx + 1 >= TOTAL_ROUNDS) {
@@ -270,7 +278,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       if (timerRef.current) window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(() => {
         advanceRound(nextCorrect, nextStars);
-      }, 1150);
+      }, 1100);
     } else {
       playSoundEffect('tryAgain', progress.soundEnabled);
       setRoundStatus('wrong');
@@ -280,323 +288,292 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   };
 
   const chapterLabel = useMemo(() => {
-    if (chapterFilter === 'all') return 'Tous les 28 chapitres';
+    if (chapterFilter === 'all') return '28 chapitres';
     return CHAPTERS.find((c) => c.id === chapterFilter)?.title || `Chapitre ${chapterFilter}`;
   }, [chapterFilter]);
 
-  if (phase === 'INTRO') {
-    return (
-      <section className="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
-        <button
-          onClick={onBack}
-          className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] mb-3 sm:mb-4 py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Retour aux mini-jeux
-        </button>
-
-        <div className="bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          <div className="lg:col-span-5 bg-[#EEF2F6]">
-            <SafeImage
-              src="/src/assets/images/game_letter_hunt_1796453062443.jpg"
-              alt="Blocs en bois et tuiles de lettres arabes"
-              className="w-full h-40 sm:h-48 lg:h-full object-cover"
-              fallbackLabel="Chasse aux Lettres"
-            />
-          </div>
-          <div className="lg:col-span-7 p-4 sm:p-6 flex flex-col justify-between gap-4">
-            <div>
-              <p className="text-xs sm:text-sm font-medium text-[#0284C7] mb-1">
-                Mini-jeu 01 · 28 chapitres progressifs
-              </p>
-              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#0F172A] mb-2">
-                La Chasse aux Lettres
-              </h1>
-              <p className="text-xs sm:text-sm text-[#475569] leading-relaxed mb-4">
-                Choisis un chapitre précis pour maîtriser une lettre sous toutes ses formes (voyelles et positions dans le mot), ou lance le grand défi des 28 chapitres !
-              </p>
-
-              {/* Mode Switcher */}
-              <div className="space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs sm:text-sm font-semibold text-[#0F172A]">
-                    Sélection : {chapterLabel}
-                  </span>
-                  <button
-                    onClick={() => setChapterFilter('all')}
-                    className={`min-h-[40px] px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap ${
-                      chapterFilter === 'all'
-                        ? 'bg-[#0284C7] text-white border-[#0284C7]'
-                        : 'bg-[#F8FAFC] text-[#334155] border-[#E2E8F0] hover:bg-[#EEF2F6]'
-                    }`}
-                  >
-                    Tous les 28 chapitres
-                  </button>
-                </div>
-
-                {/* Compact 28-Chapter RTL Picker */}
-                <div
-                  dir="rtl"
-                  className="grid grid-cols-7 gap-1.5 p-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]"
-                >
-                  {CHAPTERS.map((ch) => {
-                    const active = chapterFilter === ch.id;
-                    const mastered = progress.masteredLetterIds.includes(ch.letterId);
-                    return (
-                      <button
-                        key={ch.id}
-                        onClick={() => setChapterFilter(ch.id)}
-                        title={ch.title}
-                        className={`h-10 sm:h-11 rounded-lg border flex flex-col items-center justify-center transition-colors ${
-                          active
-                            ? 'bg-[#0284C7] text-white border-[#0369A1]'
-                            : mastered
-                            ? 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0] hover:border-[#059669]'
-                            : 'bg-white text-[#0F172A] border-[#E2E8F0] hover:border-[#0284C7]'
-                        }`}
-                      >
-                        <span className="text-[9px] sm:text-[10px] leading-none opacity-75 tabular-nums">
-                          {ch.id}
-                        </span>
-                        <span className="font-arabic text-base sm:text-lg leading-tight">{ch.letter}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E2E8F0]">
-              <div className="text-xs sm:text-sm text-[#64748B]">
-                8 manches · Jusqu’à 19 étoiles par partie
-              </div>
-              <button
-                onClick={startGame}
-                className="min-h-[44px] px-5 py-2.5 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
-              >
-                Commencer le chapitre
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  if (phase === 'ROUND_SUMMARY') {
-    return (
-      <section className="max-w-2xl mx-auto px-4 sm:px-6 py-10">
-        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-8 text-center">
-          <div className="w-20 h-20 mx-auto mb-4 rounded-2xl bg-[#FEF3C7] flex items-center justify-center">
-            <StoryIllustration id="star" className="w-14 h-14" />
-          </div>
-          <p className="text-sm font-medium text-[#059669] mb-1">
-            Mission accomplie · {chapterLabel}
-          </p>
-          <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A] mb-3">
-            Bravo jeune explorateur !
-          </h2>
-          <p className="text-[#475569] mb-8">
-            Tu as identifié {correctCount} réponses du premier coup sur {TOTAL_ROUNDS} manches.
-          </p>
-
-          <div className="grid grid-cols-2 gap-4 max-w-md mx-auto mb-8">
-            <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4">
-              <div className="text-xs text-[#64748B] mb-1">Précision</div>
-              <div className="text-2xl font-bold text-[#0F172A] tabular-nums">
-                {correctCount} / {TOTAL_ROUNDS}
-              </div>
-            </div>
-            <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-xl p-4">
-              <div className="text-xs text-[#92400E] mb-1">Étoiles gagnées</div>
-              <div className="text-2xl font-bold text-[#D97706] tabular-nums flex items-center justify-center gap-1.5">
-                <Star className="w-5 h-5 fill-[#F59E0B] text-[#D97706]" />
-                +{earnedStarsInRun}
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <button
-              onClick={startGame}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold rounded-xl transition-colors whitespace-nowrap"
-            >
-              <RotateCcw className="w-4 h-4" />
-              Rejouer
-            </button>
-            {typeof chapterFilter === 'number' && chapterFilter < 28 && (
-              <button
-                onClick={() => {
-                  const next = chapterFilter + 1;
-                  setChapterFilter(next);
-                  const built = buildQuestions(next);
-                  setQuestions(built);
-                  setRoundIdx(0);
-                  setCorrectCount(0);
-                  setStreak(0);
-                  setSelectedId(null);
-                  setRoundStatus('idle');
-                  setHadWrongAttempt(false);
-                  setEarnedStarsInRun(0);
-                  setPhase('PLAYING');
-                  if (built[0]) {
-                    speakArabicText(built[0].spokenText, {
-                      enabled: progress.soundEnabled,
-                      style: built[0].speechStyle,
-                    });
-                  }
-                }}
-                className="px-6 py-3 bg-[#059669] hover:bg-[#047857] text-white font-semibold rounded-xl transition-colors whitespace-nowrap"
-              >
-                Chapitre suivant ({chapterFilter + 1})
-              </button>
-            )}
-            <button
-              onClick={onBack}
-              className="px-6 py-3 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] font-semibold rounded-xl transition-colors whitespace-nowrap"
-            >
-              Autres mini-jeux
-            </button>
-          </div>
-        </div>
-      </section>
-    );
-  }
+  const activeChapterGlyph =
+    chapterFilter === 'all'
+      ? 'أ-ي'
+      : CHAPTERS.find((c) => c.id === chapterFilter)?.letter || 'أ';
 
   return (
-    <section className="max-w-4xl mx-auto px-3 sm:px-6 py-3 sm:py-6">
-      {/* Compact Game HUD */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-3 sm:mb-4 pb-3 border-b border-[#E2E8F0]">
-        <button
-          onClick={() => {
-            if (timerRef.current) window.clearTimeout(timerRef.current);
-            setPhase('INTRO');
-          }}
-          className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Quitter
-        </button>
-
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm font-medium text-[#334155] tabular-nums">
-          <span>{chapterLabel}</span>
-          <span aria-hidden="true">·</span>
-          <span>
-            Manche {roundIdx + 1} / {TOTAL_ROUNDS}
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>Série : {streak}</span>
-          <span aria-hidden="true">·</span>
-          <span className="inline-flex items-center gap-1 text-[#D97706] font-semibold">
-            <Star className="w-4 h-4 fill-[#F59E0B] text-[#D97706]" />
+    <ActivityStage
+      title="Chasse aux Lettres"
+      subtitle={
+        phase === 'PLAYING'
+          ? `${chapterLabel} · Manche ${roundIdx + 1}/${TOTAL_ROUNDS}`
+          : chapterLabel
+      }
+      onBack={onBack}
+      backLabel="Jeux"
+      actions={
+        <>
+          <span className="min-h-[44px] px-2.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] inline-flex items-center gap-1 text-xs font-bold text-[#D97706] tabular-nums">
+            <Star className="w-3.5 h-3.5 fill-[#F59E0B] text-[#D97706]" />
             +{earnedStarsInRun}
           </span>
+
+          <button
+            type="button"
+            onClick={() => setIsChapterDrawerOpen(true)}
+            className="min-h-[44px] px-3 rounded-xl bg-[#E0F2FE] border border-[#BAE6FD] hover:bg-[#BAE6FD]/60 text-[#0369A1] text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap active:scale-[0.98]"
+          >
+            <BookOpen className="w-4 h-4 shrink-0" />
+            <span>Chapitres</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => launchRoundSet(chapterFilter, true)}
+            aria-label="Recommencer la partie"
+            className="min-h-[44px] min-w-[44px] px-2.5 rounded-xl bg-white border border-[#CBD5E1] hover:bg-[#F1F5F9] text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap active:scale-[0.98]"
+          >
+            <RotateCcw className="w-4 h-4 shrink-0" />
+            <span className="hidden sm:inline">Rejouer</span>
+          </button>
+        </>
+      }
+    >
+      {phase === 'ROUND_SUMMARY' ? (
+        <div className="flex-1 min-h-0 flex items-center justify-center">
+          <div className="w-full max-w-xl bg-white border border-[#E2E8F0] rounded-3xl p-5 sm:p-7 text-center space-y-4 shadow-xs">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-[#FEF3C7] flex items-center justify-center">
+              <StoryIllustration id="star" className="w-12 h-12" />
+            </div>
+
+            <div>
+              <p className="text-xs font-bold text-[#059669] mb-1">{chapterLabel}</p>
+              <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A]">
+                Bravo jeune explorateur !
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 max-w-sm mx-auto">
+              <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-3">
+                <div className="text-xs text-[#64748B]">Réussite</div>
+                <div className="text-xl sm:text-2xl font-bold text-[#0F172A] tabular-nums">
+                  {correctCount} / {TOTAL_ROUNDS}
+                </div>
+              </div>
+              <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-3">
+                <div className="text-xs text-[#92400E]">Étoiles</div>
+                <div className="text-xl sm:text-2xl font-bold text-[#D97706] tabular-nums flex items-center justify-center gap-1">
+                  <Star className="w-5 h-5 fill-[#F59E0B] text-[#D97706]" />
+                  +{earnedStarsInRun}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => launchRoundSet(chapterFilter, true)}
+                className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-bold rounded-xl transition-colors whitespace-nowrap"
+              >
+                <RotateCcw className="w-4 h-4" />
+                Rejouer
+              </button>
+              {typeof chapterFilter === 'number' && chapterFilter < 28 && (
+                <button
+                  type="button"
+                  onClick={() => launchRoundSet(chapterFilter + 1, true)}
+                  className="min-h-[48px] px-5 py-2.5 bg-[#059669] hover:bg-[#047857] text-white text-sm font-bold rounded-xl transition-colors whitespace-nowrap"
+                >
+                  Chapitre {chapterFilter + 1}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onBack}
+                className="min-h-[48px] px-5 py-2.5 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-sm font-bold rounded-xl transition-colors whitespace-nowrap"
+              >
+                Mini-jeux
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
-
-      {/* Progress Bar */}
-      <div className="w-full h-2 bg-[#E2E8F0] rounded-full overflow-hidden mb-4 sm:mb-6">
-        <div
-          className="h-full bg-[#0284C7] transition-transform duration-200 origin-left"
-          style={{
-            transform: `scaleX(${(roundIdx + (roundStatus === 'correct' ? 1 : 0)) / TOTAL_ROUNDS})`,
-          }}
-        />
-      </div>
-
-      {currentQuestion && (
-        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-7">
-          {/* Prompt Zone */}
-          <div className="text-center max-w-xl mx-auto mb-5 sm:mb-6">
-            <p className="text-xs sm:text-sm font-medium text-[#64748B] mb-1">
-              {chapterFilter === 'all'
-                ? 'Trouve la lettre arabe correspondante'
-                : `Chapitre ${currentQuestion.target.chapter} · Maîtrise de la lettre`}
-            </p>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A] mb-1.5">
-              {currentQuestion.promptHeading}
-            </h2>
-            <p className="text-xs sm:text-sm text-[#475569] mb-3.5">{currentQuestion.promptDetail}</p>
-
-            <button
-              onClick={() =>
-                speakArabicText(currentQuestion.spokenText, {
-                  enabled: progress.soundEnabled,
-                  style: currentQuestion.speechStyle,
-                })
-              }
-              className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
-            >
-              <Volume2 className="w-5 h-5 text-[#0284C7]" />
-              Écouter le son
-            </button>
+      ) : (
+        <div className="flex-1 min-h-0 flex flex-col bg-white border border-[#E2E8F0] rounded-3xl p-3 sm:p-5 gap-3">
+          {/* Thin Progress Strip */}
+          <div className="shrink-0 flex items-center gap-3">
+            <div className="flex-1 h-2 bg-[#E2E8F0] rounded-full overflow-hidden">
+              <div
+                className="h-full bg-[#0284C7] transition-transform duration-200 origin-left"
+                style={{
+                  transform: `scaleX(${(roundIdx + (roundStatus === 'correct' ? 1 : 0)) / TOTAL_ROUNDS})`,
+                }}
+              />
+            </div>
+            <span className="text-xs font-bold text-[#475569] tabular-nums whitespace-nowrap">
+              Série : {streak}
+            </span>
           </div>
 
-          {/* 4 Large Letter Tiles */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-3xl mx-auto mb-4">
-            {currentQuestion.options.map((opt) => {
-              const isSelected = selectedId === opt.id;
-              const showCorrect = roundStatus === 'correct' && opt.isCorrect;
-              const showWrong = roundStatus === 'wrong' && isSelected && !opt.isCorrect;
-              const isWord = opt.displayGlyph.length > 3;
+          {currentQuestion && (
+            <>
+              {/* Prompt + Audio CTA */}
+              <div className="shrink-0 flex flex-col sm:flex-row items-center justify-between gap-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl px-4 py-3">
+                <div className="text-center sm:text-left min-w-0">
+                  <h2 className="text-lg sm:text-2xl font-bold text-[#0F172A] truncate">
+                    {currentQuestion.promptHeading}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#475569] truncate">
+                    {currentQuestion.promptDetail}
+                  </p>
+                </div>
 
+                <button
+                  type="button"
+                  onClick={() =>
+                    speakArabicText(currentQuestion.spokenText, {
+                      enabled: progress.soundEnabled,
+                      style: currentQuestion.speechStyle,
+                    })
+                  }
+                  className="min-h-[48px] px-5 py-2.5 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-bold rounded-2xl inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 active:scale-[0.98]"
+                >
+                  <Volume2 className="w-5 h-5" />
+                  Écouter
+                </button>
+              </div>
+
+              {/* 4 Oversized Answer Tiles */}
+              <div className="flex-1 min-h-0 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 items-stretch">
+                {currentQuestion.options.map((opt) => {
+                  const isSelected = selectedId === opt.id;
+                  const showCorrect = roundStatus === 'correct' && opt.isCorrect;
+                  const showWrong = roundStatus === 'wrong' && isSelected && !opt.isCorrect;
+                  const isWord = opt.displayGlyph.length > 3;
+
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => handleOptionClick(opt)}
+                      disabled={roundStatus === 'correct'}
+                      className={`rounded-2xl border-2 flex flex-col items-center justify-center p-3 transition-transform duration-150 active:scale-[0.97] ${
+                        showCorrect
+                          ? 'bg-[#ECFDF5] border-[#059669] text-[#065F46]'
+                          : showWrong
+                          ? 'bg-[#FEF2F2] border-[#DC2626] text-[#991B1B]'
+                          : 'bg-[#F8FAFC] border-[#CBD5E1] hover:border-[#0284C7] hover:bg-white text-[#0F172A]'
+                      }`}
+                    >
+                      <span
+                        className={`font-arabic leading-none mb-1.5 ${
+                          isWord ? 'text-3xl sm:text-4xl' : 'text-5xl sm:text-6xl'
+                        }`}
+                        dir="rtl"
+                      >
+                        {opt.displayGlyph}
+                      </span>
+                      {showCorrect && (
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-[#059669] mt-1">
+                          <CheckCircle2 className="w-4 h-4" />
+                          Exact !
+                        </span>
+                      )}
+                      {showWrong && (
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-[#DC2626] mt-1">
+                          <XCircle className="w-4 h-4" />
+                          {opt.nameFr}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Fixed-Height Feedback Strip */}
+              <div className="shrink-0 min-h-[44px] flex items-center justify-center">
+                {roundStatus === 'correct' ? (
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] text-xs sm:text-sm font-bold">
+                    <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0" />
+                    <span>
+                      Bravo ! C’est {currentQuestion.target.nameFr} ({currentQuestion.target.letter}).
+                    </span>
+                  </div>
+                ) : roundStatus === 'wrong' ? (
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-xs sm:text-sm font-medium">
+                    <XCircle className="w-5 h-5 text-[#DC2626] shrink-0" />
+                    <span className="truncate">{currentQuestion.target.tipFr}</span>
+                  </div>
+                ) : (
+                  <span className="text-xs font-medium text-[#64748B]">
+                    Touche la bonne tuile arabe
+                  </span>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      <EdgePullHandle
+        isVisible={!isChapterDrawerOpen}
+        onOpen={() => setIsChapterDrawerOpen(true)}
+        label="Chapitres"
+        badgeGlyph={activeChapterGlyph}
+        side="right"
+      />
+
+      <SlidingPanel
+        isOpen={isChapterDrawerOpen}
+        onClose={() => setIsChapterDrawerOpen(false)}
+        title="Choisir un chapitre"
+        subtitle="Une lettre ou les 28 ensemble"
+        placement="bottom-md-right"
+        widthClass="md:w-[420px]"
+      >
+        <div className="space-y-3">
+          <button
+            type="button"
+            onClick={() => {
+              launchRoundSet('all', true);
+              setIsChapterDrawerOpen(false);
+            }}
+            className={`w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 text-sm font-bold transition-colors ${
+              chapterFilter === 'all'
+                ? 'bg-[#0284C7] text-white border-[#0369A1]'
+                : 'bg-[#F8FAFC] text-[#0F172A] border-[#CBD5E1] hover:bg-[#EEF2F6]'
+            }`}
+          >
+            Tous les 28 chapitres (Défi mélangé)
+          </button>
+
+          <div dir="rtl" className="grid grid-cols-4 gap-2">
+            {CHAPTERS.map((ch) => {
+              const active = chapterFilter === ch.id;
+              const mastered = progress.masteredLetterIds.includes(ch.letterId);
               return (
                 <button
-                  key={opt.id}
-                  onClick={() => handleOptionClick(opt)}
-                  disabled={roundStatus === 'correct'}
-                  className={`relative min-h-[104px] sm:min-h-[124px] rounded-2xl border-2 flex flex-col items-center justify-center p-3 transition-transform duration-150 active:scale-95 ${
-                    showCorrect
-                      ? 'bg-[#ECFDF5] border-[#059669] text-[#065F46]'
-                      : showWrong
-                      ? 'bg-[#FEF2F2] border-[#DC2626] text-[#991B1B]'
-                      : 'bg-[#F8FAFC] border-[#CBD5E1] hover:border-[#0284C7] hover:bg-white text-[#0F172A]'
+                  key={ch.id}
+                  type="button"
+                  onClick={() => {
+                    launchRoundSet(ch.id, true);
+                    setIsChapterDrawerOpen(false);
+                  }}
+                  className={`min-h-[60px] rounded-xl border flex flex-col items-center justify-center p-1.5 transition-colors active:scale-[0.97] ${
+                    active
+                      ? 'bg-[#E0F2FE] border-2 border-[#0284C7] text-[#0369A1]'
+                      : mastered
+                      ? 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]'
+                      : 'bg-[#F8FAFC] text-[#0F172A] border-[#CBD5E1] hover:bg-[#EEF2F6]'
                   }`}
                 >
-                  <span
-                    className={`font-arabic leading-none mb-1.5 ${
-                      isWord ? 'text-2xl sm:text-3xl' : 'text-4xl sm:text-5xl'
-                    }`}
-                    dir="rtl"
-                  >
-                    {opt.displayGlyph}
+                  <span className="font-arabic text-2xl font-bold leading-none mb-0.5">
+                    {ch.letter}
                   </span>
-                  {showCorrect && (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#059669] mt-1">
-                      <CheckCircle2 className="w-4 h-4" />
-                      Exact !
-                    </span>
-                  )}
-                  {showWrong && (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#DC2626] mt-1">
-                      <XCircle className="w-4 h-4" />
-                      {opt.nameFr}
-                    </span>
-                  )}
+                  <span className="text-[10px] font-semibold tabular-nums" dir="ltr">
+                    Ch. {ch.id}
+                  </span>
                 </button>
               );
             })}
           </div>
-
-          {/* Explicit Non-Hue Feedback Banner */}
-          <div className="min-h-[48px] flex items-center justify-center">
-            {roundStatus === 'correct' && (
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] text-xs sm:text-sm font-semibold">
-                <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0" />
-                <span>
-                  Bravo ! C’est bien la lettre {currentQuestion.target.nameFr} ({currentQuestion.target.letter}).
-                </span>
-              </div>
-            )}
-            {roundStatus === 'wrong' && (
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-xs sm:text-sm font-medium">
-                <XCircle className="w-5 h-5 text-[#DC2626] shrink-0" />
-                <span>Indice : {currentQuestion.target.tipFr}</span>
-              </div>
-            )}
-          </div>
         </div>
-      )}
-    </section>
+      </SlidingPanel>
+    </ActivityStage>
   );
 };

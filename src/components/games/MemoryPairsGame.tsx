@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, CheckCircle2, RotateCcw, Star } from 'lucide-react';
+import { CheckCircle2, HelpCircle, RotateCcw, Star } from 'lucide-react';
 import { WORD_CHALLENGES, IllustrationId } from '../../data/arabicCurriculum';
 import { useProgress } from '../../context/ProgressContext';
 import { playSoundEffect, speakArabicText } from '../../utils/soundEngine';
 import { StoryIllustration } from '../StoryIllustration';
+import { ActivityStage } from '../ui/ActivityStage';
+import { SlidingPanel } from '../ui/SlidingPanel';
 
-type GamePhase = 'INTRO' | 'PLAYING' | 'ROUND_SUMMARY';
+type GamePhase = 'PLAYING' | 'ROUND_SUMMARY';
 
 interface MemoryCard {
   uid: string;
@@ -58,12 +60,13 @@ function createDeck(): MemoryCard[] {
 
 export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
   const { progress, awardStars, incrementGamesPlayed } = useProgress();
-  const [phase, setPhase] = useState<GamePhase>('INTRO');
-  const [cards, setCards] = useState<MemoryCard[]>([]);
+  const [phase, setPhase] = useState<GamePhase>('PLAYING');
+  const [cards, setCards] = useState<MemoryCard[]>(() => createDeck());
   const [flippedUids, setFlippedUids] = useState<string[]>([]);
   const [matchedPairIds, setMatchedPairIds] = useState<string[]>([]);
   const [moves, setMoves] = useState(0);
   const [earnedStars, setEarnedStars] = useState(0);
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
   const lockRef = useRef(false);
   const timeoutRef = useRef<number | null>(null);
 
@@ -124,175 +127,164 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
           timeoutRef.current = window.setTimeout(() => {
             playSoundEffect('fanfare', progress.soundEnabled);
             setPhase('ROUND_SUMMARY');
-          }, 700);
+          }, 650);
         }
       } else {
         timeoutRef.current = window.setTimeout(() => {
           setFlippedUids([]);
           lockRef.current = false;
-        }, 900);
+        }, 850);
       }
     }
   };
 
-  if (phase === 'INTRO') {
-    return (
-      <section className="max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
-        <button
-          onClick={onBack}
-          className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] mb-3 sm:mb-4 py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Retour aux mini-jeux
-        </button>
+  return (
+    <ActivityStage
+      title="Mémo Images"
+      subtitle={`Paires : ${matchedPairIds.length}/6 · Essais : ${moves}`}
+      onBack={onBack}
+      backLabel="Jeux"
+      actions={
+        <>
+          <button
+            type="button"
+            onClick={() => setIsHelpOpen(true)}
+            aria-label="Comment jouer au Mémo"
+            className="min-h-[44px] min-w-[44px] px-2.5 rounded-xl bg-white border border-[#CBD5E1] hover:bg-[#F1F5F9] text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap active:scale-[0.98]"
+          >
+            <HelpCircle className="w-4 h-4 text-[#0284C7] shrink-0" />
+            <span className="hidden sm:inline">Aide</span>
+          </button>
 
-        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-7 grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 items-center">
-          <div className="md:col-span-5 flex flex-col items-center justify-center bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-5 sm:p-6">
-            <div className="grid grid-cols-2 gap-3 mb-3">
-              <div className="w-20 h-24 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center font-arabic text-2xl font-bold text-[#0284C7]">
-                قَمَر
-              </div>
-              <div className="w-20 h-24 rounded-xl bg-white border border-[#CBD5E1] flex flex-col items-center justify-center p-2">
-                <StoryIllustration id="moon" className="w-11 h-11" />
-                <span className="text-xs font-semibold text-[#0F172A] mt-1">Lune</span>
-              </div>
+          <button
+            type="button"
+            onClick={startGame}
+            className="min-h-[44px] px-3 rounded-xl bg-[#E0F2FE] border border-[#BAE6FD] hover:bg-[#BAE6FD]/60 text-[#0369A1] text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap active:scale-[0.98]"
+          >
+            <RotateCcw className="w-4 h-4 shrink-0" />
+            <span>Mélanger</span>
+          </button>
+        </>
+      }
+    >
+      {phase === 'ROUND_SUMMARY' ? (
+        <div className="flex-1 min-h-0 flex items-center justify-center">
+          <div className="w-full max-w-xl bg-white border border-[#E2E8F0] rounded-3xl p-5 sm:p-7 text-center space-y-4">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-[#ECFDF5] flex items-center justify-center">
+              <StoryIllustration id="crown" className="w-12 h-12" />
             </div>
-            <span className="text-xs text-[#64748B]">Associe chaque mot à son dessin</span>
-          </div>
-
-          <div className="md:col-span-7 space-y-4">
             <div>
-              <p className="text-xs sm:text-sm font-medium text-[#0284C7] mb-1">
-                Mini-jeu 04 · Mémoire sonore et visuelle
-              </p>
-              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#0F172A] mb-2">
-                Mémo des Mots & Images
-              </h1>
-              <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
-                Retourne les cartes deux par deux pour associer chaque mot arabe à son illustration en français. Lorsque tu retournes une carte arabe, tu entends sa prononciation !
+              <p className="text-xs font-bold text-[#059669] mb-1">Mémo terminé</p>
+              <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A]">
+                Quelle mémoire incroyable !
+              </h2>
+              <p className="text-sm text-[#475569] mt-1">
+                6 paires retrouvées en {moves} essais.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E2E8F0]">
-              <span className="text-xs sm:text-sm text-[#64748B]">6 paires · Jusqu’à 6 étoiles</span>
+            <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-3.5 max-w-xs mx-auto">
+              <div className="text-xs text-[#92400E]">Étoiles gagnées</div>
+              <div className="text-2xl font-bold text-[#D97706] tabular-nums flex items-center justify-center gap-1.5">
+                <Star className="w-5 h-5 fill-[#F59E0B] text-[#D97706]" />
+                +{earnedStars}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
               <button
+                type="button"
                 onClick={startGame}
-                className="min-h-[44px] px-5 py-2.5 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
+                className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-bold rounded-xl transition-colors whitespace-nowrap"
               >
-                Mélanger les cartes
+                <RotateCcw className="w-4 h-4" />
+                Rejouer
+              </button>
+              <button
+                type="button"
+                onClick={onBack}
+                className="min-h-[48px] px-5 py-2.5 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-sm font-bold rounded-xl transition-colors whitespace-nowrap"
+              >
+                Mini-jeux
               </button>
             </div>
           </div>
         </div>
-      </section>
-    );
-  }
+      ) : (
+        <div className="flex-1 min-h-0 grid grid-cols-3 md:grid-cols-4 grid-rows-4 md:grid-rows-3 gap-2.5 sm:gap-3.5 w-full max-w-4xl mx-auto">
+          {cards.map((card) => {
+            const isMatched = matchedPairIds.includes(card.pairId);
+            const isRevealed = isMatched || flippedUids.includes(card.uid);
 
-  if (phase === 'ROUND_SUMMARY') {
-    return (
-      <section className="max-w-2xl mx-auto px-4 sm:px-6 py-10">
-        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-8 text-center">
-          <div className="w-20 h-20 mx-auto mb-4 rounded-2xl bg-[#ECFDF5] flex items-center justify-center">
-            <StoryIllustration id="crown" className="w-14 h-14" />
-          </div>
-          <p className="text-sm font-medium text-[#059669] mb-1">Mémo terminé</p>
-          <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A] mb-3">
-            Quelle mémoire incroyable !
-          </h2>
-          <p className="text-[#475569] mb-8">
-            Tu as retrouvé les 6 paires en {moves} essais.
-          </p>
+            return (
+              <button
+                key={card.uid}
+                type="button"
+                onClick={() => handleCardClick(card)}
+                disabled={isRevealed}
+                className={`rounded-2xl border-2 p-2 flex flex-col items-center justify-center transition-transform duration-150 min-h-0 ${
+                  isMatched
+                    ? 'bg-[#ECFDF5] border-[#059669] text-[#065F46]'
+                    : isRevealed
+                    ? 'bg-white border-[#0284C7] text-[#0F172A]'
+                    : 'bg-[#0284C7] border-[#0369A1] hover:bg-[#0369A1] text-white active:scale-[0.97]'
+                }`}
+              >
+                {!isRevealed ? (
+                  <span className="font-arabic text-3xl sm:text-4xl opacity-90" aria-label="Carte cachée">
+                    ؟
+                  </span>
+                ) : card.kind === 'arabic' ? (
+                  <div className="flex flex-col items-center gap-0.5">
+                    <span className="font-arabic text-2xl sm:text-3xl font-bold leading-tight" dir="rtl">
+                      {card.arabicWord}
+                    </span>
+                    <span className="text-[11px] sm:text-xs font-medium text-[#64748B]">
+                      {card.translit}
+                    </span>
+                    {isMatched && <CheckCircle2 className="w-4 h-4 text-[#059669]" />}
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center gap-1">
+                    <StoryIllustration
+                      id={card.illustrationId}
+                      className="w-10 h-10 sm:w-12 sm:h-12"
+                    />
+                    <span className="text-xs sm:text-sm font-bold leading-tight">
+                      {card.french}
+                    </span>
+                    {isMatched && <CheckCircle2 className="w-4 h-4 text-[#059669]" />}
+                  </div>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-          <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-xl p-5 max-w-xs mx-auto mb-8">
-            <div className="text-xs text-[#92400E] mb-1">Étoiles gagnées</div>
-            <div className="text-3xl font-bold text-[#D97706] tabular-nums flex items-center justify-center gap-2">
-              <Star className="w-6 h-6 fill-[#F59E0B] text-[#D97706]" />
-              +{earnedStars}
+      <SlidingPanel
+        isOpen={isHelpOpen}
+        onClose={() => setIsHelpOpen(false)}
+        title="Règle du Mémo"
+        subtitle="6 paires à retrouver"
+        placement="bottom-md-right"
+        widthClass="md:w-[340px]"
+      >
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-4">
+            <div className="h-22 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center font-arabic text-2xl font-bold text-[#0284C7]">
+              قَمَر
+            </div>
+            <div className="h-22 rounded-xl bg-white border border-[#CBD5E1] flex flex-col items-center justify-center p-2">
+              <StoryIllustration id="moon" className="w-10 h-10" />
+              <span className="text-xs font-bold text-[#0F172A] mt-1">Lune</span>
             </div>
           </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <button
-              onClick={startGame}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold rounded-xl transition-colors whitespace-nowrap"
-            >
-              <RotateCcw className="w-4 h-4" />
-              Rejouer
-            </button>
-            <button
-              onClick={onBack}
-              className="px-6 py-3 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] font-semibold rounded-xl transition-colors whitespace-nowrap"
-            >
-              Autres mini-jeux
-            </button>
-          </div>
+          <p className="text-sm text-[#475569] leading-relaxed">
+            Retourne deux cartes pour associer chaque mot arabe à son dessin en français. En touchant une carte arabe, tu entends sa prononciation.
+          </p>
         </div>
-      </section>
-    );
-  }
-
-  return (
-    <section className="max-w-4xl mx-auto px-3 sm:px-6 py-3 sm:py-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-[#E2E8F0]">
-        <button
-          onClick={() => {
-            if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
-            setPhase('INTRO');
-          }}
-          className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] py-2 px-3 rounded-lg hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Quitter
-        </button>
-
-        <div className="flex items-center gap-3 text-xs sm:text-sm font-medium text-[#334155] tabular-nums">
-          <span>Paires : {matchedPairIds.length} / 6</span>
-          <span aria-hidden="true">·</span>
-          <span>Essais : {moves}</span>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-3.5 max-w-3xl mx-auto">
-        {cards.map((card) => {
-          const isMatched = matchedPairIds.includes(card.pairId);
-          const isRevealed = isMatched || flippedUids.includes(card.uid);
-
-          return (
-            <button
-              key={card.uid}
-              onClick={() => handleCardClick(card)}
-              disabled={isRevealed}
-              className={`min-h-[100px] sm:min-h-[114px] rounded-2xl border-2 p-2.5 flex flex-col items-center justify-center transition-transform duration-150 ${
-                isMatched
-                  ? 'bg-[#ECFDF5] border-[#059669] text-[#065F46]'
-                  : isRevealed
-                  ? 'bg-white border-[#0284C7] text-[#0F172A]'
-                  : 'bg-[#0284C7] border-[#0369A1] hover:bg-[#0369A1] text-white active:scale-95'
-              }`}
-            >
-              {!isRevealed ? (
-                <span className="font-arabic text-3xl opacity-85" aria-label="Carte cachée">
-                  ؟
-                </span>
-              ) : card.kind === 'arabic' ? (
-                <div className="flex flex-col items-center gap-1">
-                  <span className="font-arabic text-2xl sm:text-3xl font-bold" dir="rtl">
-                    {card.arabicWord}
-                  </span>
-                  <span className="text-[11px] sm:text-xs text-[#64748B]">{card.translit}</span>
-                  {isMatched && <CheckCircle2 className="w-4 h-4 text-[#059669] mt-0.5" />}
-                </div>
-              ) : (
-                <div className="flex flex-col items-center gap-1">
-                  <StoryIllustration id={card.illustrationId} className="w-10 h-10 sm:w-12 sm:h-12" />
-                  <span className="text-xs sm:text-sm font-semibold">{card.french}</span>
-                  {isMatched && <CheckCircle2 className="w-4 h-4 text-[#059669]" />}
-                </div>
-              )}
-            </button>
-          );
-        })}
-      </div>
-    </section>
+      </SlidingPanel>
+    </ActivityStage>
   );
 };

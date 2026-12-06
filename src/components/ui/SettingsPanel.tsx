@@ -1,0 +1,143 @@
+import React, { useState } from 'react';
+import { Award, RotateCcw, Star, Volume2, VolumeX } from 'lucide-react';
+import { useProgress } from '../../context/ProgressContext';
+import { getExplorerRank, TREASURE_STICKERS } from '../../data/arabicCurriculum';
+import { playSoundEffect } from '../../utils/soundEngine';
+import { OfflineAudioPackControl } from '../OfflineAudioPackControl';
+import { PWAInstallButton } from '../PWAInstallButton';
+import { SlidingPanel } from './SlidingPanel';
+
+interface SettingsPanelProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose }) => {
+  const { progress, toggleSound, resetProgress } = useProgress();
+  const [confirmReset, setConfirmReset] = useState(false);
+  const rank = getExplorerRank(progress.totalEarnedStars);
+
+  return (
+    <SlidingPanel
+      isOpen={isOpen}
+      onClose={() => {
+        setConfirmReset(false);
+        onClose();
+      }}
+      title="Réglages & Espace Parents"
+      subtitle="Son, voix hors ligne et installation"
+      placement="bottom-md-right"
+      widthClass="md:w-[440px]"
+    >
+      <div className="space-y-4">
+        {/* Progress quick overview */}
+        <div className="grid grid-cols-3 gap-2">
+          <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-xl p-3">
+            <span className="text-[11px] text-[#92400E] block">Étoiles</span>
+            <span className="text-lg font-bold text-[#D97706] tabular-nums inline-flex items-center gap-1">
+              <Star className="w-4 h-4 fill-[#F59E0B] text-[#D97706]" />
+              {progress.stars}
+            </span>
+          </div>
+          <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3">
+            <span className="text-[11px] text-[#64748B] block">Lettres</span>
+            <span className="text-lg font-bold text-[#0F172A] tabular-nums">
+              {progress.masteredLetterIds.length}/28
+            </span>
+          </div>
+          <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3">
+            <span className="text-[11px] text-[#64748B] block">Trésors</span>
+            <span className="text-lg font-bold text-[#0F172A] tabular-nums inline-flex items-center gap-1">
+              <Award className="w-4 h-4 text-[#0284C7]" />
+              {progress.unlockedStickerIds.length}/{TREASURE_STICKERS.length}
+            </span>
+          </div>
+        </div>
+
+        <p className="text-xs font-medium text-[#64748B]">
+          Rang actuel : <strong className="text-[#0F172A]">{rank.title}</strong> · {progress.gamesPlayed} parties jouées
+        </p>
+
+        {/* Sound Toggle */}
+        <button
+          type="button"
+          onClick={() => {
+            const next = !progress.soundEnabled;
+            toggleSound();
+            if (next) playSoundEffect('success', true);
+          }}
+          className={`w-full min-h-[54px] px-4 py-3 rounded-2xl border-2 flex items-center justify-between gap-3 font-bold text-sm transition-colors ${
+            progress.soundEnabled
+              ? 'bg-[#E0F2FE] border-[#0284C7] text-[#0369A1]'
+              : 'bg-[#F8FAFC] border-[#CBD5E1] text-[#334155]'
+          }`}
+        >
+          <span className="inline-flex items-center gap-2.5">
+            {progress.soundEnabled ? (
+              <Volume2 className="w-5 h-5 shrink-0" />
+            ) : (
+              <VolumeX className="w-5 h-5 shrink-0" />
+            )}
+            <span>{progress.soundEnabled ? 'Son et voix activés' : 'Son coupé'}</span>
+          </span>
+          <span className="text-xs px-2.5 py-1 rounded-lg bg-white/80">
+            {progress.soundEnabled ? 'ACTIF' : 'MUET'}
+          </span>
+        </button>
+
+        {/* Offline Audio Pack */}
+        <OfflineAudioPackControl variant="banner" />
+
+        {/* Install PWA */}
+        <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="text-sm font-bold text-[#0F172A]">Application tablette</h3>
+            <p className="text-xs text-[#64748B]">
+              Installer Alif &amp; MBA sur l’écran d’accueil
+            </p>
+          </div>
+          <PWAInstallButton variant="primary" />
+        </div>
+
+        {/* Protected Progress Reset */}
+        <div className="border-t border-[#E2E8F0] pt-4">
+          {!confirmReset ? (
+            <button
+              type="button"
+              onClick={() => setConfirmReset(true)}
+              className="min-h-[46px] px-4 py-2 rounded-xl border border-[#E2E8F0] hover:bg-[#FEF2F2] hover:border-[#FCA5A5] text-xs font-semibold text-[#64748B] hover:text-[#B91C1C] inline-flex items-center gap-2 transition-colors"
+            >
+              <RotateCcw className="w-4 h-4 shrink-0" />
+              <span>Réinitialiser toute la progression</span>
+            </button>
+          ) : (
+            <div className="bg-[#FEF2F2] border border-[#FCA5A5] rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-bold text-[#991B1B]">
+                Effacer étoiles, lettres et trésors ?
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetProgress();
+                    setConfirmReset(false);
+                  }}
+                  className="min-h-[44px] px-3.5 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-bold"
+                >
+                  Oui, effacer
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmReset(false)}
+                  className="min-h-[44px] px-3.5 rounded-xl bg-white border border-[#CBD5E1] text-[#334155] text-xs font-bold"
+                >
+                  Annuler
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </SlidingPanel>
+  );
+};

@@ -2,13 +2,10 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   BookOpen,
   CheckCircle2,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  ChevronUp,
   Eraser,
-  GripHorizontal,
-  GripVertical,
+  LayoutGrid,
   PenTool,
   RefreshCw,
   SlidersHorizontal,
@@ -16,7 +13,6 @@ import {
   Trash2,
   Undo2,
   Volume2,
-  X,
 } from 'lucide-react';
 import { ARABIC_LETTERS, ArabicLetter } from '../data/arabicCurriculum';
 import {
@@ -26,6 +22,10 @@ import {
 } from '../data/animalDrawingBank';
 import { useProgress } from '../context/ProgressContext';
 import { playSoundEffect, speakArabicText } from '../utils/soundEngine';
+import { ActivityStage } from './ui/ActivityStage';
+import { EdgePullHandle } from './ui/EdgePullHandle';
+import { LetterPickerGrid } from './ui/LetterPickerGrid';
+import { SlidingPanel } from './ui/SlidingPanel';
 
 interface Point {
   x: number;
@@ -42,7 +42,7 @@ interface DrawingStroke {
 type DrawerPanelId = 'tools' | 'animal' | 'letters';
 
 const CANVAS_WIDTH = 840;
-const CANVAS_HEIGHT = 1188; // Exact 210:297 A4 portrait ratio
+const CANVAS_HEIGHT = 1188;
 
 const COLOR_PALETTE = [
   { id: 'ink', label: 'Noir', hex: '#0F172A' },
@@ -114,8 +114,6 @@ export const DrawAnimalsView: React.FC = () => {
 
   const [letterIdx, setLetterIdx] = useState(0);
   const [animalIdx, setAnimalIdx] = useState(0);
-
-  // All 3 collapsible panels start collapsed by default to maximize A4 drawing area
   const [openPanel, setOpenPanel] = useState<DrawerPanelId | null>(null);
   const [lastPanel, setLastPanel] = useState<DrawerPanelId>('tools');
 
@@ -128,7 +126,6 @@ export const DrawAnimalsView: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const activeStrokeRef = useRef<DrawingStroke | null>(null);
   const isDrawingRef = useRef(false);
-  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const selectedLetter: ArabicLetter = ARABIC_LETTERS[letterIdx] || ARABIC_LETTERS[0];
   const animalsForLetter: AnimalTemplate[] = useMemo(
@@ -163,20 +160,6 @@ export const DrawAnimalsView: React.FC = () => {
     setOpenPanel((prev) => (prev === panel ? null : panel));
   };
 
-  const closePanel = useCallback(() => {
-    setOpenPanel(null);
-  }, []);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && openPanel !== null) {
-        closePanel();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [openPanel, closePanel]);
-
   const handleClearSheet = useCallback(() => {
     setStrokes([]);
     setFinishedRewarded(false);
@@ -205,13 +188,16 @@ export const DrawAnimalsView: React.FC = () => {
     [progress.soundEnabled]
   );
 
-  const selectLetterByIndex = (nextIdx: number) => {
+  const selectLetterByIndex = (nextIdx: number, closeAfter = false) => {
     const normalized = (nextIdx + ARABIC_LETTERS.length) % ARABIC_LETTERS.length;
     const nextLetter = ARABIC_LETTERS[normalized];
     const nextAnimals = getAnimalsForLetter(nextLetter.id);
     setLetterIdx(normalized);
     setAnimalIdx(0);
     handleClearSheet();
+    if (closeAfter) {
+      setOpenPanel(null);
+    }
     if (nextAnimals[0]) {
       announceLetterAndAnimal(nextLetter, nextAnimals[0]);
     }
@@ -254,7 +240,6 @@ export const DrawAnimalsView: React.FC = () => {
     incrementGamesPlayed();
   };
 
-  // Canvas drawing handlers
   const getCanvasPoint = (e: React.PointerEvent<HTMLCanvasElement>): Point | null => {
     const canvas = canvasRef.current;
     if (!canvas) return null;
@@ -312,155 +297,71 @@ export const DrawAnimalsView: React.FC = () => {
     const completedStroke = activeStrokeRef.current;
     activeStrokeRef.current = null;
     isDrawingRef.current = false;
-
     setStrokes((prev) => [...prev, completedStroke]);
-  };
-
-  // Touch swipe handlers for handles & drawer edge
-  const handleEdgePointerDown = (e: React.PointerEvent) => {
-    swipeStartRef.current = { x: e.clientX, y: e.clientY };
-  };
-
-  const handleEdgePointerUp = (
-    e: React.PointerEvent,
-    action: 'open' | 'close',
-    panelIfOpen?: DrawerPanelId
-  ) => {
-    const start = swipeStartRef.current;
-    swipeStartRef.current = null;
-    if (!start) return;
-
-    const dx = e.clientX - start.x;
-    const dy = e.clientY - start.y;
-    const isSwipeLeft = dx < -32 && Math.abs(dx) > Math.abs(dy);
-    const isSwipeRight = dx > 36 && Math.abs(dx) > Math.abs(dy);
-    const isSwipeUp = dy < -32 && Math.abs(dy) > Math.abs(dx);
-    const isSwipeDown = dy > 36 && Math.abs(dy) > Math.abs(dx);
-
-    if (action === 'open' && (isSwipeLeft || isSwipeUp)) {
-      setOpenPanel(panelIfOpen || lastPanel);
-    } else if (action === 'close' && (isSwipeRight || isSwipeDown)) {
-      closePanel();
-    }
   };
 
   const activePanelTitle =
     openPanel === 'tools'
-      ? `Outils de dessin et Lettre ${selectedLetter.nameFr}`
+      ? `Outils & Lettre ${selectedLetter.nameFr}`
       : openPanel === 'animal'
       ? currentAnimal.startsWithLetter
         ? 'Commence par cette lettre'
         : 'Contient cette lettre'
-      : openPanel === 'letters'
-      ? 'Choisir une lettre de l’alphabet'
-      : '';
+      : 'Choisir une lettre';
 
   return (
-    <section
-      aria-label="Atelier de dessin A4"
-      className="relative max-w-6xl mx-auto px-2 sm:px-5 pt-2 sm:pt-3 pb-12 sm:pb-4 space-y-2 sm:space-y-2.5"
-    >
-      {/* Compact Top Handle Bar — All 3 Collapsible Drawer Triggers + Direct Listen */}
-      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-1.5 sm:p-2 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
-        <div className="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
-          {/* Handle 1: Outils de dessin et Lettre [Alif] */}
+    <ActivityStage
+      title={`Dessiner · ${currentAnimal.french}`}
+      subtitle={`Lettre ${selectedLetter.nameFr} (${selectedLetter.letter}) · ${selectedLetter.order}/28`}
+      actions={
+        <>
           <button
             type="button"
             onClick={() => togglePanel('tools')}
             aria-expanded={openPanel === 'tools'}
-            className={`min-h-[44px] px-2.5 xl:px-3 py-1 rounded-xl border text-xs xl:text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
-              openPanel === 'tools'
-                ? 'bg-[#0284C7] border-[#0284C7] text-white'
-                : 'bg-[#F8FAFC] border-[#CBD5E1] hover:bg-[#EEF2F6] text-[#0F172A]'
-            }`}
+            className="min-h-[44px] px-2.5 sm:px-3 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <span
               className="w-3 h-3 rounded-full border border-black/15 shrink-0"
               style={{ backgroundColor: toolMode === 'eraser' ? '#FFFFFF' : activeColor }}
               aria-hidden="true"
             />
-            <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
-            <span>Outils de dessin et Lettre {selectedLetter.nameFr}</span>
-            {openPanel === 'tools' ? (
-              <ChevronUp className="w-3.5 h-3.5 shrink-0" />
-            ) : (
-              <ChevronDown className="w-3.5 h-3.5 shrink-0" />
-            )}
+            <SlidersHorizontal className="w-3.5 h-3.5 text-[#0284C7] shrink-0" />
+            <span>Outils</span>
           </button>
 
-          {/* Handle 2: Commence par cette lettre / Contient cette lettre */}
           <button
             type="button"
             onClick={() => togglePanel('animal')}
             aria-expanded={openPanel === 'animal'}
-            className={`min-h-[44px] px-2.5 xl:px-3 py-1 rounded-xl border text-xs xl:text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
-              openPanel === 'animal'
-                ? 'bg-[#0284C7] border-[#0284C7] text-white'
-                : 'bg-[#F8FAFC] border-[#CBD5E1] hover:bg-[#EEF2F6] text-[#0F172A]'
-            }`}
+            className="min-h-[44px] px-2.5 sm:px-3 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <BookOpen className="w-3.5 h-3.5 shrink-0" />
-            <span>
-              {currentAnimal.startsWithLetter
-                ? 'Commence par cette lettre'
-                : 'Contient cette lettre'}
-            </span>
-            <span
-              className={`hidden xl:inline text-xs font-medium ${
-                openPanel === 'animal' ? 'text-white/90' : 'text-[#64748B]'
-              }`}
-            >
-              · {currentAnimal.french}
-            </span>
-            {openPanel === 'animal' ? (
-              <ChevronUp className="w-3.5 h-3.5 shrink-0" />
-            ) : (
-              <ChevronDown className="w-3.5 h-3.5 shrink-0" />
-            )}
+            <BookOpen className="w-3.5 h-3.5 text-[#059669] shrink-0" />
+            <span className="hidden sm:inline">Mot</span>
           </button>
 
-          {/* Handle 3: Choisir une lettre de l’alphabet */}
           <button
             type="button"
             onClick={() => togglePanel('letters')}
             aria-expanded={openPanel === 'letters'}
-            className={`min-h-[44px] px-2.5 xl:px-3 py-1 rounded-xl border text-xs xl:text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
-              openPanel === 'letters'
-                ? 'bg-[#0284C7] border-[#0284C7] text-white'
-                : 'bg-[#F8FAFC] border-[#CBD5E1] hover:bg-[#EEF2F6] text-[#0F172A]'
-            }`}
+            className="min-h-[44px] px-2.5 sm:px-3 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <span className="font-arabic text-base leading-none shrink-0" dir="rtl">
+            <LayoutGrid className="w-3.5 h-3.5 text-[#0284C7] shrink-0" />
+            <span className="font-arabic text-base leading-none text-[#B45309]" dir="rtl">
               {selectedLetter.letter}
             </span>
-            <span>Choisir une lettre de l’alphabet</span>
-            <span
-              className={`hidden xl:inline text-xs tabular-nums ${
-                openPanel === 'letters' ? 'text-white/90' : 'text-[#64748B]'
-              }`}
-            >
-              ({selectedLetter.order}/28)
-            </span>
-            {openPanel === 'letters' ? (
-              <ChevronUp className="w-3.5 h-3.5 shrink-0" />
-            ) : (
-              <ChevronDown className="w-3.5 h-3.5 shrink-0" />
-            )}
           </button>
-        </div>
 
-        {/* Direct Quick Audio & Undo (always handy without opening panels) */}
-        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={handleUndo}
             disabled={strokes.length === 0}
             aria-label="Annuler le dernier tracé"
-            title="Annuler le dernier tracé"
-            className="min-w-[44px] min-h-[44px] px-2.5 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#EEF2F6] disabled:opacity-40 text-[#0F172A] inline-flex items-center justify-center transition-colors"
+            className="min-w-[44px] min-h-[44px] rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F1F5F9] disabled:opacity-40 text-[#0F172A] inline-flex items-center justify-center"
           >
             <Undo2 className="w-4 h-4" />
           </button>
+
           <button
             type="button"
             onClick={() =>
@@ -470,20 +371,19 @@ export const DrawAnimalsView: React.FC = () => {
               })
             }
             aria-label={`Écouter ${currentAnimal.french}`}
-            className="min-h-[44px] px-3 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs xl:text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+            className="min-h-[44px] px-3 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Volume2 className="w-4 h-4 shrink-0" />
-            <span>Écouter</span>
+            <span className="hidden sm:inline">Écouter</span>
           </button>
-        </div>
-      </div>
-
+        </>
+      }
+    >
       {/* Maximized Virtual A4 Sheet Workspace */}
-      <div className="bg-[#E2E8F0]/65 px-2 sm:px-4 py-2 sm:py-3 rounded-2xl sm:rounded-3xl border border-[#CBD5E1] flex flex-col items-center justify-center">
+      <div className="flex-1 min-h-0 bg-[#E2E8F0]/65 px-2 py-2 rounded-2xl sm:rounded-3xl border border-[#CBD5E1] flex items-center justify-center overflow-hidden">
         <div className="a4-sheet-frame relative mx-auto bg-white rounded-xl border border-[#CBD5E1] shadow-sm overflow-hidden select-none touch-none">
-          {/* Quiet Animal Corner Watermark / Label inside top of sheet (non-blocking) */}
-          <div className="absolute top-2.5 inset-x-3 z-0 flex items-center justify-between gap-2 pointer-events-none">
-            <span className="text-xs sm:text-sm font-semibold text-[#475569]">
+          <div className="absolute top-2 inset-x-3 z-0 flex items-center justify-between gap-2 pointer-events-none">
+            <span className="text-xs sm:text-sm font-bold text-[#475569]">
               {currentAnimal.french}
             </span>
             <span
@@ -508,11 +408,10 @@ export const DrawAnimalsView: React.FC = () => {
             </span>
           </div>
 
-          {/* Dotted Animal Contour SVG filling A4 Space */}
           <svg
             viewBox="0 0 210 297"
             className="absolute inset-0 w-full h-full pointer-events-none z-0"
-            aria-label={`Contour en pointillés : ${currentAnimal.french}`}
+            aria-label={`Contour : ${currentAnimal.french}`}
           >
             <g
               fill="none"
@@ -529,18 +428,11 @@ export const DrawAnimalsView: React.FC = () => {
                 <circle key={`c-${i}`} cx={c.cx} cy={c.cy} r={c.r} />
               ))}
               {shapeGeometry.ellipses?.map((el, i) => (
-                <ellipse
-                  key={`e-${i}`}
-                  cx={el.cx}
-                  cy={el.cy}
-                  rx={el.rx}
-                  ry={el.ry}
-                />
+                <ellipse key={`e-${i}`} cx={el.cx} cy={el.cy} rx={el.rx} ry={el.ry} />
               ))}
             </g>
           </svg>
 
-          {/* Persistent Transparent Ink Canvas Layer (never unmounted or cleared on drawer toggle) */}
           <canvas
             ref={canvasRef}
             width={CANVAS_WIDTH}
@@ -556,130 +448,53 @@ export const DrawAnimalsView: React.FC = () => {
         </div>
       </div>
 
-      {/* Visible Touch Pull-Handles when all panels are collapsed */}
-      {openPanel === null && (
-        <>
-          {/* Right-edge pull tab for Landscape / Tablet / Desktop */}
-          <button
-            type="button"
-            onClick={() => togglePanel(lastPanel)}
-            onPointerDown={handleEdgePointerDown}
-            onPointerUp={(e) => handleEdgePointerUp(e, 'open', lastPanel)}
-            aria-label="Déployer le panneau outils et lettres"
-            className="hidden md:flex fixed right-0 top-1/2 -translate-y-1/2 z-30 min-h-[120px] px-2 py-3 rounded-l-2xl bg-white border border-r-0 border-[#CBD5E1] shadow-md hover:bg-[#F8FAFC] flex-col items-center justify-center gap-2 text-[#334155] touch-none"
-          >
-            <GripVertical className="w-4 h-4 text-[#0284C7]" />
-            <span className="font-arabic text-lg font-bold text-[#B45309] leading-none">
-              {selectedLetter.letter}
-            </span>
-          </button>
+      <EdgePullHandle
+        isVisible={openPanel === null}
+        onOpen={() => setOpenPanel(lastPanel)}
+        label="Outils & Lettres"
+        badgeGlyph={selectedLetter.letter}
+        ariaLabel="Déployer les outils et lettres"
+      />
 
-          {/* Bottom-edge pull handle for Portrait Tablets & Phones */}
-          <button
-            type="button"
-            onClick={() => togglePanel(lastPanel)}
-            onPointerDown={handleEdgePointerDown}
-            onPointerUp={(e) => handleEdgePointerUp(e, 'open', lastPanel)}
-            aria-label="Déployer le panneau outils et lettres"
-            className="md:hidden fixed bottom-2 left-1/2 -translate-x-1/2 z-30 min-h-[44px] px-5 py-2 rounded-full bg-white border border-[#CBD5E1] shadow-md flex items-center gap-2 text-xs font-semibold text-[#0F172A] touch-none whitespace-nowrap"
-          >
-            <GripHorizontal className="w-4 h-4 text-[#0284C7]" />
-            <span>Outils &amp; Lettres</span>
-          </button>
-        </>
-      )}
-
-      {/* Light Backdrop when a drawer is open */}
-      {openPanel !== null && (
-        <div
-          aria-hidden="true"
-          onClick={closePanel}
-          className="fixed inset-0 z-40 bg-[#0F172A]/25 transition-opacity duration-200"
-        />
-      )}
-
-      {/* Sliding Drawer (Right-Side Sheet on md+, Bottom Sheet on Portrait < md) */}
-      <aside
-        aria-label={activePanelTitle || 'Panneau de dessin'}
-        aria-hidden={openPanel === null}
-        className={`fixed z-50 bg-white border-[#CBD5E1] shadow-2xl transition-transform duration-200 ease-out flex flex-col
-          inset-x-0 bottom-0 max-h-[82dvh] rounded-t-3xl border-t
-          md:inset-y-0 md:left-auto md:right-0 md:w-[400px] md:max-w-[90vw] md:max-h-none md:rounded-t-none md:rounded-l-3xl md:border-t-0 md:border-l
-          ${
-            openPanel !== null
-              ? 'translate-y-0 md:translate-x-0 pointer-events-auto'
-              : 'translate-y-full md:translate-y-0 md:translate-x-full pointer-events-none'
-          }`}
+      <SlidingPanel
+        isOpen={openPanel !== null}
+        onClose={() => setOpenPanel(null)}
+        title={activePanelTitle}
+        placement="bottom-md-right"
+        widthClass="md:w-[410px]"
       >
-        {/* Drag / Swipe Handle Header inside Drawer */}
-        <div
-          onPointerDown={handleEdgePointerDown}
-          onPointerUp={(e) => handleEdgePointerUp(e, 'close')}
-          className="px-4 sm:px-5 pt-2.5 pb-3 border-b border-[#E2E8F0] shrink-0 touch-none"
-        >
-          <div className="md:hidden w-12 h-1.5 rounded-full bg-[#CBD5E1] mx-auto mb-2.5" />
-
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-base sm:text-lg font-bold text-[#0F172A] truncate">
-              {activePanelTitle}
-            </h2>
-            <button
-              type="button"
-              onClick={closePanel}
-              aria-label="Fermer le panneau"
-              className="min-w-[44px] min-h-[44px] px-3 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors shrink-0"
-            >
-              <X className="w-4 h-4" />
-              <span>Fermer</span>
-            </button>
+        <div className="space-y-4">
+          {/* Quick Switcher inside Drawer */}
+          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#F1F5F9]">
+            {(
+              [
+                { id: 'tools', label: 'Outils' },
+                { id: 'animal', label: 'Mot & Dessin' },
+                { id: 'letters', label: '28 lettres' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setLastPanel(tab.id);
+                  setOpenPanel(tab.id);
+                }}
+                className={`min-h-[42px] px-2 rounded-lg text-xs font-bold transition-colors truncate ${
+                  openPanel === tab.id
+                    ? 'bg-white text-[#0284C7] shadow-xs'
+                    : 'text-[#475569] hover:text-[#0F172A]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
 
-          {/* Quick Drawer Switcher Tabs inside Drawer */}
-          <div className="grid grid-cols-3 gap-1.5 mt-3 p-1 rounded-xl bg-[#F1F5F9]">
-            <button
-              type="button"
-              onClick={() => setOpenPanel('tools')}
-              className={`min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-semibold transition-colors truncate ${
-                openPanel === 'tools'
-                  ? 'bg-white text-[#0284C7] shadow-xs'
-                  : 'text-[#475569] hover:text-[#0F172A]'
-              }`}
-            >
-              Outils &amp; {selectedLetter.nameFr}
-            </button>
-            <button
-              type="button"
-              onClick={() => setOpenPanel('animal')}
-              className={`min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-semibold transition-colors truncate ${
-                openPanel === 'animal'
-                  ? 'bg-white text-[#0284C7] shadow-xs'
-                  : 'text-[#475569] hover:text-[#0F172A]'
-              }`}
-            >
-              Animal
-            </button>
-            <button
-              type="button"
-              onClick={() => setOpenPanel('letters')}
-              className={`min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-semibold transition-colors truncate ${
-                openPanel === 'letters'
-                  ? 'bg-white text-[#0284C7] shadow-xs'
-                  : 'text-[#475569] hover:text-[#0F172A]'
-              }`}
-            >
-              Alphabet (28)
-            </button>
-          </div>
-        </div>
-
-        {/* Scrollable Drawer Body */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
-          {/* PANEL 1: Outils de dessin et Lettre [Alif] */}
           {openPanel === 'tools' && (
-            <>
-              {/* Highlighted Selected Letter Card */}
-              <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-3.5 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
+            <div className="space-y-4">
+              <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-3 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
                   <button
                     type="button"
                     onClick={() =>
@@ -689,16 +504,15 @@ export const DrawAnimalsView: React.FC = () => {
                       })
                     }
                     className="w-12 h-12 rounded-xl bg-white border-2 border-[#F59E0B] flex items-center justify-center font-arabic text-3xl font-bold text-[#B45309] shrink-0"
-                    title={`Écouter la lettre ${selectedLetter.nameFr}`}
                   >
                     {selectedLetter.letter}
                   </button>
                   <div>
                     <div className="text-sm font-bold text-[#0F172A]">
-                      Lettre {selectedLetter.nameFr}
+                      {selectedLetter.nameFr}
                     </div>
                     <div className="text-xs text-[#92400E]">
-                      Son [{selectedLetter.phonetic}] · {selectedLetter.order}/28
+                      Son [{selectedLetter.phonetic}]
                     </div>
                   </div>
                 </div>
@@ -710,18 +524,15 @@ export const DrawAnimalsView: React.FC = () => {
                       style: 'letter',
                     })
                   }
-                  className="min-h-[44px] px-3.5 rounded-xl bg-white border border-[#FDE68A] hover:bg-[#FEF3C7] text-[#92400E] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+                  className="min-h-[44px] px-3 rounded-xl bg-white border border-[#FDE68A] text-[#92400E] text-xs font-bold inline-flex items-center gap-1.5"
                 >
                   <Volume2 className="w-4 h-4" />
                   Écouter
                 </button>
               </div>
 
-              {/* Color Palette */}
               <div>
-                <p className="text-xs font-semibold text-[#64748B] mb-2">
-                  Couleur du crayon
-                </p>
+                <p className="text-xs font-bold text-[#64748B] mb-2">Couleurs</p>
                 <div className="grid grid-cols-4 gap-2">
                   {COLOR_PALETTE.map((c) => {
                     const isActive = toolMode === 'pen' && activeColor === c.hex;
@@ -733,11 +544,10 @@ export const DrawAnimalsView: React.FC = () => {
                           setActiveColor(c.hex);
                           setToolMode('pen');
                         }}
-                        aria-label={c.label}
-                        className={`min-h-[44px] px-2 rounded-xl border-2 flex items-center justify-center gap-1.5 text-xs font-semibold transition-transform ${
+                        className={`min-h-[46px] px-2 rounded-xl border-2 flex items-center justify-center gap-1.5 text-xs font-bold transition-transform ${
                           isActive
                             ? 'border-[#0F172A] scale-[1.03] bg-[#F8FAFC] text-[#0F172A]'
-                            : 'border-[#E2E8F0] hover:border-[#CBD5E1] text-[#475569]'
+                            : 'border-[#E2E8F0] text-[#475569]'
                         }`}
                       >
                         <span
@@ -751,74 +561,64 @@ export const DrawAnimalsView: React.FC = () => {
                 </div>
               </div>
 
-              {/* Stroke Thickness Selector */}
               <div>
-                <p className="text-xs font-semibold text-[#64748B] mb-2">
-                  Épaisseur du trait
-                </p>
+                <p className="text-xs font-bold text-[#64748B] mb-2">Taille du crayon</p>
                 <div className="grid grid-cols-3 gap-2">
-                  {BRUSH_SIZES.map((b) => {
-                    const isSelected = brushSize === b.size;
-                    return (
-                      <button
-                        key={b.id}
-                        type="button"
-                        onClick={() => setBrushSize(b.size)}
-                        className={`min-h-[44px] px-3 rounded-xl border flex items-center justify-center gap-2 text-xs font-semibold transition-colors ${
-                          isSelected
-                            ? 'bg-[#E0F2FE] border-[#0284C7] text-[#0369A1]'
-                            : 'bg-[#F8FAFC] border-[#E2E8F0] hover:bg-[#EEF2F6] text-[#334155]'
-                        }`}
-                      >
-                        <span
-                          className="rounded-full bg-current shrink-0"
-                          style={{ width: b.dotPx, height: b.dotPx }}
-                        />
-                        <span>{b.label}</span>
-                      </button>
-                    );
-                  })}
+                  {BRUSH_SIZES.map((b) => (
+                    <button
+                      key={b.id}
+                      type="button"
+                      onClick={() => setBrushSize(b.size)}
+                      className={`min-h-[44px] px-3 rounded-xl border flex items-center justify-center gap-2 text-xs font-bold ${
+                        brushSize === b.size
+                          ? 'bg-[#E0F2FE] border-[#0284C7] text-[#0369A1]'
+                          : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#334155]'
+                      }`}
+                    >
+                      <span
+                        className="rounded-full bg-current shrink-0"
+                        style={{ width: b.dotPx, height: b.dotPx }}
+                      />
+                      <span>{b.label}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              {/* Pen, Eraser, Undo, Clear */}
               <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#E2E8F0]">
                 <button
                   type="button"
                   onClick={() => setToolMode('pen')}
-                  className={`min-h-[44px] px-3 rounded-xl border inline-flex items-center justify-center gap-2 text-sm font-semibold transition-colors whitespace-nowrap ${
+                  className={`min-h-[46px] px-3 rounded-xl border inline-flex items-center justify-center gap-2 text-sm font-bold ${
                     toolMode === 'pen'
                       ? 'bg-[#0284C7] border-[#0284C7] text-white'
-                      : 'bg-[#F8FAFC] border-[#CBD5E1] hover:bg-[#EEF2F6] text-[#0F172A]'
+                      : 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A]'
                   }`}
                 >
                   <PenTool className="w-4 h-4" />
                   Crayon
                 </button>
-
                 <button
                   type="button"
                   onClick={() => setToolMode('eraser')}
-                  className={`min-h-[44px] px-3 rounded-xl border inline-flex items-center justify-center gap-2 text-sm font-semibold transition-colors whitespace-nowrap ${
+                  className={`min-h-[46px] px-3 rounded-xl border inline-flex items-center justify-center gap-2 text-sm font-bold ${
                     toolMode === 'eraser'
                       ? 'bg-[#0F172A] border-[#0F172A] text-white'
-                      : 'bg-[#F8FAFC] border-[#CBD5E1] hover:bg-[#EEF2F6] text-[#0F172A]'
+                      : 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A]'
                   }`}
                 >
                   <Eraser className="w-4 h-4" />
                   Gomme
                 </button>
-
                 <button
                   type="button"
                   onClick={handleUndo}
                   disabled={strokes.length === 0}
-                  className="min-h-[44px] px-3 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#EEF2F6] disabled:opacity-45 inline-flex items-center justify-center gap-2 text-sm font-semibold text-[#0F172A] transition-colors whitespace-nowrap"
+                  className="min-h-[46px] px-3 rounded-xl border border-[#CBD5E1] bg-white disabled:opacity-45 inline-flex items-center justify-center gap-2 text-sm font-bold text-[#0F172A]"
                 >
                   <Undo2 className="w-4 h-4" />
                   Annuler
                 </button>
-
                 <button
                   type="button"
                   onClick={() => {
@@ -826,190 +626,115 @@ export const DrawAnimalsView: React.FC = () => {
                     handleClearSheet();
                   }}
                   disabled={strokes.length === 0}
-                  className="min-h-[44px] px-3 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#FEF2F2] hover:border-[#FECACA] hover:text-[#B91C1C] disabled:opacity-45 inline-flex items-center justify-center gap-2 text-sm font-semibold text-[#0F172A] transition-colors whitespace-nowrap"
+                  className="min-h-[46px] px-3 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#FEF2F2] hover:text-[#B91C1C] disabled:opacity-45 inline-flex items-center justify-center gap-2 text-sm font-bold text-[#0F172A]"
                 >
                   <Trash2 className="w-4 h-4" />
-                  Effacer tout
+                  Effacer
                 </button>
               </div>
 
-              {/* Celebration Reward Button */}
               {finishedRewarded ? (
-                <div className="p-3.5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] flex items-center gap-2.5 text-sm font-semibold text-[#065F46]">
+                <div className="p-3 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] flex items-center gap-2 text-sm font-bold text-[#065F46]">
                   <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0" />
-                  <span>Bravo pour ton dessin ! +2 étoiles ajoutées.</span>
+                  <span>Bravo ! +2 étoiles ajoutées.</span>
                 </div>
               ) : (
                 <button
                   type="button"
                   onClick={handleFinishDrawing}
                   disabled={strokes.length === 0}
-                  className="w-full min-h-[48px] px-4 rounded-xl bg-[#059669] hover:bg-[#047857] disabled:opacity-45 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                  className="w-full min-h-[50px] px-4 rounded-xl bg-[#059669] hover:bg-[#047857] disabled:opacity-45 text-white text-sm font-bold inline-flex items-center justify-center gap-2"
                 >
                   <Star className="w-4 h-4 fill-white" />
-                  J’ai fini mon dessin ! (+2 étoiles)
+                  J’ai fini ! (+2 ★)
                 </button>
               )}
-            </>
-          )}
-
-          {/* PANEL 2: Commence par cette lettre (Animal & Prononciation) */}
-          {openPanel === 'animal' && (
-            <div className="space-y-4">
-              <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-4 space-y-3">
-                <div className="text-xs font-semibold text-[#0284C7]">
-                  Lettre {selectedLetter.nameFr} ({selectedLetter.letter}) ·{' '}
-                  {currentAnimal.startsWithLetter
-                    ? 'Commence par cette lettre'
-                    : 'Contient cette lettre'}
-                </div>
-
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <div className="text-2xl font-bold text-[#0F172A]">
-                      {currentAnimal.french}
-                    </div>
-                    <div className="text-sm text-[#64748B]">
-                      Prononciation : {currentAnimal.translit}
-                    </div>
-                  </div>
-                  <div
-                    className="font-arabic text-4xl font-bold text-[#0F172A] leading-tight"
-                    dir="rtl"
-                  >
-                    {wordClusters.map((cluster, idx) => {
-                      const isMatch = cluster.startsWith(currentAnimal.targetChar);
-                      return (
-                        <span
-                          key={idx}
-                          className={
-                            isMatch
-                              ? 'text-[#D97706] underline decoration-2 underline-offset-8'
-                              : undefined
-                          }
-                        >
-                          {cluster}
-                        </span>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() =>
-                    speakArabicText(currentAnimal.arabicWord, {
-                      enabled: progress.soundEnabled,
-                      style: 'word',
-                    })
-                  }
-                  className="min-h-[48px] px-4 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
-                >
-                  <Volume2 className="w-5 h-5" />
-                  Écouter le mot « {currentAnimal.french} »
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleNextAnimal}
-                  className="min-h-[48px] px-4 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
-                >
-                  <RefreshCw className="w-4 h-4 text-[#0284C7]" />
-                  Autre animal ({(animalIdx % animalsForLetter.length) + 1}/
-                  {animalsForLetter.length})
-                </button>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-[#E2E8F0]">
-                <button
-                  type="button"
-                  onClick={() => selectLetterByIndex(letterIdx - 1)}
-                  className="min-h-[44px] px-3 rounded-xl bg-white border border-[#CBD5E1] hover:bg-[#EEF2F6] text-xs sm:text-sm font-semibold text-[#0F172A] inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                  Lettre précédente
-                </button>
-                <button
-                  type="button"
-                  onClick={() => selectLetterByIndex(letterIdx + 1)}
-                  className="min-h-[44px] px-3 rounded-xl bg-white border border-[#CBD5E1] hover:bg-[#EEF2F6] text-xs sm:text-sm font-semibold text-[#0F172A] inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
-                >
-                  Lettre suivante
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
             </div>
           )}
 
-          {/* PANEL 3: Choisir une lettre de l’alphabet */}
-          {openPanel === 'letters' && (
+          {openPanel === 'animal' && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between gap-2">
+              <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-xl font-bold text-[#0F172A]">
+                    {currentAnimal.french}
+                  </div>
+                  <div className="text-xs font-medium text-[#64748B]">
+                    {currentAnimal.translit}
+                  </div>
+                </div>
+                <div className="font-arabic text-4xl font-bold text-[#0F172A]" dir="rtl">
+                  {wordClusters.map((cluster, idx) => {
+                    const isMatch = cluster.startsWith(currentAnimal.targetChar);
+                    return (
+                      <span
+                        key={idx}
+                        className={
+                          isMatch
+                            ? 'text-[#D97706] underline decoration-2 underline-offset-8'
+                            : undefined
+                        }
+                      >
+                        {cluster}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  speakArabicText(currentAnimal.arabicWord, {
+                    enabled: progress.soundEnabled,
+                    style: 'word',
+                  })
+                }
+                className="w-full min-h-[48px] px-4 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-bold inline-flex items-center justify-center gap-2"
+              >
+                <Volume2 className="w-5 h-5" />
+                Écouter « {currentAnimal.french} »
+              </button>
+
+              <button
+                type="button"
+                onClick={handleNextAnimal}
+                className="w-full min-h-[48px] px-4 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-sm font-bold inline-flex items-center justify-center gap-2"
+              >
+                <RefreshCw className="w-4 h-4 text-[#0284C7]" />
+                Autre modèle ({(animalIdx % animalsForLetter.length) + 1}/{animalsForLetter.length})
+              </button>
+
+              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#E2E8F0]">
                 <button
                   type="button"
                   onClick={() => selectLetterByIndex(letterIdx - 1)}
-                  className="min-h-[44px] px-3 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] hover:bg-[#EEF2F6] text-xs font-semibold text-[#0F172A] inline-flex items-center gap-1.5 whitespace-nowrap"
+                  className="min-h-[46px] px-3 rounded-xl bg-white border border-[#CBD5E1] text-xs font-bold text-[#0F172A] inline-flex items-center justify-center gap-1"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   Précédente
                 </button>
-                <span className="text-xs font-semibold text-[#64748B] tabular-nums">
-                  {selectedLetter.nameFr} · {selectedLetter.order} / 28
-                </span>
                 <button
                   type="button"
                   onClick={() => selectLetterByIndex(letterIdx + 1)}
-                  className="min-h-[44px] px-3 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] hover:bg-[#EEF2F6] text-xs font-semibold text-[#0F172A] inline-flex items-center gap-1.5 whitespace-nowrap"
+                  className="min-h-[46px] px-3 rounded-xl bg-white border border-[#CBD5E1] text-xs font-bold text-[#0F172A] inline-flex items-center justify-center gap-1"
                 >
                   Suivante
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
-
-              <div className="grid grid-cols-4 sm:grid-cols-7 gap-2" dir="rtl">
-                {ARABIC_LETTERS.map((item, i) => {
-                  const isActive = i === letterIdx;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => selectLetterByIndex(i)}
-                      title={item.nameFr}
-                      className={`min-h-[48px] rounded-xl border font-arabic text-2xl flex flex-col items-center justify-center py-1 transition-colors ${
-                        isActive
-                          ? 'bg-[#0284C7] border-[#0284C7] text-white font-bold'
-                          : 'bg-[#F8FAFC] border-[#E2E8F0] hover:border-[#0284C7] hover:bg-white text-[#0F172A]'
-                      }`}
-                    >
-                      <span className="leading-none">{item.letter}</span>
-                      <span
-                        className={`text-[10px] font-sans leading-tight mt-0.5 truncate max-w-full px-0.5 ${
-                          isActive ? 'text-white/90' : 'text-[#64748B]'
-                        }`}
-                      >
-                        {item.nameFr}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
             </div>
           )}
-        </div>
 
-        {/* Sticky Bottom Return-to-Drawing Button */}
-        <div className="p-3 sm:p-4 border-t border-[#E2E8F0] bg-[#F8FAFC] shrink-0">
-          <button
-            type="button"
-            onClick={closePanel}
-            className="w-full min-h-[44px] px-4 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-sm font-semibold transition-colors whitespace-nowrap"
-          >
-            Revenir à la feuille A4
-          </button>
+          {openPanel === 'letters' && (
+            <LetterPickerGrid
+              selectedId={selectedLetter.id}
+              completedIds={progress.masteredLetterIds}
+              onSelect={(_, idx) => selectLetterByIndex(idx, true)}
+            />
+          )}
         </div>
-      </aside>
-    </section>
+      </SlidingPanel>
+    </ActivityStage>
   );
 };
