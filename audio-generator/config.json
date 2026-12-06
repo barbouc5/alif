@@ -3,14 +3,21 @@
   "manifestFile": "public/audio/manifest.json",
   "voices": {
     "ar": {
-      "voice": "ar-JO-SanaNeural",
-      "lang": "ar-JO",
-      "rate": "-10%",
+      "engine": "gemini-tts",
+      "model": "gemini-3.8-flash-lite-tts",
+      "fallbackModels": [
+        "gemini-3.8-flash-tts"
+      ],
+      "voice": "Kore",
+      "lang": "ar-XA",
+      "rate": "natural",
       "pitch": "default",
-      "volume": "default",
-      "outputFormat": "audio-24khz-48kbitrate-mono-mp3"
+      "volume": "-19.5dB-rms",
+      "outputFormat": "mp3-24khz-128kbps-mono",
+      "processing": "ffmpeg-rms-trim-52dB-pad-25-60ms-norm-19.5dB"
     },
     "fr": {
+      "engine": "edge-tts",
       "voice": "fr-FR-YvetteNeural",
       "lang": "fr-FR",
       "rate": "-8%",
@@ -20,10 +27,12 @@
     }
   },
   "generation": {
-    "concurrency": 3,
-    "retries": 3,
-    "retryDelayMs": 800,
-    "timeoutMs": 15000,
+    "concurrency": 2,
+    "requestDelayMs": 300,
+    "retries": 5,
+    "retryDelayMs": 2000,
+    "quotaRetryDelayMs": 12000,
+    "timeoutMs": 25000,
     "minValidBytes": 512
   }
 }

@@ -35,20 +35,28 @@ export interface AudioManifest {
   generatedAt: string;
   voices: {
     ar: {
+      engine?: string;
+      model?: string;
+      fallbackModels?: string[];
       voice: string;
       lang: string;
       rate: string;
       pitch: string;
       volume: string;
       outputFormat: string;
+      processing?: string;
     };
     fr: {
+      engine?: string;
+      model?: string;
+      fallbackModels?: string[];
       voice: string;
       lang: string;
       rate: string;
       pitch: string;
       volume: string;
       outputFormat: string;
+      processing?: string;
     };
   };
   stats: {

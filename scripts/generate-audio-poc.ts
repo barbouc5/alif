@@ -1,10 +1,16 @@
 import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync, spawnSync } from 'node:child_process';
 import { EdgeTTS } from 'node-edge-tts';
-import { GoogleGenAI } from '@google/genai';
 import { buildArabicAudioKey, AudioManifest } from '../src/utils/audioInventory';
+import {
+  GEMINI_DEFAULT_MODELS,
+  GEMINI_VOICE_NAME,
+  hasFfmpegToolchain,
+  optimizeAudioWithFfmpeg,
+  probeAudioMetrics,
+  synthesizeGeminiWav,
+} from './audioTtsShared';
 
 export type PocEngineId =
   | 'edge-current'
@@ -88,147 +94,15 @@ const POC_OUT_DIR = path.resolve(ROOT_DIR, 'public/audio-poc');
 const MAIN_MANIFEST_PATH = path.resolve(ROOT_DIR, 'public/audio/manifest.json');
 const POC_MANIFEST_PATH = path.resolve(POC_OUT_DIR, 'poc-manifest.json');
 
-function hasBinary(cmd: string): boolean {
-  try {
-    execFileSync('which', [cmd], { stdio: 'ignore' });
-    return true;
-  } catch {
-    return false;
-  }
-}
+const FFMPEG_AVAILABLE = hasFfmpegToolchain();
 
-const FFMPEG_AVAILABLE = hasBinary('ffmpeg') && hasBinary('ffprobe');
-
-function probeAudio(filePath: string): {
-  durationSec: number | null;
-  leadingSilenceSec: number | null;
-  meanVolumeDb: number | null;
-  maxVolumeDb: number | null;
-} {
-  if (!FFMPEG_AVAILABLE || !fs.existsSync(filePath)) {
-    return { durationSec: null, leadingSilenceSec: null, meanVolumeDb: null, maxVolumeDb: null };
-  }
-  let durationSec: number | null = null;
-  let leadingSilenceSec: number | null = null;
-  let meanVolumeDb: number | null = null;
-  let maxVolumeDb: number | null = null;
-
-  try {
-    const out = execFileSync(
-      'ffprobe',
-      ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=noprint_wrappers=1:nokey=1', filePath],
-      { encoding: 'utf8' }
-    ).trim();
-    const parsed = Number.parseFloat(out);
-    if (Number.isFinite(parsed)) durationSec = Number(parsed.toFixed(3));
-  } catch {
-    // Ignore
-  }
-
-  // Run via shell-free stderr capture using spawnSync
-  try {
-    const res = spawnSync(
-      'ffmpeg',
-      ['-hide_banner', '-i', filePath, '-af', 'silencedetect=n=-45dB:d=0.02,volumedetect', '-f', 'null', '-'],
-      { encoding: 'utf8' }
-    );
-    const log = `${res.stdout || ''}\n${res.stderr || ''}`;
-    const firstSilence = log.match(/silence_start:\s*([\d.]+)\s*\n[\s\S]*?silence_end:\s*([\d.]+)/);
-    if (firstSilence && Number.parseFloat(firstSilence[1]) <= 0.035) {
-      leadingSilenceSec = Number(Number.parseFloat(firstSilence[2]).toFixed(3));
-    } else {
-      leadingSilenceSec = 0;
-    }
-    const meanMatch = log.match(/mean_volume:\s*(-?[\d.]+)\s*dB/);
-    if (meanMatch) meanVolumeDb = Number(Number.parseFloat(meanMatch[1]).toFixed(1));
-    const maxMatch = log.match(/max_volume:\s*(-?[\d.]+)\s*dB/);
-    if (maxMatch) maxVolumeDb = Number(Number.parseFloat(maxMatch[1]).toFixed(1));
-  } catch {
-    // Ignore
-  }
-
-  return { durationSec, leadingSilenceSec, meanVolumeDb, maxVolumeDb };
-}
-
-/**
- * Light post-processing with ffmpeg:
- * 1) trims only dead digital silence (-52 dB RMS) at start/end while preserving 25 ms pre-pad and 60 ms tail
- *    so soft Arabic fricatives and final plosives are never cut.
- * 2) measures RMS mean_volume & peak max_volume (avoids loudnorm's 3s short-clip instability).
- * 3) applies clean linear gain to -19.5 dB mean + gentle -1.5 dBFS safety limiter (no compressor distortion).
- * 4) encodes 24 kHz mono 128 kbps MP3.
- */
-function optimizeAudioWithFfmpeg(inputPath: string, outputMp3Path: string): void {
-  fs.mkdirSync(path.dirname(outputMp3Path), { recursive: true });
+function optimizePocAudio(inputPath: string, outputMp3Path: string): void {
   if (!FFMPEG_AVAILABLE) {
+    fs.mkdirSync(path.dirname(outputMp3Path), { recursive: true });
     fs.copyFileSync(inputPath, outputMp3Path);
     return;
   }
-
-  const tmpTrimmedWav = `${outputMp3Path}.trim.wav`;
-  try {
-    const trimChain = [
-      'silenceremove=start_periods=1:start_duration=0:start_threshold=-52dB:detection=rms',
-      'areverse',
-      'silenceremove=start_periods=1:start_duration=0:start_threshold=-52dB:detection=rms',
-      'areverse',
-      'adelay=25|25',
-      'apad=pad_dur=0.06',
-    ].join(',');
-
-    execFileSync(
-      'ffmpeg',
-      ['-y', '-hide_banner', '-loglevel', 'error', '-i', inputPath, '-af', trimChain, '-ar', '24000', '-ac', '1', tmpTrimmedWav],
-      { stdio: 'pipe' }
-    );
-
-    const probe = spawnSync('ffmpeg', ['-hide_banner', '-i', tmpTrimmedWav, '-af', 'volumedetect', '-f', 'null', '-'], {
-      encoding: 'utf8',
-    });
-    const probeLog = `${probe.stdout || ''}\n${probe.stderr || ''}`;
-    const meanMatch = probeLog.match(/mean_volume:\s*(-?[\d.]+)\s*dB/);
-    const maxMatch = probeLog.match(/max_volume:\s*(-?[\d.]+)\s*dB/);
-    const meanDb = meanMatch ? Number.parseFloat(meanMatch[1]) : -24;
-    const maxDb = maxMatch ? Number.parseFloat(maxMatch[1]) : -6;
-
-    // Linear gain targeting -19.5 dB mean; cap peak cleanly around -1.5 dBFS (up to 1.5 dB soft limiting max)
-    const desiredMeanGain = Math.min(20, Math.max(-8, -19.5 - meanDb));
-    const safePeakCapGain = -1.5 - maxDb + 1.5;
-    const finalGainDb = Number(Math.min(desiredMeanGain, safePeakCapGain).toFixed(2));
-
-    const normChain = [
-      `volume=${finalGainDb}dB`,
-      'alimiter=limit=0.8414:attack=3:release=50:level=disabled',
-    ].join(',');
-
-    execFileSync(
-      'ffmpeg',
-      [
-        '-y',
-        '-hide_banner',
-        '-loglevel',
-        'error',
-        '-i',
-        tmpTrimmedWav,
-        '-af',
-        normChain,
-        '-ar',
-        '24000',
-        '-ac',
-        '1',
-        '-c:a',
-        'libmp3lame',
-        '-b:a',
-        '128k',
-        outputMp3Path,
-      ],
-      { stdio: 'pipe' }
-    );
-  } finally {
-    if (fs.existsSync(tmpTrimmedWav)) {
-      fs.unlinkSync(tmpTrimmedWav);
-    }
-  }
+  optimizeAudioWithFfmpeg(inputPath, outputMp3Path);
 }
 
 async function synthesizeEdge(voice: string, lang: string, rate: string, text: string, destRaw: string): Promise<void> {
@@ -254,106 +128,16 @@ async function synthesizeEdge(voice: string, lang: string, rate: string, text: s
   throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
 }
 
-function buildGeminiStylePrompt(item: PocTestItem): string {
-  switch (item.category) {
-    case 'letter':
-      return 'Warm, cheerful native Modern Standard Arabic (Al-Fusha) female teacher for a 5-year-old child. Pronounce only this Arabic letter name slowly, naturally, and clearly in pure classical Arabic with exact articulation, zero dialect, zero French or English words, and zero added commentary.';
-    case 'vowel':
-      return 'Warm, cheerful native Modern Standard Arabic (Al-Fusha) female teacher for a 5-year-old child. Pronounce only this single Arabic syllable with its exact short vowel (fatha, kasra, or damma) clearly and slowly in pure classical Arabic, with zero dialect, zero French or English words, and no extra syllables.';
-    case 'word':
-      return 'Warm, cheerful native Modern Standard Arabic (Al-Fusha) female teacher for a 5-year-old child. Pronounce only this Arabic word clearly and naturally in pure Modern Standard Arabic with exact diacritics, zero dialect, and zero French or English words.';
-    case 'sentence':
-      return 'Warm, gentle, encouraging native Modern Standard Arabic (Al-Fusha) female teacher speaking naturally to a 5-year-old child. Read strictly in pure Modern Standard Arabic with exact diacritics and zero French or English words.';
-  }
-}
-
-function ensureWavBuffer(raw: Buffer): Buffer {
-  if (raw.byteLength >= 4 && raw.subarray(0, 4).toString('ascii') === 'RIFF') {
-    return raw;
-  }
-  const header = Buffer.alloc(44);
-  const dataSize = raw.byteLength;
-  header.write('RIFF', 0, 'ascii');
-  header.writeUInt32LE(36 + dataSize, 4);
-  header.write('WAVE', 8, 'ascii');
-  header.write('fmt ', 12, 'ascii');
-  header.writeUInt32LE(16, 16);
-  header.writeUInt16LE(1, 20);
-  header.writeUInt16LE(1, 22);
-  header.writeUInt32LE(24000, 24);
-  header.writeUInt32LE(24000 * 2, 28);
-  header.writeUInt16LE(2, 32);
-  header.writeUInt16LE(16, 34);
-  header.write('data', 36, 'ascii');
-  header.writeUInt32LE(dataSize, 40);
-  return Buffer.concat([header, raw]);
-}
-
-let cachedGeminiTtsClient: GoogleGenAI | null = null;
-function getGeminiTtsClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) throw new Error('GEMINI_API_KEY missing');
-  if (!cachedGeminiTtsClient) {
-    cachedGeminiTtsClient = new GoogleGenAI({
-      apiKey,
-      apiVersion: 'v1beta',
-      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
-    });
-  }
-  return cachedGeminiTtsClient;
-}
-
 async function synthesizeGemini(item: PocTestItem, destWav: string): Promise<void> {
-  const ttsAi = getGeminiTtsClient();
-  const preferredModel = process.env.GEMINI_TTS_MODEL?.trim();
-  const modelsToTry = preferredModel
-    ? [preferredModel]
-    : ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'];
-
-  let lastErr: unknown = null;
-  for (const model of modelsToTry) {
-    for (let attempt = 1; attempt <= 2; attempt++) {
-      try {
-        const response = await ttsAi.models.generateContent({
-          model,
-          contents: [
-            {
-              role: 'user',
-              parts: [
-                {
-                  text: item.text,
-                  speechMetadata: { style: buildGeminiStylePrompt(item) },
-                },
-              ],
-            },
-          ],
-          config: {
-            responseModalities: ['AUDIO'],
-            speechConfig: {
-              voiceConfig: {
-                prebuiltVoiceConfig: { voiceName: 'Kore' },
-              },
-            },
-          },
-        });
-        const base64Audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-        if (!base64Audio) {
-          throw new Error(`Gemini TTS (${model}) returned empty audio`);
-        }
-        const wavBuf = ensureWavBuffer(Buffer.from(base64Audio, 'base64'));
-        if (wavBuf.byteLength <= 44) {
-          throw new Error(`Gemini TTS (${model}) returned empty PCM payload`);
-        }
-        fs.mkdirSync(path.dirname(destWav), { recursive: true });
-        fs.writeFileSync(destWav, wavBuf);
-        return;
-      } catch (err) {
-        lastErr = err;
-        await new Promise((r) => setTimeout(r, 800 * attempt));
-      }
-    }
-  }
-  throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
+  await synthesizeGeminiWav({
+    text: item.text,
+    category: item.category,
+    destWavPath: destWav,
+    models: [...GEMINI_DEFAULT_MODELS],
+    voiceName: GEMINI_VOICE_NAME,
+    retries: 2,
+    retryDelayMs: 800,
+  });
 }
 
 async function synthesizeGoogleCloud(item: PocTestItem, destMp3: string): Promise<void> {
@@ -466,7 +250,7 @@ async function main() {
 
   const registerSample = (itemId: string, engineId: PocEngineId, relFile: string, absFile: string) => {
     const stat = fs.statSync(absFile);
-    const metrics = probeAudio(absFile);
+    const metrics = probeAudioMetrics(absFile);
     samples[`${engineId}:${itemId}`] = {
       itemId,
       engineId,
@@ -527,7 +311,7 @@ async function main() {
       const absFile = path.resolve(ROOT_DIR, 'public', relFile);
       const srcFile = path.resolve(ROOT_DIR, 'public/audio-poc/edge-current', `${item.id}.mp3`);
       if (shouldGenerate(engineId) && (forceAll || !fs.existsSync(absFile)) && fs.existsSync(srcFile)) {
-        optimizeAudioWithFfmpeg(srcFile, absFile);
+        optimizePocAudio(srcFile, absFile);
       }
       if (fs.existsSync(absFile)) {
         registerSample(item.id, engineId, relFile, absFile);
@@ -581,7 +365,7 @@ async function main() {
         try {
           const rate = item.category === 'sentence' ? '-8%' : '-12%';
           await synthesizeEdge(cfg.voice, cfg.lang, rate, item.text, tmpRaw);
-          optimizeAudioWithFfmpeg(tmpRaw, absFile);
+          optimizePocAudio(tmpRaw, absFile);
           if (fs.existsSync(tmpRaw)) fs.unlinkSync(tmpRaw);
         } catch (err) {
           errMsg = err instanceof Error ? err.message : String(err);
@@ -680,7 +464,7 @@ async function main() {
         const tmpRaw = `${absFile}.raw${ce.ext}`;
         try {
           await ce.synth(item, tmpRaw);
-          optimizeAudioWithFfmpeg(tmpRaw, absFile);
+          optimizePocAudio(tmpRaw, absFile);
           if (fs.existsSync(tmpRaw)) fs.unlinkSync(tmpRaw);
         } catch (err) {
           errMsg = err instanceof Error ? err.message : String(err);
