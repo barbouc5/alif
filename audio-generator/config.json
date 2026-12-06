@@ -1,0 +1,29 @@
+{
+  "outputDir": "public/audio",
+  "manifestFile": "public/audio/manifest.json",
+  "voices": {
+    "ar": {
+      "voice": "ar-JO-SanaNeural",
+      "lang": "ar-JO",
+      "rate": "-10%",
+      "pitch": "default",
+      "volume": "default",
+      "outputFormat": "audio-24khz-48kbitrate-mono-mp3"
+    },
+    "fr": {
+      "voice": "fr-FR-YvetteNeural",
+      "lang": "fr-FR",
+      "rate": "-8%",
+      "pitch": "default",
+      "volume": "default",
+      "outputFormat": "audio-24khz-48kbitrate-mono-mp3"
+    }
+  },
+  "generation": {
+    "concurrency": 3,
+    "retries": 3,
+    "retryDelayMs": 800,
+    "timeoutMs": 15000,
+    "minValidBytes": 512
+  }
+}

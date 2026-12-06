@@ -11,7 +11,13 @@ import {
 } from 'lucide-react';
 import { ARABIC_LETTERS, ArabicLetter } from '../../data/arabicCurriculum';
 import { useProgress } from '../../context/ProgressContext';
-import { playSoundEffect, speakArabicText } from '../../utils/soundEngine';
+import {
+  playSoundEffect,
+  speakArabicText,
+  speakFrenchAudio,
+  speakFrenchBravo,
+  stopSpeech,
+} from '../../utils/soundEngine';
 import { ActivityStage } from '../ui/ActivityStage';
 import { SlidingPanel } from '../ui/SlidingPanel';
 import { EdgePullHandle } from '../ui/EdgePullHandle';
@@ -80,6 +86,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
   useEffect(() => {
     return () => {
       if (demoTimerRef.current) window.clearInterval(demoTimerRef.current);
+      stopSpeech();
     };
   }, []);
 
@@ -124,6 +131,9 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
           speakArabicText(currentLetter.arabicName, {
             enabled: progress.soundEnabled,
             style: 'letter',
+            onEnd: () => {
+              speakFrenchBravo({ enabled: progress.soundEnabled });
+            },
           });
           awardStars(3, `Tracé réussi pour ${currentLetter.nameFr} !`);
           markLetterMastered(currentLetter.id);
@@ -436,10 +446,19 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="p-3 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] text-xs font-semibold text-[#92400E] flex items-center gap-2">
-                <Star className="w-4 h-4 text-[#D97706] shrink-0" />
-                <span>Pars du point doré et suis les repères jusqu’à 75%.</span>
-              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  speakFrenchAudio('inst_calligraphy', { enabled: progress.soundEnabled })
+                }
+                className="w-full p-3 rounded-2xl bg-[#FFFBEB] hover:bg-[#FEF3C7] border border-[#FDE68A] text-xs font-semibold text-[#92400E] flex items-center justify-between gap-2 text-left transition-colors"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Star className="w-4 h-4 text-[#D97706] shrink-0" />
+                  <span>Pars du point doré et suis les repères jusqu’à 75%.</span>
+                </span>
+                <Volume2 className="w-4 h-4 text-[#D97706] shrink-0" />
+              </button>
             )}
           </div>
         </div>

@@ -11,7 +11,12 @@ import {
 } from 'lucide-react';
 import { ARABIC_LETTERS, ArabicWordChallenge, WORD_CHALLENGES } from '../../data/arabicCurriculum';
 import { useProgress } from '../../context/ProgressContext';
-import { playSoundEffect, speakArabicText } from '../../utils/soundEngine';
+import {
+  playSoundEffect,
+  speakArabicText,
+  speakFrenchAudio,
+  stopSpeech,
+} from '../../utils/soundEngine';
 import { StoryIllustration } from '../StoryIllustration';
 import { ActivityStage } from '../ui/ActivityStage';
 import { SlidingPanel } from '../ui/SlidingPanel';
@@ -100,6 +105,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
     if (deck[0]) {
       setBank(buildBank(deck[0], includeDistractors));
     }
+    return () => stopSpeech();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -119,6 +125,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
       setSolvedCount((c) => c + 1);
     } else {
       playSoundEffect('tryAgain', progress.soundEnabled);
+      speakFrenchAudio('retry_rtl', { enabled: progress.soundEnabled });
       setStatus('wrong');
     }
   };
@@ -159,6 +166,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
       awardStars(total, `Atelier des Mots terminé (${solvedCount}/${deck.length}) !`);
       incrementGamesPlayed();
       playSoundEffect('fanfare', progress.soundEnabled);
+      speakFrenchAudio('enc_game_complete', { enabled: progress.soundEnabled });
       setPhase('ROUND_SUMMARY');
     } else {
       const nextIdx = idx + 1;
@@ -295,9 +303,16 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
 
             {/* RTL Assembly Slots */}
             <div className="shrink-0 flex flex-col items-center justify-center gap-1.5">
-              <p className="text-[11px] sm:text-xs font-medium text-[#64748B]">
-                Sens arabe : de droite à gauche (←)
-              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  speakFrenchAudio('inst_word_builder', { enabled: progress.soundEnabled })
+                }
+                className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-medium text-[#64748B] hover:text-[#0369A1] transition-colors"
+              >
+                <Volume2 className="w-3.5 h-3.5 text-[#0284C7]" />
+                <span>Sens arabe : de droite à gauche (←)</span>
+              </button>
               <div dir="rtl" className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
                 {currentWord.letters.map((_, slotIndex) => {
                   const token = placed[slotIndex];

@@ -46,29 +46,13 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff,woff2}'],
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff,woff2,mp3,json}'],
+          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           navigateFallbackDenylist: [/^\/api\//],
           cleanupOutdatedCaches: true,
           skipWaiting: true,
           clientsClaim: true,
           runtimeCaching: [
-            {
-              urlPattern: ({ url, sameOrigin, request }) =>
-                sameOrigin &&
-                request.method === 'GET' &&
-                url.pathname === '/api/tts',
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'tts-api-wav-cache',
-                expiration: {
-                  maxEntries: 350,
-                  maxAgeSeconds: 60 * 60 * 24 * 180,
-                },
-                cacheableResponse: {
-                  statuses: [200],
-                },
-              },
-            },
             {
               urlPattern: ({ url, sameOrigin }) =>
                 sameOrigin &&

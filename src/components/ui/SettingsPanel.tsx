@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Award, RotateCcw, Star, Volume2, VolumeX } from 'lucide-react';
 import { useProgress } from '../../context/ProgressContext';
 import { getExplorerRank, TREASURE_STICKERS } from '../../data/arabicCurriculum';
-import { playSoundEffect } from '../../utils/soundEngine';
+import { playSoundEffect, stopSpeech } from '../../utils/soundEngine';
 import { OfflineAudioPackControl } from '../OfflineAudioPackControl';
 import { PWAInstallButton } from '../PWAInstallButton';
 import { SlidingPanel } from './SlidingPanel';
@@ -64,7 +64,11 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
           onClick={() => {
             const next = !progress.soundEnabled;
             toggleSound();
-            if (next) playSoundEffect('success', true);
+            if (next) {
+              playSoundEffect('success', true);
+            } else {
+              stopSpeech();
+            }
           }}
           className={`w-full min-h-[54px] px-4 py-3 rounded-2xl border-2 flex items-center justify-between gap-3 font-bold text-sm transition-colors ${
             progress.soundEnabled

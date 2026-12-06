@@ -21,7 +21,12 @@ import {
   getAnimalsForLetter,
 } from '../data/animalDrawingBank';
 import { useProgress } from '../context/ProgressContext';
-import { playSoundEffect, speakArabicText } from '../utils/soundEngine';
+import {
+  playSoundEffect,
+  speakArabicText,
+  speakFrenchAudio,
+  stopSpeech,
+} from '../utils/soundEngine';
 import { ActivityStage } from './ui/ActivityStage';
 import { EdgePullHandle } from './ui/EdgePullHandle';
 import { LetterPickerGrid } from './ui/LetterPickerGrid';
@@ -155,6 +160,10 @@ export const DrawAnimalsView: React.FC = () => {
     redrawAllStrokes(strokes);
   }, [strokes, redrawAllStrokes]);
 
+  useEffect(() => {
+    return () => stopSpeech();
+  }, []);
+
   const togglePanel = (panel: DrawerPanelId) => {
     setLastPanel(panel);
     setOpenPanel((prev) => (prev === panel ? null : panel));
@@ -234,6 +243,9 @@ export const DrawAnimalsView: React.FC = () => {
     speakArabicText(currentAnimal.arabicWord, {
       enabled: progress.soundEnabled,
       style: 'word',
+      onEnd: () => {
+        speakFrenchAudio('enc_draw_success', { enabled: progress.soundEnabled });
+      },
     });
     awardStars(2, `Super dessin : ${currentAnimal.french} !`);
     markLetterMastered(selectedLetter.id);
@@ -649,6 +661,17 @@ export const DrawAnimalsView: React.FC = () => {
                   J’ai fini ! (+2 ★)
                 </button>
               )}
+
+              <button
+                type="button"
+                onClick={() =>
+                  speakFrenchAudio('inst_draw_animals', { enabled: progress.soundEnabled })
+                }
+                className="w-full min-h-[44px] px-4 rounded-xl bg-[#E0F2FE] hover:bg-[#BAE6FD] text-[#0369A1] text-xs font-bold inline-flex items-center justify-center gap-1.5"
+              >
+                <Volume2 className="w-4 h-4 shrink-0" />
+                <span>Écouter la consigne</span>
+              </button>
             </div>
           )}
 

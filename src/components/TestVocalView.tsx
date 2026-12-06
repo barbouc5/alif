@@ -20,6 +20,9 @@ import {
   playSoundEffect,
   preloadArabicSpeech,
   speakArabicText,
+  speakFrenchAudio,
+  speakFrenchRetry,
+  stopSpeech,
 } from '../utils/soundEngine';
 import {
   blobToBase64,
@@ -130,6 +133,7 @@ export const TestVocalView: React.FC = () => {
     return () => {
       mountedRef.current = false;
       cleanupRecordingResources();
+      stopSpeech();
       recorderChunksRef.current = [];
       pcmChunksRef.current = [];
     };
@@ -143,6 +147,7 @@ export const TestVocalView: React.FC = () => {
 
       if (result.status === 'correct') {
         playSoundEffect('success', progress.soundEnabled);
+        speakFrenchAudio('enc_vocal_success', { enabled: progress.soundEnabled });
         setCorrectCount((prev) => prev + 1);
         setAttemptsCount((prev) => prev + 1);
         setSessionSolvedIds((prev) => {
@@ -153,9 +158,13 @@ export const TestVocalView: React.FC = () => {
         });
       } else if (result.status === 'incorrect') {
         playSoundEffect('tryAgain', progress.soundEnabled);
+        speakFrenchRetry({ enabled: progress.soundEnabled });
         setAttemptsCount((prev) => prev + 1);
       } else {
         playSoundEffect('pop', progress.soundEnabled);
+        if (result.source === 'vad') {
+          speakFrenchAudio('retry_vocal_uncertain', { enabled: progress.soundEnabled });
+        }
       }
     },
     [awardStars, markLetterMastered, progress.soundEnabled]
@@ -385,6 +394,7 @@ export const TestVocalView: React.FC = () => {
   const startRecording = useCallback(async () => {
     if (phase === 'listening' || phase === 'analyzing') return;
 
+    stopSpeech();
     attemptSeqRef.current += 1;
     setMicNotice(null);
     setEvaluation(null);

@@ -11,7 +11,12 @@ import {
 } from 'lucide-react';
 import { ARABIC_LETTERS, ArabicLetter } from '../data/arabicCurriculum';
 import { useProgress } from '../context/ProgressContext';
-import { preloadArabicSpeech, speakArabicText } from '../utils/soundEngine';
+import {
+  preloadArabicSpeech,
+  speakArabicText,
+  speakFrenchAudio,
+  stopSpeech,
+} from '../utils/soundEngine';
 import { StoryIllustration } from './StoryIllustration';
 import { ActivityStage } from './ui/ActivityStage';
 import { EdgePullHandle } from './ui/EdgePullHandle';
@@ -38,6 +43,10 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
   useEffect(() => {
     void preloadArabicSpeech(selectedLetter.arabicName, 'letter');
   }, [selectedLetter.arabicName]);
+
+  useEffect(() => {
+    return () => stopSpeech();
+  }, []);
 
   const handleSelectLetter = (item: ArabicLetter, closeAfterSelect = false) => {
     setSelectedId(item.id);
@@ -165,9 +174,18 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
               </button>
             </div>
 
-            <p className="text-xs sm:text-sm text-[#475569] leading-snug bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 py-2.5">
-              {selectedLetter.tipFr}
-            </p>
+            <button
+              type="button"
+              onClick={() =>
+                speakFrenchAudio('inst_alphabet_explorer', {
+                  enabled: progress.soundEnabled,
+                })
+              }
+              className="text-left text-xs sm:text-sm text-[#475569] leading-snug bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 transition-colors"
+            >
+              <span>{selectedLetter.tipFr}</span>
+              <Volume2 className="w-4 h-4 text-[#0284C7] shrink-0" aria-hidden="true" />
+            </button>
           </div>
 
           {/* Right Zone: Vowels + Forms + Direct Actions */}

@@ -15,7 +15,13 @@ import {
 import { ARABIC_LETTERS, ArabicLetter } from '../../data/arabicCurriculum';
 import { getWordsForLetter, SlateWordItem } from '../../data/wordSlateBank';
 import { useProgress } from '../../context/ProgressContext';
-import { playSoundEffect, speakArabicText } from '../../utils/soundEngine';
+import {
+  playSoundEffect,
+  speakArabicText,
+  speakFrenchAudio,
+  speakFrenchBravo,
+  stopSpeech,
+} from '../../utils/soundEngine';
 import { StoryIllustration } from '../StoryIllustration';
 import { ActivityStage } from '../ui/ActivityStage';
 import { SlidingPanel } from '../ui/SlidingPanel';
@@ -98,6 +104,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
   useEffect(() => {
     return () => {
       if (demoTimerRef.current) window.clearInterval(demoTimerRef.current);
+      stopSpeech();
     };
   }, []);
 
@@ -111,6 +118,9 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
     speakArabicText(currentWord.arabicWord, {
       enabled: progress.soundEnabled,
       style: 'word',
+      onEnd: () => {
+        speakFrenchBravo({ enabled: progress.soundEnabled });
+      },
     });
     awardStars(3, `Mot « ${currentWord.french} » complété à la main !`);
     markLetterMastered(selectedLetter.id);
@@ -271,6 +281,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
     if (completedRef.current) return;
     if (strokeLength < 90) {
       playSoundEffect('tryAgain', progress.soundEnabled);
+      speakFrenchAudio('retry_draw_first', { enabled: progress.soundEnabled });
       setFeedbackHint('Dessine la lettre sur l’ardoise avant de valider.');
       return;
     }
@@ -695,10 +706,19 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
                 {selectedLetter.tipFr}
               </p>
 
-              <p className="text-xs text-[#64748B] flex items-center gap-1.5">
-                <Star className="w-4 h-4 text-[#D97706] shrink-0" />
-                <span>Dessine « {selectedLetter.nameFr} » pour gagner +3 étoiles.</span>
-              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  speakFrenchAudio('inst_draw_word', { enabled: progress.soundEnabled })
+                }
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F8FAFC] hover:bg-[#EEF2F6] border border-[#E2E8F0] text-xs font-semibold text-[#334155] flex items-center justify-between gap-2 transition-colors"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <Star className="w-4 h-4 text-[#D97706] shrink-0" />
+                  <span>Dessine « {selectedLetter.nameFr} » pour gagner +3 étoiles.</span>
+                </span>
+                <Volume2 className="w-4 h-4 text-[#0284C7] shrink-0" />
+              </button>
             </div>
           )}
         </div>

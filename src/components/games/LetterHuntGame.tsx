@@ -9,7 +9,13 @@ import {
 } from 'lucide-react';
 import { ARABIC_LETTERS, ArabicLetter, CHAPTERS } from '../../data/arabicCurriculum';
 import { useProgress } from '../../context/ProgressContext';
-import { playSoundEffect, speakArabicText } from '../../utils/soundEngine';
+import {
+  playSoundEffect,
+  speakArabicText,
+  speakFrenchAudio,
+  speakFrenchRetry,
+  stopSpeech,
+} from '../../utils/soundEngine';
 import { StoryIllustration } from '../StoryIllustration';
 import { ActivityStage } from '../ui/ActivityStage';
 import { SlidingPanel } from '../ui/SlidingPanel';
@@ -231,6 +237,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   useEffect(() => {
     return () => {
       if (timerRef.current) window.clearTimeout(timerRef.current);
+      stopSpeech();
     };
   }, []);
 
@@ -244,6 +251,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       awardStars(totalAward, `Chasse aux Lettres terminée (${nextCorrectCount}/${TOTAL_ROUNDS}) !`);
       incrementGamesPlayed();
       playSoundEffect('fanfare', progress.soundEnabled);
+      speakFrenchAudio('enc_game_complete', { enabled: progress.soundEnabled });
       setPhase('ROUND_SUMMARY');
     } else {
       const nextIdx = roundIdx + 1;
@@ -281,6 +289,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       }, 1100);
     } else {
       playSoundEffect('tryAgain', progress.soundEnabled);
+      speakFrenchRetry({ enabled: progress.soundEnabled });
       setRoundStatus('wrong');
       setHadWrongAttempt(true);
       setStreak(0);
@@ -500,9 +509,16 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                     <span className="truncate">{currentQuestion.target.tipFr}</span>
                   </div>
                 ) : (
-                  <span className="text-xs font-medium text-[#64748B]">
-                    Touche la bonne tuile arabe
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      speakFrenchAudio('inst_letter_hunt', { enabled: progress.soundEnabled })
+                    }
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B] hover:text-[#0369A1] transition-colors"
+                  >
+                    <Volume2 className="w-3.5 h-3.5 text-[#0284C7]" />
+                    <span>Touche la bonne tuile arabe</span>
+                  </button>
                 )}
               </div>
             </>

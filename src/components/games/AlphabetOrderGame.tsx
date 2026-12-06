@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
   Eye,
@@ -8,10 +8,16 @@ import {
   Shuffle,
   SlidersHorizontal,
   Star,
+  Volume2,
 } from 'lucide-react';
 import { ARABIC_LETTERS, ArabicLetter } from '../../data/arabicCurriculum';
 import { useProgress } from '../../context/ProgressContext';
-import { playSoundEffect, speakArabicText } from '../../utils/soundEngine';
+import {
+  playSoundEffect,
+  speakArabicText,
+  speakFrenchAudio,
+  stopSpeech,
+} from '../../utils/soundEngine';
 import { ActivityStage } from '../ui/ActivityStage';
 import { SlidingPanel } from '../ui/SlidingPanel';
 import { EdgePullHandle } from '../ui/EdgePullHandle';
@@ -61,6 +67,10 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
   const [showNames, setShowNames] = useState(true);
   const [earnedStars, setEarnedStars] = useState(0);
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
+
+  useEffect(() => {
+    return () => stopSpeech();
+  }, []);
 
   const expectedOrder = useMemo(() => getSubset(range), [range]);
 
@@ -121,6 +131,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
       setBoardState('SOLVED');
       setEarnedStars(reward);
       playSoundEffect('fanfare', progress.soundEnabled);
+      speakFrenchAudio('enc_game_complete', { enabled: progress.soundEnabled });
       awardStars(
         reward,
         range === 'all'
@@ -386,6 +397,17 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
             >
               <RotateCcw className="w-4 h-4" />
               <span>Voir dans l’ordre</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                speakFrenchAudio('inst_alphabet_order', { enabled: progress.soundEnabled })
+              }
+              className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-[#E0F2FE] hover:bg-[#BAE6FD] text-xs font-bold text-[#0369A1] flex items-center justify-center gap-2"
+            >
+              <Volume2 className="w-4 h-4" />
+              <span>Écouter la consigne</span>
             </button>
           </div>
         </div>

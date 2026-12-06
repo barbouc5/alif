@@ -27,7 +27,7 @@ import { AlphabetOrderGame } from './components/games/AlphabetOrderGame';
 import { DrawMissingLetterGame } from './components/games/DrawMissingLetterGame';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { SettingsPanel } from './components/ui/SettingsPanel';
-import { playSoundEffect } from './utils/soundEngine';
+import { playSoundEffect, stopSpeech } from './utils/soundEngine';
 
 const NAV_ITEMS: Array<{
   id: AppSection;
@@ -121,7 +121,11 @@ const AppShell: React.FC = () => {
               onClick={() => {
                 const nextEnabled = !progress.soundEnabled;
                 toggleSound();
-                if (nextEnabled) playSoundEffect('success', true);
+                if (nextEnabled) {
+                  playSoundEffect('success', true);
+                } else {
+                  stopSpeech();
+                }
               }}
               aria-label={progress.soundEnabled ? 'Couper le son' : 'Activer le son'}
               className={`min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center transition-colors active:scale-[0.97] ${

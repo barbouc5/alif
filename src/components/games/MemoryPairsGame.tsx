@@ -1,8 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, HelpCircle, RotateCcw, Star } from 'lucide-react';
+import { CheckCircle2, HelpCircle, RotateCcw, Star, Volume2 } from 'lucide-react';
 import { WORD_CHALLENGES, IllustrationId } from '../../data/arabicCurriculum';
 import { useProgress } from '../../context/ProgressContext';
-import { playSoundEffect, speakArabicText } from '../../utils/soundEngine';
+import {
+  playSoundEffect,
+  speakArabicText,
+  speakFrenchAudio,
+  stopSpeech,
+} from '../../utils/soundEngine';
 import { StoryIllustration } from '../StoryIllustration';
 import { ActivityStage } from '../ui/ActivityStage';
 import { SlidingPanel } from '../ui/SlidingPanel';
@@ -73,6 +78,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
   useEffect(() => {
     return () => {
       if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
+      stopSpeech();
     };
   }, []);
 
@@ -126,6 +132,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
           incrementGamesPlayed();
           timeoutRef.current = window.setTimeout(() => {
             playSoundEffect('fanfare', progress.soundEnabled);
+            speakFrenchAudio('enc_game_complete', { enabled: progress.soundEnabled });
             setPhase('ROUND_SUMMARY');
           }, 650);
         }
@@ -283,6 +290,16 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
           <p className="text-sm text-[#475569] leading-relaxed">
             Retourne deux cartes pour associer chaque mot arabe à son dessin en français. En touchant une carte arabe, tu entends sa prononciation.
           </p>
+          <button
+            type="button"
+            onClick={() =>
+              speakFrenchAudio('inst_memory', { enabled: progress.soundEnabled })
+            }
+            className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-[#E0F2FE] hover:bg-[#BAE6FD] text-[#0369A1] text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors"
+          >
+            <Volume2 className="w-4 h-4 shrink-0" />
+            <span>Écouter la consigne</span>
+          </button>
         </div>
       </SlidingPanel>
     </ActivityStage>
