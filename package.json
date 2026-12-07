@@ -11,7 +11,8 @@
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "generate:audio": "tsx scripts/generate-audio-pack.ts --clean-orphans",
-    "verify:audio": "tsx scripts/generate-audio-pack.ts --check"
+    "verify:audio": "tsx scripts/generate-audio-pack.ts --check",
+    "sync:android-icons": "node scripts/sync-android-icons.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.32.0",
