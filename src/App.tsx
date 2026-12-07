@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   BookOpen,
   Gamepad2,
+  HardDrive,
   Home,
   Mic,
   Palette,
@@ -10,6 +11,8 @@ import {
   Star,
   Volume2,
   VolumeX,
+  Wifi,
+  WifiOff,
   X,
 } from 'lucide-react';
 import { ProgressProvider, useProgress } from './context/ProgressContext';
@@ -26,8 +29,10 @@ import { MemoryPairsGame } from './components/games/MemoryPairsGame';
 import { AlphabetOrderGame } from './components/games/AlphabetOrderGame';
 import { DrawMissingLetterGame } from './components/games/DrawMissingLetterGame';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { AudioConfigModal } from './components/AudioConfigModal';
 import { SettingsPanel } from './components/ui/SettingsPanel';
 import { ExitAppModal } from './components/ui/ExitAppModal';
+import { useAudioConfig } from './utils/audioModeConfig';
 import { playSoundEffect, stopSpeech, warmAudioManifest } from './utils/soundEngine';
 import { requestAppExit } from './utils/appExit';
 
@@ -46,12 +51,17 @@ const NAV_ITEMS: Array<{
 
 const AppShell: React.FC = () => {
   const { progress, rewardToast, toggleSound, dismissToast } = useProgress();
+  const audioConfig = useAudioConfig();
   const [section, setSection] = useState<AppSection>('home');
   const [activeGame, setActiveGame] = useState<GameId | null>(null);
   const [traceLetterId, setTraceLetterId] = useState<string | undefined>(undefined);
   const [huntChapter, setHuntChapter] = useState<number | 'all'>(1);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isAudioConfigOpen, setIsAudioConfigOpen] = useState(false);
   const [exitModalMode, setExitModalMode] = useState<'confirm' | 'closed' | null>(null);
+
+  const isLiveConfigured = audioConfig.mode === 'gemini-live';
+  const isLiveFallback = isLiveConfigured && audioConfig.liveStatus === 'live_fallback_mp3';
 
   const handleConfirmExit = async () => {
     const result = await requestAppExit();
@@ -160,6 +170,43 @@ const AppShell: React.FC = () => {
               ) : (
                 <VolumeX className="w-4 h-4" />
               )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsAudioConfigOpen(true)}
+              aria-label={
+                isLiveConfigured
+                  ? isLiveFallback
+                    ? 'Mode Live demandé (repli Local actif) — changer le mode'
+                    : 'Mode Live actif — changer le mode'
+                  : 'Mode Local actif — changer le mode'
+              }
+              title={
+                isLiveConfigured
+                  ? isLiveFallback
+                    ? 'Live demandé · repli Local actif'
+                    : 'Mode Live (en ligne)'
+                  : 'Mode Local (hors ligne)'
+              }
+              className={`min-h-[44px] px-2 rounded-xl border text-[11px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition-colors active:scale-[0.97] ${
+                isLiveConfigured
+                  ? isLiveFallback
+                    ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309] hover:bg-[#FEF3C7]'
+                    : 'bg-[#ECFDF5] border-[#A7F3D0] text-[#047857] hover:bg-[#D1FAE5]'
+                  : 'bg-[#F8FAFC] border-[#CBD5E1] text-[#334155] hover:bg-[#F1F5F9]'
+              }`}
+            >
+              {isLiveConfigured ? (
+                isLiveFallback ? (
+                  <WifiOff className="w-3.5 h-3.5 shrink-0" />
+                ) : (
+                  <Wifi className="w-3.5 h-3.5 shrink-0" />
+                )
+              ) : (
+                <HardDrive className="w-3.5 h-3.5 shrink-0 text-[#475569]" />
+              )}
+              <span>{isLiveConfigured && !isLiveFallback ? 'Live' : 'Local'}</span>
             </button>
 
             <button
@@ -285,6 +332,11 @@ const AppShell: React.FC = () => {
       </nav>
 
       <OfflineIndicator />
+
+      <AudioConfigModal
+        isOpen={isAudioConfigOpen}
+        onClose={() => setIsAudioConfigOpen(false)}
+      />
 
       <SettingsPanel
         isOpen={isSettingsOpen}

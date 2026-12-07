@@ -156,6 +156,19 @@ export const DrawAnimalsView: React.FC = () => {
     [currentSuggestion.customOutline, currentSuggestion.visual]
   );
 
+  const drawingIdentityKey = useMemo(() => {
+    const outlineSignature = currentSuggestion.customOutline
+      ? `${currentSuggestion.customOutline.paths.join('|')}::${currentSuggestion.customOutline.circles?.length ?? 0}::${currentSuggestion.customOutline.ellipses?.length ?? 0}`
+      : '';
+    return `${selectedLetter.id}::${currentSuggestion.arabicWord}::${currentSuggestion.visual}::${outlineSignature}`;
+  }, [
+    selectedLetter.id,
+    currentSuggestion.arabicWord,
+    currentSuggestion.visual,
+    currentSuggestion.customOutline,
+  ]);
+  const prevDrawingKeyRef = useRef<string>(drawingIdentityKey);
+
   const highlightedClusters = useMemo(
     () => splitArabicWordForHighlight(currentSuggestion.arabicWord, selectedLetter.letter),
     [currentSuggestion.arabicWord, selectedLetter.letter]
@@ -197,7 +210,7 @@ export const DrawAnimalsView: React.FC = () => {
   }, []);
 
   // Switching to MP3 mode aborts any in-flight Live request and reverts Live suggestions
-  // to a local MP3 word WITHOUT clearing the child's current canvas strokes.
+  // to a local MP3 word (which automatically clears strokes if the word/SVG changes).
   useEffect(() => {
     if (audioConfig.mode === 'gemini-live') {
       resetLiveServiceCooldown();
@@ -227,6 +240,16 @@ export const DrawAnimalsView: React.FC = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
   }, []);
+
+  // Automatically clear strokes and undo history whenever the displayed word, letter,
+  // or SVG illustration changes (static, cached, or dynamically generated),
+  // while preserving active color, brush size, and selected tool.
+  useEffect(() => {
+    if (prevDrawingKeyRef.current !== drawingIdentityKey) {
+      prevDrawingKeyRef.current = drawingIdentityKey;
+      handleClearSheet();
+    }
+  }, [drawingIdentityKey, handleClearSheet]);
 
   const playSuggestionAudio = useCallback(
     (entry: AlifWordEntry, onEnd?: () => void) => {
@@ -284,8 +307,9 @@ export const DrawAnimalsView: React.FC = () => {
   };
 
   /**
-   * Refreshes ONLY the drawing suggestion for the currently selected letter.
-   * NEVER changes selectedLetter and NEVER erases the child's strokes in progress.
+   * Refreshes the drawing suggestion for the currently selected letter and clears
+   * the canvas + stroke history when a new word/SVG illustration is loaded.
+   * Keeps the selected letter and current drawing tool settings intact.
    */
   const handleRefreshSuggestion = useCallback(async () => {
     if (isRefreshingSuggestion) return;
@@ -309,11 +333,28 @@ export const DrawAnimalsView: React.FC = () => {
       if (controller.signal.aborted) return;
 
       if (word) {
+        const isDifferentIllustration =
+          word.arabicWord !== currentSuggestion.arabicWord ||
+          word.visual !== currentSuggestion.visual ||
+          word.customOutline !== currentSuggestion.customOutline;
+
+        if (isDifferentIllustration) {
+          handleClearSheet();
+        }
         setCurrentSuggestion(word);
         playPedagogicalWord(word, {
           enabled: progress.soundEnabled,
           fallbackPool: localWordsForLetter,
-          onFallbackEntry: (fallback) => setCurrentSuggestion(fallback),
+          onFallbackEntry: (fallback) => {
+            if (
+              fallback.arabicWord !== word.arabicWord ||
+              fallback.visual !== word.visual ||
+              fallback.customOutline !== word.customOutline
+            ) {
+              handleClearSheet();
+            }
+            setCurrentSuggestion(fallback);
+          },
         });
       } else {
         playSuggestionAudio(currentSuggestion);
@@ -333,6 +374,7 @@ export const DrawAnimalsView: React.FC = () => {
     progress.soundEnabled,
     localWordsForLetter,
     playSuggestionAudio,
+    handleClearSheet,
   ]);
 
   const handleUndo = () => {
@@ -482,7 +524,7 @@ export const DrawAnimalsView: React.FC = () => {
             onClick={() => void handleRefreshSuggestion()}
             disabled={isRefreshingSuggestion || !canRefresh}
             aria-label="Proposer un autre dessin pour cette lettre"
-            title="Proposer un autre dessin (conserve ton dessin en cours)"
+            title="Proposer un autre dessin pour cette lettre"
             className="min-w-[44px] min-h-[44px] px-2.5 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F0F9FF] hover:border-[#7DD3FC] disabled:opacity-45 text-[#0369A1] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
           >
             {isRefreshingSuggestion ? (
@@ -872,7 +914,7 @@ export const DrawAnimalsView: React.FC = () => {
                 <span>Autre idée de dessin</span>
               </button>
               <p className="text-[11px] text-[#64748B] text-center">
-                Changer de modèle garde la lettre {selectedLetter.nameFr} et ton dessin en cours.
+                Changer de modèle garde la lettre {selectedLetter.nameFr} et prépare une nouvelle feuille propre.
               </p>
 
               <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#E2E8F0]">
