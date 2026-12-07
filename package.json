@@ -7,13 +7,15 @@
     "dev": "tsx server.ts",
     "start": "NODE_ENV=production node server.ts",
     "build": "vite build",
-    "postbuild": "node scripts/sync-android-icons.mjs --if-present",
+    "postbuild": "node scripts/sync-android-icons.mjs --if-present && node scripts/sync-android-exit-bridge.mjs --if-present",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "generate:audio": "tsx scripts/generate-audio-pack.ts --clean-orphans",
     "verify:audio": "tsx scripts/generate-audio-pack.ts --check",
-    "sync:android-icons": "node scripts/sync-android-icons.mjs"
+    "sync:android-icons": "node scripts/sync-android-icons.mjs",
+    "sync:android-exit": "node scripts/sync-android-exit-bridge.mjs",
+    "sync:android": "node scripts/sync-android-icons.mjs && node scripts/sync-android-exit-bridge.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.32.0",
