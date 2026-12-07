@@ -1,17 +1,17 @@
 import {
   ARABIC_LETTERS,
-  ArabicLetter,
-  IllustrationId,
+  type ArabicLetter,
+  type IllustrationId,
   TREASURE_STICKERS,
   WORD_CHALLENGES,
-} from '../data/arabicCurriculum';
+} from '../data/arabicCurriculum.ts';
 import {
   ANIMAL_DRAWING_BANK,
-  AnimalShapeGeometry,
-  AnimalShapeKey,
-} from '../data/animalDrawingBank';
-import { SLATE_WORDS_BANK } from '../data/wordSlateBank';
-import { AudioManifest, resolveArabicCanonicalKey } from './audioInventory';
+  type AnimalShapeGeometry,
+  type AnimalShapeKey,
+} from '../data/animalDrawingBank.ts';
+import { SLATE_WORDS_BANK } from '../data/wordSlateBank.ts';
+import { type AudioManifest, resolveArabicCanonicalKey } from './audioInventory.ts';
 
 /**
  * Curated everyday pictograms rendered locally as lightweight inline SVGs (0 AI image gen).

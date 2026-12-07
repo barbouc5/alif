@@ -1,7 +1,7 @@
-import { ARABIC_LETTERS, TREASURE_STICKERS, WORD_CHALLENGES } from '../data/arabicCurriculum';
-import { ANIMAL_DRAWING_BANK } from '../data/animalDrawingBank';
-import { SLATE_WORDS_BANK } from '../data/wordSlateBank';
-import { FRENCH_AUDIO_PHRASES, FrenchAudioCategory } from '../data/frenchAudioPhrases';
+import { ARABIC_LETTERS, TREASURE_STICKERS, WORD_CHALLENGES } from '../data/arabicCurriculum.ts';
+import { ANIMAL_DRAWING_BANK } from '../data/animalDrawingBank.ts';
+import { SLATE_WORDS_BANK } from '../data/wordSlateBank.ts';
+import { FRENCH_AUDIO_PHRASES, type FrenchAudioCategory } from '../data/frenchAudioPhrases.ts';
 
 export type AudioLang = 'ar' | 'fr';
 export type ArabicAudioType = 'letter' | 'vowel' | 'word';

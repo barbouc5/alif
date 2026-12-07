@@ -1,15 +1,12 @@
 import 'dotenv/config';
-import express, { Request, Response } from 'express';
+import express from 'express';
+import type { Request, Response } from 'express';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
-import {
-  generateGroupedKorePack,
-  probeGeminiTtsModels,
-} from './scripts/batchKoreGenerator';
 import {
   clearClientServerDynamicCache,
   closeAllActiveAlifLiveSessions,
@@ -18,7 +15,7 @@ import {
   generateDynamicAlifSvg,
   getAlifLiveHealth,
   selectDynamicAlifWord,
-} from './scripts/alifLiveService';
+} from './scripts/alifLiveService.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -380,6 +377,7 @@ async function startServer() {
   if (!isProd) {
     app.get('/api/dev/probe-kore', async (_req: Request, res: Response) => {
       try {
+        const { probeGeminiTtsModels } = await import('./scripts/batchKoreGenerator.ts');
         const result = await probeGeminiTtsModels();
         res.json(result);
       } catch (err) {
@@ -389,6 +387,7 @@ async function startServer() {
 
     app.post('/api/dev/generate-kore-batch', async (req: Request, res: Response) => {
       try {
+        const { generateGroupedKorePack } = await import('./scripts/batchKoreGenerator.ts');
         const maxItemsPerRequest =
           typeof req.body?.maxItemsPerRequest === 'number'
             ? req.body.maxItemsPerRequest
@@ -535,7 +534,7 @@ async function startServer() {
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, hmr: false },
       appType: 'spa',
     });
     app.use(vite.middlewares);

@@ -1,6 +1,10 @@
-import { ANIMAL_SHAPES, AnimalShapeGeometry, AnimalShapeKey } from '../data/animalDrawingBank';
-import { IllustrationId } from '../data/arabicCurriculum';
-import type { AlifVisualKind, EverydayPictogramId } from './alifWordBank';
+import {
+  ANIMAL_SHAPES,
+  type AnimalShapeGeometry,
+  type AnimalShapeKey,
+} from '../data/animalDrawingBank.ts';
+import type { IllustrationId } from '../data/arabicCurriculum.ts';
+import type { AlifVisualKind, EverydayPictogramId } from './alifWordBank.ts';
 
 export type DottedOutlineGeometry = AnimalShapeGeometry;
 

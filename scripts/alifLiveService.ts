@@ -1,22 +1,22 @@
 import fs from 'node:fs';
 import { GoogleGenAI, Modality, ThinkingLevel, Type } from '@google/genai';
-import { ARABIC_LETTERS, ArabicLetter } from '../src/data/arabicCurriculum';
+import { ARABIC_LETTERS, type ArabicLetter } from '../src/data/arabicCurriculum.ts';
 import {
   ALLOWED_ANIMAL_SHAPES,
   ALLOWED_PICTOGRAM_IDS,
   ALLOWED_STORY_IDS,
-  AlifVisualKind,
+  type AlifVisualKind,
   extractBaseArabicLetters,
   getLocalMp3WordsForLetter,
   normalizeArabicKey,
   parseVisualToken,
   validateDynamicArabicWord,
-} from '../src/utils/alifWordBank';
+} from '../src/utils/alifWordBank.ts';
 import {
-  DottedOutlineGeometry,
+  type DottedOutlineGeometry,
   sanitizeDynamicOutline,
-} from '../src/utils/drawingOutlineShapes';
-import { normalizeAudioText } from '../src/utils/audioInventory';
+} from '../src/utils/drawingOutlineShapes.ts';
+import { normalizeAudioText } from '../src/utils/audioInventory.ts';
 
 const LIVE_MODEL = 'gemini-4-live';
 const WORD_MODEL = 'gemini-4-hydrogen';

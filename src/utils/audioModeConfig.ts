@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react';
 import { stopSpeech } from './soundEngine';
+import {
+  closeAllFirebaseLiveSessions,
+  isFirebaseAiConfigured,
+  verifyFirebaseAiReady,
+} from './firebaseAiService';
 
 export type AudioMode = 'mp3' | 'gemini-live';
 
@@ -92,6 +97,8 @@ export function subscribeAudioConfig(listener: () => void): () => void {
  * Never throws or blocks the UI.
  */
 export function requestCloseLiveSession(): void {
+  closeAllFirebaseLiveSessions();
+  if (isFirebaseAiConfigured()) return;
   if (typeof window === 'undefined' || typeof fetch !== 'function') return;
   try {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -185,6 +192,27 @@ export async function checkLiveAvailability(): Promise<boolean> {
       markLiveFallbackToMp3('Appareil hors connexion');
     }
     return false;
+  }
+
+  // Serverless path: Firebase AI Logic (works identically in Web & standalone Android APK)
+  if (isFirebaseAiConfigured()) {
+    const ready = verifyFirebaseAiReady();
+    currentState = {
+      ...currentState,
+      liveBackendConfigured: ready,
+      liveStatus:
+        currentState.mode === 'gemini-live'
+          ? ready
+            ? 'live_available'
+            : 'live_fallback_mp3'
+          : 'mp3_active',
+      lastFallbackReason:
+        currentState.mode === 'gemini-live' && !ready
+          ? 'Firebase AI Logic indisponible'
+          : null,
+    };
+    emitChange();
+    return ready;
   }
 
   const controller = new AbortController();

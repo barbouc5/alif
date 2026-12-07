@@ -1,7 +1,12 @@
 import { ArabicLetter, IllustrationId } from '../data/arabicCurriculum';
 import { AudioManifest } from './audioInventory';
 import { AlifVisualKind, AlifWordEntry, normalizeArabicKey } from './alifWordBank';
-import { AudioMode, getAudioMode, resolveLiveApiUrl } from './audioModeConfig';
+import {
+  AudioMode,
+  getAudioMode,
+  markLiveFallbackToMp3,
+  resolveLiveApiUrl,
+} from './audioModeConfig';
 import { DottedOutlineGeometry, sanitizeDynamicOutline } from './drawingOutlineShapes';
 import {
   buildDynamicAudioId,
@@ -15,6 +20,12 @@ import {
   putCachedDynamicWord,
   registerGenerationController,
 } from './dynamicCacheService';
+import {
+  generateDynamicAudioViaFirebaseAi,
+  generateDynamicSvgViaFirebaseAi,
+  isFirebaseAiConfigured,
+  isQuotaOrRateLimitError,
+} from './firebaseAiService';
 import {
   findStaticAudioForWord,
   findStaticVisualForWord,
@@ -83,6 +94,21 @@ async function defaultFetchDynamicSvg(params: {
   french: string;
   signal: AbortSignal;
 }): Promise<unknown> {
+  if (isFirebaseAiConfigured()) {
+    try {
+      return await generateDynamicSvgViaFirebaseAi({
+        arabicWord: params.arabicWord,
+        french: params.french,
+        signal: params.signal,
+      });
+    } catch (err) {
+      if (isQuotaOrRateLimitError(err)) {
+        markLiveFallbackToMp3('Quota gratuit atteint — mode local actif');
+      }
+      throw err;
+    }
+  }
+
   const res = await fetch(resolveLiveApiUrl('/api/alif-live/svg'), {
     method: 'POST',
     headers: {
@@ -106,6 +132,20 @@ async function defaultFetchDynamicAudio(params: {
   arabicWord: string;
   signal: AbortSignal;
 }): Promise<{ audioBase64: string; mimeType?: string; voice?: string } | null> {
+  if (isFirebaseAiConfigured()) {
+    try {
+      return await generateDynamicAudioViaFirebaseAi({
+        arabicWord: params.arabicWord,
+        signal: params.signal,
+      });
+    } catch (err) {
+      if (isQuotaOrRateLimitError(err)) {
+        markLiveFallbackToMp3('Quota gratuit atteint — mode local actif');
+      }
+      throw err;
+    }
+  }
+
   const res = await fetch(resolveLiveApiUrl('/api/alif-live/audio'), {
     method: 'POST',
     headers: {

@@ -21,6 +21,11 @@ import {
   registerGenerationController,
 } from './dynamicCacheService';
 import {
+  isFirebaseAiConfigured,
+  isQuotaOrRateLimitError,
+  selectDynamicWordViaFirebaseAi,
+} from './firebaseAiService';
+import {
   resolveResourcesForWord,
   ResourceOrigin,
 } from './resourceResolverService';
@@ -311,27 +316,46 @@ export async function fetchNextPedagogicalWord(
     const excludeList = Array.from(seen);
     if (currentArabicWord) excludeList.push(currentArabicWord);
 
-    const res = await fetch(resolveLiveApiUrl('/api/alif-live/select-word'), {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Alif-Client-Id': getOrCreateInstallationId(),
-      },
-      body: JSON.stringify({
-        letterId: letter.id,
+    let payload: ServerSelectWordPayload;
+    if (isFirebaseAiConfigured()) {
+      const fbWord = await selectDynamicWordViaFirebaseAi({
+        letter,
+        excludeWords: excludeList.slice(-45),
+        excludeNormalized: seen,
         purpose,
         maxBaseLetters,
-        excludeWords: excludeList.slice(-45),
-      }),
-      signal: controller.signal,
-    });
+        signal: controller.signal,
+      });
+      payload = {
+        arabicWord: fbWord.arabicWord,
+        french: fbWord.french,
+        suggestedVisualToken: fbWord.suggestedVisualToken,
+        visual: fbWord.visual,
+      };
+    } else {
+      const res = await fetch(resolveLiveApiUrl('/api/alif-live/select-word'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Alif-Client-Id': getOrCreateInstallationId(),
+        },
+        body: JSON.stringify({
+          letterId: letter.id,
+          purpose,
+          maxBaseLetters,
+          excludeWords: excludeList.slice(-45),
+        }),
+        signal: controller.signal,
+      });
 
-    if (!res.ok) {
-      sharedLiveCooldownUntil = Date.now() + LIVE_FALLBACK_COOLDOWN_MS;
-      throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        sharedLiveCooldownUntil = Date.now() + LIVE_FALLBACK_COOLDOWN_MS;
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      payload = (await res.json()) as ServerSelectWordPayload;
     }
 
-    const payload = (await res.json()) as ServerSelectWordPayload;
     if (controller.signal.aborted) {
       return { word: null, usedFallback: false };
     }
@@ -392,12 +416,11 @@ export async function fetchNextPedagogicalWord(
       return { word: null, usedFallback: false };
     }
     sharedLiveCooldownUntil = Date.now() + LIVE_FALLBACK_COOLDOWN_MS;
-    const reason =
-      err instanceof Error && err.message.includes('429')
-        ? 'Quota temporairement atteint'
-        : controller.signal.aborted
-        ? 'Délai dépassé'
-        : 'Service Live indisponible';
+    const reason = isQuotaOrRateLimitError(err)
+      ? 'Quota gratuit atteint — mode local actif'
+      : controller.signal.aborted
+      ? 'Délai dépassé'
+      : 'Service Live indisponible';
     markLiveFallbackToMp3(reason);
     return {
       word: pickStatic(),

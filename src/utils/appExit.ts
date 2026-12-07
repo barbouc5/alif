@@ -1,4 +1,5 @@
 import { stopSpeech } from './soundEngine';
+import { closeAllFirebaseLiveSessions, isFirebaseAiConfigured } from './firebaseAiService';
 
 interface CapacitorAppPlugin {
   exitApp?: () => Promise<void> | void;
@@ -69,9 +70,10 @@ export async function requestAppExit(): Promise<ExitAttemptResult> {
     // Ignorer si déjà arrêté
   }
 
-  // 2. Fermer proprement toute session Gemini Live serveur (sans bloquer la fermeture)
+  // 2. Fermer proprement toute session Gemini Live (Firebase AI Logic ou serveur)
   try {
-    if (typeof navigator !== 'undefined' && navigator.onLine) {
+    closeAllFirebaseLiveSessions();
+    if (!isFirebaseAiConfigured() && typeof navigator !== 'undefined' && navigator.onLine) {
       if (typeof navigator.sendBeacon === 'function') {
         navigator.sendBeacon('/api/alif-live/close', '');
       } else {

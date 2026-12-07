@@ -1,4 +1,4 @@
-import { IllustrationId } from './arabicCurriculum';
+import type { IllustrationId } from './arabicCurriculum.ts';
 
 export interface SlateWordItem {
   id: string;
