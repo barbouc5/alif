@@ -1,0 +1,966 @@
+{
+  "generatedAt": "2026-12-06T12:48:38.453Z",
+  "items": [
+    {
+      "id": "alif",
+      "category": "letter",
+      "text": "أَلِف",
+      "labelFr": "Alif (nom)",
+      "focusFr": "Attaque hamza + voyelle courte"
+    },
+    {
+      "id": "ba",
+      "category": "letter",
+      "text": "بَاء",
+      "labelFr": "Ba (nom)",
+      "focusFr": "Distinction nom vs syllabe + alif long"
+    },
+    {
+      "id": "ayn",
+      "category": "letter",
+      "text": "عَيْن",
+      "labelFr": "Ayn (nom)",
+      "focusFr": "Consonne pharyngale ع"
+    },
+    {
+      "id": "dad",
+      "category": "letter",
+      "text": "ضَاد",
+      "labelFr": "Dad (nom)",
+      "focusFr": "Emphatique ض + prolongation"
+    },
+    {
+      "id": "qaf",
+      "category": "letter",
+      "text": "قَاف",
+      "labelFr": "Qaf (nom)",
+      "focusFr": "Uvulaire ق profonde"
+    },
+    {
+      "id": "ba_fatha",
+      "category": "vowel",
+      "text": "بَ",
+      "labelFr": "Ba + Fatha [a]",
+      "focusFr": "Voyelle courte [a] sans pause"
+    },
+    {
+      "id": "ba_kasra",
+      "category": "vowel",
+      "text": "بِ",
+      "labelFr": "Ba + Kasra [i]",
+      "focusFr": "Voyelle courte [i] distincte"
+    },
+    {
+      "id": "ba_damma",
+      "category": "vowel",
+      "text": "بُ",
+      "labelFr": "Ba + Damma [ou]",
+      "focusFr": "Voyelle courte [ou] distincte"
+    },
+    {
+      "id": "asad",
+      "category": "word",
+      "text": "أَسَد",
+      "labelFr": "Lion (Asad)",
+      "focusFr": "Mot court 3 lettres + voyelles"
+    },
+    {
+      "id": "shams",
+      "category": "word",
+      "text": "شَمْس",
+      "labelFr": "Soleil (Shams)",
+      "focusFr": "Sifflante ش + soukoun مْ"
+    },
+    {
+      "id": "kitab",
+      "category": "word",
+      "text": "كِتَاب",
+      "labelFr": "Livre (Kitab)",
+      "focusFr": "Kasra + médiane longue"
+    },
+    {
+      "id": "qamar",
+      "category": "word",
+      "text": "قَمَر",
+      "labelFr": "Lune (Qamar)",
+      "focusFr": "Uvulaire ق + fluidité"
+    },
+    {
+      "id": "sent_ba",
+      "category": "sentence",
+      "text": "أَحْسَنْتَ يَا بَطَلُ، حَرْفُ الْبَاءِ فِي كَلِمَةِ بَطَّة.",
+      "labelFr": "Phrase 1 (encouragement)",
+      "focusFr": "Fluidité, intonation chaleureuse, الفصحى"
+    },
+    {
+      "id": "sent_alpha",
+      "category": "sentence",
+      "text": "هَيَّا نَقْرَأُ مَعًا: أَلِفْ، بَاءْ، تَاءْ، ثَاءْ!",
+      "labelFr": "Phrase 2 (séquence)",
+      "focusFr": "Rythme naturel et articulation des 4 lettres"
+    }
+  ],
+  "engines": [
+    {
+      "id": "edge-current",
+      "label": "Actuel (Edge Sana brut)",
+      "provider": "Edge-TTS",
+      "voice": "ar-JO-SanaNeural",
+      "paramsLabel": "rate -10% · 48 kbps brut (sans rognage/normalisation)",
+      "requiresEnv": [],
+      "status": "ready",
+      "noteFr": "Référence actuelle dans le pack de production (silences 170–190 ms au début, volume faible sur les voyelles)."
+    },
+    {
+      "id": "edge-sana-clean",
+      "label": "Edge Sana optimisé (FFmpeg)",
+      "provider": "Edge-TTS + FFmpeg",
+      "voice": "ar-JO-SanaNeural",
+      "paramsLabel": "rate -10% · trim doux (-52 dB) + -19.5 dB RMS · 128 kbps",
+      "requiresEnv": [],
+      "status": "ready",
+      "noteFr": "Permet d’isoler sur tablette le gain pur dû au rognage léger des silences et à l’homogénéisation du volume."
+    },
+    {
+      "id": "edge-zariyah",
+      "label": "Edge Zariyah (Fusha ar-SA)",
+      "provider": "Edge-TTS + FFmpeg",
+      "voice": "ar-SA-ZariyahNeural",
+      "paramsLabel": "rate -12%/-8% · trim doux (-52 dB) + -19.5 dB RMS · 128 kbps",
+      "requiresEnv": [],
+      "status": "ready",
+      "noteFr": "Voix féminine arabe saoudienne reconnue pour l’arabe standard moderne (الفصحى) posé, rognée et normalisée."
+    },
+    {
+      "id": "edge-amany",
+      "label": "Edge Amany (Fusha ar-SY)",
+      "provider": "Edge-TTS + FFmpeg",
+      "voice": "ar-SY-AmanyNeural",
+      "paramsLabel": "rate -12%/-8% · trim doux (-52 dB) + -19.5 dB RMS · 128 kbps",
+      "requiresEnv": [],
+      "status": "ready",
+      "noteFr": "Voix féminine très articulée sur les consonnes pharyngales et emphatiques, rognée et normalisée."
+    },
+    {
+      "id": "gemini-tts",
+      "label": "Gemini TTS Kore (Réf. Live)",
+      "provider": "Google Gemini TTS (v1beta)",
+      "voice": "Kore (gemini-3.8-flash-lite-tts / gemini-3.8-flash-tts)",
+      "paramsLabel": "prompt Live Fusha enfant · WAV 24k -> trim doux (-52 dB) + -19.5 dB RMS · MP3 128 kbps",
+      "requiresEnv": [
+        "GEMINI_API_KEY"
+      ],
+      "status": "ready",
+      "noteFr": "Moteur et voix Kore identiques à l’ancienne version Live (الفصحى pure pour enfant), compilés en MP3 statiques 100 % hors ligne."
+    },
+    {
+      "id": "google-cloud-tts",
+      "label": "Google Cloud TTS (ar-XA)",
+      "provider": "Google Cloud Text-to-Speech",
+      "voice": "ar-XA-Wavenet-A",
+      "paramsLabel": "speakingRate 0.88/0.92 · trim doux + -19.5 dB RMS · MP3 128 kbps",
+      "requiresEnv": [
+        "GOOGLE_TTS_API_KEY"
+      ],
+      "status": "missing_api_key",
+      "noteFr": "Voix arabe standard officielle Google Cloud (WaveNet / Chirp 3 HD), très stable pour la pédagogie. Non généré ici : variable(s) GOOGLE_TTS_API_KEY absente(s)."
+    },
+    {
+      "id": "azure-tts",
+      "label": "Azure Neural TTS (SSML)",
+      "provider": "Microsoft Azure Speech",
+      "voice": "ar-SA-ZariyahNeural",
+      "paramsLabel": "SSML rate -12% · 24kHz-96k -> trim doux + -19.5 dB RMS · MP3 128 kbps",
+      "requiresEnv": [
+        "AZURE_SPEECH_KEY",
+        "AZURE_SPEECH_REGION"
+      ],
+      "status": "missing_api_key",
+      "noteFr": "API officielle Azure avec SSML complet et droits commerciaux explicites. Non généré ici : variable(s) AZURE_SPEECH_KEY + AZURE_SPEECH_REGION absente(s)."
+    },
+    {
+      "id": "elevenlabs",
+      "label": "ElevenLabs Multilingual v2",
+      "provider": "ElevenLabs API",
+      "voice": "Multilingual v2",
+      "paramsLabel": "stability 0.72 · speed 0.9 · 44.1kHz -> trim doux + -19.5 dB RMS · MP3 128 kbps",
+      "requiresEnv": [
+        "ELEVENLABS_API_KEY"
+      ],
+      "status": "missing_api_key",
+      "noteFr": "Synthèse très expressive et naturelle (attention à bien vérifier les diacritiques sur syllabes isolées). Non généré ici : variable(s) ELEVENLABS_API_KEY absente(s)."
+    }
+  ],
+  "samples": {
+    "edge-current:alif": {
+      "itemId": "alif",
+      "engineId": "edge-current",
+      "file": "audio-poc/edge-current/alif.mp3",
+      "bytes": 11232,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-current:ba": {
+      "itemId": "ba",
+      "engineId": "edge-current",
+      "file": "audio-poc/edge-current/ba.mp3",
+      "bytes": 11232,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-current:ayn": {
+      "itemId": "ayn",
+      "engineId": "edge-current",
+      "file": "audio-poc/edge-current/ayn.mp3",
+      "bytes": 11232,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-current:dad": {
+      "itemId": "dad",
+      "engineId": "edge-current",
+      "file": "audio-poc/edge-current/dad.mp3",
+      "bytes": 11232,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-current:qaf": {
+      "itemId": "qaf",
+      "engineId": "edge-current",
+      "file": "audio-poc/edge-current/qaf.mp3",
+      "bytes": 11232,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-current:ba_fatha": {
+      "itemId": "ba_fatha",
+      "engineId": "edge-current",
+      "file": "audio-poc/edge-current/ba_fatha.mp3",
+      "bytes": 11232,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-current:ba_kasra": {
+      "itemId": "ba_kasra",
+      "engineId": "edge-current",
+      "file": "audio-poc/edge-current/ba_kasra.mp3",
+      "bytes": 11232,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-current:ba_damma": {
+      "itemId": "ba_damma",
+      "engineId": "edge-current",
+      "file": "audio-poc/edge-current/ba_damma.mp3",
+      "bytes": 11232,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-current:asad": {
+      "itemId": "asad",
+      "engineId": "edge-current",
+      "file": "audio-poc/edge-current/asad.mp3",
+      "bytes": 11232,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-current:shams": {
+      "itemId": "shams",
+      "engineId": "edge-current",
+      "file": "audio-poc/edge-current/shams.mp3",
+      "bytes": 11232,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-current:kitab": {
+      "itemId": "kitab",
+      "engineId": "edge-current",
+      "file": "audio-poc/edge-current/kitab.mp3",
+      "bytes": 11232,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-current:qamar": {
+      "itemId": "qamar",
+      "engineId": "edge-current",
+      "file": "audio-poc/edge-current/qamar.mp3",
+      "bytes": 11232,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-current:sent_ba": {
+      "itemId": "sent_ba",
+      "engineId": "edge-current",
+      "file": "audio-poc/edge-current/sent_ba.mp3",
+      "bytes": 30672,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-current:sent_alpha": {
+      "itemId": "sent_alpha",
+      "engineId": "edge-current",
+      "file": "audio-poc/edge-current/sent_alpha.mp3",
+      "bytes": 31824,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-sana-clean:alif": {
+      "itemId": "alif",
+      "engineId": "edge-sana-clean",
+      "file": "audio-poc/edge-sana-clean/alif.mp3",
+      "bytes": 11565,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-sana-clean:ba": {
+      "itemId": "ba",
+      "engineId": "edge-sana-clean",
+      "file": "audio-poc/edge-sana-clean/ba.mp3",
+      "bytes": 11565,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-sana-clean:ayn": {
+      "itemId": "ayn",
+      "engineId": "edge-sana-clean",
+      "file": "audio-poc/edge-sana-clean/ayn.mp3",
+      "bytes": 12717,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-sana-clean:dad": {
+      "itemId": "dad",
+      "engineId": "edge-sana-clean",
+      "file": "audio-poc/edge-sana-clean/dad.mp3",
+      "bytes": 8109,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-sana-clean:qaf": {
+      "itemId": "qaf",
+      "engineId": "edge-sana-clean",
+      "file": "audio-poc/edge-sana-clean/qaf.mp3",
+      "bytes": 7725,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-sana-clean:ba_fatha": {
+      "itemId": "ba_fatha",
+      "engineId": "edge-sana-clean",
+      "file": "audio-poc/edge-sana-clean/ba_fatha.mp3",
+      "bytes": 4653,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-sana-clean:ba_kasra": {
+      "itemId": "ba_kasra",
+      "engineId": "edge-sana-clean",
+      "file": "audio-poc/edge-sana-clean/ba_kasra.mp3",
+      "bytes": 6573,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-sana-clean:ba_damma": {
+      "itemId": "ba_damma",
+      "engineId": "edge-sana-clean",
+      "file": "audio-poc/edge-sana-clean/ba_damma.mp3",
+      "bytes": 7341,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-sana-clean:asad": {
+      "itemId": "asad",
+      "engineId": "edge-sana-clean",
+      "file": "audio-poc/edge-sana-clean/asad.mp3",
+      "bytes": 11949,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-sana-clean:shams": {
+      "itemId": "shams",
+      "engineId": "edge-sana-clean",
+      "file": "audio-poc/edge-sana-clean/shams.mp3",
+      "bytes": 12717,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-sana-clean:kitab": {
+      "itemId": "kitab",
+      "engineId": "edge-sana-clean",
+      "file": "audio-poc/edge-sana-clean/kitab.mp3",
+      "bytes": 11949,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-sana-clean:qamar": {
+      "itemId": "qamar",
+      "engineId": "edge-sana-clean",
+      "file": "audio-poc/edge-sana-clean/qamar.mp3",
+      "bytes": 10029,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-sana-clean:sent_ba": {
+      "itemId": "sent_ba",
+      "engineId": "edge-sana-clean",
+      "file": "audio-poc/edge-sana-clean/sent_ba.mp3",
+      "bytes": 64557,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-sana-clean:sent_alpha": {
+      "itemId": "sent_alpha",
+      "engineId": "edge-sana-clean",
+      "file": "audio-poc/edge-sana-clean/sent_alpha.mp3",
+      "bytes": 68781,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-zariyah:alif": {
+      "itemId": "alif",
+      "engineId": "edge-zariyah",
+      "file": "audio-poc/edge-zariyah/alif.mp3",
+      "bytes": 8877,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-zariyah:ba": {
+      "itemId": "ba",
+      "engineId": "edge-zariyah",
+      "file": "audio-poc/edge-zariyah/ba.mp3",
+      "bytes": 9645,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-zariyah:ayn": {
+      "itemId": "ayn",
+      "engineId": "edge-zariyah",
+      "file": "audio-poc/edge-zariyah/ayn.mp3",
+      "bytes": 11181,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-zariyah:dad": {
+      "itemId": "dad",
+      "engineId": "edge-zariyah",
+      "file": "audio-poc/edge-zariyah/dad.mp3",
+      "bytes": 9645,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-zariyah:qaf": {
+      "itemId": "qaf",
+      "engineId": "edge-zariyah",
+      "file": "audio-poc/edge-zariyah/qaf.mp3",
+      "bytes": 8493,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-zariyah:ba_fatha": {
+      "itemId": "ba_fatha",
+      "engineId": "edge-zariyah",
+      "file": "audio-poc/edge-zariyah/ba_fatha.mp3",
+      "bytes": 6189,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-zariyah:ba_kasra": {
+      "itemId": "ba_kasra",
+      "engineId": "edge-zariyah",
+      "file": "audio-poc/edge-zariyah/ba_kasra.mp3",
+      "bytes": 5805,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-zariyah:ba_damma": {
+      "itemId": "ba_damma",
+      "engineId": "edge-zariyah",
+      "file": "audio-poc/edge-zariyah/ba_damma.mp3",
+      "bytes": 10029,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-zariyah:asad": {
+      "itemId": "asad",
+      "engineId": "edge-zariyah",
+      "file": "audio-poc/edge-zariyah/asad.mp3",
+      "bytes": 13101,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-zariyah:shams": {
+      "itemId": "shams",
+      "engineId": "edge-zariyah",
+      "file": "audio-poc/edge-zariyah/shams.mp3",
+      "bytes": 11565,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-zariyah:kitab": {
+      "itemId": "kitab",
+      "engineId": "edge-zariyah",
+      "file": "audio-poc/edge-zariyah/kitab.mp3",
+      "bytes": 13485,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-zariyah:qamar": {
+      "itemId": "qamar",
+      "engineId": "edge-zariyah",
+      "file": "audio-poc/edge-zariyah/qamar.mp3",
+      "bytes": 10029,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-zariyah:sent_ba": {
+      "itemId": "sent_ba",
+      "engineId": "edge-zariyah",
+      "file": "audio-poc/edge-zariyah/sent_ba.mp3",
+      "bytes": 61485,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-zariyah:sent_alpha": {
+      "itemId": "sent_alpha",
+      "engineId": "edge-zariyah",
+      "file": "audio-poc/edge-zariyah/sent_alpha.mp3",
+      "bytes": 66093,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-amany:alif": {
+      "itemId": "alif",
+      "engineId": "edge-amany",
+      "file": "audio-poc/edge-amany/alif.mp3",
+      "bytes": 13485,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-amany:ba": {
+      "itemId": "ba",
+      "engineId": "edge-amany",
+      "file": "audio-poc/edge-amany/ba.mp3",
+      "bytes": 10413,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-amany:ayn": {
+      "itemId": "ayn",
+      "engineId": "edge-amany",
+      "file": "audio-poc/edge-amany/ayn.mp3",
+      "bytes": 10413,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-amany:dad": {
+      "itemId": "dad",
+      "engineId": "edge-amany",
+      "file": "audio-poc/edge-amany/dad.mp3",
+      "bytes": 11949,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-amany:qaf": {
+      "itemId": "qaf",
+      "engineId": "edge-amany",
+      "file": "audio-poc/edge-amany/qaf.mp3",
+      "bytes": 7725,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-amany:ba_fatha": {
+      "itemId": "ba_fatha",
+      "engineId": "edge-amany",
+      "file": "audio-poc/edge-amany/ba_fatha.mp3",
+      "bytes": 10029,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-amany:ba_kasra": {
+      "itemId": "ba_kasra",
+      "engineId": "edge-amany",
+      "file": "audio-poc/edge-amany/ba_kasra.mp3",
+      "bytes": 10413,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-amany:ba_damma": {
+      "itemId": "ba_damma",
+      "engineId": "edge-amany",
+      "file": "audio-poc/edge-amany/ba_damma.mp3",
+      "bytes": 9645,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-amany:asad": {
+      "itemId": "asad",
+      "engineId": "edge-amany",
+      "file": "audio-poc/edge-amany/asad.mp3",
+      "bytes": 12717,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-amany:shams": {
+      "itemId": "shams",
+      "engineId": "edge-amany",
+      "file": "audio-poc/edge-amany/shams.mp3",
+      "bytes": 13101,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-amany:kitab": {
+      "itemId": "kitab",
+      "engineId": "edge-amany",
+      "file": "audio-poc/edge-amany/kitab.mp3",
+      "bytes": 11181,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-amany:qamar": {
+      "itemId": "qamar",
+      "engineId": "edge-amany",
+      "file": "audio-poc/edge-amany/qamar.mp3",
+      "bytes": 13101,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-amany:sent_ba": {
+      "itemId": "sent_ba",
+      "engineId": "edge-amany",
+      "file": "audio-poc/edge-amany/sent_ba.mp3",
+      "bytes": 48813,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "edge-amany:sent_alpha": {
+      "itemId": "sent_alpha",
+      "engineId": "edge-amany",
+      "file": "audio-poc/edge-amany/sent_alpha.mp3",
+      "bytes": 50733,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "gemini-tts:alif": {
+      "itemId": "alif",
+      "engineId": "gemini-tts",
+      "file": "audio-poc/gemini-tts/alif.mp3",
+      "bytes": 58640,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "gemini-tts:ba": {
+      "itemId": "ba",
+      "engineId": "gemini-tts",
+      "file": "audio-poc/gemini-tts/ba.mp3",
+      "bytes": 74000,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "gemini-tts:ayn": {
+      "itemId": "ayn",
+      "engineId": "gemini-tts",
+      "file": "audio-poc/gemini-tts/ayn.mp3",
+      "bytes": 71600,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "gemini-tts:dad": {
+      "itemId": "dad",
+      "engineId": "gemini-tts",
+      "file": "audio-poc/gemini-tts/dad.mp3",
+      "bytes": 73520,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "gemini-tts:qaf": {
+      "itemId": "qaf",
+      "engineId": "gemini-tts",
+      "file": "audio-poc/gemini-tts/qaf.mp3",
+      "bytes": 51440,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "gemini-tts:ba_fatha": {
+      "itemId": "ba_fatha",
+      "engineId": "gemini-tts",
+      "file": "audio-poc/gemini-tts/ba_fatha.mp3",
+      "bytes": 42320,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "gemini-tts:ba_kasra": {
+      "itemId": "ba_kasra",
+      "engineId": "gemini-tts",
+      "file": "audio-poc/gemini-tts/ba_kasra.mp3",
+      "bytes": 39920,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "gemini-tts:ba_damma": {
+      "itemId": "ba_damma",
+      "engineId": "gemini-tts",
+      "file": "audio-poc/gemini-tts/ba_damma.mp3",
+      "bytes": 38960,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "gemini-tts:asad": {
+      "itemId": "asad",
+      "engineId": "gemini-tts",
+      "file": "audio-poc/gemini-tts/asad.mp3",
+      "bytes": 68240,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "gemini-tts:shams": {
+      "itemId": "shams",
+      "engineId": "gemini-tts",
+      "file": "audio-poc/gemini-tts/shams.mp3",
+      "bytes": 72560,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "gemini-tts:kitab": {
+      "itemId": "kitab",
+      "engineId": "gemini-tts",
+      "file": "audio-poc/gemini-tts/kitab.mp3",
+      "bytes": 68240,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "gemini-tts:qamar": {
+      "itemId": "qamar",
+      "engineId": "gemini-tts",
+      "file": "audio-poc/gemini-tts/qamar.mp3",
+      "bytes": 57200,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "gemini-tts:sent_ba": {
+      "itemId": "sent_ba",
+      "engineId": "gemini-tts",
+      "file": "audio-poc/gemini-tts/sent_ba.mp3",
+      "bytes": 267920,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    },
+    "gemini-tts:sent_alpha": {
+      "itemId": "sent_alpha",
+      "engineId": "gemini-tts",
+      "file": "audio-poc/gemini-tts/sent_alpha.mp3",
+      "bytes": 365360,
+      "durationSec": null,
+      "leadingSilenceSec": null,
+      "meanVolumeDb": null,
+      "maxVolumeDb": null,
+      "format": "mp3"
+    }
+  }
+}

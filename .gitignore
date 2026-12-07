@@ -6,3 +6,19 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Fichiers temporaires de generation audio
+/public/audio/**/*.raw.*.wav
+/public/audio/**/*.tmp.*
+
+# Configuration Android locale
+/android/local.properties
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Variantes audio non retenues dans le manifeste
+/public/audio/ar/vowels/ar_vowel_08_dal_damma_6b2e6e3d.mp3
+/public/audio/ar/vowels/ar_vowel_09_dhal_fatha_c4ef5ecb.mp3

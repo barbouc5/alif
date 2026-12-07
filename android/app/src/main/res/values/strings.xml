@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Alif et Cie</string>
+    <string name="title_activity_main">Alif et Cie</string>
+    <string name="package_name">com.alif.compagnie</string>
+    <string name="custom_url_scheme">com.alif.compagnie</string>
+</resources>

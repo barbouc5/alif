@@ -113,6 +113,46 @@ function computeFingerprint(item: AudioInventoryItem, voiceCfg: VoiceConfig): st
   return crypto.createHash('sha256').update(payload, 'utf8').digest('hex').slice(0, 16);
 }
 
+function isCompatibleAudioEntry(
+  item: AudioInventoryItem,
+  voiceCfg: VoiceConfig,
+  entry: AudioManifestEntry
+): boolean {
+  if (
+    entry.voice !== voiceCfg.voice ||
+    entry.text !== item.text ||
+    entry.lang !== item.lang ||
+    entry.type !== item.type
+  ) {
+    return false;
+  }
+
+  const models = getEngine(voiceCfg) === 'gemini-tts'
+    ? Array.from(new Set([
+        voiceCfg.model || GEMINI_DEFAULT_MODELS[0],
+        ...GEMINI_DEFAULT_MODELS,
+        'gemini-3.1-flash-tts-preview',
+        'gemini-2.5-pro-preview-tts',
+        'gemini-2.5-flash-preview-tts',
+      ]))
+    : [voiceCfg.model];
+
+  return models.some((model) => {
+    const hash = computeFingerprint(item, {
+      ...voiceCfg,
+      model,
+    });
+
+    const relFile = path.posix.join(
+      'audio',
+      item.subDir,
+      `${item.id}_${hash.slice(0, 8)}.mp3`
+    );
+
+    return entry.hash === hash && entry.file === relFile;
+  });
+}
+
 async function verifyRequiredEdgeVoices(requiredVoices: string[]): Promise<void> {
   if (requiredVoices.length === 0) return;
   const controller = new AbortController();
@@ -332,7 +372,7 @@ function printCheckReport(
     const absFile = path.resolve(publicRootAbs, entry.file);
     expectedFiles.add(absFile);
 
-    if (entry.hash !== expectedHash || entry.voice !== voiceCfg.voice || entry.file !== expectedRel) {
+    if (!isCompatibleAudioEntry(item, voiceCfg, entry)) {
       outdated++;
       console.error(
         `[OBSOLÈTE] ${item.key} (actuel: ${entry.voice}, attendu: ${voiceCfg.voice})`
@@ -436,9 +476,9 @@ async function main() {
       continue;
     }
 
-    if (!forceAll && prev && prev.hash === hash && prev.voice === voiceCfg.voice && prev.file === relFile && targetCheck.ok) {
+    if (!forceAll && prev && isCompatibleAudioEntry(item, voiceCfg, prev) && nextEntries[item.key]) {
       skippedFromManifest++;
-      nextEntries[item.key] = { ...prev, bytes: targetCheck.bytes };
+      nextEntries[item.key] = { ...nextEntries[item.key] };
       continue;
     }
 

@@ -306,8 +306,16 @@ export async function synthesizeGeminiWav(
               role: 'user',
               parts: [
                 {
-                  text: opts.text,
-                  speechMetadata: { style: buildGeminiArabicStylePrompt(opts.category) },
+                  ...(model.startsWith('gemini-3.8-')
+                    ? {
+                        text: opts.text,
+                        speechMetadata: {
+                          style: buildGeminiArabicStylePrompt(opts.category),
+                        },
+                      }
+                    : {
+                        text: `${buildGeminiArabicStylePrompt(opts.category)}\n\n${opts.text}`,
+                      }),
                 },
               ],
             },
