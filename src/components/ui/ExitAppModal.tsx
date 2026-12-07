@@ -1,0 +1,122 @@
+import React from 'react';
+import { LogOut, Play, Power, X } from 'lucide-react';
+
+interface ExitAppModalProps {
+  mode: 'confirm' | 'closed' | null;
+  onCancel: () => void;
+  onConfirmExit: () => void;
+  onReopen: () => void;
+}
+
+export const ExitAppModal: React.FC<ExitAppModalProps> = ({
+  mode,
+  onCancel,
+  onConfirmExit,
+  onReopen,
+}) => {
+  if (!mode) return null;
+
+  if (mode === 'closed') {
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="exit-closed-title"
+        className="fixed inset-0 z-[100] bg-[#F7F9FC] flex flex-col items-center justify-center p-6 text-center"
+      >
+        <div className="w-full max-w-sm bg-white border border-[#E2E8F0] rounded-3xl shadow-xl p-6 flex flex-col items-center gap-4">
+          <img
+            src="/alif-mba-icon-192.png"
+            alt="Alif & MBA"
+            className="w-20 h-20 rounded-2xl shadow-md object-cover"
+          />
+          <div className="space-y-1.5">
+            <h2
+              id="exit-closed-title"
+              className="font-display text-2xl font-bold text-[#0F172A]"
+            >
+              À bientôt !
+            </h2>
+            <p className="text-sm text-[#475569] leading-relaxed">
+              Ta progression et tes étoiles sont enregistrées. Tu peux maintenant fermer
+              l’onglet ou appuyer sur le bouton Accueil de la tablette.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onReopen}
+            className="w-full min-h-[50px] px-5 py-3 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-colors active:scale-[0.98]"
+          >
+            <Play className="w-4 h-4 fill-current shrink-0" />
+            <span>Rouvrir Alif &amp; MBA</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="exit-confirm-title"
+      className="fixed inset-0 z-[90] bg-[#0F172A]/45 backdrop-blur-[2px] flex items-center justify-center p-4"
+      onClick={onCancel}
+    >
+      <div
+        className="w-full max-w-sm bg-white border border-[#E2E8F0] rounded-3xl shadow-2xl p-5 sm:p-6 flex flex-col items-center text-center gap-4 relative"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={onCancel}
+          aria-label="Annuler"
+          className="absolute top-3 right-3 min-w-[44px] min-h-[44px] rounded-xl text-[#64748B] hover:bg-[#F1F5F9] flex items-center justify-center transition-colors"
+        >
+          <X className="w-5 h-5" />
+        </button>
+
+        <div className="relative">
+          <img
+            src="/alif-mba-icon-192.png"
+            alt="Alif & MBA"
+            className="w-16 h-16 rounded-2xl shadow-sm object-cover"
+          />
+          <span className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-[#FEF2F2] border-2 border-white text-[#DC2626] flex items-center justify-center shadow-sm">
+            <Power className="w-3.5 h-3.5" />
+          </span>
+        </div>
+
+        <div className="space-y-1">
+          <h2
+            id="exit-confirm-title"
+            className="font-display text-xl font-bold text-[#0F172A]"
+          >
+            Quitter Alif &amp; MBA ?
+          </h2>
+          <p className="text-sm text-[#475569]">
+            Ta progression et tes étoiles sont bien enregistrées.
+          </p>
+        </div>
+
+        <div className="w-full flex flex-col sm:flex-row gap-2.5 pt-1">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="flex-1 min-h-[48px] px-4 py-2.5 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold text-sm transition-colors active:scale-[0.98]"
+          >
+            Continuer
+          </button>
+          <button
+            type="button"
+            onClick={onConfirmExit}
+            className="flex-1 min-h-[48px] px-4 py-2.5 rounded-2xl bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] text-[#DC2626] font-bold text-sm inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.98]"
+          >
+            <LogOut className="w-4 h-4 shrink-0" />
+            <span>Fermer</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

@@ -5,6 +5,7 @@ import {
   Home,
   Mic,
   Palette,
+  Power,
   SlidersHorizontal,
   Star,
   Volume2,
@@ -26,7 +27,9 @@ import { AlphabetOrderGame } from './components/games/AlphabetOrderGame';
 import { DrawMissingLetterGame } from './components/games/DrawMissingLetterGame';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { SettingsPanel } from './components/ui/SettingsPanel';
+import { ExitAppModal } from './components/ui/ExitAppModal';
 import { playSoundEffect, stopSpeech, warmAudioManifest } from './utils/soundEngine';
+import { requestAppExit } from './utils/appExit';
 
 const NAV_ITEMS: Array<{
   id: AppSection;
@@ -48,6 +51,16 @@ const AppShell: React.FC = () => {
   const [traceLetterId, setTraceLetterId] = useState<string | undefined>(undefined);
   const [huntChapter, setHuntChapter] = useState<number | 'all'>(1);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [exitModalMode, setExitModalMode] = useState<'confirm' | 'closed' | null>(null);
+
+  const handleConfirmExit = async () => {
+    const result = await requestAppExit();
+    if (result === 'fallback-screen') {
+      setExitModalMode('closed');
+    } else {
+      setExitModalMode(null);
+    }
+  };
 
   useEffect(() => {
     warmAudioManifest();
@@ -76,13 +89,19 @@ const AppShell: React.FC = () => {
       {/* Compact Single-Row Top Bar (52px on tablet landscape/desktop, 48px on portrait) */}
       <header className="shrink-0 bg-white border-b border-[#E2E8F0]">
         <div className="max-w-6xl mx-auto px-2.5 sm:px-4 h-[48px] md:h-[52px] flex items-center justify-between gap-2">
-          {/* Zone 1: Brand Wordmark */}
+          {/* Zone 1: Brand Icon + Wordmark */}
           <button
             type="button"
             onClick={() => handleNavigate('home')}
-            className="font-display text-base sm:text-lg font-bold tracking-tight text-[#0F172A] whitespace-nowrap shrink-0 min-h-[44px] px-1 flex items-center"
+            className="font-display text-base sm:text-lg font-bold tracking-tight text-[#0F172A] whitespace-nowrap shrink-0 min-h-[44px] px-1 flex items-center gap-2"
           >
-            Alif &amp; MBA
+            <img
+              src="/alif-mba-icon-144.png"
+              alt=""
+              aria-hidden="true"
+              className="w-7 h-7 rounded-lg shadow-xs object-cover shrink-0"
+            />
+            <span>Alif &amp; MBA</span>
           </button>
 
           {/* Zone 2: Landscape Tablet & Desktop Single-Row Nav */}
@@ -151,6 +170,16 @@ const AppShell: React.FC = () => {
             >
               <SlidersHorizontal className="w-4 h-4 text-[#0284C7] shrink-0" />
               <span className="hidden lg:inline">Réglages</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setExitModalMode('confirm')}
+              aria-label="Fermer l'application"
+              title="Fermer l'application"
+              className="min-h-[44px] min-w-[44px] rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#FEF2F2] hover:border-[#FECACA] text-[#475569] hover:text-[#DC2626] inline-flex items-center justify-center transition-colors active:scale-[0.97]"
+            >
+              <Power className="w-4 h-4 shrink-0" />
             </button>
           </div>
         </div>
@@ -260,6 +289,17 @@ const AppShell: React.FC = () => {
       <SettingsPanel
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
+        onRequestExit={() => {
+          setIsSettingsOpen(false);
+          setExitModalMode('confirm');
+        }}
+      />
+
+      <ExitAppModal
+        mode={exitModalMode}
+        onCancel={() => setExitModalMode(null)}
+        onConfirmExit={handleConfirmExit}
+        onReopen={() => setExitModalMode(null)}
       />
     </div>
   );

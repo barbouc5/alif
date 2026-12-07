@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Award, RotateCcw, Star, Volume2, VolumeX } from 'lucide-react';
+import { Award, Power, RotateCcw, Star, Volume2, VolumeX } from 'lucide-react';
 import { useProgress } from '../../context/ProgressContext';
 import { getExplorerRank, TREASURE_STICKERS } from '../../data/arabicCurriculum';
 import { playSoundEffect, stopSpeech } from '../../utils/soundEngine';
@@ -10,9 +10,14 @@ import { SlidingPanel } from './SlidingPanel';
 interface SettingsPanelProps {
   isOpen: boolean;
   onClose: () => void;
+  onRequestExit?: () => void;
 }
 
-export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose }) => {
+export const SettingsPanel: React.FC<SettingsPanelProps> = ({
+  isOpen,
+  onClose,
+  onRequestExit,
+}) => {
   const { progress, toggleSound, resetProgress } = useProgress();
   const [confirmReset, setConfirmReset] = useState(false);
   const rank = getExplorerRank(progress.totalEarnedStars);
@@ -103,17 +108,30 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
           <PWAInstallButton variant="primary" />
         </div>
 
-        {/* Protected Progress Reset */}
-        <div className="border-t border-[#E2E8F0] pt-4">
+        {/* Protected Progress Reset & Exit App */}
+        <div className="border-t border-[#E2E8F0] pt-4 space-y-3">
           {!confirmReset ? (
-            <button
-              type="button"
-              onClick={() => setConfirmReset(true)}
-              className="min-h-[46px] px-4 py-2 rounded-xl border border-[#E2E8F0] hover:bg-[#FEF2F2] hover:border-[#FCA5A5] text-xs font-semibold text-[#64748B] hover:text-[#B91C1C] inline-flex items-center gap-2 transition-colors"
-            >
-              <RotateCcw className="w-4 h-4 shrink-0" />
-              <span>Réinitialiser toute la progression</span>
-            </button>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmReset(true)}
+                className="min-h-[46px] px-4 py-2 rounded-xl border border-[#E2E8F0] hover:bg-[#FEF2F2] hover:border-[#FCA5A5] text-xs font-semibold text-[#64748B] hover:text-[#B91C1C] inline-flex items-center gap-2 transition-colors"
+              >
+                <RotateCcw className="w-4 h-4 shrink-0" />
+                <span>Réinitialiser la progression</span>
+              </button>
+
+              {onRequestExit && (
+                <button
+                  type="button"
+                  onClick={onRequestExit}
+                  className="min-h-[46px] px-4 py-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-xs font-bold text-[#DC2626] inline-flex items-center gap-2 transition-colors active:scale-[0.98]"
+                >
+                  <Power className="w-4 h-4 shrink-0" />
+                  <span>Fermer l’application</span>
+                </button>
+              )}
+            </div>
           ) : (
             <div className="bg-[#FEF2F2] border border-[#FCA5A5] rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold text-[#991B1B]">

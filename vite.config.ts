@@ -16,6 +16,11 @@ export default defineConfig(() => {
           'favicon.ico',
           'favicon-32x32.png',
           'favicon-48x48.png',
+          'alif-mba-apple-touch-icon.png',
+          'alif-mba-icon-144.png',
+          'alif-mba-icon-192.png',
+          'alif-mba-icon-512.png',
+          'alif-mba-icon-maskable-512.png',
           'apple-touch-icon.png',
           'pwa-192x192.png',
           'pwa-512x512.png',
@@ -34,19 +39,25 @@ export default defineConfig(() => {
           lang: 'fr',
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: '/alif-mba-icon-144.png',
+              sizes: '144x144',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: '/alif-mba-icon-192.png',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png',
+              src: '/alif-mba-icon-512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: '/alif-mba-icon-maskable-512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
@@ -64,11 +75,11 @@ export default defineConfig(() => {
             {
               urlPattern: ({ url, sameOrigin }) =>
                 sameOrigin &&
-                (url.pathname.startsWith('/src/assets/') ||
-                  /\.(?:png|jpg|jpeg|svg|webp|ico)$/i.test(url.pathname)),
+                url.pathname.startsWith('/src/assets/') &&
+                /\.(?:png|jpg|jpeg|svg|webp)$/i.test(url.pathname),
               handler: 'CacheFirst',
               options: {
-                cacheName: 'app-images-cache',
+                cacheName: 'app-images-cache-v2',
                 expiration: {
                   maxEntries: 60,
                   maxAgeSeconds: 60 * 60 * 24 * 90,
