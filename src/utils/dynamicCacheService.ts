@@ -1,7 +1,9 @@
-import { normalizeAudioText } from './audioInventory';
-import { normalizeArabicKey } from './alifWordBank';
+import { ARABIC_LETTERS, ArabicLetter } from '../data/arabicCurriculum';
+import { AudioManifest, normalizeAudioText } from './audioInventory';
+import { AlifVisualKind, AlifWordEntry, normalizeArabicKey } from './alifWordBank';
 import { requestCloseLiveSession, resolveLiveApiUrl } from './audioModeConfig';
 import { DottedOutlineGeometry, sanitizeDynamicOutline } from './drawingOutlineShapes';
+import { findStaticAudioForWord, findStaticVisualForWord } from './staticResourceService';
 
 /**
  * Persistent Runtime Cache Service for dynamically generated pedagogical resources.
@@ -84,6 +86,28 @@ export interface DynamicCacheStats {
   totalBytes: number;
   maxTotalBytes: number;
   persistentBackend: 'indexeddb' | 'memory';
+}
+
+export interface DynamicWordResourceState {
+  record: DynamicWordRecord;
+  hasExactVisual: boolean;
+  visualSource: 'static' | 'cache' | 'none';
+  hasAudio: boolean;
+  audioSource: 'static' | 'cache' | 'none';
+  isComplete: boolean;
+  visual: AlifVisualKind;
+  customOutline?: DottedOutlineGeometry;
+  audioUrl?: string;
+  audioByteLength?: number;
+  canonicalArabicWord: string;
+  entry: AlifWordEntry;
+}
+
+export interface DynamicCacheDetailedStats extends DynamicCacheStats {
+  completeWordCount: number;
+  usableWithoutAudioCount: number;
+  pendingVisualCount: number;
+  pendingAudioCount: number;
 }
 
 export interface CachedAudioHandle {
@@ -679,6 +703,211 @@ export async function enforceDynamicCacheLimits(): Promise<void> {
   }
 }
 
+export async function getAllCachedDynamicSvgs(): Promise<DynamicSvgRecord[]> {
+  const db = await openCacheDb();
+  const all = db
+    ? await idbGetAll<DynamicSvgRecord>(db, STORE_SVGS)
+    : Array.from(memorySvgs.values());
+  return all.sort((a, b) => b.lastUsedAt - a.lastUsedAt);
+}
+
+export async function getAllCachedDynamicAudios(): Promise<DynamicAudioRecord[]> {
+  const db = await openCacheDb();
+  const all = db
+    ? await idbGetAll<DynamicAudioRecord>(db, STORE_AUDIOS)
+    : Array.from(memoryAudios.values());
+  return all.sort((a, b) => b.lastUsedAt - a.lastUsedAt);
+}
+
+function stripTrailingCaseEnding(text: string): string {
+  return normalizeAudioText(text).replace(/[\u064B-\u0650]+$/, '');
+}
+
+function hydrateWordRecordFromMaps(
+  record: DynamicWordRecord,
+  letter: ArabicLetter,
+  manifest: AudioManifest | null,
+  svgById: Map<string, DynamicSvgRecord>,
+  audioById: Map<string, DynamicAudioRecord>,
+  audioByNoTail: Map<string, DynamicAudioRecord>
+): DynamicWordResourceState {
+  const fallbackVisual: AlifVisualKind = { type: 'story', id: letter.illustrationId };
+
+  // 1. Visual resolution (strictly exact match: static catalog -> cached dynamic SVG -> none)
+  let visual: AlifVisualKind = fallbackVisual;
+  let customOutline: DottedOutlineGeometry | undefined;
+  let visualSource: 'static' | 'cache' | 'none' = 'none';
+  let hasExactVisual = false;
+
+  const staticVisual = findStaticVisualForWord(record.arabicWord, record.visualToken);
+  if (staticVisual) {
+    visual = staticVisual.visual;
+    visualSource = 'static';
+    hasExactVisual = true;
+  } else {
+    const svgRec = svgById.get(buildDynamicSvgId(record.arabicWord));
+    if (svgRec) {
+      const safeOutline = sanitizeDynamicOutline(svgRec.outline);
+      if (safeOutline) {
+        customOutline = safeOutline;
+        visualSource = 'cache';
+        hasExactVisual = true;
+      }
+    }
+  }
+
+  // 2. Audio resolution (strictly exact match: static MP3 -> cached dynamic Kore audio -> none)
+  let audioSource: 'static' | 'cache' | 'none' = 'none';
+  let hasAudio = false;
+  let audioUrl: string | undefined;
+  let audioByteLength: number | undefined;
+  let canonicalArabicWord = record.arabicWord;
+
+  const staticAudio = findStaticAudioForWord(record.arabicWord, manifest);
+  if (staticAudio) {
+    audioSource = 'static';
+    hasAudio = true;
+    canonicalArabicWord = staticAudio.canonicalWordText;
+    audioByteLength = staticAudio.entry.bytes;
+  } else {
+    const exactId = buildDynamicAudioId(record.arabicWord);
+    const dynamicAudio =
+      audioById.get(exactId) || audioByNoTail.get(stripTrailingCaseEnding(record.arabicWord));
+    if (dynamicAudio && dynamicAudio.data && dynamicAudio.data.byteLength >= 64) {
+      audioSource = 'cache';
+      hasAudio = true;
+      canonicalArabicWord = dynamicAudio.arabicWord;
+      audioByteLength = dynamicAudio.byteLength;
+      audioUrl = getOrCreateObjectUrl(dynamicAudio.id, dynamicAudio.data, dynamicAudio.mimeType);
+    }
+  }
+
+  const isComplete = hasExactVisual && hasAudio;
+
+  const entry: AlifWordEntry = {
+    id: `dyn:${letter.id}:${record.normalizedArabic}`,
+    arabicWord: canonicalArabicWord,
+    french: record.french,
+    visual,
+    ...(customOutline ? { customOutline } : {}),
+    source: audioSource === 'static' ? 'mp3' : 'gemini-live',
+    ...(audioUrl ? { audioUrl } : {}),
+    ...(audioByteLength ? { audioByteLength } : {}),
+    hasAudio,
+    hasExactVisual,
+  };
+
+  return {
+    record,
+    hasExactVisual,
+    visualSource,
+    hasAudio,
+    audioSource,
+    isComplete,
+    visual,
+    ...(customOutline ? { customOutline } : {}),
+    ...(audioUrl ? { audioUrl } : {}),
+    ...(audioByteLength ? { audioByteLength } : {}),
+    canonicalArabicWord,
+    entry,
+  };
+}
+
+/**
+ * Hydrates all cached dynamic words for a single letter using ONLY local static + IndexedDB data
+ * (0 network calls). Preserves partial states (validated word with or without SVG / audio).
+ */
+export async function hydrateDynamicWordsForLetter(
+  letter: ArabicLetter,
+  manifest: AudioManifest | null
+): Promise<DynamicWordResourceState[]> {
+  const [words, svgs, audios] = await Promise.all([
+    getCachedDynamicWordsForLetter(letter.id),
+    getAllCachedDynamicSvgs(),
+    getAllCachedDynamicAudios(),
+  ]);
+
+  if (words.length === 0) return [];
+
+  const svgById = new Map<string, DynamicSvgRecord>(svgs.map((s) => [s.id, s]));
+  const audioById = new Map<string, DynamicAudioRecord>(audios.map((a) => [a.id, a]));
+  const audioByNoTail = new Map<string, DynamicAudioRecord>();
+  for (const a of audios) {
+    const k = stripTrailingCaseEnding(a.arabicWord);
+    if (k && !audioByNoTail.has(k)) {
+      audioByNoTail.set(k, a);
+    }
+  }
+
+  return words.map((record) =>
+    hydrateWordRecordFromMaps(record, letter, manifest, svgById, audioById, audioByNoTail)
+  );
+}
+
+/**
+ * Hydrates all cached dynamic words across all letters using ONLY local data (0 network calls).
+ */
+export async function hydrateAllDynamicWords(
+  manifest: AudioManifest | null
+): Promise<DynamicWordResourceState[]> {
+  const [words, svgs, audios] = await Promise.all([
+    getAllCachedDynamicWords(),
+    getAllCachedDynamicSvgs(),
+    getAllCachedDynamicAudios(),
+  ]);
+
+  if (words.length === 0) return [];
+
+  const letterById = new Map<string, ArabicLetter>(ARABIC_LETTERS.map((l) => [l.id, l]));
+  const svgById = new Map<string, DynamicSvgRecord>(svgs.map((s) => [s.id, s]));
+  const audioById = new Map<string, DynamicAudioRecord>(audios.map((a) => [a.id, a]));
+  const audioByNoTail = new Map<string, DynamicAudioRecord>();
+  for (const a of audios) {
+    const k = stripTrailingCaseEnding(a.arabicWord);
+    if (k && !audioByNoTail.has(k)) {
+      audioByNoTail.set(k, a);
+    }
+  }
+
+  return words.map((record) => {
+    const letter = letterById.get(record.letterId) || ARABIC_LETTERS[0];
+    return hydrateWordRecordFromMaps(record, letter, manifest, svgById, audioById, audioByNoTail);
+  });
+}
+
+/**
+ * Fast local-only audio lookup used to seamlessly enable the pronunciation button of an already
+ * displayed word the instant its Kore audio arrives in the background cache.
+ */
+export async function lookupDynamicOrStaticAudioForWord(
+  arabicWord: string,
+  manifest: AudioManifest | null
+): Promise<{
+  source: 'mp3' | 'gemini-live';
+  canonicalArabicWord: string;
+  audioUrl?: string;
+  audioByteLength?: number;
+} | null> {
+  const staticAudio = findStaticAudioForWord(arabicWord, manifest);
+  if (staticAudio) {
+    return {
+      source: 'mp3',
+      canonicalArabicWord: staticAudio.canonicalWordText,
+      audioByteLength: staticAudio.entry.bytes,
+    };
+  }
+  const dynamicAudio = await getCachedDynamicAudio(arabicWord);
+  if (dynamicAudio) {
+    return {
+      source: 'gemini-live',
+      canonicalArabicWord: dynamicAudio.record.arabicWord,
+      audioUrl: dynamicAudio.objectUrl,
+      audioByteLength: dynamicAudio.record.byteLength,
+    };
+  }
+  return null;
+}
+
 // --- Statistics & Safe Deletion ---
 
 export async function getDynamicCacheStats(): Promise<DynamicCacheStats> {
@@ -699,6 +928,39 @@ export async function getDynamicCacheStats(): Promise<DynamicCacheStats> {
     totalBytes,
     maxTotalBytes: cacheConfig.maxTotalBytes,
     persistentBackend: db && usingIndexedDb ? 'indexeddb' : 'memory',
+  };
+}
+
+export async function getDynamicCacheDetailedStats(
+  manifest: AudioManifest | null
+): Promise<DynamicCacheDetailedStats> {
+  const [baseStats, hydrated] = await Promise.all([
+    getDynamicCacheStats(),
+    hydrateAllDynamicWords(manifest),
+  ]);
+
+  let completeWordCount = 0;
+  let usableWithoutAudioCount = 0;
+  let pendingVisualCount = 0;
+  let pendingAudioCount = 0;
+
+  for (const item of hydrated) {
+    if (item.isComplete) completeWordCount += 1;
+    if (!item.hasAudio) {
+      usableWithoutAudioCount += 1;
+      pendingAudioCount += 1;
+    }
+    if (!item.hasExactVisual) {
+      pendingVisualCount += 1;
+    }
+  }
+
+  return {
+    ...baseStats,
+    completeWordCount,
+    usableWithoutAudioCount,
+    pendingVisualCount,
+    pendingAudioCount,
   };
 }
 

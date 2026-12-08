@@ -2,13 +2,13 @@ import { ARABIC_LETTERS } from '../data/arabicCurriculum';
 import { AudioManifest } from './audioInventory';
 import { AlifWordEntry, normalizeArabicKey } from './alifWordBank';
 import { AudioMode } from './audioModeConfig';
-import { getAllCachedDynamicWords } from './dynamicCacheService';
+import { hydrateAllDynamicWords } from './dynamicCacheService';
+import { requestLetterEnrichment } from './dynamicEnrichmentService';
 import {
   buildSessionWordDeck,
-  fetchNextPedagogicalWord,
   markSessionWordSeen,
 } from './pedagogicalContentService';
-import { resolveResourcesForWord, ResourceOrigin } from './resourceResolverService';
+import { ResourceOrigin } from './resourceResolverService';
 
 export type TreasureDifficulty = 'easy' | 'medium' | 'hard';
 
@@ -251,7 +251,7 @@ export async function buildTreasureDeck(params: {
   const count = TREASURE_DIFFICULTIES[difficulty].count;
 
   // Strict offline MP3 mode: zero network calls, zero dependency on dynamic cache
-  if (mode === 'mp3' || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+  if (mode === 'mp3') {
     return buildStaticTreasureDeck({ difficulty, manifest });
   }
 
@@ -270,64 +270,39 @@ export async function buildTreasureDeck(params: {
     return true;
   };
 
-  // 1. Mix in up to 2 persistent cached dynamic words (reused with 0 API calls!)
+  // 1. Mix in cached dynamic words that already have an exact visual/SVG (0 network wait, audio optional!)
   try {
-    const cachedWords = shuffleItems(await getAllCachedDynamicWords());
-    for (const record of cachedWords) {
-      if (chosen.length >= Math.min(2, Math.floor(count / 2)) || signal?.aborted) break;
-      const letter = ARABIC_LETTERS.find((l) => l.id === record.letterId) || ARABIC_LETTERS[0];
-      const resolved = await resolveResourcesForWord({
-        letter,
-        arabicWord: record.arabicWord,
-        french: record.french,
-        manifest,
-        suggestedVisualToken: record.visualToken,
-        mode: 'gemini-live',
-        signal,
-        persistWordMetadata: false,
+    const hydrated = shuffleItems(await hydrateAllDynamicWords(manifest)).filter(
+      (item) => item.hasExactVisual
+    );
+    const maxDynamicSlots = Math.min(hydrated.length, Math.max(2, Math.floor(count / 2)));
+    for (const item of hydrated) {
+      if (chosen.length >= maxDynamicSlots || signal?.aborted) break;
+      const added = tryAdd({
+        entry: item.entry,
+        visualOrigin: item.visualSource === 'static' ? 'static' : 'cache',
+        audioOrigin:
+          item.audioSource === 'static'
+            ? 'static'
+            : item.audioSource === 'cache'
+            ? 'cache'
+            : 'static-fallback',
       });
-      if (resolved && tryAdd({
-        entry: resolved.entry,
-        visualOrigin: resolved.visualOrigin,
-        audioOrigin: resolved.audioOrigin,
-      })) {
-        markSessionWordSeen('treasure-chest', resolved.entry.arabicWord);
+      if (added) {
+        markSessionWordSeen('treasure-chest', item.entry.arabicWord);
       }
     }
   } catch {
     // Graceful fallback if IndexedDB is unavailable
   }
 
-  // 2. Discover 1-2 fresh dynamic words sequentially (prevents Free Tier RPM bursts)
-  const freshTarget = Math.min(2, Math.max(1, count - chosen.length));
-  const randomLetters = shuffleItems(ARABIC_LETTERS).slice(0, freshTarget);
-
-  for (const letter of randomLetters) {
-    if (signal?.aborted) break;
-    const res = await fetchNextPedagogicalWord({
-      scope: 'treasure-chest',
-      letter,
-      manifest,
-      currentArabicWord: null,
-      purpose: 'drawing',
-      mode: 'gemini-live',
-      signal,
-    }).catch(() => ({ word: null, usedFallback: true as const }));
-
-    if (signal?.aborted) break;
-    if (res.word && !res.usedFallback) {
-      tryAdd({
-        entry: res.word,
-        visualOrigin: res.visualOrigin ?? 'static',
-        audioOrigin: res.audioOrigin ?? 'static',
-      });
-    } else if (res.usedFallback) {
-      // Stop additional online calls in this round if service fell back
-      break;
-    }
+  // 2. Trigger fire-and-forget enrichment for ONE letter only (never blocks the game, never all 28 letters)
+  if (!signal?.aborted) {
+    const singleLetter = ARABIC_LETTERS[Math.floor(Math.random() * ARABIC_LETTERS.length)];
+    requestLetterEnrichment(singleLetter, manifest);
   }
 
-  // 3. Complete remaining slots with verified non-repeating static entries (guarantees full valid round)
+  // 3. Complete remaining slots with verified non-repeating static entries (guarantees full valid round immediately)
   if (chosen.length < count) {
     const staticFill = buildSessionWordDeck({
       scope: 'treasure-chest',

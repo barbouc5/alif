@@ -9,6 +9,7 @@ import {
   SlidersHorizontal,
   Star,
   Volume2,
+  VolumeX,
   XCircle,
 } from 'lucide-react';
 import { ARABIC_LETTERS } from '../../data/arabicCurriculum';
@@ -17,6 +18,7 @@ import { AudioManifest } from '../../utils/audioInventory';
 import { AudioMode, useAudioConfig } from '../../utils/audioModeConfig';
 import {
   AlifWordEntry,
+  entryHasAudio,
   extractBaseArabicLetters,
   getAllVerifiedLocalWords,
 } from '../../utils/alifWordBank';
@@ -25,6 +27,7 @@ import {
   fetchNextPedagogicalWord,
   playPedagogicalWord,
   resetLiveServiceCooldown,
+  useLiveWordAudioActivation,
 } from '../../utils/pedagogicalContentService';
 import {
   loadAudioManifest,
@@ -139,8 +142,29 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
 
   const currentWord = deck[idx];
 
+  // Seamlessly activate pronunciation if Kore audio arrives in background without resetting tiles
+  useLiveWordAudioActivation(currentWord?.entry ?? null, manifest, (upgrade) => {
+    setDeck((prev) =>
+      prev.map((item, i) =>
+        i === idx && currentWord && item.entry.id === currentWord.entry.id
+          ? {
+              ...item,
+              entry: {
+                ...item.entry,
+                source: upgrade.source,
+                audioUrl: upgrade.audioUrl,
+                audioByteLength: upgrade.audioByteLength,
+                hasAudio: true,
+              },
+            }
+          : item
+      )
+    );
+  });
+
   const playWordEntry = useCallback(
     (entry: AlifWordEntry) => {
+      if (!entryHasAudio(entry)) return;
       playPedagogicalWord(entry, {
         enabled: progress.soundEnabled,
         fallbackPool: getAllVerifiedLocalWords(manifest),
@@ -440,7 +464,9 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
                   <p className="text-[11px] sm:text-xs font-medium text-[#64748B] truncate">
                     {currentWord.entry.translit ||
                       (currentWord.entry.source === 'gemini-live'
-                        ? 'Mot en ligne · Voix Kore'
+                        ? entryHasAudio(currentWord.entry)
+                          ? 'Mot en ligne · Voix Kore'
+                          : 'Nouveau mot · Audio en attente'
                         : `${currentWord.letters.length} lettres`)}
                   </p>
                   <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A] truncate">
@@ -468,10 +494,25 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
                 <button
                   type="button"
                   onClick={() => playWordEntry(currentWord.entry)}
-                  className="min-h-[48px] inline-flex items-center gap-2 px-4 py-2 bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs sm:text-sm font-bold rounded-2xl transition-colors whitespace-nowrap shrink-0 active:scale-[0.98]"
+                  disabled={!entryHasAudio(currentWord.entry)}
+                  title={
+                    entryHasAudio(currentWord.entry)
+                      ? 'Écouter le mot'
+                      : 'Prononciation en attente de génération'
+                  }
+                  className="min-h-[48px] inline-flex items-center gap-2 px-4 py-2 bg-[#0284C7] hover:bg-[#0369A1] disabled:bg-[#94A3B8] disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold rounded-2xl transition-colors whitespace-nowrap shrink-0 active:scale-[0.98]"
                 >
-                  <Volume2 className="w-5 h-5" />
-                  Écouter
+                  {entryHasAudio(currentWord.entry) ? (
+                    <>
+                      <Volume2 className="w-5 h-5" />
+                      Écouter
+                    </>
+                  ) : (
+                    <>
+                      <VolumeX className="w-5 h-5" />
+                      Audio…
+                    </>
+                  )}
                 </button>
               </div>
             </div>

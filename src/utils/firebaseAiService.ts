@@ -13,6 +13,7 @@ import {
   LiveSession,
   ResponseModality,
   SchemaType,
+  SingleRequestOptions,
   getAI,
   getGenerativeModel,
   getLiveGenerativeModel,
@@ -24,15 +25,60 @@ import {
   ALLOWED_STORY_IDS,
   AlifVisualKind,
   extractBaseArabicLetters,
+  normalizeArabicKey,
   parseVisualToken,
   validateDynamicArabicWord,
 } from './alifWordBank';
 import { DottedOutlineGeometry, sanitizeDynamicOutline } from './drawingOutlineShapes';
 
 /**
+ * Compatibility guard for Android 9 / Amazon Fire OS 7 WebViews (Chromium < 116):
+ * `@firebase/ai@3.1.0` invokes `AbortSignal.any(...)` internally inside `makeRequest`.
+ * Providing a tiny spec-compliant fallback ensures real HTTP `fetch()` cancellation
+ * works cleanly on both modern Android (Redmi) and Fire 7 Kids.
+ */
+function ensureAbortSignalAnySupport(): void {
+  if (
+    typeof AbortSignal === 'undefined' ||
+    typeof AbortController === 'undefined' ||
+    typeof (AbortSignal as unknown as { any?: unknown }).any === 'function'
+  ) {
+    return;
+  }
+
+  (AbortSignal as unknown as { any: (signals: AbortSignal[]) => AbortSignal }).any = (
+    signals: AbortSignal[]
+  ): AbortSignal => {
+    const controller = new AbortController();
+    for (const sig of signals) {
+      if (sig.aborted) {
+        controller.abort((sig as { reason?: unknown }).reason);
+        return controller.signal;
+      }
+    }
+    const cleanups: Array<() => void> = [];
+    const onAbort = (sig: AbortSignal) => () => {
+      for (const fn of cleanups) fn();
+      cleanups.length = 0;
+      if (!controller.signal.aborted) {
+        controller.abort((sig as { reason?: unknown }).reason);
+      }
+    };
+    for (const sig of signals) {
+      const listener = onAbort(sig);
+      sig.addEventListener('abort', listener, { once: true });
+      cleanups.push(() => sig.removeEventListener('abort', listener));
+    }
+    return controller.signal;
+  };
+}
+
+ensureAbortSignalAnySupport();
+
+/**
  * Client-side Firebase AI Logic service (GoogleAIBackend — Gemini Developer API Spark Free Tier)
- * with explicit Firebase App Check integration, per-transport circuit breakers, and structured
- * diagnostics.
+ * with explicit Firebase App Check integration, real HTTP AbortSignal cancellation,
+ * independent per-service circuit breakers, batch word generation, and structured JSON logs.
  *
  * Initialization order (mandatory):
  *   1. `initializeApp(publicWebConfig)`
@@ -79,7 +125,9 @@ export type FirebaseDiagStage =
   | 'appcheck-token'
   | 'request-start'
   | 'request-ok'
+  | 'request-cancelled'
   | 'content-source'
+  | 'enrichment'
   | 'gemini-text'
   | 'gemini-live-connect'
   | 'gemini-live-audio'
@@ -90,6 +138,38 @@ export type FirebaseDiagStage =
   | 'recovery'
   | 'offline-fallback';
 
+export type PerServiceHealthStatus =
+  | 'available'
+  | 'cooldown'
+  | 'daily-quota'
+  | 'auth-blocked'
+  | 'incompatible'
+  | 'unavailable'
+  | 'unconfigured';
+
+export interface ServiceHealthEntry {
+  status: PerServiceHealthStatus;
+  model?: string;
+  reason?: string;
+  retryAt?: number | null;
+}
+
+export interface FirebaseServiceDiagnostics {
+  configured: boolean;
+  appCheckMode: AppCheckMode;
+  requests: {
+    succeeded: number;
+    failed: number;
+    cancelled: number;
+  };
+  services: {
+    appCheck: ServiceHealthEntry;
+    geminiText: ServiceHealthEntry;
+    geminiLiveWs: ServiceHealthEntry;
+    geminiTtsHttps: ServiceHealthEntry;
+  };
+}
+
 export interface FirebaseSelectedWord {
   arabicWord: string;
   french: string;
@@ -98,6 +178,18 @@ export interface FirebaseSelectedWord {
   hasExactStaticVisual: boolean;
   modelUsed: string;
   source: 'gemini-text';
+}
+
+export interface FirebaseBatchWordCandidate {
+  arabicWord: string;
+  french: string;
+}
+
+export interface FirebaseBatchWordResult {
+  words: FirebaseBatchWordCandidate[];
+  rejectedCount: number;
+  modelUsed: string;
+  durationMs: number;
 }
 
 export interface FirebaseGeneratedAudio {
@@ -128,6 +220,7 @@ export interface AudioTransportStatus {
   liveWebSocketReason?: string;
   httpsTts: 'available' | 'unavailable' | 'cooldown' | 'daily-quota';
   httpsTtsReason?: string;
+  httpsTtsRetryAt?: number | null;
 }
 
 interface FirebasePublicConfig {
@@ -150,8 +243,11 @@ const DEFAULT_LIVE_AUDIO_MODELS = [
 ] as const;
 const DEFAULT_TTS_HTTPS_MODEL = 'gemini-2.5-flash-preview-tts';
 const LIVE_VOICE_NAME = 'Kore';
-const APPCHECK_TOKEN_TIMEOUT_MS = 5000;
+const APPCHECK_TOKEN_TIMEOUT_MS = 5_000;
+const TEXT_COOLDOWN_MS = 25_000;
 const TRANSPORT_COOLDOWN_MS = 60_000;
+
+export const DEFAULT_WORD_BATCH_SIZE = 6;
 
 const ALLOWED_VISUAL_TOKENS_LIST: string[] = [
   ...ALLOWED_ANIMAL_SHAPES.map((id) => `animal:${id}`),
@@ -167,21 +263,45 @@ let appCheckInitAttempted = false;
 let cachedAiInstance: AI | null = null;
 const activeLiveSessions = new Set<LiveSession>();
 
-// Session-scoped transport circuit breakers so established incompatibilities are never retried in loops
-interface TransportCircuitState<S extends string> {
-  status: S;
+// Independent per-service operational states (audio failure NEVER suspends geminiText!)
+let appCheckServiceState: ServiceHealthEntry = { status: 'unconfigured' };
+let geminiTextCircuit: ServiceHealthEntry = { status: 'available', model: DEFAULT_TEXT_MODEL };
+let liveWsCircuit: {
+  status: 'available' | 'incompatible' | 'cooldown';
   reason?: string;
   until?: number;
+} = { status: 'available' };
+let httpsTtsCircuit: {
+  status: 'available' | 'unavailable' | 'cooldown' | 'daily-quota';
+  reason?: string;
+  until?: number;
+} = { status: 'available' };
+
+// Session request counters (succeeded, failed, cancelled)
+const requestCounters = {
+  succeeded: 0,
+  failed: 0,
+  cancelled: 0,
+};
+
+const diagListeners = new Set<() => void>();
+
+function emitDiagnosticsChange(): void {
+  for (const listener of diagListeners) {
+    try {
+      listener();
+    } catch {
+      // Keep listeners isolated
+    }
+  }
 }
 
-let liveWsCircuit: TransportCircuitState<'available' | 'incompatible' | 'cooldown'> = {
-  status: 'available',
-};
-let httpsTtsCircuit: TransportCircuitState<
-  'available' | 'unavailable' | 'cooldown' | 'daily-quota'
-> = {
-  status: 'available',
-};
+export function subscribeFirebaseDiagnostics(listener: () => void): () => void {
+  diagListeners.add(listener);
+  return () => {
+    diagListeners.delete(listener);
+  };
+}
 
 function nowMs(): number {
   if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
@@ -226,56 +346,74 @@ function sanitizeLogMessage(input: unknown): string {
     .replace(/(key|token)=([^&\s]+)/gi, '$1=[REDACTED]');
 }
 
+const SENSITIVE_META_KEY_RE = /(api.?key|secret|token|password|auth|credential|jwt)/i;
+
+function sanitizeMetaObject(
+  meta: Record<string, string | number | boolean | undefined>
+): Record<string, string | number | boolean> {
+  const sanitized: Record<string, string | number | boolean> = {};
+  for (const [key, value] of Object.entries(meta)) {
+    if (value === undefined) continue;
+    if (SENSITIVE_META_KEY_RE.test(key) && key !== 'tokenPresent' && key !== 'geminiVisualToken') {
+      sanitized[key] = '[REDACTED]';
+      continue;
+    }
+    sanitized[key] = typeof value === 'string' ? sanitizeLogMessage(value) : value;
+  }
+  return sanitized;
+}
+
 export function logFirebaseDiag(
   stage: FirebaseDiagStage,
   level: 'info' | 'warn' | 'error',
   message: string,
   meta?: Record<string, string | number | boolean | undefined>
 ): void {
-  const prefix = `[AlifFirebase][${stage}] ${message}`;
-  const cleanMeta = meta
-    ? Object.fromEntries(
-        Object.entries(meta).filter(([, value]) => value !== undefined)
-      )
-    : undefined;
+  const prefix = `[AlifFirebase][${stage}] ${sanitizeLogMessage(message)}`;
+  const cleanMeta = meta ? sanitizeMetaObject(meta) : undefined;
+
+  let line = prefix;
+  if (cleanMeta && Object.keys(cleanMeta).length > 0) {
+    try {
+      line = `${prefix} ${JSON.stringify(cleanMeta)}`;
+    } catch {
+      line = prefix;
+    }
+  }
 
   if (level === 'error') {
-    if (cleanMeta && Object.keys(cleanMeta).length > 0) {
-      console.error(prefix, cleanMeta);
-    } else {
-      console.error(prefix);
-    }
+    console.error(line);
     return;
   }
 
   if (level === 'warn') {
-    if (cleanMeta && Object.keys(cleanMeta).length > 0) {
-      console.warn(prefix, cleanMeta);
-    } else {
-      console.warn(prefix);
-    }
+    console.warn(line);
     return;
   }
 
-  if (cleanMeta && Object.keys(cleanMeta).length > 0) {
-    console.info(prefix, cleanMeta);
-  } else {
-    console.info(prefix);
-  }
+  console.info(line);
 }
 
 export function logContentResolution(params: {
   context: string;
   wordSource: EffectiveContentSource;
   visualSource: EffectiveContentSource;
-  audioSource: EffectiveContentSource;
+  audioSource: EffectiveContentSource | 'none';
   model?: string;
+  displayedArabicWord?: string;
+  displayedFrench?: string;
+  geminiArabicWord?: string;
+  usedFallback?: boolean;
 }): void {
   logFirebaseDiag('content-source', 'info', `Source effective résolue (${params.context})`, {
     wordSource: params.wordSource,
     visualSource: params.visualSource,
     audioSource: params.audioSource,
     model: params.model,
+    displayedArabicWord: params.displayedArabicWord,
+    displayedFrench: params.displayedFrench,
+    geminiArabicWord: params.geminiArabicWord,
+    usedFallback: params.usedFallback,
   });
 }
 
@@ -320,7 +458,6 @@ export function computeNextDailyQuotaResetTimestamp(referenceMs = Date.now()): n
     const remainingSeconds = Math.max(60, 24 * 3600 - secondsIntoPacificDay + 60);
     return referenceMs + remainingSeconds * 1000;
   } catch {
-    // Safe fallback: next 08:05 UTC (midnight PST)
     const now = new Date(referenceMs);
     const nextReset = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 8, 5, 0);
     return nextReset > referenceMs ? nextReset : nextReset + 24 * 3600 * 1000;
@@ -370,35 +507,122 @@ export function getConfiguredTextModel(): string {
   return DEFAULT_TEXT_MODEL;
 }
 
-export function getAudioTransportStatus(): AudioTransportStatus {
+export function getHttpsTtsModelName(): string {
+  const custom = readEnv('VITE_FIREBASE_AI_TTS_MODEL');
+  if (custom && !isPlaceholder(custom)) {
+    return custom;
+  }
+  return DEFAULT_TTS_HTTPS_MODEL;
+}
+
+function refreshCircuitExpiries(): void {
   const now = Date.now();
+  let changed = false;
+
+  if (
+    (geminiTextCircuit.status === 'cooldown' ||
+      geminiTextCircuit.status === 'daily-quota' ||
+      geminiTextCircuit.status === 'auth-blocked') &&
+    geminiTextCircuit.retryAt &&
+    now >= geminiTextCircuit.retryAt
+  ) {
+    geminiTextCircuit = { status: 'available', model: getConfiguredTextModel() };
+    changed = true;
+  }
+
   if (liveWsCircuit.status === 'cooldown' && liveWsCircuit.until && now >= liveWsCircuit.until) {
     liveWsCircuit = { status: 'available' };
+    changed = true;
   }
-  if (httpsTtsCircuit.status === 'cooldown' && httpsTtsCircuit.until && now >= httpsTtsCircuit.until) {
-    httpsTtsCircuit = { status: 'available' };
-  }
+
   if (
-    httpsTtsCircuit.status === 'daily-quota' &&
+    (httpsTtsCircuit.status === 'cooldown' || httpsTtsCircuit.status === 'daily-quota') &&
     httpsTtsCircuit.until &&
     now >= httpsTtsCircuit.until
   ) {
     httpsTtsCircuit = { status: 'available' };
+    changed = true;
   }
+
+  if (changed) {
+    emitDiagnosticsChange();
+  }
+}
+
+export function getGeminiTextServiceStatus(): ServiceHealthEntry {
+  refreshCircuitExpiries();
+  return {
+    ...geminiTextCircuit,
+    model: getConfiguredTextModel(),
+  };
+}
+
+export function getAudioTransportStatus(): AudioTransportStatus {
+  refreshCircuitExpiries();
   return {
     liveWebSocket: liveWsCircuit.status,
     liveWebSocketReason: liveWsCircuit.reason,
     httpsTts: httpsTtsCircuit.status,
     httpsTtsReason: httpsTtsCircuit.reason,
+    httpsTtsRetryAt: httpsTtsCircuit.until ?? null,
+  };
+}
+
+export function isAnyDynamicAudioServiceAvailable(): boolean {
+  const transport = getAudioTransportStatus();
+  return transport.httpsTts === 'available' || transport.liveWebSocket === 'available';
+}
+
+export function getFirebaseServiceDiagnostics(): FirebaseServiceDiagnostics {
+  refreshCircuitExpiries();
+  const configured = isFirebaseAiConfigured();
+  return {
+    configured,
+    appCheckMode: cachedAppCheckMode,
+    requests: { ...requestCounters },
+    services: {
+      appCheck: configured
+        ? { ...appCheckServiceState }
+        : { status: 'unconfigured', reason: 'Firebase non configuré' },
+      geminiText: configured
+        ? { ...geminiTextCircuit, model: getConfiguredTextModel() }
+        : { status: 'unconfigured', model: getConfiguredTextModel() },
+      geminiLiveWs: configured
+        ? {
+            status: liveWsCircuit.status,
+            model: getLiveAudioModelCandidates()[0],
+            reason: liveWsCircuit.reason,
+            retryAt: liveWsCircuit.until ?? null,
+          }
+        : { status: 'unconfigured', model: getLiveAudioModelCandidates()[0] },
+      geminiTtsHttps: configured
+        ? {
+            status: httpsTtsCircuit.status,
+            model: getHttpsTtsModelName(),
+            reason: httpsTtsCircuit.reason,
+            retryAt: httpsTtsCircuit.until ?? null,
+          }
+        : { status: 'unconfigured', model: getHttpsTtsModelName() },
+    },
   };
 }
 
 export function resetTransientAudioTransportCircuits(): void {
+  let changed = false;
+  if (geminiTextCircuit.status === 'cooldown') {
+    geminiTextCircuit = { status: 'available', model: getConfiguredTextModel() };
+    changed = true;
+  }
   if (liveWsCircuit.status === 'cooldown') {
     liveWsCircuit = { status: 'available' };
+    changed = true;
   }
   if (httpsTtsCircuit.status === 'cooldown') {
     httpsTtsCircuit = { status: 'available' };
+    changed = true;
+  }
+  if (changed) {
+    emitDiagnosticsChange();
   }
 }
 
@@ -497,6 +721,8 @@ function ensureFirebaseAppCheck(app: FirebaseApp): AppCheck | null {
   cachedAppCheckMode = mode;
 
   if (!provider) {
+    appCheckServiceState = { status: 'unconfigured', reason: 'Fournisseur non configuré' };
+    emitDiagnosticsChange();
     logFirebaseDiag(
       'appcheck-init',
       'warn',
@@ -512,6 +738,8 @@ function ensureFirebaseAppCheck(app: FirebaseApp): AppCheck | null {
       provider,
       isTokenAutoRefreshEnabled: true,
     });
+    appCheckServiceState = { status: 'available', reason: mode };
+    emitDiagnosticsChange();
     logFirebaseDiag('appcheck-init', 'info', 'Firebase App Check initialisé avant Firebase AI Logic', {
       mode,
       autoRefresh: true,
@@ -519,6 +747,8 @@ function ensureFirebaseAppCheck(app: FirebaseApp): AppCheck | null {
     });
     return cachedAppCheckInstance;
   } catch (err) {
+    appCheckServiceState = { status: 'auth-blocked', reason: sanitizeLogMessage(err) };
+    emitDiagnosticsChange();
     logFirebaseDiag(
       'appcheck-init',
       'error',
@@ -561,14 +791,6 @@ function getLiveAudioModelCandidates(): string[] {
   return [...DEFAULT_LIVE_AUDIO_MODELS];
 }
 
-function getHttpsTtsModelName(): string {
-  const custom = readEnv('VITE_FIREBASE_AI_TTS_MODEL');
-  if (custom && !isPlaceholder(custom)) {
-    return custom;
-  }
-  return DEFAULT_TTS_HTTPS_MODEL;
-}
-
 export function extractFirebaseErrorDetails(err: unknown): FirebaseErrorDetails {
   const cause = sanitizeLogMessage(err);
   if (err instanceof DOMException && err.name === 'AbortError') {
@@ -607,14 +829,11 @@ export function extractFirebaseErrorDetails(err: unknown): FirebaseErrorDetails 
 
   const errorCode = rawCode || (statusCode ? `HTTP_${statusCode}` : undefined);
 
-  if (lower.includes('aborterror') || lower.trim() === 'aborted') {
-    return { category: 'aborted', statusCode, errorCode, cause };
+  if (lower.includes('aborterror') || lower.trim() === 'aborted' || lower.includes('the user aborted')) {
+    return { category: 'aborted', statusCode, errorCode: errorCode || 'AbortError', cause };
   }
 
-  // Specific WebSocket handshake incompatibility observed on Android with enforced App Check
-  if (
-    /handshake failed|setupcomplete|websocket.*1008|closed.*1008/i.test(combined)
-  ) {
+  if (/handshake failed|setupcomplete|websocket.*1008|closed.*1008/i.test(combined)) {
     return {
       category: 'live-handshake-incompatible',
       statusCode,
@@ -623,7 +842,6 @@ export function extractFirebaseErrorDetails(err: unknown): FirebaseErrorDetails 
     };
   }
 
-  // Quota exhaustion: separate daily (RPD) vs short-term rate limit (RPM/TPM)
   if (
     statusCode === 429 ||
     combined.includes('RESOURCE_EXHAUSTED') ||
@@ -716,7 +934,7 @@ export function getFallbackReasonForError(err: unknown, timedOut = false): strin
     case 'quota-rate':
       return 'Limite temporaire de requêtes — reprise automatique imminente';
     case 'live-handshake-incompatible':
-      return 'Gemini Live WebSocket incompatible avec App Check — secours local/HTTPS';
+      return 'Gemini Live WebSocket incompatible avec App Check';
     case 'model-unavailable':
       return 'Modèle Gemini indisponible (404)';
     case 'network':
@@ -724,6 +942,59 @@ export function getFallbackReasonForError(err: unknown, timedOut = false): strin
     default:
       return timedOut ? 'Délai dépassé' : 'Service en ligne temporairement indisponible';
   }
+}
+
+function recordGeminiTextServiceError(details: FirebaseErrorDetails, modelName: string): void {
+  if (details.category === 'aborted') return;
+
+  if (details.category === 'quota-daily') {
+    geminiTextCircuit = {
+      status: 'daily-quota',
+      model: modelName,
+      reason: 'Quota journalier atteint pour Gemini Texte',
+      retryAt: computeNextDailyQuotaResetTimestamp(),
+    };
+  } else if (details.category === 'quota-rate') {
+    geminiTextCircuit = {
+      status: 'cooldown',
+      model: modelName,
+      reason: 'Limite de débit temporaire Gemini Texte',
+      retryAt: Date.now() + TEXT_COOLDOWN_MS,
+    };
+  } else if (details.category === 'auth') {
+    geminiTextCircuit = {
+      status: 'auth-blocked',
+      model: modelName,
+      reason: 'Autorisation / App Check refusée',
+      retryAt: Date.now() + TRANSPORT_COOLDOWN_MS,
+    };
+  } else if (details.category === 'model-unavailable') {
+    geminiTextCircuit = {
+      status: 'unavailable',
+      model: modelName,
+      reason: `Modèle ${modelName} indisponible (404)`,
+      retryAt: null,
+    };
+  } else if (details.category === 'network') {
+    geminiTextCircuit = {
+      status: 'cooldown',
+      model: modelName,
+      reason: 'Erreur réseau temporaire',
+      retryAt: Date.now() + TEXT_COOLDOWN_MS,
+    };
+  }
+  emitDiagnosticsChange();
+}
+
+function recordGeminiTextServiceSuccess(modelName: string): void {
+  requestCounters.succeeded += 1;
+  geminiTextCircuit = {
+    status: 'available',
+    model: modelName,
+    reason: undefined,
+    retryAt: null,
+  };
+  emitDiagnosticsChange();
 }
 
 function logClassifiedRequestError(
@@ -734,7 +1005,20 @@ function logClassifiedRequestError(
   extra?: Record<string, string | number | boolean | undefined>
 ): FirebaseErrorDetails {
   const details = extractFirebaseErrorDetails(err);
-  if (details.category === 'aborted') return details;
+  if (details.category === 'aborted') {
+    requestCounters.cancelled += 1;
+    emitDiagnosticsChange();
+    logFirebaseDiag('request-cancelled', 'info', `Requête annulée (${task})`, {
+      model,
+      durationMs: Math.round(durationMs),
+      cause: details.cause,
+      ...extra,
+    });
+    return details;
+  }
+
+  requestCounters.failed += 1;
+  emitDiagnosticsChange();
 
   const stage: FirebaseDiagStage =
     details.category === 'auth' || details.category === 'live-handshake-incompatible'
@@ -756,6 +1040,17 @@ function logClassifiedRequestError(
   });
 
   return details;
+}
+
+function buildSdkRequestOptions(signal?: AbortSignal, timeoutMs?: number): SingleRequestOptions {
+  const opts: SingleRequestOptions = {};
+  if (signal) {
+    opts.signal = signal;
+  }
+  if (typeof timeoutMs === 'number' && timeoutMs > 0) {
+    opts.timeout = timeoutMs;
+  }
+  return opts;
 }
 
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
@@ -793,6 +1088,8 @@ async function ensureAppCheckTokenReady(
   const appCheck = ensureFirebaseAppCheck(app);
 
   if (!appCheck) {
+    appCheckServiceState = { status: 'unconfigured', reason: 'App Check non configuré' };
+    emitDiagnosticsChange();
     logFirebaseDiag(
       'appcheck-token',
       'warn',
@@ -817,6 +1114,8 @@ async function ensureAppCheckTokenReady(
     const durationMs = Math.round(nowMs() - startedAt);
     const hasToken = typeof tokenResult?.token === 'string' && tokenResult.token.length > 0;
     if (!hasToken) {
+      appCheckServiceState = { status: 'auth-blocked', reason: 'Jeton vide' };
+      emitDiagnosticsChange();
       logFirebaseDiag('appcheck-token', 'warn', 'Jeton App Check vide retourné par le SDK', {
         mode: cachedAppCheckMode,
         tokenPresent: false,
@@ -830,6 +1129,8 @@ async function ensureAppCheckTokenReady(
       };
     }
 
+    appCheckServiceState = { status: 'available', reason: cachedAppCheckMode };
+    emitDiagnosticsChange();
     logFirebaseDiag('appcheck-token', 'info', 'Jeton App Check obtenu', {
       mode: cachedAppCheckMode,
       tokenPresent: true,
@@ -844,6 +1145,11 @@ async function ensureAppCheckTokenReady(
       nowMs() - startedAt,
       { mode: cachedAppCheckMode }
     );
+    appCheckServiceState = {
+      status: details.category === 'network' ? 'cooldown' : 'auth-blocked',
+      reason: details.cause,
+    };
+    emitDiagnosticsChange();
     return {
       ok: false,
       configured: true,
@@ -907,17 +1213,13 @@ function writeAscii(view: DataView, offset: number, str: string): void {
   }
 }
 
-/**
- * Wraps raw 16-bit mono PCM (24 kHz default) into a standard RIFF/WAVE file
- * directly playable in browser & Android WebView `<audio>` elements.
- */
 function ensureWavBytes(raw: Uint8Array, sampleRate = 24000): Uint8Array {
   if (
     raw.byteLength >= 4 &&
-    raw[0] === 0x52 && // R
-    raw[1] === 0x49 && // I
-    raw[2] === 0x46 && // F
-    raw[3] === 0x46 // F
+    raw[0] === 0x52 &&
+    raw[1] === 0x49 &&
+    raw[2] === 0x46 &&
+    raw[3] === 0x46
   ) {
     return raw;
   }
@@ -930,13 +1232,13 @@ function ensureWavBytes(raw: Uint8Array, sampleRate = 24000): Uint8Array {
   view.setUint32(4, 36 + dataSize, true);
   writeAscii(view, 8, 'WAVE');
   writeAscii(view, 12, 'fmt ');
-  view.setUint32(16, 16, true); // PCM chunk size
-  view.setUint16(20, 1, true); // PCM format
-  view.setUint16(22, 1, true); // Mono
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
   view.setUint32(24, sampleRate, true);
-  view.setUint32(28, sampleRate * 2, true); // Byte rate
-  view.setUint16(32, 2, true); // Block align
-  view.setUint16(34, 16, true); // Bits per sample
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
   writeAscii(view, 36, 'data');
   view.setUint32(40, dataSize, true);
 
@@ -978,47 +1280,52 @@ function withAbortSignal<T>(promise: Promise<T>, signal?: AbortSignal): Promise<
 }
 
 /**
- * Selects a new, child-safe vocalized Modern Standard Arabic word for the target letter
- * using Firebase AI Logic (`GoogleAIBackend` + App Check, default `gemini-3.5-flash-lite`).
+ * Generates a batch of brand-new vocalized Modern Standard Arabic words (default 6)
+ * for a single studied letter in ONE Firebase AI Logic call (`gemini-3.5-flash-lite`).
+ *
+ * - Strictly excludes all words already present in the static and dynamic catalogs.
+ * - Does NOT send any static visual token list in the prompt (zero bias toward static catalog).
+ * - Propagates `signal` directly into the SDK `SingleRequestOptions` so client cancellation
+ *   aborts the underlying HTTP `fetch()`.
  */
-export async function selectDynamicWordViaFirebaseAi(params: {
+export async function generateDynamicWordBatchViaFirebaseAi(params: {
   letter: ArabicLetter;
+  count?: number;
   excludeWords: string[];
   excludeNormalized: Set<string>;
-  purpose: FirebaseLiveWordPurpose;
-  maxBaseLetters?: number;
   signal?: AbortSignal;
-}): Promise<FirebaseSelectedWord> {
-  const { letter, excludeWords, excludeNormalized, purpose, maxBaseLetters, signal } = params;
-  const ai = getOrCreateFirebaseAi();
+  timeoutMs?: number;
+}): Promise<FirebaseBatchWordResult> {
+  const {
+    letter,
+    count = DEFAULT_WORD_BATCH_SIZE,
+    excludeWords,
+    excludeNormalized,
+    signal,
+    timeoutMs = 22_000,
+  } = params;
 
+  const textStatus = getGeminiTextServiceStatus();
+  if (textStatus.status !== 'available') {
+    throw new Error(textStatus.reason || 'Service Gemini Texte temporairement suspendu');
+  }
+
+  const ai = getOrCreateFirebaseAi();
   const tokenCheck = await withAbortSignal(ensureAppCheckTokenReady(false), signal);
   if (tokenCheck.configured && !tokenCheck.ok) {
     throw new Error(tokenCheck.reason || 'App Check token unavailable');
   }
 
-  const avoidSample = excludeWords.slice(-28).join('، ');
-
-  const purposeInstruction =
-    purpose === 'drawing'
-      ? `Choisis un objet concret, un fruit, un véhicule, un jouet, un animal ou un élément de la nature très simple et reconnaissable à dessiner par un enfant de 5 à 8 ans.`
-      : purpose === 'builder'
-      ? `Choisis un mot court de 3 à ${maxBaseLetters ?? 5} lettres arabes de base, concret et simple à recomposer lettre par lettre.`
-      : purpose === 'slate'
-      ? `Choisis un mot concret simple et courant (3 à 6 lettres) où la lettre "${letter.letter}" est bien reconnaissable.`
-      : `Choisis un nom commun concret, varié, positif et familier pour un enfant de 5 à 8 ans.`;
-
+  const avoidSample = excludeWords.slice(-60).join('، ');
   const prompt = [
-    `Tu es un enseignant d'arabe standard moderne (الفصحى) pour enfants de 5 à 8 ans.`,
-    `Propose UN SEUL nom commun arabe concret contenant obligatoirement la lettre "${letter.letter}" (${letter.nameFr}) au début, au milieu ou à la fin du mot.`,
-    purposeInstruction,
-    `Contraintes strictes :`,
-    `- Un seul mot en arabe standard moderne (sans article ال, sans espace, sans ponctuation, sans chiffres).`,
-    `- Entièrement vocalisé avec ses voyelles courtes (harakat : فَتْحَة، كَسْرَة، ضَمَّة، سُكُون، شَدَّة).`,
-    `- Ne te limite PAS aux illustrations locales : privilégie la variété et propose librement de nouveaux mots concrets du quotidien (fruits, véhicules, objets, nature, métiers, jouets, animaux...).`,
-    `- Si le mot choisi correspond EXACTEMENT à l'un des identifiants locaux listés ci-dessous, mets cet identifiant dans visualToken. Sinon mets "custom".`,
-    avoidSample ? `- NE propose AUCUN de ces mots déjà vus : ${avoidSample}.` : '',
-    `Illustrations locales disponibles : ${ALLOWED_VISUAL_TOKENS_LIST.join(', ')}.`,
+    `Tu es un enseignant d'arabe littéraire (الفصحى) pour enfants de 5 ans.`,
+    `Propose exactement ${count} noms communs arabes différents, concrets, familiers et positifs contenant obligatoirement la lettre "${letter.letter}" (${letter.nameFr}) au début, au milieu ou à la fin du mot.`,
+    `Contraintes strictes pour CHAQUE mot :`,
+    `- Un seul mot simple en arabe standard moderne (sans article ال, sans espace, sans ponctuation, sans chiffres).`,
+    `- Entièrement vocalisé avec les voyelles courtes (harakat : فَتْحَة، كَسْرَة، ضَمَّة، سُكُون، شَدَّة).`,
+    `- Objet concret facile à comprendre et à dessiner (fruits, légumes, animaux, nature, maison, jouets, école, vêtements, véhicules, ciel...).`,
+    `- Traduction française courte (1 à 2 mots).`,
+    avoidSample ? `- N'inclus AUCUN de ces mots déjà existants : ${avoidSample}.` : '',
   ]
     .filter(Boolean)
     .join('\n');
@@ -1031,11 +1338,14 @@ export async function selectDynamicWordViaFirebaseAi(params: {
     }
 
     const startedAt = nowMs();
-    logFirebaseDiag('request-start', 'info', 'Début sélection dynamique de mot', {
+    logFirebaseDiag('request-start', 'info', 'Début génération lot de nouveaux mots', {
       model: modelName,
       source: 'gemini-text',
-      purpose,
       letterId: letter.id,
+      targetLetter: letter.letter,
+      requestedCount: count,
+      excludeCount: excludeWords.length,
+      promptChars: prompt.length,
     });
 
     try {
@@ -1046,87 +1356,98 @@ export async function selectDynamicWordViaFirebaseAi(params: {
           responseSchema: {
             type: SchemaType.OBJECT,
             properties: {
-              arabicWord: {
-                type: SchemaType.STRING,
-                description:
-                  'Un seul nom commun arabe concret entièrement vocalisé (avec harakat) contenant la lettre cible.',
-              },
-              french: {
-                type: SchemaType.STRING,
-                description: 'Traduction française courte (1 à 2 mots, ex: Pastèque, Fusée, Ballon).',
-              },
-              visualToken: {
-                type: SchemaType.STRING,
-                description:
-                  'Identifiant exact de la liste locale si correspondance exacte, sinon "custom".',
+              words: {
+                type: SchemaType.ARRAY,
+                items: {
+                  type: SchemaType.OBJECT,
+                  properties: {
+                    arabicWord: {
+                      type: SchemaType.STRING,
+                      description:
+                        'Un seul nom commun arabe concret entièrement vocalisé contenant la lettre cible.',
+                    },
+                    french: {
+                      type: SchemaType.STRING,
+                      description: 'Traduction française courte (1 à 2 mots).',
+                    },
+                  },
+                  required: ['arabicWord', 'french'],
+                },
               },
             },
-            required: ['arabicWord', 'french', 'visualToken'],
+            required: ['words'],
           },
         },
       });
 
-      const result = await withAbortSignal(model.generateContent(prompt), signal);
-      const raw = result.response.text().trim();
-      const parsed = JSON.parse(raw) as {
-        arabicWord?: unknown;
-        french?: unknown;
-        visualToken?: unknown;
-      };
-
-      const validation = validateDynamicArabicWord(
-        parsed.arabicWord,
-        parsed.french,
-        letter.letter,
-        excludeNormalized
+      const result = await withAbortSignal(
+        model.generateContent(prompt, buildSdkRequestOptions(signal, timeoutMs)),
+        signal
       );
 
-      if (!validation.valid) {
-        logFirebaseDiag('gemini-text', 'warn', 'Mot proposé rejeté par la validation pédagogique', {
-          model: modelName,
-          durationMs: Math.round(nowMs() - startedAt),
-          reason: validation.reason,
-        });
-        lastErr = new Error(validation.reason);
-        continue;
-      }
+      const durationMs = Math.round(nowMs() - startedAt);
+      const raw = result.response.text().trim();
+      const parsed = JSON.parse(raw) as {
+        words?: Array<{ arabicWord?: unknown; french?: unknown }>;
+      };
 
-      if (typeof maxBaseLetters === 'number') {
-        const baseLen = extractBaseArabicLetters(validation.arabicWord).length;
-        if (baseLen < 3 || baseLen > maxBaseLetters) {
-          lastErr = new Error('Longueur de mot hors limite');
+      const rawList = Array.isArray(parsed.words) ? parsed.words : [];
+      const localSeen = new Set<string>(excludeNormalized);
+      const accepted: FirebaseBatchWordCandidate[] = [];
+      let rejectedCount = 0;
+
+      for (const item of rawList) {
+        const validation = validateDynamicArabicWord(
+          item?.arabicWord,
+          item?.french,
+          letter.letter,
+          localSeen
+        );
+        if (!validation.valid) {
+          rejectedCount += 1;
+          logFirebaseDiag('gemini-text', 'warn', 'Mot du lot rejeté par la validation pédagogique', {
+            model: modelName,
+            expectedLetter: letter.letter,
+            rejectedArabicWord: typeof item?.arabicWord === 'string' ? item.arabicWord : undefined,
+            rejectedFrench: typeof item?.french === 'string' ? item.french : undefined,
+            reason: validation.reason,
+          });
           continue;
         }
+        localSeen.add(normalizeArabicKey(validation.arabicWord));
+        accepted.push({
+          arabicWord: validation.arabicWord,
+          french: validation.french,
+        });
       }
 
-      const rawToken = typeof parsed.visualToken === 'string' ? parsed.visualToken.trim() : '';
-      const hasExactStaticVisual = ALLOWED_VISUAL_TOKENS_SET.has(rawToken);
-      logFirebaseDiag('request-ok', 'info', 'Sélection dynamique de mot réussie', {
+      recordGeminiTextServiceSuccess(modelName);
+      logFirebaseDiag('request-ok', 'info', 'Lot de mots dynamiques généré', {
         model: modelName,
         source: 'gemini-text',
-        durationMs: Math.round(nowMs() - startedAt),
         letterId: letter.id,
-        hasExactStaticVisual,
+        durationMs,
+        acceptedCount: accepted.length,
+        rejectedCount,
+        acceptedWords: accepted.map((w) => `${w.arabicWord} (${w.french})`).join(', '),
       });
 
       return {
-        arabicWord: validation.arabicWord,
-        french: validation.french,
-        suggestedVisualToken: hasExactStaticVisual ? rawToken : 'custom',
-        visual: parseVisualToken(parsed.visualToken, letter.illustrationId),
-        hasExactStaticVisual,
+        words: accepted,
+        rejectedCount,
         modelUsed: modelName,
-        source: 'gemini-text',
+        durationMs,
       };
     } catch (err) {
       lastErr = err;
       const details = logClassifiedRequestError(
-        'sélection de mot',
+        'génération lot de mots',
         modelName,
         err,
         nowMs() - startedAt,
-        { purpose, letterId: letter.id }
+        { letterId: letter.id, requestedCount: count }
       );
+      recordGeminiTextServiceError(details, modelName);
       if (
         details.category === 'quota-daily' ||
         details.category === 'quota-rate' ||
@@ -1142,17 +1463,67 @@ export async function selectDynamicWordViaFirebaseAi(params: {
 }
 
 /**
+ * Single-word selection helper kept for backward compatibility (uses real AbortSignal and
+ * no longer sends the 89 static visual tokens in the prompt).
+ */
+export async function selectDynamicWordViaFirebaseAi(params: {
+  letter: ArabicLetter;
+  excludeWords: string[];
+  excludeNormalized: Set<string>;
+  purpose: FirebaseLiveWordPurpose;
+  maxBaseLetters?: number;
+  signal?: AbortSignal;
+}): Promise<FirebaseSelectedWord> {
+  const { letter, excludeWords, excludeNormalized, maxBaseLetters, signal } = params;
+  const batch = await generateDynamicWordBatchViaFirebaseAi({
+    letter,
+    count: 1,
+    excludeWords,
+    excludeNormalized,
+    signal,
+    timeoutMs: 12_000,
+  });
+
+  const picked = batch.words.find((w) => {
+    if (typeof maxBaseLetters !== 'number') return true;
+    const baseLen = extractBaseArabicLetters(w.arabicWord).length;
+    return baseLen >= 3 && baseLen <= maxBaseLetters;
+  });
+
+  if (!picked) {
+    throw new Error('Aucun mot valide retourné');
+  }
+
+  return {
+    arabicWord: picked.arabicWord,
+    french: picked.french,
+    suggestedVisualToken: 'custom',
+    visual: parseVisualToken('custom', letter.illustrationId),
+    hasExactStaticVisual: false,
+    modelUsed: batch.modelUsed,
+    source: 'gemini-text',
+  };
+}
+
+/**
  * Generates an XSS-safe dotted vector SVG outline (`paths`, `circles`, `ellipses`)
- * in `viewBox="0 0 210 297"` via Firebase AI Logic (default `gemini-3.5-flash-lite`).
+ * in `viewBox="0 0 210 297"` via Firebase AI Logic (default `gemini-3.5-flash-lite`)
+ * with real HTTP `AbortSignal` propagation.
  */
 export async function generateDynamicSvgViaFirebaseAi(params: {
   arabicWord: string;
   french: string;
   signal?: AbortSignal;
+  timeoutMs?: number;
 }): Promise<DottedOutlineGeometry> {
-  const { arabicWord, french, signal } = params;
-  const ai = getOrCreateFirebaseAi();
+  const { arabicWord, french, signal, timeoutMs = 20_000 } = params;
 
+  const textStatus = getGeminiTextServiceStatus();
+  if (textStatus.status !== 'available') {
+    throw new Error(textStatus.reason || 'Service Gemini Texte temporairement suspendu');
+  }
+
+  const ai = getOrCreateFirebaseAi();
   const tokenCheck = await withAbortSignal(ensureAppCheckTokenReady(false), signal);
   if (tokenCheck.configured && !tokenCheck.ok) {
     throw new Error(tokenCheck.reason || 'App Check token unavailable');
@@ -1179,6 +1550,8 @@ export async function generateDynamicSvgViaFirebaseAi(params: {
     logFirebaseDiag('request-start', 'info', 'Début génération contour SVG', {
       model: modelName,
       source: 'gemini-text',
+      arabicWord,
+      french,
     });
 
     try {
@@ -1226,13 +1599,19 @@ export async function generateDynamicSvgViaFirebaseAi(params: {
         },
       });
 
-      const result = await withAbortSignal(model.generateContent(prompt), signal);
+      const result = await withAbortSignal(
+        model.generateContent(prompt, buildSdkRequestOptions(signal, timeoutMs)),
+        signal
+      );
       const parsed = JSON.parse(result.response.text().trim());
       const sanitized = sanitizeDynamicOutline(parsed);
       if (sanitized) {
+        recordGeminiTextServiceSuccess(modelName);
         logFirebaseDiag('request-ok', 'info', 'Contour SVG généré avec succès', {
           model: modelName,
           source: 'gemini-text',
+          arabicWord,
+          french,
           durationMs: Math.round(nowMs() - startedAt),
           pathCount: sanitized.paths.length,
         });
@@ -1240,6 +1619,7 @@ export async function generateDynamicSvgViaFirebaseAi(params: {
       }
       logFirebaseDiag('gemini-text', 'warn', 'Géométrie SVG rejetée par la validation XSS/cadre', {
         model: modelName,
+        arabicWord,
         durationMs: Math.round(nowMs() - startedAt),
       });
       lastErr = new Error('Géométrie SVG rejetée par la validation');
@@ -1249,8 +1629,10 @@ export async function generateDynamicSvgViaFirebaseAi(params: {
         'génération contour SVG',
         modelName,
         err,
-        nowMs() - startedAt
+        nowMs() - startedAt,
+        { arabicWord }
       );
+      recordGeminiTextServiceError(details, modelName);
       if (
         details.category === 'quota-daily' ||
         details.category === 'quota-rate' ||
@@ -1277,6 +1659,7 @@ async function synthesizeAudioWithLiveModel(
     source: 'gemini-live',
     voice: LIVE_VOICE_NAME,
     transport: 'websocket',
+    arabicWord,
   });
 
   const liveModel = getLiveGenerativeModel(ai, {
@@ -1353,29 +1736,18 @@ async function synthesizeAudioWithLiveModel(
       }
     }
 
-    if (pcmChunks.length === 0) {
-      logFirebaseDiag('gemini-live-audio', 'warn', 'Aucun segment audio reçu de Gemini Live', {
-        model: modelName,
-        durationMs: Math.round(nowMs() - startedAt),
-      });
-      return null;
-    }
-
+    if (pcmChunks.length === 0) return null;
     const rawBytes = concatUint8Arrays(pcmChunks);
-    if (rawBytes.byteLength < 400) {
-      logFirebaseDiag('gemini-live-audio', 'warn', 'Audio Gemini Live trop court pour lecture', {
-        model: modelName,
-        rawBytes: rawBytes.byteLength,
-        durationMs: Math.round(nowMs() - startedAt),
-      });
-      return null;
-    }
+    if (rawBytes.byteLength < 400) return null;
 
     const wavBytes = ensureWavBytes(rawBytes, detectedSampleRate);
+    requestCounters.succeeded += 1;
+    emitDiagnosticsChange();
     logFirebaseDiag('request-ok', 'info', 'Audio Kore reçu via Gemini Live', {
       model: modelName,
       source: 'gemini-live',
       voice: LIVE_VOICE_NAME,
+      arabicWord,
       durationMs: Math.round(nowMs() - startedAt),
       rawBytes: rawBytes.byteLength,
       wavBytes: wavBytes.byteLength,
@@ -1407,7 +1779,8 @@ async function synthesizeAudioWithLiveModel(
 async function synthesizeAudioWithTtsHttps(
   ai: AI,
   arabicWord: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  timeoutMs = 28_000
 ): Promise<FirebaseGeneratedAudio | null> {
   const ttsModelName = getHttpsTtsModelName();
   const startedAt = nowMs();
@@ -1417,6 +1790,7 @@ async function synthesizeAudioWithTtsHttps(
     source: 'gemini-tts-https',
     voice: LIVE_VOICE_NAME,
     transport: 'https-tts',
+    arabicWord,
   });
 
   const ttsModel = getGenerativeModel(ai, {
@@ -1435,7 +1809,8 @@ async function synthesizeAudioWithTtsHttps(
 
   const result = await withAbortSignal(
     ttsModel.generateContent(
-      `Warm, cheerful native Modern Standard Arabic teacher for children. Pronounce only this Arabic word clearly and naturally in pure Modern Standard Arabic: ${arabicWord}`
+      `Warm, cheerful native Modern Standard Arabic teacher for children. Pronounce only this Arabic word clearly and naturally in pure Modern Standard Arabic: ${arabicWord}`,
+      buildSdkRequestOptions(signal, timeoutMs)
     ),
     signal
   );
@@ -1450,10 +1825,14 @@ async function synthesizeAudioWithTtsHttps(
       const rawBytes = base64ToUint8Array(inlineData.data);
       if (rawBytes.byteLength < 400) continue;
       const wavBytes = ensureWavBytes(rawBytes, sampleRate);
+      requestCounters.succeeded += 1;
+      httpsTtsCircuit = { status: 'available' };
+      emitDiagnosticsChange();
       logFirebaseDiag('request-ok', 'info', 'Audio Kore reçu via Gemini TTS HTTPS', {
         model: ttsModelName,
         source: 'gemini-tts-https',
         voice: LIVE_VOICE_NAME,
+        arabicWord,
         durationMs: Math.round(nowMs() - startedAt),
         rawBytes: rawBytes.byteLength,
         wavBytes: wavBytes.byteLength,
@@ -1471,6 +1850,7 @@ async function synthesizeAudioWithTtsHttps(
 
   logFirebaseDiag('gemini-live-audio', 'warn', 'Réponse Gemini TTS HTTPS sans données audio', {
     model: ttsModelName,
+    arabicWord,
     durationMs: Math.round(nowMs() - startedAt),
   });
   return null;
@@ -1479,22 +1859,16 @@ async function synthesizeAudioWithTtsHttps(
 /**
  * Generates pronunciation audio (Kore voice, WAV base64) via Firebase AI Logic.
  *
- * Strategy with session-scoped circuit breakers:
- *   1. Try Gemini Live WebSocket ONLY if not already established as incompatible/cooling down.
- *      If WebSocket fails with the known handshake/App Check incompatibility (`setupComplete` /
- *      1008 / 403), immediately disable WebSocket Live for the rest of the session so it is
- *      never retried in loops.
- *   2. Prioritize Gemini TTS over HTTPS (`gemini-2.5-flash-preview-tts`, voice `Kore`), which
- *      properly attaches `X-Firebase-AppCheck` headers on Free Tier / Spark.
- *   3. If HTTPS TTS is also unavailable (404 / quota / billing-only), mark its circuit state
- *      cleanly and return `null` so the caller uses static MP3s without looping or breaking the
- *      user's online preference.
+ * - Never retries Gemini Live WebSocket once App Check handshake incompatibility is established.
+ * - Prioritizes Gemini TTS HTTPS (`gemini-2.5-flash-preview-tts`, voice `Kore`, with `X-Firebase-AppCheck`).
+ * - Suspends ONLY the audio service on audio quota/404/failure — NEVER suspends `geminiText`!
  */
 export async function generateDynamicAudioViaFirebaseAi(params: {
   arabicWord: string;
   signal?: AbortSignal;
+  timeoutMs?: number;
 }): Promise<FirebaseGeneratedAudio | null> {
-  const { arabicWord, signal } = params;
+  const { arabicWord, signal, timeoutMs = 28_000 } = params;
   const ai = getOrCreateFirebaseAi();
 
   const tokenCheck = await withAbortSignal(ensureAppCheckTokenReady(false), signal);
@@ -1503,10 +1877,74 @@ export async function generateDynamicAudioViaFirebaseAi(params: {
   }
 
   const transport = getAudioTransportStatus();
-  let lastErr: unknown = null;
 
-  // 1. Gemini Live WebSocket (skipped immediately once incompatibility is established)
-  if (transport.liveWebSocket === 'available') {
+  // 1. Prioritize Gemini TTS HTTPS (sends `X-Firebase-AppCheck` header reliably over HTTPS)
+  if (!signal?.aborted && transport.httpsTts === 'available') {
+    const ttsModelName = getHttpsTtsModelName();
+    const ttsStart = nowMs();
+    try {
+      const ttsAudio = await synthesizeAudioWithTtsHttps(ai, arabicWord, signal, timeoutMs);
+      if (ttsAudio) return ttsAudio;
+    } catch (err) {
+      const details = logClassifiedRequestError(
+        'Gemini TTS HTTPS',
+        ttsModelName,
+        err,
+        nowMs() - ttsStart,
+        { transport: 'https-tts', arabicWord }
+      );
+
+      if (details.category === 'aborted') {
+        throw err;
+      }
+      if (details.category === 'quota-daily') {
+        httpsTtsCircuit = {
+          status: 'daily-quota',
+          reason: 'Quota journalier TTS HTTPS atteint',
+          until: computeNextDailyQuotaResetTimestamp(),
+        };
+        emitDiagnosticsChange();
+        return null;
+      }
+      if (details.category === 'quota-rate') {
+        httpsTtsCircuit = {
+          status: 'cooldown',
+          reason: 'Limite temporaire TTS HTTPS',
+          until: Date.now() + TRANSPORT_COOLDOWN_MS,
+        };
+        emitDiagnosticsChange();
+        return null;
+      }
+      if (details.category === 'model-unavailable' || details.category === 'auth') {
+        httpsTtsCircuit = {
+          status: 'unavailable',
+          reason: `${details.errorCode || details.category}: ${details.cause}`,
+        };
+        emitDiagnosticsChange();
+        logFirebaseDiag(
+          'gemini-live-audio',
+          'warn',
+          'Gemini TTS HTTPS indisponible — les mots et SVG continuent sans audio.',
+          {
+            model: ttsModelName,
+            statusCode: details.statusCode,
+            errorCode: details.errorCode,
+          }
+        );
+      } else {
+        httpsTtsCircuit = {
+          status: 'cooldown',
+          reason: details.cause,
+          until: Date.now() + TRANSPORT_COOLDOWN_MS,
+        };
+        emitDiagnosticsChange();
+      }
+    }
+  }
+
+  // 2. Fallback to Gemini Live WebSocket ONLY if not already established as incompatible
+  const updatedTransport = getAudioTransportStatus();
+  if (!signal?.aborted && updatedTransport.liveWebSocket === 'available') {
     const liveCandidates = getLiveAudioModelCandidates();
     let allModelsUnavailable = true;
 
@@ -1520,45 +1958,29 @@ export async function generateDynamicAudioViaFirebaseAi(params: {
         if (audio) return audio;
         allModelsUnavailable = false;
       } catch (err) {
-        lastErr = err;
         const details = logClassifiedRequestError(
           'Gemini Live WebSocket',
           modelName,
           err,
           nowMs() - attemptStart,
-          { transport: 'websocket' }
+          { transport: 'websocket', arabicWord }
         );
 
         if (details.category === 'aborted') {
           throw err;
         }
-        if (details.category === 'quota-daily' || details.category === 'quota-rate') {
-          liveWsCircuit = {
-            status: 'cooldown',
-            reason: details.cause,
-            until: Date.now() + TRANSPORT_COOLDOWN_MS,
-          };
-          throw err;
-        }
-        if (
-          details.category === 'live-handshake-incompatible' ||
-          details.category === 'auth'
-        ) {
-          // Verified incompatibility: `@firebase/ai@3.1.0` WebSocket handshake omits
-          // `X-Firebase-AppCheck` while App Check is Enforced on the project.
+        if (details.category === 'live-handshake-incompatible' || details.category === 'auth') {
           liveWsCircuit = {
             status: 'incompatible',
             reason:
               'Handshake WebSocket rejeté (App Check appliqué sans en-tête WebSocket dans @firebase/ai@3.1.0)',
           };
+          emitDiagnosticsChange();
           logFirebaseDiag(
             'gemini-live-connect',
             'warn',
-            'Connexion WebSocket Gemini Live désactivée pour cette session (incompatibilité établie) — bascule prioritaire vers Gemini TTS HTTPS (Kore) puis MP3 locaux.',
-            {
-              model: modelName,
-              errorCode: details.errorCode,
-            }
+            'Gemini Live WebSocket désactivé pour la session (incompatibilité App Check établie).',
+            { model: modelName, errorCode: details.errorCode }
           );
           allModelsUnavailable = false;
           break;
@@ -1570,6 +1992,7 @@ export async function generateDynamicAudioViaFirebaseAi(params: {
             reason: details.cause,
             until: Date.now() + TRANSPORT_COOLDOWN_MS,
           };
+          emitDiagnosticsChange();
           break;
         }
       }
@@ -1580,109 +2003,13 @@ export async function generateDynamicAudioViaFirebaseAi(params: {
         status: 'incompatible',
         reason: 'Modèles Gemini Live indisponibles (404)',
       };
-      logFirebaseDiag(
-        'gemini-live-connect',
-        'warn',
-        'Modèles Gemini Live indisponibles — désactivation WebSocket pour cette session.',
-        { transport: 'websocket' }
-      );
-    }
-  } else {
-    logFirebaseDiag(
-      'gemini-live-connect',
-      'info',
-      'WebSocket Gemini Live ignoré (circuit déjà ouvert) — passage direct à Gemini TTS HTTPS',
-      {
-        liveWebSocketStatus: transport.liveWebSocket,
-        reason: transport.liveWebSocketReason,
-      }
-    );
-  }
-
-  // 2. Gemini TTS HTTPS (carries `X-Firebase-AppCheck`, voice Kore)
-  const freshTransport = getAudioTransportStatus();
-  if (!signal?.aborted && freshTransport.httpsTts === 'available') {
-    const ttsModelName = getHttpsTtsModelName();
-    const ttsStart = nowMs();
-    try {
-      const ttsAudio = await synthesizeAudioWithTtsHttps(ai, arabicWord, signal);
-      if (ttsAudio) return ttsAudio;
-    } catch (err) {
-      lastErr = err;
-      const details = logClassifiedRequestError(
-        'Gemini TTS HTTPS',
-        ttsModelName,
-        err,
-        nowMs() - ttsStart,
-        { transport: 'https-tts' }
-      );
-
-      if (details.category === 'aborted') {
-        throw err;
-      }
-      if (details.category === 'quota-daily') {
-        httpsTtsCircuit = {
-          status: 'daily-quota',
-          reason: details.cause,
-          until: computeNextDailyQuotaResetTimestamp(),
-        };
-        throw err;
-      }
-      if (details.category === 'quota-rate') {
-        httpsTtsCircuit = {
-          status: 'cooldown',
-          reason: details.cause,
-          until: Date.now() + TRANSPORT_COOLDOWN_MS,
-        };
-        throw err;
-      }
-      if (details.category === 'model-unavailable' || details.category === 'auth') {
-        httpsTtsCircuit = {
-          status: 'unavailable',
-          reason: `${details.errorCode || details.category}: ${details.cause}`,
-        };
-        logFirebaseDiag(
-          'gemini-live-audio',
-          'warn',
-          'Gemini TTS HTTPS indisponible pour cette session — utilisation des MP3 locaux pour l’audio.',
-          {
-            model: ttsModelName,
-            statusCode: details.statusCode,
-            errorCode: details.errorCode,
-          }
-        );
-        return null;
-      }
-      httpsTtsCircuit = {
-        status: 'cooldown',
-        reason: details.cause,
-        until: Date.now() + TRANSPORT_COOLDOWN_MS,
-      };
-    }
-  } else if (freshTransport.httpsTts !== 'available') {
-    logFirebaseDiag(
-      'gemini-live-audio',
-      'info',
-      'Gemini TTS HTTPS ignoré (circuit actif) — repli MP3 local',
-      {
-        httpsTtsStatus: freshTransport.httpsTts,
-        reason: freshTransport.httpsTtsReason,
-      }
-    );
-  }
-
-  if (lastErr) {
-    const cat = classifyFirebaseError(lastErr);
-    if (cat === 'quota-daily' || cat === 'quota-rate' || cat === 'aborted') {
-      throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
+      emitDiagnosticsChange();
     }
   }
+
   return null;
 }
 
-/**
- * Synchronous lightweight check that Firebase AI Logic config is present and initialized.
- */
 export function verifyFirebaseAiReady(): boolean {
   if (!isFirebaseAiConfigured()) return false;
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -1696,11 +2023,6 @@ export function verifyFirebaseAiReady(): boolean {
   }
 }
 
-/**
- * Full async readiness check: initializes Firebase App, initializes Firebase App Check
- * before `getAI(...)`, and verifies that an App Check token can be obtained without
- * consuming a Gemini API quota call.
- */
 export async function verifyFirebaseAiAndAppCheckReady(): Promise<FirebaseReadinessReport> {
   if (!isFirebaseAiConfigured()) {
     return {
@@ -1758,3 +2080,5 @@ export async function verifyFirebaseAiAndAppCheckReady(): Promise<FirebaseReadin
     appCheckTokenReady: true,
   };
 }
+
+export { ALLOWED_VISUAL_TOKENS_SET };

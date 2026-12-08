@@ -165,15 +165,12 @@ async function defaultFetchDynamicAudio(params: {
   modelUsed?: string;
 } | null> {
   if (isFirebaseAiConfigured()) {
-    try {
-      return await generateDynamicAudioViaFirebaseAi({
-        arabicWord: params.arabicWord,
-        signal: params.signal,
-      });
-    } catch (err) {
-      handleOnlineResourceError(err, 'resolveWordAudio');
-      throw err;
-    }
+    // Audio transport errors are tracked independently in firebaseAiService per-service circuits
+    // and must NEVER degrade Gemini Text or flip the global mode into fallback.
+    return await generateDynamicAudioViaFirebaseAi({
+      arabicWord: params.arabicWord,
+      signal: params.signal,
+    });
   }
 
   const res = await fetch(resolveLiveApiUrl('/api/alif-live/audio'), {
@@ -473,6 +470,7 @@ export async function resolveResourcesForWord(params: {
   mode?: AudioMode;
   signal?: AbortSignal;
   persistWordMetadata?: boolean;
+  allowWithoutAudio?: boolean;
   wordSource?: EffectiveContentSource;
   modelUsed?: string;
   callbacks?: ResolveResourceCallbacks;
@@ -487,6 +485,7 @@ export async function resolveResourcesForWord(params: {
     mode = getAudioMode(),
     signal,
     persistWordMetadata = true,
+    allowWithoutAudio = true,
     wordSource = 'gemini-text',
     modelUsed,
     callbacks,
@@ -514,13 +513,10 @@ export async function resolveResourcesForWord(params: {
     }),
   ]);
 
-  if (!audioResult) {
-    return null;
-  }
-
+  // Always preserve the validated dynamic word metadata independently of audio success!
   const isDynamicWord =
     persistWordMetadata &&
-    (audioResult.origin !== 'static' || visualResult.origin !== 'static');
+    (visualResult.origin !== 'static' || !audioResult || audioResult.origin !== 'static');
 
   if (isDynamicWord) {
     await putCachedDynamicWord({
@@ -533,31 +529,44 @@ export async function resolveResourcesForWord(params: {
     });
   }
 
+  if (!audioResult && !allowWithoutAudio) {
+    return null;
+  }
+
+  const hasAudio = Boolean(audioResult);
+  const hasExactVisual = visualResult.origin !== 'static-fallback';
   const normalizedKey = normalizeArabicKey(arabicWord);
   const entry: AlifWordEntry = {
-    id: `${audioResult.source === 'mp3' ? 'mp3' : 'live'}:${letter.id}:${normalizedKey}`,
-    arabicWord: audioResult.source === 'mp3' ? audioResult.canonicalArabicWord : arabicWord,
+    id: `${audioResult?.source === 'mp3' ? 'mp3' : 'live'}:${letter.id}:${normalizedKey}`,
+    arabicWord:
+      audioResult?.source === 'mp3' ? audioResult.canonicalArabicWord : arabicWord,
     french,
     visual: visualResult.visual,
     ...(visualResult.customOutline ? { customOutline: visualResult.customOutline } : {}),
-    source: audioResult.source,
-    ...(audioResult.audioUrl ? { audioUrl: audioResult.audioUrl } : {}),
-    ...(audioResult.audioByteLength ? { audioByteLength: audioResult.audioByteLength } : {}),
+    source: audioResult?.source ?? 'gemini-live',
+    ...(audioResult?.audioUrl ? { audioUrl: audioResult.audioUrl } : {}),
+    ...(audioResult?.audioByteLength ? { audioByteLength: audioResult.audioByteLength } : {}),
+    hasAudio,
+    hasExactVisual,
   };
 
   logContentResolution({
     context: `mot:${letter.id}`,
     wordSource,
     visualSource: visualResult.contentSource,
-    audioSource: audioResult.contentSource,
-    model: audioResult.modelUsed || modelUsed,
+    audioSource: audioResult?.contentSource ?? 'static',
+    model: audioResult?.modelUsed || modelUsed,
+    displayedArabicWord: entry.arabicWord,
+    displayedFrench: entry.french,
+    geminiArabicWord: wordSource === 'gemini-text' ? arabicWord : undefined,
+    usedFallback: false,
   });
 
   return {
     entry,
     visualOrigin: visualResult.origin,
-    audioOrigin: audioResult.origin,
+    audioOrigin: audioResult?.origin ?? 'static-fallback',
     visualSource: visualResult.contentSource,
-    audioSource: audioResult.contentSource,
+    audioSource: audioResult?.contentSource ?? 'static',
   };
 }

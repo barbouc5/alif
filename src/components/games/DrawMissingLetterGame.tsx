@@ -12,6 +12,7 @@ import {
   Shuffle,
   Star,
   Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { ARABIC_LETTERS, ArabicLetter } from '../../data/arabicCurriculum';
 import { getWordsForLetter } from '../../data/wordSlateBank';
@@ -21,14 +22,17 @@ import { useAudioConfig } from '../../utils/audioModeConfig';
 import {
   AlifWordEntry,
   buildMissingLetterGap,
+  entryHasAudio,
   getLocalMp3WordsForLetter,
   normalizeArabicKey,
 } from '../../utils/alifWordBank';
+import { requestLetterEnrichment } from '../../utils/dynamicEnrichmentService';
 import {
   fetchNextPedagogicalWord,
   pickInitialLocalWordForLetter,
   playPedagogicalWord,
   resetLiveServiceCooldown,
+  useLiveWordAudioActivation,
 } from '../../utils/pedagogicalContentService';
 import {
   loadAudioManifest,
@@ -182,12 +186,37 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
     );
   }, [audioConfig.mode, localWordsForLetter]);
 
+  // Trigger non-blocking background enrichment for ONLY the active letter when online
+  useEffect(() => {
+    if (audioConfig.mode === 'gemini-live') {
+      requestLetterEnrichment(selectedLetter, manifest);
+    }
+  }, [audioConfig.mode, selectedLetter, manifest]);
+
+  // Seamlessly activate pronunciation when background Kore audio arrives (preserves slate strokes)
+  useLiveWordAudioActivation(currentWord, manifest, (upgrade) => {
+    setCurrentWord((prev) =>
+      prev.id === currentWord.id
+        ? {
+            ...prev,
+            source: upgrade.source,
+            audioUrl: upgrade.audioUrl,
+            audioByteLength: upgrade.audioByteLength,
+            hasAudio: true,
+          }
+        : prev
+    );
+  });
+
   const playCurrentWordAudio = useCallback(
     (entry: AlifWordEntry, onEnd?: () => void) => {
+      if (!entryHasAudio(entry)) {
+        onEnd?.();
+        return;
+      }
       playPedagogicalWord(entry, {
         enabled: progress.soundEnabled,
         fallbackPool: localWordsForLetter,
-        onFallbackEntry: (fallback) => setCurrentWord(fallback),
         onEnd,
       });
     },
@@ -237,11 +266,10 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
       enabled: progress.soundEnabled,
       style: 'letter',
       onEnd: () => {
-        if (chosenWord) {
+        if (chosenWord && entryHasAudio(chosenWord)) {
           playPedagogicalWord(chosenWord, {
             enabled: progress.soundEnabled,
             fallbackPool: getLocalMp3WordsForLetter(letter, manifest),
-            onFallbackEntry: (fallback) => setCurrentWord(fallback),
           });
         }
       },
@@ -278,11 +306,12 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
       if (word) {
         setCurrentWord(word);
         clearSlate();
-        playPedagogicalWord(word, {
-          enabled: progress.soundEnabled,
-          fallbackPool: localWordsForLetter,
-          onFallbackEntry: (fallback) => setCurrentWord(fallback),
-        });
+        if (entryHasAudio(word)) {
+          playPedagogicalWord(word, {
+            enabled: progress.soundEnabled,
+            fallbackPool: localWordsForLetter,
+          });
+        }
       } else {
         playCurrentWordAudio(currentWord);
       }
@@ -501,7 +530,11 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
               <div className="min-w-0">
                 <p className="text-[11px] font-medium text-[#64748B] truncate">
                   {currentWord.translit ||
-                    (currentWord.source === 'gemini-live' ? 'Voix Kore en ligne' : selectedLetter.nameFr)}
+                    (currentWord.source === 'gemini-live'
+                      ? entryHasAudio(currentWord)
+                        ? 'Voix Kore en ligne'
+                        : 'Nouveau mot · audio en attente'
+                      : selectedLetter.nameFr)}
                 </p>
                 <p className="text-base sm:text-lg font-bold text-[#0F172A] truncate">
                   {currentWord.french}
@@ -513,11 +546,25 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
               <button
                 type="button"
                 onClick={() => playCurrentWordAudio(currentWord)}
-                aria-label="Écouter le mot"
-                className="min-h-[44px] px-3 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                disabled={!entryHasAudio(currentWord)}
+                aria-label={
+                  entryHasAudio(currentWord)
+                    ? 'Écouter le mot'
+                    : 'Prononciation en attente de génération'
+                }
+                title={
+                  entryHasAudio(currentWord)
+                    ? 'Écouter le mot'
+                    : 'Prononciation en attente de génération'
+                }
+                className="min-h-[44px] px-3 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] disabled:bg-[#94A3B8] disabled:cursor-not-allowed text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
               >
-                <Volume2 className="w-4 h-4" />
-                <span>Écouter</span>
+                {entryHasAudio(currentWord) ? (
+                  <Volume2 className="w-4 h-4" />
+                ) : (
+                  <VolumeX className="w-4 h-4" />
+                )}
+                <span>{entryHasAudio(currentWord) ? 'Écouter' : 'Audio…'}</span>
               </button>
               {(audioConfig.mode === 'gemini-live' || localWordsForLetter.length > 1) && (
                 <button

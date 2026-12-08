@@ -10,12 +10,14 @@ import {
   RefreshCw,
   Star,
   Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { ARABIC_LETTERS, ArabicLetter } from '../data/arabicCurriculum';
 import { useProgress } from '../context/ProgressContext';
 import { AudioManifest } from '../utils/audioInventory';
 import {
   AlifWordEntry,
+  entryHasAudio,
   getLocalMp3WordsForLetter,
   splitArabicWordForHighlight,
 } from '../utils/alifWordBank';
@@ -23,11 +25,13 @@ import {
   requestCloseLiveSession,
   useAudioConfig,
 } from '../utils/audioModeConfig';
+import { requestLetterEnrichment } from '../utils/dynamicEnrichmentService';
 import {
   fetchNextPedagogicalWord,
   pickInitialLocalWordForLetter,
   playPedagogicalWord,
   resetLiveServiceCooldown,
+  useLiveWordAudioActivation,
 } from '../utils/pedagogicalContentService';
 import {
   loadAudioManifest,
@@ -138,6 +142,28 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
     });
   }, [audioConfig.mode, selectedLetter, manifest]);
 
+  // Trigger non-blocking background enrichment for ONLY the active letter when online
+  useEffect(() => {
+    if (audioConfig.mode === 'gemini-live') {
+      requestLetterEnrichment(selectedLetter, manifest);
+    }
+  }, [audioConfig.mode, selectedLetter, manifest]);
+
+  // Seamlessly activate pronunciation if Kore audio arrives in background for the displayed word
+  useLiveWordAudioActivation(activeWord, manifest, (upgrade) => {
+    setActiveWord((prev) =>
+      prev.id === activeWord.id
+        ? {
+            ...prev,
+            source: upgrade.source,
+            audioUrl: upgrade.audioUrl,
+            audioByteLength: upgrade.audioByteLength,
+            hasAudio: true,
+          }
+        : prev
+    );
+  });
+
   useEffect(() => {
     void preloadArabicSpeech(selectedLetter.arabicName, 'letter');
   }, [selectedLetter.arabicName]);
@@ -160,10 +186,10 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
 
   const playWordEntry = useCallback(
     (entry: AlifWordEntry) => {
+      if (!entryHasAudio(entry)) return;
       playPedagogicalWord(entry, {
         enabled: progress.soundEnabled,
         fallbackPool: localWordPool,
-        onFallbackEntry: (fallback) => setActiveWord(fallback),
       });
     },
     [localWordPool, progress.soundEnabled]
@@ -327,8 +353,18 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
                 <button
                   type="button"
                   onClick={() => playWordEntry(activeWord)}
-                  aria-label={`Écouter le mot ${activeWord.french}`}
-                  className="flex-1 w-full p-3 pt-4 flex flex-col items-center justify-center text-center rounded-2xl active:scale-[0.98] transition-transform"
+                  disabled={!entryHasAudio(activeWord)}
+                  aria-label={
+                    entryHasAudio(activeWord)
+                      ? `Écouter le mot ${activeWord.french}`
+                      : `Audio en attente pour ${activeWord.french}`
+                  }
+                  title={
+                    entryHasAudio(activeWord)
+                      ? `Écouter ${activeWord.french}`
+                      : 'Prononciation en attente de génération'
+                  }
+                  className="flex-1 w-full p-3 pt-4 flex flex-col items-center justify-center text-center rounded-2xl active:scale-[0.98] disabled:active:scale-100 disabled:cursor-default transition-transform"
                 >
                   <WordVisual
                     visual={activeWord.visual}
@@ -353,7 +389,11 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
                     )}
                   </span>
                   <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-[#334155] max-w-full">
-                    <Volume2 className="w-3 h-3 text-[#0284C7] shrink-0" aria-hidden="true" />
+                    {entryHasAudio(activeWord) ? (
+                      <Volume2 className="w-3 h-3 text-[#0284C7] shrink-0" aria-hidden="true" />
+                    ) : (
+                      <VolumeX className="w-3 h-3 text-[#94A3B8] shrink-0" aria-hidden="true" />
+                    )}
                     <span className="truncate">{activeWord.french}</span>
                   </span>
                 </button>

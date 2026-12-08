@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  Activity,
   AlertTriangle,
   BookOpen,
   CheckCircle2,
@@ -14,21 +15,29 @@ import {
   Volume2,
   WifiOff,
 } from 'lucide-react';
+import { AudioManifest } from '../utils/audioInventory';
 import {
   AudioMode,
   checkLiveAvailability,
-  getEffectiveAudioMode,
-  getHomeAudioLabel,
   setAudioMode,
   useAudioConfig,
 } from '../utils/audioModeConfig';
 import { clearLiveWordCache } from '../utils/alifWordBank';
 import {
   clearDynamicCache,
-  DynamicCacheStats,
-  getDynamicCacheStats,
+  DynamicCacheDetailedStats,
+  getDynamicCacheDetailedStats,
   subscribeDynamicCache,
 } from '../utils/dynamicCacheService';
+import { useEnrichmentStatus } from '../utils/dynamicEnrichmentService';
+import {
+  FirebaseServiceDiagnostics,
+  PerServiceHealthStatus,
+  getFirebaseServiceDiagnostics,
+  subscribeFirebaseDiagnostics,
+} from '../utils/firebaseAiService';
+import { loadAudioManifest } from '../utils/soundEngine';
+import { getStaticResourceSummary } from '../utils/staticResourceService';
 import { SlidingPanel } from './ui/SlidingPanel';
 
 interface AudioConfigModalProps {
@@ -36,10 +45,14 @@ interface AudioConfigModalProps {
   onClose: () => void;
 }
 
-const EMPTY_STATS: DynamicCacheStats = {
+const EMPTY_STATS: DynamicCacheDetailedStats = {
   wordCount: 0,
   svgCount: 0,
   audioCount: 0,
+  completeWordCount: 0,
+  usableWithoutAudioCount: 0,
+  pendingVisualCount: 0,
+  pendingAudioCount: 0,
   totalBytes: 0,
   maxTotalBytes: 12 * 1024 * 1024,
   persistentBackend: 'indexeddb',
@@ -52,18 +65,50 @@ function formatByteSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
 }
 
+function formatServiceStatus(status: PerServiceHealthStatus): {
+  label: string;
+  tone: string;
+} {
+  switch (status) {
+    case 'available':
+      return { label: 'Opérationnel', tone: 'text-[#047857] bg-[#ECFDF5] border-[#A7F3D0]' };
+    case 'cooldown':
+      return { label: 'Pause temporaire', tone: 'text-[#B45309] bg-[#FFFBEB] border-[#FDE68A]' };
+    case 'daily-quota':
+      return { label: 'Quota journalier atteint', tone: 'text-[#B45309] bg-[#FFFBEB] border-[#FDE68A]' };
+    case 'auth-blocked':
+      return { label: 'Refusé (App Check / clé)', tone: 'text-[#B91C1C] bg-[#FEF2F2] border-[#FECACA]' };
+    case 'incompatible':
+      return { label: 'Incompatible (désactivé)', tone: 'text-[#475569] bg-[#F1F5F9] border-[#CBD5E1]' };
+    case 'unavailable':
+      return { label: 'Indisponible', tone: 'text-[#B91C1C] bg-[#FEF2F2] border-[#FECACA]' };
+    case 'unconfigured':
+    default:
+      return { label: 'Non configuré', tone: 'text-[#64748B] bg-[#F8FAFC] border-[#E2E8F0]' };
+  }
+}
+
 export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onClose }) => {
   const audioConfig = useAudioConfig();
-  const [cacheStats, setCacheStats] = useState<DynamicCacheStats>(EMPTY_STATS);
+  const enrichmentStatus = useEnrichmentStatus();
+  const [manifest, setManifest] = useState<AudioManifest | null>(null);
+  const [cacheStats, setCacheStats] = useState<DynamicCacheDetailedStats>(EMPTY_STATS);
+  const [fbDiag, setFbDiag] = useState<FirebaseServiceDiagnostics>(() =>
+    getFirebaseServiceDiagnostics()
+  );
   const [confirmingClear, setConfirmingClear] = useState(false);
   const [isClearing, setIsClearing] = useState(false);
   const [clearFeedback, setClearFeedback] = useState<string | null>(null);
 
-  const refreshStats = useCallback(() => {
-    void getDynamicCacheStats()
-      .then((stats) => setCacheStats(stats))
-      .catch(() => {});
-  }, []);
+  const refreshStats = useCallback(
+    (activeManifest: AudioManifest | null) => {
+      void getDynamicCacheDetailedStats(activeManifest)
+        .then((stats) => setCacheStats(stats))
+        .catch(() => {});
+      setFbDiag(getFirebaseServiceDiagnostics());
+    },
+    []
+  );
 
   useEffect(() => {
     if (!isOpen) {
@@ -71,19 +116,38 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
       setClearFeedback(null);
       return;
     }
-    refreshStats();
-    const unsub = subscribeDynamicCache(refreshStats);
+
+    let cancelled = false;
+    void loadAudioManifest()
+      .then((loaded) => {
+        if (cancelled) return;
+        setManifest(loaded);
+        refreshStats(loaded);
+      })
+      .catch(() => {
+        if (!cancelled) refreshStats(null);
+      });
+
+    refreshStats(manifest);
+    const unsubCache = subscribeDynamicCache(() => refreshStats(manifest));
+    const unsubFb = subscribeFirebaseDiagnostics(() =>
+      setFbDiag(getFirebaseServiceDiagnostics())
+    );
+
     if (audioConfig.mode === 'gemini-live') {
       void checkLiveAvailability();
     }
+
     return () => {
-      unsub();
+      cancelled = true;
+      unsubCache();
+      unsubFb();
     };
-  }, [isOpen, audioConfig.mode, refreshStats]);
+  }, [isOpen, audioConfig.mode, manifest, refreshStats]);
 
   const handleSelectMode = (nextMode: AudioMode) => {
     setAudioMode(nextMode);
-    refreshStats();
+    refreshStats(manifest);
   };
 
   const handleConfirmClearCache = async () => {
@@ -92,7 +156,7 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
     try {
       clearLiveWordCache();
       await clearDynamicCache({ clearServerCache: true });
-      const fresh = await getDynamicCacheStats();
+      const fresh = await getDynamicCacheDetailedStats(manifest);
       setCacheStats(fresh);
       setConfirmingClear(false);
       setClearFeedback(
@@ -103,67 +167,106 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
     }
   };
 
-  const effectiveMode = getEffectiveAudioMode(audioConfig);
-  const effectiveHomeLabel = getHomeAudioLabel(audioConfig);
+  const staticSummary = getStaticResourceSummary(manifest);
   const requestedModeLabel =
-    audioConfig.mode === 'gemini-live' ? 'Gemini Live — Kore' : 'MP3 — Hors connexion';
+    audioConfig.mode === 'gemini-live' ? 'En ligne (enrichissement arrière-plan)' : 'Local (hors connexion)';
 
   const statusBadge = (() => {
     if (audioConfig.mode === 'mp3') {
       return {
-        label: 'Mode MP3 actif',
+        label: 'Mode Local actif',
         tone: 'bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]',
         icon: <HardDrive className="w-4 h-4 text-[#059669] shrink-0" />,
-        detail: 'Fonctionnement 100 % hors connexion. Aucun appel Gemini effectué.',
+        detail:
+          'Fonctionnement 100 % hors connexion sur le catalogue statique embarqué. Aucun appel Gemini effectué.',
       };
     }
-    if (audioConfig.liveStatus === 'live_checking') {
+    if (enrichmentStatus.state === 'active') {
       return {
-        label: 'Vérification du service Live…',
-        tone: 'bg-[#E0F2FE] border-[#BAE6FD] text-[#0369A1]',
-        icon: <Loader2 className="w-4 h-4 text-[#0284C7] animate-spin shrink-0" />,
-        detail: 'Contrôle de la disponibilité du serveur Gemini Live (voix Kore).',
+        label: 'En ligne · enrichissement actif',
+        tone: 'bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]',
+        icon: <Loader2 className="w-4 h-4 text-[#059669] animate-spin shrink-0" />,
+        detail:
+          enrichmentStatus.detail ||
+          'Enrichissement silencieux de la lettre active en arrière-plan sans jamais bloquer l’enfant.',
       };
     }
-    if (effectiveMode === 'online-live') {
+    if (enrichmentStatus.state === 'waiting') {
       return {
-        label: 'Live disponible',
+        label: 'En ligne · enrichissement en attente',
         tone: 'bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]',
         icon: <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0" />,
         detail:
-          'Priorité automatique : ressources statiques → cache dynamique local → génération à la volée uniquement si manquante.',
+          enrichmentStatus.detail ||
+          'Affichage instantané depuis les catalogues statique et dynamique, avec enrichissement en arrière-plan pour la lettre active.',
       };
     }
-    const recoverySuffix = audioConfig.recoveryCondition
-      ? ` ${audioConfig.recoveryCondition}.`
-      : '';
+    if (enrichmentStatus.state === 'suspended') {
+      return {
+        label: 'En ligne · enrichissement suspendu',
+        tone: 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]',
+        icon: <WifiOff className="w-4 h-4 text-[#D97706] shrink-0" />,
+        detail:
+          enrichmentStatus.detail ||
+          'Votre choix En ligne est conservé. Les mots statiques et déjà en cache restent immédiatement disponibles.',
+      };
+    }
     return {
-      label:
-        audioConfig.operationalState === 'daily_quota_suspended'
-          ? 'Quota journalier atteint — secours MP3'
-          : 'Secours MP3 temporaire actif',
+      label: 'En ligne · enrichissement indisponible',
       tone: 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]',
       icon: <WifiOff className="w-4 h-4 text-[#D97706] shrink-0" />,
-      detail: audioConfig.lastFallbackReason
-        ? `Votre choix en ligne est conservé. Repli local temporaire (${audioConfig.lastFallbackReason}).${recoverySuffix}`
-        : `Votre choix en ligne est conservé. Repli temporaire vers les fichiers MP3 statiques.${recoverySuffix}`,
+      detail:
+        enrichmentStatus.detail ||
+        'Votre choix En ligne est conservé. L’application continue avec les ressources statiques et le cache local.',
     };
   })();
 
   const hasDynamicItems =
     cacheStats.wordCount > 0 || cacheStats.svgCount > 0 || cacheStats.audioCount > 0;
 
+  const serviceRows: Array<{
+    id: string;
+    label: string;
+    status: PerServiceHealthStatus;
+    meta?: string;
+  }> = [
+    {
+      id: 'appcheck',
+      label: 'Firebase App Check',
+      status: fbDiag.services.appCheck.status,
+      meta: fbDiag.services.appCheck.reason || `mode ${fbDiag.appCheckMode}`,
+    },
+    {
+      id: 'text',
+      label: 'Gemini Texte (mots & SVG)',
+      status: fbDiag.services.geminiText.status,
+      meta: fbDiag.services.geminiText.model || fbDiag.services.geminiText.reason,
+    },
+    {
+      id: 'tts',
+      label: 'Gemini TTS HTTPS (voix Kore)',
+      status: fbDiag.services.geminiTtsHttps.status,
+      meta: fbDiag.services.geminiTtsHttps.reason || fbDiag.services.geminiTtsHttps.model,
+    },
+    {
+      id: 'livews',
+      label: 'Gemini Live WebSocket',
+      status: fbDiag.services.geminiLiveWs.status,
+      meta: fbDiag.services.geminiLiveWs.reason || fbDiag.services.geminiLiveWs.model,
+    },
+  ];
+
   const panel = (
     <SlidingPanel
       isOpen={isOpen}
       onClose={onClose}
-      title="Configuration audio"
-      subtitle="Mode vocal et gestion du cache dynamique"
+      title="Configuration en ligne & cache"
+      subtitle="Mode choisi, enrichissement arrière-plan et diagnostic"
       placement="bottom-md-right"
-      widthClass="md:w-[520px]"
+      widthClass="md:w-[540px]"
     >
       <div className="space-y-4 pb-6">
-        {/* Status summary distinguishing requested mode vs effective mode */}
+        {/* Status summary distinguishing persistent user preference vs background enrichment state */}
         <div
           className={`rounded-2xl border p-3.5 flex items-start gap-3 ${statusBadge.tone}`}
           role="status"
@@ -175,10 +278,10 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
             <p className="text-[11px] leading-relaxed opacity-90">{statusBadge.detail}</p>
             <div className="pt-1.5 mt-1.5 border-t border-current/15 flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
               <span>
-                Mode demandé : <strong>{requestedModeLabel}</strong>
+                Préférence : <strong>{requestedModeLabel}</strong>
               </span>
               <span>
-                Mode effectif : <strong>{effectiveHomeLabel}</strong>
+                Enrichissement : <strong>{enrichmentStatus.label}</strong>
               </span>
             </div>
           </div>
@@ -187,7 +290,7 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
         {/* Exclusive mode selector */}
         <fieldset className="space-y-2.5">
           <legend className="text-xs font-bold text-[#64748B] mb-1">
-            Mode audio (choix exclusif)
+            Mode de fonctionnement (choix persistant)
           </legend>
 
           {/* Option 1: MP3 offline (default) */}
@@ -216,18 +319,18 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
               <div className="flex flex-wrap items-center gap-2">
                 <HardDrive className="w-4 h-4 text-[#0369A1] shrink-0" />
                 <span className="text-sm font-extrabold text-[#0F172A]">
-                  MP3 — Hors connexion
+                  Local — Hors connexion
                 </span>
                 <span className="text-[11px] font-bold text-[#059669]">Par défaut</span>
               </div>
               <p className="text-xs text-[#475569] leading-relaxed">
-                Utilise exclusivement les ressources statiques embarquées (mots, illustrations SVG
-                et MP3 Kore/Sana/Yvette). Autonome sans Internet et indépendant du cache dynamique.
+                Utilise exclusivement les ressources statiques embarquées ({staticSummary.staticWords} mots,
+                {' '}{staticSummary.staticSvgs} SVG, {staticSummary.staticAudioFiles} MP3). Aucun appel réseau.
               </p>
             </div>
           </button>
 
-          {/* Option 2: Gemini Live Kore (online) */}
+          {/* Option 2: Online background enrichment */}
           <button
             type="button"
             role="radio"
@@ -253,19 +356,18 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
               <div className="flex flex-wrap items-center gap-2">
                 <Radio className="w-4 h-4 text-[#B45309] shrink-0" />
                 <span className="text-sm font-extrabold text-[#0F172A]">
-                  Gemini Live — Kore (en ligne)
+                  En ligne — Enrichissement dynamique (Kore)
                 </span>
               </div>
               <p className="text-xs text-[#475569] leading-relaxed">
-                Permet de découvrir de nouveaux mots arabes dans toutes les activités compatibles.
-                Réutilise d’abord les ressources statiques et le cache local, puis génère uniquement
-                les SVG ou audios manquants (voix <strong>Kore</strong>).
+                Affichage immédiat sans attente réseau. Génère en arrière-plan 6 nouveaux mots par lettre active,
+                puis complète séparément les SVG et audios <strong>Kore</strong> manquants (Spark gratuit uniquement).
               </p>
             </div>
           </button>
         </fieldset>
 
-        {/* Dynamic Cache Management Section (ALIF-DYNAMIC-03 §7) */}
+        {/* Catalog & Dynamic Cache Detailed Counters */}
         <section
           aria-labelledby="dynamic-cache-heading"
           className="rounded-2xl bg-white border border-[#E2E8F0] p-4 space-y-3"
@@ -274,7 +376,7 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
             <div className="flex items-center gap-2">
               <Database className="w-4 h-4 text-[#0284C7] shrink-0" />
               <h3 id="dynamic-cache-heading" className="text-xs font-extrabold text-[#0F172A]">
-                Gestion du cache dynamique
+                Catalogues &amp; cache dynamique
               </h3>
             </div>
             <span className="text-[11px] font-bold text-[#64748B] tabular-nums">
@@ -282,11 +384,21 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
             </span>
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-2">
-              <div className="flex items-center gap-1.5 text-[10px] font-bold text-[#64748B]">
-                <BookOpen className="w-3.5 h-3.5 text-[#0284C7] shrink-0" />
-                <span>Mots</span>
+              <div className="flex items-center gap-1 text-[10px] font-bold text-[#64748B]">
+                <HardDrive className="w-3 h-3 text-[#475569] shrink-0" />
+                <span>Mots statiques</span>
+              </div>
+              <p className="mt-0.5 text-base font-extrabold text-[#0F172A] tabular-nums">
+                {staticSummary.staticWords}
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-2">
+              <div className="flex items-center gap-1 text-[10px] font-bold text-[#64748B]">
+                <BookOpen className="w-3 h-3 text-[#0284C7] shrink-0" />
+                <span>Nouveaux mots</span>
               </div>
               <p className="mt-0.5 text-base font-extrabold text-[#0F172A] tabular-nums">
                 {cacheStats.wordCount}
@@ -294,9 +406,9 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
             </div>
 
             <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-2">
-              <div className="flex items-center gap-1.5 text-[10px] font-bold text-[#64748B]">
-                <Shapes className="w-3.5 h-3.5 text-[#7C3AED] shrink-0" />
-                <span>SVG</span>
+              <div className="flex items-center gap-1 text-[10px] font-bold text-[#64748B]">
+                <Shapes className="w-3 h-3 text-[#7C3AED] shrink-0" />
+                <span>SVG dynamiques</span>
               </div>
               <p className="mt-0.5 text-base font-extrabold text-[#0F172A] tabular-nums">
                 {cacheStats.svgCount}
@@ -304,9 +416,9 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
             </div>
 
             <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-2">
-              <div className="flex items-center gap-1.5 text-[10px] font-bold text-[#64748B]">
-                <Volume2 className="w-3.5 h-3.5 text-[#D97706] shrink-0" />
-                <span>Audios</span>
+              <div className="flex items-center gap-1 text-[10px] font-bold text-[#64748B]">
+                <Volume2 className="w-3 h-3 text-[#D97706] shrink-0" />
+                <span>Audios Kore</span>
               </div>
               <p className="mt-0.5 text-base font-extrabold text-[#0F172A] tabular-nums">
                 {cacheStats.audioCount}
@@ -314,10 +426,30 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
             </div>
           </div>
 
+          <div className="grid grid-cols-2 gap-2 text-[11px]">
+            <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 flex items-center justify-between gap-2">
+              <span className="text-[#475569]">Mots dynamiques complets</span>
+              <strong className="text-[#059669] tabular-nums">{cacheStats.completeWordCount}</strong>
+            </div>
+            <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 flex items-center justify-between gap-2">
+              <span className="text-[#475569]">Utilisables sans audio</span>
+              <strong className="text-[#0284C7] tabular-nums">
+                {cacheStats.usableWithoutAudioCount}
+              </strong>
+            </div>
+            <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 flex items-center justify-between gap-2">
+              <span className="text-[#475569]">En attente d’illustration</span>
+              <strong className="text-[#7C3AED] tabular-nums">{cacheStats.pendingVisualCount}</strong>
+            </div>
+            <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 flex items-center justify-between gap-2">
+              <span className="text-[#475569]">En attente d’audio</span>
+              <strong className="text-[#D97706] tabular-nums">{cacheStats.pendingAudioCount}</strong>
+            </div>
+          </div>
+
           <p className="text-[11px] text-[#64748B] leading-relaxed">
-            Stockage persistant séparé pour les contenus générés à la volée. Les ressources
-            statiques (lettres, voyelles, 89 SVG, 254 MP3), la progression, les dessins de l’enfant
-            et vos préférences ne sont jamais supprimés.
+            Les mots validés et leurs SVG sont conservés indépendamment de l’audio. Les ressources
+            statiques, la progression, les dessins et vos réglages ne sont jamais supprimés.
           </p>
 
           {clearFeedback && (
@@ -352,9 +484,8 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
                 <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
                 <p className="text-[11px] text-[#7F1D1D] leading-relaxed">
                   <strong>Confirmer la suppression ?</strong> Seuls les mots, SVG et audios générés
-                  dynamiquement seront supprimés (les générations en cours seront annulées). Le
-                  pack statique, les dessins de l’enfant, la progression et les préférences restent
-                  intacts.
+                  dynamiquement seront supprimés et les requêtes en cours seront annulées. Le pack
+                  statique, les dessins de l’enfant, la progression et les préférences restent intacts.
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -384,6 +515,71 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
           )}
         </section>
 
+        {/* Per-Service Operational Diagnostics & Request Counters */}
+        <section
+          aria-labelledby="gemini-services-heading"
+          className="rounded-2xl bg-white border border-[#E2E8F0] p-4 space-y-3"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Activity className="w-4 h-4 text-[#0284C7] shrink-0" />
+              <h3 id="gemini-services-heading" className="text-xs font-extrabold text-[#0F172A]">
+                Diagnostic des services Gemini
+              </h3>
+            </div>
+            <span className="text-[11px] font-semibold text-[#64748B] tabular-nums">
+              File : {enrichmentStatus.queuedTasks}
+            </span>
+          </div>
+
+          {/* Request counters */}
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] px-2 py-2">
+              <div className="text-[10px] font-bold text-[#047857]">Réussies</div>
+              <div className="text-base font-extrabold text-[#065F46] tabular-nums">
+                {fbDiag.requests.succeeded}
+              </div>
+            </div>
+            <div className="rounded-xl bg-[#FEF2F2] border border-[#FECACA] px-2 py-2">
+              <div className="text-[10px] font-bold text-[#B91C1C]">Échouées</div>
+              <div className="text-base font-extrabold text-[#991B1B] tabular-nums">
+                {fbDiag.requests.failed}
+              </div>
+            </div>
+            <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-2 py-2">
+              <div className="text-[10px] font-bold text-[#475569]">Annulées</div>
+              <div className="text-base font-extrabold text-[#0F172A] tabular-nums">
+                {fbDiag.requests.cancelled}
+              </div>
+            </div>
+          </div>
+
+          {/* Per-service health rows */}
+          <div className="space-y-1.5">
+            {serviceRows.map((row) => {
+              const badge = formatServiceStatus(row.status);
+              return (
+                <div
+                  key={row.id}
+                  className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 flex items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold text-[#0F172A] truncate">{row.label}</p>
+                    {row.meta && (
+                      <p className="text-[10px] text-[#64748B] truncate">{row.meta}</p>
+                    )}
+                  </div>
+                  <span
+                    className={`shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-lg border ${badge.tone}`}
+                  >
+                    {badge.label}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
         {/* Scope & privacy reminder */}
         <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] p-3.5 space-y-2">
           <div className="flex items-center gap-2 text-xs font-bold text-[#0F172A]">
@@ -391,9 +587,9 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
             <span>Sécurité et périmètre</span>
           </div>
           <ul className="text-[11px] text-[#475569] leading-relaxed space-y-1 list-disc pl-4">
-            <li>Repli automatique vers les ressources statiques si Gemini est indisponible.</li>
-            <li>Aucune clé API dans l’application ; aucun enregistrement vocal de l’enfant transmis.</li>
-            <li>SVG dynamiques filtrés (aucun script, événement ou ressource externe autorisé).</li>
+            <li>Forfait gratuit Spark uniquement — aucun basculement automatique vers un modèle payant.</li>
+            <li>Aucune clé secrète ni jeton de débogage permanent embarqué ; aucun audio micro envoyé.</li>
+            <li>SVG dynamiques assainis (aucun script, événement ou ressource externe autorisé).</li>
           </ul>
         </div>
       </div>

@@ -1,0 +1,1045 @@
+import { useEffect, useState } from 'react';
+import { ArabicLetter } from '../data/arabicCurriculum';
+import { AudioManifest } from './audioInventory';
+import { normalizeArabicKey } from './alifWordBank';
+import {
+  canAttemptOnlineRequest,
+  getAudioConfigSnapshot,
+  getAudioMode,
+  markLiveAvailable,
+  reportAuthFailure,
+  reportDailyQuotaExhausted,
+  reportTemporaryOnlineFailure,
+  subscribeAudioConfig,
+} from './audioModeConfig';
+import { sanitizeDynamicOutline } from './drawingOutlineShapes';
+import {
+  getCacheEpoch,
+  getCachedDynamicAudio,
+  getCachedDynamicSvg,
+  getCachedDynamicWordsForLetter,
+  hydrateDynamicWordsForLetter,
+  putCachedDynamicAudio,
+  putCachedDynamicSvg,
+  putCachedDynamicWord,
+  registerGenerationController,
+  subscribeDynamicCache,
+} from './dynamicCacheService';
+import {
+  DEFAULT_WORD_BATCH_SIZE,
+  FirebaseBatchWordResult,
+  FirebaseGeneratedAudio,
+  classifyFirebaseError,
+  generateDynamicAudioViaFirebaseAi,
+  generateDynamicSvgViaFirebaseAi,
+  generateDynamicWordBatchViaFirebaseAi,
+  getFallbackReasonForError,
+  getFirebaseServiceDiagnostics,
+  getGeminiTextServiceStatus,
+  isAnyDynamicAudioServiceAvailable,
+  isFirebaseAiConfigured,
+  logFirebaseDiag,
+  subscribeFirebaseDiagnostics,
+} from './firebaseAiService';
+import {
+  findStaticAudioForWord,
+  findStaticVisualForWord,
+  getAllStaticWords,
+  getStaticWordsForLetter,
+} from './staticResourceService';
+
+/**
+ * Shared Lightweight Background Enrichment Service (ALIF-DYNAMIC-PERFORMANCE-03).
+ *
+ * Design principles:
+ * - Zero UI blocking: all Gemini calls execute asynchronously in the background.
+ * - Single shared queue with configurable concurrency (default: 1) and task deduplication.
+ * - Enriches ONLY the currently active letter (never all 28 letters simultaneously).
+ * - Batch word generation (default: 6 brand-new words per call, centrally configurable),
+ *   excluding both static and cached dynamic words, without injecting static visual tokens.
+ * - Strict resource independence: validated words, SVGs, and Kore audios are persisted
+ *   independently. Audio unavailability/quota NEVER discards words/SVGs and NEVER blocks
+ *   or monopolizes the queue for word or SVG tasks.
+ * - Real HTTP AbortSignal cancellation on offline switch, backgrounding, app exit, or cache clear.
+ */
+
+export interface DynamicEnrichmentConfig {
+  batchSize: number;
+  maxConcurrency: number;
+  maxDynamicWordsPerLetter: number;
+  minDynamicWordsTarget: number;
+  maxPendingTasks: number;
+  wordBatchTimeoutMs: number;
+  svgTimeoutMs: number;
+  audioTimeoutMs: number;
+  letterBatchCooldownMs: number;
+  maxTaskAttempts: number;
+}
+
+const DEFAULT_ENRICHMENT_CONFIG: DynamicEnrichmentConfig = {
+  batchSize: DEFAULT_WORD_BATCH_SIZE, // 6 new words per batch by default
+  maxConcurrency: 1,
+  maxDynamicWordsPerLetter: 12,
+  minDynamicWordsTarget: DEFAULT_WORD_BATCH_SIZE,
+  maxPendingTasks: 24,
+  wordBatchTimeoutMs: 22_000,
+  svgTimeoutMs: 20_000,
+  audioTimeoutMs: 28_000,
+  letterBatchCooldownMs: 45_000,
+  maxTaskAttempts: 2,
+};
+
+let enrichmentConfig: DynamicEnrichmentConfig = { ...DEFAULT_ENRICHMENT_CONFIG };
+
+export type EnrichmentTaskType = 'words' | 'svg' | 'audio';
+
+export type EnrichmentStateKind =
+  | 'offline'
+  | 'active'
+  | 'waiting'
+  | 'suspended'
+  | 'unavailable';
+
+export interface EnrichmentStatusSnapshot {
+  state: EnrichmentStateKind;
+  label: string;
+  detail: string | null;
+  queuedTasks: number;
+  activeTaskType: EnrichmentTaskType | null;
+  activeLetterId: string | null;
+  pendingByType: {
+    words: number;
+    svg: number;
+    audio: number;
+  };
+}
+
+interface WordBatchTask {
+  type: 'words';
+  key: string;
+  letter: ArabicLetter;
+  manifest: AudioManifest | null;
+  enqueuedAt: number;
+}
+
+interface SvgTask {
+  type: 'svg';
+  key: string;
+  letterId: string;
+  arabicWord: string;
+  french: string;
+  enqueuedAt: number;
+}
+
+interface AudioTask {
+  type: 'audio';
+  key: string;
+  letterId: string;
+  arabicWord: string;
+  manifest: AudioManifest | null;
+  enqueuedAt: number;
+}
+
+type EnrichmentTask = WordBatchTask | SvgTask | AudioTask;
+
+export interface DynamicEnrichmentTestHooks {
+  isBackendReady?: () => boolean;
+  isTextServiceAvailable?: () => boolean;
+  isAudioServiceAvailable?: () => boolean;
+  generateWordBatch?: (params: {
+    letter: ArabicLetter;
+    excludeArabicWords: string[];
+    batchSize: number;
+    signal: AbortSignal;
+  }) => Promise<FirebaseBatchWordResult>;
+  generateSvg?: (params: {
+    arabicWord: string;
+    french: string;
+    signal: AbortSignal;
+  }) => Promise<unknown>;
+  generateAudio?: (params: {
+    arabicWord: string;
+    signal: AbortSignal;
+  }) => Promise<FirebaseGeneratedAudio | null>;
+}
+
+let testHooks: DynamicEnrichmentTestHooks | null = null;
+
+// Internal queue & lifecycle state
+const pendingQueue: EnrichmentTask[] = [];
+const activeTaskKeys = new Set<string>();
+const activeControllers = new Set<AbortController>();
+const failedAttemptsByKey = new Map<string, number>();
+const lastBatchAttemptByLetter = new Map<string, number>();
+const statusListeners = new Set<() => void>();
+
+let activeTaskType: EnrichmentTaskType | null = null;
+let activeLetterId: string | null = null;
+let activeCount = 0;
+let pendingInspectionCount = 0;
+let pausedByLifecycle = false;
+let pumpScheduled = false;
+let deferredRetryTimer: ReturnType<typeof setTimeout> | null = null;
+let lifecycleListenersBound = false;
+let lastObservedCacheEpoch = getCacheEpoch();
+
+export function getDynamicEnrichmentConfig(): DynamicEnrichmentConfig {
+  return { ...enrichmentConfig };
+}
+
+export function configureDynamicEnrichment(partial: Partial<DynamicEnrichmentConfig>): void {
+  enrichmentConfig = {
+    ...enrichmentConfig,
+    ...partial,
+  };
+  if (enrichmentConfig.batchSize < 1) enrichmentConfig.batchSize = 1;
+  if (enrichmentConfig.maxConcurrency < 1) enrichmentConfig.maxConcurrency = 1;
+}
+
+/**
+ * Optional deterministic test hooks used solely by automated verification suites.
+ * Production builds leave this null and call `firebaseAiService` directly.
+ */
+export function setDynamicEnrichmentTestHooks(hooks: DynamicEnrichmentTestHooks | null): void {
+  testHooks = hooks;
+  emitStatusChange();
+}
+
+function isBackendConfigured(): boolean {
+  if (testHooks?.isBackendReady) return testHooks.isBackendReady();
+  return isFirebaseAiConfigured();
+}
+
+function canRunTextTask(): boolean {
+  if (pausedByLifecycle) return false;
+  if (getAudioMode() !== 'gemini-live') return false;
+  if (!isBackendConfigured()) return false;
+  const gate = canAttemptOnlineRequest('gemini-live');
+  if (!gate.allowed) return false;
+  if (testHooks?.isTextServiceAvailable) {
+    return testHooks.isTextServiceAvailable();
+  }
+  return getGeminiTextServiceStatus().status === 'available';
+}
+
+function canRunAudioTask(): boolean {
+  if (pausedByLifecycle) return false;
+  if (getAudioMode() !== 'gemini-live') return false;
+  if (!isBackendConfigured()) return false;
+  const gate = canAttemptOnlineRequest('gemini-live');
+  if (!gate.allowed) return false;
+  if (testHooks?.isAudioServiceAvailable) {
+    return testHooks.isAudioServiceAvailable();
+  }
+  return isAnyDynamicAudioServiceAvailable();
+}
+
+function computeStatusSnapshot(): EnrichmentStatusSnapshot {
+  const audioSnap = getAudioConfigSnapshot();
+  const pendingByType = { words: 0, svg: 0, audio: 0 };
+  for (const task of pendingQueue) {
+    pendingByType[task.type] += 1;
+  }
+
+  if (audioSnap.mode === 'mp3') {
+    return {
+      state: 'offline',
+      label: 'inactif',
+      detail: 'Mode local manuel actif',
+      queuedTasks: 0,
+      activeTaskType: null,
+      activeLetterId: null,
+      pendingByType,
+    };
+  }
+
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return {
+      state: 'unavailable',
+      label: 'indisponible',
+      detail: 'Appareil hors connexion',
+      queuedTasks: pendingQueue.length,
+      activeTaskType: null,
+      activeLetterId: null,
+      pendingByType,
+    };
+  }
+
+  if (!isBackendConfigured()) {
+    return {
+      state: 'unavailable',
+      label: 'indisponible',
+      detail: 'Firebase AI Logic non configuré',
+      queuedTasks: pendingQueue.length,
+      activeTaskType: null,
+      activeLetterId: null,
+      pendingByType,
+    };
+  }
+
+  const fbDiag = getFirebaseServiceDiagnostics();
+  const textStatus = testHooks?.isTextServiceAvailable
+    ? testHooks.isTextServiceAvailable()
+      ? 'available'
+      : 'unavailable'
+    : fbDiag.services.geminiText.status;
+
+  if (activeCount > 0) {
+    const taskLabel =
+      activeTaskType === 'words'
+        ? 'Génération de nouveaux mots en arrière-plan'
+        : activeTaskType === 'svg'
+        ? 'Génération d’illustration SVG en arrière-plan'
+        : 'Génération audio Kore en arrière-plan';
+    return {
+      state: 'active',
+      label: 'actif',
+      detail: taskLabel,
+      queuedTasks: pendingQueue.length,
+      activeTaskType,
+      activeLetterId,
+      pendingByType,
+    };
+  }
+
+  if (pausedByLifecycle) {
+    return {
+      state: 'suspended',
+      label: 'suspendu',
+      detail: 'Enrichissement en pause (application en arrière-plan)',
+      queuedTasks: pendingQueue.length,
+      activeTaskType: null,
+      activeLetterId: null,
+      pendingByType,
+    };
+  }
+
+  if (
+    audioSnap.operationalState === 'daily_quota_suspended' ||
+    textStatus === 'daily-quota'
+  ) {
+    return {
+      state: 'suspended',
+      label: 'suspendu',
+      detail: audioSnap.recoveryCondition || 'Quota journalier gratuit atteint',
+      queuedTasks: pendingQueue.length,
+      activeTaskType: null,
+      activeLetterId: null,
+      pendingByType,
+    };
+  }
+
+  if (
+    audioSnap.operationalState === 'auth_blocked' ||
+    textStatus === 'auth-blocked' ||
+    textStatus === 'unavailable'
+  ) {
+    return {
+      state: 'unavailable',
+      label: 'indisponible',
+      detail: audioSnap.lastFallbackReason || fbDiag.services.geminiText.reason || 'Service Gemini indisponible',
+      queuedTasks: pendingQueue.length,
+      activeTaskType: null,
+      activeLetterId: null,
+      pendingByType,
+    };
+  }
+
+  if (
+    audioSnap.operationalState === 'temporary_fallback' ||
+    textStatus === 'cooldown'
+  ) {
+    return {
+      state: 'suspended',
+      label: 'suspendu',
+      detail: audioSnap.recoveryCondition || 'Pause temporaire avant reprise automatique',
+      queuedTasks: pendingQueue.length,
+      activeTaskType: null,
+      activeLetterId: null,
+      pendingByType,
+    };
+  }
+
+  // Note: If audio transport alone is unavailable/suspended while Gemini Text is available,
+  // enrichment remains operational (`en attente` / `actif`), NEVER flipped to `Local` or `indisponible`.
+  const audioNote =
+    !canRunAudioTask() && pendingByType.audio > 0
+      ? 'Mots et SVG actifs (audio dynamique temporairement indisponible)'
+      : pendingQueue.length > 0
+      ? 'Tâches d’enrichissement en file d’attente'
+      : 'Prêt à enrichir la lettre active en arrière-plan';
+
+  return {
+    state: 'waiting',
+    label: 'en attente',
+    detail: audioNote,
+    queuedTasks: pendingQueue.length,
+    activeTaskType: null,
+    activeLetterId: null,
+    pendingByType,
+  };
+}
+
+let cachedStatusSnapshot: EnrichmentStatusSnapshot = computeStatusSnapshot();
+
+function emitStatusChange(): void {
+  cachedStatusSnapshot = computeStatusSnapshot();
+  for (const listener of statusListeners) {
+    try {
+      listener();
+    } catch {
+      // Keep listeners isolated
+    }
+  }
+}
+
+export function getEnrichmentStatus(): EnrichmentStatusSnapshot {
+  cachedStatusSnapshot = computeStatusSnapshot();
+  return cachedStatusSnapshot;
+}
+
+export function subscribeEnrichmentStatus(listener: () => void): () => void {
+  statusListeners.add(listener);
+  return () => {
+    statusListeners.delete(listener);
+  };
+}
+
+export function useEnrichmentStatus(): EnrichmentStatusSnapshot {
+  const [snap, setSnap] = useState<EnrichmentStatusSnapshot>(() => getEnrichmentStatus());
+
+  useEffect(() => {
+    setSnap(getEnrichmentStatus());
+    const unsubStatus = subscribeEnrichmentStatus(() => setSnap(getEnrichmentStatus()));
+    const unsubAudio = subscribeAudioConfig(() => setSnap(getEnrichmentStatus()));
+    const unsubFb = subscribeFirebaseDiagnostics(() => setSnap(getEnrichmentStatus()));
+    return () => {
+      unsubStatus();
+      unsubAudio();
+      unsubFb();
+    };
+  }, []);
+
+  return snap;
+}
+
+function clearDeferredRetryTimer(): void {
+  if (deferredRetryTimer !== null) {
+    clearTimeout(deferredRetryTimer);
+    deferredRetryTimer = null;
+  }
+}
+
+function scheduleDeferredRetry(delayMs: number): void {
+  clearDeferredRetryTimer();
+  if (pendingQueue.length === 0) return;
+  const bounded = Math.max(1_000, Math.min(delayMs, 65_000));
+  deferredRetryTimer = setTimeout(() => {
+    deferredRetryTimer = null;
+    schedulePump();
+  }, bounded);
+}
+
+function enqueueTask(task: EnrichmentTask): boolean {
+  if (activeTaskKeys.has(task.key)) return false;
+  if (pendingQueue.some((t) => t.key === task.key)) return false;
+  const attempts = failedAttemptsByKey.get(task.key) ?? 0;
+  if (attempts >= enrichmentConfig.maxTaskAttempts) return false;
+
+  if (pendingQueue.length >= enrichmentConfig.maxPendingTasks) {
+    // Drop oldest audio task first to preserve room for words/SVG, otherwise drop oldest task
+    const audioIdx = pendingQueue.findIndex((t) => t.type === 'audio');
+    if (audioIdx >= 0) {
+      pendingQueue.splice(audioIdx, 1);
+    } else if (task.type !== 'audio') {
+      pendingQueue.shift();
+    } else {
+      return false;
+    }
+  }
+
+  pendingQueue.push(task);
+  emitStatusChange();
+  schedulePump();
+  return true;
+}
+
+function pickNextRunnableTaskIndex(): number {
+  const textOk = canRunTextTask();
+  const audioOk = canRunAudioTask();
+
+  // Priority 1: Word batches (only when Gemini Text is available)
+  if (textOk) {
+    const wordIdx = pendingQueue.findIndex((t) => t.type === 'words');
+    if (wordIdx >= 0) return wordIdx;
+  }
+
+  // Priority 2: Missing SVGs (only when Gemini Text is available)
+  if (textOk) {
+    const svgIdx = pendingQueue.findIndex((t) => t.type === 'svg');
+    if (svgIdx >= 0) return svgIdx;
+  }
+
+  // Priority 3: Missing Kore audios (only when an audio transport is available —
+  // never blocks words or SVGs if audio is suspended/quota-exhausted)
+  if (audioOk) {
+    const audioIdx = pendingQueue.findIndex((t) => t.type === 'audio');
+    if (audioIdx >= 0) return audioIdx;
+  }
+
+  return -1;
+}
+
+function schedulePump(): void {
+  if (pumpScheduled) return;
+  pumpScheduled = true;
+  queueMicrotask(() => {
+    pumpScheduled = false;
+    void pumpQueue();
+  });
+}
+
+async function pumpQueue(): Promise<void> {
+  if (pausedByLifecycle || getAudioMode() !== 'gemini-live') {
+    emitStatusChange();
+    return;
+  }
+
+  while (activeCount < enrichmentConfig.maxConcurrency) {
+    const idx = pickNextRunnableTaskIndex();
+    if (idx < 0) {
+      // If there are still queued tasks waiting on a cooldown/recovery window, schedule a gentle check
+      if (pendingQueue.length > 0) {
+        const audioSnap = getAudioConfigSnapshot();
+        const fbDiag = getFirebaseServiceDiagnostics();
+        const nextRetryAt =
+          audioSnap.retryAt ||
+          fbDiag.services.geminiText.retryAt ||
+          fbDiag.services.geminiTtsHttps.retryAt;
+        if (nextRetryAt && nextRetryAt > Date.now() && nextRetryAt - Date.now() < 120_000) {
+          scheduleDeferredRetry(nextRetryAt - Date.now() + 500);
+        }
+      }
+      break;
+    }
+
+    const [task] = pendingQueue.splice(idx, 1);
+    activeCount += 1;
+    activeTaskKeys.add(task.key);
+    activeTaskType = task.type;
+    activeLetterId = task.type === 'words' ? task.letter.id : task.letterId;
+    emitStatusChange();
+
+    void executeTask(task).finally(() => {
+      activeCount = Math.max(0, activeCount - 1);
+      activeTaskKeys.delete(task.key);
+      if (activeCount === 0) {
+        activeTaskType = null;
+        activeLetterId = null;
+      }
+      emitStatusChange();
+      if (pendingQueue.length > 0 && !pausedByLifecycle && getAudioMode() === 'gemini-live') {
+        schedulePump();
+      }
+    });
+  }
+}
+
+async function executeTask(task: EnrichmentTask): Promise<void> {
+  const epochAtStart = getCacheEpoch();
+  const controller = new AbortController();
+  const unregisterGlobal = registerGenerationController(controller);
+  activeControllers.add(controller);
+
+  const timeoutMs =
+    task.type === 'words'
+      ? enrichmentConfig.wordBatchTimeoutMs
+      : task.type === 'svg'
+      ? enrichmentConfig.svgTimeoutMs
+      : enrichmentConfig.audioTimeoutMs;
+
+  const timer = setTimeout(() => {
+    controller.abort();
+  }, timeoutMs);
+
+  try {
+    if (task.type === 'words') {
+      await runWordBatchTask(task, controller.signal, epochAtStart);
+    } else if (task.type === 'svg') {
+      await runSvgTask(task, controller.signal, epochAtStart);
+    } else {
+      await runAudioTask(task, controller.signal, epochAtStart);
+    }
+  } catch (err) {
+    const category = classifyFirebaseError(err);
+    const aborted = controller.signal.aborted || category === 'aborted';
+
+    if (!aborted) {
+      failedAttemptsByKey.set(task.key, (failedAttemptsByKey.get(task.key) ?? 0) + 1);
+    }
+
+    // Audio errors NEVER alter global online status or block text/SVG enrichment!
+    if (task.type !== 'audio' && !aborted) {
+      const reason = getFallbackReasonForError(err);
+      if (category === 'quota-daily') {
+        reportDailyQuotaExhausted(reason, `enrichment:${task.type}`);
+      } else if (category === 'auth') {
+        reportAuthFailure(reason, `enrichment:${task.type}`);
+      } else if (category === 'quota-rate' || category === 'network') {
+        reportTemporaryOnlineFailure(reason, {
+          category,
+          context: `enrichment:${task.type}`,
+        });
+      }
+    }
+
+    logFirebaseDiag('enrichment', aborted ? 'info' : 'warn', `Tâche ${task.type} interrompue ou échouée`, {
+      taskKey: task.key,
+      taskType: task.type,
+      aborted,
+      category,
+    });
+  } finally {
+    clearTimeout(timer);
+    activeControllers.delete(controller);
+    unregisterGlobal();
+  }
+}
+
+async function runWordBatchTask(
+  task: WordBatchTask,
+  signal: AbortSignal,
+  epochAtStart: number
+): Promise<void> {
+  const { letter, manifest } = task;
+
+  // Build strict exclusion list: ALL static words (letter + global) + ALL cached dynamic words for this letter
+  const staticForLetter = getStaticWordsForLetter(letter, manifest);
+  const allStatic = getAllStaticWords(manifest);
+  const existingDynamic = await getCachedDynamicWordsForLetter(letter.id);
+
+  if (signal.aborted || getCacheEpoch() !== epochAtStart || getAudioMode() !== 'gemini-live') {
+    return;
+  }
+
+  const remainingCapacity = Math.max(
+    0,
+    enrichmentConfig.maxDynamicWordsPerLetter - existingDynamic.length
+  );
+  if (remainingCapacity === 0) return;
+
+  const targetBatchSize = Math.min(enrichmentConfig.batchSize, remainingCapacity);
+
+  const staticNormSet = new Set<string>(
+    allStatic.map((w) => normalizeArabicKey(w.arabicWord)).filter(Boolean)
+  );
+  const dynamicNormSet = new Set<string>(
+    existingDynamic.map((w) => w.normalizedArabic).filter(Boolean)
+  );
+  const excludeArabicWords = Array.from(
+    new Set([
+      ...staticForLetter.map((w) => w.arabicWord),
+      ...existingDynamic.map((w) => w.arabicWord),
+    ])
+  );
+
+  const excludeNormalized = new Set<string>([...staticNormSet, ...dynamicNormSet]);
+
+  const result = testHooks?.generateWordBatch
+    ? await testHooks.generateWordBatch({
+        letter,
+        excludeArabicWords,
+        batchSize: targetBatchSize,
+        signal,
+      })
+    : await generateDynamicWordBatchViaFirebaseAi({
+        letter,
+        count: targetBatchSize,
+        excludeWords: excludeArabicWords,
+        excludeNormalized,
+        signal,
+        timeoutMs: enrichmentConfig.wordBatchTimeoutMs,
+      });
+
+  if (signal.aborted || getCacheEpoch() !== epochAtStart || getAudioMode() !== 'gemini-live') {
+    return;
+  }
+
+  markLiveAvailable();
+
+  let savedCount = 0;
+  let skippedExisting = 0;
+
+  for (const candidate of result.words) {
+    if (signal.aborted || getCacheEpoch() !== epochAtStart) break;
+    const norm = normalizeArabicKey(candidate.arabicWord);
+    if (!norm || staticNormSet.has(norm) || dynamicNormSet.has(norm)) {
+      skippedExisting += 1;
+      continue;
+    }
+
+    // Check locally if an exact static visual exists (without sending static tokens to Gemini!)
+    const staticVisual = findStaticVisualForWord(candidate.arabicWord);
+    const saved = await putCachedDynamicWord({
+      letterId: letter.id,
+      arabicWord: candidate.arabicWord,
+      french: candidate.french,
+      visualToken: staticVisual?.token,
+      expectedEpoch: epochAtStart,
+    });
+
+    if (!saved) continue;
+    dynamicNormSet.add(norm);
+    savedCount += 1;
+
+    // Independently enqueue ONLY missing SVG and missing audio
+    if (!staticVisual) {
+      const existingSvg = await getCachedDynamicSvg(saved.arabicWord);
+      if (!existingSvg) {
+        enqueueTask({
+          type: 'svg',
+          key: `svg:${norm}`,
+          letterId: letter.id,
+          arabicWord: saved.arabicWord,
+          french: saved.french,
+          enqueuedAt: Date.now(),
+        });
+      }
+    }
+
+    const staticAudio = findStaticAudioForWord(saved.arabicWord, manifest);
+    if (!staticAudio) {
+      const existingAudio = await getCachedDynamicAudio(saved.arabicWord);
+      if (!existingAudio) {
+        enqueueTask({
+          type: 'audio',
+          key: `audio:${norm}`,
+          letterId: letter.id,
+          arabicWord: saved.arabicWord,
+          manifest,
+          enqueuedAt: Date.now(),
+        });
+      }
+    }
+  }
+
+  logFirebaseDiag('enrichment', 'info', 'Lot de nouveaux mots enregistré dans le cache dynamique', {
+    letterId: letter.id,
+    requestedBatchSize: targetBatchSize,
+    receivedValid: result.words.length,
+    savedNewWords: savedCount,
+    skippedExisting,
+    rejectedByValidation: result.rejectedCount,
+    model: result.modelUsed,
+    durationMs: result.durationMs,
+  });
+}
+
+async function runSvgTask(
+  task: SvgTask,
+  signal: AbortSignal,
+  epochAtStart: number
+): Promise<void> {
+  // Re-check local static + cache before spending an API call
+  if (findStaticVisualForWord(task.arabicWord)) return;
+  if (await getCachedDynamicSvg(task.arabicWord)) return;
+
+  const rawOutline = testHooks?.generateSvg
+    ? await testHooks.generateSvg({
+        arabicWord: task.arabicWord,
+        french: task.french,
+        signal,
+      })
+    : await generateDynamicSvgViaFirebaseAi({
+        arabicWord: task.arabicWord,
+        french: task.french,
+        signal,
+      });
+
+  if (signal.aborted || getCacheEpoch() !== epochAtStart || getAudioMode() !== 'gemini-live') {
+    return;
+  }
+
+  const safeOutline = sanitizeDynamicOutline(rawOutline);
+  if (!safeOutline) {
+    failedAttemptsByKey.set(task.key, (failedAttemptsByKey.get(task.key) ?? 0) + 1);
+    return;
+  }
+
+  await putCachedDynamicSvg({
+    arabicWord: task.arabicWord,
+    french: task.french,
+    outline: safeOutline,
+    expectedEpoch: epochAtStart,
+  });
+
+  markLiveAvailable();
+  logFirebaseDiag('enrichment', 'info', 'SVG dynamique généré et mis en cache', {
+    letterId: task.letterId,
+    arabicWord: task.arabicWord,
+    french: task.french,
+  });
+}
+
+async function runAudioTask(
+  task: AudioTask,
+  signal: AbortSignal,
+  epochAtStart: number
+): Promise<void> {
+  // Re-check local static + cache before spending an API call
+  if (findStaticAudioForWord(task.arabicWord, task.manifest)) return;
+  if (await getCachedDynamicAudio(task.arabicWord)) return;
+
+  const generated = testHooks?.generateAudio
+    ? await testHooks.generateAudio({
+        arabicWord: task.arabicWord,
+        signal,
+      })
+    : await generateDynamicAudioViaFirebaseAi({
+        arabicWord: task.arabicWord,
+        signal,
+      });
+
+  if (signal.aborted || getCacheEpoch() !== epochAtStart || getAudioMode() !== 'gemini-live') {
+    return;
+  }
+
+  if (!generated || typeof generated.audioBase64 !== 'string') {
+    failedAttemptsByKey.set(task.key, (failedAttemptsByKey.get(task.key) ?? 0) + 1);
+    return;
+  }
+
+  const stored = await putCachedDynamicAudio({
+    arabicWord: task.arabicWord,
+    audioBase64: generated.audioBase64,
+    mimeType: generated.mimeType || 'audio/wav',
+    voice: generated.voice || 'Kore',
+    expectedEpoch: epochAtStart,
+  });
+
+  if (stored) {
+    logFirebaseDiag('enrichment', 'info', 'Audio Kore dynamique généré et mis en cache', {
+      letterId: task.letterId,
+      arabicWord: task.arabicWord,
+      audioSource: generated.source,
+      model: generated.modelUsed,
+      bytes: stored.record.byteLength,
+    });
+  }
+}
+
+/**
+ * Triggers non-blocking background enrichment for ONLY the currently active letter.
+ * Safe to call on every letter selection or word refresh (strictly deduplicated & rate-bounded).
+ * Never blocks the caller and never enriches all 28 letters simultaneously.
+ */
+export function requestLetterEnrichment(
+  letter: ArabicLetter,
+  manifest: AudioManifest | null,
+  options?: { forceBatch?: boolean }
+): void {
+  ensureLifecycleListeners();
+
+  if (getAudioMode() !== 'gemini-live') return;
+  if (pausedByLifecycle) return;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+  if (!isBackendConfigured()) return;
+
+  pendingInspectionCount += 1;
+  void (async () => {
+    try {
+      const hydrated = await hydrateDynamicWordsForLetter(letter, manifest);
+      if (getAudioMode() !== 'gemini-live' || pausedByLifecycle) return;
+
+      // 1. Enqueue missing SVGs & missing audios for already-cached dynamic words of this active letter
+      for (const item of hydrated) {
+        if (!item.hasExactVisual) {
+          enqueueTask({
+            type: 'svg',
+            key: `svg:${item.record.normalizedArabic}`,
+            letterId: letter.id,
+            arabicWord: item.record.arabicWord,
+            french: item.record.french,
+            enqueuedAt: Date.now(),
+          });
+        }
+        if (!item.hasAudio) {
+          enqueueTask({
+            type: 'audio',
+            key: `audio:${item.record.normalizedArabic}`,
+            letterId: letter.id,
+            arabicWord: item.record.arabicWord,
+            manifest,
+            enqueuedAt: Date.now(),
+          });
+        }
+      }
+
+      // 2. Enqueue a word batch for this letter if below target count
+      const now = Date.now();
+      const lastAttempt = lastBatchAttemptByLetter.get(letter.id) ?? 0;
+      const needsBatch =
+        hydrated.length < enrichmentConfig.minDynamicWordsTarget ||
+        (Boolean(options?.forceBatch) && hydrated.length < enrichmentConfig.maxDynamicWordsPerLetter);
+
+      if (
+        needsBatch &&
+        (options?.forceBatch || now - lastAttempt >= enrichmentConfig.letterBatchCooldownMs)
+      ) {
+        lastBatchAttemptByLetter.set(letter.id, now);
+        enqueueTask({
+          type: 'words',
+          key: `words:${letter.id}`,
+          letter,
+          manifest,
+          enqueuedAt: now,
+        });
+      }
+
+      if (pendingQueue.length > 0) {
+        schedulePump();
+      }
+    } catch {
+      // Never propagate background inspection errors into UI interactions
+    } finally {
+      pendingInspectionCount = Math.max(0, pendingInspectionCount - 1);
+    }
+  })();
+}
+
+/**
+ * Aborts all currently running enrichment requests immediately and pauses the queue.
+ * Called on app backgrounding (`visibilitychange`), `pagehide`, `offline`, or app exit.
+ */
+export function pauseAndAbortEnrichment(reason = 'lifecycle-pause'): number {
+  pausedByLifecycle = true;
+  clearDeferredRetryTimer();
+  const controllers = Array.from(activeControllers);
+  activeControllers.clear();
+  for (const ctrl of controllers) {
+    try {
+      ctrl.abort();
+    } catch {
+      // Ignore
+    }
+  }
+  if (controllers.length > 0) {
+    logFirebaseDiag('enrichment', 'info', 'Enrichissement mis en pause et requêtes annulées', {
+      reason,
+      abortedCount: controllers.length,
+    });
+  }
+  emitStatusChange();
+  return controllers.length;
+}
+
+/**
+ * Resumes enrichment when the app returns to foreground or network reconnects.
+ */
+export function resumeEnrichment(): void {
+  if (!pausedByLifecycle) return;
+  pausedByLifecycle = false;
+  emitStatusChange();
+  if (getAudioMode() === 'gemini-live' && pendingQueue.length > 0) {
+    schedulePump();
+  }
+}
+
+/**
+ * Completely stops active enrichment and clears queued tasks & attempt history.
+ * Called when switching to offline MP3 mode or clearing the dynamic cache.
+ */
+export function resetEnrichmentQueue(reason = 'reset'): number {
+  clearDeferredRetryTimer();
+  pendingQueue.length = 0;
+  failedAttemptsByKey.clear();
+  lastBatchAttemptByLetter.clear();
+  pausedByLifecycle = false;
+
+  const controllers = Array.from(activeControllers);
+  activeControllers.clear();
+  for (const ctrl of controllers) {
+    try {
+      ctrl.abort();
+    } catch {
+      // Ignore
+    }
+  }
+  if (controllers.length > 0) {
+    logFirebaseDiag('enrichment', 'info', 'File d’enrichissement réinitialisée', {
+      reason,
+      abortedCount: controllers.length,
+    });
+  }
+  emitStatusChange();
+  return controllers.length;
+}
+
+/**
+ * Utility for automated tests to await completion of all currently queued/active runnable tasks.
+ */
+export async function waitForEnrichmentIdle(timeoutMs = 5_000): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const runnable = pickNextRunnableTaskIndex() >= 0;
+    if (pendingInspectionCount === 0 && activeCount === 0 && !runnable) {
+      return;
+    }
+    await new Promise((r) => setTimeout(r, 15));
+  }
+}
+
+function ensureLifecycleListeners(): void {
+  if (lifecycleListenersBound) return;
+  lifecycleListenersBound = true;
+
+  // React immediately when user switches to manual offline mode ('mp3') or recovers online
+  subscribeAudioConfig(() => {
+    const snap = getAudioConfigSnapshot();
+    if (snap.mode === 'mp3') {
+      resetEnrichmentQueue('offline-mode-selected');
+    } else if (snap.operationalState === 'online_ready' && pendingQueue.length > 0) {
+      pausedByLifecycle = false;
+      schedulePump();
+    } else {
+      emitStatusChange();
+    }
+  });
+
+  subscribeFirebaseDiagnostics(() => {
+    emitStatusChange();
+  });
+
+  subscribeDynamicCache(() => {
+    const nextEpoch = getCacheEpoch();
+    if (nextEpoch !== lastObservedCacheEpoch) {
+      lastObservedCacheEpoch = nextEpoch;
+      resetEnrichmentQueue('cache-cleared');
+    }
+  });
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        pauseAndAbortEnrichment('visibility-hidden');
+      } else if (document.visibilityState === 'visible') {
+        resumeEnrichment();
+      }
+    });
+  }
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pagehide', () => {
+      pauseAndAbortEnrichment('pagehide');
+    });
+    window.addEventListener('offline', () => {
+      pauseAndAbortEnrichment('network-offline');
+    });
+    window.addEventListener('online', () => {
+      resumeEnrichment();
+    });
+  }
+}
+
+// Bind config & lifecycle listeners immediately on module import
+ensureLifecycleListeners();

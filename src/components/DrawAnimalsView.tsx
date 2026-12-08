@@ -14,6 +14,7 @@ import {
   Trash2,
   Undo2,
   Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { ARABIC_LETTERS, ArabicLetter } from '../data/arabicCurriculum';
 import { useProgress } from '../context/ProgressContext';
@@ -21,15 +22,18 @@ import { AudioManifest } from '../utils/audioInventory';
 import { useAudioConfig } from '../utils/audioModeConfig';
 import {
   AlifWordEntry,
+  entryHasAudio,
   getLocalMp3WordsForLetter,
   splitArabicWordForHighlight,
 } from '../utils/alifWordBank';
 import { getLocalDottedOutlineForVisual } from '../utils/drawingOutlineShapes';
+import { requestLetterEnrichment } from '../utils/dynamicEnrichmentService';
 import {
   fetchNextPedagogicalWord,
   pickInitialLocalWordForLetter,
   playPedagogicalWord,
   resetLiveServiceCooldown,
+  useLiveWordAudioActivation,
 } from '../utils/pedagogicalContentService';
 import {
   loadAudioManifest,
@@ -160,7 +164,7 @@ export const DrawAnimalsView: React.FC = () => {
     const outlineSignature = currentSuggestion.customOutline
       ? `${currentSuggestion.customOutline.paths.join('|')}::${currentSuggestion.customOutline.circles?.length ?? 0}::${currentSuggestion.customOutline.ellipses?.length ?? 0}`
       : '';
-    return `${selectedLetter.id}::${currentSuggestion.arabicWord}::${currentSuggestion.visual}::${outlineSignature}`;
+    return `${selectedLetter.id}::${currentSuggestion.arabicWord}::${currentSuggestion.visual.type}:${currentSuggestion.visual.id}::${outlineSignature}`;
   }, [
     selectedLetter.id,
     currentSuggestion.arabicWord,
@@ -251,12 +255,37 @@ export const DrawAnimalsView: React.FC = () => {
     }
   }, [drawingIdentityKey, handleClearSheet]);
 
+  // Trigger non-blocking background enrichment for ONLY the active letter when online
+  useEffect(() => {
+    if (audioConfig.mode === 'gemini-live') {
+      requestLetterEnrichment(selectedLetter, manifest);
+    }
+  }, [audioConfig.mode, selectedLetter, manifest]);
+
+  // Seamlessly enable "Écouter" when background Kore audio arrives WITHOUT clearing user strokes
+  useLiveWordAudioActivation(currentSuggestion, manifest, (upgrade) => {
+    setCurrentSuggestion((prev) =>
+      prev.id === currentSuggestion.id
+        ? {
+            ...prev,
+            source: upgrade.source,
+            audioUrl: upgrade.audioUrl,
+            audioByteLength: upgrade.audioByteLength,
+            hasAudio: true,
+          }
+        : prev
+    );
+  });
+
   const playSuggestionAudio = useCallback(
     (entry: AlifWordEntry, onEnd?: () => void) => {
+      if (!entryHasAudio(entry)) {
+        onEnd?.();
+        return;
+      }
       playPedagogicalWord(entry, {
         enabled: progress.soundEnabled,
         fallbackPool: localWordsForLetter,
-        onFallbackEntry: (fallback) => setCurrentSuggestion(fallback),
         onEnd,
       });
     },
@@ -269,11 +298,12 @@ export const DrawAnimalsView: React.FC = () => {
         enabled: progress.soundEnabled,
         style: 'letter',
         onEnd: () => {
-          playPedagogicalWord(suggestion, {
-            enabled: progress.soundEnabled,
-            fallbackPool: getLocalMp3WordsForLetter(letter, manifest),
-            onFallbackEntry: (fallback) => setCurrentSuggestion(fallback),
-          });
+          if (entryHasAudio(suggestion)) {
+            playPedagogicalWord(suggestion, {
+              enabled: progress.soundEnabled,
+              fallbackPool: getLocalMp3WordsForLetter(letter, manifest),
+            });
+          }
         },
       });
     },
@@ -342,20 +372,12 @@ export const DrawAnimalsView: React.FC = () => {
           handleClearSheet();
         }
         setCurrentSuggestion(word);
-        playPedagogicalWord(word, {
-          enabled: progress.soundEnabled,
-          fallbackPool: localWordsForLetter,
-          onFallbackEntry: (fallback) => {
-            if (
-              fallback.arabicWord !== word.arabicWord ||
-              fallback.visual !== word.visual ||
-              fallback.customOutline !== word.customOutline
-            ) {
-              handleClearSheet();
-            }
-            setCurrentSuggestion(fallback);
-          },
-        });
+        if (entryHasAudio(word)) {
+          playPedagogicalWord(word, {
+            enabled: progress.soundEnabled,
+            fallbackPool: localWordsForLetter,
+          });
+        }
       } else {
         playSuggestionAudio(currentSuggestion);
       }
@@ -538,11 +560,27 @@ export const DrawAnimalsView: React.FC = () => {
           <button
             type="button"
             onClick={() => playSuggestionAudio(currentSuggestion)}
-            aria-label={`Écouter ${currentSuggestion.french}`}
-            className="min-h-[44px] px-3 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
+            disabled={!entryHasAudio(currentSuggestion)}
+            aria-label={
+              entryHasAudio(currentSuggestion)
+                ? `Écouter ${currentSuggestion.french}`
+                : `Audio en attente pour ${currentSuggestion.french}`
+            }
+            title={
+              entryHasAudio(currentSuggestion)
+                ? `Écouter ${currentSuggestion.french}`
+                : 'Audio en attente de génération'
+            }
+            className="min-h-[44px] px-3 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] disabled:bg-[#94A3B8] disabled:cursor-not-allowed text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Volume2 className="w-4 h-4 shrink-0" />
-            <span className="hidden sm:inline">Écouter</span>
+            {entryHasAudio(currentSuggestion) ? (
+              <Volume2 className="w-4 h-4 shrink-0" />
+            ) : (
+              <VolumeX className="w-4 h-4 shrink-0" />
+            )}
+            <span className="hidden sm:inline">
+              {entryHasAudio(currentSuggestion) ? 'Écouter' : 'Audio…'}
+            </span>
           </button>
         </>
       }
@@ -867,11 +905,15 @@ export const DrawAnimalsView: React.FC = () => {
                     </div>
                   ) : currentSuggestion.customOutline ? (
                     <div className="text-[11px] font-semibold text-[#0284C7]">
-                      Contour généré · Voix Kore
+                      {entryHasAudio(currentSuggestion)
+                        ? 'Contour généré · Voix Kore'
+                        : 'Contour généré · Audio en attente'}
                     </div>
                   ) : currentSuggestion.source === 'gemini-live' ? (
                     <div className="text-[11px] font-semibold text-[#0284C7]">
-                      Suggestion en ligne (Kore)
+                      {entryHasAudio(currentSuggestion)
+                        ? 'Suggestion en ligne (Kore)'
+                        : 'Nouveau mot · Audio en attente'}
                     </div>
                   ) : null}
                 </div>
@@ -894,10 +936,20 @@ export const DrawAnimalsView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => playSuggestionAudio(currentSuggestion)}
-                className="w-full min-h-[48px] px-4 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-bold inline-flex items-center justify-center gap-2"
+                disabled={!entryHasAudio(currentSuggestion)}
+                className="w-full min-h-[48px] px-4 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] disabled:bg-[#94A3B8] disabled:cursor-not-allowed text-white text-sm font-bold inline-flex items-center justify-center gap-2"
               >
-                <Volume2 className="w-5 h-5" />
-                Écouter « {currentSuggestion.french} »
+                {entryHasAudio(currentSuggestion) ? (
+                  <>
+                    <Volume2 className="w-5 h-5" />
+                    Écouter « {currentSuggestion.french} »
+                  </>
+                ) : (
+                  <>
+                    <VolumeX className="w-5 h-5" />
+                    Audio en attente pour « {currentSuggestion.french} »
+                  </>
+                )}
               </button>
 
               <button

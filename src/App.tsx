@@ -33,6 +33,7 @@ import { AudioConfigModal } from './components/AudioConfigModal';
 import { SettingsPanel } from './components/ui/SettingsPanel';
 import { ExitAppModal } from './components/ui/ExitAppModal';
 import { useAudioConfig } from './utils/audioModeConfig';
+import { useEnrichmentStatus } from './utils/dynamicEnrichmentService';
 import { playSoundEffect, stopSpeech, warmAudioManifest } from './utils/soundEngine';
 import { requestAppExit } from './utils/appExit';
 
@@ -52,6 +53,7 @@ const NAV_ITEMS: Array<{
 const AppShell: React.FC = () => {
   const { progress, rewardToast, toggleSound, dismissToast } = useProgress();
   const audioConfig = useAudioConfig();
+  const enrichmentStatus = useEnrichmentStatus();
   const [section, setSection] = useState<AppSection>('home');
   const [activeGame, setActiveGame] = useState<GameId | null>(null);
   const [traceLetterId, setTraceLetterId] = useState<string | undefined>(undefined);
@@ -60,8 +62,13 @@ const AppShell: React.FC = () => {
   const [isAudioConfigOpen, setIsAudioConfigOpen] = useState(false);
   const [exitModalMode, setExitModalMode] = useState<'confirm' | 'closed' | null>(null);
 
-  const isLiveConfigured = audioConfig.mode === 'gemini-live';
-  const isLiveFallback = isLiveConfigured && audioConfig.liveStatus === 'live_fallback_mp3';
+  const isOnlinePref = audioConfig.mode === 'gemini-live';
+  const isEnrichmentUnavailable =
+    isOnlinePref && enrichmentStatus.state === 'unavailable';
+  const isEnrichmentSuspended =
+    isOnlinePref && enrichmentStatus.state === 'suspended';
+  const isEnrichmentActive =
+    isOnlinePref && enrichmentStatus.state === 'active';
 
   const handleConfirmExit = async () => {
     const result = await requestAppExit();
@@ -176,29 +183,27 @@ const AppShell: React.FC = () => {
               type="button"
               onClick={() => setIsAudioConfigOpen(true)}
               aria-label={
-                isLiveConfigured
-                  ? isLiveFallback
-                    ? 'Mode Live demandé (repli Local actif) — changer le mode'
-                    : 'Mode Live actif — changer le mode'
-                  : 'Mode Local actif — changer le mode'
+                isOnlinePref
+                  ? `Mode En ligne — enrichissement ${enrichmentStatus.label}. Ouvrir la configuration`
+                  : 'Mode Local (hors ligne) — ouvrir la configuration'
               }
               title={
-                isLiveConfigured
-                  ? isLiveFallback
-                    ? 'Live demandé · repli Local actif'
-                    : 'Mode Live (en ligne)'
-                  : 'Mode Local (hors ligne)'
+                isOnlinePref
+                  ? `En ligne · enrichissement ${enrichmentStatus.label}${
+                      enrichmentStatus.detail ? ` (${enrichmentStatus.detail})` : ''
+                    }`
+                  : 'Mode Local (hors ligne · catalogue statique uniquement)'
               }
-              className={`min-h-[44px] px-2 rounded-xl border text-[11px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition-colors active:scale-[0.97] ${
-                isLiveConfigured
-                  ? isLiveFallback
+              className={`min-h-[44px] px-2.5 rounded-xl border text-[11px] font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors active:scale-[0.97] ${
+                isOnlinePref
+                  ? isEnrichmentUnavailable || isEnrichmentSuspended
                     ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309] hover:bg-[#FEF3C7]'
                     : 'bg-[#ECFDF5] border-[#A7F3D0] text-[#047857] hover:bg-[#D1FAE5]'
                   : 'bg-[#F8FAFC] border-[#CBD5E1] text-[#334155] hover:bg-[#F1F5F9]'
               }`}
             >
-              {isLiveConfigured ? (
-                isLiveFallback ? (
+              {isOnlinePref ? (
+                isEnrichmentUnavailable ? (
                   <WifiOff className="w-3.5 h-3.5 shrink-0" />
                 ) : (
                   <Wifi className="w-3.5 h-3.5 shrink-0" />
@@ -206,7 +211,24 @@ const AppShell: React.FC = () => {
               ) : (
                 <HardDrive className="w-3.5 h-3.5 shrink-0 text-[#475569]" />
               )}
-              <span>{isLiveConfigured && !isLiveFallback ? 'Live' : 'Local'}</span>
+              <span>{isOnlinePref ? 'En ligne' : 'Local'}</span>
+              {isOnlinePref && (
+                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold opacity-85 border-l border-current/20 pl-1.5">
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                      isEnrichmentActive
+                        ? 'bg-[#059669] animate-pulse'
+                        : isEnrichmentSuspended
+                        ? 'bg-[#D97706]'
+                        : isEnrichmentUnavailable
+                        ? 'bg-[#DC2626]'
+                        : 'bg-[#0284C7]'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span>{enrichmentStatus.label}</span>
+                </span>
+              )}
             </button>
 
             <button

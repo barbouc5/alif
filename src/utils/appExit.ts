@@ -1,5 +1,7 @@
 import { stopSpeech } from './soundEngine';
 import { closeAllFirebaseLiveSessions, isFirebaseAiConfigured } from './firebaseAiService';
+import { abortAllDynamicGenerations } from './dynamicCacheService';
+import { pauseAndAbortEnrichment } from './dynamicEnrichmentService';
 
 interface CapacitorAppPlugin {
   exitApp?: () => Promise<void> | void;
@@ -70,8 +72,10 @@ export async function requestAppExit(): Promise<ExitAttemptResult> {
     // Ignorer si déjà arrêté
   }
 
-  // 2. Fermer proprement toute session Gemini Live (Firebase AI Logic ou serveur)
+  // 2. Arrêter immédiatement tout enrichissement en arrière-plan et fermer les sessions Live
   try {
+    pauseAndAbortEnrichment('app-exit');
+    abortAllDynamicGenerations();
     closeAllFirebaseLiveSessions();
     if (!isFirebaseAiConfigured() && typeof navigator !== 'undefined' && navigator.onLine) {
       if (typeof navigator.sendBeacon === 'function') {

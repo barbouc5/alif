@@ -527,6 +527,14 @@ export function reportTemporaryOnlineFailure(
     recoveryCondition,
     retryAt
   );
+  logFirebaseDiag('recovery', 'warn', 'Transition état opérationnel (enrichissement suspendu temporairement)', {
+    persistentUserPreference: currentState.mode,
+    previousLiveStatus: currentState.liveStatus,
+    nextLiveStatus: 'live_fallback_mp3',
+    operationalState: 'temporary_fallback',
+    consecutiveFailures: nextFailures,
+    cooldownSec: delaySec,
+  });
 
   currentState = {
     ...currentState,

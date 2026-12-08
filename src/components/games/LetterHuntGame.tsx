@@ -18,6 +18,7 @@ import {
   getLocalMp3WordsForLetter,
   normalizeArabicKey,
 } from '../../utils/alifWordBank';
+import { requestLetterEnrichment } from '../../utils/dynamicEnrichmentService';
 import {
   fetchNextPedagogicalWord,
   pickInitialLocalWordForLetter,
@@ -368,6 +369,12 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
 
   const currentQuestion = questions[roundIdx];
 
+  useEffect(() => {
+    if (audioConfig.mode === 'gemini-live' && currentQuestion?.target) {
+      requestLetterEnrichment(currentQuestion.target, manifest);
+    }
+  }, [audioConfig.mode, currentQuestion?.target, manifest]);
+
   const handleRefreshWordStage = useCallback(async () => {
     if (
       !currentQuestion ||
@@ -390,6 +397,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
         manifest,
         currentArabicWord: currentQuestion.spokenText,
         purpose: 'vocabulary',
+        requireAudio: true, // Audio-mandatory exercise: strictly select entries with valid audio
         mode: audioConfig.mode,
         signal: controller.signal,
       });

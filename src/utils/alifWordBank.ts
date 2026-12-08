@@ -160,6 +160,21 @@ export interface AlifWordEntry {
   source: 'mp3' | 'gemini-live';
   audioUrl?: string;
   audioByteLength?: number;
+  /** Explicit audio readiness flag: false when a dynamic word has no matching audio yet. */
+  hasAudio?: boolean;
+  /** True when the entry has an exact static visual or a dedicated validated dynamic SVG. */
+  hasExactVisual?: boolean;
+}
+
+/**
+ * Returns true strictly when `entry` has a verified exact audio ready for playback
+ * (either an embedded static MP3 or a cached/generated dynamic Kore audio URL).
+ */
+export function entryHasAudio(entry: AlifWordEntry | null | undefined): boolean {
+  if (!entry) return false;
+  if (entry.hasAudio === false) return false;
+  if (entry.source === 'mp3') return true;
+  return Boolean(entry.audioUrl);
 }
 
 export interface ArabicGraphemePart {
@@ -535,15 +550,21 @@ export function validateDynamicArabicWord(
     return { valid: false, reason: 'Champs manquants' };
   }
 
-  const cleanAr = arabicWord.trim();
-  const cleanFr = french.trim();
+  // Strip harmless tatweel (kashida) and accidental outer punctuation/quotes before strict regex check
+  const cleanAr = arabicWord
+    .replace(/\u0640/g, '')
+    .replace(/^[«»"'،,.!?؛:\s]+|[«»"'،,.!?؛:\s]+$/g, '')
+    .trim();
+  const cleanFr = french
+    .replace(/^[«»"'\s]+|[«»"'\s]+$/g, '')
+    .trim();
 
   if (!cleanAr || !cleanFr || cleanFr.length > 40) {
     return { valid: false, reason: 'Texte vide ou trop long' };
   }
 
   if (!ARABIC_ALLOWED_WORD_RE.test(cleanAr)) {
-    return { valid: false, reason: 'Caractères non arabes détectés' };
+    return { valid: false, reason: 'Caractères non arabes ou espaces détectés' };
   }
 
   const baseOnly = stripArabicDiacritics(cleanAr);
@@ -560,7 +581,7 @@ export function validateDynamicArabicWord(
   }
 
   if (excludeNormalized && excludeNormalized.has(normalizeArabicKey(cleanAr))) {
-    return { valid: false, reason: 'Mot déjà proposé dans cette session' };
+    return { valid: false, reason: 'Mot déjà présent dans le catalogue ou la session' };
   }
 
   return { valid: true, arabicWord: cleanAr, french: cleanFr };
