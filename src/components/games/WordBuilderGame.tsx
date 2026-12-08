@@ -27,7 +27,6 @@ import {
   fetchNextPedagogicalWord,
   playPedagogicalWord,
   resetLiveServiceCooldown,
-  useLiveWordAudioActivation,
 } from '../../utils/pedagogicalContentService';
 import {
   loadAudioManifest,
@@ -127,6 +126,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
   const [isRefreshingWord, setIsRefreshingWord] = useState(false);
 
   const refreshAbortRef = useRef<AbortController | null>(null);
+  const selectionSeqRef = useRef(0);
 
   useEffect(() => {
     let active = true;
@@ -141,26 +141,6 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
   }, []);
 
   const currentWord = deck[idx];
-
-  // Seamlessly activate pronunciation if Kore audio arrives in background without resetting tiles
-  useLiveWordAudioActivation(currentWord?.entry ?? null, manifest, (upgrade) => {
-    setDeck((prev) =>
-      prev.map((item, i) =>
-        i === idx && currentWord && item.entry.id === currentWord.entry.id
-          ? {
-              ...item,
-              entry: {
-                ...item.entry,
-                source: upgrade.source,
-                audioUrl: upgrade.audioUrl,
-                audioByteLength: upgrade.audioByteLength,
-                hasAudio: true,
-              },
-            }
-          : item
-      )
-    );
-  });
 
   const playWordEntry = useCallback(
     (entry: AlifWordEntry) => {
@@ -186,9 +166,11 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
   );
 
   const startGame = (distractors = includeDistractors) => {
+    selectionSeqRef.current += 1;
     refreshAbortRef.current?.abort();
     refreshAbortRef.current = null;
     setIsRefreshingWord(false);
+    stopSpeech();
 
     const chosen = createWordDeck(manifest, audioConfig.mode);
     setDeck(chosen);
@@ -218,11 +200,13 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
       resetLiveServiceCooldown();
       return;
     }
+    selectionSeqRef.current += 1;
     refreshAbortRef.current?.abort();
     refreshAbortRef.current = null;
     setIsRefreshingWord(false);
 
     if (currentWord && currentWord.entry.source === 'gemini-live') {
+      stopSpeech();
       const replacement = createWordDeck(manifest, 'mp3')[0];
       if (replacement) {
         setDeck((prev) => prev.map((item, i) => (i === idx ? replacement : item)));
@@ -232,14 +216,17 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
   }, [audioConfig.mode, currentWord, idx, includeDistractors, manifest, startRound]);
 
   /**
-   * Refreshes ONLY the current word slot without losing round index, stars, or difficulty mode.
+   * Refreshes ONLY the current word slot atomically without losing round index, stars, or difficulty mode.
    */
   const handleRefreshCurrentWord = useCallback(async () => {
-    if (!currentWord || status === 'correct' || isRefreshingWord) return;
+    if (!currentWord || status === 'correct') return;
 
     refreshAbortRef.current?.abort();
     const controller = new AbortController();
     refreshAbortRef.current = controller;
+    const requestSeq = selectionSeqRef.current + 1;
+    selectionSeqRef.current = requestSeq;
+    const slotIdxAtRequest = idx;
     setIsRefreshingWord(true);
 
     try {
@@ -257,7 +244,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
         signal: controller.signal,
       });
 
-      if (controller.signal.aborted) return;
+      if (controller.signal.aborted || selectionSeqRef.current !== requestSeq) return;
 
       const nextEntry =
         word &&
@@ -274,22 +261,24 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
             })[0];
 
       if (nextEntry) {
+        stopSpeech();
         const nextItem = toBuilderItem(nextEntry);
-        setDeck((prev) => prev.map((item, i) => (i === idx ? nextItem : item)));
+        setDeck((prev) => prev.map((item, i) => (i === slotIdxAtRequest ? nextItem : item)));
         startRound(nextItem, includeDistractors, true);
       }
     } finally {
       if (refreshAbortRef.current === controller) {
         refreshAbortRef.current = null;
       }
-      setIsRefreshingWord(false);
+      if (selectionSeqRef.current === requestSeq) {
+        setIsRefreshingWord(false);
+      }
     }
   }, [
     audioConfig.mode,
     currentWord,
     idx,
     includeDistractors,
-    isRefreshingWord,
     manifest,
     startRound,
     status,

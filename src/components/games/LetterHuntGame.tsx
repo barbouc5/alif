@@ -292,6 +292,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
 
   const timerRef = useRef<number | null>(null);
   const refreshAbortRef = useRef<AbortController | null>(null);
+  const selectionSeqRef = useRef(0);
 
   useEffect(() => {
     let active = true;
@@ -323,10 +324,12 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   );
 
   const launchRoundSet = (targetFilter: number | 'all', speakFirst: boolean) => {
+    selectionSeqRef.current += 1;
     if (timerRef.current) window.clearTimeout(timerRef.current);
     refreshAbortRef.current?.abort();
     refreshAbortRef.current = null;
     setIsRefreshingWord(false);
+    stopSpeech();
 
     const built = buildQuestions(targetFilter, manifest);
     setChapterFilter(targetFilter);
@@ -379,8 +382,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
     if (
       !currentQuestion ||
       currentQuestion.speechStyle !== 'word' ||
-      roundStatus === 'correct' ||
-      isRefreshingWord
+      roundStatus === 'correct'
     ) {
       return;
     }
@@ -388,25 +390,31 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
     refreshAbortRef.current?.abort();
     const controller = new AbortController();
     refreshAbortRef.current = controller;
+    const requestSeq = selectionSeqRef.current + 1;
+    selectionSeqRef.current = requestSeq;
+    const roundIdxAtRequest = roundIdx;
+    const targetLetterAtRequest = currentQuestion.target;
     setIsRefreshingWord(true);
 
     try {
       const { word } = await fetchNextPedagogicalWord({
-        scope: `letter-hunt:${currentQuestion.target.id}`,
-        letter: currentQuestion.target,
+        scope: `letter-hunt:${targetLetterAtRequest.id}`,
+        letter: targetLetterAtRequest,
         manifest,
         currentArabicWord: currentQuestion.spokenText,
-        purpose: 'vocabulary',
-        requireAudio: true, // Audio-mandatory exercise: strictly select entries with valid audio
+        purpose: 'audio-only', // Word stage displays text + audio (no SVG needed), requires exact audio
         mode: audioConfig.mode,
         signal: controller.signal,
       });
 
-      if (controller.signal.aborted) return;
+      if (controller.signal.aborted || selectionSeqRef.current !== requestSeq) return;
 
       if (word) {
-        const refreshedQuestion = buildWordStageQuestion(currentQuestion.target, word, manifest);
-        setQuestions((prev) => prev.map((q, i) => (i === roundIdx ? refreshedQuestion : q)));
+        stopSpeech();
+        const refreshedQuestion = buildWordStageQuestion(targetLetterAtRequest, word, manifest);
+        setQuestions((prev) =>
+          prev.map((q, i) => (i === roundIdxAtRequest ? refreshedQuestion : q))
+        );
         setSelectedId(null);
         setRoundStatus('idle');
         speakQuestion(refreshedQuestion);
@@ -415,9 +423,11 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       if (refreshAbortRef.current === controller) {
         refreshAbortRef.current = null;
       }
-      setIsRefreshingWord(false);
+      if (selectionSeqRef.current === requestSeq) {
+        setIsRefreshingWord(false);
+      }
     }
-  }, [audioConfig.mode, currentQuestion, isRefreshingWord, manifest, roundIdx, roundStatus, speakQuestion]);
+  }, [audioConfig.mode, currentQuestion, manifest, roundIdx, roundStatus, speakQuestion]);
 
   const advanceRound = (nextCorrectCount: number, nextStars: number) => {
     if (roundIdx + 1 >= TOTAL_ROUNDS) {

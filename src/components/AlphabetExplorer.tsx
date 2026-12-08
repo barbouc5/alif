@@ -31,7 +31,6 @@ import {
   pickInitialLocalWordForLetter,
   playPedagogicalWord,
   resetLiveServiceCooldown,
-  useLiveWordAudioActivation,
 } from '../utils/pedagogicalContentService';
 import {
   loadAudioManifest,
@@ -68,6 +67,9 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
   const isMastered = progress.masteredLetterIds.includes(selectedLetter.id);
 
   const activeFetchAbortRef = useRef<AbortController | null>(null);
+  const selectionSeqRef = useRef(0);
+  const activeLetterIdRef = useRef<string>(selectedLetter.id);
+  activeLetterIdRef.current = selectedLetter.id;
 
   // Load static production manifest once so local MP3 pool is 100% verified
   useEffect(() => {
@@ -100,6 +102,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
 
   // Keep activeWord aligned whenever the selected letter or manifest changes
   useEffect(() => {
+    selectionSeqRef.current += 1;
     if (activeFetchAbortRef.current) {
       activeFetchAbortRef.current.abort();
       activeFetchAbortRef.current = null;
@@ -124,6 +127,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
       return;
     }
 
+    selectionSeqRef.current += 1;
     if (activeFetchAbortRef.current) {
       activeFetchAbortRef.current.abort();
       activeFetchAbortRef.current = null;
@@ -133,6 +137,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
 
     setActiveWord((current) => {
       if (current.source !== 'gemini-live') return current;
+      stopSpeech();
       return pickInitialLocalWordForLetter({
         scope: `alif:${selectedLetter.id}`,
         letter: selectedLetter,
@@ -142,27 +147,13 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
     });
   }, [audioConfig.mode, selectedLetter, manifest]);
 
-  // Trigger non-blocking background enrichment for ONLY the active letter when online
+  // Trigger non-blocking background enrichment for ONLY the active letter when online.
+  // Late background arrivals enrich the cache ONLY and never mutate currently displayed content.
   useEffect(() => {
     if (audioConfig.mode === 'gemini-live') {
       requestLetterEnrichment(selectedLetter, manifest);
     }
   }, [audioConfig.mode, selectedLetter, manifest]);
-
-  // Seamlessly activate pronunciation if Kore audio arrives in background for the displayed word
-  useLiveWordAudioActivation(activeWord, manifest, (upgrade) => {
-    setActiveWord((prev) =>
-      prev.id === activeWord.id
-        ? {
-            ...prev,
-            source: upgrade.source,
-            audioUrl: upgrade.audioUrl,
-            audioByteLength: upgrade.audioByteLength,
-            hasAudio: true,
-          }
-        : prev
-    );
-  });
 
   useEffect(() => {
     void preloadArabicSpeech(selectedLetter.arabicName, 'letter');
@@ -196,13 +187,14 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
   );
 
   const handleRefreshWord = useCallback(async () => {
-    if (isRefreshingWord) return;
-
     if (activeFetchAbortRef.current) {
       activeFetchAbortRef.current.abort();
     }
     const controller = new AbortController();
     activeFetchAbortRef.current = controller;
+    const requestSeq = selectionSeqRef.current + 1;
+    selectionSeqRef.current = requestSeq;
+    const letterIdAtRequest = selectedLetter.id;
     setIsRefreshingWord(true);
 
     try {
@@ -216,9 +208,16 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
         signal: controller.signal,
       });
 
-      if (controller.signal.aborted) return;
+      if (
+        controller.signal.aborted ||
+        selectionSeqRef.current !== requestSeq ||
+        activeLetterIdRef.current !== letterIdAtRequest
+      ) {
+        return;
+      }
 
       if (word) {
+        stopSpeech();
         setActiveWord(word);
         playWordEntry(word);
       } else {
@@ -228,18 +227,22 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
       if (activeFetchAbortRef.current === controller) {
         activeFetchAbortRef.current = null;
       }
-      setIsRefreshingWord(false);
+      if (selectionSeqRef.current === requestSeq) {
+        setIsRefreshingWord(false);
+      }
     }
   }, [
     activeWord,
     audioConfig.mode,
-    isRefreshingWord,
     manifest,
     playWordEntry,
     selectedLetter,
   ]);
 
   const handleSelectLetter = (item: ArabicLetter, closeAfterSelect = false) => {
+    selectionSeqRef.current += 1;
+    activeLetterIdRef.current = item.id;
+    stopSpeech();
     setSelectedId(item.id);
     if (closeAfterSelect) {
       setIsChaptersOpen(false);

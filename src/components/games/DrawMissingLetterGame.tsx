@@ -32,7 +32,6 @@ import {
   pickInitialLocalWordForLetter,
   playPedagogicalWord,
   resetLiveServiceCooldown,
-  useLiveWordAudioActivation,
 } from '../../utils/pedagogicalContentService';
 import {
   loadAudioManifest,
@@ -94,6 +93,9 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
   const demoTimerRef = useRef<number | null>(null);
   const completedRef = useRef(false);
   const refreshAbortRef = useRef<AbortController | null>(null);
+  const selectionSeqRef = useRef(0);
+  const activeLetterIdRef = useRef<string>(selectedLetter.id);
+  activeLetterIdRef.current = selectedLetter.id;
 
   useEffect(() => {
     let active = true;
@@ -178,35 +180,24 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
       resetLiveServiceCooldown();
       return;
     }
+    selectionSeqRef.current += 1;
     refreshAbortRef.current?.abort();
     refreshAbortRef.current = null;
     setIsRefreshingWord(false);
-    setCurrentWord((prev) =>
-      prev.source === 'gemini-live' ? localWordsForLetter[0] || prev : prev
-    );
+    setCurrentWord((prev) => {
+      if (prev.source !== 'gemini-live') return prev;
+      stopSpeech();
+      return localWordsForLetter[0] || prev;
+    });
   }, [audioConfig.mode, localWordsForLetter]);
 
-  // Trigger non-blocking background enrichment for ONLY the active letter when online
+  // Trigger non-blocking background enrichment for ONLY the active letter when online.
+  // Background arrivals enrich the cache ONLY without mutating displayed content or slate strokes.
   useEffect(() => {
     if (audioConfig.mode === 'gemini-live') {
       requestLetterEnrichment(selectedLetter, manifest);
     }
   }, [audioConfig.mode, selectedLetter, manifest]);
-
-  // Seamlessly activate pronunciation when background Kore audio arrives (preserves slate strokes)
-  useLiveWordAudioActivation(currentWord, manifest, (upgrade) => {
-    setCurrentWord((prev) =>
-      prev.id === currentWord.id
-        ? {
-            ...prev,
-            source: upgrade.source,
-            audioUrl: upgrade.audioUrl,
-            audioByteLength: upgrade.audioByteLength,
-            hasAudio: true,
-          }
-        : prev
-    );
-  });
 
   const playCurrentWordAudio = useCallback(
     (entry: AlifWordEntry, onEnd?: () => void) => {
@@ -247,9 +238,12 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
   ]);
 
   const handleChooseLetter = (letter: ArabicLetter) => {
+    selectionSeqRef.current += 1;
+    activeLetterIdRef.current = letter.id;
     refreshAbortRef.current?.abort();
     refreshAbortRef.current = null;
     setIsRefreshingWord(false);
+    stopSpeech();
 
     const chosenWord = pickInitialLocalWordForLetter({
       scope: `slate:${letter.id}`,
@@ -283,11 +277,12 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
   };
 
   const handleGenerateNewWord = useCallback(async () => {
-    if (isRefreshingWord) return;
-
     refreshAbortRef.current?.abort();
     const controller = new AbortController();
     refreshAbortRef.current = controller;
+    const requestSeq = selectionSeqRef.current + 1;
+    selectionSeqRef.current = requestSeq;
+    const letterIdAtRequest = selectedLetter.id;
     setIsRefreshingWord(true);
 
     try {
@@ -301,9 +296,16 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
         signal: controller.signal,
       });
 
-      if (controller.signal.aborted) return;
+      if (
+        controller.signal.aborted ||
+        selectionSeqRef.current !== requestSeq ||
+        activeLetterIdRef.current !== letterIdAtRequest
+      ) {
+        return;
+      }
 
       if (word) {
+        stopSpeech();
         setCurrentWord(word);
         clearSlate();
         if (entryHasAudio(word)) {
@@ -319,10 +321,11 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
       if (refreshAbortRef.current === controller) {
         refreshAbortRef.current = null;
       }
-      setIsRefreshingWord(false);
+      if (selectionSeqRef.current === requestSeq) {
+        setIsRefreshingWord(false);
+      }
     }
   }, [
-    isRefreshingWord,
     selectedLetter,
     manifest,
     currentWord,

@@ -56,7 +56,7 @@ export interface ResolvedVisualResult {
   visual: AlifVisualKind;
   customOutline?: DottedOutlineGeometry;
   origin: ResourceOrigin;
-  contentSource: EffectiveContentSource;
+  contentSource: EffectiveContentSource | 'none';
   visualToken?: string;
 }
 
@@ -74,8 +74,8 @@ export interface ResolvedWordBundle {
   entry: AlifWordEntry;
   visualOrigin: ResourceOrigin;
   audioOrigin: ResourceOrigin;
-  visualSource: EffectiveContentSource;
-  audioSource: EffectiveContentSource;
+  visualSource: EffectiveContentSource | 'none';
+  audioSource: EffectiveContentSource | 'none';
 }
 
 export interface ResolveResourceCallbacks {
@@ -260,7 +260,7 @@ export async function resolveWordVisual(params: {
     return {
       visual: fallbackVisual,
       origin: 'static-fallback',
-      contentSource: 'static',
+      contentSource: 'none',
     };
   }
 
@@ -297,7 +297,7 @@ export async function resolveWordVisual(params: {
     if (signal) {
       if (signal.aborted) {
         unregister();
-        return { visual: fallbackVisual, origin: 'static-fallback', contentSource: 'static' };
+        return { visual: fallbackVisual, origin: 'static-fallback', contentSource: 'none' };
       }
       signal.addEventListener('abort', onExternalAbort, { once: true });
     }
@@ -313,7 +313,7 @@ export async function resolveWordVisual(params: {
 
       const safeOutline = sanitizeDynamicOutline(rawOutline);
       if (!safeOutline) {
-        return { visual: fallbackVisual, origin: 'static-fallback', contentSource: 'static' };
+        return { visual: fallbackVisual, origin: 'static-fallback', contentSource: 'none' };
       }
 
       await putCachedDynamicSvg({
@@ -330,7 +330,7 @@ export async function resolveWordVisual(params: {
         contentSource: 'gemini-text',
       };
     } catch {
-      return { visual: fallbackVisual, origin: 'static-fallback', contentSource: 'static' };
+      return { visual: fallbackVisual, origin: 'static-fallback', contentSource: 'none' };
     } finally {
       clearTimeout(timer);
       unregister();
@@ -550,11 +550,17 @@ export async function resolveResourcesForWord(params: {
     hasExactVisual,
   };
 
+  const resolvedVisualSource: EffectiveContentSource | 'none' =
+    visualResult.origin === 'static-fallback' ? 'none' : visualResult.contentSource;
+  const resolvedAudioSource: EffectiveContentSource | 'none' =
+    audioResult?.contentSource ?? 'none';
+
   logContentResolution({
     context: `mot:${letter.id}`,
+    contentId: entry.id,
     wordSource,
-    visualSource: visualResult.contentSource,
-    audioSource: audioResult?.contentSource ?? 'static',
+    visualSource: resolvedVisualSource,
+    audioSource: resolvedAudioSource,
     model: audioResult?.modelUsed || modelUsed,
     displayedArabicWord: entry.arabicWord,
     displayedFrench: entry.french,
@@ -566,7 +572,7 @@ export async function resolveResourcesForWord(params: {
     entry,
     visualOrigin: visualResult.origin,
     audioOrigin: audioResult?.origin ?? 'static-fallback',
-    visualSource: visualResult.contentSource,
-    audioSource: audioResult?.contentSource ?? 'static',
+    visualSource: resolvedVisualSource,
+    audioSource: resolvedAudioSource,
   };
 }

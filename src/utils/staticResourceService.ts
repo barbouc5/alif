@@ -51,21 +51,53 @@ export interface StaticAudioMatch {
   key: string;
 }
 
-let cachedStaticWordVisualIndex: Map<string, AlifVisualKind> | null = null;
+const ARABIC_ANY_DIACRITIC_RE = /[\u064B-\u0652\u0670]/;
 
-function getStaticWordVisualIndex(): Map<string, AlifVisualKind> {
-  if (cachedStaticWordVisualIndex) return cachedStaticWordVisualIndex;
+function normalizeVocalizedStaticKey(arabicWord: string): string {
+  return normalizeAudioText(arabicWord).replace(TRAILING_CASE_DIACRITIC_RE, '');
+}
 
-  const index = new Map<string, AlifVisualKind>();
+let cachedStaticVocalizedVisualIndex: Map<string, AlifVisualKind> | null = null;
+let cachedStaticUnvocalizedVisualIndex: Map<string, AlifVisualKind | null> | null = null;
+
+function ensureStaticVisualIndexes(): {
+  vocalized: Map<string, AlifVisualKind>;
+  unvocalized: Map<string, AlifVisualKind | null>;
+} {
+  if (cachedStaticVocalizedVisualIndex && cachedStaticUnvocalizedVisualIndex) {
+    return {
+      vocalized: cachedStaticVocalizedVisualIndex,
+      unvocalized: cachedStaticUnvocalizedVisualIndex,
+    };
+  }
+
+  const vocalized = new Map<string, AlifVisualKind>();
+  const unvocalized = new Map<string, AlifVisualKind | null>();
   const allWords = getAllVerifiedLocalWords(null);
+
   for (const w of allWords) {
-    const norm = normalizeArabicKey(w.arabicWord);
-    if (norm && !index.has(norm)) {
-      index.set(norm, w.visual);
+    const vocKey = normalizeVocalizedStaticKey(w.arabicWord);
+    if (vocKey && !vocalized.has(vocKey)) {
+      vocalized.set(vocKey, w.visual);
+    }
+
+    const baseKey = normalizeArabicKey(w.arabicWord);
+    if (baseKey) {
+      if (!unvocalized.has(baseKey)) {
+        unvocalized.set(baseKey, w.visual);
+      } else {
+        const existing = unvocalized.get(baseKey);
+        if (existing && (existing.type !== w.visual.type || existing.id !== w.visual.id)) {
+          // Ambiguous homograph consonant skeleton -> never guess
+          unvocalized.set(baseKey, null);
+        }
+      }
     }
   }
-  cachedStaticWordVisualIndex = index;
-  return index;
+
+  cachedStaticVocalizedVisualIndex = vocalized;
+  cachedStaticUnvocalizedVisualIndex = unvocalized;
+  return { vocalized, unvocalized };
 }
 
 export function formatVisualToken(visual: AlifVisualKind): string {
@@ -101,23 +133,40 @@ export function parseStrictStaticVisualToken(rawToken: unknown): AlifVisualKind 
  * Step 1 of SVG resolution:
  * Looks up a matching static SVG illustration compiled into the app bundle.
  * Checks:
- *   1) Exact match in the compiled static Arabic word bank
- *   2) Valid static visual token explicitly matching one of the 89 built-in SVGs
- * Returns null when no exact static illustration exists for this word.
+ *   1) Exact vocalized match in the compiled static Arabic word bank (ignoring optional trailing case endings)
+ *   2) Unambiguous consonant-skeleton match ONLY when the input itself carries no diacritics
+ *   3) Valid static visual token explicitly stored for an exact static match
+ * Returns null when no exact static illustration exists for this word (never reuses a homograph's visual).
  */
 export function findStaticVisualForWord(
   arabicWord: string,
   suggestedVisualToken?: unknown
 ): StaticVisualMatch | null {
-  const norm = normalizeArabicKey(arabicWord);
-  if (norm) {
-    const catalogVisual = getStaticWordVisualIndex().get(norm);
-    if (catalogVisual) {
+  const { vocalized, unvocalized } = ensureStaticVisualIndexes();
+  const cleanText = normalizeAudioText(arabicWord);
+
+  if (cleanText) {
+    const vocKey = normalizeVocalizedStaticKey(cleanText);
+    const exactVisual = vocKey ? vocalized.get(vocKey) : undefined;
+    if (exactVisual) {
       return {
-        visual: catalogVisual,
-        outline: getLocalDottedOutlineForVisual(catalogVisual),
-        token: formatVisualToken(catalogVisual),
+        visual: exactVisual,
+        outline: getLocalDottedOutlineForVisual(exactVisual),
+        token: formatVisualToken(exactVisual),
       };
+    }
+
+    // Only allow consonant-skeleton lookup when input has NO diacritics and mapping is unambiguous
+    if (!ARABIC_ANY_DIACRITIC_RE.test(cleanText)) {
+      const norm = normalizeArabicKey(cleanText);
+      const uniqueVisual = norm ? unvocalized.get(norm) : undefined;
+      if (uniqueVisual) {
+        return {
+          visual: uniqueVisual,
+          outline: getLocalDottedOutlineForVisual(uniqueVisual),
+          token: formatVisualToken(uniqueVisual),
+        };
+      }
     }
   }
 
@@ -139,8 +188,9 @@ export function findStaticVisualForWord(
  * Checks:
  *   1) Exact canonical key `ar:word:<vocalized>`
  *   2) Exact vocalized text after stripping optional trailing tanwin/case ending (e.g. بَيْتٌ -> بَيْت)
- *   3) Exact match on base Arabic letters when internal vocalization matches or manifest has the single exact entry
- * Never mutates the manifest and never returns non-word entries.
+ *   3) Comparison stripping trailing case endings on both sides (preserving internal harakat!)
+ *   4) Unambiguous consonant-skeleton match ONLY when the input word itself carries no diacritics
+ * Never reuses a differently vocalized homograph's static MP3.
  */
 export function findStaticAudioForWord(
   arabicWord: string,
@@ -176,8 +226,7 @@ export function findStaticAudioForWord(
     }
   }
 
-  // 3. Compare against static word entries stripping trailing case-endings on both sides
-  const targetStrippedBase = stripArabicDiacritics(cleanText);
+  // 3. Compare against static word entries stripping trailing case-endings on both sides (preserves internal harakat)
   const targetNoTail = withoutTrailingCase || cleanText;
 
   for (const [key, entry] of Object.entries(manifest.entries)) {
@@ -193,21 +242,23 @@ export function findStaticAudioForWord(
     }
   }
 
-  // 4. Fallback only if exact consonant skeleton AND no homograph ambiguity
-  // (only matches when a single static entry has identical base letters and matching vocalization prefix)
-  let baseMatches: Array<{ key: string; entry: AudioManifestEntry }> = [];
-  for (const [key, entry] of Object.entries(manifest.entries)) {
-    if (!key.startsWith('ar:word:') || !entry || !entry.file) continue;
-    if (stripArabicDiacritics(entry.text) === targetStrippedBase) {
-      baseMatches.push({ key, entry });
+  // 4. Unvocalized-input-only fallback: never override explicit internal vocalization of a dynamic word
+  if (!ARABIC_ANY_DIACRITIC_RE.test(cleanText)) {
+    const targetStrippedBase = stripArabicDiacritics(cleanText);
+    const baseMatches: Array<{ key: string; entry: AudioManifestEntry }> = [];
+    for (const [key, entry] of Object.entries(manifest.entries)) {
+      if (!key.startsWith('ar:word:') || !entry || !entry.file) continue;
+      if (stripArabicDiacritics(entry.text) === targetStrippedBase) {
+        baseMatches.push({ key, entry });
+      }
     }
-  }
-  if (baseMatches.length === 1) {
-    return {
-      entry: baseMatches[0].entry,
-      canonicalWordText: baseMatches[0].entry.text,
-      key: baseMatches[0].key,
-    };
+    if (baseMatches.length === 1) {
+      return {
+        entry: baseMatches[0].entry,
+        canonicalWordText: baseMatches[0].entry.text,
+        key: baseMatches[0].key,
+      };
+    }
   }
 
   return null;

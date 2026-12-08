@@ -8,6 +8,7 @@ import {
   getCachedLiveWordsForLetter,
   normalizeArabicKey,
   pickNextLocalWord,
+  splitArabicWordForHighlight,
 } from './alifWordBank';
 import {
   AudioMode,
@@ -15,8 +16,12 @@ import {
 } from './audioModeConfig';
 import {
   DynamicWordResourceState,
+  MissingResourceReason,
+  RequiredResourceKind,
+  getMissingReasonForRequirements,
   hydrateDynamicWordsForLetter,
   lookupDynamicOrStaticAudioForWord,
+  meetsActivityRequirements,
   subscribeDynamicCache,
 } from './dynamicCacheService';
 import { requestLetterEnrichment } from './dynamicEnrichmentService';
@@ -32,7 +37,62 @@ import {
 } from './staticResourceService';
 import { playAudioMediaUrl, speakArabicText } from './soundEngine';
 
-export type PedagogicalPurpose = 'vocabulary' | 'drawing' | 'slate' | 'builder';
+export type PedagogicalPurpose =
+  | 'vocabulary'
+  | 'drawing'
+  | 'slate'
+  | 'builder'
+  | 'audio-only'
+  | 'text-only';
+
+export type ActivityResourceRequirement = RequiredResourceKind;
+
+export interface AtomicPedagogicalContent {
+  contentId: string;
+  letterId: string;
+  entry: AlifWordEntry;
+  wordSource: EffectiveContentSource;
+  visualSource: EffectiveContentSource | 'none';
+  audioSource: EffectiveContentSource | 'none';
+  requiredResources: ActivityResourceRequirement[];
+  availableResources: ActivityResourceRequirement[];
+}
+
+/**
+ * Centralized per-activity availability rules (ALIF-DYNAMIC-CONSISTENCY-04):
+ * - Visual + audio activities (`vocabulary` / Alif, `drawing` / Dessiner, `slate`, `builder`):
+ *     require `word` + exact `visual` + exact `audio`.
+ * - Audio-only exercises (`audio-only` / Chasse aux Lettres word stage):
+ *     require `word` + exact `audio` (visual not displayed).
+ * - Text-only exercises (`text-only`):
+ *     require `word` only.
+ */
+export function getRequiredResourcesForPurpose(
+  purpose: PedagogicalPurpose,
+  overrides?: { requireVisual?: boolean; requireAudio?: boolean }
+): ActivityResourceRequirement[] {
+  const defaultNeedsVisual =
+    purpose === 'vocabulary' ||
+    purpose === 'drawing' ||
+    purpose === 'slate' ||
+    purpose === 'builder';
+  const defaultNeedsAudio =
+    purpose === 'vocabulary' ||
+    purpose === 'drawing' ||
+    purpose === 'slate' ||
+    purpose === 'builder' ||
+    purpose === 'audio-only';
+
+  const needsVisual =
+    typeof overrides?.requireVisual === 'boolean' ? overrides.requireVisual : defaultNeedsVisual;
+  const needsAudio =
+    typeof overrides?.requireAudio === 'boolean' ? overrides.requireAudio : defaultNeedsAudio;
+
+  const required: ActivityResourceRequirement[] = ['word'];
+  if (needsVisual) required.push('visual');
+  if (needsAudio) required.push('audio');
+  return required;
+}
 
 // Shared session-wide anti-repetition tracking per activity scope
 const sessionSeenByScope = new Map<string, Set<string>>();
@@ -115,9 +175,9 @@ export interface LiveAudioUpgrade {
 }
 
 /**
- * React hook that listens to dynamic cache updates and seamlessly enables pronunciation
- * for the CURRENTLY displayed word as soon as its exact Kore audio finishes in the background,
- * WITHOUT modifying the displayed word, its SVG illustration, or the child's drawing strokes.
+ * Legacy helper retained for optional audio-late activation in non-atomic contexts.
+ * Atomic activities (Alif, Dessiner, Ardoise, Mots Mêlés, Mémo, Trésor) select only
+ * already-complete contents and do NOT mutate displayed content from background arrivals.
  */
 export function useLiveWordAudioActivation(
   entry: AlifWordEntry | null,
@@ -182,6 +242,10 @@ function matchesPurposeLength(
   return true;
 }
 
+function wordBelongsToLetter(arabicWord: string, letter: ArabicLetter): boolean {
+  return splitArabicWordForHighlight(arabicWord, letter.letter).some((part) => part.isTarget);
+}
+
 export function pickInitialLocalWordForLetter(params: {
   scope: string;
   letter: ArabicLetter;
@@ -217,13 +281,11 @@ export interface FetchNextWordOptions {
   currentArabicWord: string | null;
   purpose?: PedagogicalPurpose;
   maxBaseLetters?: number;
-  /**
-   * Set to `true` ONLY for audio-mandatory exercises (e.g. LetterHunt word stage).
-   * Visual activities (Alif, Dessiner, Ardoise, Mots à construire, Memory, Trésor)
-   * keep `requireAudio: false` so new dynamic words/SVGs are immediately usable without audio.
-   */
+  /** Optional explicit override of visual requirement (otherwise derived from `purpose`). */
+  requireVisual?: boolean;
+  /** Optional explicit override of audio requirement (otherwise derived from `purpose`). */
   requireAudio?: boolean;
-  /** Prefer dynamic words that already have an exact visual/SVG (default: true for `drawing`). */
+  /** Kept for compatibility; complete visual selection is strictly enforced when visual is required. */
   preferVisual?: boolean;
   mode?: AudioMode;
   signal?: AbortSignal;
@@ -231,56 +293,49 @@ export interface FetchNextWordOptions {
 
 export interface FetchNextWordResult {
   word: AlifWordEntry | null;
+  content: AtomicPedagogicalContent | null;
   usedFallback: boolean;
   visualOrigin?: ResourceOrigin;
   audioOrigin?: ResourceOrigin;
   wordSource?: EffectiveContentSource;
-  visualSource?: EffectiveContentSource;
-  audioSource?: EffectiveContentSource;
+  visualSource?: EffectiveContentSource | 'none';
+  audioSource?: EffectiveContentSource | 'none';
+  completeSelectableCount?: number;
+  partialEnrichingCount?: number;
+  staticFallbackReason?: string;
 }
 
-function pickBestDynamicCandidate(
-  items: DynamicWordResourceState[],
-  preferVisual: boolean
+interface SelectionDiagContext {
+  requiredResources: ActivityResourceRequirement[];
+  completeSelectableCount: number;
+  partialEnrichingCount: number;
+  skippedSample?: { arabicWord: string; reason: MissingResourceReason };
+}
+
+function pickRandomDynamicCandidate(
+  items: DynamicWordResourceState[]
 ): DynamicWordResourceState | null {
   if (items.length === 0) return null;
-
-  if (preferVisual) {
-    const withVisualComplete = items.filter((i) => i.hasExactVisual && i.hasAudio);
-    if (withVisualComplete.length > 0) {
-      return withVisualComplete[Math.floor(Math.random() * withVisualComplete.length)];
-    }
-    const withVisual = items.filter((i) => i.hasExactVisual);
-    if (withVisual.length > 0) {
-      return withVisual[Math.floor(Math.random() * withVisual.length)];
-    }
-  } else {
-    const complete = items.filter((i) => i.isComplete);
-    if (complete.length > 0) {
-      return complete[Math.floor(Math.random() * complete.length)];
-    }
-    const withVisual = items.filter((i) => i.hasExactVisual);
-    if (withVisual.length > 0) {
-      return withVisual[Math.floor(Math.random() * withVisual.length)];
-    }
-  }
-
-  return items[Math.floor(Math.random() * items.length)];
+  // Prefer fully complete items first even for activities with relaxed requirements (e.g. audio-only/text-only)
+  const fullyComplete = items.filter((i) => i.isComplete);
+  const pool = fullyComplete.length > 0 ? fullyComplete : items;
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
 /**
- * Shared NON-BLOCKING pedagogical content provider (ALIF-DYNAMIC-PERFORMANCE-03).
+ * Shared NON-BLOCKING atomic pedagogical content provider (ALIF-DYNAMIC-CONSISTENCY-04).
  *
  * Guarantees:
  * - ZERO network calls on the user-interaction critical path (instant selection).
+ * - Strict atomic completeness per activity: a dynamic word is NEVER selected unless EVERY
+ *   resource required by `purpose` exists, is valid, and corresponds to that EXACT word.
  * - Mode Local (`mode === 'mp3'`): strictly static catalog only, 0 network, 0 dynamic cache reads.
  * - Mode En Ligne (`mode === 'gemini-live'`):
- *     1. Serves immediately from combined static + persistent dynamic cache, prioritizing unseen
- *        compatible dynamic words first (without ever repeating the currently displayed word).
- *     2. Triggers fire-and-forget background enrichment ONLY for the active letter via
- *        `dynamicEnrichmentService` (never awaited, never overwrites displayed content).
- *     3. Respects `requireAudio` (true only for audio-mandatory exercises; false for visual
- *        activities so validated words & SVGs remain usable even without audio).
+ *     1. Priority 1: Unseen complete dynamic content for the active letter & activity.
+ *     2. Priority 2: Other complete dynamic content in cache (different from currently displayed).
+ *     3. Priority 3: Complete static content matching the letter & activity.
+ *     4. Triggers non-blocking background enrichment ONLY for the active letter without ever
+ *        cancelling ongoing enrichment or mutating displayed content.
  */
 export async function fetchNextPedagogicalWord(
   options: FetchNextWordOptions
@@ -292,15 +347,21 @@ export async function fetchNextPedagogicalWord(
     currentArabicWord,
     purpose = 'vocabulary',
     maxBaseLetters,
-    requireAudio = false,
-    preferVisual = purpose === 'drawing',
+    requireVisual,
+    requireAudio,
     mode = getAudioMode(),
     signal,
   } = options;
 
   if (signal?.aborted) {
-    return { word: null, usedFallback: false };
+    return { word: null, content: null, usedFallback: false };
   }
+
+  const requiredResources = getRequiredResourcesForPurpose(purpose, {
+    requireVisual,
+    requireAudio,
+  });
+  const requiredStr = requiredResources.join(',');
 
   const seen = getSessionSeenWords(scope);
   const currentNorm = currentArabicWord ? normalizeArabicKey(currentArabicWord) : '';
@@ -310,34 +371,76 @@ export async function fetchNextPedagogicalWord(
     maxBaseLetters
   );
 
-  const pickStatic = (usedFallback: boolean): FetchNextWordResult => {
+  const pickStatic = (
+    usedFallback: boolean,
+    staticFallbackReason: string | undefined,
+    diag: SelectionDiagContext
+  ): FetchNextWordResult => {
     const next = pickNextLocalWord(staticPool, currentArabicWord, seen);
-    if (next) {
-      seen.add(normalizeArabicKey(next.arabicWord));
-      logContentResolution({
-        context: `${scope}:${letter.id}`,
-        wordSource: 'static',
-        visualSource: 'static',
-        audioSource: 'static',
-        displayedArabicWord: next.arabicWord,
-        displayedFrench: next.french,
+    if (!next) {
+      return {
+        word: null,
+        content: null,
         usedFallback,
-      });
+        completeSelectableCount: diag.completeSelectableCount,
+        partialEnrichingCount: diag.partialEnrichingCount,
+        staticFallbackReason,
+      };
     }
+
+    seen.add(normalizeArabicKey(next.arabicWord));
+    const availableResources: ActivityResourceRequirement[] = ['word', 'visual', 'audio'];
+    const content: AtomicPedagogicalContent = {
+      contentId: next.id,
+      letterId: letter.id,
+      entry: next,
+      wordSource: 'static',
+      visualSource: 'static',
+      audioSource: 'static',
+      requiredResources,
+      availableResources,
+    };
+
+    logContentResolution({
+      context: `${scope}:${letter.id}`,
+      contentId: content.contentId,
+      wordSource: 'static',
+      visualSource: 'static',
+      audioSource: 'static',
+      requiredResources: requiredStr,
+      availableResources: availableResources.join(','),
+      completeSelectableCount: diag.completeSelectableCount,
+      partialEnrichingCount: diag.partialEnrichingCount,
+      skippedPartialWord: diag.skippedSample?.arabicWord,
+      skippedPartialReason: diag.skippedSample?.reason ?? undefined,
+      staticFallbackReason,
+      displayedArabicWord: next.arabicWord,
+      displayedFrench: next.french,
+      usedFallback,
+    });
+
     return {
       word: next,
+      content,
       usedFallback,
       visualOrigin: 'static',
       audioOrigin: 'static',
       wordSource: 'static',
       visualSource: 'static',
       audioSource: 'static',
+      completeSelectableCount: diag.completeSelectableCount,
+      partialEnrichingCount: diag.partialEnrichingCount,
+      staticFallbackReason,
     };
   };
 
   // Strict manual offline MP3 mode: 100% static build-time catalog, zero dynamic cache, zero network
   if (mode === 'mp3') {
-    return pickStatic(false);
+    return pickStatic(false, 'manual_local_mode', {
+      requiredResources,
+      completeSelectableCount: 0,
+      partialEnrichingCount: 0,
+    });
   }
 
   // Online mode: read hydrated dynamic cache locally (0 network calls, instant)
@@ -349,82 +452,83 @@ export async function fetchNextPedagogicalWord(
   }
 
   if (signal?.aborted) {
-    return { word: null, usedFallback: false };
+    return { word: null, content: null, usedFallback: false };
   }
 
-  // Filter dynamic entries for activity compatibility
-  const compatibleDynamic = dynamicItems.filter((item) => {
-    if (requireAudio && !item.hasAudio) return false;
-    if (!matchesPurposeLength(item.entry.arabicWord, purpose, maxBaseLetters)) return false;
-    return true;
+  // Filter cached dynamic items strictly by letter belonging, purpose length, and activity resource requirements
+  const eligibleComplete: DynamicWordResourceState[] = [];
+  const skippedPartials: Array<{ arabicWord: string; reason: MissingResourceReason }> = [];
+
+  for (const item of dynamicItems) {
+    if (item.record.letterId !== letter.id) continue;
+    if (!wordBelongsToLetter(item.entry.arabicWord, letter)) continue;
+    if (!matchesPurposeLength(item.entry.arabicWord, purpose, maxBaseLetters)) continue;
+
+    if (meetsActivityRequirements(item, requiredResources)) {
+      eligibleComplete.push(item);
+    } else {
+      skippedPartials.push({
+        arabicWord: item.entry.arabicWord,
+        reason: getMissingReasonForRequirements(item, requiredResources),
+      });
+    }
+  }
+
+  const diag: SelectionDiagContext = {
+    requiredResources,
+    completeSelectableCount: eligibleComplete.length,
+    partialEnrichingCount: skippedPartials.length,
+    skippedSample: skippedPartials[0],
+  };
+
+  // Fire-and-forget background enrichment ONLY for the active letter (never awaited, never cancels active tasks).
+  // Prioritize completing partial entries BEFORE requesting an extra batch of new words!
+  const allExistingDynamicCompleteAndSeen =
+    dynamicItems.length > 0 &&
+    skippedPartials.length === 0 &&
+    dynamicItems.every((item) => item.isComplete && seen.has(item.record.normalizedArabic));
+
+  requestLetterEnrichment(letter, manifest, {
+    forceBatch: allExistingDynamicCompleteAndSeen && dynamicItems.length < 12,
   });
 
-  const unseenDynamic = compatibleDynamic.filter(
+  // Priority 1: Unseen complete dynamic content for the active letter & activity
+  const unseenCompleteDynamic = eligibleComplete.filter(
     (item) =>
       item.record.normalizedArabic !== currentNorm &&
       !seen.has(item.record.normalizedArabic)
   );
-
-  // Fire-and-forget background enrichment ONLY for the active letter (never awaited!)
-  const allExistingDynamicSeen =
-    dynamicItems.length > 0 &&
-    dynamicItems.every((item) => seen.has(item.record.normalizedArabic));
-  requestLetterEnrichment(letter, manifest, {
-    forceBatch: !requireAudio && allExistingDynamicSeen && dynamicItems.length < 12,
-  });
-
-  // Priority 1: Unseen dynamic words (delivering genuinely new content immediately)
-  const pickedDynamicUnseen = pickBestDynamicCandidate(unseenDynamic, preferVisual);
+  const pickedDynamicUnseen = pickRandomDynamicCandidate(unseenCompleteDynamic);
   if (pickedDynamicUnseen) {
-    return finalizeDynamicPick(scope, letter, pickedDynamicUnseen, seen);
+    return finalizeDynamicPick(scope, letter, pickedDynamicUnseen, seen, diag);
   }
 
-  // Priority 2: Unseen static words (so every word in the combined catalog is explored before repeating)
-  const unseenStatic = staticPool.filter((w) => {
-    const norm = normalizeArabicKey(w.arabicWord);
-    return norm !== currentNorm && !seen.has(norm);
-  });
-  if (unseenStatic.length > 0) {
-    const pickedStatic = unseenStatic[Math.floor(Math.random() * unseenStatic.length)];
-    seen.add(normalizeArabicKey(pickedStatic.arabicWord));
-    logContentResolution({
-      context: `${scope}:${letter.id}`,
-      wordSource: 'static',
-      visualSource: 'static',
-      audioSource: 'static',
-      displayedArabicWord: pickedStatic.arabicWord,
-      displayedFrench: pickedStatic.french,
-      usedFallback: false,
-    });
-    return {
-      word: pickedStatic,
-      usedFallback: false,
-      visualOrigin: 'static',
-      audioOrigin: 'static',
-      wordSource: 'static',
-      visualSource: 'static',
-      audioSource: 'static',
-    };
-  }
-
-  // Priority 3: Previously seen dynamic words (different from current) before cycling static
-  const otherDynamic = compatibleDynamic.filter(
+  // Priority 2: Other complete dynamic content already in cache (different from current)
+  const otherCompleteDynamic = eligibleComplete.filter(
     (item) => item.record.normalizedArabic !== currentNorm
   );
-  const pickedDynamicSeen = pickBestDynamicCandidate(otherDynamic, preferVisual);
-  if (pickedDynamicSeen) {
-    return finalizeDynamicPick(scope, letter, pickedDynamicSeen, seen);
+  const pickedDynamicOther = pickRandomDynamicCandidate(otherCompleteDynamic);
+  if (pickedDynamicOther) {
+    return finalizeDynamicPick(scope, letter, pickedDynamicOther, seen, diag);
   }
 
-  // Priority 4: Cycle static catalog (never blocks)
-  return pickStatic(false);
+  // Priority 3: Complete static content matching the active letter & activity (instant, never blocks)
+  const fallbackReason =
+    skippedPartials.length > 0
+      ? 'dynamic_incomplete_waiting_media'
+      : dynamicItems.length === 0
+      ? 'dynamic_cache_empty'
+      : 'dynamic_only_current_complete';
+
+  return pickStatic(skippedPartials.length > 0, fallbackReason, diag);
 }
 
 function finalizeDynamicPick(
   scope: string,
   letter: ArabicLetter,
   picked: DynamicWordResourceState,
-  seen: Set<string>
+  seen: Set<string>,
+  diag: SelectionDiagContext
 ): FetchNextWordResult {
   seen.add(normalizeArabicKey(picked.entry.arabicWord));
 
@@ -440,16 +544,44 @@ function finalizeDynamicPick(
       : picked.audioSource === 'cache'
       ? 'cache'
       : 'static-fallback';
-  const visualSource: EffectiveContentSource =
-    picked.visualSource === 'cache' ? 'cache' : 'static';
-  const audioSource: EffectiveContentSource =
-    picked.audioSource === 'cache' ? 'cache' : 'static';
 
-  logContentResolution({
-    context: `${scope}:${letter.id}`,
+  // Strictly report real effective source: NEVER log 'static' when a resource is absent!
+  const visualSource: EffectiveContentSource | 'none' =
+    picked.visualSource === 'cache'
+      ? 'cache'
+      : picked.visualSource === 'static'
+      ? 'static'
+      : 'none';
+  const audioSource: EffectiveContentSource | 'none' =
+    picked.audioSource === 'cache'
+      ? 'cache'
+      : picked.audioSource === 'static'
+      ? 'static'
+      : 'none';
+
+  const content: AtomicPedagogicalContent = {
+    contentId: picked.contentId,
+    letterId: letter.id,
+    entry: picked.entry,
     wordSource: 'cache',
     visualSource,
     audioSource,
+    requiredResources: diag.requiredResources,
+    availableResources: picked.availableResources,
+  };
+
+  logContentResolution({
+    context: `${scope}:${letter.id}`,
+    contentId: content.contentId,
+    wordSource: 'cache',
+    visualSource,
+    audioSource,
+    requiredResources: diag.requiredResources.join(','),
+    availableResources: picked.availableResources.join(','),
+    completeSelectableCount: diag.completeSelectableCount,
+    partialEnrichingCount: diag.partialEnrichingCount,
+    skippedPartialWord: diag.skippedSample?.arabicWord,
+    skippedPartialReason: diag.skippedSample?.reason ?? undefined,
     displayedArabicWord: picked.entry.arabicWord,
     displayedFrench: picked.entry.french,
     usedFallback: false,
@@ -457,12 +589,15 @@ function finalizeDynamicPick(
 
   return {
     word: picked.entry,
+    content,
     usedFallback: false,
     visualOrigin,
     audioOrigin,
     wordSource: 'cache',
     visualSource,
     audioSource,
+    completeSelectableCount: diag.completeSelectableCount,
+    partialEnrichingCount: diag.partialEnrichingCount,
   };
 }
 
@@ -476,8 +611,8 @@ function shuffleArray<T>(items: T[]): T[] {
 }
 
 /**
- * Picks a diverse, non-repeating deck of words for WordBuilder or MemoryPairs
- * using all verified static MP3 words (and optionally in-memory Live words in Live mode).
+ * Picks a diverse, non-repeating deck of complete words for WordBuilder or MemoryPairs
+ * using verified static MP3 words (and strictly complete in-memory Live words in Live mode).
  */
 export function buildSessionWordDeck(params: {
   scope: string;
@@ -506,6 +641,8 @@ export function buildSessionWordDeck(params: {
     const existingKeys = new Set(localWords.map((w) => normalizeArabicKey(w.arabicWord)));
     for (const letter of ARABIC_LETTERS) {
       for (const liveWord of getCachedLiveWordsForLetter(letter.id)) {
+        // Strict atomic completeness guard: NEVER include partial live words lacking exact visual or audio
+        if (liveWord.hasExactVisual === false || !entryHasAudio(liveWord)) continue;
         const norm = normalizeArabicKey(liveWord.arabicWord);
         if (!existingKeys.has(norm)) {
           existingKeys.add(norm);

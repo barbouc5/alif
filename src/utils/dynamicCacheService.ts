@@ -88,13 +88,24 @@ export interface DynamicCacheStats {
   persistentBackend: 'indexeddb' | 'memory';
 }
 
+export type RequiredResourceKind = 'word' | 'visual' | 'audio';
+
+export type MissingResourceReason =
+  | 'missing_visual_and_audio'
+  | 'missing_visual'
+  | 'missing_audio'
+  | null;
+
 export interface DynamicWordResourceState {
+  contentId: string;
   record: DynamicWordRecord;
   hasExactVisual: boolean;
   visualSource: 'static' | 'cache' | 'none';
   hasAudio: boolean;
   audioSource: 'static' | 'cache' | 'none';
   isComplete: boolean;
+  availableResources: RequiredResourceKind[];
+  missingReason: MissingResourceReason;
   visual: AlifVisualKind;
   customOutline?: DottedOutlineGeometry;
   audioUrl?: string;
@@ -783,9 +794,22 @@ function hydrateWordRecordFromMaps(
   }
 
   const isComplete = hasExactVisual && hasAudio;
+  const contentId = `dyn:${letter.id}:${record.normalizedArabic}`;
+  const availableResources: RequiredResourceKind[] = ['word'];
+  if (hasExactVisual) availableResources.push('visual');
+  if (hasAudio) availableResources.push('audio');
+
+  const missingReason: MissingResourceReason =
+    !hasExactVisual && !hasAudio
+      ? 'missing_visual_and_audio'
+      : !hasExactVisual
+      ? 'missing_visual'
+      : !hasAudio
+      ? 'missing_audio'
+      : null;
 
   const entry: AlifWordEntry = {
-    id: `dyn:${letter.id}:${record.normalizedArabic}`,
+    id: contentId,
     arabicWord: canonicalArabicWord,
     french: record.french,
     visual,
@@ -798,12 +822,15 @@ function hydrateWordRecordFromMaps(
   };
 
   return {
+    contentId,
     record,
     hasExactVisual,
     visualSource,
     hasAudio,
     audioSource,
     isComplete,
+    availableResources,
+    missingReason,
     visual,
     ...(customOutline ? { customOutline } : {}),
     ...(audioUrl ? { audioUrl } : {}),
@@ -811,6 +838,41 @@ function hydrateWordRecordFromMaps(
     canonicalArabicWord,
     entry,
   };
+}
+
+/**
+ * Checks whether a hydrated dynamic word satisfies ALL resources required by an activity.
+ */
+export function meetsActivityRequirements(
+  item: DynamicWordResourceState,
+  required: readonly RequiredResourceKind[]
+): boolean {
+  for (const kind of required) {
+    if (kind === 'word') {
+      if (!item.entry.arabicWord.trim() || !item.entry.french.trim()) return false;
+    } else if (kind === 'visual') {
+      if (!item.hasExactVisual || item.visualSource === 'none') return false;
+    } else if (kind === 'audio') {
+      if (!item.hasAudio || item.audioSource === 'none') return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Returns the exact diagnostic reason why a cached dynamic word is temporarily excluded
+ * for a given set of required activity resources, or `null` when eligible.
+ */
+export function getMissingReasonForRequirements(
+  item: DynamicWordResourceState,
+  required: readonly RequiredResourceKind[]
+): MissingResourceReason {
+  const needsVisual = required.includes('visual') && (!item.hasExactVisual || item.visualSource === 'none');
+  const needsAudio = required.includes('audio') && (!item.hasAudio || item.audioSource === 'none');
+  if (needsVisual && needsAudio) return 'missing_visual_and_audio';
+  if (needsVisual) return 'missing_visual';
+  if (needsAudio) return 'missing_audio';
+  return null;
 }
 
 /**

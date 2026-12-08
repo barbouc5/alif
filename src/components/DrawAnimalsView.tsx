@@ -33,7 +33,6 @@ import {
   pickInitialLocalWordForLetter,
   playPedagogicalWord,
   resetLiveServiceCooldown,
-  useLiveWordAudioActivation,
 } from '../utils/pedagogicalContentService';
 import {
   loadAudioManifest,
@@ -147,8 +146,11 @@ export const DrawAnimalsView: React.FC = () => {
   const activeStrokeRef = useRef<DrawingStroke | null>(null);
   const isDrawingRef = useRef(false);
   const refreshAbortRef = useRef<AbortController | null>(null);
+  const selectionSeqRef = useRef(0);
 
   const selectedLetter: ArabicLetter = ARABIC_LETTERS[letterIdx] || ARABIC_LETTERS[0];
+  const activeLetterIdRef = useRef<string>(selectedLetter.id);
+  activeLetterIdRef.current = selectedLetter.id;
 
   const localWordsForLetter = useMemo(
     () => getLocalMp3WordsForLetter(selectedLetter, manifest),
@@ -156,8 +158,11 @@ export const DrawAnimalsView: React.FC = () => {
   );
 
   const shapeGeometry = useMemo(
-    () => currentSuggestion.customOutline ?? getLocalDottedOutlineForVisual(currentSuggestion.visual),
-    [currentSuggestion.customOutline, currentSuggestion.visual]
+    () =>
+      currentSuggestion.hasExactVisual === false
+        ? null
+        : currentSuggestion.customOutline ?? getLocalDottedOutlineForVisual(currentSuggestion.visual),
+    [currentSuggestion.hasExactVisual, currentSuggestion.customOutline, currentSuggestion.visual]
   );
 
   const drawingIdentityKey = useMemo(() => {
@@ -213,19 +218,22 @@ export const DrawAnimalsView: React.FC = () => {
     };
   }, []);
 
-  // Switching to MP3 mode aborts any in-flight Live request and reverts Live suggestions
-  // to a local MP3 word (which automatically clears strokes if the word/SVG changes).
+  // Switching to MP3 mode aborts any in-flight selection and reverts dynamic suggestions
+  // atomically to a local static word (which automatically clears strokes if content changes).
   useEffect(() => {
     if (audioConfig.mode === 'gemini-live') {
       resetLiveServiceCooldown();
       return;
     }
+    selectionSeqRef.current += 1;
     refreshAbortRef.current?.abort();
     refreshAbortRef.current = null;
     setIsRefreshingSuggestion(false);
-    setCurrentSuggestion((prev) =>
-      prev.source === 'gemini-live' ? localWordsForLetter[0] || prev : prev
-    );
+    setCurrentSuggestion((prev) => {
+      if (prev.source !== 'gemini-live') return prev;
+      stopSpeech();
+      return localWordsForLetter[0] || prev;
+    });
   }, [audioConfig.mode, localWordsForLetter]);
 
   const togglePanel = (panel: DrawerPanelId) => {
@@ -255,27 +263,14 @@ export const DrawAnimalsView: React.FC = () => {
     }
   }, [drawingIdentityKey, handleClearSheet]);
 
-  // Trigger non-blocking background enrichment for ONLY the active letter when online
+  // Trigger non-blocking background enrichment for ONLY the active letter when online.
+  // Background arrivals ONLY enrich the cache for upcoming selections; they NEVER mutate
+  // the currently displayed suggestion or clear the child's ongoing drawing.
   useEffect(() => {
     if (audioConfig.mode === 'gemini-live') {
       requestLetterEnrichment(selectedLetter, manifest);
     }
   }, [audioConfig.mode, selectedLetter, manifest]);
-
-  // Seamlessly enable "Écouter" when background Kore audio arrives WITHOUT clearing user strokes
-  useLiveWordAudioActivation(currentSuggestion, manifest, (upgrade) => {
-    setCurrentSuggestion((prev) =>
-      prev.id === currentSuggestion.id
-        ? {
-            ...prev,
-            source: upgrade.source,
-            audioUrl: upgrade.audioUrl,
-            audioByteLength: upgrade.audioByteLength,
-            hasAudio: true,
-          }
-        : prev
-    );
-  });
 
   const playSuggestionAudio = useCallback(
     (entry: AlifWordEntry, onEnd?: () => void) => {
@@ -311,12 +306,15 @@ export const DrawAnimalsView: React.FC = () => {
   );
 
   const selectLetterByIndex = (nextIdx: number, closeAfter = false) => {
+    selectionSeqRef.current += 1;
     refreshAbortRef.current?.abort();
     refreshAbortRef.current = null;
     setIsRefreshingSuggestion(false);
+    stopSpeech();
 
     const normalized = (nextIdx + ARABIC_LETTERS.length) % ARABIC_LETTERS.length;
     const nextLetter = ARABIC_LETTERS[normalized];
+    activeLetterIdRef.current = nextLetter.id;
     const nextSuggestion = pickInitialLocalWordForLetter({
       scope: `draw:${nextLetter.id}`,
       letter: nextLetter,
@@ -337,16 +335,18 @@ export const DrawAnimalsView: React.FC = () => {
   };
 
   /**
-   * Refreshes the drawing suggestion for the currently selected letter and clears
-   * the canvas + stroke history when a new word/SVG illustration is loaded.
-   * Keeps the selected letter and current drawing tool settings intact.
+   * Atomically selects the next complete drawing suggestion (word + exact SVG + exact audio)
+   * for the currently selected letter, stops any previous audio, and clears the canvas +
+   * undo history while keeping brush/color/tool settings intact.
+   * Never cancels ongoing background enrichment.
    */
   const handleRefreshSuggestion = useCallback(async () => {
-    if (isRefreshingSuggestion) return;
-
     refreshAbortRef.current?.abort();
     const controller = new AbortController();
     refreshAbortRef.current = controller;
+    const requestSeq = selectionSeqRef.current + 1;
+    selectionSeqRef.current = requestSeq;
+    const letterIdAtRequest = selectedLetter.id;
     setIsRefreshingSuggestion(true);
 
     try {
@@ -360,14 +360,22 @@ export const DrawAnimalsView: React.FC = () => {
         signal: controller.signal,
       });
 
-      if (controller.signal.aborted) return;
+      if (
+        controller.signal.aborted ||
+        selectionSeqRef.current !== requestSeq ||
+        activeLetterIdRef.current !== letterIdAtRequest
+      ) {
+        return;
+      }
 
       if (word) {
         const isDifferentIllustration =
+          word.id !== currentSuggestion.id ||
           word.arabicWord !== currentSuggestion.arabicWord ||
           word.visual !== currentSuggestion.visual ||
           word.customOutline !== currentSuggestion.customOutline;
 
+        stopSpeech();
         if (isDifferentIllustration) {
           handleClearSheet();
         }
@@ -385,10 +393,11 @@ export const DrawAnimalsView: React.FC = () => {
       if (refreshAbortRef.current === controller) {
         refreshAbortRef.current = null;
       }
-      setIsRefreshingSuggestion(false);
+      if (selectionSeqRef.current === requestSeq) {
+        setIsRefreshingSuggestion(false);
+      }
     }
   }, [
-    isRefreshingSuggestion,
     selectedLetter,
     manifest,
     currentSuggestion,

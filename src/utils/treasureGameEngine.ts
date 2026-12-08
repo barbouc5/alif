@@ -270,10 +270,10 @@ export async function buildTreasureDeck(params: {
     return true;
   };
 
-  // 1. Mix in cached dynamic words that already have an exact visual/SVG (0 network wait, audio optional!)
+  // 1. Mix in ONLY complete cached dynamic words (word + exact visual/SVG + exact audio; 0 network wait)
   try {
     const hydrated = shuffleItems(await hydrateAllDynamicWords(manifest)).filter(
-      (item) => item.hasExactVisual
+      (item) => item.isComplete
     );
     const maxDynamicSlots = Math.min(hydrated.length, Math.max(2, Math.floor(count / 2)));
     for (const item of hydrated) {
@@ -281,12 +281,7 @@ export async function buildTreasureDeck(params: {
       const added = tryAdd({
         entry: item.entry,
         visualOrigin: item.visualSource === 'static' ? 'static' : 'cache',
-        audioOrigin:
-          item.audioSource === 'static'
-            ? 'static'
-            : item.audioSource === 'cache'
-            ? 'cache'
-            : 'static-fallback',
+        audioOrigin: item.audioSource === 'static' ? 'static' : 'cache',
       });
       if (added) {
         markSessionWordSeen('treasure-chest', item.entry.arabicWord);

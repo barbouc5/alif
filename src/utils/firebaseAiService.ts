@@ -396,9 +396,17 @@ export function logFirebaseDiag(
 
 export function logContentResolution(params: {
   context: string;
+  contentId?: string;
   wordSource: EffectiveContentSource;
-  visualSource: EffectiveContentSource;
+  visualSource: EffectiveContentSource | 'none';
   audioSource: EffectiveContentSource | 'none';
+  requiredResources?: string;
+  availableResources?: string;
+  completeSelectableCount?: number;
+  partialEnrichingCount?: number;
+  skippedPartialWord?: string;
+  skippedPartialReason?: string;
+  staticFallbackReason?: string;
   model?: string;
   displayedArabicWord?: string;
   displayedFrench?: string;
@@ -406,9 +414,17 @@ export function logContentResolution(params: {
   usedFallback?: boolean;
 }): void {
   logFirebaseDiag('content-source', 'info', `Source effective résolue (${params.context})`, {
+    contentId: params.contentId,
     wordSource: params.wordSource,
     visualSource: params.visualSource,
     audioSource: params.audioSource,
+    requiredResources: params.requiredResources,
+    availableResources: params.availableResources,
+    completeSelectableCount: params.completeSelectableCount,
+    partialEnrichingCount: params.partialEnrichingCount,
+    skippedPartialWord: params.skippedPartialWord,
+    skippedPartialReason: params.skippedPartialReason,
+    staticFallbackReason: params.staticFallbackReason,
     model: params.model,
     displayedArabicWord: params.displayedArabicWord,
     displayedFrench: params.displayedFrench,

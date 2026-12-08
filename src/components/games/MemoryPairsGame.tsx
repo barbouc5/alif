@@ -99,6 +99,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
 
   const startGame = () => {
     if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
+    stopSpeech();
     lockRef.current = false;
     setCards(createDeck(manifest, audioConfig.mode));
     setFlippedUids([]);

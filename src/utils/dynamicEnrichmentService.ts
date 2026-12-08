@@ -468,23 +468,24 @@ function pickNextRunnableTaskIndex(): number {
   const textOk = canRunTextTask();
   const audioOk = canRunAudioTask();
 
-  // Priority 1: Word batches (only when Gemini Text is available)
-  if (textOk) {
-    const wordIdx = pendingQueue.findIndex((t) => t.type === 'words');
-    if (wordIdx >= 0) return wordIdx;
-  }
-
-  // Priority 2: Missing SVGs (only when Gemini Text is available)
+  // Priority 1: Finish missing SVGs of already-cached partial words FIRST (only when Gemini Text is available)
   if (textOk) {
     const svgIdx = pendingQueue.findIndex((t) => t.type === 'svg');
     if (svgIdx >= 0) return svgIdx;
   }
 
-  // Priority 3: Missing Kore audios (only when an audio transport is available —
-  // never blocks words or SVGs if audio is suspended/quota-exhausted)
+  // Priority 2: Finish missing Kore audios of already-cached partial words BEFORE generating another word batch
+  // (skipped immediately if audio transport is suspended/quota-exhausted — NEVER blocks SVGs or words!)
   if (audioOk) {
     const audioIdx = pendingQueue.findIndex((t) => t.type === 'audio');
     if (audioIdx >= 0) return audioIdx;
+  }
+
+  // Priority 3: Generate a new word batch (runs immediately on cold letters with 0 partial tasks,
+  // or after existing partial entries are finalized)
+  if (textOk) {
+    const wordIdx = pendingQueue.findIndex((t) => t.type === 'words');
+    if (wordIdx >= 0) return wordIdx;
   }
 
   return -1;
@@ -852,8 +853,11 @@ export function requestLetterEnrichment(
       if (getAudioMode() !== 'gemini-live' || pausedByLifecycle) return;
 
       // 1. Enqueue missing SVGs & missing audios for already-cached dynamic words of this active letter
+      let incompleteVisualCount = 0;
+      let incompleteAudioCount = 0;
       for (const item of hydrated) {
         if (!item.hasExactVisual) {
+          incompleteVisualCount += 1;
           enqueueTask({
             type: 'svg',
             key: `svg:${item.record.normalizedArabic}`,
@@ -864,6 +868,7 @@ export function requestLetterEnrichment(
           });
         }
         if (!item.hasAudio) {
+          incompleteAudioCount += 1;
           enqueueTask({
             type: 'audio',
             key: `audio:${item.record.normalizedArabic}`,
@@ -875,12 +880,19 @@ export function requestLetterEnrichment(
         }
       }
 
-      // 2. Enqueue a word batch for this letter if below target count
+      // 2. Prioritize finishing partial entries before accumulating extra batches of incomplete words.
+      // Still allow batch generation when cold (`hydrated.length === 0`), OR when below target and
+      // no runnable completion work is still pending (e.g. if audio is temporarily unavailable, words/SVGs keep progressing).
+      const hasRunnablePartials =
+        incompleteVisualCount > 0 || (incompleteAudioCount > 0 && canRunAudioTask());
       const now = Date.now();
       const lastAttempt = lastBatchAttemptByLetter.get(letter.id) ?? 0;
       const needsBatch =
-        hydrated.length < enrichmentConfig.minDynamicWordsTarget ||
-        (Boolean(options?.forceBatch) && hydrated.length < enrichmentConfig.maxDynamicWordsPerLetter);
+        hydrated.length === 0 ||
+        (!hasRunnablePartials &&
+          (hydrated.length < enrichmentConfig.minDynamicWordsTarget ||
+            (Boolean(options?.forceBatch) &&
+              hydrated.length < enrichmentConfig.maxDynamicWordsPerLetter)));
 
       if (
         needsBatch &&

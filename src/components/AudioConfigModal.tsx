@@ -432,7 +432,7 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
               <strong className="text-[#059669] tabular-nums">{cacheStats.completeWordCount}</strong>
             </div>
             <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 flex items-center justify-between gap-2">
-              <span className="text-[#475569]">Utilisables sans audio</span>
+              <span className="text-[#475569]">Partiels (sans audio)</span>
               <strong className="text-[#0284C7] tabular-nums">
                 {cacheStats.usableWithoutAudioCount}
               </strong>
@@ -448,8 +448,9 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
           </div>
 
           <p className="text-[11px] text-[#64748B] leading-relaxed">
-            Les mots validés et leurs SVG sont conservés indépendamment de l’audio. Les ressources
-            statiques, la progression, les dessins et vos réglages ne sont jamais supprimés.
+            Les mots validés, leurs SVG et leurs audios Kore sont conservés indépendamment dans le cache
+            et affichés ensemble dès qu’ils sont complets. Les ressources statiques, la progression,
+            les dessins et vos réglages ne sont jamais supprimés.
           </p>
 
           {clearFeedback && (
