@@ -21,8 +21,10 @@ import {
   registerGenerationController,
 } from './dynamicCacheService';
 import {
+  classifyFirebaseError,
+  getFallbackReasonForError,
   isFirebaseAiConfigured,
-  isQuotaOrRateLimitError,
+  logOfflineFallback,
   selectDynamicWordViaFirebaseAi,
 } from './firebaseAiService';
 import {
@@ -416,11 +418,9 @@ export async function fetchNextPedagogicalWord(
       return { word: null, usedFallback: false };
     }
     sharedLiveCooldownUntil = Date.now() + LIVE_FALLBACK_COOLDOWN_MS;
-    const reason = isQuotaOrRateLimitError(err)
-      ? 'Quota gratuit atteint — mode local actif'
-      : controller.signal.aborted
-      ? 'Délai dépassé'
-      : 'Service Live indisponible';
+    const category = classifyFirebaseError(err);
+    const reason = getFallbackReasonForError(err, controller.signal.aborted);
+    logOfflineFallback('fetchNextPedagogicalWord', reason, category);
     markLiveFallbackToMp3(reason);
     return {
       word: pickStatic(),

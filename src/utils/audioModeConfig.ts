@@ -3,7 +3,8 @@ import { stopSpeech } from './soundEngine';
 import {
   closeAllFirebaseLiveSessions,
   isFirebaseAiConfigured,
-  verifyFirebaseAiReady,
+  logOfflineFallback,
+  verifyFirebaseAiAndAppCheckReady,
 } from './firebaseAiService';
 
 export type AudioMode = 'mp3' | 'gemini-live';
@@ -177,6 +178,9 @@ export function markLiveAvailable(): void {
 
 export function markLiveFallbackToMp3(reason: string): void {
   if (currentState.mode !== 'gemini-live') return;
+  if (currentState.liveStatus !== 'live_fallback_mp3' || currentState.lastFallbackReason !== reason) {
+    logOfflineFallback('audioModeConfig', reason);
+  }
   currentState = {
     ...currentState,
     liveStatus: 'live_fallback_mp3',
@@ -194,25 +198,25 @@ export async function checkLiveAvailability(): Promise<boolean> {
     return false;
   }
 
-  // Serverless path: Firebase AI Logic (works identically in Web & standalone Android APK)
+  // Serverless path: Firebase AI Logic + App Check (works identically in Web & standalone Android APK)
   if (isFirebaseAiConfigured()) {
-    const ready = verifyFirebaseAiReady();
+    const report = await verifyFirebaseAiAndAppCheckReady();
     currentState = {
       ...currentState,
-      liveBackendConfigured: ready,
+      liveBackendConfigured: report.ready,
       liveStatus:
         currentState.mode === 'gemini-live'
-          ? ready
+          ? report.ready
             ? 'live_available'
             : 'live_fallback_mp3'
           : 'mp3_active',
       lastFallbackReason:
-        currentState.mode === 'gemini-live' && !ready
-          ? 'Firebase AI Logic indisponible'
+        currentState.mode === 'gemini-live' && !report.ready
+          ? report.reason || 'Firebase AI Logic / App Check indisponible'
           : null,
     };
     emitChange();
-    return ready;
+    return report.ready;
   }
 
   const controller = new AbortController();

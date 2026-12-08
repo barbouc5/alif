@@ -1,5 +1,13 @@
 import { FirebaseApp, getApp, getApps, initializeApp } from 'firebase/app';
 import {
+  AppCheck,
+  CustomProvider,
+  ReCaptchaEnterpriseProvider,
+  ReCaptchaV3Provider,
+  getToken as getAppCheckToken,
+  initializeAppCheck,
+} from 'firebase/app-check';
+import {
   AI,
   GoogleAIBackend,
   LiveSession,
@@ -22,17 +30,51 @@ import {
 import { DottedOutlineGeometry, sanitizeDynamicOutline } from './drawingOutlineShapes';
 
 /**
- * Client-side Firebase AI Logic service (GoogleAIBackend — Gemini Developer API Free Tier).
+ * Client-side Firebase AI Logic service (GoogleAIBackend — Gemini Developer API Spark Free Tier)
+ * with explicit Firebase App Check integration.
  *
- * Enables Gemini Live (Kore voice), dynamic Arabic word selection, and dynamic SVG outline
- * generation directly from both the Web app and the standalone Android/Capacitor APK
- * without requiring any custom backend server or embedding a secret GEMINI_API_KEY.
+ * Initialization order (mandatory):
+ *   1. `initializeApp(publicWebConfig)`
+ *   2. `initializeAppCheck(app, ...)` (before any Firebase AI Logic service is instantiated)
+ *   3. `getAI(app, { backend: new GoogleAIBackend() })`
  *
- * Strictly uses only public Firebase Web App config (`VITE_FIREBASE_*`) on a Spark (free)
- * Firebase project. Never transmits personal data or child microphone recordings.
+ * Security & privacy guarantees:
+ *   - Strictly uses public Firebase Web App config (`VITE_FIREBASE_*`) on Spark free tier.
+ *   - Never embeds any permanent App Check debug token in source code, versioned files, or APKs.
+ *   - Never prints API keys, reCAPTCHA secrets, or App Check token strings in diagnostic logs.
+ *   - Never transmits personal data or child microphone recordings.
  */
 
 export type FirebaseLiveWordPurpose = 'vocabulary' | 'drawing' | 'slate' | 'builder';
+
+export type FirebaseErrorCategory =
+  | 'auth'
+  | 'quota'
+  | 'model-unavailable'
+  | 'network'
+  | 'aborted'
+  | 'unknown';
+
+export type AppCheckMode =
+  | 'unconfigured'
+  | 'debug-only'
+  | 'debug+recaptcha-v3'
+  | 'debug+recaptcha-enterprise'
+  | 'recaptcha-v3'
+  | 'recaptcha-enterprise';
+
+export type FirebaseDiagStage =
+  | 'firebase-init'
+  | 'appcheck-init'
+  | 'appcheck-token'
+  | 'gemini-text'
+  | 'gemini-live-connect'
+  | 'gemini-live-audio'
+  | 'error-auth'
+  | 'error-quota'
+  | 'error-model'
+  | 'error-network'
+  | 'offline-fallback';
 
 export interface FirebaseSelectedWord {
   arabicWord: string;
@@ -48,6 +90,14 @@ export interface FirebaseGeneratedAudio {
   voice: string;
 }
 
+export interface FirebaseReadinessReport {
+  ready: boolean;
+  reason: string | null;
+  category?: FirebaseErrorCategory;
+  appCheckMode: AppCheckMode;
+  appCheckTokenReady: boolean;
+}
+
 interface FirebasePublicConfig {
   apiKey: string;
   authDomain?: string;
@@ -60,11 +110,12 @@ interface FirebasePublicConfig {
 const DEFAULT_TEXT_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'] as const;
 const DEFAULT_LIVE_AUDIO_MODELS = [
   'gemini-2.5-flash-native-audio-preview-12-2025',
-  'gemini-2.5-flash-native-audio-preview-09-2025',
+  'gemini-3.1-flash-live-preview',
   'gemini-live-2.5-flash-preview',
 ] as const;
 const DEFAULT_TTS_FALLBACK_MODEL = 'gemini-2.5-flash-preview-tts';
 const LIVE_VOICE_NAME = 'Kore';
+const APPCHECK_TOKEN_TIMEOUT_MS = 5000;
 
 const ALLOWED_VISUAL_TOKENS_LIST: string[] = [
   ...ALLOWED_ANIMAL_SHAPES.map((id) => `animal:${id}`),
@@ -73,6 +124,10 @@ const ALLOWED_VISUAL_TOKENS_LIST: string[] = [
 ];
 const ALLOWED_VISUAL_TOKENS_SET = new Set<string>(ALLOWED_VISUAL_TOKENS_LIST);
 
+let cachedFirebaseApp: FirebaseApp | null = null;
+let cachedAppCheckInstance: AppCheck | null = null;
+let cachedAppCheckMode: AppCheckMode = 'unconfigured';
+let appCheckInitAttempted = false;
 let cachedAiInstance: AI | null = null;
 const activeLiveSessions = new Set<LiveSession>();
 
@@ -95,6 +150,70 @@ function isPlaceholder(value: string): boolean {
     lower.includes('placeholder') ||
     lower.includes('replace_me')
   );
+}
+
+/**
+ * Strips any potential API keys, JWTs, or UUID-like tokens before writing diagnostic logs.
+ */
+function sanitizeLogMessage(input: unknown): string {
+  const raw = input instanceof Error ? input.message : String(input ?? '');
+  return raw
+    .replace(/AIza[0-9A-Za-z\-_]{20,}/g, '[REDACTED_KEY]')
+    .replace(/eyJ[0-9A-Za-z\-_]+\.[0-9A-Za-z\-_]+\.[0-9A-Za-z\-_]+/g, '[REDACTED_JWT]')
+    .replace(
+      /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi,
+      '[REDACTED_TOKEN]'
+    )
+    .replace(/(key|token)=([^&\s]+)/gi, '$1=[REDACTED]');
+}
+
+function logFirebaseDiag(
+  stage: FirebaseDiagStage,
+  level: 'info' | 'warn' | 'error',
+  message: string,
+  meta?: Record<string, string | number | boolean | undefined>
+): void {
+  const prefix = `[AlifFirebase][${stage}] ${message}`;
+  const cleanMeta = meta
+    ? Object.fromEntries(
+        Object.entries(meta).filter(([, value]) => value !== undefined)
+      )
+    : undefined;
+
+  if (level === 'error') {
+    if (cleanMeta && Object.keys(cleanMeta).length > 0) {
+      console.error(prefix, cleanMeta);
+    } else {
+      console.error(prefix);
+    }
+    return;
+  }
+
+  if (level === 'warn') {
+    if (cleanMeta && Object.keys(cleanMeta).length > 0) {
+      console.warn(prefix, cleanMeta);
+    } else {
+      console.warn(prefix);
+    }
+    return;
+  }
+
+  if (cleanMeta && Object.keys(cleanMeta).length > 0) {
+    console.info(prefix, cleanMeta);
+  } else {
+    console.info(prefix);
+  }
+}
+
+export function logOfflineFallback(
+  context: string,
+  reason: string,
+  category?: FirebaseErrorCategory
+): void {
+  logFirebaseDiag('offline-fallback', 'warn', `Basculement vers les MP3 hors ligne (${context})`, {
+    reason,
+    category,
+  });
 }
 
 function getFirebasePublicConfig(): FirebasePublicConfig | null {
@@ -124,21 +243,155 @@ export function isFirebaseAiConfigured(): boolean {
   return getFirebasePublicConfig() !== null;
 }
 
-function getOrCreateFirebaseAi(): AI {
-  if (cachedAiInstance) return cachedAiInstance;
+export function isAppCheckDebugModeRequested(): boolean {
+  return readEnv('VITE_FIREBASE_APPCHECK_DEBUG').toLowerCase() === 'true';
+}
+
+export function getAppCheckMode(): AppCheckMode {
+  return cachedAppCheckMode;
+}
+
+function getCurrentOriginForDiag(): string {
+  try {
+    if (typeof window !== 'undefined' && window.location?.origin) {
+      return window.location.origin;
+    }
+  } catch {
+    // Ignore restricted environments
+  }
+  return 'unknown';
+}
+
+function ensureFirebaseApp(): FirebaseApp {
+  if (cachedFirebaseApp) return cachedFirebaseApp;
 
   const config = getFirebasePublicConfig();
   if (!config) {
     throw new Error('Firebase AI Logic non configuré.');
   }
 
-  let app: FirebaseApp;
   const existingApps = getApps();
   if (existingApps.length > 0) {
-    app = getApp();
+    cachedFirebaseApp = getApp();
+    logFirebaseDiag('firebase-init', 'info', 'Instance Firebase existante réutilisée', {
+      projectId: config.projectId,
+      origin: getCurrentOriginForDiag(),
+    });
   } else {
-    app = initializeApp(config);
+    cachedFirebaseApp = initializeApp(config);
+    logFirebaseDiag('firebase-init', 'info', 'Application Firebase initialisée', {
+      projectId: config.projectId,
+      origin: getCurrentOriginForDiag(),
+    });
   }
+
+  return cachedFirebaseApp;
+}
+
+/**
+ * Initializes Firebase App Check strictly BEFORE `getAI(...)` and any Firebase AI Logic request.
+ *
+ * - Production Web: `ReCaptchaEnterpriseProvider` or `ReCaptchaV3Provider` using site keys from
+ *   `VITE_FIREBASE_APPCHECK_RECAPTCHA_ENTERPRISE_SITE_KEY` / `VITE_FIREBASE_APPCHECK_RECAPTCHA_SITE_KEY`.
+ * - Private qualification tests (PC, Redmi, Amazon Fire 7 Kids): explicit opt-in via
+ *   `VITE_FIREBASE_APPCHECK_DEBUG=true`, which sets `globalThis.FIREBASE_APPCHECK_DEBUG_TOKEN = true`
+ *   so Firebase generates a device-local UUID at runtime (never embedded in sources or APKs).
+ */
+function ensureFirebaseAppCheck(app: FirebaseApp): AppCheck | null {
+  if (appCheckInitAttempted) {
+    return cachedAppCheckInstance;
+  }
+  appCheckInitAttempted = true;
+
+  const debugRequested = isAppCheckDebugModeRequested();
+  const rawEnterpriseKey = readEnv('VITE_FIREBASE_APPCHECK_RECAPTCHA_ENTERPRISE_SITE_KEY');
+  const rawV3Key = readEnv('VITE_FIREBASE_APPCHECK_RECAPTCHA_SITE_KEY');
+  const enterpriseKey = isPlaceholder(rawEnterpriseKey) ? '' : rawEnterpriseKey;
+  const v3Key = isPlaceholder(rawV3Key) ? '' : rawV3Key;
+  const origin = getCurrentOriginForDiag();
+
+  if (debugRequested) {
+    const globalScope = globalThis as Record<string, unknown>;
+    if (globalScope.FIREBASE_APPCHECK_DEBUG_TOKEN !== true) {
+      globalScope.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+    }
+    logFirebaseDiag(
+      'appcheck-init',
+      'warn',
+      'Mode débogage App Check explicitement activé pour tests privés (ne pas activer dans un APK de production). Le SDK Firebase affichera un UUID local à enregistrer dans la console Firebase.',
+      { origin }
+    );
+  }
+
+  let provider:
+    | ReCaptchaEnterpriseProvider
+    | ReCaptchaV3Provider
+    | CustomProvider
+    | null = null;
+  let mode: AppCheckMode = 'unconfigured';
+
+  if (enterpriseKey) {
+    provider = new ReCaptchaEnterpriseProvider(enterpriseKey);
+    mode = debugRequested ? 'debug+recaptcha-enterprise' : 'recaptcha-enterprise';
+  } else if (v3Key) {
+    provider = new ReCaptchaV3Provider(v3Key);
+    mode = debugRequested ? 'debug+recaptcha-v3' : 'recaptcha-v3';
+  } else if (debugRequested) {
+    // In debug-only mode (no reCAPTCHA site key yet), use a silent CustomProvider stub so
+    // `provider.initialize(app)` does not inject an invalid reCAPTCHA script into the WebView.
+    // Firebase's internal `isDebugMode()` branch intercepts `getToken()` and uses the debug token.
+    provider = new CustomProvider({
+      getToken: async () => {
+        throw new Error(
+          'Mode débogage App Check actif : enregistrez le jeton de débogage dans la console Firebase.'
+        );
+      },
+    });
+    mode = 'debug-only';
+  }
+
+  cachedAppCheckMode = mode;
+
+  if (!provider) {
+    logFirebaseDiag(
+      'appcheck-init',
+      'warn',
+      'App Check non configuré (aucune clé reCAPTCHA et mode débogage inactif). Si App Check est appliqué sur le projet Firebase, les appels Firebase AI Logic seront refusés.',
+      { mode, origin }
+    );
+    cachedAppCheckInstance = null;
+    return null;
+  }
+
+  try {
+    cachedAppCheckInstance = initializeAppCheck(app, {
+      provider,
+      isTokenAutoRefreshEnabled: true,
+    });
+    logFirebaseDiag('appcheck-init', 'info', 'Firebase App Check initialisé avant Firebase AI Logic', {
+      mode,
+      autoRefresh: true,
+      origin,
+    });
+    return cachedAppCheckInstance;
+  } catch (err) {
+    logFirebaseDiag(
+      'appcheck-init',
+      'error',
+      `Échec initialisation App Check : ${sanitizeLogMessage(err)}`,
+      { mode, origin }
+    );
+    cachedAppCheckInstance = null;
+    return null;
+  }
+}
+
+function getOrCreateFirebaseAi(): AI {
+  if (cachedAiInstance) return cachedAiInstance;
+
+  const app = ensureFirebaseApp();
+  // Mandatory: initialize App Check strictly before instantiating `getAI(...)`
+  ensureFirebaseAppCheck(app);
 
   cachedAiInstance = getAI(app, { backend: new GoogleAIBackend() });
   return cachedAiInstance;
@@ -160,13 +413,198 @@ function getLiveAudioModelCandidates(): string[] {
   return [...DEFAULT_LIVE_AUDIO_MODELS];
 }
 
-export function isQuotaOrRateLimitError(err: unknown): boolean {
-  const msg = err instanceof Error ? err.message : String(err ?? '');
-  return (
+export function classifyFirebaseError(err: unknown): FirebaseErrorCategory {
+  if (err instanceof DOMException && err.name === 'AbortError') {
+    return 'aborted';
+  }
+
+  const code =
+    typeof err === 'object' && err !== null && 'code' in err
+      ? String((err as { code?: unknown }).code ?? '')
+      : '';
+  const msg = `${code} ${err instanceof Error ? err.message : String(err ?? '')}`;
+  const lower = msg.toLowerCase();
+
+  if (lower.includes('aborterror') || lower === 'aborted') {
+    return 'aborted';
+  }
+
+  if (
     msg.includes('429') ||
     msg.includes('RESOURCE_EXHAUSTED') ||
-    /quota|rate.?limit/i.test(msg)
-  );
+    /quota|rate.?limit|too many requests|throttl/i.test(msg)
+  ) {
+    return 'quota';
+  }
+
+  if (
+    msg.includes('401') ||
+    msg.includes('403') ||
+    msg.includes('PERMISSION_DENIED') ||
+    msg.includes('UNAUTHENTICATED') ||
+    /app.?check|appcheck|recaptcha|attestation|forbidden|unauthorized|api key not valid|api_key_invalid|handshake failed|1008/i.test(
+      msg
+    )
+  ) {
+    return 'auth';
+  }
+
+  if (
+    msg.includes('404') ||
+    msg.includes('NOT_FOUND') ||
+    /model.*not found|is not found|not supported for|unsupported model|deprecated/i.test(msg)
+  ) {
+    return 'model-unavailable';
+  }
+
+  if (
+    /failed to fetch|networkerror|network request failed|err_internet_disconnected|offline|websocket|econnrefused|enotfound|fetch-network-error|fetch_error|timeout/i.test(
+      msg
+    )
+  ) {
+    return 'network';
+  }
+
+  return 'unknown';
+}
+
+export function isQuotaOrRateLimitError(err: unknown): boolean {
+  return classifyFirebaseError(err) === 'quota';
+}
+
+export function isAuthOrAppCheckError(err: unknown): boolean {
+  return classifyFirebaseError(err) === 'auth';
+}
+
+export function getFallbackReasonForError(err: unknown, timedOut = false): string {
+  const category = classifyFirebaseError(err);
+  switch (category) {
+    case 'auth':
+      return 'Autorisation Firebase / App Check refusée';
+    case 'quota':
+      return 'Quota gratuit atteint — mode local actif';
+    case 'model-unavailable':
+      return 'Modèle Gemini indisponible';
+    case 'network':
+      return 'Erreur réseau';
+    default:
+      return timedOut ? 'Délai dépassé' : 'Service Live indisponible';
+  }
+}
+
+function logClassifiedError(
+  context: string,
+  err: unknown,
+  meta?: Record<string, string | number | boolean | undefined>
+): FirebaseErrorCategory {
+  const category = classifyFirebaseError(err);
+  if (category === 'aborted') return category;
+
+  const cleanMsg = sanitizeLogMessage(err);
+  const stage: FirebaseDiagStage =
+    category === 'auth'
+      ? 'error-auth'
+      : category === 'quota'
+      ? 'error-quota'
+      : category === 'model-unavailable'
+      ? 'error-model'
+      : 'error-network';
+
+  logFirebaseDiag(stage, 'warn', `${context} : ${cleanMsg}`, {
+    category,
+    ...meta,
+  });
+  return category;
+}
+
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error(`${label} (timeout ${timeoutMs}ms)`));
+    }, timeoutMs);
+
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      }
+    );
+  });
+}
+
+/**
+ * Explicitly verifies that Firebase App Check can obtain a valid token (from memory/IndexedDB
+ * cache or via exchange with Firebase App Check backend). Never logs the token value.
+ */
+async function ensureAppCheckTokenReady(
+  forceRefresh = false
+): Promise<{
+  ok: boolean;
+  configured: boolean;
+  category?: FirebaseErrorCategory;
+  reason?: string;
+}> {
+  const app = ensureFirebaseApp();
+  const appCheck = ensureFirebaseAppCheck(app);
+
+  if (!appCheck) {
+    logFirebaseDiag(
+      'appcheck-token',
+      'warn',
+      'Impossible d’obtenir un jeton App Check : fournisseur non configuré',
+      { mode: cachedAppCheckMode }
+    );
+    return {
+      ok: false,
+      configured: false,
+      category: 'auth',
+      reason: 'App Check non configuré',
+    };
+  }
+
+  try {
+    const tokenResult = await withTimeout(
+      getAppCheckToken(appCheck, forceRefresh),
+      APPCHECK_TOKEN_TIMEOUT_MS,
+      'Obtention jeton App Check'
+    );
+    const hasToken = typeof tokenResult?.token === 'string' && tokenResult.token.length > 0;
+    if (!hasToken) {
+      logFirebaseDiag('appcheck-token', 'warn', 'Jeton App Check vide retourné par le SDK', {
+        mode: cachedAppCheckMode,
+        tokenPresent: false,
+      });
+      return {
+        ok: false,
+        configured: true,
+        category: 'auth',
+        reason: 'Jeton App Check vide',
+      };
+    }
+
+    logFirebaseDiag('appcheck-token', 'info', 'Jeton App Check obtenu', {
+      mode: cachedAppCheckMode,
+      tokenPresent: true,
+    });
+    return { ok: true, configured: true };
+  } catch (err) {
+    const category = logClassifiedError('Échec obtention jeton App Check', err, {
+      mode: cachedAppCheckMode,
+    });
+    return {
+      ok: false,
+      configured: true,
+      category: category === 'unknown' ? 'auth' : category,
+      reason:
+        category === 'network'
+          ? 'Erreur réseau App Check'
+          : 'Jeton App Check refusé (appareil non enregistré)',
+    };
+  }
 }
 
 /**
@@ -292,7 +730,7 @@ function withAbortSignal<T>(promise: Promise<T>, signal?: AbortSignal): Promise<
 
 /**
  * Selects a new, child-safe vocalized Modern Standard Arabic word for the target letter
- * using Firebase AI Logic (`GoogleAIBackend`).
+ * using Firebase AI Logic (`GoogleAIBackend` + App Check).
  */
 export async function selectDynamicWordViaFirebaseAi(params: {
   letter: ArabicLetter;
@@ -304,6 +742,12 @@ export async function selectDynamicWordViaFirebaseAi(params: {
 }): Promise<FirebaseSelectedWord> {
   const { letter, excludeWords, excludeNormalized, purpose, maxBaseLetters, signal } = params;
   const ai = getOrCreateFirebaseAi();
+
+  const tokenCheck = await withAbortSignal(ensureAppCheckTokenReady(false), signal);
+  if (tokenCheck.configured && !tokenCheck.ok) {
+    throw new Error(tokenCheck.reason || 'App Check token unavailable');
+  }
+
   const avoidSample = excludeWords.slice(-28).join('، ');
 
   const purposeInstruction =
@@ -338,6 +782,12 @@ export async function selectDynamicWordViaFirebaseAi(params: {
     }
 
     try {
+      logFirebaseDiag('gemini-text', 'info', 'Sélection dynamique de mot via Firebase AI Logic', {
+        model: modelName,
+        purpose,
+        letterId: letter.id,
+      });
+
       const model = getGenerativeModel(ai, {
         model: modelName,
         generationConfig: {
@@ -404,7 +854,11 @@ export async function selectDynamicWordViaFirebaseAi(params: {
       };
     } catch (err) {
       lastErr = err;
-      if (isQuotaOrRateLimitError(err)) {
+      const category = logClassifiedError('Échec sélection de mot', err, {
+        model: modelName,
+        purpose,
+      });
+      if (category === 'quota' || category === 'auth' || category === 'aborted') {
         throw err;
       }
     }
@@ -425,6 +879,11 @@ export async function generateDynamicSvgViaFirebaseAi(params: {
   const { arabicWord, french, signal } = params;
   const ai = getOrCreateFirebaseAi();
 
+  const tokenCheck = await withAbortSignal(ensureAppCheckTokenReady(false), signal);
+  if (tokenCheck.configured && !tokenCheck.ok) {
+    throw new Error(tokenCheck.reason || 'App Check token unavailable');
+  }
+
   const prompt = [
     `Tu es un illustrateur jeunesse minimaliste pour enfants de 5 à 8 ans.`,
     `Crée un dessin vectoriel TRÈS SIMPLE et immédiatement reconnaissable pour le mot "${french}" (arabe : "${arabicWord}").`,
@@ -443,6 +902,10 @@ export async function generateDynamicSvgViaFirebaseAi(params: {
     }
 
     try {
+      logFirebaseDiag('gemini-text', 'info', 'Génération contour SVG via Firebase AI Logic', {
+        model: modelName,
+      });
+
       const model = getGenerativeModel(ai, {
         model: modelName,
         generationConfig: {
@@ -496,7 +959,10 @@ export async function generateDynamicSvgViaFirebaseAi(params: {
       lastErr = new Error('Géométrie SVG rejetée par la validation');
     } catch (err) {
       lastErr = err;
-      if (isQuotaOrRateLimitError(err)) {
+      const category = logClassifiedError('Échec génération contour SVG', err, {
+        model: modelName,
+      });
+      if (category === 'quota' || category === 'auth' || category === 'aborted') {
         throw err;
       }
     }
@@ -511,6 +977,12 @@ async function synthesizeAudioWithLiveModel(
   arabicWord: string,
   signal?: AbortSignal
 ): Promise<FirebaseGeneratedAudio | null> {
+  logFirebaseDiag('gemini-live-connect', 'info', 'Connexion Gemini Live (WebSocket)', {
+    model: modelName,
+    voice: LIVE_VOICE_NAME,
+    transport: 'websocket',
+  });
+
   const liveModel = getLiveGenerativeModel(ai, {
     model: modelName,
     systemInstruction:
@@ -550,6 +1022,11 @@ async function synthesizeAudioWithLiveModel(
     session = await withAbortSignal(liveModel.connect(), signal);
     activeLiveSessions.add(session);
 
+    logFirebaseDiag('gemini-live-connect', 'info', 'Session Gemini Live ouverte', {
+      model: modelName,
+      voice: LIVE_VOICE_NAME,
+    });
+
     await withAbortSignal(
       session.send(`Prononce uniquement ce mot arabe clairement : ${arabicWord}`, true),
       signal
@@ -580,15 +1057,30 @@ async function synthesizeAudioWithLiveModel(
     }
 
     if (pcmChunks.length === 0) {
+      logFirebaseDiag('gemini-live-audio', 'warn', 'Aucun segment audio reçu de Gemini Live', {
+        model: modelName,
+      });
       return null;
     }
 
     const rawBytes = concatUint8Arrays(pcmChunks);
     if (rawBytes.byteLength < 400) {
+      logFirebaseDiag('gemini-live-audio', 'warn', 'Audio Gemini Live trop court pour lecture', {
+        model: modelName,
+        rawBytes: rawBytes.byteLength,
+      });
       return null;
     }
 
     const wavBytes = ensureWavBytes(rawBytes, detectedSampleRate);
+    logFirebaseDiag('gemini-live-audio', 'info', 'Audio reçu via Gemini Live', {
+      model: modelName,
+      voice: LIVE_VOICE_NAME,
+      rawBytes: rawBytes.byteLength,
+      wavBytes: wavBytes.byteLength,
+      sampleRate: detectedSampleRate,
+    });
+
     return {
       audioBase64: uint8ArrayToBase64(wavBytes),
       mimeType: 'audio/wav',
@@ -614,6 +1106,17 @@ async function synthesizeAudioWithTtsFallback(
   arabicWord: string,
   signal?: AbortSignal
 ): Promise<FirebaseGeneratedAudio | null> {
+  logFirebaseDiag(
+    'gemini-live-connect',
+    'info',
+    'Synthèse audio Kore via HTTPS generateContent (avec en-tête X-Firebase-AppCheck)',
+    {
+      model: DEFAULT_TTS_FALLBACK_MODEL,
+      voice: LIVE_VOICE_NAME,
+      transport: 'https-tts',
+    }
+  );
+
   const ttsModel = getGenerativeModel(ai, {
     model: DEFAULT_TTS_FALLBACK_MODEL,
     generationConfig: {
@@ -645,6 +1148,13 @@ async function synthesizeAudioWithTtsFallback(
       const rawBytes = base64ToUint8Array(inlineData.data);
       if (rawBytes.byteLength < 400) continue;
       const wavBytes = ensureWavBytes(rawBytes, sampleRate);
+      logFirebaseDiag('gemini-live-audio', 'info', 'Audio Kore reçu via HTTPS TTS', {
+        model: DEFAULT_TTS_FALLBACK_MODEL,
+        voice: LIVE_VOICE_NAME,
+        rawBytes: rawBytes.byteLength,
+        wavBytes: wavBytes.byteLength,
+        sampleRate,
+      });
       return {
         audioBase64: uint8ArrayToBase64(wavBytes),
         mimeType: 'audio/wav',
@@ -658,7 +1168,8 @@ async function synthesizeAudioWithTtsFallback(
 
 /**
  * Generates pronunciation audio (Kore voice, WAV base64) via Firebase AI Logic
- * using Gemini Live API first, with automatic fallback to Gemini TTS model.
+ * using Gemini Live API first, with automatic fallback to HTTPS Gemini TTS model
+ * (which attaches `X-Firebase-AppCheck` headers even when browser WebSockets cannot).
  */
 export async function generateDynamicAudioViaFirebaseAi(params: {
   arabicWord: string;
@@ -666,6 +1177,12 @@ export async function generateDynamicAudioViaFirebaseAi(params: {
 }): Promise<FirebaseGeneratedAudio | null> {
   const { arabicWord, signal } = params;
   const ai = getOrCreateFirebaseAi();
+
+  const tokenCheck = await withAbortSignal(ensureAppCheckTokenReady(false), signal);
+  if (tokenCheck.configured && !tokenCheck.ok) {
+    throw new Error(tokenCheck.reason || 'App Check token unavailable');
+  }
+
   let lastErr: unknown = null;
 
   for (const modelName of getLiveAudioModelCandidates()) {
@@ -677,20 +1194,35 @@ export async function generateDynamicAudioViaFirebaseAi(params: {
       if (audio) return audio;
     } catch (err) {
       lastErr = err;
-      if (isQuotaOrRateLimitError(err)) {
+      const category = logClassifiedError('Échec connexion/audio Gemini Live', err, {
+        model: modelName,
+        transport: 'websocket',
+      });
+      if (category === 'quota' || category === 'aborted') {
         throw err;
+      }
+      // Note: `@firebase/ai` WebSocket handshake in browsers does not send `X-Firebase-AppCheck`
+      // custom headers. If auth/handshake fails on WebSocket, stop retrying other Live WebSocket
+      // models and try the HTTPS `generateContent` Kore audio path (which DOES send App Check).
+      if (category === 'auth') {
+        break;
       }
     }
   }
 
-  // Secondary fallback via generateContent AUDIO (TTS) if Live WebSocket is blocked on a network
+  // Secondary HTTPS path via generateContent AUDIO (Kore voice) carrying `X-Firebase-AppCheck`
   if (!signal?.aborted) {
     try {
       const ttsAudio = await synthesizeAudioWithTtsFallback(ai, arabicWord, signal);
       if (ttsAudio) return ttsAudio;
     } catch (err) {
       lastErr = err;
-      if (isQuotaOrRateLimitError(err)) {
+      logClassifiedError('Échec synthèse audio HTTPS TTS', err, {
+        model: DEFAULT_TTS_FALLBACK_MODEL,
+        transport: 'https-tts',
+      });
+      const category = classifyFirebaseError(err);
+      if (category === 'quota' || category === 'auth' || category === 'aborted') {
         throw err;
       }
     }
@@ -703,8 +1235,7 @@ export async function generateDynamicAudioViaFirebaseAi(params: {
 }
 
 /**
- * Verifies that Firebase AI Logic is configured and can initialize its client without
- * consuming a Free Tier API request.
+ * Synchronous lightweight check that Firebase AI Logic config is present and initialized.
  */
 export function verifyFirebaseAiReady(): boolean {
   if (!isFirebaseAiConfigured()) return false;
@@ -717,4 +1248,66 @@ export function verifyFirebaseAiReady(): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * Full async readiness check: initializes Firebase App, initializes Firebase App Check
+ * before `getAI(...)`, and verifies that an App Check token can be obtained without
+ * consuming a Gemini API quota call.
+ */
+export async function verifyFirebaseAiAndAppCheckReady(): Promise<FirebaseReadinessReport> {
+  if (!isFirebaseAiConfigured()) {
+    return {
+      ready: false,
+      reason: 'Firebase AI Logic non configuré',
+      appCheckMode: 'unconfigured',
+      appCheckTokenReady: false,
+    };
+  }
+
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return {
+      ready: false,
+      reason: 'Appareil hors connexion',
+      category: 'network',
+      appCheckMode: cachedAppCheckMode,
+      appCheckTokenReady: false,
+    };
+  }
+
+  try {
+    getOrCreateFirebaseAi();
+  } catch (err) {
+    const category = logClassifiedError('Échec initialisation Firebase AI Logic', err);
+    return {
+      ready: false,
+      reason: getFallbackReasonForError(err),
+      category,
+      appCheckMode: cachedAppCheckMode,
+      appCheckTokenReady: false,
+    };
+  }
+
+  const tokenStatus = await ensureAppCheckTokenReady(false);
+  if (!tokenStatus.ok) {
+    logOfflineFallback(
+      'vérification App Check',
+      tokenStatus.reason || 'App Check non prêt',
+      tokenStatus.category
+    );
+    return {
+      ready: false,
+      reason: tokenStatus.reason || 'App Check non autorisé',
+      category: tokenStatus.category,
+      appCheckMode: cachedAppCheckMode,
+      appCheckTokenReady: false,
+    };
+  }
+
+  return {
+    ready: true,
+    reason: null,
+    appCheckMode: cachedAppCheckMode,
+    appCheckTokenReady: true,
+  };
 }

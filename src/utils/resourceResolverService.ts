@@ -21,10 +21,12 @@ import {
   registerGenerationController,
 } from './dynamicCacheService';
 import {
+  classifyFirebaseError,
   generateDynamicAudioViaFirebaseAi,
   generateDynamicSvgViaFirebaseAi,
+  getFallbackReasonForError,
   isFirebaseAiConfigured,
-  isQuotaOrRateLimitError,
+  logOfflineFallback,
 } from './firebaseAiService';
 import {
   findStaticAudioForWord,
@@ -102,8 +104,11 @@ async function defaultFetchDynamicSvg(params: {
         signal: params.signal,
       });
     } catch (err) {
-      if (isQuotaOrRateLimitError(err)) {
-        markLiveFallbackToMp3('Quota gratuit atteint — mode local actif');
+      const category = classifyFirebaseError(err);
+      if (category === 'quota' || category === 'auth') {
+        const reason = getFallbackReasonForError(err);
+        logOfflineFallback('resolveWordVisual', reason, category);
+        markLiveFallbackToMp3(reason);
       }
       throw err;
     }
@@ -139,8 +144,11 @@ async function defaultFetchDynamicAudio(params: {
         signal: params.signal,
       });
     } catch (err) {
-      if (isQuotaOrRateLimitError(err)) {
-        markLiveFallbackToMp3('Quota gratuit atteint — mode local actif');
+      const category = classifyFirebaseError(err);
+      if (category !== 'aborted') {
+        const reason = getFallbackReasonForError(err);
+        logOfflineFallback('resolveWordAudio', reason, category);
+        markLiveFallbackToMp3(reason);
       }
       throw err;
     }
