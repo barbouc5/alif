@@ -128,6 +128,11 @@ export type FirebaseDiagStage =
   | 'request-cancelled'
   | 'content-source'
   | 'enrichment'
+  | 'cache-init'
+  | 'cache-mode'
+  | 'cache-migrate'
+  | 'cache-limit'
+  | 'cache-clear'
   | 'gemini-text'
   | 'gemini-live-connect'
   | 'gemini-live-audio'
@@ -404,6 +409,9 @@ export function logContentResolution(params: {
   availableResources?: string;
   completeSelectableCount?: number;
   partialEnrichingCount?: number;
+  eligiblePoolCount?: number;
+  seenInCycleCount?: number;
+  cycleReset?: boolean;
   skippedPartialWord?: string;
   skippedPartialReason?: string;
   staticFallbackReason?: string;
@@ -422,6 +430,9 @@ export function logContentResolution(params: {
     availableResources: params.availableResources,
     completeSelectableCount: params.completeSelectableCount,
     partialEnrichingCount: params.partialEnrichingCount,
+    eligiblePoolCount: params.eligiblePoolCount,
+    seenInCycleCount: params.seenInCycleCount,
+    cycleReset: params.cycleReset,
     skippedPartialWord: params.skippedPartialWord,
     skippedPartialReason: params.skippedPartialReason,
     staticFallbackReason: params.staticFallbackReason,

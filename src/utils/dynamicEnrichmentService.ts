@@ -18,7 +18,9 @@ import {
   getCachedDynamicAudio,
   getCachedDynamicSvg,
   getCachedDynamicWordsForLetter,
+  getDynamicCacheLimitState,
   hydrateDynamicWordsForLetter,
+  isDynamicCacheLimitReached,
   putCachedDynamicAudio,
   putCachedDynamicSvg,
   putCachedDynamicWord,
@@ -182,6 +184,7 @@ let pumpScheduled = false;
 let deferredRetryTimer: ReturnType<typeof setTimeout> | null = null;
 let lifecycleListenersBound = false;
 let lastObservedCacheEpoch = getCacheEpoch();
+let lastAudioServiceAvailable = true;
 
 export function getDynamicEnrichmentConfig(): DynamicEnrichmentConfig {
   return { ...enrichmentConfig };
@@ -212,6 +215,7 @@ function isBackendConfigured(): boolean {
 
 function canRunTextTask(): boolean {
   if (pausedByLifecycle) return false;
+  if (isDynamicCacheLimitReached()) return false;
   if (getAudioMode() !== 'gemini-live') return false;
   if (!isBackendConfigured()) return false;
   const gate = canAttemptOnlineRequest('gemini-live');
@@ -224,6 +228,7 @@ function canRunTextTask(): boolean {
 
 function canRunAudioTask(): boolean {
   if (pausedByLifecycle) return false;
+  if (isDynamicCacheLimitReached()) return false;
   if (getAudioMode() !== 'gemini-live') return false;
   if (!isBackendConfigured()) return false;
   const gate = canAttemptOnlineRequest('gemini-live');
@@ -307,6 +312,19 @@ function computeStatusSnapshot(): EnrichmentStatusSnapshot {
       state: 'suspended',
       label: 'suspendu',
       detail: 'Enrichissement en pause (application en arrière-plan)',
+      queuedTasks: pendingQueue.length,
+      activeTaskType: null,
+      activeLetterId: null,
+      pendingByType,
+    };
+  }
+
+  const limitState = getDynamicCacheLimitState();
+  if (limitState.limitReached) {
+    return {
+      state: 'suspended',
+      label: 'limite atteinte',
+      detail: `${limitState.reason || 'Limite de stockage du cache atteinte'} — enrichissement en pause sans suppression. Libérez le cache dans les réglages pour reprendre.`,
       queuedTasks: pendingQueue.length,
       activeTaskType: null,
       activeLetterId: null,
@@ -413,10 +431,12 @@ export function useEnrichmentStatus(): EnrichmentStatusSnapshot {
     const unsubStatus = subscribeEnrichmentStatus(() => setSnap(getEnrichmentStatus()));
     const unsubAudio = subscribeAudioConfig(() => setSnap(getEnrichmentStatus()));
     const unsubFb = subscribeFirebaseDiagnostics(() => setSnap(getEnrichmentStatus()));
+    const unsubCache = subscribeDynamicCache(() => setSnap(getEnrichmentStatus()));
     return () => {
       unsubStatus();
       unsubAudio();
       unsubFb();
+      unsubCache();
     };
   }, []);
 
@@ -806,7 +826,13 @@ async function runAudioTask(
   }
 
   if (!generated || typeof generated.audioBase64 !== 'string') {
-    failedAttemptsByKey.set(task.key, (failedAttemptsByKey.get(task.key) ?? 0) + 1);
+    // If audio generation was paused due to quota/cooldown suspension, do NOT burn retry attempts:
+    // keep the task eligible so partial entries automatically receive Kore audio once quota resets.
+    if (canRunAudioTask()) {
+      failedAttemptsByKey.set(task.key, (failedAttemptsByKey.get(task.key) ?? 0) + 1);
+    } else if (!pendingQueue.some((t) => t.key === task.key)) {
+      pendingQueue.push({ ...task, enqueuedAt: Date.now() });
+    }
     return;
   }
 
@@ -843,6 +869,10 @@ export function requestLetterEnrichment(
 
   if (getAudioMode() !== 'gemini-live') return;
   if (pausedByLifecycle) return;
+  if (isDynamicCacheLimitReached()) {
+    emitStatusChange();
+    return;
+  }
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
   if (!isBackendConfigured()) return;
 
@@ -850,7 +880,7 @@ export function requestLetterEnrichment(
   void (async () => {
     try {
       const hydrated = await hydrateDynamicWordsForLetter(letter, manifest);
-      if (getAudioMode() !== 'gemini-live' || pausedByLifecycle) return;
+      if (getAudioMode() !== 'gemini-live' || pausedByLifecycle || isDynamicCacheLimitReached()) return;
 
       // 1. Enqueue missing SVGs & missing audios for already-cached dynamic words of this active letter
       let incompleteVisualCount = 0;
@@ -1019,6 +1049,18 @@ function ensureLifecycleListeners(): void {
   });
 
   subscribeFirebaseDiagnostics(() => {
+    const audioNowAvailable = isAnyDynamicAudioServiceAvailable();
+    if (audioNowAvailable && !lastAudioServiceAvailable) {
+      for (const key of Array.from(failedAttemptsByKey.keys())) {
+        if (key.startsWith('audio:')) {
+          failedAttemptsByKey.delete(key);
+        }
+      }
+      if (pendingQueue.length > 0 && getAudioMode() === 'gemini-live' && !pausedByLifecycle) {
+        schedulePump();
+      }
+    }
+    lastAudioServiceAvailable = audioNowAvailable;
     emitStatusChange();
   });
 
@@ -1027,7 +1069,9 @@ function ensureLifecycleListeners(): void {
     if (nextEpoch !== lastObservedCacheEpoch) {
       lastObservedCacheEpoch = nextEpoch;
       resetEnrichmentQueue('cache-cleared');
+      return;
     }
+    emitStatusChange();
   });
 
   if (typeof document !== 'undefined') {

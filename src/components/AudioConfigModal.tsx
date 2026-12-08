@@ -50,12 +50,17 @@ const EMPTY_STATS: DynamicCacheDetailedStats = {
   svgCount: 0,
   audioCount: 0,
   completeWordCount: 0,
+  partialWordCount: 0,
+  eligibleWordCount: 0,
   usableWithoutAudioCount: 0,
   pendingVisualCount: 0,
   pendingAudioCount: 0,
   totalBytes: 0,
   maxTotalBytes: 12 * 1024 * 1024,
   persistentBackend: 'indexeddb',
+  storagePersisted: null,
+  limitReached: false,
+  limitReason: null,
 };
 
 function formatByteSize(bytes: number): string {
@@ -101,13 +106,13 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
   const [clearFeedback, setClearFeedback] = useState<string | null>(null);
 
   const refreshStats = useCallback(
-    (activeManifest: AudioManifest | null) => {
-      void getDynamicCacheDetailedStats(activeManifest)
+    (activeManifest: AudioManifest | null, modeOverride?: AudioMode) => {
+      void getDynamicCacheDetailedStats(activeManifest, modeOverride ?? audioConfig.mode)
         .then((stats) => setCacheStats(stats))
         .catch(() => {});
       setFbDiag(getFirebaseServiceDiagnostics());
     },
-    []
+    [audioConfig.mode]
   );
 
   useEffect(() => {
@@ -118,18 +123,23 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
     }
 
     let cancelled = false;
+    let latestManifest: AudioManifest | null = manifest;
+
     void loadAudioManifest()
       .then((loaded) => {
         if (cancelled) return;
+        latestManifest = loaded;
         setManifest(loaded);
-        refreshStats(loaded);
+        refreshStats(loaded, audioConfig.mode);
       })
       .catch(() => {
-        if (!cancelled) refreshStats(null);
+        if (!cancelled) refreshStats(null, audioConfig.mode);
       });
 
-    refreshStats(manifest);
-    const unsubCache = subscribeDynamicCache(() => refreshStats(manifest));
+    refreshStats(latestManifest, audioConfig.mode);
+    const unsubCache = subscribeDynamicCache(() =>
+      refreshStats(latestManifest, audioConfig.mode)
+    );
     const unsubFb = subscribeFirebaseDiagnostics(() =>
       setFbDiag(getFirebaseServiceDiagnostics())
     );
@@ -143,11 +153,11 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
       unsubCache();
       unsubFb();
     };
-  }, [isOpen, audioConfig.mode, manifest, refreshStats]);
+  }, [isOpen, audioConfig.mode, refreshStats]);
 
   const handleSelectMode = (nextMode: AudioMode) => {
     setAudioMode(nextMode);
-    refreshStats(manifest);
+    refreshStats(manifest, nextMode);
   };
 
   const handleConfirmClearCache = async () => {
@@ -155,8 +165,11 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
     setClearFeedback(null);
     try {
       clearLiveWordCache();
-      await clearDynamicCache({ clearServerCache: true });
-      const fresh = await getDynamicCacheDetailedStats(manifest);
+      await clearDynamicCache({
+        clearServerCache: true,
+        reason: 'user-confirmed-settings-clear',
+      });
+      const fresh = await getDynamicCacheDetailedStats(manifest, audioConfig.mode);
       setCacheStats(fresh);
       setConfirmingClear(false);
       setClearFeedback(
@@ -398,7 +411,7 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
             <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-2">
               <div className="flex items-center gap-1 text-[10px] font-bold text-[#64748B]">
                 <BookOpen className="w-3 h-3 text-[#0284C7] shrink-0" />
-                <span>Nouveaux mots</span>
+                <span>Mots dynamiques</span>
               </div>
               <p className="mt-0.5 text-base font-extrabold text-[#0F172A] tabular-nums">
                 {cacheStats.wordCount}
@@ -408,7 +421,7 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
             <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-2">
               <div className="flex items-center gap-1 text-[10px] font-bold text-[#64748B]">
                 <Shapes className="w-3 h-3 text-[#7C3AED] shrink-0" />
-                <span>SVG dynamiques</span>
+                <span>SVG enregistrés</span>
               </div>
               <p className="mt-0.5 text-base font-extrabold text-[#0F172A] tabular-nums">
                 {cacheStats.svgCount}
@@ -428,29 +441,63 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
 
           <div className="grid grid-cols-2 gap-2 text-[11px]">
             <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 flex items-center justify-between gap-2">
-              <span className="text-[#475569]">Mots dynamiques complets</span>
+              <span className="text-[#475569]">Contenus complets</span>
               <strong className="text-[#059669] tabular-nums">{cacheStats.completeWordCount}</strong>
             </div>
             <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 flex items-center justify-between gap-2">
-              <span className="text-[#475569]">Partiels (sans audio)</span>
-              <strong className="text-[#0284C7] tabular-nums">
-                {cacheStats.usableWithoutAudioCount}
+              <span className="text-[#475569]">Contenus partiels</span>
+              <strong className="text-[#0284C7] tabular-nums">{cacheStats.partialWordCount}</strong>
+            </div>
+            <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 flex items-center justify-between gap-2">
+              <span className="text-[#475569]">
+                Éligibles maintenant{audioConfig.mode === 'mp3' ? ' (Local)' : ''}
+              </span>
+              <strong
+                className={`tabular-nums ${
+                  audioConfig.mode === 'mp3' ? 'text-[#64748B]' : 'text-[#059669]'
+                }`}
+              >
+                {cacheStats.eligibleWordCount}
               </strong>
             </div>
             <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 flex items-center justify-between gap-2">
-              <span className="text-[#475569]">En attente d’illustration</span>
-              <strong className="text-[#7C3AED] tabular-nums">{cacheStats.pendingVisualCount}</strong>
-            </div>
-            <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 flex items-center justify-between gap-2">
-              <span className="text-[#475569]">En attente d’audio</span>
-              <strong className="text-[#D97706] tabular-nums">{cacheStats.pendingAudioCount}</strong>
+              <span className="text-[#475569]">En attente SVG / audio</span>
+              <strong className="text-[#D97706] tabular-nums">
+                {cacheStats.pendingVisualCount} / {cacheStats.pendingAudioCount}
+              </strong>
             </div>
           </div>
 
+          {audioConfig.mode === 'mp3' && hasDynamicItems && (
+            <div
+              role="status"
+              className="rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] px-3 py-2 text-[11px] text-[#0369A1] leading-relaxed"
+            >
+              Votre cache dynamique ({cacheStats.wordCount} mots, {cacheStats.svgCount} SVG,{' '}
+              {cacheStats.audioCount} audios Kore) est <strong>conservé intact</strong> sur
+              l’appareil et sera réutilisé immédiatement dès le retour en mode En ligne.
+            </div>
+          )}
+
+          {cacheStats.limitReached && (
+            <div
+              role="status"
+              className="rounded-xl bg-[#FFFBEB] border border-[#FDE68A] px-3 py-2 text-[11px] text-[#92400E] leading-relaxed flex items-start gap-2"
+            >
+              <AlertTriangle className="w-4 h-4 text-[#D97706] shrink-0 mt-0.5" />
+              <span>
+                <strong>Limite du cache atteinte :</strong>{' '}
+                {cacheStats.limitReason || 'Plafond de stockage atteint'}. Aucun contenu existant n’a
+                été supprimé ; l’enrichissement est en pause jusqu’à libération manuelle du cache.
+              </span>
+            </div>
+          )}
+
           <p className="text-[11px] text-[#64748B] leading-relaxed">
-            Les mots validés, leurs SVG et leurs audios Kore sont conservés indépendamment dans le cache
-            et affichés ensemble dès qu’ils sont complets. Les ressources statiques, la progression,
-            les dessins et vos réglages ne sont jamais supprimés.
+            Stockage persistant ({cacheStats.persistentBackend === 'indexeddb' ? 'IndexedDB local' : 'mémoire'}).
+            Les mots validés, leurs SVG et leurs audios Kore sont conservés durablement sans suppression
+            automatique, et affichés ensemble dès qu’ils sont complets. Les ressources statiques, la
+            progression, les dessins et vos réglages ne sont jamais supprimés.
           </p>
 
           {clearFeedback && (

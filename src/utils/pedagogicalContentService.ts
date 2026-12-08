@@ -1,13 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { ARABIC_LETTERS, ArabicLetter } from '../data/arabicCurriculum';
-import { AudioManifest } from './audioInventory';
+import { AudioManifest, normalizeAudioText } from './audioInventory';
 import {
   AlifWordEntry,
   entryHasAudio,
   extractBaseArabicLetters,
   getCachedLiveWordsForLetter,
   normalizeArabicKey,
-  pickNextLocalWord,
   splitArabicWordForHighlight,
 } from './alifWordBank';
 import {
@@ -94,6 +93,18 @@ export function getRequiredResourcesForPurpose(
   return required;
 }
 
+/**
+ * Vocalization-preserving cycle key:
+ * - Normalizes whitespace/tatweel/unicode and strips ONLY optional trailing case-ending vowels
+ *   (`tanwin` / final haraka) so `أَسَدٌ` and `أَسَد` deduplicate cleanly,
+ * - While preserving internal harakat so distinct words like `عَلَمٌ` (drapeau) vs `عِلْمٌ` (science)
+ *   or `دُبٌّ` (ours) vs `دَبَّ` (ramper) remain strictly distinct!
+ */
+export function buildCycleWordKey(arabicWord: string): string {
+  const clean = normalizeAudioText(arabicWord).replace(/[\u064B-\u0650]+$/, '');
+  return clean || normalizeArabicKey(arabicWord);
+}
+
 // Shared session-wide anti-repetition tracking per activity scope
 const sessionSeenByScope = new Map<string, Set<string>>();
 
@@ -107,7 +118,10 @@ export function getSessionSeenWords(scope: string): Set<string> {
 }
 
 export function markSessionWordSeen(scope: string, arabicWord: string): void {
-  getSessionSeenWords(scope).add(normalizeArabicKey(arabicWord));
+  const key = buildCycleWordKey(arabicWord);
+  if (key) {
+    getSessionSeenWords(scope).add(key);
+  }
 }
 
 export function clearSessionSeenWords(scope?: string): void {
@@ -246,6 +260,11 @@ function wordBelongsToLetter(arabicWord: string, letter: ArabicLetter): boolean 
   return splitArabicWordForHighlight(arabicWord, letter.letter).some((part) => part.isTarget);
 }
 
+function pickRandomEntry<T>(items: T[]): T | null {
+  if (items.length === 0) return null;
+  return items[Math.floor(Math.random() * items.length)];
+}
+
 export function pickInitialLocalWordForLetter(params: {
   scope: string;
   letter: ArabicLetter;
@@ -263,13 +282,14 @@ export function pickInitialLocalWordForLetter(params: {
     : pool;
   const candidatePool = preferredPool.length > 0 ? preferredPool : pool;
 
+  const unseen = candidatePool.filter((w) => !seen.has(buildCycleWordKey(w.arabicWord)));
   const picked =
-    pickNextLocalWord(candidatePool, null, seen) ||
-    candidatePool[Math.floor(Math.random() * candidatePool.length)] ||
+    pickRandomEntry(unseen) ||
+    pickRandomEntry(candidatePool) ||
     pool[0];
 
   if (picked) {
-    seen.add(normalizeArabicKey(picked.arabicWord));
+    seen.add(buildCycleWordKey(picked.arabicWord));
   }
   return picked;
 }
@@ -302,6 +322,8 @@ export interface FetchNextWordResult {
   audioSource?: EffectiveContentSource | 'none';
   completeSelectableCount?: number;
   partialEnrichingCount?: number;
+  eligiblePoolCount?: number;
+  cycleReset?: boolean;
   staticFallbackReason?: string;
 }
 
@@ -309,6 +331,9 @@ interface SelectionDiagContext {
   requiredResources: ActivityResourceRequirement[];
   completeSelectableCount: number;
   partialEnrichingCount: number;
+  eligiblePoolCount: number;
+  seenInCycleCount: number;
+  cycleReset: boolean;
   skippedSample?: { arabicWord: string; reason: MissingResourceReason };
 }
 
@@ -323,7 +348,7 @@ function pickRandomDynamicCandidate(
 }
 
 /**
- * Shared NON-BLOCKING atomic pedagogical content provider (ALIF-DYNAMIC-CONSISTENCY-04).
+ * Shared NON-BLOCKING atomic pedagogical content provider (ALIF-DYNAMIC-SELECTION-05).
  *
  * Guarantees:
  * - ZERO network calls on the user-interaction critical path (instant selection).
@@ -331,11 +356,16 @@ function pickRandomDynamicCandidate(
  *   resource required by `purpose` exists, is valid, and corresponds to that EXACT word.
  * - Mode Local (`mode === 'mp3'`): strictly static catalog only, 0 network, 0 dynamic cache reads.
  * - Mode En Ligne (`mode === 'gemini-live'`):
+ *     Combines BOTH complete dynamic items and static items into ONE unified cycle per letter:
  *     1. Priority 1: Unseen complete dynamic content for the active letter & activity.
- *     2. Priority 2: Other complete dynamic content in cache (different from currently displayed).
- *     3. Priority 3: Complete static content matching the letter & activity.
- *     4. Triggers non-blocking background enrichment ONLY for the active letter without ever
- *        cancelling ongoing enrichment or mutating displayed content.
+ *     2. Priority 2: Unseen complete static content (deduplicated against complete dynamic items
+ *        using vocalization-preserving keys so distinct harakat/meanings are never collapsed).
+ *     3. Newly completed dynamic items arriving mid-cycle are immediately eligible at Priority 1
+ *        on the very next refresh.
+ *     4. Cycle reset occurs ONLY when the ENTIRE combined eligible pool (dynamic + static) has been
+ *        exhausted — never looping on only 2–3 dynamic items — and avoids repeating the immediately
+ *        preceding item across cycle boundaries when more than 1 item exists.
+ *     5. Triggers non-blocking background enrichment ONLY for the active letter without blocking.
  */
 export async function fetchNextPedagogicalWord(
   options: FetchNextWordOptions
@@ -364,31 +394,34 @@ export async function fetchNextPedagogicalWord(
   const requiredStr = requiredResources.join(',');
 
   const seen = getSessionSeenWords(scope);
-  const currentNorm = currentArabicWord ? normalizeArabicKey(currentArabicWord) : '';
-  const staticPool = filterPoolForPurpose(
+  const currentKey = currentArabicWord ? buildCycleWordKey(currentArabicWord) : '';
+  if (currentKey) {
+    seen.add(currentKey);
+  }
+
+  const rawStaticPool = filterPoolForPurpose(
     getStaticWordsForLetter(letter, manifest),
     purpose,
     maxBaseLetters
   );
 
-  const pickStatic = (
+  // Deduplicate static entries by vocalization-preserving key
+  const staticPool: AlifWordEntry[] = [];
+  const seenStaticKeys = new Set<string>();
+  for (const w of rawStaticPool) {
+    const k = buildCycleWordKey(w.arabicWord);
+    if (!k || seenStaticKeys.has(k)) continue;
+    seenStaticKeys.add(k);
+    staticPool.push(w);
+  }
+
+  const finalizeStaticPick = (
+    next: AlifWordEntry,
     usedFallback: boolean,
     staticFallbackReason: string | undefined,
     diag: SelectionDiagContext
   ): FetchNextWordResult => {
-    const next = pickNextLocalWord(staticPool, currentArabicWord, seen);
-    if (!next) {
-      return {
-        word: null,
-        content: null,
-        usedFallback,
-        completeSelectableCount: diag.completeSelectableCount,
-        partialEnrichingCount: diag.partialEnrichingCount,
-        staticFallbackReason,
-      };
-    }
-
-    seen.add(normalizeArabicKey(next.arabicWord));
+    seen.add(buildCycleWordKey(next.arabicWord));
     const availableResources: ActivityResourceRequirement[] = ['word', 'visual', 'audio'];
     const content: AtomicPedagogicalContent = {
       contentId: next.id,
@@ -411,6 +444,9 @@ export async function fetchNextPedagogicalWord(
       availableResources: availableResources.join(','),
       completeSelectableCount: diag.completeSelectableCount,
       partialEnrichingCount: diag.partialEnrichingCount,
+      eligiblePoolCount: diag.eligiblePoolCount,
+      seenInCycleCount: diag.seenInCycleCount,
+      cycleReset: diag.cycleReset,
       skippedPartialWord: diag.skippedSample?.arabicWord,
       skippedPartialReason: diag.skippedSample?.reason ?? undefined,
       staticFallbackReason,
@@ -430,16 +466,52 @@ export async function fetchNextPedagogicalWord(
       audioSource: 'static',
       completeSelectableCount: diag.completeSelectableCount,
       partialEnrichingCount: diag.partialEnrichingCount,
+      eligiblePoolCount: diag.eligiblePoolCount,
+      cycleReset: diag.cycleReset,
       staticFallbackReason,
     };
   };
 
   // Strict manual offline MP3 mode: 100% static build-time catalog, zero dynamic cache, zero network
   if (mode === 'mp3') {
-    return pickStatic(false, 'manual_local_mode', {
+    const unseenStatic = staticPool.filter((w) => {
+      const k = buildCycleWordKey(w.arabicWord);
+      return k !== currentKey && !seen.has(k);
+    });
+
+    let cycleReset = false;
+    let picked = pickRandomEntry(unseenStatic);
+
+    if (!picked && staticPool.length > 1) {
+      for (const w of staticPool) {
+        seen.delete(buildCycleWordKey(w.arabicWord));
+      }
+      cycleReset = true;
+      const afterReset = staticPool.filter((w) => buildCycleWordKey(w.arabicWord) !== currentKey);
+      picked = pickRandomEntry(afterReset);
+    }
+
+    if (!picked) {
+      return {
+        word: null,
+        content: null,
+        usedFallback: false,
+        completeSelectableCount: 0,
+        partialEnrichingCount: 0,
+        eligiblePoolCount: staticPool.length,
+        cycleReset,
+        staticFallbackReason: 'manual_local_mode',
+      };
+    }
+
+    const seenCount = staticPool.filter((w) => seen.has(buildCycleWordKey(w.arabicWord))).length;
+    return finalizeStaticPick(picked, false, 'manual_local_mode', {
       requiredResources,
       completeSelectableCount: 0,
       partialEnrichingCount: 0,
+      eligiblePoolCount: staticPool.length,
+      seenInCycleCount: seenCount + 1,
+      cycleReset,
     });
   }
 
@@ -457,6 +529,7 @@ export async function fetchNextPedagogicalWord(
 
   // Filter cached dynamic items strictly by letter belonging, purpose length, and activity resource requirements
   const eligibleComplete: DynamicWordResourceState[] = [];
+  const completeDynamicKeys = new Set<string>();
   const skippedPartials: Array<{ arabicWord: string; reason: MissingResourceReason }> = [];
 
   for (const item of dynamicItems) {
@@ -465,7 +538,11 @@ export async function fetchNextPedagogicalWord(
     if (!matchesPurposeLength(item.entry.arabicWord, purpose, maxBaseLetters)) continue;
 
     if (meetsActivityRequirements(item, requiredResources)) {
-      eligibleComplete.push(item);
+      const key = buildCycleWordKey(item.entry.arabicWord);
+      if (key && !completeDynamicKeys.has(key)) {
+        completeDynamicKeys.add(key);
+        eligibleComplete.push(item);
+      }
     } else {
       skippedPartials.push({
         arabicWord: item.entry.arabicWord,
@@ -474,53 +551,119 @@ export async function fetchNextPedagogicalWord(
     }
   }
 
-  const diag: SelectionDiagContext = {
-    requiredResources,
-    completeSelectableCount: eligibleComplete.length,
-    partialEnrichingCount: skippedPartials.length,
-    skippedSample: skippedPartials[0],
-  };
+  // Deduplicate static pool against complete dynamic equivalents (preserving vocalization & meaning differences)
+  const dedupStaticPool = staticPool.filter(
+    (w) => !completeDynamicKeys.has(buildCycleWordKey(w.arabicWord))
+  );
+
+  const combinedKeys: string[] = [
+    ...eligibleComplete.map((item) => buildCycleWordKey(item.entry.arabicWord)),
+    ...dedupStaticPool.map((w) => buildCycleWordKey(w.arabicWord)),
+  ];
+  const eligiblePoolCount = combinedKeys.length;
 
   // Fire-and-forget background enrichment ONLY for the active letter (never awaited, never cancels active tasks).
   // Prioritize completing partial entries BEFORE requesting an extra batch of new words!
   const allExistingDynamicCompleteAndSeen =
     dynamicItems.length > 0 &&
     skippedPartials.length === 0 &&
-    dynamicItems.every((item) => item.isComplete && seen.has(item.record.normalizedArabic));
+    dynamicItems.every((item) => item.isComplete && seen.has(buildCycleWordKey(item.entry.arabicWord)));
 
   requestLetterEnrichment(letter, manifest, {
     forceBatch: allExistingDynamicCompleteAndSeen && dynamicItems.length < 12,
   });
 
-  // Priority 1: Unseen complete dynamic content for the active letter & activity
-  const unseenCompleteDynamic = eligibleComplete.filter(
-    (item) =>
-      item.record.normalizedArabic !== currentNorm &&
-      !seen.has(item.record.normalizedArabic)
-  );
+  const makeDiag = (cycleReset: boolean): SelectionDiagContext => {
+    const seenCount = combinedKeys.filter((k) => seen.has(k)).length;
+    return {
+      requiredResources,
+      completeSelectableCount: eligibleComplete.length,
+      partialEnrichingCount: skippedPartials.length,
+      eligiblePoolCount,
+      seenInCycleCount: seenCount + 1,
+      cycleReset,
+      skippedSample: skippedPartials[0],
+    };
+  };
+
+  const resolveStaticReason = (): { usedFallback: boolean; reason: string } => {
+    if (eligibleComplete.length > 0) {
+      return { usedFallback: false, reason: 'cycle_diversity_static_pool' };
+    }
+    if (skippedPartials.length > 0) {
+      return { usedFallback: true, reason: 'dynamic_incomplete_waiting_media' };
+    }
+    return { usedFallback: false, reason: 'dynamic_cache_empty' };
+  };
+
+  // Step 1: Unseen complete dynamic content for the active letter & activity
+  // (Automatically integrates newly completed dynamic items on the very next refresh!)
+  const unseenCompleteDynamic = eligibleComplete.filter((item) => {
+    const key = buildCycleWordKey(item.entry.arabicWord);
+    return key !== currentKey && !seen.has(key);
+  });
   const pickedDynamicUnseen = pickRandomDynamicCandidate(unseenCompleteDynamic);
   if (pickedDynamicUnseen) {
-    return finalizeDynamicPick(scope, letter, pickedDynamicUnseen, seen, diag);
+    return finalizeDynamicPick(scope, letter, pickedDynamicUnseen, seen, makeDiag(false));
   }
 
-  // Priority 2: Other complete dynamic content already in cache (different from current)
-  const otherCompleteDynamic = eligibleComplete.filter(
-    (item) => item.record.normalizedArabic !== currentNorm
+  // Step 2: Unseen complete static content across the combined pool
+  // (Ensures full diversity: e.g. 3 complete dynamic + 39 static = 42 distinct items per cycle!)
+  const unseenStatic = dedupStaticPool.filter((w) => {
+    const key = buildCycleWordKey(w.arabicWord);
+    return key !== currentKey && !seen.has(key);
+  });
+  const pickedStaticUnseen = pickRandomEntry(unseenStatic);
+  if (pickedStaticUnseen) {
+    const { usedFallback, reason } = resolveStaticReason();
+    return finalizeStaticPick(pickedStaticUnseen, usedFallback, reason, makeDiag(false));
+  }
+
+  // Step 3: Entire combined eligible pool (dynamic + static) has been seen -> reset ONLY this letter's cycle
+  // and immediately re-select (dynamic first, then static) while excluding `currentKey` to avoid back-to-back repeats.
+  if (eligiblePoolCount <= 1) {
+    return {
+      word: null,
+      content: null,
+      usedFallback: skippedPartials.length > 0 && eligibleComplete.length === 0,
+      completeSelectableCount: eligibleComplete.length,
+      partialEnrichingCount: skippedPartials.length,
+      eligiblePoolCount,
+      cycleReset: false,
+      staticFallbackReason: 'single_eligible_content',
+    };
+  }
+
+  for (const key of combinedKeys) {
+    seen.delete(key);
+  }
+
+  const dynamicAfterReset = eligibleComplete.filter(
+    (item) => buildCycleWordKey(item.entry.arabicWord) !== currentKey
   );
-  const pickedDynamicOther = pickRandomDynamicCandidate(otherCompleteDynamic);
-  if (pickedDynamicOther) {
-    return finalizeDynamicPick(scope, letter, pickedDynamicOther, seen, diag);
+  const pickedDynamicReset = pickRandomDynamicCandidate(dynamicAfterReset);
+  if (pickedDynamicReset) {
+    return finalizeDynamicPick(scope, letter, pickedDynamicReset, seen, makeDiag(true));
   }
 
-  // Priority 3: Complete static content matching the active letter & activity (instant, never blocks)
-  const fallbackReason =
-    skippedPartials.length > 0
-      ? 'dynamic_incomplete_waiting_media'
-      : dynamicItems.length === 0
-      ? 'dynamic_cache_empty'
-      : 'dynamic_only_current_complete';
+  const staticAfterReset = dedupStaticPool.filter(
+    (w) => buildCycleWordKey(w.arabicWord) !== currentKey
+  );
+  const pickedStaticReset = pickRandomEntry(staticAfterReset);
+  if (pickedStaticReset) {
+    const { usedFallback, reason } = resolveStaticReason();
+    return finalizeStaticPick(pickedStaticReset, usedFallback, reason, makeDiag(true));
+  }
 
-  return pickStatic(skippedPartials.length > 0, fallbackReason, diag);
+  return {
+    word: null,
+    content: null,
+    usedFallback: false,
+    completeSelectableCount: eligibleComplete.length,
+    partialEnrichingCount: skippedPartials.length,
+    eligiblePoolCount,
+    cycleReset: true,
+  };
 }
 
 function finalizeDynamicPick(
@@ -530,7 +673,7 @@ function finalizeDynamicPick(
   seen: Set<string>,
   diag: SelectionDiagContext
 ): FetchNextWordResult {
-  seen.add(normalizeArabicKey(picked.entry.arabicWord));
+  seen.add(buildCycleWordKey(picked.entry.arabicWord));
 
   const visualOrigin: ResourceOrigin =
     picked.visualSource === 'static'
@@ -580,6 +723,9 @@ function finalizeDynamicPick(
     availableResources: picked.availableResources.join(','),
     completeSelectableCount: diag.completeSelectableCount,
     partialEnrichingCount: diag.partialEnrichingCount,
+    eligiblePoolCount: diag.eligiblePoolCount,
+    seenInCycleCount: diag.seenInCycleCount,
+    cycleReset: diag.cycleReset,
     skippedPartialWord: diag.skippedSample?.arabicWord,
     skippedPartialReason: diag.skippedSample?.reason ?? undefined,
     displayedArabicWord: picked.entry.arabicWord,
@@ -598,6 +744,8 @@ function finalizeDynamicPick(
     audioSource,
     completeSelectableCount: diag.completeSelectableCount,
     partialEnrichingCount: diag.partialEnrichingCount,
+    eligiblePoolCount: diag.eligiblePoolCount,
+    cycleReset: diag.cycleReset,
   };
 }
 
@@ -638,14 +786,14 @@ export function buildSessionWordDeck(params: {
 
   const combined: AlifWordEntry[] = [...localWords];
   if (mode === 'gemini-live') {
-    const existingKeys = new Set(localWords.map((w) => normalizeArabicKey(w.arabicWord)));
+    const existingKeys = new Set(localWords.map((w) => buildCycleWordKey(w.arabicWord)));
     for (const letter of ARABIC_LETTERS) {
       for (const liveWord of getCachedLiveWordsForLetter(letter.id)) {
         // Strict atomic completeness guard: NEVER include partial live words lacking exact visual or audio
         if (liveWord.hasExactVisual === false || !entryHasAudio(liveWord)) continue;
-        const norm = normalizeArabicKey(liveWord.arabicWord);
-        if (!existingKeys.has(norm)) {
-          existingKeys.add(norm);
+        const key = buildCycleWordKey(liveWord.arabicWord);
+        if (key && !existingKeys.has(key)) {
+          existingKeys.add(key);
           combined.push(liveWord);
         }
       }
@@ -657,11 +805,17 @@ export function buildSessionWordDeck(params: {
     return len >= minLetters && len <= maxLetters;
   });
 
-  const unseen = shuffleArray(
-    eligible.filter((w) => !seen.has(normalizeArabicKey(w.arabicWord)))
+  let unseen = shuffleArray(
+    eligible.filter((w) => !seen.has(buildCycleWordKey(w.arabicWord)))
   );
+  if (unseen.length === 0 && eligible.length > 0) {
+    for (const w of eligible) {
+      seen.delete(buildCycleWordKey(w.arabicWord));
+    }
+    unseen = shuffleArray(eligible);
+  }
   const seenFallback = shuffleArray(
-    eligible.filter((w) => seen.has(normalizeArabicKey(w.arabicWord)))
+    eligible.filter((w) => seen.has(buildCycleWordKey(w.arabicWord)))
   );
 
   const orderedCandidates = [...unseen, ...seenFallback];
@@ -671,8 +825,8 @@ export function buildSessionWordDeck(params: {
 
   for (const candidate of orderedCandidates) {
     if (picked.length >= count) break;
-    const wordKey = normalizeArabicKey(candidate.arabicWord);
-    if (usedWordKeys.has(wordKey)) continue;
+    const wordKey = buildCycleWordKey(candidate.arabicWord);
+    if (!wordKey || usedWordKeys.has(wordKey)) continue;
 
     if (uniqueVisuals) {
       const visualKey = candidate.customOutline
@@ -687,7 +841,7 @@ export function buildSessionWordDeck(params: {
   }
 
   for (const w of picked) {
-    seen.add(normalizeArabicKey(w.arabicWord));
+    seen.add(buildCycleWordKey(w.arabicWord));
   }
 
   return picked;

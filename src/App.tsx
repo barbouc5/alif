@@ -105,26 +105,26 @@ const AppShell: React.FC = () => {
     <div className="h-[100dvh] flex flex-col bg-[#F7F9FC] text-[#0F172A] overflow-hidden">
       {/* Compact Single-Row Top Bar (52px on tablet landscape/desktop, 48px on portrait) */}
       <header className="shrink-0 bg-white border-b border-[#E2E8F0]">
-        <div className="max-w-6xl mx-auto px-2.5 sm:px-4 h-[48px] md:h-[52px] flex items-center justify-between gap-2">
-          {/* Zone 1: Brand Icon + Wordmark */}
+        <div className="max-w-6xl mx-auto px-2 sm:px-3.5 h-[48px] md:h-[52px] flex items-center justify-between gap-1.5 sm:gap-2">
+          {/* Zone 1: Brand Graphic Logo Only (frees horizontal space on small mobile screens) */}
           <button
             type="button"
             onClick={() => handleNavigate('home')}
-            className="font-display text-base sm:text-lg font-bold tracking-tight text-[#0F172A] whitespace-nowrap shrink-0 min-h-[44px] px-1 flex items-center gap-2"
+            aria-label="Accueil"
+            title="Accueil"
+            className="min-w-[44px] min-h-[44px] rounded-xl shrink-0 inline-flex items-center justify-center hover:bg-[#F8FAFC] transition-colors active:scale-[0.97]"
           >
             <img
               src="/alif-mba-icon-144.png"
-              alt=""
-              aria-hidden="true"
-              className="w-7 h-7 rounded-lg shadow-xs object-cover shrink-0"
+              alt="Logo"
+              className="w-8 h-8 rounded-lg shadow-xs object-cover shrink-0"
             />
-            <span>Alif &amp; MBA</span>
           </button>
 
-          {/* Zone 2: Landscape Tablet & Desktop Single-Row Nav */}
+          {/* Zone 2: Adaptable / Horizontally Scrollable Center Nav on Tablet & Desktop */}
           <nav
             aria-label="Navigation principale"
-            className="hidden md:flex items-center gap-1 lg:gap-1.5"
+            className="hidden md:flex flex-1 min-w-0 items-center justify-start lg:justify-center gap-1 lg:gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-0.5"
           >
             {NAV_ITEMS.map((link) => {
               const Icon = link.icon;
@@ -147,10 +147,10 @@ const AppShell: React.FC = () => {
             })}
           </nav>
 
-          {/* Zone 3: Quick Stars + Sound Toggle + Collapsible Settings Panel */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <span className="inline-flex items-center gap-1 text-xs font-bold text-[#D97706] tabular-nums px-1.5 whitespace-nowrap">
-              <Star className="w-3.5 h-3.5 fill-[#F59E0B] text-[#D97706]" />
+          {/* Zone 3: Pinned Quick Actions (Stars, Sound, Mode, Réglages, Quitter) */}
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-[#D97706] tabular-nums px-1 whitespace-nowrap">
+              <Star className="w-3.5 h-3.5 fill-[#F59E0B] text-[#D97706] shrink-0" />
               {progress.stars}
             </span>
 
@@ -166,7 +166,7 @@ const AppShell: React.FC = () => {
                 }
               }}
               aria-label={progress.soundEnabled ? 'Couper le son' : 'Activer le son'}
-              className={`min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center transition-colors active:scale-[0.97] ${
+              className={`min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center shrink-0 transition-colors active:scale-[0.97] ${
                 progress.soundEnabled
                   ? 'bg-[#E0F2FE] border-[#BAE6FD] text-[#0369A1]'
                   : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#64748B]'
@@ -194,7 +194,7 @@ const AppShell: React.FC = () => {
                     }`
                   : 'Mode Local (hors ligne · catalogue statique uniquement)'
               }
-              className={`min-h-[44px] px-2.5 rounded-xl border text-[11px] font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors active:scale-[0.97] ${
+              className={`min-h-[44px] px-2 sm:px-2.5 rounded-xl border text-[11px] font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors active:scale-[0.97] ${
                 isOnlinePref
                   ? isEnrichmentUnavailable || isEnrichmentSuspended
                     ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309] hover:bg-[#FEF3C7]'
@@ -213,7 +213,7 @@ const AppShell: React.FC = () => {
               )}
               <span>{isOnlinePref ? 'En ligne' : 'Local'}</span>
               {isOnlinePref && (
-                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold opacity-85 border-l border-current/20 pl-1.5">
+                <span className="hidden xl:inline-flex items-center gap-1 text-[10px] font-semibold opacity-85 border-l border-current/20 pl-1.5">
                   <span
                     className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                       isEnrichmentActive
@@ -235,18 +235,19 @@ const AppShell: React.FC = () => {
               type="button"
               onClick={() => setIsSettingsOpen(true)}
               aria-label="Réglages et mode hors ligne"
-              className="min-h-[44px] min-w-[44px] px-2.5 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors active:scale-[0.97]"
+              title="Réglages"
+              className="min-h-[44px] min-w-[44px] px-2 lg:px-2.5 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors active:scale-[0.97]"
             >
               <SlidersHorizontal className="w-4 h-4 text-[#0284C7] shrink-0" />
-              <span className="hidden lg:inline">Réglages</span>
+              <span className="hidden xl:inline">Réglages</span>
             </button>
 
             <button
               type="button"
               onClick={() => setExitModalMode('confirm')}
-              aria-label="Fermer l'application"
-              title="Fermer l'application"
-              className="min-h-[44px] min-w-[44px] rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#FEF2F2] hover:border-[#FECACA] text-[#475569] hover:text-[#DC2626] inline-flex items-center justify-center transition-colors active:scale-[0.97]"
+              aria-label="Quitter l'application"
+              title="Quitter l'application"
+              className="min-h-[44px] min-w-[44px] rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#FEF2F2] hover:border-[#FECACA] text-[#475569] hover:text-[#DC2626] inline-flex items-center justify-center shrink-0 transition-colors active:scale-[0.97]"
             >
               <Power className="w-4 h-4 shrink-0" />
             </button>

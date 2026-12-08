@@ -1,8 +1,15 @@
 import { ARABIC_LETTERS, ArabicLetter } from '../data/arabicCurriculum';
 import { AudioManifest, normalizeAudioText } from './audioInventory';
 import { AlifVisualKind, AlifWordEntry, normalizeArabicKey } from './alifWordBank';
-import { requestCloseLiveSession, resolveLiveApiUrl } from './audioModeConfig';
+import {
+  AudioMode,
+  getAudioMode,
+  requestCloseLiveSession,
+  resolveLiveApiUrl,
+  subscribeAudioConfig,
+} from './audioModeConfig';
 import { DottedOutlineGeometry, sanitizeDynamicOutline } from './drawingOutlineShapes';
+import { logFirebaseDiag } from './firebaseAiService';
 import { findStaticAudioForWord, findStaticVisualForWord } from './staticResourceService';
 
 /**
@@ -14,9 +21,10 @@ import { findStaticAudioForWord, findStaticVisualForWord } from './staticResourc
  * - NEVER writes to or deletes static build-time assets (`public/audio/*`, static SVGs, manifest).
  * - NEVER touches user preferences (`alif_audio_mode_v1`), child progression (`ProgressContext`),
  *   or child drawings.
- * - Enforces configurable size limits and LRU eviction (adapted to Amazon Fire 7 Kids / 1 GB RAM).
- * - Cancels in-flight generations and increments a generation epoch on clear so no stale write
- *   can repopulate the cache after cleanup.
+ * - NEVER silently deletes already-generated content on mode switch, init, migration, or storage
+ *   limit reached (instead suspends new background enrichment and informs the user).
+ * - Cancels in-flight generations and increments a generation epoch ONLY on explicit manual clear
+ *   so no stale write can repopulate the cache after user-confirmed cleanup.
  */
 
 const DB_NAME = 'alif_dynamic_cache_v1';
@@ -79,6 +87,16 @@ export interface DynamicAudioRecord {
   byteLength: number;
 }
 
+export interface DynamicCacheLimitState {
+  limitReached: boolean;
+  reason: string | null;
+  totalBytes: number;
+  maxTotalBytes: number;
+  wordCount: number;
+  svgCount: number;
+  audioCount: number;
+}
+
 export interface DynamicCacheStats {
   wordCount: number;
   svgCount: number;
@@ -86,6 +104,9 @@ export interface DynamicCacheStats {
   totalBytes: number;
   maxTotalBytes: number;
   persistentBackend: 'indexeddb' | 'memory';
+  storagePersisted: boolean | null;
+  limitReached: boolean;
+  limitReason: string | null;
 }
 
 export type RequiredResourceKind = 'word' | 'visual' | 'audio';
@@ -116,6 +137,8 @@ export interface DynamicWordResourceState {
 
 export interface DynamicCacheDetailedStats extends DynamicCacheStats {
   completeWordCount: number;
+  partialWordCount: number;
+  eligibleWordCount: number;
   usableWithoutAudioCount: number;
   pendingVisualCount: number;
   pendingAudioCount: number;
@@ -126,7 +149,7 @@ export interface CachedAudioHandle {
   objectUrl: string;
 }
 
-// Monotonic epoch incremented on clear to discard any stale in-flight writes
+// Monotonic epoch incremented ONLY on explicit user-confirmed clear
 let cacheEpoch = 1;
 const activeGenerationControllers = new Set<AbortController>();
 const statsListeners = new Set<() => void>();
@@ -134,13 +157,31 @@ const statsListeners = new Set<() => void>();
 // Bounded in-memory LRU pool of ObjectURLs for audio playback (protects 1 GB RAM on Fire 7 Kids)
 const memoryAudioUrlPool = new Map<string, string>();
 
-// Fallback in-memory stores used automatically if IndexedDB is unavailable (Node tests, restricted WebView)
+// Fallback in-memory stores used automatically ONLY when IndexedDB is unavailable (Node tests, restricted WebView)
 const memoryWords = new Map<string, DynamicWordRecord>();
 const memorySvgs = new Map<string, DynamicSvgRecord>();
 const memoryAudios = new Map<string, DynamicAudioRecord>();
 
 let dbPromise: Promise<IDBDatabase | null> | null = null;
+let activeDbInstance: IDBDatabase | null = null;
 let usingIndexedDb = false;
+let storagePersisted: boolean | null = null;
+let persistenceRequested = false;
+let startupSnapshotLogged = false;
+let modeObserverBound = false;
+let lastObservedAudioMode: AudioMode = getAudioMode();
+
+let cacheLimitState: DynamicCacheLimitState = {
+  limitReached: false,
+  reason: null,
+  totalBytes: 0,
+  maxTotalBytes: DEFAULT_CACHE_CONFIG.maxTotalBytes,
+  wordCount: 0,
+  svgCount: 0,
+  audioCount: 0,
+};
+let blockedAtMaxTotalBytes: number | null = null;
+let blockedLimitReason: string | null = null;
 
 function emitCacheChange(): void {
   for (const listener of statsListeners) {
@@ -168,6 +209,27 @@ export function configureDynamicCache(partial: Partial<DynamicCacheConfig>): voi
     ...cacheConfig,
     ...partial,
   };
+  if (
+    blockedAtMaxTotalBytes !== null &&
+    cacheConfig.maxTotalBytes > blockedAtMaxTotalBytes
+  ) {
+    blockedAtMaxTotalBytes = null;
+    blockedLimitReason = null;
+  }
+  cacheLimitState = {
+    ...cacheLimitState,
+    limitReached: blockedAtMaxTotalBytes !== null ? cacheLimitState.limitReached : false,
+    reason: blockedAtMaxTotalBytes !== null ? cacheLimitState.reason : null,
+    maxTotalBytes: cacheConfig.maxTotalBytes,
+  };
+}
+
+export function getDynamicCacheLimitState(): DynamicCacheLimitState {
+  return { ...cacheLimitState };
+}
+
+export function isDynamicCacheLimitReached(): boolean {
+  return cacheLimitState.limitReached;
 }
 
 export function getCacheEpoch(): number {
@@ -230,53 +292,272 @@ export function buildDynamicAudioId(arabicWord: string): string {
   return `audio:ar:word:${normalizeAudioText(arabicWord)}`;
 }
 
+function getCurrentOriginSafe(): string {
+  try {
+    if (typeof window !== 'undefined' && window.location?.origin) {
+      return window.location.origin;
+    }
+  } catch {
+    // Ignore restricted environments
+  }
+  return 'unknown';
+}
+
+/**
+ * Best-effort request for persistent WebView/browser storage via `navigator.storage.persist()`.
+ * Never throws or fails when unsupported (e.g., older Android WebView / Fire 7 Kids / Node).
+ * Treated strictly as an OS hint, never as an absolute guarantee against manual OS wipes.
+ */
+export async function requestPersistentCacheStorage(): Promise<boolean | null> {
+  if (persistenceRequested) return storagePersisted;
+  persistenceRequested = true;
+
+  try {
+    const storageApi =
+      typeof navigator !== 'undefined'
+        ? (navigator as unknown as {
+            storage?: {
+              persisted?: () => Promise<boolean>;
+              persist?: () => Promise<boolean>;
+            };
+          }).storage
+        : undefined;
+
+    if (!storageApi) {
+      storagePersisted = null;
+      return null;
+    }
+
+    if (typeof storageApi.persisted === 'function') {
+      const already = await storageApi.persisted();
+      if (already) {
+        storagePersisted = true;
+        return true;
+      }
+    }
+
+    if (typeof storageApi.persist === 'function') {
+      storagePersisted = Boolean(await storageApi.persist());
+      return storagePersisted;
+    }
+
+    storagePersisted = null;
+    return null;
+  } catch {
+    storagePersisted = null;
+    return null;
+  }
+}
+
+/**
+ * Safely creates missing object stores and indexes during IndexedDB schema upgrades
+ * WITHOUT EVER dropping or clearing existing records.
+ */
+export function applyDynamicCacheSchemaUpgrade(
+  db: IDBDatabase,
+  oldVersion: number,
+  newVersion: number | null
+): void {
+  const existingBefore = Array.from(db.objectStoreNames);
+
+  if (!db.objectStoreNames.contains(STORE_WORDS)) {
+    const wordStore = db.createObjectStore(STORE_WORDS, { keyPath: 'id' });
+    wordStore.createIndex('letterId', 'letterId', { unique: false });
+    wordStore.createIndex('lastUsedAt', 'lastUsedAt', { unique: false });
+  }
+  if (!db.objectStoreNames.contains(STORE_SVGS)) {
+    const svgStore = db.createObjectStore(STORE_SVGS, { keyPath: 'id' });
+    svgStore.createIndex('lastUsedAt', 'lastUsedAt', { unique: false });
+  }
+  if (!db.objectStoreNames.contains(STORE_AUDIOS)) {
+    const audioStore = db.createObjectStore(STORE_AUDIOS, { keyPath: 'id' });
+    audioStore.createIndex('normalizedArabic', 'normalizedArabic', { unique: false });
+    audioStore.createIndex('lastUsedAt', 'lastUsedAt', { unique: false });
+  }
+
+  if (oldVersion > 0) {
+    logFirebaseDiag('cache-migrate', 'info', 'Migration non destructive du schéma du cache dynamique', {
+      dbName: DB_NAME,
+      oldVersion,
+      newVersion: newVersion ?? DB_VERSION,
+      preservedStores: existingBefore.join(','),
+    });
+  }
+}
+
+function bindModeTransitionDiagnostics(): void {
+  if (modeObserverBound) return;
+  modeObserverBound = true;
+  lastObservedAudioMode = getAudioMode();
+
+  subscribeAudioConfig(() => {
+    const nextMode = getAudioMode();
+    if (nextMode === lastObservedAudioMode) return;
+    const prevMode = lastObservedAudioMode;
+    lastObservedAudioMode = nextMode;
+
+    void getDynamicCacheStats()
+      .then((stats) => {
+        logFirebaseDiag('cache-mode', 'info', 'Changement de mode — cache dynamique conservé intact', {
+          previousMode: prevMode,
+          nextMode,
+          wordCount: stats.wordCount,
+          svgCount: stats.svgCount,
+          audioCount: stats.audioCount,
+          totalBytes: stats.totalBytes,
+          backend: stats.persistentBackend,
+          limitReached: stats.limitReached,
+        });
+      })
+      .catch(() => {
+        // Keep diagnostic observer silent on failure
+      });
+  });
+}
+
+function logStartupCacheSnapshotOnce(db: IDBDatabase | null): void {
+  if (startupSnapshotLogged) return;
+  startupSnapshotLogged = true;
+
+  void (async () => {
+    const persisted = await requestPersistentCacheStorage();
+    try {
+      const words = db ? await idbGetAll<DynamicWordRecord>(db, STORE_WORDS) : Array.from(memoryWords.values());
+      const svgs = db ? await idbGetAll<DynamicSvgRecord>(db, STORE_SVGS) : Array.from(memorySvgs.values());
+      const audios = db ? await idbGetAll<DynamicAudioRecord>(db, STORE_AUDIOS) : Array.from(memoryAudios.values());
+      const totalBytes =
+        words.reduce((s, x) => s + x.byteLength, 0) +
+        svgs.reduce((s, x) => s + x.byteLength, 0) +
+        audios.reduce((s, x) => s + x.byteLength, 0);
+
+      logFirebaseDiag('cache-init', 'info', 'Cache dynamique initialisé et hydraté', {
+        dbName: DB_NAME,
+        dbVersion: DB_VERSION,
+        backend: db && usingIndexedDb ? 'indexeddb' : 'memory',
+        origin: getCurrentOriginSafe(),
+        storagePersisted: persisted === null ? 'unsupported' : persisted,
+        wordCount: words.length,
+        svgCount: svgs.length,
+        audioCount: audios.length,
+        totalBytes,
+        activeMode: getAudioMode(),
+      });
+    } catch {
+      // Never propagate startup diagnostic logging failure
+    }
+  })();
+}
+
 function openCacheDb(): Promise<IDBDatabase | null> {
+  bindModeTransitionDiagnostics();
+
   if (dbPromise) return dbPromise;
   if (typeof indexedDB === 'undefined') {
     usingIndexedDb = false;
-    dbPromise = Promise.resolve(null);
-    return dbPromise;
+    activeDbInstance = null;
+    logStartupCacheSnapshotOnce(null);
+    return Promise.resolve(null);
   }
 
   dbPromise = new Promise<IDBDatabase | null>((resolve) => {
     try {
       const req = indexedDB.open(DB_NAME, DB_VERSION);
-      req.onupgradeneeded = () => {
+      req.onupgradeneeded = (event) => {
         const db = req.result;
-        if (!db.objectStoreNames.contains(STORE_WORDS)) {
-          const wordStore = db.createObjectStore(STORE_WORDS, { keyPath: 'id' });
-          wordStore.createIndex('letterId', 'letterId', { unique: false });
-          wordStore.createIndex('lastUsedAt', 'lastUsedAt', { unique: false });
-        }
-        if (!db.objectStoreNames.contains(STORE_SVGS)) {
-          const svgStore = db.createObjectStore(STORE_SVGS, { keyPath: 'id' });
-          svgStore.createIndex('lastUsedAt', 'lastUsedAt', { unique: false });
-        }
-        if (!db.objectStoreNames.contains(STORE_AUDIOS)) {
-          const audioStore = db.createObjectStore(STORE_AUDIOS, { keyPath: 'id' });
-          audioStore.createIndex('normalizedArabic', 'normalizedArabic', { unique: false });
-          audioStore.createIndex('lastUsedAt', 'lastUsedAt', { unique: false });
-        }
+        const oldVersion =
+          typeof (event as IDBVersionChangeEvent)?.oldVersion === 'number'
+            ? (event as IDBVersionChangeEvent).oldVersion
+            : 0;
+        const newVersion =
+          typeof (event as IDBVersionChangeEvent)?.newVersion === 'number'
+            ? (event as IDBVersionChangeEvent).newVersion
+            : DB_VERSION;
+        applyDynamicCacheSchemaUpgrade(db, oldVersion, newVersion);
       };
       req.onsuccess = () => {
+        const db = req.result;
+        activeDbInstance = db;
         usingIndexedDb = true;
-        resolve(req.result);
+
+        db.onversionchange = () => {
+          try {
+            db.close();
+          } catch {
+            // Ignore close error
+          }
+          if (activeDbInstance === db) {
+            activeDbInstance = null;
+            dbPromise = null;
+          }
+        };
+        db.onclose = () => {
+          if (activeDbInstance === db) {
+            activeDbInstance = null;
+            dbPromise = null;
+          }
+        };
+
+        logStartupCacheSnapshotOnce(db);
+        resolve(db);
       };
       req.onerror = () => {
+        // NEVER cache a transient open failure forever — reset dbPromise so the next call retries!
         usingIndexedDb = false;
+        activeDbInstance = null;
+        dbPromise = null;
+        logFirebaseDiag('cache-init', 'warn', 'Échec transitoire d’ouverture IndexedDB — nouvelle tentative au prochain accès', {
+          dbName: DB_NAME,
+          origin: getCurrentOriginSafe(),
+          errorName: req.error?.name,
+        });
         resolve(null);
       };
       req.onblocked = () => {
+        // NEVER cache a blocked open forever — reset dbPromise so the next call retries!
         usingIndexedDb = false;
+        activeDbInstance = null;
+        dbPromise = null;
+        logFirebaseDiag('cache-init', 'warn', 'Ouverture IndexedDB bloquée temporairement — nouvelle tentative au prochain accès', {
+          dbName: DB_NAME,
+          origin: getCurrentOriginSafe(),
+        });
         resolve(null);
       };
-    } catch {
+    } catch (err) {
       usingIndexedDb = false;
+      activeDbInstance = null;
+      dbPromise = null;
+      logFirebaseDiag('cache-init', 'warn', 'Exception à l’ouverture IndexedDB — repli mémoire temporaire', {
+        dbName: DB_NAME,
+        origin: getCurrentOriginSafe(),
+        error: err instanceof Error ? err.message : String(err),
+      });
       resolve(null);
     }
   });
 
   return dbPromise;
+}
+
+/**
+ * Simulates an app restart for automated persistence tests by closing the live DB handle
+ * and revoking volatile RAM ObjectURLs WITHOUT deleting any persistent IndexedDB records.
+ */
+export function resetDynamicCacheConnectionForTests(): void {
+  if (activeDbInstance) {
+    try {
+      activeDbInstance.close();
+    } catch {
+      // Ignore close error
+    }
+    activeDbInstance = null;
+  }
+  dbPromise = null;
+  usingIndexedDb = false;
+  startupSnapshotLogged = false;
+  persistenceRequested = false;
+  storagePersisted = null;
+  revokeAllAudioObjectUrls();
 }
 
 function idbGet<T>(db: IDBDatabase, storeName: string, key: string): Promise<T | undefined> {
@@ -450,12 +731,18 @@ export async function putCachedDynamicWord(params: {
   if (typeof params.expectedEpoch === 'number' && params.expectedEpoch !== cacheEpoch) {
     return null;
   }
+
+  const allowed = await checkStorageLimitBeforeWrite(db, STORE_WORDS, record.id, record.byteLength);
+  if (!allowed) {
+    return null;
+  }
+
   if (db) {
     await idbPut(db, STORE_WORDS, record);
   } else {
     memoryWords.set(record.id, record);
   }
-  await enforceDynamicCacheLimits();
+  await refreshDynamicCacheLimitState(db);
   emitCacheChange();
   return record;
 }
@@ -524,12 +811,18 @@ export async function putCachedDynamicSvg(params: {
   if (typeof params.expectedEpoch === 'number' && params.expectedEpoch !== cacheEpoch) {
     return null;
   }
+
+  const allowed = await checkStorageLimitBeforeWrite(db, STORE_SVGS, id, record.byteLength);
+  if (!allowed) {
+    return null;
+  }
+
   if (db) {
     await idbPut(db, STORE_SVGS, record);
   } else {
     memorySvgs.set(id, record);
   }
-  await enforceDynamicCacheLimits();
+  await refreshDynamicCacheLimitState(db);
   emitCacheChange();
   return record;
 }
@@ -615,6 +908,12 @@ export async function putCachedDynamicAudio(params: {
   if (typeof params.expectedEpoch === 'number' && params.expectedEpoch !== cacheEpoch) {
     return null;
   }
+
+  const allowed = await checkStorageLimitBeforeWrite(db, STORE_AUDIOS, id, record.byteLength);
+  if (!allowed) {
+    return null;
+  }
+
   if (db) {
     await idbPut(db, STORE_AUDIOS, record);
   } else {
@@ -628,89 +927,146 @@ export async function putCachedDynamicAudio(params: {
     memoryAudioUrlPool.delete(id);
   }
 
-  await enforceDynamicCacheLimits();
+  await refreshDynamicCacheLimitState(db);
   emitCacheChange();
   const objectUrl = getOrCreateObjectUrl(id, buffer, mimeType);
   return { record, objectUrl };
 }
 
-// --- LRU Eviction (strictly limited to dynamic cache, NEVER touches static resources) ---
+// --- Non-Destructive Storage Limit Protection (ZERO silent deletion of generated content) ---
 
-export async function enforceDynamicCacheLimits(): Promise<void> {
-  const db = await openCacheDb();
-  const words = db ? await idbGetAll<DynamicWordRecord>(db, STORE_WORDS) : Array.from(memoryWords.values());
-  const svgs = db ? await idbGetAll<DynamicSvgRecord>(db, STORE_SVGS) : Array.from(memorySvgs.values());
-  const audios = db ? await idbGetAll<DynamicAudioRecord>(db, STORE_AUDIOS) : Array.from(memoryAudios.values());
+async function readAllStoreCountsAndBytes(db: IDBDatabase | null): Promise<{
+  words: DynamicWordRecord[];
+  svgs: DynamicSvgRecord[];
+  audios: DynamicAudioRecord[];
+  totalBytes: number;
+}> {
+  const words = db
+    ? await idbGetAll<DynamicWordRecord>(db, STORE_WORDS)
+    : Array.from(memoryWords.values());
+  const svgs = db
+    ? await idbGetAll<DynamicSvgRecord>(db, STORE_SVGS)
+    : Array.from(memorySvgs.values());
+  const audios = db
+    ? await idbGetAll<DynamicAudioRecord>(db, STORE_AUDIOS)
+    : Array.from(memoryAudios.values());
 
-  const removeItem = async (store: string, id: string) => {
-    if (store === STORE_AUDIOS) {
-      const url = memoryAudioUrlPool.get(id);
-      if (url && url.startsWith('blob:') && typeof URL !== 'undefined') {
-        URL.revokeObjectURL(url);
-      }
-      memoryAudioUrlPool.delete(id);
-    }
-    if (db) {
-      await idbDelete(db, store, id);
-    } else if (store === STORE_WORDS) {
-      memoryWords.delete(id);
-    } else if (store === STORE_SVGS) {
-      memorySvgs.delete(id);
-    } else if (store === STORE_AUDIOS) {
-      memoryAudios.delete(id);
-    }
-  };
-
-  // 1. Per-store count caps (oldest lastUsedAt first)
-  if (words.length > cacheConfig.maxWords) {
-    words.sort((a, b) => a.lastUsedAt - b.lastUsedAt);
-    const excess = words.splice(0, words.length - cacheConfig.maxWords);
-    for (const item of excess) await removeItem(STORE_WORDS, item.id);
-  }
-  if (svgs.length > cacheConfig.maxSvgs) {
-    svgs.sort((a, b) => a.lastUsedAt - b.lastUsedAt);
-    const excess = svgs.splice(0, svgs.length - cacheConfig.maxSvgs);
-    for (const item of excess) await removeItem(STORE_SVGS, item.id);
-  }
-  if (audios.length > cacheConfig.maxAudios) {
-    audios.sort((a, b) => a.lastUsedAt - b.lastUsedAt);
-    const excess = audios.splice(0, audios.length - cacheConfig.maxAudios);
-    for (const item of excess) await removeItem(STORE_AUDIOS, item.id);
-  }
-
-  // 2. Total byte cap (evict oldest entries globally across dynamic stores)
-  let totalBytes =
+  const totalBytes =
     words.reduce((s, x) => s + x.byteLength, 0) +
     svgs.reduce((s, x) => s + x.byteLength, 0) +
     audios.reduce((s, x) => s + x.byteLength, 0);
 
-  if (totalBytes > cacheConfig.maxTotalBytes) {
-    const combined: Array<{ store: string; id: string; lastUsedAt: number; byteLength: number }> = [
-      ...audios.map((a) => ({
-        store: STORE_AUDIOS,
-        id: a.id,
-        lastUsedAt: a.lastUsedAt,
-        byteLength: a.byteLength,
-      })),
-      ...svgs.map((s) => ({
-        store: STORE_SVGS,
-        id: s.id,
-        lastUsedAt: s.lastUsedAt,
-        byteLength: s.byteLength,
-      })),
-      ...words.map((w) => ({
-        store: STORE_WORDS,
-        id: w.id,
-        lastUsedAt: w.lastUsedAt,
-        byteLength: w.byteLength,
-      })),
-    ].sort((a, b) => a.lastUsedAt - b.lastUsedAt);
+  return { words, svgs, audios, totalBytes };
+}
 
-    for (const entry of combined) {
-      if (totalBytes <= cacheConfig.maxTotalBytes) break;
-      await removeItem(entry.store, entry.id);
-      totalBytes -= entry.byteLength;
-    }
+async function checkStorageLimitBeforeWrite(
+  db: IDBDatabase | null,
+  storeName: typeof STORE_WORDS | typeof STORE_SVGS | typeof STORE_AUDIOS,
+  recordId: string,
+  incomingBytes: number
+): Promise<boolean> {
+  const { words, svgs, audios, totalBytes } = await readAllStoreCountsAndBytes(db);
+
+  const existing =
+    storeName === STORE_WORDS
+      ? words.find((w) => w.id === recordId)
+      : storeName === STORE_SVGS
+      ? svgs.find((s) => s.id === recordId)
+      : audios.find((a) => a.id === recordId);
+
+  const projectedBytes = totalBytes - (existing?.byteLength ?? 0) + incomingBytes;
+
+  let limitReason: string | null = null;
+  if (projectedBytes > cacheConfig.maxTotalBytes) {
+    limitReason = 'Taille maximale du cache dynamique atteinte';
+  } else if (!existing && storeName === STORE_WORDS && words.length >= cacheConfig.maxWords) {
+    limitReason = `Limite de ${cacheConfig.maxWords} mots dynamiques atteinte`;
+  } else if (!existing && storeName === STORE_SVGS && svgs.length >= cacheConfig.maxSvgs) {
+    limitReason = `Limite de ${cacheConfig.maxSvgs} SVG dynamiques atteinte`;
+  } else if (!existing && storeName === STORE_AUDIOS && audios.length >= cacheConfig.maxAudios) {
+    limitReason = `Limite de ${cacheConfig.maxAudios} audios Kore atteinte`;
+  }
+
+  if (limitReason) {
+    blockedAtMaxTotalBytes = cacheConfig.maxTotalBytes;
+    blockedLimitReason = limitReason;
+    cacheLimitState = {
+      limitReached: true,
+      reason: limitReason,
+      totalBytes,
+      maxTotalBytes: cacheConfig.maxTotalBytes,
+      wordCount: words.length,
+      svgCount: svgs.length,
+      audioCount: audios.length,
+    };
+    logFirebaseDiag('cache-limit', 'warn', 'Limite de stockage du cache atteinte — enrichissement suspendu sans suppression silencieuse', {
+      store: storeName,
+      reason: limitReason,
+      totalBytes,
+      incomingBytes,
+      maxTotalBytes: cacheConfig.maxTotalBytes,
+      wordCount: words.length,
+      svgCount: svgs.length,
+      audioCount: audios.length,
+    });
+    emitCacheChange();
+    return false;
+  }
+
+  return true;
+}
+
+async function refreshDynamicCacheLimitState(db: IDBDatabase | null): Promise<DynamicCacheLimitState> {
+  const { words, svgs, audios, totalBytes } = await readAllStoreCountsAndBytes(db);
+
+  let reason: string | null = null;
+  if (totalBytes >= cacheConfig.maxTotalBytes) {
+    reason = 'Taille maximale du cache dynamique atteinte';
+  } else if (
+    words.length >= cacheConfig.maxWords &&
+    svgs.length >= cacheConfig.maxSvgs &&
+    audios.length >= cacheConfig.maxAudios
+  ) {
+    reason = 'Capacité maximale du cache dynamique atteinte';
+  } else if (
+    blockedAtMaxTotalBytes !== null &&
+    cacheConfig.maxTotalBytes <= blockedAtMaxTotalBytes &&
+    totalBytes > 0
+  ) {
+    reason = blockedLimitReason || 'Limite de stockage du cache dynamique atteinte';
+  }
+
+  cacheLimitState = {
+    limitReached: Boolean(reason),
+    reason,
+    totalBytes,
+    maxTotalBytes: cacheConfig.maxTotalBytes,
+    wordCount: words.length,
+    svgCount: svgs.length,
+    audioCount: audios.length,
+  };
+
+  return cacheLimitState;
+}
+
+/**
+ * Non-destructive storage limit audit (ALIF-DYNAMIC-SELECTION-05):
+ * NEVER deletes previously generated words, SVGs, or audios silently.
+ * Updates `cacheLimitState` so background enrichment suspends cleanly and Settings notifies the user.
+ */
+export async function enforceDynamicCacheLimits(): Promise<void> {
+  const db = await openCacheDb();
+  const state = await refreshDynamicCacheLimitState(db);
+  if (state.limitReached) {
+    logFirebaseDiag('cache-limit', 'warn', 'Audit limite cache dynamique — plafond atteint, aucune donnée supprimée', {
+      reason: state.reason ?? undefined,
+      totalBytes: state.totalBytes,
+      maxTotalBytes: state.maxTotalBytes,
+      wordCount: state.wordCount,
+      svgCount: state.svgCount,
+      audioCount: state.audioCount,
+    });
+    emitCacheChange();
   }
 }
 
@@ -974,27 +1330,24 @@ export async function lookupDynamicOrStaticAudioForWord(
 
 export async function getDynamicCacheStats(): Promise<DynamicCacheStats> {
   const db = await openCacheDb();
-  const words = db ? await idbGetAll<DynamicWordRecord>(db, STORE_WORDS) : Array.from(memoryWords.values());
-  const svgs = db ? await idbGetAll<DynamicSvgRecord>(db, STORE_SVGS) : Array.from(memorySvgs.values());
-  const audios = db ? await idbGetAll<DynamicAudioRecord>(db, STORE_AUDIOS) : Array.from(memoryAudios.values());
-
-  const totalBytes =
-    words.reduce((s, x) => s + x.byteLength, 0) +
-    svgs.reduce((s, x) => s + x.byteLength, 0) +
-    audios.reduce((s, x) => s + x.byteLength, 0);
+  const limitState = await refreshDynamicCacheLimitState(db);
 
   return {
-    wordCount: words.length,
-    svgCount: svgs.length,
-    audioCount: audios.length,
-    totalBytes,
+    wordCount: limitState.wordCount,
+    svgCount: limitState.svgCount,
+    audioCount: limitState.audioCount,
+    totalBytes: limitState.totalBytes,
     maxTotalBytes: cacheConfig.maxTotalBytes,
     persistentBackend: db && usingIndexedDb ? 'indexeddb' : 'memory',
+    storagePersisted,
+    limitReached: limitState.limitReached,
+    limitReason: limitState.reason,
   };
 }
 
 export async function getDynamicCacheDetailedStats(
-  manifest: AudioManifest | null
+  manifest: AudioManifest | null,
+  activeMode: AudioMode = getAudioMode()
 ): Promise<DynamicCacheDetailedStats> {
   const [baseStats, hydrated] = await Promise.all([
     getDynamicCacheStats(),
@@ -1017,9 +1370,14 @@ export async function getDynamicCacheDetailedStats(
     }
   }
 
+  const partialWordCount = Math.max(0, baseStats.wordCount - completeWordCount);
+  const eligibleWordCount = activeMode === 'gemini-live' ? completeWordCount : 0;
+
   return {
     ...baseStats,
     completeWordCount,
+    partialWordCount,
+    eligibleWordCount,
     usableWithoutAudioCount,
     pendingVisualCount,
     pendingAudioCount,
@@ -1028,18 +1386,33 @@ export async function getDynamicCacheDetailedStats(
 
 /**
  * Safely deletes ONLY dynamically generated runtime resources (words, SVGs, audios).
+ * MUST ONLY be invoked on explicit user-confirmed manual action (or automated test cleanup).
  * - Immediately aborts any in-flight generation and increments `cacheEpoch` so no stale
  *   response can repopulate the cache.
+ * - Logs the deletion with its explicit cause and pre-clear counts.
  * - Never touches static build-time assets, manifest, preferences, progress, or drawings.
  * - Optionally clears this installation's isolated server-side runtime cache without affecting
  *   other installations.
  */
 export async function clearDynamicCache(options?: {
   clearServerCache?: boolean;
+  reason?: string;
 }): Promise<{
   abortedGenerations: number;
   serverCleared: boolean;
 }> {
+  const reason = options?.reason || 'manual-user-clear';
+  const dbBefore = await openCacheDb();
+  const beforeCounts = await readAllStoreCountsAndBytes(dbBefore);
+
+  logFirebaseDiag('cache-clear', 'warn', 'Suppression explicite du cache dynamique demandée', {
+    reason,
+    previousWordCount: beforeCounts.words.length,
+    previousSvgCount: beforeCounts.svgs.length,
+    previousAudioCount: beforeCounts.audios.length,
+    previousTotalBytes: beforeCounts.totalBytes,
+  });
+
   cacheEpoch += 1;
   const abortedGenerations = abortAllDynamicGenerations();
   requestCloseLiveSession();
@@ -1049,10 +1422,21 @@ export async function clearDynamicCache(options?: {
   memorySvgs.clear();
   memoryAudios.clear();
 
-  const db = await openCacheDb();
-  if (db) {
-    await idbClearStores(db, [STORE_WORDS, STORE_SVGS, STORE_AUDIOS]);
+  if (dbBefore) {
+    await idbClearStores(dbBefore, [STORE_WORDS, STORE_SVGS, STORE_AUDIOS]);
   }
+
+  blockedAtMaxTotalBytes = null;
+  blockedLimitReason = null;
+  cacheLimitState = {
+    limitReached: false,
+    reason: null,
+    totalBytes: 0,
+    maxTotalBytes: cacheConfig.maxTotalBytes,
+    wordCount: 0,
+    svgCount: 0,
+    audioCount: 0,
+  };
 
   let serverCleared = false;
   if (
