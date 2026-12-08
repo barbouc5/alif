@@ -53,17 +53,18 @@ Toutes les variables sont optionnelles dans `.env` (jamais de secrets ni de jeto
 
 Les logs applicatifs distinguent chaque étape sans jamais exposer de clé ou de jeton :
 
-- `[AlifFirebase][firebase-init]` : initialisation Firebase (`projectId`, origine).
+- `[AlifFirebase][firebase-init]` : initialisation Firebase (`projectId`, origine, modèle texte par défaut `gemini-3.5-flash-lite`).
 - `[AlifFirebase][appcheck-init]` : initialisation App Check (mode : `debug-only`, `recaptcha-v3`, `recaptcha-enterprise`, `unconfigured`).
-- `[AlifFirebase][appcheck-token]` : obtention du jeton App Check (`tokenPresent: true/false`).
-- `[AlifFirebase][gemini-text]` : appel HTTPS sélection de mot / contour SVG (`generateContent`, avec en-tête `X-Firebase-AppCheck`).
-- `[AlifFirebase][gemini-live-connect]` : tentative de connexion Gemini Live WebSocket (`Kore`) ou repli HTTPS TTS (`gemini-2.5-flash-preview-tts`, `Kore`, avec en-tête `X-Firebase-AppCheck`).
-- `[AlifFirebase][gemini-live-audio]` : réception audio confirmée (taille octets PCM/WAV, fréquence d'échantillonnage, voix `Kore`).
-- `[AlifFirebase][error-auth]` : erreur d'autorisation / App Check (`401`, `403`, `PERMISSION_DENIED`, `handshake failed`, `1008`).
-- `[AlifFirebase][error-quota]` : quota Spark atteint (`429`, `RESOURCE_EXHAUSTED`).
+- `[AlifFirebase][appcheck-token]` : obtention du jeton App Check (`tokenPresent: true/false`, `durationMs`).
+- `[AlifFirebase][request-start]` / `[AlifFirebase][request-ok]` : début et succès de chaque requête (`model`, `source`, `durationMs`, taille audio/chemins SVG).
+- `[AlifFirebase][content-source]` : source effective du mot, du visuel et de l'audio (`static`, `cache`, `gemini-text`, `gemini-live`, `gemini-tts-https`).
+- `[AlifFirebase][gemini-live-connect]` : connexion Gemini Live WebSocket (`Kore`) ou ouverture du coupe-circuit de session en cas d'incompatibilité handshake/App Check (`setupComplete`).
+- `[AlifFirebase][error-auth]` : erreur d'autorisation / App Check / handshake (`statusCode`, `errorCode`, `cause`, `durationMs`).
+- `[AlifFirebase][error-quota]` : limite de débit temporaire (`quota-rate`) ou quota journalier Spark épuisé (`quota-daily`).
 - `[AlifFirebase][error-model]` : modèle indisponible (`404`, `NOT_FOUND`).
 - `[AlifFirebase][error-network]` : erreur réseau / WebSocket / timeout.
-- `[AlifFirebase][offline-fallback]` : basculement automatique vers les MP3 statiques hors ligne.
+- `[AlifFirebase][offline-fallback]` : repli local avec raison exacte et condition/heure de reprise automatique (`recoveryCondition`, `retryAt`).
+- `[AlifFirebase][recovery]` : reprise automatique du mode en ligne après temporisation, retour réseau ou réinitialisation du quota journalier.
 
 ## 5. Limites connues en production (Capacitor + Amazon Fire OS + SDK Web)
 

@@ -3,8 +3,11 @@ import { AudioManifest } from './audioInventory';
 import { AlifVisualKind, AlifWordEntry, normalizeArabicKey } from './alifWordBank';
 import {
   AudioMode,
+  canAttemptOnlineRequest,
   getAudioMode,
   markLiveFallbackToMp3,
+  reportAuthFailure,
+  reportDailyQuotaExhausted,
   resolveLiveApiUrl,
 } from './audioModeConfig';
 import { DottedOutlineGeometry, sanitizeDynamicOutline } from './drawingOutlineShapes';
@@ -21,12 +24,13 @@ import {
   registerGenerationController,
 } from './dynamicCacheService';
 import {
+  EffectiveContentSource,
   classifyFirebaseError,
   generateDynamicAudioViaFirebaseAi,
   generateDynamicSvgViaFirebaseAi,
   getFallbackReasonForError,
   isFirebaseAiConfigured,
-  logOfflineFallback,
+  logContentResolution,
 } from './firebaseAiService';
 import {
   findStaticAudioForWord,
@@ -40,9 +44,10 @@ import {
  * Enforces the mandatory priority order for EVERY resource across ALL pages:
  *   1. Static build-time resource (embedded in bundle / APK — 0 API calls)
  *   2. Persistent dynamic local cache (IndexedDB `alif_dynamic_cache_v1` — 0 API calls)
- *   3. On-the-fly Gemini generation (online Gemini Live mode only) → validated → cached locally
+ *   3. On-the-fly Gemini generation (online mode only) → validated → cached locally
  *
- * Also deduplicates concurrent in-flight generations for the same SVG or audio key.
+ * Deduplicates concurrent in-flight generations for the same SVG or audio key and reports
+ * exact effective sources (`static`, `cache`, `gemini-text`, `gemini-live`, `gemini-tts-https`).
  */
 
 export type ResourceOrigin = 'static' | 'cache' | 'generated' | 'static-fallback';
@@ -51,6 +56,7 @@ export interface ResolvedVisualResult {
   visual: AlifVisualKind;
   customOutline?: DottedOutlineGeometry;
   origin: ResourceOrigin;
+  contentSource: EffectiveContentSource;
   visualToken?: string;
 }
 
@@ -60,12 +66,16 @@ export interface ResolvedAudioResult {
   audioUrl?: string;
   audioByteLength?: number;
   origin: ResourceOrigin;
+  contentSource: EffectiveContentSource;
+  modelUsed?: string;
 }
 
 export interface ResolvedWordBundle {
   entry: AlifWordEntry;
   visualOrigin: ResourceOrigin;
   audioOrigin: ResourceOrigin;
+  visualSource: EffectiveContentSource;
+  audioSource: EffectiveContentSource;
 }
 
 export interface ResolveResourceCallbacks {
@@ -77,7 +87,13 @@ export interface ResolveResourceCallbacks {
   generateAudio?: (params: {
     arabicWord: string;
     signal: AbortSignal;
-  }) => Promise<{ audioBase64: string; mimeType?: string; voice?: string } | null>;
+  }) => Promise<{
+    audioBase64: string;
+    mimeType?: string;
+    voice?: string;
+    source?: 'gemini-live' | 'gemini-tts-https';
+    modelUsed?: string;
+  } | null>;
 }
 
 const SVG_GEN_TIMEOUT_MS = 15_000;
@@ -87,8 +103,18 @@ const AUDIO_GEN_TIMEOUT_MS = 15_000;
 const inFlightSvgMap = new Map<string, Promise<ResolvedVisualResult>>();
 const inFlightAudioMap = new Map<string, Promise<ResolvedAudioResult | null>>();
 
-function isDeviceOnline(): boolean {
-  return typeof navigator === 'undefined' || navigator.onLine !== false;
+function handleOnlineResourceError(err: unknown, context: string): void {
+  const category = classifyFirebaseError(err);
+  if (category === 'aborted') return;
+  const reason = getFallbackReasonForError(err);
+
+  if (category === 'quota-daily') {
+    reportDailyQuotaExhausted(reason, context);
+  } else if (category === 'auth') {
+    reportAuthFailure(reason, context);
+  } else if (category === 'quota-rate') {
+    markLiveFallbackToMp3(reason, 'quota-rate', context);
+  }
 }
 
 async function defaultFetchDynamicSvg(params: {
@@ -104,12 +130,7 @@ async function defaultFetchDynamicSvg(params: {
         signal: params.signal,
       });
     } catch (err) {
-      const category = classifyFirebaseError(err);
-      if (category === 'quota' || category === 'auth') {
-        const reason = getFallbackReasonForError(err);
-        logOfflineFallback('resolveWordVisual', reason, category);
-        markLiveFallbackToMp3(reason);
-      }
+      handleOnlineResourceError(err, 'resolveWordVisual');
       throw err;
     }
   }
@@ -136,7 +157,13 @@ async function defaultFetchDynamicSvg(params: {
 async function defaultFetchDynamicAudio(params: {
   arabicWord: string;
   signal: AbortSignal;
-}): Promise<{ audioBase64: string; mimeType?: string; voice?: string } | null> {
+}): Promise<{
+  audioBase64: string;
+  mimeType?: string;
+  voice?: string;
+  source?: 'gemini-live' | 'gemini-tts-https';
+  modelUsed?: string;
+} | null> {
   if (isFirebaseAiConfigured()) {
     try {
       return await generateDynamicAudioViaFirebaseAi({
@@ -144,12 +171,7 @@ async function defaultFetchDynamicAudio(params: {
         signal: params.signal,
       });
     } catch (err) {
-      const category = classifyFirebaseError(err);
-      if (category !== 'aborted') {
-        const reason = getFallbackReasonForError(err);
-        logOfflineFallback('resolveWordAudio', reason, category);
-        markLiveFallbackToMp3(reason);
-      }
+      handleOnlineResourceError(err, 'resolveWordAudio');
       throw err;
     }
   }
@@ -180,6 +202,7 @@ async function defaultFetchDynamicAudio(params: {
     audioBase64: data.audioBase64,
     mimeType: typeof data.mimeType === 'string' ? data.mimeType : 'audio/wav',
     voice: typeof data.voice === 'string' ? data.voice : 'Kore',
+    source: 'gemini-live',
   };
 }
 
@@ -218,6 +241,7 @@ export async function resolveWordVisual(params: {
     return {
       visual: staticMatch.visual,
       origin: 'static',
+      contentSource: 'static',
       visualToken: staticMatch.token,
     };
   }
@@ -229,20 +253,22 @@ export async function resolveWordVisual(params: {
       visual: fallbackVisual,
       customOutline: cachedSvg.outline,
       origin: 'cache',
+      contentSource: 'cache',
     };
   }
 
-  // Priority 3: On-the-fly generation (ONLY in online gemini-live mode)
-  if (mode !== 'gemini-live' || !isDeviceOnline() || signal?.aborted) {
+  // Priority 3: On-the-fly generation (ONLY when online mode is preferred & gate allows)
+  const gate = canAttemptOnlineRequest(mode);
+  if (!gate.allowed || signal?.aborted) {
     return {
       visual: fallbackVisual,
       origin: 'static-fallback',
+      contentSource: 'static',
     };
   }
 
   const epochAtStart = getCacheEpoch();
 
-  // If the word selection call already included a valid sanitized outline, validate & cache it directly
   if (inlineOutline) {
     const safeInline = sanitizeDynamicOutline(inlineOutline);
     if (safeInline) {
@@ -256,6 +282,7 @@ export async function resolveWordVisual(params: {
         visual: fallbackVisual,
         customOutline: safeInline,
         origin: 'generated',
+        contentSource: 'gemini-text',
       };
     }
   }
@@ -273,7 +300,7 @@ export async function resolveWordVisual(params: {
     if (signal) {
       if (signal.aborted) {
         unregister();
-        return { visual: fallbackVisual, origin: 'static-fallback' };
+        return { visual: fallbackVisual, origin: 'static-fallback', contentSource: 'static' };
       }
       signal.addEventListener('abort', onExternalAbort, { once: true });
     }
@@ -289,7 +316,7 @@ export async function resolveWordVisual(params: {
 
       const safeOutline = sanitizeDynamicOutline(rawOutline);
       if (!safeOutline) {
-        return { visual: fallbackVisual, origin: 'static-fallback' };
+        return { visual: fallbackVisual, origin: 'static-fallback', contentSource: 'static' };
       }
 
       await putCachedDynamicSvg({
@@ -303,9 +330,10 @@ export async function resolveWordVisual(params: {
         visual: fallbackVisual,
         customOutline: safeOutline,
         origin: 'generated',
+        contentSource: 'gemini-text',
       };
     } catch {
-      return { visual: fallbackVisual, origin: 'static-fallback' };
+      return { visual: fallbackVisual, origin: 'static-fallback', contentSource: 'static' };
     } finally {
       clearTimeout(timer);
       unregister();
@@ -322,7 +350,8 @@ export async function resolveWordVisual(params: {
  * Resolves the pronunciation audio for a word following strict priority:
  *   1. Static production MP3 in manifest.json (0 API calls)
  *   2. Persistent dynamic audio cache in IndexedDB (0 API calls)
- *   3. On-the-fly Gemini Kore audio generation (online mode only) -> validate -> persist in cache
+ *   3. On-the-fly Gemini Kore audio generation (Live WebSocket if compatible -> TTS HTTPS)
+ *      -> validate -> persist in cache
  */
 export async function resolveWordAudio(params: {
   arabicWord: string;
@@ -341,6 +370,7 @@ export async function resolveWordAudio(params: {
       canonicalArabicWord: staticAudio.canonicalWordText,
       audioByteLength: staticAudio.entry.bytes,
       origin: 'static',
+      contentSource: 'static',
     };
   }
 
@@ -353,11 +383,13 @@ export async function resolveWordAudio(params: {
       audioUrl: cachedAudio.objectUrl,
       audioByteLength: cachedAudio.record.byteLength,
       origin: 'cache',
+      contentSource: 'cache',
     };
   }
 
-  // Priority 3: On-the-fly Gemini Kore generation (ONLY in online gemini-live mode)
-  if (mode !== 'gemini-live' || !isDeviceOnline() || signal?.aborted) {
+  // Priority 3: On-the-fly Gemini Kore generation (ONLY when online mode is preferred & gate allows)
+  const gate = canAttemptOnlineRequest(mode);
+  if (!gate.allowed || signal?.aborted) {
     return null;
   }
 
@@ -410,6 +442,8 @@ export async function resolveWordAudio(params: {
         audioUrl: stored.objectUrl,
         audioByteLength: stored.record.byteLength,
         origin: 'generated',
+        contentSource: generated.source ?? 'gemini-tts-https',
+        modelUsed: generated.modelUsed,
       };
     } catch {
       return null;
@@ -428,7 +462,6 @@ export async function resolveWordAudio(params: {
 /**
  * Resolves BOTH visual (SVG) and audio resources for a selected Arabic word in parallel,
  * strictly respecting Static → Dynamic Cache → On-the-fly Generation independently for each asset.
- * Persists dynamic word metadata into the dynamic cache only when the word is not fully static.
  */
 export async function resolveResourcesForWord(params: {
   letter: ArabicLetter;
@@ -440,6 +473,8 @@ export async function resolveResourcesForWord(params: {
   mode?: AudioMode;
   signal?: AbortSignal;
   persistWordMetadata?: boolean;
+  wordSource?: EffectiveContentSource;
+  modelUsed?: string;
   callbacks?: ResolveResourceCallbacks;
 }): Promise<ResolvedWordBundle | null> {
   const {
@@ -452,6 +487,8 @@ export async function resolveResourcesForWord(params: {
     mode = getAudioMode(),
     signal,
     persistWordMetadata = true,
+    wordSource = 'gemini-text',
+    modelUsed,
     callbacks,
   } = params;
 
@@ -481,7 +518,6 @@ export async function resolveResourcesForWord(params: {
     return null;
   }
 
-  // Persist dynamic word association when at least one resource is dynamic or the word itself came from Live
   const isDynamicWord =
     persistWordMetadata &&
     (audioResult.origin !== 'static' || visualResult.origin !== 'static');
@@ -509,9 +545,19 @@ export async function resolveResourcesForWord(params: {
     ...(audioResult.audioByteLength ? { audioByteLength: audioResult.audioByteLength } : {}),
   };
 
+  logContentResolution({
+    context: `mot:${letter.id}`,
+    wordSource,
+    visualSource: visualResult.contentSource,
+    audioSource: audioResult.contentSource,
+    model: audioResult.modelUsed || modelUsed,
+  });
+
   return {
     entry,
     visualOrigin: visualResult.origin,
     audioOrigin: audioResult.origin,
+    visualSource: visualResult.contentSource,
+    audioSource: audioResult.contentSource,
   };
 }

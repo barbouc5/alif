@@ -10,9 +10,13 @@ import {
 } from './alifWordBank';
 import {
   AudioMode,
+  canAttemptOnlineRequest,
   getAudioMode,
   markLiveAvailable,
   markLiveFallbackToMp3,
+  reportAuthFailure,
+  reportDailyQuotaExhausted,
+  reportTemporaryOnlineFailure,
   resolveLiveApiUrl,
 } from './audioModeConfig';
 import {
@@ -21,9 +25,12 @@ import {
   registerGenerationController,
 } from './dynamicCacheService';
 import {
+  EffectiveContentSource,
   classifyFirebaseError,
+  getAudioTransportStatus,
   getFallbackReasonForError,
   isFirebaseAiConfigured,
+  logContentResolution,
   logOfflineFallback,
   selectDynamicWordViaFirebaseAi,
 } from './firebaseAiService';
@@ -40,19 +47,19 @@ import { playAudioMediaUrl, speakArabicText } from './soundEngine';
 export type PedagogicalPurpose = 'vocabulary' | 'drawing' | 'slate' | 'builder';
 
 const SELECT_WORD_TIMEOUT_MS = 10_000;
-const LIVE_FALLBACK_COOLDOWN_MS = 15_000;
 
 interface ServerSelectWordPayload {
   arabicWord?: unknown;
   french?: unknown;
   suggestedVisualToken?: unknown;
   visual?: { type?: string; id?: string };
+  modelUsed?: string;
 }
 
-// Shared session-wide anti-repetition tracking per activity scope
+// Shared session-wide anti-repetition tracking & in-flight deduplication per activity scope
 const sessionSeenByScope = new Map<string, Set<string>>();
 const liveTurnCountByScope = new Map<string, number>();
-let sharedLiveCooldownUntil = 0;
+const inFlightWordFetchByScope = new Map<string, Promise<FetchNextWordResult>>();
 
 export function getSessionSeenWords(scope: string): Set<string> {
   let set = sessionSeenByScope.get(scope);
@@ -68,14 +75,14 @@ export function markSessionWordSeen(scope: string, arabicWord: string): void {
 }
 
 export function resetLiveServiceCooldown(): void {
-  sharedLiveCooldownUntil = 0;
+  // Handled centrally by audioModeConfig operational state
 }
 
 /**
  * Plays a pedagogical word entry:
  * - Static MP3 words (`source === 'mp3'`) ALWAYS play directly from the embedded static pack (0 network).
  * - Dynamic Live words (`source === 'gemini-live'`) play from their cached Blob ObjectURL,
- *   with silent automatic fallback to a local static MP3 if playback fails.
+ *   with silent per-action fallback to a local static MP3 if playback fails (without turning off online mode).
  */
 export function playPedagogicalWord(
   entry: AlifWordEntry,
@@ -91,7 +98,12 @@ export function playPedagogicalWord(
       enabled: options.enabled,
       onEnd: options.onEnd,
       onError: () => {
-        markLiveFallbackToMp3('Lecture audio Live impossible');
+        logOfflineFallback(
+          'playPedagogicalWord',
+          'Lecture audio dynamique impossible pour cette action — secours MP3 local',
+          'unknown',
+          'Préférence en ligne conservée'
+        );
         const pool = options.fallbackPool || [];
         const fallback =
           pool.find(
@@ -179,23 +191,23 @@ export interface FetchNextWordResult {
   usedFallback: boolean;
   visualOrigin?: ResourceOrigin;
   audioOrigin?: ResourceOrigin;
+  wordSource?: EffectiveContentSource;
+  visualSource?: EffectiveContentSource;
+  audioSource?: EffectiveContentSource;
 }
 
 /**
  * Shared dynamic pedagogical content provider:
  *
- * - In MP3 (offline) mode:
- *     Strictly uses the static build-time bank (`staticResourceService`), zero network calls,
- *     zero dependency on the dynamic cache.
- *
- * - In Gemini Live (online) mode:
- *     1. Balances regular discovery of brand-new words with persistent cache reuse across sessions
- *        (reuses an unseen cached dynamic word ~1 out of 3 turns when available, and discovers
- *         new words via `/api/alif-live/select-word` on the other turns).
- *     2. Once a word is selected, resolves BOTH its SVG illustration and its audio independently
- *        via `resolveResourcesForWord` strictly following:
- *          Static build-time resource → Persistent dynamic cache → On-the-fly Gemini generation.
- *     3. Automatically falls back to the static local bank on any network/quota/service error.
+ * - Strictly respects manual offline mode (`mode === 'mp3'`): 100% static build-time resources,
+ *   zero network calls, zero cache dependency.
+ * - In online mode (`mode === 'gemini-live'`):
+ *     1. Checks operational gate (`canAttemptOnlineRequest`) which auto-recovers expired backoffs
+ *        and respects daily quota suspension without altering the user's persistent preference.
+ *     2. Deduplicates concurrent in-flight requests per scope to avoid unnecessary bursts.
+ *     3. Uses independent timeouts for word selection vs SVG/Audio resolution.
+ *     4. On a punctual failure (or when dynamic audio transports are unavailable for a word),
+ *        falls back to local static resources for THAT action without disabling online mode.
  */
 export async function fetchNextPedagogicalWord(
   options: FetchNextWordOptions
@@ -218,163 +230,254 @@ export async function fetchNextPedagogicalWord(
     maxBaseLetters
   );
 
-  const pickStatic = (): AlifWordEntry | null => {
+  const pickStatic = (logContext?: string): AlifWordEntry | null => {
     const next = pickNextLocalWord(staticPool, currentArabicWord, seen);
     if (next) {
       seen.add(normalizeArabicKey(next.arabicWord));
+      if (logContext) {
+        logContentResolution({
+          context: logContext,
+          wordSource: 'static',
+          visualSource: 'static',
+          audioSource: 'static',
+        });
+      }
     }
     return next;
   };
 
-  // Strict offline MP3 mode: 100% static build-time resources, zero network calls, zero cache dependency
+  // Strict manual offline MP3 mode: 100% static build-time resources, zero network calls
   if (mode === 'mp3') {
     return {
       word: pickStatic(),
       usedFallback: false,
       visualOrigin: 'static',
       audioOrigin: 'static',
+      wordSource: 'static',
+      visualSource: 'static',
+      audioSource: 'static',
     };
   }
 
-  // Offline or cooldown: seamless fallback to static local MP3 bank
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-    markLiveFallbackToMp3('Appareil hors connexion');
+  // Check operational gate (handles offline, temporary backoff auto-recovery, and daily quota suspension)
+  const gate = canAttemptOnlineRequest(mode);
+  if (!gate.allowed) {
+    logOfflineFallback(
+      `fetchNextPedagogicalWord:${scope}`,
+      gate.reason || 'Mode local temporaire actif',
+      undefined,
+      gate.recoveryCondition,
+      gate.retryAt
+    );
     return {
-      word: pickStatic(),
+      word: pickStatic(`fallback:${letter.id}`),
       usedFallback: true,
       visualOrigin: 'static',
       audioOrigin: 'static',
+      wordSource: 'static',
+      visualSource: 'static',
+      audioSource: 'static',
     };
   }
 
-  if (Date.now() < sharedLiveCooldownUntil) {
-    markLiveFallbackToMp3('Repli temporaire actif');
-    return {
-      word: pickStatic(),
-      usedFallback: true,
-      visualOrigin: 'static',
-      audioOrigin: 'static',
-    };
+  // Prevent simultaneous duplicate requests for the same activity scope
+  const dedupKey = `${scope}:${letter.id}:${purpose}`;
+  const existingTask = inFlightWordFetchByScope.get(dedupKey);
+  if (existingTask) {
+    return existingTask;
   }
 
-  const turnCount = (liveTurnCountByScope.get(scope) ?? 0) + 1;
-  liveTurnCountByScope.set(scope, turnCount);
+  const runFetch = async (): Promise<FetchNextWordResult> => {
+    const turnCount = (liveTurnCountByScope.get(scope) ?? 0) + 1;
+    liveTurnCountByScope.set(scope, turnCount);
 
-  // Periodically reuse an unseen word from the persistent dynamic cache (e.g. after app restart)
-  // while keeping 2 out of 3 turns discovering brand-new words via Gemini.
-  const currentNorm = currentArabicWord ? normalizeArabicKey(currentArabicWord) : '';
-  if (turnCount % 3 === 0) {
-    try {
-      const cachedDynamicWords = await getCachedDynamicWordsForLetter(letter.id);
-      const unseenCached = cachedDynamicWords.filter((w) => {
-        if (w.normalizedArabic === currentNorm || seen.has(w.normalizedArabic)) return false;
-        if (typeof maxBaseLetters === 'number') {
-          const len = extractBaseArabicLetters(w.arabicWord).length;
-          if (len < 3 || len > maxBaseLetters) return false;
-        }
-        return true;
-      });
-      if (unseenCached.length > 0 && !signal?.aborted) {
-        const pickedCached = unseenCached[Math.floor(Math.random() * unseenCached.length)];
-        const resolved = await resolveResourcesForWord({
-          letter,
-          arabicWord: pickedCached.arabicWord,
-          french: pickedCached.french,
-          manifest,
-          suggestedVisualToken: pickedCached.visualToken,
-          mode,
-          signal,
-          persistWordMetadata: false,
+    // Periodically reuse an unseen word from the persistent dynamic cache (0 API calls)
+    const currentNorm = currentArabicWord ? normalizeArabicKey(currentArabicWord) : '';
+    if (turnCount % 3 === 0) {
+      try {
+        const cachedDynamicWords = await getCachedDynamicWordsForLetter(letter.id);
+        const unseenCached = cachedDynamicWords.filter((w) => {
+          if (w.normalizedArabic === currentNorm || seen.has(w.normalizedArabic)) return false;
+          if (typeof maxBaseLetters === 'number') {
+            const len = extractBaseArabicLetters(w.arabicWord).length;
+            if (len < 3 || len > maxBaseLetters) return false;
+          }
+          return true;
         });
-        if (resolved && !signal?.aborted) {
-          seen.add(normalizeArabicKey(resolved.entry.arabicWord));
-          return {
-            word: resolved.entry,
-            usedFallback: false,
-            visualOrigin: resolved.visualOrigin,
-            audioOrigin: resolved.audioOrigin,
-          };
+        if (unseenCached.length > 0 && !signal?.aborted) {
+          const pickedCached = unseenCached[Math.floor(Math.random() * unseenCached.length)];
+          const resolved = await resolveResourcesForWord({
+            letter,
+            arabicWord: pickedCached.arabicWord,
+            french: pickedCached.french,
+            manifest,
+            suggestedVisualToken: pickedCached.visualToken,
+            mode,
+            signal,
+            persistWordMetadata: false,
+            wordSource: 'cache',
+          });
+          if (resolved && !signal?.aborted) {
+            seen.add(normalizeArabicKey(resolved.entry.arabicWord));
+            return {
+              word: resolved.entry,
+              usedFallback: false,
+              visualOrigin: resolved.visualOrigin,
+              audioOrigin: resolved.audioOrigin,
+              wordSource: 'cache',
+              visualSource: resolved.visualSource,
+              audioSource: resolved.audioSource,
+            };
+          }
         }
+      } catch {
+        // Ignore cache lookup errors and proceed to online word selection
       }
-    } catch {
-      // Ignore cache lookup errors and proceed to online word selection
     }
-  }
 
-  // Online word discovery (unrestricted vocabulary): select word first, then resolve SVG & audio
-  const controller = new AbortController();
-  const unregisterController = registerGenerationController(controller);
-  const onExternalAbort = () => controller.abort();
-  if (signal) {
-    if (signal.aborted) {
-      unregisterController();
-      return { word: null, usedFallback: false };
+    // Phase 1: Word selection with its own dedicated timeout (does NOT abort Phase 2 SVG/Audio)
+    const selectController = new AbortController();
+    const unregisterSelect = registerGenerationController(selectController);
+    const onExternalAbort = () => selectController.abort();
+    if (signal) {
+      if (signal.aborted) {
+        unregisterSelect();
+        return { word: null, usedFallback: false };
+      }
+      signal.addEventListener('abort', onExternalAbort, { once: true });
     }
-    signal.addEventListener('abort', onExternalAbort, { once: true });
-  }
-  const timeoutId = window.setTimeout(() => controller.abort(), SELECT_WORD_TIMEOUT_MS);
-
-  try {
-    const excludeList = Array.from(seen);
-    if (currentArabicWord) excludeList.push(currentArabicWord);
+    const selectTimeoutId = window.setTimeout(
+      () => selectController.abort(),
+      SELECT_WORD_TIMEOUT_MS
+    );
 
     let payload: ServerSelectWordPayload;
-    if (isFirebaseAiConfigured()) {
-      const fbWord = await selectDynamicWordViaFirebaseAi({
-        letter,
-        excludeWords: excludeList.slice(-45),
-        excludeNormalized: seen,
-        purpose,
-        maxBaseLetters,
-        signal: controller.signal,
-      });
-      payload = {
-        arabicWord: fbWord.arabicWord,
-        french: fbWord.french,
-        suggestedVisualToken: fbWord.suggestedVisualToken,
-        visual: fbWord.visual,
-      };
-    } else {
-      const res = await fetch(resolveLiveApiUrl('/api/alif-live/select-word'), {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Alif-Client-Id': getOrCreateInstallationId(),
-        },
-        body: JSON.stringify({
-          letterId: letter.id,
+    try {
+      const excludeList = Array.from(seen);
+      if (currentArabicWord) excludeList.push(currentArabicWord);
+
+      if (isFirebaseAiConfigured()) {
+        const fbWord = await selectDynamicWordViaFirebaseAi({
+          letter,
+          excludeWords: excludeList.slice(-45),
+          excludeNormalized: seen,
           purpose,
           maxBaseLetters,
-          excludeWords: excludeList.slice(-45),
-        }),
-        signal: controller.signal,
-      });
+          signal: selectController.signal,
+        });
+        payload = {
+          arabicWord: fbWord.arabicWord,
+          french: fbWord.french,
+          suggestedVisualToken: fbWord.suggestedVisualToken,
+          visual: fbWord.visual,
+          modelUsed: fbWord.modelUsed,
+        };
+      } else {
+        const res = await fetch(resolveLiveApiUrl('/api/alif-live/select-word'), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Alif-Client-Id': getOrCreateInstallationId(),
+          },
+          body: JSON.stringify({
+            letterId: letter.id,
+            purpose,
+            maxBaseLetters,
+            excludeWords: excludeList.slice(-45),
+          }),
+          signal: selectController.signal,
+        });
 
-      if (!res.ok) {
-        sharedLiveCooldownUntil = Date.now() + LIVE_FALLBACK_COOLDOWN_MS;
-        throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        payload = (await res.json()) as ServerSelectWordPayload;
+      }
+    } catch (err) {
+      if (signal?.aborted) {
+        return { word: null, usedFallback: false };
+      }
+      const category = classifyFirebaseError(err);
+      const timedOut = selectController.signal.aborted && !signal?.aborted;
+      const reason = getFallbackReasonForError(err, timedOut);
+
+      if (category === 'quota-daily') {
+        reportDailyQuotaExhausted(reason, `selectWord:${scope}`);
+      } else if (category === 'auth') {
+        reportAuthFailure(reason, `selectWord:${scope}`);
+      } else if (category === 'quota-rate' || category === 'network' || timedOut) {
+        reportTemporaryOnlineFailure(reason, {
+          category: timedOut ? 'network' : category,
+          context: `selectWord:${scope}`,
+        });
+      } else {
+        // Punctual validation/model response issue: use local resource for THIS action only
+        logOfflineFallback(
+          `selectWord:${scope}`,
+          reason,
+          category,
+          'Repli ponctuel pour cette action — mode en ligne maintenu'
+        );
       }
 
-      payload = (await res.json()) as ServerSelectWordPayload;
+      return {
+        word: pickStatic(`fallback:${letter.id}`),
+        usedFallback: true,
+        visualOrigin: 'static',
+        audioOrigin: 'static',
+        wordSource: 'static',
+        visualSource: 'static',
+        audioSource: 'static',
+      };
+    } finally {
+      window.clearTimeout(selectTimeoutId);
+      unregisterSelect();
+      if (signal) {
+        signal.removeEventListener('abort', onExternalAbort);
+      }
     }
 
-    if (controller.signal.aborted) {
+    if (signal?.aborted) {
       return { word: null, usedFallback: false };
     }
 
+    // Validate selected word
     const validation = validateDynamicArabicWord(
       payload.arabicWord,
       payload.french,
       letter.letter
     );
     if (!validation.valid) {
-      throw new Error(validation.reason);
+      logOfflineFallback(
+        `validateWord:${scope}`,
+        validation.reason,
+        'unknown',
+        'Repli ponctuel pour cette action — mode en ligne maintenu'
+      );
+      return {
+        word: pickStatic(`fallback:${letter.id}`),
+        usedFallback: true,
+        visualOrigin: 'static',
+        audioOrigin: 'static',
+        wordSource: 'static',
+        visualSource: 'static',
+        audioSource: 'static',
+      };
     }
 
     if (typeof maxBaseLetters === 'number') {
       const baseLen = extractBaseArabicLetters(validation.arabicWord).length;
       if (baseLen < 3 || baseLen > maxBaseLetters) {
-        throw new Error('Longueur de mot hors contrainte exercice');
+        return {
+          word: pickStatic(`fallback:${letter.id}`),
+          usedFallback: true,
+          visualOrigin: 'static',
+          audioOrigin: 'static',
+          wordSource: 'static',
+          visualSource: 'static',
+          audioSource: 'static',
+        };
       }
     }
 
@@ -385,7 +488,7 @@ export async function fetchNextPedagogicalWord(
         ? `${payload.visual.type}:${payload.visual.id}`
         : undefined;
 
-    // Resolve SVG and Audio independently: Static → Persistent Dynamic Cache → On-the-fly Gemini
+    // Phase 2: Resolve SVG & Audio independently (each has its own 15s timeout)
     const resolved = await resolveResourcesForWord({
       letter,
       arabicWord: validation.arabicWord,
@@ -393,16 +496,47 @@ export async function fetchNextPedagogicalWord(
       manifest,
       suggestedVisualToken,
       mode,
-      signal: controller.signal,
+      signal,
       persistWordMetadata: true,
+      wordSource: 'gemini-text',
+      modelUsed: payload.modelUsed,
     });
 
-    if (controller.signal.aborted || signal?.aborted) {
+    if (signal?.aborted) {
       return { word: null, usedFallback: false };
     }
 
     if (!resolved) {
-      throw new Error('Impossible de résoudre les ressources du mot');
+      // Gemini text succeeded, but audio could not be synthesized (e.g., Live WebSocket
+      // incompatible + TTS HTTPS unavailable on Spark and word not in static MP3s).
+      // Use a static local word with native MP3 for THIS action without disabling online mode!
+      const transport = getAudioTransportStatus();
+      const reason =
+        transport.liveWebSocket === 'incompatible' && transport.httpsTts !== 'available'
+          ? 'Audio dynamique indisponible (Live WebSocket incompatible, TTS HTTPS indisponible) — secours MP3 pour cette action'
+          : 'Audio dynamique indisponible pour ce mot — secours MP3 pour cette action';
+
+      logOfflineFallback(
+        `resolveAudio:${scope}`,
+        reason,
+        undefined,
+        'Préférence en ligne maintenue — les mots statiques/en cache restent actifs'
+      );
+
+      // Do NOT downgrade operational status globally when Gemini text itself is healthy
+      if (!isFirebaseAiConfigured()) {
+        markLiveFallbackToMp3('Audio Live indisponible', 'unknown', `resolveAudio:${scope}`);
+      }
+
+      return {
+        word: pickStatic(`fallback:${letter.id}`),
+        usedFallback: true,
+        visualOrigin: 'static',
+        audioOrigin: 'static',
+        wordSource: 'static',
+        visualSource: 'static',
+        audioSource: 'static',
+      };
     }
 
     markLiveAvailable();
@@ -412,29 +546,17 @@ export async function fetchNextPedagogicalWord(
       usedFallback: false,
       visualOrigin: resolved.visualOrigin,
       audioOrigin: resolved.audioOrigin,
+      wordSource: 'gemini-text',
+      visualSource: resolved.visualSource,
+      audioSource: resolved.audioSource,
     };
-  } catch (err) {
-    if (signal?.aborted) {
-      return { word: null, usedFallback: false };
-    }
-    sharedLiveCooldownUntil = Date.now() + LIVE_FALLBACK_COOLDOWN_MS;
-    const category = classifyFirebaseError(err);
-    const reason = getFallbackReasonForError(err, controller.signal.aborted);
-    logOfflineFallback('fetchNextPedagogicalWord', reason, category);
-    markLiveFallbackToMp3(reason);
-    return {
-      word: pickStatic(),
-      usedFallback: true,
-      visualOrigin: 'static',
-      audioOrigin: 'static',
-    };
-  } finally {
-    window.clearTimeout(timeoutId);
-    unregisterController();
-    if (signal) {
-      signal.removeEventListener('abort', onExternalAbort);
-    }
-  }
+  };
+
+  const task = runFetch().finally(() => {
+    inFlightWordFetchByScope.delete(dedupKey);
+  });
+  inFlightWordFetchByScope.set(dedupKey, task);
+  return task;
 }
 
 function shuffleArray<T>(items: T[]): T[] {

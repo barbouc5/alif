@@ -134,14 +134,19 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
           'Priorité automatique : ressources statiques → cache dynamique local → génération à la volée uniquement si manquante.',
       };
     }
+    const recoverySuffix = audioConfig.recoveryCondition
+      ? ` ${audioConfig.recoveryCondition}.`
+      : '';
     return {
-      label: 'Secours MP3 actif',
+      label:
+        audioConfig.operationalState === 'daily_quota_suspended'
+          ? 'Quota journalier atteint — secours MP3'
+          : 'Secours MP3 temporaire actif',
       tone: 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]',
       icon: <WifiOff className="w-4 h-4 text-[#D97706] shrink-0" />,
-      detail:
-        audioConfig.lastFallbackReason
-          ? `Repli automatique vers les fichiers MP3 statiques (${audioConfig.lastFallbackReason}).`
-          : 'Repli automatique vers les fichiers MP3 statiques tant que le service Live est indisponible.',
+      detail: audioConfig.lastFallbackReason
+        ? `Votre choix en ligne est conservé. Repli local temporaire (${audioConfig.lastFallbackReason}).${recoverySuffix}`
+        : `Votre choix en ligne est conservé. Repli temporaire vers les fichiers MP3 statiques.${recoverySuffix}`,
     };
   })();
 

@@ -298,25 +298,22 @@ export async function buildTreasureDeck(params: {
     // Graceful fallback if IndexedDB is unavailable
   }
 
-  // 2. Discover 1-2 fresh dynamic words online (strict Static -> Cache -> Gemini priority)
+  // 2. Discover 1-2 fresh dynamic words sequentially (prevents Free Tier RPM bursts)
   const freshTarget = Math.min(2, Math.max(1, count - chosen.length));
   const randomLetters = shuffleItems(ARABIC_LETTERS).slice(0, freshTarget);
 
-  const liveDiscoveries = await Promise.all(
-    randomLetters.map((letter) =>
-      fetchNextPedagogicalWord({
-        scope: 'treasure-chest',
-        letter,
-        manifest,
-        currentArabicWord: null,
-        purpose: 'drawing',
-        mode: 'gemini-live',
-        signal,
-      }).catch(() => ({ word: null, usedFallback: true as const }))
-    )
-  );
+  for (const letter of randomLetters) {
+    if (signal?.aborted) break;
+    const res = await fetchNextPedagogicalWord({
+      scope: 'treasure-chest',
+      letter,
+      manifest,
+      currentArabicWord: null,
+      purpose: 'drawing',
+      mode: 'gemini-live',
+      signal,
+    }).catch(() => ({ word: null, usedFallback: true as const }));
 
-  for (const res of liveDiscoveries) {
     if (signal?.aborted) break;
     if (res.word && !res.usedFallback) {
       tryAdd({
@@ -324,6 +321,9 @@ export async function buildTreasureDeck(params: {
         visualOrigin: res.visualOrigin ?? 'static',
         audioOrigin: res.audioOrigin ?? 'static',
       });
+    } else if (res.usedFallback) {
+      // Stop additional online calls in this round if service fell back
+      break;
     }
   }
 
