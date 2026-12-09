@@ -5,9 +5,12 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Download,
+  Info,
   LayoutGrid,
   Mic,
   MicOff,
+  RefreshCw,
   RotateCcw,
   Square,
   Star,
@@ -25,12 +28,20 @@ import {
   stopSpeech,
 } from '../utils/soundEngine';
 import {
-  blobToBase64,
-  createOptionalArabicSpeechRecognition,
-  encodePcm16ToWavBlob,
-  evaluateTranscriptLocally,
+  attachNativeSpeechListeners,
+  cancelNativeSpeechListening,
+  checkNativeSpeechCapability,
+  downloadNativeArabicSpeechModel,
+  NativeSpeechCapability,
+  NativeSpeechErrorCode,
+  startNativeSpeechListening,
+  stopNativeSpeechListening,
+} from '../utils/nativeSpeechBridge';
+import {
+  evaluateCandidatesLocally,
+  logAlifVocal,
   PronunciationEvaluationResult,
-  SpeechRecognitionLike,
+  VocalRejectionReason,
 } from '../utils/vocalPronunciation';
 import { ActivityStage } from './ui/ActivityStage';
 import { EdgePullHandle } from './ui/EdgePullHandle';
@@ -39,8 +50,18 @@ import { SlidingPanel } from './ui/SlidingPanel';
 
 type VocalPhase = 'idle' | 'listening' | 'analyzing' | 'result';
 
-const MAX_RECORDING_MS = 3800;
+const MAX_LISTENING_MS = 4500;
 const INITIAL_BARS = [0.18, 0.28, 0.42, 0.55, 0.42, 0.28, 0.18];
+const BAR_WEIGHTS = [0.55, 0.78, 0.94, 1.0, 0.94, 0.78, 0.55];
+
+function mapRmsDbToBars(rmsdB: number): number[] {
+  // Android SpeechRecognizer onRmsChanged typically ranges from ~ -2 dB (silence) to +10 dB (loud voice).
+  const normalized = Math.min(1, Math.max(0, (rmsdB + 2) / 12));
+  return BAR_WEIGHTS.map((weight, idx) => {
+    const jitter = idx % 2 === 0 ? 0.04 : -0.02;
+    return Math.min(1, Math.max(0.16, 0.18 + normalized * 0.82 * weight + jitter * normalized));
+  });
+}
 
 export const TestVocalView: React.FC = () => {
   const { progress, awardStars, markLetterMastered } = useProgress();
@@ -51,6 +72,12 @@ export const TestVocalView: React.FC = () => {
   const [micNotice, setMicNotice] = useState<string | null>(null);
   const [audioBars, setAudioBars] = useState<number[]>(INITIAL_BARS);
 
+  const [capability, setCapability] = useState<NativeSpeechCapability | null>(null);
+  const [isCheckingCapability, setIsCheckingCapability] = useState(true);
+  const [isDownloadingModel, setIsDownloadingModel] = useState(false);
+  const [downloadNotice, setDownloadNotice] = useState<string | null>(null);
+  const [downloadPercent, setDownloadPercent] = useState<number | null>(null);
+
   const [correctCount, setCorrectCount] = useState(0);
   const [attemptsCount, setAttemptsCount] = useState(0);
   const [sessionSolvedIds, setSessionSolvedIds] = useState<string[]>([]);
@@ -58,111 +85,151 @@ export const TestVocalView: React.FC = () => {
 
   const activeLetter: ArabicLetter = ARABIC_LETTERS[selectedIndex] || ARABIC_LETTERS[0];
 
-  const streamRef = useRef<MediaStream | null>(null);
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const rafRef = useRef<number | null>(null);
-  const stopTimeoutRef = useRef<number | null>(null);
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const recorderChunksRef = useRef<BlobPart[]>([]);
-  const pcmChunksRef = useRef<Float32Array[]>([]);
-  const scriptNodeRef = useRef<ScriptProcessorNode | null>(null);
-  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
-  const transcriptRef = useRef<string>('');
-  const peakRmsRef = useRef<number>(0);
-  const activeVoiceFramesRef = useRef<number>(0);
-  const isStoppingRef = useRef<boolean>(false);
   const mountedRef = useRef<boolean>(true);
-  const attemptSeqRef = useRef<number>(0);
   const activeLetterRef = useRef<ArabicLetter>(activeLetter);
+  const capabilityRef = useRef<NativeSpeechCapability | null>(null);
+  const phaseRef = useRef<VocalPhase>('idle');
+  const sessionSeqRef = useRef<number>(0);
+  const activeListeningSessionRef = useRef<number | null>(null);
+  const stopTimerRef = useRef<number | null>(null);
+  const sessionStartedAtRef = useRef<number | null>(null);
+  const peakRmsDbRef = useRef<number | null>(null);
+  const rmsSamplesRef = useRef<number>(0);
+  const speechDetectedRef = useRef<boolean>(false);
+  const sessionSolvedIdsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     activeLetterRef.current = activeLetter;
   }, [activeLetter]);
 
   useEffect(() => {
+    capabilityRef.current = capability;
+  }, [capability]);
+
+  useEffect(() => {
+    phaseRef.current = phase;
+  }, [phase]);
+
+  useEffect(() => {
     void preloadArabicSpeech(activeLetter.arabicName, 'letter');
   }, [activeLetter.arabicName]);
 
-  const cleanupRecordingResources = useCallback(() => {
-    if (stopTimeoutRef.current !== null) {
-      window.clearTimeout(stopTimeoutRef.current);
-      stopTimeoutRef.current = null;
+  const clearStopTimer = useCallback(() => {
+    if (stopTimerRef.current !== null) {
+      window.clearTimeout(stopTimerRef.current);
+      stopTimerRef.current = null;
     }
-    if (rafRef.current !== null) {
-      window.cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    }
-    if (recognitionRef.current) {
-      try {
-        recognitionRef.current.abort();
-      } catch {
-        // Ignore
-      }
-      recognitionRef.current = null;
-    }
-    if (scriptNodeRef.current) {
-      try {
-        scriptNodeRef.current.disconnect();
-      } catch {
-        // Ignore
-      }
-      scriptNodeRef.current.onaudioprocess = null;
-      scriptNodeRef.current = null;
-    }
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => {
-        try {
-          track.stop();
-        } catch {
-          // Ignore
-        }
-      });
-      streamRef.current = null;
-    }
-    if (audioCtxRef.current) {
-      const ctxToClose = audioCtxRef.current;
-      audioCtxRef.current = null;
-      ctxToClose.close().catch(() => {});
-    }
-    mediaRecorderRef.current = null;
-    setAudioBars(INITIAL_BARS);
   }, []);
 
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-      cleanupRecordingResources();
-      stopSpeech();
-      recorderChunksRef.current = [];
-      pcmChunksRef.current = [];
-    };
-  }, [cleanupRecordingResources]);
+  const invalidateActiveSession = useCallback(() => {
+    clearStopTimer();
+    sessionSeqRef.current += 1;
+    activeListeningSessionRef.current = null;
+    setAudioBars(INITIAL_BARS);
+    void cancelNativeSpeechListening();
+  }, [clearStopTimer]);
+
+  const refreshCapability = useCallback(async () => {
+    setIsCheckingCapability(true);
+    const cap = await checkNativeSpeechCapability();
+    if (!mountedRef.current) return cap;
+
+    setCapability(cap);
+    capabilityRef.current = cap;
+    setIsCheckingCapability(false);
+
+    if (cap.status === 'ready') {
+      setDownloadNotice(null);
+      setDownloadPercent(null);
+      setIsDownloadingModel(false);
+    }
+
+    const currentLetter = activeLetterRef.current;
+    const capRejection: VocalRejectionReason =
+      cap.status === 'ready'
+        ? 'none'
+        : cap.status === 'model_download_required' || cap.status === 'model_downloading'
+        ? 'model_download_required'
+        : cap.status === 'language_unsupported'
+        ? 'language_unavailable'
+        : cap.status === 'unsupported_android_version'
+        ? 'unsupported_android_version'
+        : 'engine_unavailable';
+
+    logAlifVocal({
+      event: 'vocal_capability_check',
+      attemptSeq: sessionSeqRef.current,
+      expectedLetter: {
+        id: currentLetter.id,
+        letter: currentLetter.letter,
+        arabicName: currentLetter.arabicName,
+        nameFr: currentLetter.nameFr,
+      },
+      engine: cap.supported ? 'android_on_device_speech_recognizer' : 'none',
+      androidApiLevel: cap.apiLevel,
+      locale: cap.locale,
+      capabilityStatus: cap.status,
+      referenceAudio: {
+        source: 'static_mp3_kore_playback_only',
+        usedForComparison: false,
+      },
+      session: {
+        durationMs: 0,
+        peakRmsDb: null,
+        rmsSamples: 0,
+        speechDetected: false,
+      },
+      recognition: {
+        candidateCount: 0,
+        topConfidence: null,
+        matchedRank: null,
+        matchedConfidence: null,
+        ambiguous: false,
+        androidErrorCode: null,
+      },
+      outcome: {
+        status: 'uncertain',
+        rejectionReason: capRejection,
+      },
+      processingDurationMs: 0,
+      privacy: {
+        strictlyOnDevice: true,
+        externalNetworkDependency: false,
+        geminiQuotaDependency: false,
+      },
+    });
+
+    return cap;
+  }, []);
 
   const applyEvaluationResult = useCallback(
-    (result: PronunciationEvaluationResult, targetLetter: ArabicLetter, attemptSeq: number) => {
-      if (!mountedRef.current || attemptSeq !== attemptSeqRef.current) return;
+    (result: PronunciationEvaluationResult, targetLetter: ArabicLetter, sessionId: number) => {
+      if (!mountedRef.current || sessionId !== sessionSeqRef.current) return;
       setEvaluation(result);
       setPhase('result');
+      setAudioBars(INITIAL_BARS);
 
       if (result.status === 'correct') {
         playSoundEffect('success', progress.soundEnabled);
         speakFrenchAudio('enc_vocal_success', { enabled: progress.soundEnabled });
         setCorrectCount((prev) => prev + 1);
         setAttemptsCount((prev) => prev + 1);
-        setSessionSolvedIds((prev) => {
-          if (prev.includes(targetLetter.id)) return prev;
+
+        if (!sessionSolvedIdsRef.current.has(targetLetter.id)) {
+          sessionSolvedIdsRef.current.add(targetLetter.id);
+          setSessionSolvedIds((prev) =>
+            prev.includes(targetLetter.id) ? prev : [...prev, targetLetter.id]
+          );
           awardStars(2, `Prononciation réussie : ${targetLetter.nameFr}`);
           markLetterMastered(targetLetter.id);
-          return [...prev, targetLetter.id];
-        });
+        }
       } else if (result.status === 'incorrect') {
         playSoundEffect('tryAgain', progress.soundEnabled);
         speakFrenchRetry({ enabled: progress.soundEnabled });
         setAttemptsCount((prev) => prev + 1);
       } else {
         playSoundEffect('pop', progress.soundEnabled);
-        if (result.source === 'vad') {
+        if (result.source === 'system') {
           speakFrenchAudio('retry_vocal_uncertain', { enabled: progress.soundEnabled });
         }
       }
@@ -170,404 +237,422 @@ export const TestVocalView: React.FC = () => {
     [awardStars, markLetterMastered, progress.soundEnabled]
   );
 
-  const finalizeAndEvaluate = useCallback(
-    async (recordedBlob: Blob | null, targetLetter: ArabicLetter, attemptSeq: number) => {
-      const capturedTranscript = transcriptRef.current.trim();
-      const peakRms = peakRmsRef.current;
-      const activeFrames = activeVoiceFramesRef.current;
+  // Initial capability detection + native event subscriptions + lifecycle cleanup
+  useEffect(() => {
+    mountedRef.current = true;
+    void refreshCapability();
 
-      recorderChunksRef.current = [];
-      pcmChunksRef.current = [];
-      transcriptRef.current = '';
+    const detachListeners = attachNativeSpeechListeners({
+      onState: (ev) => {
+        if (!mountedRef.current || ev.sessionId !== activeListeningSessionRef.current) return;
+        if (ev.state === 'speech_started') {
+          speechDetectedRef.current = true;
+        } else if (ev.state === 'speech_ended') {
+          clearStopTimer();
+          setPhase('analyzing');
+          setAudioBars(INITIAL_BARS);
+        }
+      },
+      onRms: (ev) => {
+        if (!mountedRef.current || ev.sessionId !== activeListeningSessionRef.current) return;
+        if (phaseRef.current !== 'listening') return;
+        rmsSamplesRef.current += 1;
+        if (peakRmsDbRef.current === null || ev.rmsdB > peakRmsDbRef.current) {
+          peakRmsDbRef.current = Number(ev.rmsdB.toFixed(2));
+        }
+        setAudioBars(mapRmsDbToBars(ev.rmsdB));
+      },
+      onResult: (ev) => {
+        if (!mountedRef.current || ev.sessionId !== activeListeningSessionRef.current) return;
+        clearStopTimer();
+        activeListeningSessionRef.current = null;
 
-      if (!mountedRef.current || attemptSeq !== attemptSeqRef.current) return;
+        const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        const sessionDurationMs =
+          sessionStartedAtRef.current !== null ? Math.max(0, Math.round(now - sessionStartedAtRef.current)) : 0;
+        const evalStart = now;
 
-      if ((peakRms < 0.015 || activeFrames < 2) && !capturedTranscript) {
-        applyEvaluationResult(
-          {
-            status: 'uncertain',
-            heardSummary: 'Aucun son clair détecté dans le micro.',
-            tipFr: 'Rapproche-toi du micro et prononce bien fort.',
-            source: 'vad',
-          },
-          targetLetter,
-          attemptSeq
+        const targetLetter = activeLetterRef.current;
+        const cap = capabilityRef.current;
+        const outcome = evaluateCandidatesLocally(ev.transcripts || [], ev.confidences, targetLetter);
+
+        const evalDurationMs = Math.max(
+          0,
+          Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - evalStart)
         );
-        return;
-      }
 
-      const isOnline = typeof navigator === 'undefined' ? true : navigator.onLine !== false;
-      if (!isOnline) {
-        if (capturedTranscript) {
-          const localStatus = evaluateTranscriptLocally(capturedTranscript, targetLetter);
-          applyEvaluationResult(
-            {
-              status: localStatus,
-              heardSummary:
-                localStatus === 'correct'
-                  ? `Bravo ! Tu as bien prononcé « ${targetLetter.nameFr} ».`
-                  : localStatus === 'incorrect'
-                  ? 'Ce son ressemble à une autre lettre.'
+        logAlifVocal({
+          event: 'vocal_attempt_result',
+          attemptSeq: ev.sessionId,
+          expectedLetter: {
+            id: targetLetter.id,
+            letter: targetLetter.letter,
+            arabicName: targetLetter.arabicName,
+            nameFr: targetLetter.nameFr,
+          },
+          engine: 'android_on_device_speech_recognizer',
+          androidApiLevel: cap?.apiLevel ?? null,
+          locale: cap?.locale ?? 'ar-SA',
+          capabilityStatus: cap?.status ?? 'ready',
+          referenceAudio: {
+            source: 'static_mp3_kore_playback_only',
+            usedForComparison: false,
+          },
+          session: {
+            durationMs: sessionDurationMs,
+            peakRmsDb: peakRmsDbRef.current,
+            rmsSamples: rmsSamplesRef.current,
+            speechDetected: speechDetectedRef.current || outcome.candidateCount > 0,
+          },
+          recognition: {
+            candidateCount: outcome.candidateCount,
+            topConfidence: outcome.topConfidence,
+            matchedRank: outcome.matchedRank,
+            matchedConfidence: outcome.matchedConfidence,
+            ambiguous: outcome.ambiguous,
+            androidErrorCode: null,
+          },
+          outcome: {
+            status: outcome.status,
+            rejectionReason: outcome.rejectionReason,
+          },
+          processingDurationMs: evalDurationMs,
+          privacy: {
+            strictlyOnDevice: true,
+            externalNetworkDependency: false,
+            geminiQuotaDependency: false,
+          },
+        });
+
+        const result: PronunciationEvaluationResult =
+          outcome.status === 'correct'
+            ? {
+                status: 'correct',
+                heardSummary: `Bravo ! Tu as bien prononcé « ${targetLetter.nameFr} ».`,
+                tipFr: 'Continue !',
+                source: 'native-on-device',
+              }
+            : outcome.status === 'incorrect'
+            ? {
+                status: 'incorrect',
+                heardSummary: 'Ce son ressemble à une autre lettre arabe.',
+                tipFr: 'Écoute la lettre puis essaie à nouveau.',
+                source: 'native-on-device',
+              }
+            : {
+                status: 'uncertain',
+                heardSummary: outcome.ambiguous
+                  ? 'La prononciation était un peu hésitante.'
                   : 'Je n’ai pas bien reconnu la lettre.',
-              tipFr:
-                localStatus === 'correct'
-                  ? 'Continue !'
-                  : 'Écoute la lettre puis réessaie.',
-              source: 'local',
-            },
-            targetLetter,
-            attemptSeq
+                tipFr: 'Rapproche-toi du micro et prononce clairement.',
+                source: 'native-on-device',
+              };
+
+        applyEvaluationResult(result, targetLetter, ev.sessionId);
+      },
+      onError: (ev) => {
+        if (!mountedRef.current || ev.sessionId !== activeListeningSessionRef.current) return;
+        clearStopTimer();
+        activeListeningSessionRef.current = null;
+        setAudioBars(INITIAL_BARS);
+
+        const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        const sessionDurationMs =
+          sessionStartedAtRef.current !== null ? Math.max(0, Math.round(now - sessionStartedAtRef.current)) : 0;
+        const targetLetter = activeLetterRef.current;
+        const cap = capabilityRef.current;
+
+        const mappedRejection = mapErrorToRejectionReason(ev.code);
+
+        logAlifVocal({
+          event:
+            ev.code === 'no_speech' || ev.code === 'no_match'
+              ? 'vocal_attempt_result'
+              : 'vocal_technical_error',
+          attemptSeq: ev.sessionId,
+          expectedLetter: {
+            id: targetLetter.id,
+            letter: targetLetter.letter,
+            arabicName: targetLetter.arabicName,
+            nameFr: targetLetter.nameFr,
+          },
+          engine: 'android_on_device_speech_recognizer',
+          androidApiLevel: cap?.apiLevel ?? null,
+          locale: cap?.locale ?? 'ar-SA',
+          capabilityStatus: cap?.status ?? 'unknown',
+          referenceAudio: {
+            source: 'static_mp3_kore_playback_only',
+            usedForComparison: false,
+          },
+          session: {
+            durationMs: sessionDurationMs,
+            peakRmsDb: peakRmsDbRef.current,
+            rmsSamples: rmsSamplesRef.current,
+            speechDetected: speechDetectedRef.current,
+          },
+          recognition: {
+            candidateCount: 0,
+            topConfidence: null,
+            matchedRank: null,
+            matchedConfidence: null,
+            ambiguous: false,
+            androidErrorCode: typeof ev.androidErrorCode === 'number' ? ev.androidErrorCode : null,
+          },
+          outcome: {
+            status: 'uncertain',
+            rejectionReason: mappedRejection,
+          },
+          processingDurationMs: 0,
+          privacy: {
+            strictlyOnDevice: true,
+            externalNetworkDependency: false,
+            geminiQuotaDependency: false,
+          },
+        });
+
+        // Distinct handling: technical/model/permission issues NEVER look like a wrong pronunciation
+        if (ev.code === 'permission_denied') {
+          setPhase('idle');
+          setMicNotice('Autorisation du microphone refusée. Active le micro dans les réglages Android.');
+          return;
+        }
+
+        if (ev.code === 'language_unavailable' || ev.code === 'language_not_supported') {
+          setPhase('idle');
+          const nextStatus =
+            ev.code === 'language_unavailable' && (cap?.apiLevel ?? 0) >= 33
+              ? 'model_download_required'
+              : 'language_unsupported';
+          setCapability((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  status: nextStatus,
+                  supported: false,
+                  canDownloadModel: nextStatus === 'model_download_required',
+                }
+              : prev
           );
           return;
         }
 
-        applyEvaluationResult(
-          {
-            status: 'uncertain',
-            heardSummary: 'Mode hors ligne sur cet appareil.',
-            tipFr: 'Écoute la lettre pour comparer, ou connecte le Wi-Fi.',
-            source: 'local',
-          },
-          targetLetter,
-          attemptSeq
+        if (ev.code === 'no_speech' || ev.code === 'timeout') {
+          applyEvaluationResult(
+            {
+              status: 'uncertain',
+              heardSummary: 'Aucun son clair détecté dans le micro.',
+              tipFr: 'Rapproche-toi du micro et prononce bien fort.',
+              source: 'system',
+            },
+            targetLetter,
+            ev.sessionId
+          );
+          return;
+        }
+
+        if (ev.code === 'no_match') {
+          applyEvaluationResult(
+            {
+              status: 'uncertain',
+              heardSummary: 'Je n’ai pas réussi à reconnaître la lettre.',
+              tipFr: 'Écoute la lettre puis prononce-la clairement.',
+              source: 'native-on-device',
+            },
+            targetLetter,
+            ev.sessionId
+          );
+          return;
+        }
+
+        setPhase('idle');
+        setMicNotice(
+          ev.code === 'recognizer_busy'
+            ? 'Le moteur vocal est momentanément occupé. Patiente une seconde puis réessaie.'
+            : 'Le moteur vocal local a rencontré une erreur technique. Aucune erreur n’est comptée.'
         );
-        return;
-      }
+      },
+      onDownloadProgress: (ev) => {
+        if (!mountedRef.current) return;
+        if (typeof ev.percent === 'number' && ev.percent >= 0 && ev.percent <= 100) {
+          setDownloadPercent(ev.percent);
+        }
+      },
+    });
 
-      if (recordedBlob && recordedBlob.size > 200) {
-        try {
-          const audioBase64 = await blobToBase64(recordedBlob);
-          const mimeType = recordedBlob.type || 'audio/wav';
-
-          const controller = new AbortController();
-          const timeoutId = window.setTimeout(() => controller.abort(), 12_000);
-          try {
-            const res = await fetch('/api/evaluate-pronunciation', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                audioBase64,
-                mimeType,
-                letter: targetLetter.letter,
-                arabicName: targetLetter.arabicName,
-                nameFr: targetLetter.nameFr,
-                phonetic: targetLetter.phonetic,
-              }),
-              signal: controller.signal,
-            });
-
-            if (res.ok) {
-              const data = (await res.json()) as {
-                status?: 'correct' | 'incorrect' | 'uncertain';
-                heardSummary?: string;
-                tipFr?: string;
-              };
-              const normalizedStatus =
-                data.status === 'correct' ||
-                data.status === 'incorrect' ||
-                data.status === 'uncertain'
-                  ? data.status
-                  : 'uncertain';
-
-              applyEvaluationResult(
-                {
-                  status: normalizedStatus,
-                  heardSummary: data.heardSummary || '',
-                  tipFr: data.tipFr || '',
-                  source: 'server',
-                },
-                targetLetter,
-                attemptSeq
-              );
-              return;
-            }
-          } finally {
-            window.clearTimeout(timeoutId);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        if (activeListeningSessionRef.current !== null) {
+          invalidateActiveSession();
+          if (mountedRef.current) {
+            setPhase('idle');
           }
-        } catch {
-          // Fall through
+        }
+      } else if (document.visibilityState === 'visible') {
+        const currentCap = capabilityRef.current;
+        if (
+          currentCap &&
+          (currentCap.status === 'model_download_required' ||
+            currentCap.status === 'model_downloading' ||
+            currentCap.status === 'language_unsupported')
+        ) {
+          void refreshCapability();
         }
       }
+    };
 
-      if (capturedTranscript) {
-        const localStatus = evaluateTranscriptLocally(capturedTranscript, targetLetter);
-        applyEvaluationResult(
-          {
-            status: localStatus,
-            heardSummary:
-              localStatus === 'correct'
-                ? `Bravo ! Tu as bien prononcé « ${targetLetter.nameFr} ».`
-                : 'Résultat vérifié localement.',
-            tipFr: localStatus === 'correct' ? '' : 'Écoute puis recommence.',
-            source: 'local',
-          },
-          targetLetter,
-          attemptSeq
-        );
-        return;
-      }
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
-      applyEvaluationResult(
-        {
-          status: 'uncertain',
-          heardSummary: 'L’analyse vocale n’a pas pu se terminer.',
-          tipFr: 'Aucune erreur comptée ! Réessaie.',
-          source: 'local',
-        },
-        targetLetter,
-        attemptSeq
-      );
-    },
-    [applyEvaluationResult]
-  );
+    return () => {
+      mountedRef.current = false;
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      detachListeners();
+      invalidateActiveSession();
+      stopSpeech();
+    };
+  }, [applyEvaluationResult, clearStopTimer, invalidateActiveSession, refreshCapability]);
 
-  const stopRecordingAndAnalyze = useCallback(() => {
-    if (isStoppingRef.current) return;
-    isStoppingRef.current = true;
-
-    const targetLetter = activeLetterRef.current;
-    const attemptSeq = attemptSeqRef.current;
-    const sampleRate = audioCtxRef.current?.sampleRate || 16000;
-    const activeRecorder = mediaRecorderRef.current;
-
-    if (stopTimeoutRef.current !== null) {
-      window.clearTimeout(stopTimeoutRef.current);
-      stopTimeoutRef.current = null;
-    }
-    if (rafRef.current !== null) {
-      window.cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    }
-
-    if (recognitionRef.current) {
-      try {
-        recognitionRef.current.stop();
-      } catch {
-        // Ignore
-      }
-    }
-
+  const stopListening = useCallback(() => {
+    const activeId = activeListeningSessionRef.current;
+    if (activeId === null) return;
+    clearStopTimer();
     setPhase('analyzing');
+    setAudioBars(INITIAL_BARS);
+    void stopNativeSpeechListening(activeId);
+  }, [clearStopTimer]);
 
-    if (activeRecorder && activeRecorder.state !== 'inactive') {
-      const mimeType = activeRecorder.mimeType || 'audio/webm';
-      let finished = false;
-      let fallbackTimer: number | null = null;
-
-      const completeStop = () => {
-        if (finished) return;
-        finished = true;
-        if (fallbackTimer !== null) {
-          window.clearTimeout(fallbackTimer);
-          fallbackTimer = null;
-        }
-        const blob =
-          recorderChunksRef.current.length > 0
-            ? new Blob(recorderChunksRef.current, { type: mimeType })
-            : pcmChunksRef.current.length > 0
-            ? encodePcm16ToWavBlob(pcmChunksRef.current, sampleRate)
-            : null;
-        cleanupRecordingResources();
-        void finalizeAndEvaluate(blob, targetLetter, attemptSeq);
-      };
-
-      activeRecorder.onstop = completeStop;
-      fallbackTimer = window.setTimeout(completeStop, 650);
-
-      try {
-        activeRecorder.stop();
-        return;
-      } catch {
-        finished = true;
-        if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
-      }
-    }
-
-    const wavBlob =
-      pcmChunksRef.current.length > 0
-        ? encodePcm16ToWavBlob(pcmChunksRef.current, sampleRate)
-        : null;
-    cleanupRecordingResources();
-    void finalizeAndEvaluate(wavBlob, targetLetter, attemptSeq);
-  }, [cleanupRecordingResources, finalizeAndEvaluate]);
-
-  const startRecording = useCallback(async () => {
+  const startListening = useCallback(async () => {
     if (phase === 'listening' || phase === 'analyzing') return;
 
+    const currentCap = capabilityRef.current;
+    if (!currentCap || !currentCap.supported || currentCap.status !== 'ready') {
+      return;
+    }
+
     stopSpeech();
-    attemptSeqRef.current += 1;
+    clearStopTimer();
+    sessionSeqRef.current += 1;
+    const sessionId = sessionSeqRef.current;
+
     setMicNotice(null);
     setEvaluation(null);
-    recorderChunksRef.current = [];
-    pcmChunksRef.current = [];
-    transcriptRef.current = '';
-    peakRmsRef.current = 0;
-    activeVoiceFramesRef.current = 0;
-    isStoppingRef.current = false;
-
-    if (
-      typeof navigator === 'undefined' ||
-      !navigator.mediaDevices ||
-      !navigator.mediaDevices.getUserMedia
-    ) {
-      setMicNotice('Le microphone n’est pas accessible sur ce navigateur.');
-      return;
-    }
-
-    let stream: MediaStream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
-      });
-    } catch (err) {
-      const errName = err instanceof Error ? err.name : '';
-      if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
-        setMicNotice('Autorisation du microphone refusée. Active le micro dans les réglages.');
-      } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
-        setMicNotice('Aucun microphone détecté sur cet appareil.');
-      } else {
-        setMicNotice('Impossible d’ouvrir le microphone pour le moment.');
-      }
-      return;
-    }
-
-    if (!mountedRef.current) {
-      stream.getTracks().forEach((t) => t.stop());
-      return;
-    }
-
-    streamRef.current = stream;
+    setAudioBars(INITIAL_BARS);
+    peakRmsDbRef.current = null;
+    rmsSamplesRef.current = 0;
+    speechDetectedRef.current = false;
+    sessionStartedAtRef.current =
+      typeof performance !== 'undefined' ? performance.now() : Date.now();
+    activeListeningSessionRef.current = sessionId;
     setPhase('listening');
 
-    const AudioCtxCtor =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const startRes = await startNativeSpeechListening({
+      sessionId,
+      locale: currentCap.locale || 'ar-SA',
+    });
 
-    let usePcmFallback = typeof MediaRecorder === 'undefined';
-
-    if (AudioCtxCtor) {
-      try {
-        const ctx = new AudioCtxCtor();
-        audioCtxRef.current = ctx;
-        if (ctx.state === 'suspended') {
-          await ctx.resume().catch(() => {});
-        }
-        const source = ctx.createMediaStreamSource(stream);
-        const analyser = ctx.createAnalyser();
-        analyser.fftSize = 256;
-        source.connect(analyser);
-
-        const timeData = new Uint8Array(analyser.fftSize);
-        const freqData = new Uint8Array(analyser.frequencyBinCount);
-
-        const updateMeter = () => {
-          if (!mountedRef.current || !audioCtxRef.current) return;
-          analyser.getByteTimeDomainData(timeData);
-          let sumSq = 0;
-          for (let i = 0; i < timeData.length; i++) {
-            const norm = (timeData[i] - 128) / 128;
-            sumSq += norm * norm;
-          }
-          const rms = Math.sqrt(sumSq / timeData.length);
-          if (rms > peakRmsRef.current) peakRmsRef.current = rms;
-          if (rms > 0.022) activeVoiceFramesRef.current += 1;
-
-          analyser.getByteFrequencyData(freqData);
-          const nextBars = Array.from({ length: 7 }, (_, barIdx) => {
-            const binStart = 2 + barIdx * 3;
-            const val =
-              ((freqData[binStart] || 0) +
-                (freqData[binStart + 1] || 0) +
-                (freqData[binStart + 2] || 0)) /
-              (3 * 255);
-            return Math.min(1, Math.max(0.16, val * 1.65 + rms * 1.4));
-          });
-          setAudioBars(nextBars);
-
-          rafRef.current = window.requestAnimationFrame(updateMeter);
-        };
-        rafRef.current = window.requestAnimationFrame(updateMeter);
-
-        if (typeof ctx.createScriptProcessor === 'function') {
-          const proc = ctx.createScriptProcessor(4096, 1, 1);
-          const muteGain = ctx.createGain();
-          muteGain.gain.value = 0;
-          proc.onaudioprocess = (ev) => {
-            if (isStoppingRef.current) return;
-            const input = ev.inputBuffer.getChannelData(0);
-            pcmChunksRef.current.push(new Float32Array(input));
-          };
-          source.connect(proc);
-          proc.connect(muteGain);
-          muteGain.connect(ctx.destination);
-          scriptNodeRef.current = proc;
-        }
-      } catch {
-        // Ignore meter setup failures
-      }
+    if (!mountedRef.current || activeListeningSessionRef.current !== sessionId) {
+      return;
     }
 
-    if (!usePcmFallback) {
-      try {
-        const preferredTypes = [
-          'audio/webm;codecs=opus',
-          'audio/webm',
-          'audio/mp4',
-          'audio/ogg;codecs=opus',
-        ];
-        const chosenMime = preferredTypes.find(
-          (t) => typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported(t)
-        );
-        const recorder = chosenMime
-          ? new MediaRecorder(stream, { mimeType: chosenMime })
-          : new MediaRecorder(stream);
+    if (!startRes.started) {
+      activeListeningSessionRef.current = null;
+      setPhase('idle');
+      setAudioBars(INITIAL_BARS);
 
-        recorder.ondataavailable = (ev) => {
-          if (ev.data && ev.data.size > 0) {
-            recorderChunksRef.current.push(ev.data);
-          }
-        };
-        recorder.start(250);
-        mediaRecorderRef.current = recorder;
-      } catch {
-        usePcmFallback = true;
-        mediaRecorderRef.current = null;
+      const errCode: NativeSpeechErrorCode = startRes.code || 'engine_error';
+      const targetLetter = activeLetterRef.current;
+
+      logAlifVocal({
+        event: 'vocal_technical_error',
+        attemptSeq: sessionId,
+        expectedLetter: {
+          id: targetLetter.id,
+          letter: targetLetter.letter,
+          arabicName: targetLetter.arabicName,
+          nameFr: targetLetter.nameFr,
+        },
+        engine: 'android_on_device_speech_recognizer',
+        androidApiLevel: currentCap.apiLevel,
+        locale: currentCap.locale,
+        capabilityStatus: currentCap.status,
+        referenceAudio: {
+          source: 'static_mp3_kore_playback_only',
+          usedForComparison: false,
+        },
+        session: {
+          durationMs: 0,
+          peakRmsDb: null,
+          rmsSamples: 0,
+          speechDetected: false,
+        },
+        recognition: {
+          candidateCount: 0,
+          topConfidence: null,
+          matchedRank: null,
+          matchedConfidence: null,
+          ambiguous: false,
+          androidErrorCode: null,
+        },
+        outcome: {
+          status: 'uncertain',
+          rejectionReason: mapErrorToRejectionReason(errCode),
+        },
+        processingDurationMs: 0,
+        privacy: {
+          strictlyOnDevice: true,
+          externalNetworkDependency: false,
+          geminiQuotaDependency: false,
+        },
+      });
+
+      if (errCode === 'permission_denied') {
+        setMicNotice('Autorisation du microphone refusée. Active le micro dans les réglages Android.');
+      } else if (errCode === 'engine_unavailable' || errCode === 'unsupported_android_version') {
+        void refreshCapability();
+      } else {
+        setMicNotice('Impossible de démarrer le moteur vocal local pour le moment.');
       }
+      return;
     }
 
-    const recognition = createOptionalArabicSpeechRecognition();
-    if (recognition) {
-      recognitionRef.current = recognition;
-      recognition.onresult = (ev) => {
-        try {
-          const first = ev.results?.[0]?.[0]?.transcript;
-          if (first) transcriptRef.current = first;
-        } catch {
-          // Ignore
-        }
-      };
-      recognition.onerror = () => {};
-      try {
-        recognition.start();
-      } catch {
-        recognitionRef.current = null;
+    stopTimerRef.current = window.setTimeout(() => {
+      if (activeListeningSessionRef.current === sessionId) {
+        stopListening();
       }
-    }
+    }, MAX_LISTENING_MS);
+  }, [clearStopTimer, phase, refreshCapability, stopListening]);
 
-    stopTimeoutRef.current = window.setTimeout(() => {
-      stopRecordingAndAnalyze();
-    }, MAX_RECORDING_MS);
-  }, [phase, stopRecordingAndAnalyze]);
+  const handleDownloadModel = useCallback(async () => {
+    if (isDownloadingModel) return;
+    setIsDownloadingModel(true);
+    setDownloadPercent(null);
+    setDownloadNotice('Demande de téléchargement du modèle arabe hors ligne envoyée à Android…');
+
+    const res = await downloadNativeArabicSpeechModel(capabilityRef.current?.locale || 'ar-SA');
+    if (!mountedRef.current) return;
+
+    if (res.status === 'completed') {
+      setIsDownloadingModel(false);
+      setDownloadNotice('Modèle arabe hors ligne téléchargé ! Vérification en cours…');
+      await refreshCapability();
+    } else if (res.status === 'scheduled') {
+      setIsDownloadingModel(false);
+      setDownloadNotice(
+        'Le téléchargement du pack vocal arabe hors ligne est planifié par Android. Une fois terminé, appuie sur « Vérifier à nouveau ».'
+      );
+      setCapability((prev) => (prev ? { ...prev, status: 'model_downloading' } : prev));
+    } else {
+      setIsDownloadingModel(false);
+      setDownloadNotice(
+        'Impossible de lancer le téléchargement automatique. Tu peux installer le pack Arabe dans les réglages Android (Reconnaissance vocale hors connexion), puis vérifier à nouveau.'
+      );
+    }
+  }, [isDownloadingModel, refreshCapability]);
 
   const handleMicToggle = () => {
     if (phase === 'listening') {
-      stopRecordingAndAnalyze();
+      stopListening();
     } else if (phase !== 'analyzing') {
-      void startRecording();
+      void startListening();
     }
   };
 
@@ -579,9 +664,10 @@ export const TestVocalView: React.FC = () => {
   };
 
   const handleSelectLetter = (index: number, closeDrawer = false) => {
-    attemptSeqRef.current += 1;
-    if (phase === 'listening' || phase === 'analyzing') {
-      cleanupRecordingResources();
+    if (phase === 'listening' || phase === 'analyzing' || activeListeningSessionRef.current !== null) {
+      invalidateActiveSession();
+    } else {
+      sessionSeqRef.current += 1;
     }
     setSelectedIndex(index);
     setPhase('idle');
@@ -598,10 +684,7 @@ export const TestVocalView: React.FC = () => {
   };
 
   const handleRestartTest = () => {
-    attemptSeqRef.current += 1;
-    if (phase === 'listening' || phase === 'analyzing') {
-      cleanupRecordingResources();
-    }
+    invalidateActiveSession();
     setPhase('idle');
     setEvaluation(null);
     setMicNotice(null);
@@ -609,17 +692,18 @@ export const TestVocalView: React.FC = () => {
   };
 
   const handleResetScore = () => {
-    attemptSeqRef.current += 1;
-    if (phase === 'listening' || phase === 'analyzing') {
-      cleanupRecordingResources();
-    }
+    invalidateActiveSession();
+    sessionSolvedIdsRef.current.clear();
     setCorrectCount(0);
     setAttemptsCount(0);
     setSessionSolvedIds([]);
     setEvaluation(null);
+    setMicNotice(null);
     setPhase('idle');
     playSoundEffect('pop', progress.soundEnabled);
   };
+
+  const isEngineReady = Boolean(capability?.supported && capability.status === 'ready');
 
   return (
     <ActivityStage
@@ -732,17 +816,111 @@ export const TestVocalView: React.FC = () => {
                   <Volume2 className="w-4 h-4 shrink-0" />
                   <span>Écouter</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={handleRestartTest}
-                  className="min-h-[46px] px-3.5 rounded-xl bg-[#F8FAFC] hover:bg-[#EEF2F6] border border-[#CBD5E1] text-[#334155] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5"
-                >
-                  <RotateCcw className="w-4 h-4 shrink-0" />
-                  <span>Recommencer</span>
-                </button>
+                {isEngineReady && (
+                  <button
+                    type="button"
+                    onClick={handleRestartTest}
+                    className="min-h-[46px] px-3.5 rounded-xl bg-[#F8FAFC] hover:bg-[#EEF2F6] border border-[#CBD5E1] text-[#334155] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5"
+                  >
+                    <RotateCcw className="w-4 h-4 shrink-0" />
+                    <span>Recommencer</span>
+                  </button>
+                )}
               </div>
             </div>
           </div>
+
+          {/* Capability / Model Status Banners */}
+          {!isCheckingCapability && capability && !isEngineReady && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="w-full bg-[#F0F9FF] border border-[#BAE6FD] rounded-2xl p-3.5 flex flex-col gap-2.5 text-left text-xs sm:text-sm text-[#0C4A6E]"
+            >
+              <div className="flex items-start gap-2.5">
+                <Info className="w-5 h-5 text-[#0284C7] shrink-0 mt-0.5" />
+                <div className="flex-1 space-y-1">
+                  {capability.status === 'model_download_required' ? (
+                    <>
+                      <p className="font-bold text-[#075985]">
+                        Modèle vocal arabe hors ligne à télécharger
+                      </p>
+                      <p>
+                        Pour valider la prononciation 100 % hors ligne sans envoyer ta voix sur
+                        Internet, Android doit télécharger le pack vocal arabe sur cet appareil.
+                      </p>
+                    </>
+                  ) : capability.status === 'model_downloading' ? (
+                    <>
+                      <p className="font-bold text-[#075985]">
+                        Téléchargement du modèle arabe en cours
+                        {downloadPercent !== null ? ` (${downloadPercent} %)` : '…'}
+                      </p>
+                      <p>
+                        {downloadNotice ||
+                          'Le pack vocal arabe hors ligne est en cours d’installation par Android.'}
+                      </p>
+                    </>
+                  ) : capability.status === 'language_unsupported' ? (
+                    <>
+                      <p className="font-bold text-[#075985]">
+                        Pack vocal arabe hors ligne non disponible sur cet appareil
+                      </p>
+                      <p>
+                        Tu peux installer la langue Arabe dans les réglages Android (Reconnaissance
+                        vocale hors connexion), ou t’entraîner librement avec le bouton « Écouter ».
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-bold text-[#075985]">
+                        Évaluation vocale hors ligne non disponible sur cet appareil
+                      </p>
+                      <p>
+                        La reconnaissance vocale strictement locale nécessite un appareil Android 12
+                        ou supérieur équipé d’un moteur vocal sur appareil. Tu peux continuer à
+                        choisir chaque lettre, écouter la prononciation et t’entraîner à voix haute !
+                      </p>
+                    </>
+                  )}
+                  {downloadNotice && capability.status !== 'model_downloading' && (
+                    <p className="text-[#0369A1] font-medium">{downloadNotice}</p>
+                  )}
+                </div>
+              </div>
+
+              {(capability.status === 'model_download_required' ||
+                capability.status === 'model_downloading' ||
+                capability.status === 'language_unsupported') && (
+                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                  {capability.canDownloadModel && (
+                    <button
+                      type="button"
+                      onClick={() => void handleDownloadModel()}
+                      disabled={isDownloadingModel}
+                      className="min-h-[44px] px-3.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] disabled:opacity-60 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5"
+                    >
+                      <Download className="w-4 h-4 shrink-0" />
+                      <span>
+                        {isDownloadingModel
+                          ? 'Téléchargement…'
+                          : 'Télécharger la reconnaissance vocale arabe hors ligne'}
+                      </span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void refreshCapability()}
+                    disabled={isCheckingCapability}
+                    className="min-h-[44px] px-3.5 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#7DD3FC] text-[#0369A1] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5"
+                  >
+                    <RefreshCw className="w-4 h-4 shrink-0" />
+                    <span>Vérifier à nouveau</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
 
           {micNotice && (
             <div
@@ -758,17 +936,29 @@ export const TestVocalView: React.FC = () => {
           <button
             type="button"
             onClick={handleMicToggle}
-            disabled={phase === 'analyzing'}
+            disabled={isCheckingCapability || !isEngineReady || phase === 'analyzing'}
             aria-pressed={phase === 'listening'}
-            className={`w-full sm:w-auto min-w-[260px] min-h-[60px] px-6 py-3 rounded-2xl font-bold text-base inline-flex items-center justify-center gap-3 transition-transform active:scale-[0.98] ${
-              phase === 'listening'
+            className={`w-full sm:w-auto min-w-[260px] min-h-[60px] px-6 py-3 rounded-2xl font-bold text-base inline-flex items-center justify-center gap-3 transition-transform active:scale-[0.98] disabled:cursor-not-allowed ${
+              !isEngineReady && !isCheckingCapability
+                ? 'bg-[#CBD5E1] text-[#64748B]'
+                : phase === 'listening'
                 ? 'bg-[#DC2626] hover:bg-[#B91C1C] text-white ring-4 ring-[#FECACA]'
                 : phase === 'analyzing'
                 ? 'bg-[#64748B] text-white cursor-wait'
                 : 'bg-[#0284C7] hover:bg-[#0369A1] text-white shadow-sm'
             }`}
           >
-            {phase === 'listening' ? (
+            {isCheckingCapability ? (
+              <>
+                <Mic className="w-5 h-5 animate-pulse shrink-0" />
+                <span>Vérification du micro…</span>
+              </>
+            ) : !isEngineReady ? (
+              <>
+                <MicOff className="w-5 h-5 shrink-0" />
+                <span>Évaluation vocale indisponible</span>
+              </>
+            ) : phase === 'listening' ? (
               <>
                 <Square className="w-5 h-5 fill-white shrink-0" />
                 <span>J’écoute… Arrêter</span>
@@ -786,7 +976,7 @@ export const TestVocalView: React.FC = () => {
             )}
           </button>
 
-          {/* Live Audio Level Indicator */}
+          {/* Live Audio Level Indicator (driven by native SpeechRecognizer onRmsChanged) */}
           {phase === 'listening' && (
             <div
               role="status"
@@ -885,8 +1075,9 @@ export const TestVocalView: React.FC = () => {
                 ) : (
                   <button
                     type="button"
-                    onClick={() => void startRecording()}
-                    className="min-h-[44px] px-3.5 rounded-xl bg-[#0284C7] text-xs font-bold text-white inline-flex items-center gap-1"
+                    onClick={() => void startListening()}
+                    disabled={!isEngineReady}
+                    className="min-h-[44px] px-3.5 rounded-xl bg-[#0284C7] disabled:opacity-50 text-xs font-bold text-white inline-flex items-center gap-1"
                   >
                     <Mic className="w-4 h-4" />
                     <span>Réessayer</span>
@@ -923,3 +1114,24 @@ export const TestVocalView: React.FC = () => {
     </ActivityStage>
   );
 };
+
+function mapErrorToRejectionReason(code: NativeSpeechErrorCode): VocalRejectionReason {
+  switch (code) {
+    case 'permission_denied':
+      return 'permission_denied';
+    case 'no_speech':
+    case 'timeout':
+      return 'no_speech_detected';
+    case 'no_match':
+      return 'no_match';
+    case 'language_unavailable':
+    case 'language_not_supported':
+      return 'language_unavailable';
+    case 'unsupported_android_version':
+      return 'unsupported_android_version';
+    case 'engine_unavailable':
+      return 'engine_unavailable';
+    default:
+      return 'technical_error';
+  }
+}

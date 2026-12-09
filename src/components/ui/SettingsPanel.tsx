@@ -102,7 +102,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
           <div className="min-w-0">
             <h3 className="text-sm font-bold text-[#0F172A]">Application tablette</h3>
             <p className="text-xs text-[#64748B]">
-              Installer Alif &amp; MBA sur l’écran d’accueil
+              Installer Alif sur l’écran d’accueil
             </p>
           </div>
           <PWAInstallButton variant="primary" />

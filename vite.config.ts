@@ -28,8 +28,8 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'Alif & MBA',
-          short_name: 'Alif & MBA',
+          name: 'Alif',
+          short_name: 'Alif',
           description: "Jeu éducatif interactif pour enfants afin d'apprendre la langue arabe avec des mini-jeux et des récompenses ludiques.",
           theme_color: '#0284C7',
           background_color: '#F7F9FC',
@@ -65,7 +65,7 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff,woff2,mp3,json}'],
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,webp,woff,woff2,mp3,json}'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           navigateFallbackDenylist: [/^\/api\//],
           cleanupOutdatedCaches: true,
