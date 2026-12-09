@@ -1,5 +1,10 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { ARABIC_LETTERS, TREASURE_STICKERS } from '../data/arabicCurriculum';
+import {
+  DEFAULT_NUMBER_LEVEL,
+  NumberLevelId,
+  isValidNumberLevelId,
+} from '../data/arabicNumbersCurriculum';
 import { playSoundEffect } from '../utils/soundEngine';
 
 export interface PlayerProgress {
@@ -11,6 +16,7 @@ export interface PlayerProgress {
   activeCompanionId: string;
   gamesPlayed: number;
   soundEnabled: boolean;
+  numbersLevel: NumberLevelId;
 }
 
 const DEFAULT_PROGRESS: PlayerProgress = {
@@ -22,6 +28,7 @@ const DEFAULT_PROGRESS: PlayerProgress = {
   activeCompanionId: 'stk_fennec',
   gamesPlayed: 0,
   soundEnabled: true,
+  numbersLevel: DEFAULT_NUMBER_LEVEL,
 };
 
 const STORAGE_KEY = 'alif_compagnie_progress_v1';
@@ -41,6 +48,7 @@ interface ProgressContextValue {
   setActiveCompanion: (stickerId: string) => void;
   incrementGamesPlayed: () => void;
   toggleSound: () => void;
+  setNumbersLevel: (level: NumberLevelId) => void;
   resetProgress: () => void;
   dismissToast: () => void;
 }
@@ -53,7 +61,13 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved) as Partial<PlayerProgress>;
-        return { ...DEFAULT_PROGRESS, ...parsed };
+        return {
+          ...DEFAULT_PROGRESS,
+          ...parsed,
+          numbersLevel: isValidNumberLevelId(parsed.numbersLevel)
+            ? parsed.numbersLevel
+            : DEFAULT_NUMBER_LEVEL,
+        };
       }
     } catch {
       // Ignore storage errors
@@ -149,6 +163,11 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setProgress((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }));
   };
 
+  const setNumbersLevel = (level: NumberLevelId) => {
+    if (!isValidNumberLevelId(level)) return;
+    setProgress((prev) => (prev.numbersLevel === level ? prev : { ...prev, numbersLevel: level }));
+  };
+
   const resetProgress = () => {
     setProgress(DEFAULT_PROGRESS);
     setRewardToast({
@@ -170,6 +189,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setActiveCompanion,
         incrementGamesPlayed,
         toggleSound,
+        setNumbersLevel,
         resetProgress,
         dismissToast,
       }}

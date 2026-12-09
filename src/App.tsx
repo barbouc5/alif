@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   BookOpen,
+  Calculator,
   Gamepad2,
   HardDrive,
   Home,
@@ -19,6 +20,7 @@ import { ProgressProvider, useProgress } from './context/ProgressContext';
 import { AppSection, GameId, HomeView } from './components/HomeView';
 import { MiniGamesHub } from './components/MiniGamesHub';
 import { AlphabetExplorer } from './components/AlphabetExplorer';
+import { NumbersView } from './components/NumbersView';
 import { DrawAnimalsView } from './components/DrawAnimalsView';
 import { TestVocalView } from './components/TestVocalView';
 import { TreasureChestView } from './components/TreasureChestView';
@@ -46,6 +48,7 @@ const NAV_ITEMS: Array<{
   { id: 'home', label: 'Accueil', shortLabel: 'Accueil', icon: Home },
   { id: 'games', label: 'Mini-jeux', shortLabel: 'Jeux', icon: Gamepad2 },
   { id: 'alphabet', label: 'Abécédaire', shortLabel: 'Lettres', icon: BookOpen },
+  { id: 'numbers', label: 'Les chiffres', shortLabel: 'Chiffres', icon: Calculator },
   { id: 'draw', label: 'Dessiner', shortLabel: 'Dessin', icon: Palette },
   { id: 'vocal', label: 'Test Vocal', shortLabel: 'Micro', icon: Mic },
 ];
@@ -319,6 +322,8 @@ const AppShell: React.FC = () => {
             onPracticeTrace={(letterId) => handleStartGame('calligraphy', { letterId })}
             onPlayChapter={(chapter) => handleStartGame('letter-hunt', { chapter })}
           />
+        ) : section === 'numbers' ? (
+          <NumbersView />
         ) : section === 'draw' ? (
           <DrawAnimalsView />
         ) : (
@@ -326,10 +331,10 @@ const AppShell: React.FC = () => {
         )}
       </main>
 
-      {/* Portrait Thumb-Zone Bottom Tab Bar (< 768px) */}
+      {/* Portrait Thumb-Zone Bottom Tab Bar (< 768px) — scrollable for 6 entries */}
       <nav
         aria-label="Navigation tactile"
-        className="md:hidden shrink-0 h-[62px] bg-white border-t border-[#E2E8F0] grid grid-cols-5 items-center px-1"
+        className="md:hidden shrink-0 h-[62px] bg-white border-t border-[#E2E8F0] flex items-center gap-0.5 px-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {NAV_ITEMS.map((link) => {
           const Icon = link.icon;
@@ -339,7 +344,7 @@ const AppShell: React.FC = () => {
               key={link.id}
               type="button"
               onClick={() => handleNavigate(link.id)}
-              className={`h-[52px] mx-0.5 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-colors active:scale-[0.96] ${
+              className={`flex-1 min-w-[60px] h-[52px] px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 shrink-0 transition-colors active:scale-[0.96] ${
                 isCurrent
                   ? 'bg-[#E0F2FE] text-[#0369A1]'
                   : 'text-[#475569] hover:bg-[#F8FAFC]'

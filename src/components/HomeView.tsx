@@ -3,7 +3,6 @@ import {
   Award,
   BookOpen,
   Gamepad2,
-  Gem,
   HardDrive,
   Mic,
   Palette,
@@ -32,7 +31,51 @@ export type GameId =
   | 'alphabet-order'
   | 'draw-word'
   | 'treasure-chest';
-export type AppSection = 'home' | 'games' | 'alphabet' | 'draw' | 'vocal';
+export type AppSection = 'home' | 'games' | 'alphabet' | 'numbers' | 'draw' | 'vocal';
+
+const NumbersBlocksIcon: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
+  <svg viewBox="0 0 40 32" className={className} aria-hidden="true">
+    {/* Block 1 */}
+    <rect x="1.5" y="10" width="11.5" height="19" rx="3.2" fill="#0284C7" />
+    <text
+      x="7.25"
+      y="23.5"
+      textAnchor="middle"
+      fill="#FFFFFF"
+      fontSize="11.5"
+      fontWeight="800"
+      fontFamily="system-ui, -apple-system, sans-serif"
+    >
+      1
+    </text>
+    {/* Block 2 */}
+    <rect x="14.25" y="3" width="11.5" height="26" rx="3.2" fill="#F59E0B" />
+    <text
+      x="20"
+      y="20.5"
+      textAnchor="middle"
+      fill="#FFFFFF"
+      fontSize="11.5"
+      fontWeight="800"
+      fontFamily="system-ui, -apple-system, sans-serif"
+    >
+      2
+    </text>
+    {/* Block 3 */}
+    <rect x="27" y="7" width="11.5" height="22" rx="3.2" fill="#10B981" />
+    <text
+      x="32.75"
+      y="22"
+      textAnchor="middle"
+      fill="#FFFFFF"
+      fontSize="11.5"
+      fontWeight="800"
+      fontFamily="system-ui, -apple-system, sans-serif"
+    >
+      3
+    </text>
+  </svg>
+);
 
 interface HomeViewProps {
   onNavigate: (section: AppSection) => void;
@@ -123,14 +166,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
       onClick: () => onStartGame('calligraphy'),
     },
     {
-      key: 'treasure-chest',
-      label: 'Coffre Trésors',
-      sublabel: 'Mots & étoiles',
-      icon: Gem,
+      key: 'numbers',
+      label: 'Les chiffres',
+      sublabel: 'Apprends à compter en arabe !',
+      icon: NumbersBlocksIcon,
       tintBg: 'bg-[#FFFBEB]/85 hover:bg-[#FEF3C7]/80',
       tintBorder: 'border-[#FDE68A]',
       iconColor: 'text-[#D97706]',
-      onClick: () => onStartGame('treasure-chest'),
+      onClick: () => onNavigate('numbers'),
     },
   ];
 
