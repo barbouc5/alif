@@ -19,6 +19,21 @@ import {
 import { ARABIC_LETTERS, ArabicLetter } from '../data/arabicCurriculum';
 import { useProgress } from '../context/ProgressContext';
 import {
+  resolveLiveApiUrl,
+  setAudioMode,
+  useAudioConfig,
+} from '../utils/audioModeConfig';
+import {
+  FirebaseVocalEvaluationError,
+  VocalQuotaState,
+  evaluatePronunciationViaFirebaseAi,
+  getGeminiVocalServiceStatus,
+  getVocalEvaluationModelName,
+  isFirebaseAiConfigured,
+  logFirebaseDiag,
+  normalizeGeminiAudioMimeType,
+} from '../utils/firebaseAiService';
+import {
   playSoundEffect,
   preloadArabicSpeech,
   speakArabicText,
@@ -40,18 +55,29 @@ import { LetterPickerGrid } from './ui/LetterPickerGrid';
 import { SlidingPanel } from './ui/SlidingPanel';
 
 type VocalPhase = 'idle' | 'listening' | 'analyzing' | 'result';
+type MicPermissionDiag = 'granted' | 'denied' | 'not-found' | 'unsupported' | 'error';
+type EvalServiceDiag = 'firebase-ai' | 'backend-api' | 'browser-speech' | 'local-only' | 'none';
+type VocalErrorKindDiag =
+  | 'none'
+  | 'mic-access'
+  | 'recording-error'
+  | 'format-incompatible'
+  | 'service-unavailable'
+  | 'quota-daily'
+  | 'quota-rate'
+  | 'offline'
+  | 'vad-silence'
+  | 'local-practice';
 
 const MAX_RECORDING_MS = 3800;
+const BACKEND_RATE_LIMIT_COOLDOWN_MS = 30_000;
 const INITIAL_BARS = [0.18, 0.28, 0.42, 0.55, 0.42, 0.28, 0.18];
 const VOICE_CONSENT_STORAGE_KEY = 'alif_vocal_online_consent_v1';
 
-function isNativeCapacitorApp(): boolean {
+function isMicrophoneApiAvailable(): boolean {
   return (
-    typeof window !== 'undefined' &&
-    Boolean(
-      (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } })
-        .Capacitor?.isNativePlatform?.()
-    )
+    typeof navigator !== 'undefined' &&
+    Boolean(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function')
   );
 }
 
@@ -64,10 +90,19 @@ function readStoredVoiceConsent(): boolean {
   }
 }
 
+function nowMs(): number {
+  if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
+    return performance.now();
+  }
+  return Date.now();
+}
+
 export const TestVocalView: React.FC = () => {
   const { progress, awardStars, markLetterMastered } = useProgress();
+  const audioConfig = useAudioConfig();
 
-  const isNativeMobile = isNativeCapacitorApp();
+  const isOnlineMode = audioConfig.mode === 'gemini-live';
+  const micApiAvailable = isMicrophoneApiAvailable();
 
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [phase, setPhase] = useState<VocalPhase>('idle');
@@ -90,6 +125,7 @@ export const TestVocalView: React.FC = () => {
   const rafRef = useRef<number | null>(null);
   const stopTimeoutRef = useRef<number | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const evalAbortRef = useRef<AbortController | null>(null);
   const recorderChunksRef = useRef<BlobPart[]>([]);
   const pcmChunksRef = useRef<Float32Array[]>([]);
   const scriptNodeRef = useRef<ScriptProcessorNode | null>(null);
@@ -97,19 +133,71 @@ export const TestVocalView: React.FC = () => {
   const transcriptRef = useRef<string>('');
   const peakRmsRef = useRef<number>(0);
   const activeVoiceFramesRef = useRef<number>(0);
+  const recordingStartedAtRef = useRef<number>(0);
+  const recordingErrorRef = useRef<string | null>(null);
+  const backendQuotaCooldownUntilRef = useRef<number>(0);
   const isStoppingRef = useRef<boolean>(false);
   const mountedRef = useRef<boolean>(true);
   const attemptSeqRef = useRef<number>(0);
   const activeLetterRef = useRef<ArabicLetter>(activeLetter);
   const sessionSolvedIdsRef = useRef<Set<string>>(new Set());
+  const isOnlineModeRef = useRef<boolean>(isOnlineMode);
+  const voiceConsentRef = useRef<boolean>(voiceConsentGranted);
 
   useEffect(() => {
     activeLetterRef.current = activeLetter;
   }, [activeLetter]);
 
   useEffect(() => {
+    isOnlineModeRef.current = isOnlineMode;
+  }, [isOnlineMode]);
+
+  useEffect(() => {
+    voiceConsentRef.current = voiceConsentGranted;
+  }, [voiceConsentGranted]);
+
+  useEffect(() => {
     void preloadArabicSpeech(activeLetter.arabicName, 'letter');
   }, [activeLetter.arabicName]);
+
+  const emitVocalDiag = useCallback(
+    (
+      level: 'info' | 'warn' | 'error',
+      message: string,
+      details: {
+        letterId?: string;
+        micAvailable?: boolean;
+        micPermission?: MicPermissionDiag;
+        mimeType?: string;
+        durationMs?: number;
+        sizeBytes?: number;
+        evalService?: EvalServiceDiag;
+        model?: string;
+        resultStatus?: 'correct' | 'incorrect' | 'uncertain' | 'error';
+        errorKind?: VocalErrorKindDiag;
+        errorCode?: string;
+        quotaState?: VocalQuotaState;
+      }
+    ) => {
+      // Strictly non-personal technical metadata: never logs audio data, transcripts, or keys
+      logFirebaseDiag('vocal-eval', level, message, {
+        mode: isOnlineModeRef.current ? 'online' : 'local',
+        letterId: details.letterId ?? activeLetterRef.current.id,
+        micAvailable: details.micAvailable ?? micApiAvailable,
+        micPermission: details.micPermission,
+        mimeType: details.mimeType,
+        durationMs: details.durationMs,
+        sizeBytes: details.sizeBytes,
+        evalService: details.evalService,
+        model: details.model,
+        resultStatus: details.resultStatus,
+        errorKind: details.errorKind,
+        errorCode: details.errorCode,
+        quotaState: details.quotaState,
+      });
+    },
+    [micApiAvailable]
+  );
 
   const cleanupRecordingResources = useCallback(() => {
     if (stopTimeoutRef.current !== null) {
@@ -119,6 +207,14 @@ export const TestVocalView: React.FC = () => {
     if (rafRef.current !== null) {
       window.cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
+    }
+    if (evalAbortRef.current) {
+      try {
+        evalAbortRef.current.abort();
+      } catch {
+        // Ignore
+      }
+      evalAbortRef.current = null;
     }
     if (recognitionRef.current) {
       try {
@@ -223,18 +319,63 @@ export const TestVocalView: React.FC = () => {
   );
 
   const finalizeAndEvaluate = useCallback(
-    async (recordedBlob: Blob | null, targetLetter: ArabicLetter, attemptSeq: number) => {
+    async (
+      recordedBlob: Blob | null,
+      targetLetter: ArabicLetter,
+      attemptSeq: number,
+      meta: { durationMs: number; recordingError: string | null }
+    ) => {
       const capturedTranscript = transcriptRef.current.trim();
       const peakRms = peakRmsRef.current;
       const activeFrames = activeVoiceFramesRef.current;
+      const blobSizeBytes = recordedBlob?.size ?? 0;
+      const rawMimeType = recordedBlob?.type || 'none';
 
+      // Never retain audio buffers after stopping
       recorderChunksRef.current = [];
       pcmChunksRef.current = [];
       transcriptRef.current = '';
 
       if (!mountedRef.current || attemptSeq !== attemptSeqRef.current) return;
 
+      // 1. Real recording failure (no usable audio captured and recorder failed)
+      if (meta.recordingError && blobSizeBytes <= 200 && !capturedTranscript) {
+        emitVocalDiag('warn', 'Erreur d’enregistrement audio', {
+          letterId: targetLetter.id,
+          micPermission: 'granted',
+          mimeType: rawMimeType,
+          durationMs: meta.durationMs,
+          sizeBytes: blobSizeBytes,
+          evalService: 'none',
+          resultStatus: 'error',
+          errorKind: 'recording-error',
+          errorCode: meta.recordingError,
+        });
+        applyEvaluationResult(
+          {
+            status: 'uncertain',
+            heardSummary: 'Erreur lors de l’enregistrement audio sur cet appareil.',
+            tipFr: 'Aucune erreur comptée ! Réessaie ou vérifie le micro.',
+            source: 'local',
+          },
+          targetLetter,
+          attemptSeq
+        );
+        return;
+      }
+
+      // 2. VAD silence / low signal check
       if ((peakRms < 0.015 || activeFrames < 2) && !capturedTranscript) {
+        emitVocalDiag('info', 'Aucun son clair détecté (VAD)', {
+          letterId: targetLetter.id,
+          micPermission: 'granted',
+          mimeType: rawMimeType,
+          durationMs: meta.durationMs,
+          sizeBytes: blobSizeBytes,
+          evalService: 'local-only',
+          resultStatus: 'uncertain',
+          errorKind: 'vad-silence',
+        });
         applyEvaluationResult(
           {
             status: 'uncertain',
@@ -248,10 +389,72 @@ export const TestVocalView: React.FC = () => {
         return;
       }
 
+      // 3. Mode Local: never transmit audio externally — allow local practice with reference audio
+      if (!isOnlineModeRef.current || !voiceConsentRef.current) {
+        emitVocalDiag('info', 'Entraînement local terminé sans envoi externe', {
+          letterId: targetLetter.id,
+          micPermission: 'granted',
+          mimeType: rawMimeType,
+          durationMs: meta.durationMs,
+          sizeBytes: blobSizeBytes,
+          evalService: 'local-only',
+          resultStatus: 'uncertain',
+          errorKind: 'local-practice',
+        });
+        applyEvaluationResult(
+          {
+            status: 'uncertain',
+            heardSummary: 'Voix bien captée en mode Local (aucune transmission externe).',
+            tipFr: 'Écoute la lettre pour comparer, ou active le mode En ligne pour l’évaluation Gemini.',
+            source: 'local',
+          },
+          targetLetter,
+          attemptSeq
+        );
+        return;
+      }
+
+      // 4. Offline check
       const isOnline = typeof navigator === 'undefined' ? true : navigator.onLine !== false;
       if (!isOnline) {
+        emitVocalDiag('warn', 'Évaluation impossible : appareil hors connexion', {
+          letterId: targetLetter.id,
+          micPermission: 'granted',
+          mimeType: rawMimeType,
+          durationMs: meta.durationMs,
+          sizeBytes: blobSizeBytes,
+          evalService: 'none',
+          resultStatus: 'uncertain',
+          errorKind: 'offline',
+          errorCode: 'OFFLINE',
+        });
+        applyEvaluationResult(
+          {
+            status: 'uncertain',
+            heardSummary: 'Aucune connexion Internet détectée.',
+            tipFr: 'Connecte l’appareil pour l’évaluation en ligne ou entraîne-toi en mode Local.',
+            source: 'local',
+          },
+          targetLetter,
+          attemptSeq
+        );
+        return;
+      }
+
+      // 5. Audio buffer / MIME format compatibility check
+      if (!recordedBlob || blobSizeBytes <= 200) {
         if (capturedTranscript) {
           const localStatus = evaluateTranscriptLocally(capturedTranscript, targetLetter);
+          emitVocalDiag('info', 'Évaluation via transcription navigateur (blob vide)', {
+            letterId: targetLetter.id,
+            micPermission: 'granted',
+            mimeType: rawMimeType,
+            durationMs: meta.durationMs,
+            sizeBytes: blobSizeBytes,
+            evalService: 'browser-speech',
+            resultStatus: localStatus,
+            errorKind: 'none',
+          });
           applyEvaluationResult(
             {
               status: localStatus,
@@ -261,10 +464,7 @@ export const TestVocalView: React.FC = () => {
                   : localStatus === 'incorrect'
                   ? 'Ce son ressemble à une autre lettre.'
                   : 'Je n’ai pas bien reconnu la lettre.',
-              tipFr:
-                localStatus === 'correct'
-                  ? 'Continue !'
-                  : 'Écoute la lettre puis réessaie.',
+              tipFr: localStatus === 'correct' ? '' : 'Écoute la lettre puis recommence.',
               source: 'local',
             },
             targetLetter,
@@ -273,11 +473,22 @@ export const TestVocalView: React.FC = () => {
           return;
         }
 
+        emitVocalDiag('warn', 'Enregistrement audio vide ou trop court', {
+          letterId: targetLetter.id,
+          micPermission: 'granted',
+          mimeType: rawMimeType,
+          durationMs: meta.durationMs,
+          sizeBytes: blobSizeBytes,
+          evalService: 'none',
+          resultStatus: 'error',
+          errorKind: 'recording-error',
+          errorCode: 'EMPTY_AUDIO_BLOB',
+        });
         applyEvaluationResult(
           {
             status: 'uncertain',
-            heardSummary: 'Connexion Internet requise pour l’évaluation vocale en ligne.',
-            tipFr: 'Écoute la lettre pour comparer, ou vérifie la connexion.',
+            heardSummary: 'L’enregistrement audio n’a pas pu être capturé correctement.',
+            tipFr: 'Aucune erreur comptée ! Réessaie en parlant bien près du micro.',
             source: 'local',
           },
           targetLetter,
@@ -286,69 +497,441 @@ export const TestVocalView: React.FC = () => {
         return;
       }
 
-      if (recordedBlob && recordedBlob.size > 200) {
+      const normalizedMime = normalizeGeminiAudioMimeType(recordedBlob.type || 'audio/wav');
+      if (!normalizedMime) {
+        emitVocalDiag('warn', 'Format audio incompatible pour l’évaluation Gemini', {
+          letterId: targetLetter.id,
+          micPermission: 'granted',
+          mimeType: rawMimeType,
+          durationMs: meta.durationMs,
+          sizeBytes: blobSizeBytes,
+          evalService: isFirebaseAiConfigured() ? 'firebase-ai' : 'backend-api',
+          resultStatus: 'error',
+          errorKind: 'format-incompatible',
+          errorCode: 'UNSUPPORTED_AUDIO_MIME',
+        });
+        applyEvaluationResult(
+          {
+            status: 'uncertain',
+            heardSummary: 'Format audio incompatible sur cet appareil.',
+            tipFr: 'Aucune erreur comptée ! Écoute la lettre pour t’entraîner.',
+            source: 'local',
+          },
+          targetLetter,
+          attemptSeq
+        );
+        return;
+      }
+
+      const audioBase64 = await blobToBase64(recordedBlob);
+      if (!mountedRef.current || attemptSeq !== attemptSeqRef.current) return;
+
+      const controller = new AbortController();
+      evalAbortRef.current = controller;
+
+      // 6A. Firebase AI Logic path (standalone Android APK & Firebase-configured Web builds)
+      if (isFirebaseAiConfigured()) {
+        const vocalStatus = getGeminiVocalServiceStatus();
+        const modelName = getVocalEvaluationModelName();
+
+        if (vocalStatus.status === 'daily-quota' || vocalStatus.status === 'cooldown') {
+          const isDaily = vocalStatus.status === 'daily-quota';
+          emitVocalDiag('warn', 'Appel Gemini ignoré : quota vocal en pause', {
+            letterId: targetLetter.id,
+            micPermission: 'granted',
+            mimeType: normalizedMime,
+            durationMs: meta.durationMs,
+            sizeBytes: blobSizeBytes,
+            evalService: 'firebase-ai',
+            model: modelName,
+            resultStatus: 'uncertain',
+            errorKind: isDaily ? 'quota-daily' : 'quota-rate',
+            errorCode: isDaily ? 'VOCAL_DAILY_QUOTA_CIRCUIT' : 'VOCAL_COOLDOWN_CIRCUIT',
+            quotaState: isDaily ? 'daily-quota' : 'cooldown',
+          });
+          applyEvaluationResult(
+            {
+              status: 'uncertain',
+              heardSummary: isDaily
+                ? 'Quota journalier Gemini atteint pour le Test Vocal.'
+                : 'Quota temporaire Gemini atteint pour le Test Vocal.',
+              tipFr: 'Aucune erreur comptée ! Réessaie un peu plus tard ou entraîne-toi en mode Local.',
+              source: 'local',
+            },
+            targetLetter,
+            attemptSeq
+          );
+          return;
+        }
+
         try {
-          const audioBase64 = await blobToBase64(recordedBlob);
-          const mimeType = recordedBlob.type || 'audio/wav';
+          const result = await evaluatePronunciationViaFirebaseAi({
+            audioBase64,
+            mimeType: normalizedMime,
+            letter: targetLetter.letter,
+            arabicName: targetLetter.arabicName,
+            nameFr: targetLetter.nameFr,
+            phonetic: targetLetter.phonetic,
+            signal: controller.signal,
+            timeoutMs: 15_000,
+          });
 
-          const controller = new AbortController();
-          const timeoutId = window.setTimeout(() => controller.abort(), 12_000);
-          try {
-            const res = await fetch('/api/evaluate-pronunciation', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                audioBase64,
-                mimeType,
-                letter: targetLetter.letter,
-                arabicName: targetLetter.arabicName,
-                nameFr: targetLetter.nameFr,
-                phonetic: targetLetter.phonetic,
-              }),
-              signal: controller.signal,
-            });
+          emitVocalDiag('info', 'Évaluation vocale Gemini réussie via Firebase AI Logic', {
+            letterId: targetLetter.id,
+            micPermission: 'granted',
+            mimeType: normalizedMime,
+            durationMs: meta.durationMs,
+            sizeBytes: blobSizeBytes,
+            evalService: 'firebase-ai',
+            model: result.modelUsed,
+            resultStatus: result.status,
+            errorKind: 'none',
+            quotaState: 'available',
+          });
 
-            if (res.ok) {
-              const data = (await res.json()) as {
-                status?: 'correct' | 'incorrect' | 'uncertain';
-                heardSummary?: string;
-                tipFr?: string;
-              };
-              const normalizedStatus =
-                data.status === 'correct' ||
-                data.status === 'incorrect' ||
-                data.status === 'uncertain'
-                  ? data.status
-                  : 'uncertain';
+          applyEvaluationResult(
+            {
+              status: result.status,
+              heardSummary: result.heardSummary,
+              tipFr: result.tipFr,
+              source: 'server',
+            },
+            targetLetter,
+            attemptSeq
+          );
+          return;
+        } catch (err) {
+          if (!mountedRef.current || attemptSeq !== attemptSeqRef.current) return;
 
+          if (err instanceof FirebaseVocalEvaluationError) {
+            if (err.kind === 'aborted') return;
+
+            if (err.kind === 'quota-daily' || err.kind === 'quota-rate') {
+              emitVocalDiag('warn', 'Quota Gemini dépassé pour le Test Vocal (Firebase AI)', {
+                letterId: targetLetter.id,
+                micPermission: 'granted',
+                mimeType: normalizedMime,
+                durationMs: meta.durationMs,
+                sizeBytes: blobSizeBytes,
+                evalService: 'firebase-ai',
+                model: err.modelUsed,
+                resultStatus: 'uncertain',
+                errorKind: err.kind,
+                errorCode: err.errorCode,
+                quotaState: err.quotaState,
+              });
               applyEvaluationResult(
                 {
-                  status: normalizedStatus,
-                  heardSummary: data.heardSummary || '',
-                  tipFr: data.tipFr || '',
-                  source: 'server',
+                  status: 'uncertain',
+                  heardSummary:
+                    err.kind === 'quota-daily'
+                      ? 'Quota journalier Gemini dépassé pour le Test Vocal.'
+                      : 'Limite temporaire Gemini atteinte pour le Test Vocal.',
+                  tipFr:
+                    'Aucune erreur comptée ! Réessaie plus tard ou entraîne-toi en mode Local.',
+                  source: 'local',
                 },
                 targetLetter,
                 attemptSeq
               );
               return;
             }
-          } finally {
-            window.clearTimeout(timeoutId);
+
+            if (err.kind === 'format-incompatible') {
+              emitVocalDiag('warn', 'Format audio rejeté par Gemini (Firebase AI)', {
+                letterId: targetLetter.id,
+                micPermission: 'granted',
+                mimeType: normalizedMime,
+                durationMs: meta.durationMs,
+                sizeBytes: blobSizeBytes,
+                evalService: 'firebase-ai',
+                model: err.modelUsed,
+                resultStatus: 'error',
+                errorKind: 'format-incompatible',
+                errorCode: err.errorCode,
+                quotaState: err.quotaState,
+              });
+              applyEvaluationResult(
+                {
+                  status: 'uncertain',
+                  heardSummary: 'Format audio incompatible avec le service Gemini.',
+                  tipFr: 'Aucune erreur comptée ! Réessaie ou écoute la lettre.',
+                  source: 'local',
+                },
+                targetLetter,
+                attemptSeq
+              );
+              return;
+            }
+
+            emitVocalDiag('warn', 'Service Gemini inaccessible via Firebase AI Logic', {
+              letterId: targetLetter.id,
+              micPermission: 'granted',
+              mimeType: normalizedMime,
+              durationMs: meta.durationMs,
+              sizeBytes: blobSizeBytes,
+              evalService: 'firebase-ai',
+              model: err.modelUsed,
+              resultStatus: 'error',
+              errorKind: 'service-unavailable',
+              errorCode: err.errorCode,
+              quotaState: err.quotaState,
+            });
+          } else {
+            emitVocalDiag('warn', 'Erreur inattendue Firebase AI Logic (Test Vocal)', {
+              letterId: targetLetter.id,
+              micPermission: 'granted',
+              mimeType: normalizedMime,
+              durationMs: meta.durationMs,
+              sizeBytes: blobSizeBytes,
+              evalService: 'firebase-ai',
+              model: modelName,
+              resultStatus: 'error',
+              errorKind: 'service-unavailable',
+              errorCode: 'FIREBASE_UNKNOWN',
+              quotaState: 'available',
+            });
           }
-        } catch {
-          // Fall through to local transcript or non-penalizing uncertain notice
+
+          // Optional browser speech fallback only if available and not a quota block
+          if (capturedTranscript) {
+            const localStatus = evaluateTranscriptLocally(capturedTranscript, targetLetter);
+            emitVocalDiag('info', 'Repli sur transcription navigateur après indisponibilité Gemini', {
+              letterId: targetLetter.id,
+              micPermission: 'granted',
+              mimeType: normalizedMime,
+              durationMs: meta.durationMs,
+              sizeBytes: blobSizeBytes,
+              evalService: 'browser-speech',
+              resultStatus: localStatus,
+              errorKind: 'none',
+            });
+            applyEvaluationResult(
+              {
+                status: localStatus,
+                heardSummary:
+                  localStatus === 'correct'
+                    ? `Bravo ! Tu as bien prononcé « ${targetLetter.nameFr} ».`
+                    : localStatus === 'incorrect'
+                    ? 'Ce son ressemble à une autre lettre.'
+                    : 'Je n’ai pas bien reconnu la lettre.',
+                tipFr: localStatus === 'correct' ? '' : 'Écoute puis recommence.',
+                source: 'local',
+              },
+              targetLetter,
+              attemptSeq
+            );
+            return;
+          }
+
+          applyEvaluationResult(
+            {
+              status: 'uncertain',
+              heardSummary: 'Service Gemini momentanément inaccessible.',
+              tipFr: 'Aucune erreur comptée ! Réessaie dans un instant.',
+              source: 'local',
+            },
+            targetLetter,
+            attemptSeq
+          );
+          return;
+        } finally {
+          if (evalAbortRef.current === controller) {
+            evalAbortRef.current = null;
+          }
+        }
+      }
+
+      // 6B. PC / Backend Express API path (`/api/evaluate-pronunciation`)
+      if (Date.now() < backendQuotaCooldownUntilRef.current) {
+        emitVocalDiag('warn', 'Appel backend ignoré : quota vocal en pause temporaire', {
+          letterId: targetLetter.id,
+          micPermission: 'granted',
+          mimeType: normalizedMime,
+          durationMs: meta.durationMs,
+          sizeBytes: blobSizeBytes,
+          evalService: 'backend-api',
+          resultStatus: 'uncertain',
+          errorKind: 'quota-rate',
+          errorCode: 'BACKEND_QUOTA_COOLDOWN',
+          quotaState: 'cooldown',
+        });
+        applyEvaluationResult(
+          {
+            status: 'uncertain',
+            heardSummary: 'Quota Gemini temporairement dépassé pour le Test Vocal.',
+            tipFr: 'Aucune erreur comptée ! Réessaie dans quelques secondes.',
+            source: 'local',
+          },
+          targetLetter,
+          attemptSeq
+        );
+        return;
+      }
+
+      const timeoutId = window.setTimeout(() => controller.abort(), 14_000);
+      try {
+        const res = await fetch(resolveLiveApiUrl('/api/evaluate-pronunciation'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            audioBase64,
+            mimeType: normalizedMime,
+            letter: targetLetter.letter,
+            arabicName: targetLetter.arabicName,
+            nameFr: targetLetter.nameFr,
+            phonetic: targetLetter.phonetic,
+          }),
+          signal: controller.signal,
+        });
+
+        if (res.ok) {
+          const data = (await res.json()) as {
+            status?: 'correct' | 'incorrect' | 'uncertain';
+            heardSummary?: string;
+            tipFr?: string;
+            modelUsed?: string;
+          };
+          const normalizedStatus =
+            data.status === 'correct' ||
+            data.status === 'incorrect' ||
+            data.status === 'uncertain'
+              ? data.status
+              : 'uncertain';
+
+          emitVocalDiag('info', 'Évaluation vocale réussie via backend Alif', {
+            letterId: targetLetter.id,
+            micPermission: 'granted',
+            mimeType: normalizedMime,
+            durationMs: meta.durationMs,
+            sizeBytes: blobSizeBytes,
+            evalService: 'backend-api',
+            model: data.modelUsed || 'gemini-4-hydrogen',
+            resultStatus: normalizedStatus,
+            errorKind: 'none',
+            quotaState: 'available',
+          });
+
+          applyEvaluationResult(
+            {
+              status: normalizedStatus,
+              heardSummary: data.heardSummary || '',
+              tipFr: data.tipFr || '',
+              source: 'server',
+            },
+            targetLetter,
+            attemptSeq
+          );
+          return;
+        }
+
+        if (res.status === 429) {
+          backendQuotaCooldownUntilRef.current = Date.now() + BACKEND_RATE_LIMIT_COOLDOWN_MS;
+          emitVocalDiag('warn', 'Quota Gemini dépassé (backend HTTP 429)', {
+            letterId: targetLetter.id,
+            micPermission: 'granted',
+            mimeType: normalizedMime,
+            durationMs: meta.durationMs,
+            sizeBytes: blobSizeBytes,
+            evalService: 'backend-api',
+            resultStatus: 'uncertain',
+            errorKind: 'quota-rate',
+            errorCode: 'HTTP_429',
+            quotaState: 'rate-limit',
+          });
+          applyEvaluationResult(
+            {
+              status: 'uncertain',
+              heardSummary: 'Quota Gemini temporairement dépassé pour le Test Vocal.',
+              tipFr: 'Aucune erreur comptée ! Réessaie dans quelques instants.',
+              source: 'local',
+            },
+            targetLetter,
+            attemptSeq
+          );
+          return;
+        }
+
+        if (res.status === 400) {
+          emitVocalDiag('warn', 'Format audio ou payload rejeté (backend HTTP 400)', {
+            letterId: targetLetter.id,
+            micPermission: 'granted',
+            mimeType: normalizedMime,
+            durationMs: meta.durationMs,
+            sizeBytes: blobSizeBytes,
+            evalService: 'backend-api',
+            resultStatus: 'error',
+            errorKind: 'format-incompatible',
+            errorCode: 'HTTP_400',
+            quotaState: 'available',
+          });
+          applyEvaluationResult(
+            {
+              status: 'uncertain',
+              heardSummary: 'Format audio incompatible avec le service d’évaluation.',
+              tipFr: 'Aucune erreur comptée ! Réessaie ou écoute la lettre.',
+              source: 'local',
+            },
+            targetLetter,
+            attemptSeq
+          );
+          return;
+        }
+
+        emitVocalDiag('warn', 'Service Gemini backend inaccessible', {
+          letterId: targetLetter.id,
+          micPermission: 'granted',
+          mimeType: normalizedMime,
+          durationMs: meta.durationMs,
+          sizeBytes: blobSizeBytes,
+          evalService: 'backend-api',
+          resultStatus: 'error',
+          errorKind: 'service-unavailable',
+          errorCode: `HTTP_${res.status}`,
+          quotaState: 'available',
+        });
+      } catch (err) {
+        if (!mountedRef.current || attemptSeq !== attemptSeqRef.current) return;
+        const isAbort = err instanceof DOMException && err.name === 'AbortError';
+        emitVocalDiag('warn', 'Erreur réseau vers le backend d’évaluation vocale', {
+          letterId: targetLetter.id,
+          micPermission: 'granted',
+          mimeType: normalizedMime,
+          durationMs: meta.durationMs,
+          sizeBytes: blobSizeBytes,
+          evalService: 'backend-api',
+          resultStatus: 'error',
+          errorKind: 'service-unavailable',
+          errorCode: isAbort ? 'TIMEOUT' : 'NETWORK_ERROR',
+          quotaState: 'available',
+        });
+      } finally {
+        window.clearTimeout(timeoutId);
+        if (evalAbortRef.current === controller) {
+          evalAbortRef.current = null;
         }
       }
 
       if (capturedTranscript) {
         const localStatus = evaluateTranscriptLocally(capturedTranscript, targetLetter);
+        emitVocalDiag('info', 'Repli sur transcription navigateur après erreur backend', {
+          letterId: targetLetter.id,
+          micPermission: 'granted',
+          mimeType: normalizedMime,
+          durationMs: meta.durationMs,
+          sizeBytes: blobSizeBytes,
+          evalService: 'browser-speech',
+          resultStatus: localStatus,
+          errorKind: 'none',
+        });
         applyEvaluationResult(
           {
             status: localStatus,
             heardSummary:
               localStatus === 'correct'
                 ? `Bravo ! Tu as bien prononcé « ${targetLetter.nameFr} ».`
+                : localStatus === 'incorrect'
+                ? 'Ce son ressemble à une autre lettre.'
                 : 'Résultat vérifié à partir de la transcription navigateur.',
             tipFr: localStatus === 'correct' ? '' : 'Écoute puis recommence.',
             source: 'local',
@@ -362,15 +945,15 @@ export const TestVocalView: React.FC = () => {
       applyEvaluationResult(
         {
           status: 'uncertain',
-          heardSummary: 'L’analyse vocale en ligne n’a pas pu se terminer.',
-          tipFr: 'Aucune erreur comptée ! Réessaie.',
+          heardSummary: 'Service Gemini inaccessible pour le moment.',
+          tipFr: 'Aucune erreur comptée ! Réessaie ou vérifie la configuration en ligne.',
           source: 'local',
         },
         targetLetter,
         attemptSeq
       );
     },
-    [applyEvaluationResult]
+    [applyEvaluationResult, emitVocalDiag]
   );
 
   const stopRecordingAndAnalyze = useCallback(() => {
@@ -381,6 +964,10 @@ export const TestVocalView: React.FC = () => {
     const attemptSeq = attemptSeqRef.current;
     const sampleRate = audioCtxRef.current?.sampleRate || 16000;
     const activeRecorder = mediaRecorderRef.current;
+    const durationMs =
+      recordingStartedAtRef.current > 0
+        ? Math.max(0, Math.round(nowMs() - recordingStartedAtRef.current))
+        : 0;
 
     if (stopTimeoutRef.current !== null) {
       window.clearTimeout(stopTimeoutRef.current);
@@ -401,6 +988,22 @@ export const TestVocalView: React.FC = () => {
 
     setPhase('analyzing');
 
+    const buildPreferredBlob = (recorderMime?: string): Blob | null => {
+      const normalizedRecorderMime = normalizeGeminiAudioMimeType(recorderMime);
+      if (recorderChunksRef.current.length > 0 && normalizedRecorderMime) {
+        return new Blob(recorderChunksRef.current, { type: normalizedRecorderMime });
+      }
+      if (pcmChunksRef.current.length > 0) {
+        return encodePcm16ToWavBlob(pcmChunksRef.current, sampleRate);
+      }
+      if (recorderChunksRef.current.length > 0) {
+        return new Blob(recorderChunksRef.current, {
+          type: recorderMime || 'application/octet-stream',
+        });
+      }
+      return null;
+    };
+
     if (activeRecorder && activeRecorder.state !== 'inactive') {
       const mimeType = activeRecorder.mimeType || 'audio/webm';
       let finished = false;
@@ -413,14 +1016,13 @@ export const TestVocalView: React.FC = () => {
           window.clearTimeout(fallbackTimer);
           fallbackTimer = null;
         }
-        const blob =
-          recorderChunksRef.current.length > 0
-            ? new Blob(recorderChunksRef.current, { type: mimeType })
-            : pcmChunksRef.current.length > 0
-            ? encodePcm16ToWavBlob(pcmChunksRef.current, sampleRate)
-            : null;
+        const blob = buildPreferredBlob(mimeType);
+        const recErr = recordingErrorRef.current;
         cleanupRecordingResources();
-        void finalizeAndEvaluate(blob, targetLetter, attemptSeq);
+        void finalizeAndEvaluate(blob, targetLetter, attemptSeq, {
+          durationMs,
+          recordingError: recErr,
+        });
       };
 
       activeRecorder.onstop = completeStop;
@@ -435,16 +1037,17 @@ export const TestVocalView: React.FC = () => {
       }
     }
 
-    const wavBlob =
-      pcmChunksRef.current.length > 0
-        ? encodePcm16ToWavBlob(pcmChunksRef.current, sampleRate)
-        : null;
+    const wavBlob = buildPreferredBlob(undefined);
+    const recErr = recordingErrorRef.current;
     cleanupRecordingResources();
-    void finalizeAndEvaluate(wavBlob, targetLetter, attemptSeq);
+    void finalizeAndEvaluate(wavBlob, targetLetter, attemptSeq, {
+      durationMs,
+      recordingError: recErr,
+    });
   }, [cleanupRecordingResources, finalizeAndEvaluate]);
 
   const startRecording = useCallback(async () => {
-    if (isNativeMobile || !voiceConsentGranted) return;
+    if (isOnlineMode && !voiceConsentGranted) return;
     if (phase === 'listening' || phase === 'analyzing') return;
 
     stopSpeech();
@@ -456,14 +1059,20 @@ export const TestVocalView: React.FC = () => {
     transcriptRef.current = '';
     peakRmsRef.current = 0;
     activeVoiceFramesRef.current = 0;
+    recordingErrorRef.current = null;
+    recordingStartedAtRef.current = 0;
     isStoppingRef.current = false;
 
-    if (
-      typeof navigator === 'undefined' ||
-      !navigator.mediaDevices ||
-      !navigator.mediaDevices.getUserMedia
-    ) {
-      setMicNotice('Le microphone n’est pas accessible sur ce navigateur.');
+    if (!isMicrophoneApiAvailable()) {
+      setMicNotice('Le microphone n’est pas pris en charge sur cet appareil ou ce navigateur.');
+      emitVocalDiag('warn', 'API microphone indisponible', {
+        micAvailable: false,
+        micPermission: 'unsupported',
+        evalService: 'none',
+        resultStatus: 'error',
+        errorKind: 'mic-access',
+        errorCode: 'MEDIA_DEVICES_UNSUPPORTED',
+      });
       return;
     }
 
@@ -477,14 +1086,25 @@ export const TestVocalView: React.FC = () => {
         },
       });
     } catch (err) {
-      const errName = err instanceof Error ? err.name : '';
+      const errName = err instanceof Error ? err.name : 'UnknownError';
+      let permissionDiag: MicPermissionDiag = 'error';
       if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
+        permissionDiag = 'denied';
         setMicNotice('Autorisation du microphone refusée. Active le micro dans les réglages.');
       } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
+        permissionDiag = 'not-found';
         setMicNotice('Aucun microphone détecté sur cet appareil.');
       } else {
         setMicNotice('Impossible d’ouvrir le microphone pour le moment.');
       }
+      emitVocalDiag('warn', 'Échec d’accès au microphone', {
+        micAvailable: true,
+        micPermission: permissionDiag,
+        evalService: 'none',
+        resultStatus: 'error',
+        errorKind: 'mic-access',
+        errorCode: errName,
+      });
       return;
     }
 
@@ -494,6 +1114,7 @@ export const TestVocalView: React.FC = () => {
     }
 
     streamRef.current = stream;
+    recordingStartedAtRef.current = nowMs();
     setPhase('listening');
 
     const AudioCtxCtor =
@@ -501,6 +1122,7 @@ export const TestVocalView: React.FC = () => {
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
 
     let usePcmFallback = typeof MediaRecorder === 'undefined';
+    let chosenRecorderMime = 'audio/wav';
 
     if (AudioCtxCtor) {
       try {
@@ -560,7 +1182,7 @@ export const TestVocalView: React.FC = () => {
           scriptNodeRef.current = proc;
         }
       } catch {
-        // Ignore meter setup failures
+        // Ignore meter setup failures; MediaRecorder can still capture audio
       }
     }
 
@@ -569,55 +1191,81 @@ export const TestVocalView: React.FC = () => {
         const preferredTypes = [
           'audio/webm;codecs=opus',
           'audio/webm',
-          'audio/mp4',
           'audio/ogg;codecs=opus',
+          'audio/mp4',
         ];
         const chosenMime = preferredTypes.find(
-          (t) => typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported(t)
+          (t) =>
+            typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported(t)
         );
         const recorder = chosenMime
           ? new MediaRecorder(stream, { mimeType: chosenMime })
           : new MediaRecorder(stream);
+
+        chosenRecorderMime = recorder.mimeType || chosenMime || 'audio/webm';
 
         recorder.ondataavailable = (ev) => {
           if (ev.data && ev.data.size > 0) {
             recorderChunksRef.current.push(ev.data);
           }
         };
+        recorder.onerror = () => {
+          recordingErrorRef.current = 'MEDIA_RECORDER_ERROR';
+        };
         recorder.start(250);
         mediaRecorderRef.current = recorder;
       } catch {
         usePcmFallback = true;
         mediaRecorderRef.current = null;
+        chosenRecorderMime = 'audio/wav';
       }
     }
 
-    const recognition = createOptionalArabicSpeechRecognition();
-    if (recognition) {
-      recognitionRef.current = recognition;
-      recognition.onresult = (ev) => {
+    emitVocalDiag('info', 'Enregistrement micro démarré', {
+      micAvailable: true,
+      micPermission: 'granted',
+      mimeType: chosenRecorderMime,
+      evalService: !isOnlineMode
+        ? 'local-only'
+        : isFirebaseAiConfigured()
+        ? 'firebase-ai'
+        : 'backend-api',
+      model: !isOnlineMode
+        ? 'none'
+        : isFirebaseAiConfigured()
+        ? getVocalEvaluationModelName()
+        : 'backend-gemini',
+    });
+
+    // Optional browser speech recognition ONLY in Online mode with explicit parental consent
+    if (isOnlineMode && voiceConsentGranted) {
+      const recognition = createOptionalArabicSpeechRecognition();
+      if (recognition) {
+        recognitionRef.current = recognition;
+        recognition.onresult = (ev) => {
+          try {
+            const first = ev.results?.[0]?.[0]?.transcript;
+            if (first) transcriptRef.current = first;
+          } catch {
+            // Ignore
+          }
+        };
+        recognition.onerror = () => {};
         try {
-          const first = ev.results?.[0]?.[0]?.transcript;
-          if (first) transcriptRef.current = first;
+          recognition.start();
         } catch {
-          // Ignore
+          recognitionRef.current = null;
         }
-      };
-      recognition.onerror = () => {};
-      try {
-        recognition.start();
-      } catch {
-        recognitionRef.current = null;
       }
     }
 
     stopTimeoutRef.current = window.setTimeout(() => {
       stopRecordingAndAnalyze();
     }, MAX_RECORDING_MS);
-  }, [isNativeMobile, phase, stopRecordingAndAnalyze, voiceConsentGranted]);
+  }, [emitVocalDiag, isOnlineMode, phase, stopRecordingAndAnalyze, voiceConsentGranted]);
 
   const handleMicToggle = () => {
-    if (isNativeMobile || !voiceConsentGranted) return;
+    if (!micApiAvailable || (isOnlineMode && !voiceConsentGranted)) return;
     if (phase === 'listening') {
       stopRecordingAndAnalyze();
     } else if (phase !== 'analyzing') {
@@ -676,7 +1324,8 @@ export const TestVocalView: React.FC = () => {
     playSoundEffect('pop', progress.soundEnabled);
   };
 
-  const micDisabled = isNativeMobile || !voiceConsentGranted || phase === 'analyzing';
+  const requiresParentalConsent = isOnlineMode && !voiceConsentGranted;
+  const micDisabled = !micApiAvailable || requiresParentalConsent || phase === 'analyzing';
 
   return (
     <ActivityStage
@@ -789,36 +1438,55 @@ export const TestVocalView: React.FC = () => {
                   <Volume2 className="w-4 h-4 shrink-0" />
                   <span>Écouter</span>
                 </button>
-                {!isNativeMobile && (
-                  <button
-                    type="button"
-                    onClick={handleRestartTest}
-                    className="min-h-[46px] px-3.5 rounded-xl bg-[#F8FAFC] hover:bg-[#EEF2F6] border border-[#CBD5E1] text-[#334155] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5"
-                  >
-                    <RotateCcw className="w-4 h-4 shrink-0" />
-                    <span>Recommencer</span>
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={handleRestartTest}
+                  className="min-h-[46px] px-3.5 rounded-xl bg-[#F8FAFC] hover:bg-[#EEF2F6] border border-[#CBD5E1] text-[#334155] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5"
+                >
+                  <RotateCcw className="w-4 h-4 shrink-0" />
+                  <span>Recommencer</span>
+                </button>
               </div>
             </div>
           </div>
 
-          {isNativeMobile && (
+          {!micApiAvailable && (
             <div
-              role="status"
-              aria-live="polite"
-              className="w-full bg-[#F0F9FF] border border-[#BAE6FD] rounded-2xl p-3.5 flex items-start gap-2.5 text-left text-xs sm:text-sm text-[#0C4A6E]"
+              role="alert"
+              className="w-full bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-3.5 flex items-start gap-2.5 text-left text-xs sm:text-sm text-[#92400E]"
             >
-              <Info className="w-5 h-5 text-[#0284C7] shrink-0 mt-0.5" />
+              <MicOff className="w-5 h-5 text-[#D97706] shrink-0 mt-0.5" />
               <p>
-                L’évaluation vocale automatique est actuellement réservée à la version PC en ligne.
-                Sur cet appareil mobile, tu peux choisir chaque lettre et écouter sa prononciation
-                de référence.
+                Le microphone n’est pas pris en charge sur cet appareil ou ce navigateur. Tu peux
+                toujours choisir chaque lettre et écouter sa prononciation de référence.
               </p>
             </div>
           )}
 
-          {!isNativeMobile && !voiceConsentGranted && (
+          {micApiAvailable && !isOnlineMode && phase === 'idle' && !micNotice && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="w-full bg-[#F0F9FF] border border-[#BAE6FD] rounded-2xl p-3 flex items-start gap-2.5 text-left text-xs sm:text-sm text-[#0C4A6E]"
+            >
+              <Info className="w-5 h-5 text-[#0284C7] shrink-0 mt-0.5" />
+              <p>
+                <strong className="font-bold text-[#0F172A]">Mode Local :</strong> aucun
+                enregistrement vocal n’est transmis en ligne. Tu peux écouter les lettres et
+                t’entraîner au micro localement, ou{' '}
+                <button
+                  type="button"
+                  onClick={() => setAudioMode('gemini-live')}
+                  className="font-bold text-[#0369A1] underline hover:text-[#075985]"
+                >
+                  passer en mode En ligne
+                </button>{' '}
+                pour activer l’évaluation Gemini.
+              </p>
+            </div>
+          )}
+
+          {micApiAvailable && requiresParentalConsent && (
             <div
               role="region"
               aria-label="Autorisation d’analyse vocale en ligne"
@@ -828,11 +1496,11 @@ export const TestVocalView: React.FC = () => {
                 <ShieldCheck className="w-5 h-5 text-[#0284C7] shrink-0 mt-0.5" />
                 <p>
                   <strong className="font-bold text-[#0F172A]">
-                    Autorisation parentale requise (mode en ligne) :
+                    Autorisation parentale requise (mode En ligne) :
                   </strong>{' '}
-                  sur PC, le Test Vocal transmet temporairement la voix au serveur Alif (API Gemini)
-                  et, si disponible, au service vocal du navigateur pour évaluer la prononciation.
-                  Aucun enregistrement n’est conservé.
+                  le Test Vocal transmet temporairement la voix au service Gemini (via Firebase AI
+                  Logic ou le serveur Alif) pour évaluer la prononciation. Aucun enregistrement
+                  n’est conservé dans l’application.
                 </p>
               </div>
               <label className="inline-flex items-center gap-2.5 cursor-pointer select-none font-bold text-[#0369A1] pl-0.5">
@@ -847,7 +1515,7 @@ export const TestVocalView: React.FC = () => {
             </div>
           )}
 
-          {!isNativeMobile && micNotice && (
+          {micNotice && (
             <div
               role="alert"
               className="w-full bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-3 flex items-center gap-2.5 text-left text-xs sm:text-sm text-[#92400E]"
@@ -864,7 +1532,7 @@ export const TestVocalView: React.FC = () => {
             disabled={micDisabled}
             aria-pressed={phase === 'listening'}
             className={`w-full sm:w-auto min-w-[260px] min-h-[60px] px-6 py-3 rounded-2xl font-bold text-base inline-flex items-center justify-center gap-3 transition-transform active:scale-[0.98] ${
-              isNativeMobile || !voiceConsentGranted
+              !micApiAvailable || requiresParentalConsent
                 ? 'bg-[#CBD5E1] text-[#64748B] cursor-not-allowed'
                 : phase === 'listening'
                 ? 'bg-[#DC2626] hover:bg-[#B91C1C] text-white ring-4 ring-[#FECACA]'
@@ -873,12 +1541,12 @@ export const TestVocalView: React.FC = () => {
                 : 'bg-[#0284C7] hover:bg-[#0369A1] text-white shadow-sm'
             }`}
           >
-            {isNativeMobile ? (
+            {!micApiAvailable ? (
               <>
                 <MicOff className="w-5 h-5 shrink-0" />
-                <span>Évaluation vocale sur PC uniquement</span>
+                <span>Micro non pris en charge</span>
               </>
-            ) : !voiceConsentGranted ? (
+            ) : requiresParentalConsent ? (
               <>
                 <MicOff className="w-5 h-5 shrink-0" />
                 <span>Autorisation requise</span>
@@ -901,7 +1569,7 @@ export const TestVocalView: React.FC = () => {
             )}
           </button>
 
-          {!isNativeMobile && voiceConsentGranted && phase === 'idle' && !micNotice && (
+          {micApiAvailable && isOnlineMode && voiceConsentGranted && phase === 'idle' && !micNotice && (
             <div className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] sm:text-xs text-[#64748B]">
               <span>Analyse vocale en ligne active (audio non enregistré)</span>
               <span aria-hidden="true">·</span>
@@ -916,7 +1584,7 @@ export const TestVocalView: React.FC = () => {
           )}
 
           {/* Live Audio Level Indicator */}
-          {!isNativeMobile && phase === 'listening' && (
+          {phase === 'listening' && (
             <div
               role="status"
               aria-live="polite"
@@ -938,7 +1606,7 @@ export const TestVocalView: React.FC = () => {
           )}
 
           {/* Result Banner */}
-          {!isNativeMobile && phase === 'result' && evaluation && (
+          {phase === 'result' && evaluation && (
             <div
               role="status"
               aria-live="polite"

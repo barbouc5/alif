@@ -10,10 +10,12 @@ import {
 import {
   AI,
   GoogleAIBackend,
+  InlineDataPart,
   LiveSession,
   ResponseModality,
   SchemaType,
   SingleRequestOptions,
+  TextPart,
   getAI,
   getGenerativeModel,
   getLiveGenerativeModel,
@@ -136,6 +138,7 @@ export type FirebaseDiagStage =
   | 'gemini-text'
   | 'gemini-live-connect'
   | 'gemini-live-audio'
+  | 'vocal-eval'
   | 'error-auth'
   | 'error-quota'
   | 'error-model'
@@ -170,9 +173,59 @@ export interface FirebaseServiceDiagnostics {
   services: {
     appCheck: ServiceHealthEntry;
     geminiText: ServiceHealthEntry;
+    geminiVocal: ServiceHealthEntry;
     geminiLiveWs: ServiceHealthEntry;
     geminiTtsHttps: ServiceHealthEntry;
   };
+}
+
+export type FirebaseVocalErrorKind =
+  | 'quota-daily'
+  | 'quota-rate'
+  | 'auth'
+  | 'format-incompatible'
+  | 'model-unavailable'
+  | 'network'
+  | 'aborted'
+  | 'unconfigured'
+  | 'unknown';
+
+export type VocalQuotaState = 'available' | 'cooldown' | 'daily-quota' | 'rate-limit';
+
+export interface FirebaseVocalEvaluationResult {
+  status: 'correct' | 'incorrect' | 'uncertain';
+  heardSummary: string;
+  tipFr: string;
+  modelUsed: string;
+  service: 'firebase-ai';
+}
+
+export class FirebaseVocalEvaluationError extends Error {
+  readonly kind: FirebaseVocalErrorKind;
+  readonly modelUsed: string;
+  readonly errorCode?: string;
+  readonly statusCode?: number;
+  readonly quotaState: VocalQuotaState;
+  readonly retryAt?: number | null;
+
+  constructor(params: {
+    message: string;
+    kind: FirebaseVocalErrorKind;
+    modelUsed: string;
+    errorCode?: string;
+    statusCode?: number;
+    quotaState: VocalQuotaState;
+    retryAt?: number | null;
+  }) {
+    super(params.message);
+    this.name = 'FirebaseVocalEvaluationError';
+    this.kind = params.kind;
+    this.modelUsed = params.modelUsed;
+    this.errorCode = params.errorCode;
+    this.statusCode = params.statusCode;
+    this.quotaState = params.quotaState;
+    this.retryAt = params.retryAt ?? null;
+  }
 }
 
 export interface FirebaseSelectedWord {
@@ -268,9 +321,10 @@ let appCheckInitAttempted = false;
 let cachedAiInstance: AI | null = null;
 const activeLiveSessions = new Set<LiveSession>();
 
-// Independent per-service operational states (audio failure NEVER suspends geminiText!)
+// Independent per-service operational states (TTS failure NEVER suspends geminiText or geminiVocal!)
 let appCheckServiceState: ServiceHealthEntry = { status: 'unconfigured' };
 let geminiTextCircuit: ServiceHealthEntry = { status: 'available', model: DEFAULT_TEXT_MODEL };
+let geminiVocalCircuit: ServiceHealthEntry = { status: 'available', model: DEFAULT_TEXT_MODEL };
 let liveWsCircuit: {
   status: 'available' | 'incompatible' | 'cooldown';
   reason?: string;
@@ -534,12 +588,44 @@ export function getConfiguredTextModel(): string {
   return DEFAULT_TEXT_MODEL;
 }
 
+export function getVocalEvaluationModelName(): string {
+  const custom = readEnv('VITE_FIREBASE_AI_VOCAL_MODEL');
+  if (custom && !isPlaceholder(custom)) {
+    return custom;
+  }
+  return getConfiguredTextModel();
+}
+
 export function getHttpsTtsModelName(): string {
   const custom = readEnv('VITE_FIREBASE_AI_TTS_MODEL');
   if (custom && !isPlaceholder(custom)) {
     return custom;
   }
   return DEFAULT_TTS_HTTPS_MODEL;
+}
+
+const SUPPORTED_GEMINI_AUDIO_MIMES = new Set<string>([
+  'audio/wav',
+  'audio/x-wav',
+  'audio/webm',
+  'audio/ogg',
+  'audio/mp3',
+  'audio/mpeg',
+  'audio/aac',
+  'audio/flac',
+  'audio/mp4',
+]);
+
+/**
+ * Strips codec parameters (e.g. `audio/webm;codecs=opus` -> `audio/webm`)
+ * and validates the base MIME type against Gemini Developer API audio input formats.
+ */
+export function normalizeGeminiAudioMimeType(rawMime: string | null | undefined): string | null {
+  if (typeof rawMime !== 'string') return null;
+  const base = rawMime.split(';')[0].trim().toLowerCase();
+  if (!base) return null;
+  if (base === 'audio/x-wav') return 'audio/wav';
+  return SUPPORTED_GEMINI_AUDIO_MIMES.has(base) ? base : null;
 }
 
 function refreshCircuitExpiries(): void {
@@ -554,6 +640,17 @@ function refreshCircuitExpiries(): void {
     now >= geminiTextCircuit.retryAt
   ) {
     geminiTextCircuit = { status: 'available', model: getConfiguredTextModel() };
+    changed = true;
+  }
+
+  if (
+    (geminiVocalCircuit.status === 'cooldown' ||
+      geminiVocalCircuit.status === 'daily-quota' ||
+      geminiVocalCircuit.status === 'auth-blocked') &&
+    geminiVocalCircuit.retryAt &&
+    now >= geminiVocalCircuit.retryAt
+  ) {
+    geminiVocalCircuit = { status: 'available', model: getVocalEvaluationModelName() };
     changed = true;
   }
 
@@ -581,6 +678,14 @@ export function getGeminiTextServiceStatus(): ServiceHealthEntry {
   return {
     ...geminiTextCircuit,
     model: getConfiguredTextModel(),
+  };
+}
+
+export function getGeminiVocalServiceStatus(): ServiceHealthEntry {
+  refreshCircuitExpiries();
+  return {
+    ...geminiVocalCircuit,
+    model: getVocalEvaluationModelName(),
   };
 }
 
@@ -614,6 +719,9 @@ export function getFirebaseServiceDiagnostics(): FirebaseServiceDiagnostics {
       geminiText: configured
         ? { ...geminiTextCircuit, model: getConfiguredTextModel() }
         : { status: 'unconfigured', model: getConfiguredTextModel() },
+      geminiVocal: configured
+        ? { ...geminiVocalCircuit, model: getVocalEvaluationModelName() }
+        : { status: 'unconfigured', model: getVocalEvaluationModelName() },
       geminiLiveWs: configured
         ? {
             status: liveWsCircuit.status,
@@ -638,6 +746,10 @@ export function resetTransientAudioTransportCircuits(): void {
   let changed = false;
   if (geminiTextCircuit.status === 'cooldown') {
     geminiTextCircuit = { status: 'available', model: getConfiguredTextModel() };
+    changed = true;
+  }
+  if (geminiVocalCircuit.status === 'cooldown') {
+    geminiVocalCircuit = { status: 'available', model: getVocalEvaluationModelName() };
     changed = true;
   }
   if (liveWsCircuit.status === 'cooldown') {
@@ -2106,6 +2218,312 @@ export async function verifyFirebaseAiAndAppCheckReady(): Promise<FirebaseReadin
     appCheckMode: cachedAppCheckMode,
     appCheckTokenReady: true,
   };
+}
+
+function recordGeminiVocalServiceError(
+  kind: FirebaseVocalErrorKind,
+  modelName: string,
+  reason: string
+): { quotaState: VocalQuotaState; retryAt: number | null } {
+  if (kind === 'aborted' || kind === 'format-incompatible' || kind === 'unconfigured') {
+    return { quotaState: 'available', retryAt: null };
+  }
+
+  if (kind === 'quota-daily') {
+    const retryAt = computeNextDailyQuotaResetTimestamp();
+    geminiVocalCircuit = {
+      status: 'daily-quota',
+      model: modelName,
+      reason: 'Quota journalier atteint pour le Test Vocal',
+      retryAt,
+    };
+    emitDiagnosticsChange();
+    return { quotaState: 'daily-quota', retryAt };
+  }
+
+  if (kind === 'quota-rate') {
+    const retryAt = Date.now() + TEXT_COOLDOWN_MS;
+    geminiVocalCircuit = {
+      status: 'cooldown',
+      model: modelName,
+      reason: 'Limite temporaire de requêtes atteinte pour le Test Vocal',
+      retryAt,
+    };
+    emitDiagnosticsChange();
+    return { quotaState: 'rate-limit', retryAt };
+  }
+
+  if (kind === 'auth') {
+    const retryAt = Date.now() + TRANSPORT_COOLDOWN_MS;
+    geminiVocalCircuit = {
+      status: 'auth-blocked',
+      model: modelName,
+      reason,
+      retryAt,
+    };
+    emitDiagnosticsChange();
+    return { quotaState: 'available', retryAt };
+  }
+
+  if (kind === 'model-unavailable') {
+    geminiVocalCircuit = {
+      status: 'unavailable',
+      model: modelName,
+      reason: `Modèle ${modelName} indisponible (404)`,
+      retryAt: null,
+    };
+    emitDiagnosticsChange();
+    return { quotaState: 'available', retryAt: null };
+  }
+
+  if (kind === 'network') {
+    const retryAt = Date.now() + TEXT_COOLDOWN_MS;
+    geminiVocalCircuit = {
+      status: 'cooldown',
+      model: modelName,
+      reason: 'Erreur réseau temporaire',
+      retryAt,
+    };
+    emitDiagnosticsChange();
+    return { quotaState: 'cooldown', retryAt };
+  }
+
+  return { quotaState: 'available', retryAt: null };
+}
+
+function recordGeminiVocalServiceSuccess(modelName: string): void {
+  requestCounters.succeeded += 1;
+  geminiVocalCircuit = {
+    status: 'available',
+    model: modelName,
+    reason: undefined,
+    retryAt: null,
+  };
+  emitDiagnosticsChange();
+}
+
+/**
+ * Evaluates a short Arabic letter pronunciation recording via Firebase AI Logic
+ * (`GoogleAIBackend`, Spark Free Tier, with Firebase App Check).
+ *
+ * - Completely independent from `httpsTtsCircuit`: exhausting TTS quota NEVER disables vocal evaluation.
+ * - Never retries automatically on quota exhaustion (`quota-daily` or `quota-rate`).
+ * - Never logs audio data, transcripts, API keys, or personal data.
+ */
+export async function evaluatePronunciationViaFirebaseAi(params: {
+  audioBase64: string;
+  mimeType: string;
+  letter: string;
+  arabicName: string;
+  nameFr: string;
+  phonetic?: string;
+  signal?: AbortSignal;
+  timeoutMs?: number;
+}): Promise<FirebaseVocalEvaluationResult> {
+  const {
+    audioBase64,
+    mimeType,
+    letter,
+    arabicName,
+    nameFr,
+    phonetic,
+    signal,
+    timeoutMs = 15_000,
+  } = params;
+
+  const modelName = getVocalEvaluationModelName();
+
+  if (!isFirebaseAiConfigured()) {
+    throw new FirebaseVocalEvaluationError({
+      message: 'Firebase AI Logic non configuré.',
+      kind: 'unconfigured',
+      modelUsed: modelName,
+      errorCode: 'FIREBASE_UNCONFIGURED',
+      quotaState: 'available',
+    });
+  }
+
+  const safeMime = normalizeGeminiAudioMimeType(mimeType);
+  if (!safeMime) {
+    throw new FirebaseVocalEvaluationError({
+      message: 'Format audio non pris en charge par Gemini.',
+      kind: 'format-incompatible',
+      modelUsed: modelName,
+      errorCode: 'UNSUPPORTED_AUDIO_MIME',
+      quotaState: 'available',
+    });
+  }
+
+  // Independent circuit check: never blocked by TTS quota, never multiplies calls on vocal quota exhaustion
+  const vocalStatus = getGeminiVocalServiceStatus();
+  if (vocalStatus.status === 'daily-quota') {
+    throw new FirebaseVocalEvaluationError({
+      message: vocalStatus.reason || 'Quota journalier atteint pour le Test Vocal.',
+      kind: 'quota-daily',
+      modelUsed: modelName,
+      errorCode: 'VOCAL_DAILY_QUOTA_CIRCUIT',
+      quotaState: 'daily-quota',
+      retryAt: vocalStatus.retryAt ?? null,
+    });
+  }
+  if (vocalStatus.status === 'cooldown') {
+    throw new FirebaseVocalEvaluationError({
+      message: vocalStatus.reason || 'Pause temporaire après limite de requêtes.',
+      kind: 'quota-rate',
+      modelUsed: modelName,
+      errorCode: 'VOCAL_COOLDOWN_CIRCUIT',
+      quotaState: 'cooldown',
+      retryAt: vocalStatus.retryAt ?? null,
+    });
+  }
+
+  const ai = getOrCreateFirebaseAi();
+  const tokenCheck = await withAbortSignal(ensureAppCheckTokenReady(false), signal);
+  if (tokenCheck.configured && !tokenCheck.ok) {
+    const authKind: FirebaseVocalErrorKind =
+      tokenCheck.category === 'network' ? 'network' : 'auth';
+    const { quotaState, retryAt } = recordGeminiVocalServiceError(
+      authKind,
+      modelName,
+      tokenCheck.reason || 'App Check refusé'
+    );
+    throw new FirebaseVocalEvaluationError({
+      message: tokenCheck.reason || 'Autorisation App Check indisponible.',
+      kind: authKind,
+      modelUsed: modelName,
+      errorCode: authKind === 'network' ? 'APPCHECK_NETWORK' : 'APPCHECK_DENIED',
+      quotaState,
+      retryAt,
+    });
+  }
+
+  const prompt = [
+    `Tu es un professeur bienveillant de langue arabe pour enfants.`,
+    `Écoute attentivement l'enregistrement audio d'un élève (souvent une voix d'enfant).`,
+    `La lettre arabe attendue est : "${letter}" (nom arabe : "${arabicName}", nom français : "${nameFr}", son : "[${phonetic || ''}]").`,
+    `L'élève peut prononcer le nom complet de la lettre (ex: "${arabicName}") ou bien son son isolé (ex: "${phonetic || nameFr}").`,
+    `Règles d'évaluation strictes et justes :`,
+    `- Réponds status = "uncertain" si l'audio ne contient que du silence, un souffle, un bruit de fond ou un son trop bref/incompréhensible pour juger.`,
+    `- Réponds status = "correct" si l'élève prononce la lettre attendue de façon reconnaissable (sois tolérant sur l'accent ou l'articulation d'un jeune enfant tant que c'est bien cette lettre).`,
+    `- Réponds status = "incorrect" si l'élève prononce clairement une autre lettre ou un autre mot.`,
+    `- Ne conserve aucune donnée et réponds uniquement en JSON français simple pour un enfant.`,
+  ].join('\n');
+
+  const audioPart: InlineDataPart = {
+    type: 'inlineData',
+    inlineData: {
+      mimeType: safeMime,
+      data: audioBase64,
+    },
+  };
+  const textPart: TextPart = {
+    type: 'text',
+    text: prompt,
+  };
+
+  const startedAt = nowMs();
+
+  try {
+    const model = getGenerativeModel(ai, {
+      model: modelName,
+      generationConfig: {
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: SchemaType.OBJECT,
+          properties: {
+            status: {
+              type: SchemaType.STRING,
+              description: 'Exactement "correct", "incorrect", ou "uncertain".',
+            },
+            heardSummary: {
+              type: SchemaType.STRING,
+              description: 'Courte phrase bienveillante en français résumant ce qui a été entendu.',
+            },
+            tipFr: {
+              type: SchemaType.STRING,
+              description: 'Court conseil simple pour aider l’enfant si besoin.',
+            },
+          },
+          required: ['status', 'heardSummary', 'tipFr'],
+        },
+      },
+    });
+
+    const result = await withAbortSignal(
+      model.generateContent([audioPart, textPart], buildSdkRequestOptions(signal, timeoutMs)),
+      signal
+    );
+
+    const raw = (result.response.text() ?? '{}').trim();
+    const parsed = JSON.parse(raw) as {
+      status?: string;
+      heardSummary?: string;
+      tipFr?: string;
+    };
+
+    const normalizedStatus =
+      parsed.status === 'correct' ||
+      parsed.status === 'incorrect' ||
+      parsed.status === 'uncertain'
+        ? parsed.status
+        : 'uncertain';
+
+    recordGeminiVocalServiceSuccess(modelName);
+
+    return {
+      status: normalizedStatus,
+      heardSummary:
+        typeof parsed.heardSummary === 'string' && parsed.heardSummary.trim()
+          ? parsed.heardSummary.trim()
+          : '',
+      tipFr:
+        typeof parsed.tipFr === 'string' && parsed.tipFr.trim() ? parsed.tipFr.trim() : '',
+      modelUsed: modelName,
+      service: 'firebase-ai',
+    };
+  } catch (err) {
+    const details = logClassifiedRequestError(
+      'évaluation vocale Gemini',
+      modelName,
+      err,
+      nowMs() - startedAt,
+      { mimeType: safeMime }
+    );
+
+    let kind: FirebaseVocalErrorKind = 'unknown';
+    if (details.category === 'aborted') {
+      kind = 'aborted';
+    } else if (details.category === 'quota-daily') {
+      kind = 'quota-daily';
+    } else if (details.category === 'quota-rate') {
+      kind = 'quota-rate';
+    } else if (details.category === 'auth') {
+      kind = 'auth';
+    } else if (details.category === 'model-unavailable') {
+      kind = 'model-unavailable';
+    } else if (details.category === 'network') {
+      kind = 'network';
+    } else if (
+      details.statusCode === 400 ||
+      /unsupported.*mime|invalid.*audio|invalid_argument|unable to process.*audio|codec/i.test(
+        details.cause
+      )
+    ) {
+      kind = 'format-incompatible';
+    }
+
+    const { quotaState, retryAt } = recordGeminiVocalServiceError(kind, modelName, details.cause);
+
+    throw new FirebaseVocalEvaluationError({
+      message: details.cause,
+      kind,
+      modelUsed: modelName,
+      errorCode: details.errorCode,
+      statusCode: details.statusCode,
+      quotaState,
+      retryAt,
+    });
+  }
 }
 
 export { ALLOWED_VISUAL_TOKENS_SET };

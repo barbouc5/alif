@@ -517,10 +517,14 @@ async function startServer() {
               typeof parsed.tipFr === 'string' && parsed.tipFr.trim()
                 ? parsed.tipFr.trim()
                 : '',
+            modelUsed: model,
           });
           return;
         } catch (modelErr) {
           lastEvalError = modelErr;
+          if (isQuotaError(modelErr)) {
+            break;
+          }
         } finally {
           clearTimeout(timeoutId);
         }
