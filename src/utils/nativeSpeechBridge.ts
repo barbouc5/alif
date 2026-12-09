@@ -5,12 +5,15 @@
  * - Zero new npm or Gradle dependencies.
  * - Never invokes cloud recognition or transmits voice recordings.
  * - Cleanly reports capability status on web browsers, Android 7-11, Fire OS, and Android 12+.
+ * - Supports guided offline Arabic pack download via triggerModelDownload() and official Android voice settings fallback.
  */
 
 export type NativeSpeechCapabilityStatus =
   | 'ready'
   | 'model_download_required'
   | 'model_downloading'
+  | 'model_download_pending'
+  | 'model_download_failed'
   | 'language_unsupported'
   | 'unsupported_android_version'
   | 'engine_unavailable'
@@ -19,20 +22,46 @@ export type NativeSpeechCapabilityStatus =
 export interface NativeSpeechCapability {
   status: NativeSpeechCapabilityStatus;
   supported: boolean;
+  onDeviceEngineAvailable: boolean;
   canDownloadModel: boolean;
+  canOpenSettings: boolean;
   apiLevel: number | null;
+  androidVersion: string | null;
   locale: string | null;
+  recognitionProvider: string | null;
   installedArabicLocales: string[];
   supportedArabicLocales: string[];
   pendingArabicLocales: string[];
+  downloadableArabicLocales: string[];
+  installedLocalLanguages: string[];
+  supportedLocalLanguages: string[];
+  downloadableLocalLanguages: string[];
 }
 
 export interface NativeSpeechDownloadResult {
   triggered: boolean;
-  status: 'completed' | 'scheduled' | 'unsupported' | 'engine_unavailable' | 'error';
+  status:
+    | 'completed'
+    | 'downloading'
+    | 'pending'
+    | 'scheduled'
+    | 'unsupported'
+    | 'engine_unavailable'
+    | 'error';
   locale?: string;
   androidErrorCode?: number;
   detail?: string;
+}
+
+export interface NativeSpeechSettingsResult {
+  opened: boolean;
+  target:
+    | 'recognition_service_settings'
+    | 'voice_input_settings'
+    | 'input_method_settings'
+    | 'locale_settings'
+    | 'android_settings'
+    | 'none';
 }
 
 export interface NativeSpeechStartResult {
@@ -83,13 +112,22 @@ export interface NativeSpeechDownloadProgressEvent {
   locale?: string;
 }
 
+export interface NativeSpeechDownloadStateEvent {
+  status: 'downloading' | 'pending' | 'completed' | 'failed';
+  percent?: number;
+  locale?: string;
+  androidErrorCode?: number;
+  detail?: string;
+}
+
 interface PluginListenerHandle {
   remove: () => Promise<void> | void;
 }
 
 interface CapacitorAlifSpeechPlugin {
-  checkCapability: () => Promise<NativeSpeechCapability>;
+  checkCapability: () => Promise<Partial<NativeSpeechCapability>>;
   downloadArabicModel: (options?: { locale?: string }) => Promise<NativeSpeechDownloadResult>;
+  openSpeechSettings?: () => Promise<NativeSpeechSettingsResult>;
   startListening: (options: { sessionId: number; locale?: string }) => Promise<NativeSpeechStartResult>;
   stopListening: (options?: { sessionId?: number }) => Promise<void>;
   cancelListening: () => Promise<void>;
@@ -132,6 +170,32 @@ function getAlifSpeechPlugin(): CapacitorAlifSpeechPlugin | null {
   return cap.Plugins.AlifSpeech;
 }
 
+function asStringArray(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === 'string' && item.trim().length > 0);
+}
+
+function buildEmptyCapability(status: NativeSpeechCapabilityStatus): NativeSpeechCapability {
+  return {
+    status,
+    supported: false,
+    onDeviceEngineAvailable: false,
+    canDownloadModel: false,
+    canOpenSettings: false,
+    apiLevel: null,
+    androidVersion: null,
+    locale: null,
+    recognitionProvider: null,
+    installedArabicLocales: [],
+    supportedArabicLocales: [],
+    pendingArabicLocales: [],
+    downloadableArabicLocales: [],
+    installedLocalLanguages: [],
+    supportedLocalLanguages: [],
+    downloadableLocalLanguages: [],
+  };
+}
+
 export function isNativeAlifSpeechAvailable(): boolean {
   return getAlifSpeechPlugin() !== null;
 }
@@ -139,47 +203,52 @@ export function isNativeAlifSpeechAvailable(): boolean {
 export async function checkNativeSpeechCapability(): Promise<NativeSpeechCapability> {
   const plugin = getAlifSpeechPlugin();
   if (!plugin) {
-    return {
-      status: 'web_unsupported',
-      supported: false,
-      canDownloadModel: false,
-      apiLevel: null,
-      locale: null,
-      installedArabicLocales: [],
-      supportedArabicLocales: [],
-      pendingArabicLocales: [],
-    };
+    return buildEmptyCapability('web_unsupported');
   }
 
   try {
     const raw = await plugin.checkCapability();
+    const status = (raw.status || 'engine_unavailable') as NativeSpeechCapabilityStatus;
+    const supported = Boolean(raw.supported);
+    const onDeviceEngineAvailable =
+      typeof raw.onDeviceEngineAvailable === 'boolean'
+        ? raw.onDeviceEngineAvailable
+        : supported ||
+          status === 'model_download_required' ||
+          status === 'model_downloading' ||
+          status === 'model_download_pending' ||
+          status === 'model_download_failed' ||
+          status === 'language_unsupported';
+
     return {
-      status: raw.status || 'engine_unavailable',
-      supported: Boolean(raw.supported),
+      status,
+      supported,
+      onDeviceEngineAvailable,
       canDownloadModel: Boolean(raw.canDownloadModel),
+      canOpenSettings:
+        typeof raw.canOpenSettings === 'boolean'
+          ? raw.canOpenSettings
+          : status !== 'web_unsupported',
       apiLevel: typeof raw.apiLevel === 'number' ? raw.apiLevel : null,
+      androidVersion:
+        typeof raw.androidVersion === 'string' && raw.androidVersion.trim()
+          ? raw.androidVersion.trim()
+          : null,
       locale: typeof raw.locale === 'string' && raw.locale.trim() ? raw.locale.trim() : null,
-      installedArabicLocales: Array.isArray(raw.installedArabicLocales)
-        ? raw.installedArabicLocales
-        : [],
-      supportedArabicLocales: Array.isArray(raw.supportedArabicLocales)
-        ? raw.supportedArabicLocales
-        : [],
-      pendingArabicLocales: Array.isArray(raw.pendingArabicLocales)
-        ? raw.pendingArabicLocales
-        : [],
+      recognitionProvider:
+        typeof raw.recognitionProvider === 'string' && raw.recognitionProvider.trim()
+          ? raw.recognitionProvider.trim()
+          : null,
+      installedArabicLocales: asStringArray(raw.installedArabicLocales),
+      supportedArabicLocales: asStringArray(raw.supportedArabicLocales),
+      pendingArabicLocales: asStringArray(raw.pendingArabicLocales),
+      downloadableArabicLocales: asStringArray(raw.downloadableArabicLocales),
+      installedLocalLanguages: asStringArray(raw.installedLocalLanguages),
+      supportedLocalLanguages: asStringArray(raw.supportedLocalLanguages),
+      downloadableLocalLanguages: asStringArray(raw.downloadableLocalLanguages),
     };
   } catch {
-    return {
-      status: 'engine_unavailable',
-      supported: false,
-      canDownloadModel: false,
-      apiLevel: null,
-      locale: null,
-      installedArabicLocales: [],
-      supportedArabicLocales: [],
-      pendingArabicLocales: [],
-    };
+    return buildEmptyCapability('engine_unavailable');
   }
 }
 
@@ -198,6 +267,22 @@ export async function downloadNativeArabicSpeechModel(
       status: 'error',
       detail: err instanceof Error ? err.message : String(err),
     };
+  }
+}
+
+export async function openNativeSpeechSettings(): Promise<NativeSpeechSettingsResult> {
+  const plugin = getAlifSpeechPlugin();
+  if (!plugin || typeof plugin.openSpeechSettings !== 'function') {
+    return { opened: false, target: 'none' };
+  }
+  try {
+    const res = await plugin.openSpeechSettings();
+    return {
+      opened: Boolean(res?.opened),
+      target: res?.target || 'none',
+    };
+  } catch {
+    return { opened: false, target: 'none' };
   }
 }
 
@@ -245,6 +330,7 @@ export interface NativeSpeechListenerCallbacks {
   onResult?: (event: NativeSpeechResultEvent) => void;
   onError?: (event: NativeSpeechErrorEvent) => void;
   onDownloadProgress?: (event: NativeSpeechDownloadProgressEvent) => void;
+  onDownloadState?: (event: NativeSpeechDownloadStateEvent) => void;
 }
 
 export function attachNativeSpeechListeners(
@@ -287,6 +373,10 @@ export function attachNativeSpeechListeners(
   bind(
     'speechModelDownloadProgress',
     callbacks.onDownloadProgress as ((payload: never) => void) | undefined
+  );
+  bind(
+    'speechModelDownloadState',
+    callbacks.onDownloadState as ((payload: never) => void) | undefined
   );
 
   return () => {

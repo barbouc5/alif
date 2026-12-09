@@ -348,13 +348,19 @@ export type VocalRejectionReason =
   | 'engine_unavailable'
   | 'unsupported_android_version'
   | 'model_download_required'
+  | 'model_download_pending'
+  | 'model_download_failed'
   | 'language_unavailable'
   | 'technical_error';
 
 export type VocalEngineUsed = 'android_on_device_speech_recognizer' | 'none';
 
 export interface AlifVocalDiagnosticPayload {
-  event: 'vocal_capability_check' | 'vocal_attempt_result' | 'vocal_technical_error';
+  event:
+    | 'vocal_capability_check'
+    | 'vocal_model_download'
+    | 'vocal_attempt_result'
+    | 'vocal_technical_error';
   attemptSeq: number;
   expectedLetter: {
     id: string;
@@ -363,9 +369,31 @@ export interface AlifVocalDiagnosticPayload {
     nameFr: string;
   };
   engine: VocalEngineUsed;
+  androidVersion?: string | null;
   androidApiLevel: number | null;
+  onDeviceEngineAvailable?: boolean;
+  recognitionProvider?: string | null;
   locale: string | null;
   capabilityStatus: string;
+  microphoneDisabledReason?: string;
+  languages?: {
+    installedLocal: string[];
+    supportedLocal: string[];
+    downloadableLocal: string[];
+    installedArabic: string[];
+    supportedArabic: string[];
+    pendingArabic: string[];
+    downloadableArabic: string[];
+  };
+  downloadResult?: {
+    triggered: boolean;
+    status: string;
+    locale: string | null;
+    fallbackSettingsOpened: boolean;
+    settingsTarget: string | null;
+    androidErrorCode: number | null;
+    detail: string | null;
+  };
   referenceAudio: {
     source: 'static_mp3_kore_playback_only';
     usedForComparison: false;

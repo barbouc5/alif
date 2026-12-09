@@ -12,6 +12,7 @@ import {
   MicOff,
   RefreshCw,
   RotateCcw,
+  Settings,
   Square,
   Star,
   Volume2,
@@ -33,7 +34,9 @@ import {
   checkNativeSpeechCapability,
   downloadNativeArabicSpeechModel,
   NativeSpeechCapability,
+  NativeSpeechCapabilityStatus,
   NativeSpeechErrorCode,
+  openNativeSpeechSettings,
   startNativeSpeechListening,
   stopNativeSpeechListening,
 } from '../utils/nativeSpeechBridge';
@@ -77,6 +80,7 @@ export const TestVocalView: React.FC = () => {
   const [isDownloadingModel, setIsDownloadingModel] = useState(false);
   const [downloadNotice, setDownloadNotice] = useState<string | null>(null);
   const [downloadPercent, setDownloadPercent] = useState<number | null>(null);
+  const [justBecameReady, setJustBecameReady] = useState(false);
 
   const [correctCount, setCorrectCount] = useState(0);
   const [attemptsCount, setAttemptsCount] = useState(0);
@@ -92,11 +96,14 @@ export const TestVocalView: React.FC = () => {
   const sessionSeqRef = useRef<number>(0);
   const activeListeningSessionRef = useRef<number | null>(null);
   const stopTimerRef = useRef<number | null>(null);
+  const downloadPollTimerRef = useRef<number | null>(null);
+  const downloadPollAttemptsRef = useRef<number>(0);
   const sessionStartedAtRef = useRef<number | null>(null);
   const peakRmsDbRef = useRef<number | null>(null);
   const rmsSamplesRef = useRef<number>(0);
   const speechDetectedRef = useRef<boolean>(false);
   const sessionSolvedIdsRef = useRef<Set<string>>(new Set());
+  const wasNotReadyRef = useRef<boolean>(false);
 
   useEffect(() => {
     activeLetterRef.current = activeLetter;
@@ -129,78 +136,133 @@ export const TestVocalView: React.FC = () => {
     void cancelNativeSpeechListening();
   }, [clearStopTimer]);
 
-  const refreshCapability = useCallback(async () => {
-    setIsCheckingCapability(true);
-    const cap = await checkNativeSpeechCapability();
-    if (!mountedRef.current) return cap;
-
-    setCapability(cap);
-    capabilityRef.current = cap;
-    setIsCheckingCapability(false);
-
-    if (cap.status === 'ready') {
-      setDownloadNotice(null);
-      setDownloadPercent(null);
-      setIsDownloadingModel(false);
+  const clearDownloadPollTimer = useCallback(() => {
+    if (downloadPollTimerRef.current !== null) {
+      window.clearInterval(downloadPollTimerRef.current);
+      downloadPollTimerRef.current = null;
     }
-
-    const currentLetter = activeLetterRef.current;
-    const capRejection: VocalRejectionReason =
-      cap.status === 'ready'
-        ? 'none'
-        : cap.status === 'model_download_required' || cap.status === 'model_downloading'
-        ? 'model_download_required'
-        : cap.status === 'language_unsupported'
-        ? 'language_unavailable'
-        : cap.status === 'unsupported_android_version'
-        ? 'unsupported_android_version'
-        : 'engine_unavailable';
-
-    logAlifVocal({
-      event: 'vocal_capability_check',
-      attemptSeq: sessionSeqRef.current,
-      expectedLetter: {
-        id: currentLetter.id,
-        letter: currentLetter.letter,
-        arabicName: currentLetter.arabicName,
-        nameFr: currentLetter.nameFr,
-      },
-      engine: cap.supported ? 'android_on_device_speech_recognizer' : 'none',
-      androidApiLevel: cap.apiLevel,
-      locale: cap.locale,
-      capabilityStatus: cap.status,
-      referenceAudio: {
-        source: 'static_mp3_kore_playback_only',
-        usedForComparison: false,
-      },
-      session: {
-        durationMs: 0,
-        peakRmsDb: null,
-        rmsSamples: 0,
-        speechDetected: false,
-      },
-      recognition: {
-        candidateCount: 0,
-        topConfidence: null,
-        matchedRank: null,
-        matchedConfidence: null,
-        ambiguous: false,
-        androidErrorCode: null,
-      },
-      outcome: {
-        status: 'uncertain',
-        rejectionReason: capRejection,
-      },
-      processingDurationMs: 0,
-      privacy: {
-        strictlyOnDevice: true,
-        externalNetworkDependency: false,
-        geminiQuotaDependency: false,
-      },
-    });
-
-    return cap;
+    downloadPollAttemptsRef.current = 0;
   }, []);
+
+  const refreshCapability = useCallback(
+    async (options?: { silent?: boolean; notifyIfReady?: boolean }) => {
+      if (!options?.silent) {
+        setIsCheckingCapability(true);
+      }
+      const prevStatus = capabilityRef.current?.status ?? null;
+      const cap = await checkNativeSpeechCapability();
+      if (!mountedRef.current) return cap;
+
+      setCapability(cap);
+      capabilityRef.current = cap;
+      if (!options?.silent) {
+        setIsCheckingCapability(false);
+      }
+
+      if (cap.status === 'ready') {
+        clearDownloadPollTimer();
+        setDownloadNotice(null);
+        setDownloadPercent(null);
+        setIsDownloadingModel(false);
+        if (
+          options?.notifyIfReady ||
+          wasNotReadyRef.current ||
+          (prevStatus !== null && prevStatus !== 'ready')
+        ) {
+          setJustBecameReady(true);
+          wasNotReadyRef.current = false;
+        }
+      } else {
+        wasNotReadyRef.current = true;
+        setJustBecameReady(false);
+      }
+
+      const currentLetter = activeLetterRef.current;
+      const capRejection = mapCapabilityStatusToRejection(cap.status);
+      const micDisabledReason = getMicrophoneDisabledReason(cap);
+
+      logAlifVocal({
+        event: 'vocal_capability_check',
+        attemptSeq: sessionSeqRef.current,
+        expectedLetter: {
+          id: currentLetter.id,
+          letter: currentLetter.letter,
+          arabicName: currentLetter.arabicName,
+          nameFr: currentLetter.nameFr,
+        },
+        engine: cap.supported ? 'android_on_device_speech_recognizer' : 'none',
+        androidVersion: cap.androidVersion,
+        androidApiLevel: cap.apiLevel,
+        onDeviceEngineAvailable: cap.onDeviceEngineAvailable,
+        recognitionProvider: cap.recognitionProvider,
+        locale: cap.locale,
+        capabilityStatus: cap.status,
+        microphoneDisabledReason: micDisabledReason,
+        languages: {
+          installedLocal: cap.installedLocalLanguages,
+          supportedLocal: cap.supportedLocalLanguages,
+          downloadableLocal: cap.downloadableLocalLanguages,
+          installedArabic: cap.installedArabicLocales,
+          supportedArabic: cap.supportedArabicLocales,
+          pendingArabic: cap.pendingArabicLocales,
+          downloadableArabic: cap.downloadableArabicLocales,
+        },
+        referenceAudio: {
+          source: 'static_mp3_kore_playback_only',
+          usedForComparison: false,
+        },
+        session: {
+          durationMs: 0,
+          peakRmsDb: null,
+          rmsSamples: 0,
+          speechDetected: false,
+        },
+        recognition: {
+          candidateCount: 0,
+          topConfidence: null,
+          matchedRank: null,
+          matchedConfidence: null,
+          ambiguous: false,
+          androidErrorCode: null,
+        },
+        outcome: {
+          status: 'uncertain',
+          rejectionReason: capRejection,
+        },
+        processingDurationMs: 0,
+        privacy: {
+          strictlyOnDevice: true,
+          externalNetworkDependency: false,
+          geminiQuotaDependency: false,
+        },
+      });
+
+      return cap;
+    },
+    [clearDownloadPollTimer]
+  );
+
+  const startDownloadReadinessPolling = useCallback(() => {
+    clearDownloadPollTimer();
+    downloadPollAttemptsRef.current = 0;
+    downloadPollTimerRef.current = window.setInterval(() => {
+      if (!mountedRef.current) {
+        clearDownloadPollTimer();
+        return;
+      }
+      if (document.visibilityState !== 'visible') return;
+      downloadPollAttemptsRef.current += 1;
+      if (downloadPollAttemptsRef.current > 30) {
+        clearDownloadPollTimer();
+        return;
+      }
+      void refreshCapability({ silent: true, notifyIfReady: true }).then((nextCap) => {
+        if (nextCap && nextCap.status === 'ready') {
+          clearDownloadPollTimer();
+        }
+      });
+    }, 4000);
+  }, [clearDownloadPollTimer, refreshCapability]);
 
   const applyEvaluationResult = useCallback(
     (result: PronunciationEvaluationResult, targetLetter: ArabicLetter, sessionId: number) => {
@@ -291,9 +353,13 @@ export const TestVocalView: React.FC = () => {
             nameFr: targetLetter.nameFr,
           },
           engine: 'android_on_device_speech_recognizer',
+          androidVersion: cap?.androidVersion ?? null,
           androidApiLevel: cap?.apiLevel ?? null,
+          onDeviceEngineAvailable: cap?.onDeviceEngineAvailable ?? true,
+          recognitionProvider: cap?.recognitionProvider ?? null,
           locale: cap?.locale ?? 'ar-SA',
           capabilityStatus: cap?.status ?? 'ready',
+          microphoneDisabledReason: 'none',
           referenceAudio: {
             source: 'static_mp3_kore_playback_only',
             usedForComparison: false,
@@ -377,9 +443,22 @@ export const TestVocalView: React.FC = () => {
             nameFr: targetLetter.nameFr,
           },
           engine: 'android_on_device_speech_recognizer',
+          androidVersion: cap?.androidVersion ?? null,
           androidApiLevel: cap?.apiLevel ?? null,
+          onDeviceEngineAvailable: cap?.onDeviceEngineAvailable ?? true,
+          recognitionProvider: cap?.recognitionProvider ?? null,
           locale: cap?.locale ?? 'ar-SA',
           capabilityStatus: cap?.status ?? 'unknown',
+          microphoneDisabledReason:
+            ev.code === 'permission_denied'
+              ? 'permission_denied'
+              : ev.code === 'language_unavailable'
+              ? 'model_download_required'
+              : ev.code === 'language_not_supported'
+              ? 'language_unsupported'
+              : cap
+              ? getMicrophoneDisabledReason(cap)
+              : 'unknown',
           referenceAudio: {
             source: 'static_mp3_kore_playback_only',
             usedForComparison: false,
@@ -419,17 +498,21 @@ export const TestVocalView: React.FC = () => {
 
         if (ev.code === 'language_unavailable' || ev.code === 'language_not_supported') {
           setPhase('idle');
-          const nextStatus =
-            ev.code === 'language_unavailable' && (cap?.apiLevel ?? 0) >= 33
+          const nextStatus: NativeSpeechCapabilityStatus =
+            ev.code === 'language_unavailable'
               ? 'model_download_required'
               : 'language_unsupported';
+          wasNotReadyRef.current = true;
+          setJustBecameReady(false);
           setCapability((prev) =>
             prev
               ? {
                   ...prev,
                   status: nextStatus,
                   supported: false,
-                  canDownloadModel: nextStatus === 'model_download_required',
+                  canDownloadModel:
+                    nextStatus === 'model_download_required' && (prev.apiLevel ?? 0) >= 33,
+                  canOpenSettings: true,
                 }
               : prev
           );
@@ -475,9 +558,53 @@ export const TestVocalView: React.FC = () => {
         if (!mountedRef.current) return;
         if (typeof ev.percent === 'number' && ev.percent >= 0 && ev.percent <= 100) {
           setDownloadPercent(ev.percent);
+          setCapability((prev) =>
+            prev && prev.status !== 'ready' ? { ...prev, status: 'model_downloading' } : prev
+          );
+        }
+      },
+      onDownloadState: (ev) => {
+        if (!mountedRef.current) return;
+        if (ev.status === 'downloading') {
+          setIsDownloadingModel(true);
+          if (typeof ev.percent === 'number' && ev.percent >= 0 && ev.percent <= 100) {
+            setDownloadPercent(ev.percent);
+          }
+          setCapability((prev) =>
+            prev && prev.status !== 'ready' ? { ...prev, status: 'model_downloading' } : prev
+          );
+        } else if (ev.status === 'pending') {
+          setIsDownloadingModel(false);
+          setCapability((prev) =>
+            prev && prev.status !== 'ready' ? { ...prev, status: 'model_download_pending' } : prev
+          );
+          startDownloadReadinessPolling();
+        } else if (ev.status === 'completed') {
+          setIsDownloadingModel(false);
+          setDownloadPercent(100);
+          void refreshCapability({ notifyIfReady: true });
+        } else if (ev.status === 'failed') {
+          setIsDownloadingModel(false);
+          setCapability((prev) =>
+            prev && prev.status !== 'ready' ? { ...prev, status: 'model_download_failed' } : prev
+          );
         }
       },
     });
+
+    const triggerReturnCheck = () => {
+      const currentCap = capabilityRef.current;
+      if (
+        currentCap &&
+        (currentCap.status === 'model_download_required' ||
+          currentCap.status === 'model_downloading' ||
+          currentCap.status === 'model_download_pending' ||
+          currentCap.status === 'model_download_failed' ||
+          currentCap.status === 'language_unsupported')
+      ) {
+        void refreshCapability({ notifyIfReady: true });
+      }
+    };
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'hidden') {
@@ -488,28 +615,30 @@ export const TestVocalView: React.FC = () => {
           }
         }
       } else if (document.visibilityState === 'visible') {
-        const currentCap = capabilityRef.current;
-        if (
-          currentCap &&
-          (currentCap.status === 'model_download_required' ||
-            currentCap.status === 'model_downloading' ||
-            currentCap.status === 'language_unsupported')
-        ) {
-          void refreshCapability();
-        }
+        triggerReturnCheck();
       }
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('focus', triggerReturnCheck);
 
     return () => {
       mountedRef.current = false;
+      clearDownloadPollTimer();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('focus', triggerReturnCheck);
       detachListeners();
       invalidateActiveSession();
       stopSpeech();
     };
-  }, [applyEvaluationResult, clearStopTimer, invalidateActiveSession, refreshCapability]);
+  }, [
+    applyEvaluationResult,
+    clearDownloadPollTimer,
+    clearStopTimer,
+    invalidateActiveSession,
+    refreshCapability,
+    startDownloadReadinessPolling,
+  ]);
 
   const stopListening = useCallback(() => {
     const activeId = activeListeningSessionRef.current;
@@ -534,6 +663,7 @@ export const TestVocalView: React.FC = () => {
     const sessionId = sessionSeqRef.current;
 
     setMicNotice(null);
+    setJustBecameReady(false);
     setEvaluation(null);
     setAudioBars(INITIAL_BARS);
     peakRmsDbRef.current = null;
@@ -571,9 +701,13 @@ export const TestVocalView: React.FC = () => {
           nameFr: targetLetter.nameFr,
         },
         engine: 'android_on_device_speech_recognizer',
+        androidVersion: currentCap.androidVersion,
         androidApiLevel: currentCap.apiLevel,
+        onDeviceEngineAvailable: currentCap.onDeviceEngineAvailable,
+        recognitionProvider: currentCap.recognitionProvider,
         locale: currentCap.locale,
         capabilityStatus: currentCap.status,
+        microphoneDisabledReason: errCode === 'permission_denied' ? 'permission_denied' : getMicrophoneDisabledReason(currentCap),
         referenceAudio: {
           source: 'static_mp3_kore_playback_only',
           usedForComparison: false,
@@ -621,32 +755,232 @@ export const TestVocalView: React.FC = () => {
     }, MAX_LISTENING_MS);
   }, [clearStopTimer, phase, refreshCapability, stopListening]);
 
+  const logModelDownloadEvent = useCallback(
+    (
+      cap: NativeSpeechCapability | null,
+      result: {
+        triggered: boolean;
+        status: string;
+        locale: string | null;
+        fallbackSettingsOpened: boolean;
+        settingsTarget: string | null;
+        androidErrorCode: number | null;
+        detail: string | null;
+      }
+    ) => {
+      const currentLetter = activeLetterRef.current;
+      logAlifVocal({
+        event: 'vocal_model_download',
+        attemptSeq: sessionSeqRef.current,
+        expectedLetter: {
+          id: currentLetter.id,
+          letter: currentLetter.letter,
+          arabicName: currentLetter.arabicName,
+          nameFr: currentLetter.nameFr,
+        },
+        engine: cap?.onDeviceEngineAvailable ? 'android_on_device_speech_recognizer' : 'none',
+        androidVersion: cap?.androidVersion ?? null,
+        androidApiLevel: cap?.apiLevel ?? null,
+        onDeviceEngineAvailable: cap?.onDeviceEngineAvailable ?? false,
+        recognitionProvider: cap?.recognitionProvider ?? null,
+        locale: result.locale ?? cap?.locale ?? null,
+        capabilityStatus: cap?.status ?? 'unknown',
+        microphoneDisabledReason: cap ? getMicrophoneDisabledReason(cap) : 'unknown',
+        languages: cap
+          ? {
+              installedLocal: cap.installedLocalLanguages,
+              supportedLocal: cap.supportedLocalLanguages,
+              downloadableLocal: cap.downloadableLocalLanguages,
+              installedArabic: cap.installedArabicLocales,
+              supportedArabic: cap.supportedArabicLocales,
+              pendingArabic: cap.pendingArabicLocales,
+              downloadableArabic: cap.downloadableArabicLocales,
+            }
+          : undefined,
+        downloadResult: result,
+        referenceAudio: {
+          source: 'static_mp3_kore_playback_only',
+          usedForComparison: false,
+        },
+        session: {
+          durationMs: 0,
+          peakRmsDb: null,
+          rmsSamples: 0,
+          speechDetected: false,
+        },
+        recognition: {
+          candidateCount: 0,
+          topConfidence: null,
+          matchedRank: null,
+          matchedConfidence: null,
+          ambiguous: false,
+          androidErrorCode: result.androidErrorCode,
+        },
+        outcome: {
+          status: 'uncertain',
+          rejectionReason:
+            result.status === 'completed'
+              ? 'none'
+              : result.status === 'pending' || result.status === 'scheduled'
+              ? 'model_download_pending'
+              : result.status === 'downloading'
+              ? 'model_download_required'
+              : 'model_download_failed',
+        },
+        processingDurationMs: 0,
+        privacy: {
+          strictlyOnDevice: true,
+          externalNetworkDependency: false,
+          geminiQuotaDependency: false,
+        },
+      });
+    },
+    []
+  );
+
+  const handleOpenSpeechSettings = useCallback(async () => {
+    const cap = capabilityRef.current;
+    const settingsRes = await openNativeSpeechSettings();
+    if (!mountedRef.current) return settingsRes;
+
+    logModelDownloadEvent(cap, {
+      triggered: false,
+      status: settingsRes.opened ? 'settings_opened' : 'settings_unavailable',
+      locale: cap?.locale ?? null,
+      fallbackSettingsOpened: settingsRes.opened,
+      settingsTarget: settingsRes.target,
+      androidErrorCode: null,
+      detail: 'manual_settings_open',
+    });
+
+    if (settingsRes.opened) {
+      setDownloadNotice(
+        'Installe la langue Arabe dans les réglages vocaux Android, puis reviens dans Alif.'
+      );
+    } else {
+      setDownloadNotice(
+        'Impossible d’ouvrir automatiquement les réglages vocaux. Ouvre les réglages Android puis Langues / Reconnaissance vocale hors ligne.'
+      );
+    }
+    return settingsRes;
+  }, [logModelDownloadEvent]);
+
   const handleDownloadModel = useCallback(async () => {
     if (isDownloadingModel) return;
+    const currentCap = capabilityRef.current;
+    const targetLocale =
+      currentCap?.downloadableArabicLocales?.[0] ||
+      currentCap?.supportedArabicLocales?.[0] ||
+      currentCap?.locale ||
+      'ar-SA';
+
+    // If API 33+ direct download is not available on this device/provider, open official Android voice settings directly.
+    const canTryDirectDownload = Boolean(
+      currentCap &&
+        currentCap.onDeviceEngineAvailable &&
+        (currentCap.apiLevel ?? 0) >= 33 &&
+        (currentCap.canDownloadModel ||
+          currentCap.status === 'model_download_required' ||
+          currentCap.status === 'model_download_failed')
+    );
+
+    if (!canTryDirectDownload) {
+      await handleOpenSpeechSettings();
+      return;
+    }
+
     setIsDownloadingModel(true);
     setDownloadPercent(null);
-    setDownloadNotice('Demande de téléchargement du modèle arabe hors ligne envoyée à Android…');
+    setDownloadNotice('Téléchargement en cours…');
+    setCapability((prev) => (prev ? { ...prev, status: 'model_downloading' } : prev));
 
-    const res = await downloadNativeArabicSpeechModel(capabilityRef.current?.locale || 'ar-SA');
+    const res = await downloadNativeArabicSpeechModel(targetLocale);
     if (!mountedRef.current) return;
 
     if (res.status === 'completed') {
       setIsDownloadingModel(false);
-      setDownloadNotice('Modèle arabe hors ligne téléchargé ! Vérification en cours…');
-      await refreshCapability();
-    } else if (res.status === 'scheduled') {
-      setIsDownloadingModel(false);
-      setDownloadNotice(
-        'Le téléchargement du pack vocal arabe hors ligne est planifié par Android. Une fois terminé, appuie sur « Vérifier à nouveau ».'
-      );
+      setDownloadPercent(100);
+      logModelDownloadEvent(currentCap, {
+        triggered: true,
+        status: 'completed',
+        locale: res.locale ?? targetLocale,
+        fallbackSettingsOpened: false,
+        settingsTarget: null,
+        androidErrorCode: null,
+        detail: res.detail ?? null,
+      });
+      await refreshCapability({ notifyIfReady: true });
+      return;
+    }
+
+    if (res.status === 'downloading') {
+      setIsDownloadingModel(true);
+      setDownloadNotice('Téléchargement en cours…');
       setCapability((prev) => (prev ? { ...prev, status: 'model_downloading' } : prev));
-    } else {
+      logModelDownloadEvent(currentCap, {
+        triggered: true,
+        status: 'downloading',
+        locale: res.locale ?? targetLocale,
+        fallbackSettingsOpened: false,
+        settingsTarget: null,
+        androidErrorCode: res.androidErrorCode ?? null,
+        detail: res.detail ?? null,
+      });
+      startDownloadReadinessPolling();
+      return;
+    }
+
+    if (res.status === 'pending' || res.status === 'scheduled') {
       setIsDownloadingModel(false);
       setDownloadNotice(
-        'Impossible de lancer le téléchargement automatique. Tu peux installer le pack Arabe dans les réglages Android (Reconnaissance vocale hors connexion), puis vérifier à nouveau.'
+        'Téléchargement en attente : Android installe le pack vocal arabe en arrière-plan. Le micro s’activera automatiquement dès qu’il sera prêt.'
+      );
+      setCapability((prev) => (prev ? { ...prev, status: 'model_download_pending' } : prev));
+      logModelDownloadEvent(currentCap, {
+        triggered: true,
+        status: 'pending',
+        locale: res.locale ?? targetLocale,
+        fallbackSettingsOpened: false,
+        settingsTarget: null,
+        androidErrorCode: res.androidErrorCode ?? null,
+        detail: res.detail ?? null,
+      });
+      startDownloadReadinessPolling();
+      return;
+    }
+
+    // Direct download failed or unsupported by provider: automatically open official Android speech settings.
+    setIsDownloadingModel(false);
+    setCapability((prev) => (prev ? { ...prev, status: 'model_download_failed' } : prev));
+    const settingsRes = await openNativeSpeechSettings();
+    if (!mountedRef.current) return;
+
+    logModelDownloadEvent(currentCap, {
+      triggered: Boolean(res.triggered),
+      status: res.status || 'error',
+      locale: res.locale ?? targetLocale,
+      fallbackSettingsOpened: settingsRes.opened,
+      settingsTarget: settingsRes.target,
+      androidErrorCode: typeof res.androidErrorCode === 'number' ? res.androidErrorCode : null,
+      detail: res.detail ?? null,
+    });
+
+    if (settingsRes.opened) {
+      setDownloadNotice(
+        'Les réglages vocaux Android ont été ouverts pour installer le pack arabe hors ligne. Reviens ensuite dans Alif ou appuie sur « Vérifier à nouveau ».'
+      );
+    } else {
+      setDownloadNotice(
+        'Le téléchargement automatique n’a pas pu aboutir. Installe la langue Arabe dans les réglages vocaux Android puis appuie sur « Vérifier à nouveau ».'
       );
     }
-  }, [isDownloadingModel, refreshCapability]);
+  }, [
+    handleOpenSpeechSettings,
+    isDownloadingModel,
+    logModelDownloadEvent,
+    refreshCapability,
+    startDownloadReadinessPolling,
+  ]);
 
   const handleMicToggle = () => {
     if (phase === 'listening') {
@@ -830,6 +1164,18 @@ export const TestVocalView: React.FC = () => {
             </div>
           </div>
 
+          {/* Ready Confirmation Banner after Download / Re-check */}
+          {!isCheckingCapability && isEngineReady && justBecameReady && phase === 'idle' && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="w-full bg-[#ECFDF5] border border-[#A7F3D0] rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5 text-left text-xs sm:text-sm text-[#065F46]"
+            >
+              <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0" />
+              <span className="font-bold">Le Test Vocal est prêt !</span>
+            </div>
+          )}
+
           {/* Capability / Model Status Banners */}
           {!isCheckingCapability && capability && !isEngineReady && (
             <div
@@ -843,38 +1189,65 @@ export const TestVocalView: React.FC = () => {
                   {capability.status === 'model_download_required' ? (
                     <>
                       <p className="font-bold text-[#075985]">
-                        Modèle vocal arabe hors ligne à télécharger
+                        Télécharge la reconnaissance vocale arabe pour commencer.
                       </p>
                       <p>
-                        Pour valider la prononciation 100 % hors ligne sans envoyer ta voix sur
-                        Internet, Android doit télécharger le pack vocal arabe sur cet appareil.
+                        La reconnaissance fonctionne 100 % hors ligne sur ton appareil, sans envoyer
+                        ta voix sur Internet.
                       </p>
                     </>
                   ) : capability.status === 'model_downloading' ? (
                     <>
                       <p className="font-bold text-[#075985]">
-                        Téléchargement du modèle arabe en cours
-                        {downloadPercent !== null ? ` (${downloadPercent} %)` : '…'}
+                        Téléchargement en cours…
+                        {downloadPercent !== null ? ` (${downloadPercent} %)` : ''}
+                      </p>
+                      {downloadPercent !== null && (
+                        <div className="w-full h-2 rounded-full bg-[#BAE6FD]/60 overflow-hidden my-1">
+                          <div
+                            className="h-full bg-[#0284C7] transition-all duration-300"
+                            style={{ width: `${Math.min(100, Math.max(4, downloadPercent))}%` }}
+                          />
+                        </div>
+                      )}
+                      <p>
+                        Le microphone s’activera automatiquement dès que le pack vocal arabe sera
+                        prêt.
+                      </p>
+                    </>
+                  ) : capability.status === 'model_download_pending' ? (
+                    <>
+                      <p className="font-bold text-[#075985]">Téléchargement en cours…</p>
+                      <p>
+                        {downloadNotice ||
+                          'Téléchargement en attente sur Android. Le microphone s’activera automatiquement dès que le pack arabe sera installé.'}
+                      </p>
+                    </>
+                  ) : capability.status === 'model_download_failed' ? (
+                    <>
+                      <p className="font-bold text-[#075985]">
+                        Télécharge la reconnaissance vocale arabe pour commencer.
                       </p>
                       <p>
                         {downloadNotice ||
-                          'Le pack vocal arabe hors ligne est en cours d’installation par Android.'}
+                          'Le téléchargement direct a échoué. Tu peux réessayer ou ouvrir directement les réglages vocaux Android.'}
                       </p>
                     </>
                   ) : capability.status === 'language_unsupported' ? (
                     <>
                       <p className="font-bold text-[#075985]">
-                        Pack vocal arabe hors ligne non disponible sur cet appareil
+                        La reconnaissance vocale arabe n&apos;est pas disponible sur cet appareil.
                       </p>
                       <p>
-                        Tu peux installer la langue Arabe dans les réglages Android (Reconnaissance
-                        vocale hors connexion), ou t’entraîner librement avec le bouton « Écouter ».
+                        {capability.canOpenSettings
+                          ? 'Tu peux installer le pack vocal arabe depuis les réglages vocaux Android ou t’entraîner librement avec le bouton « Écouter ».'
+                          : 'Tu peux continuer à choisir chaque lettre, écouter la prononciation et t’entraîner à voix haute !'}
                       </p>
                     </>
                   ) : (
                     <>
                       <p className="font-bold text-[#075985]">
-                        Évaluation vocale hors ligne non disponible sur cet appareil
+                        La reconnaissance vocale arabe n&apos;est pas disponible sur cet appareil.
                       </p>
                       <p>
                         La reconnaissance vocale strictement locale nécessite un appareil Android 12
@@ -883,17 +1256,23 @@ export const TestVocalView: React.FC = () => {
                       </p>
                     </>
                   )}
-                  {downloadNotice && capability.status !== 'model_downloading' && (
-                    <p className="text-[#0369A1] font-medium">{downloadNotice}</p>
-                  )}
+                  {downloadNotice &&
+                    capability.status !== 'model_download_pending' &&
+                    capability.status !== 'model_download_failed' && (
+                      <p className="text-[#0369A1] font-medium">{downloadNotice}</p>
+                    )}
                 </div>
               </div>
 
               {(capability.status === 'model_download_required' ||
                 capability.status === 'model_downloading' ||
-                capability.status === 'language_unsupported') && (
+                capability.status === 'model_download_pending' ||
+                capability.status === 'model_download_failed' ||
+                (capability.status === 'language_unsupported' && capability.canOpenSettings)) && (
                 <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                  {capability.canDownloadModel && (
+                  {(capability.status === 'model_download_required' ||
+                    capability.status === 'model_download_failed' ||
+                    (capability.status === 'language_unsupported' && capability.canOpenSettings)) && (
                     <button
                       type="button"
                       onClick={() => void handleDownloadModel()}
@@ -903,18 +1282,34 @@ export const TestVocalView: React.FC = () => {
                       <Download className="w-4 h-4 shrink-0" />
                       <span>
                         {isDownloadingModel
-                          ? 'Téléchargement…'
-                          : 'Télécharger la reconnaissance vocale arabe hors ligne'}
+                          ? 'Téléchargement en cours…'
+                          : 'Télécharger le pack vocal arabe'}
                       </span>
                     </button>
                   )}
+
+                  {(capability.status === 'model_download_pending' ||
+                    capability.status === 'model_download_failed') &&
+                    capability.canOpenSettings && (
+                      <button
+                        type="button"
+                        onClick={() => void handleOpenSpeechSettings()}
+                        className="min-h-[44px] px-3.5 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#7DD3FC] text-[#0369A1] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5"
+                      >
+                        <Settings className="w-4 h-4 shrink-0" />
+                        <span>Réglages vocaux</span>
+                      </button>
+                    )}
+
                   <button
                     type="button"
-                    onClick={() => void refreshCapability()}
+                    onClick={() => void refreshCapability({ notifyIfReady: true })}
                     disabled={isCheckingCapability}
                     className="min-h-[44px] px-3.5 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#7DD3FC] text-[#0369A1] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5"
                   >
-                    <RefreshCw className="w-4 h-4 shrink-0" />
+                    <RefreshCw
+                      className={`w-4 h-4 shrink-0 ${isCheckingCapability ? 'animate-spin' : ''}`}
+                    />
                     <span>Vérifier à nouveau</span>
                   </button>
                 </div>
@@ -1114,6 +1509,33 @@ export const TestVocalView: React.FC = () => {
     </ActivityStage>
   );
 };
+
+function mapCapabilityStatusToRejection(status: NativeSpeechCapabilityStatus): VocalRejectionReason {
+  switch (status) {
+    case 'ready':
+      return 'none';
+    case 'model_download_required':
+    case 'model_downloading':
+      return 'model_download_required';
+    case 'model_download_pending':
+      return 'model_download_pending';
+    case 'model_download_failed':
+      return 'model_download_failed';
+    case 'language_unsupported':
+      return 'language_unavailable';
+    case 'unsupported_android_version':
+      return 'unsupported_android_version';
+    default:
+      return 'engine_unavailable';
+  }
+}
+
+function getMicrophoneDisabledReason(cap: NativeSpeechCapability): string {
+  if (cap.supported && cap.status === 'ready') {
+    return 'none';
+  }
+  return cap.status;
+}
 
 function mapErrorToRejectionReason(code: NativeSpeechErrorCode): VocalRejectionReason {
   switch (code) {
