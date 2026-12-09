@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import {
   clearClientServerDynamicCache,
   closeAllActiveAlifLiveSessions,
@@ -28,6 +28,17 @@ const ttsAi = process.env.GEMINI_API_KEY
   ? new GoogleGenAI({
       apiKey: process.env.GEMINI_API_KEY,
       apiVersion: 'v1beta',
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    })
+  : null;
+
+const evalAi = process.env.GEMINI_API_KEY
+  ? new GoogleGenAI({
+      apiKey: process.env.GEMINI_API_KEY,
       httpOptions: {
         headers: {
           'User-Agent': 'aistudio-build',
@@ -395,6 +406,137 @@ async function startServer() {
       }
     });
   }
+
+  // In-memory transient pronunciation evaluator (audio is never stored on disk)
+  app.post('/api/evaluate-pronunciation', async (req: Request, res: Response) => {
+    const { audioBase64, mimeType, letter, arabicName, nameFr, phonetic } = req.body || {};
+
+    if (
+      typeof audioBase64 !== 'string' ||
+      audioBase64.length < 32 ||
+      audioBase64.length > 3_500_000 ||
+      typeof letter !== 'string' ||
+      typeof arabicName !== 'string' ||
+      typeof nameFr !== 'string'
+    ) {
+      res.status(400).json({ error: 'Données audio ou lettre invalides.' });
+      return;
+    }
+
+    if (!evalAi) {
+      res.status(503).json({ error: 'Service d’analyse vocale indisponible.' });
+      return;
+    }
+
+    const safeMime =
+      typeof mimeType === 'string' && /^audio\/[a-z0-9.+-]+/i.test(mimeType)
+        ? mimeType.split(';')[0].trim()
+        : 'audio/webm';
+
+    try {
+      const prompt = [
+        `Tu es un professeur bienveillant de langue arabe pour enfants.`,
+        `Écoute attentivement l'enregistrement audio d'un élève (souvent une voix d'enfant).`,
+        `La lettre arabe attendue est : "${letter}" (nom arabe : "${arabicName}", nom français : "${nameFr}", son : "[${phonetic || ''}]").`,
+        `L'élève peut prononcer le nom complet de la lettre (ex: "${arabicName}") ou bien son son isolé (ex: "${phonetic || nameFr}").`,
+        `Règles d'évaluation strictes et justes :`,
+        `- Réponds status = "uncertain" si l'audio ne contient que du silence, un souffle, un bruit de fond ou un son trop bref/incompréhensible pour juger.`,
+        `- Réponds status = "correct" si l'élève prononce la lettre attendue de façon reconnaissable (sois tolérant sur l'accent ou l'articulation d'un jeune enfant tant que c'est bien cette lettre).`,
+        `- Réponds status = "incorrect" si l'élève prononce clairement une autre lettre ou un autre mot.`,
+        `- Ne conserve aucune donnée et réponds uniquement en JSON français simple pour un enfant.`,
+      ].join('\n');
+
+      const evalModels = ['gemini-4-hydrogen', 'gemini-3.1-flash-lite'] as const;
+      let lastEvalError: unknown = null;
+
+      for (const model of evalModels) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 11000);
+
+        try {
+          const response = await evalAi.models.generateContent({
+            model,
+            contents: [
+              {
+                role: 'user',
+                parts: [
+                  {
+                    inlineData: {
+                      mimeType: safeMime,
+                      data: audioBase64,
+                    },
+                  },
+                  { text: prompt },
+                ],
+              },
+            ],
+            config: {
+              abortSignal: controller.signal,
+              thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: Type.OBJECT,
+                properties: {
+                  status: {
+                    type: Type.STRING,
+                    description: 'Exactement "correct", "incorrect", ou "uncertain".',
+                  },
+                  heardSummary: {
+                    type: Type.STRING,
+                    description: 'Courte phrase bienveillante en français résumant ce qui a été entendu.',
+                  },
+                  tipFr: {
+                    type: Type.STRING,
+                    description: 'Court conseil simple pour aider l’enfant si besoin.',
+                  },
+                },
+                required: ['status', 'heardSummary', 'tipFr'],
+              },
+            },
+          });
+
+          const raw = (response.text ?? '{}').trim();
+          const parsed = JSON.parse(raw) as {
+            status?: string;
+            heardSummary?: string;
+            tipFr?: string;
+          };
+
+          const normalizedStatus =
+            parsed.status === 'correct' || parsed.status === 'incorrect' || parsed.status === 'uncertain'
+              ? parsed.status
+              : 'uncertain';
+
+          res.json({
+            status: normalizedStatus,
+            heardSummary:
+              typeof parsed.heardSummary === 'string' && parsed.heardSummary.trim()
+                ? parsed.heardSummary.trim()
+                : '',
+            tipFr:
+              typeof parsed.tipFr === 'string' && parsed.tipFr.trim()
+                ? parsed.tipFr.trim()
+                : '',
+          });
+          return;
+        } catch (modelErr) {
+          lastEvalError = modelErr;
+        } finally {
+          clearTimeout(timeoutId);
+        }
+      }
+
+      throw lastEvalError;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err || 'unknown');
+      if (isQuotaError(err)) {
+        res.status(429).json({ error: 'Limite temporaire d’analyse vocale atteinte.' });
+        return;
+      }
+      console.error('Erreur analyse vocale:', msg);
+      res.status(502).json({ error: 'Impossible d’analyser l’audio pour le moment.' });
+    }
+  });
 
   const audioExportDir = path.resolve(__dirname, 'public/audio-export');
   app.use('/audio-export', express.static(audioExportDir));

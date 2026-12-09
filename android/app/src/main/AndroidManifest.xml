@@ -35,13 +35,6 @@
         </provider>
     </application>
 
-    <!-- Package visibility for Android 11+ on-device SpeechRecognizer -->
-    <queries>
-        <intent>
-            <action android:name="android.speech.RecognitionService" />
-        </intent>
-    </queries>
-
     <!-- Permissions -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
