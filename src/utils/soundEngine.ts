@@ -1,10 +1,10 @@
 import {
   ArabicAudioType,
   AudioManifest,
-  AudioManifestEntry,
   buildFrenchAudioKey,
   resolveArabicCanonicalKey,
 } from './audioInventory';
+import { AudioCatalog, createAudioCatalog } from './audioCatalog';
 import { FrenchAudioKey } from '../data/frenchAudioPhrases';
 
 export interface SpeakOptions {
@@ -39,6 +39,8 @@ export const AUDIO_ERROR_EVENT = 'alif-audio-error';
 
 let sharedAudioCtx: AudioContext | null = null;
 let manifestCache: AudioManifest | null = null;
+let catalogCache: AudioCatalog | null = null;
+let preManifestCatalog: AudioCatalog | null = null;
 let manifestPromise: Promise<AudioManifest> | null = null;
 let activeSpeechAudio: HTMLAudioElement | null = null;
 let activePlaybackToken = 0;
@@ -105,6 +107,7 @@ export async function loadAudioManifest(forceReload = false): Promise<AudioManif
         throw new Error('Manifeste audio invalide.');
       }
       manifestCache = data;
+      catalogCache = createAudioCatalog(data);
       return data;
     })
     .catch((err) => {
@@ -113,6 +116,36 @@ export async function loadAudioManifest(forceReload = false): Promise<AudioManif
     });
 
   return manifestPromise;
+}
+
+/**
+ * Returns the unified static audio catalog currently loaded in memory (zero network I/O).
+ * Static number recordings (0..20) are immediately available even before manifest.json loads.
+ */
+export function getLoadedAudioCatalog(): AudioCatalog {
+  if (catalogCache) {
+    return catalogCache;
+  }
+  if (manifestCache) {
+    catalogCache = createAudioCatalog(manifestCache);
+    return catalogCache;
+  }
+  if (!preManifestCatalog) {
+    preManifestCatalog = createAudioCatalog(null);
+  }
+  return preManifestCatalog;
+}
+
+/**
+ * Loads the unified static audio catalog (254 manifest entries + 21 numbers = 275 resources)
+ * by reusing the existing cached `loadAudioManifest()` call (zero extra network requests).
+ */
+export async function loadAudioCatalog(forceReload = false): Promise<AudioCatalog> {
+  const manifest = await loadAudioManifest(forceReload);
+  if (!catalogCache || forceReload) {
+    catalogCache = createAudioCatalog(manifest);
+  }
+  return catalogCache;
 }
 
 export async function getAudioPackStatus(): Promise<AudioPackStatus> {
@@ -403,28 +436,31 @@ function playManifestEntry(key: string, options: AudioPlayOptions = {}): Promise
   stopSpeech();
   const token = activePlaybackToken;
 
-  // Fast synchronous path inside the user gesture stack once manifestCache is warm
-  if (manifestCache) {
-    const entry: AudioManifestEntry | undefined = manifestCache.entries[key];
-    if (!entry || !entry.file) {
-      emitAudioError(
-        {
-          code: 'ENTRY_MISSING',
-          key,
-          message: `Ressource audio absente du manifeste pour la clé "${key}".`,
-        },
-        options.onError
-      );
-      return Promise.resolve();
-    }
-    return startAssetPlayback(entry.file, key, options, token);
+  // Fast synchronous path inside the user gesture stack (numbers work even before manifest loads;
+  // all 275 entries resolve synchronously once manifestCache is warm).
+  const warmCatalog = getLoadedAudioCatalog();
+  const immediateResource = warmCatalog.resolve(key);
+  if (immediateResource && immediateResource.path) {
+    return startAssetPlayback(immediateResource.path, key, options, token);
   }
 
-  return loadAudioManifest()
-    .then((manifest) => {
+  if (manifestCache) {
+    emitAudioError(
+      {
+        code: 'ENTRY_MISSING',
+        key,
+        message: `Ressource audio absente du manifeste pour la clé "${key}".`,
+      },
+      options.onError
+    );
+    return Promise.resolve();
+  }
+
+  return loadAudioCatalog()
+    .then((catalog) => {
       if (token !== activePlaybackToken) return;
-      const entry: AudioManifestEntry | undefined = manifest.entries[key];
-      if (!entry || !entry.file) {
+      const resource = catalog.resolve(key);
+      if (!resource || !resource.path) {
         emitAudioError(
           {
             code: 'ENTRY_MISSING',
@@ -435,7 +471,7 @@ function playManifestEntry(key: string, options: AudioPlayOptions = {}): Promise
         );
         return;
       }
-      return startAssetPlayback(entry.file, key, options, token);
+      return startAssetPlayback(resource.path, key, options, token);
     })
     .catch((err) => {
       if (token !== activePlaybackToken) return;
@@ -449,6 +485,18 @@ function playManifestEntry(key: string, options: AudioPlayOptions = {}): Promise
         options.onError
       );
     });
+}
+
+/**
+ * Plays any static resource from the unified audio catalog by stable ID or canonical key
+ * (letters, vowels, words, numbers 0..20, French instructions & encouragements),
+ * reusing the exact shared HTMLAudioElement and monotonic playback cancellation token.
+ */
+export function playCatalogAudio(
+  idOrKey: string,
+  options: AudioPlayOptions = {}
+): Promise<void> {
+  return playManifestEntry(idOrKey, options);
 }
 
 /**

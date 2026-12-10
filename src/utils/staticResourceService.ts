@@ -6,6 +6,11 @@ import {
   resolveArabicCanonicalKey,
 } from './audioInventory';
 import {
+  AudioCatalog,
+  AudioResource,
+  createAudioCatalog,
+} from './audioCatalog';
+import {
   ALLOWED_ANIMAL_SHAPES,
   ALLOWED_PICTOGRAM_IDS,
   ALLOWED_STORY_IDS,
@@ -279,6 +284,38 @@ export function getStaticWordsForLetter(
  */
 export function getAllStaticWords(manifest: AudioManifest | null): AlifWordEntry[] {
   return getAllVerifiedLocalWords(manifest);
+}
+
+const unifiedCatalogCache = new WeakMap<AudioManifest, AudioCatalog>();
+let nullManifestUnifiedCatalog: AudioCatalog | null = null;
+
+/**
+ * Returns a memoized read-only view of the unified static audio catalog
+ * (254 manifest entries + 21 embedded numbers = 275 static MP3 resources).
+ */
+export function getUnifiedStaticAudioCatalog(manifest: AudioManifest | null): AudioCatalog {
+  if (!manifest) {
+    if (!nullManifestUnifiedCatalog) {
+      nullManifestUnifiedCatalog = createAudioCatalog(null);
+    }
+    return nullManifestUnifiedCatalog;
+  }
+  const existing = unifiedCatalogCache.get(manifest);
+  if (existing) return existing;
+  const created = createAudioCatalog(manifest);
+  unifiedCatalogCache.set(manifest, created);
+  return created;
+}
+
+/**
+ * Resolves any static audio resource (letter, vowel, word, number, French phrase)
+ * by stable ID or canonical key without touching IndexedDB or triggering generation.
+ */
+export function findStaticAudioByIdOrKey(
+  idOrKey: string,
+  manifest: AudioManifest | null
+): AudioResource | null {
+  return getUnifiedStaticAudioCatalog(manifest).resolve(idOrKey);
 }
 
 export function getStaticResourceSummary(manifest: AudioManifest | null): {
