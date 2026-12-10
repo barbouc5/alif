@@ -9,8 +9,13 @@ import {
   Volume2,
   XCircle,
 } from 'lucide-react';
-import { ARABIC_LETTERS, ArabicLetter, CHAPTERS } from '../../data/arabicCurriculum';
+import { ArabicLetter, CHAPTERS } from '../../data/arabicCurriculum';
 import { useProgress } from '../../context/ProgressContext';
+import { useCurriculum } from '../../curriculum/CurriculumContext';
+import {
+  resolveLetterHuntConfig,
+  type ResolvedLetterHuntConfig,
+} from '../../curriculum/activityConfig';
 import { AudioManifest } from '../../utils/audioInventory';
 import { useAudioConfig } from '../../utils/audioModeConfig';
 import {
@@ -62,9 +67,7 @@ interface LetterHuntGameProps {
   onBack: () => void;
 }
 
-const TOTAL_ROUNDS = 8;
-
-function shuffleArray<T>(items: T[]): T[] {
+function shuffleArray<T>(items: readonly T[]): T[] {
   const copy = [...items];
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -76,15 +79,18 @@ function shuffleArray<T>(items: T[]): T[] {
 function buildWordStageQuestion(
   target: ArabicLetter,
   wordEntry: AlifWordEntry,
-  manifest: AudioManifest | null
+  manifest: AudioManifest | null,
+  allowedLetters: readonly ArabicLetter[],
+  choicesCount: number
 ): RoundQuestion {
   const targetNorm = normalizeArabicKey(wordEntry.arabicWord);
-  const distractorLetters = shuffleArray(ARABIC_LETTERS.filter((l) => l.id !== target.id));
+  const distractorLimit = Math.max(1, choicesCount - 1);
+  const distractorLetters = shuffleArray(allowedLetters.filter((l) => l.id !== target.id));
   const distractorTiles: OptionTile[] = [];
   const usedNorms = new Set<string>([targetNorm]);
 
   for (const letter of distractorLetters) {
-    if (distractorTiles.length >= 3) break;
+    if (distractorTiles.length >= distractorLimit) break;
     const pool = getLocalMp3WordsForLetter(letter, manifest);
     const picked =
       pool.find((w) => !usedNorms.has(normalizeArabicKey(w.arabicWord))) || pool[0];
@@ -123,18 +129,30 @@ function buildWordStageQuestion(
 
 function buildQuestions(
   chapterFilter: number | 'all',
-  manifest: AudioManifest | null
+  manifest: AudioManifest | null,
+  config: ResolvedLetterHuntConfig
 ): RoundQuestion[] {
-  if (chapterFilter !== 'all') {
-    const target =
-      ARABIC_LETTERS.find((l) => l.chapter === chapterFilter) || ARABIC_LETTERS[0];
-    const distractors = shuffleArray(ARABIC_LETTERS.filter((l) => l.id !== target.id));
+  const allowedLetters = config.letters;
+  const totalRounds = config.questionsPerSession;
+  const distractorCount = Math.max(1, Math.min(config.choicesCount - 1, allowedLetters.length - 1));
 
-    const pick3 = (offset: number) => [
-      distractors[offset % distractors.length],
-      distractors[(offset + 1) % distractors.length],
-      distractors[(offset + 2) % distractors.length],
-    ];
+  if (chapterFilter !== 'all' && config.supportsChapterFilter) {
+    const target =
+      allowedLetters.find((l) => l.chapter === chapterFilter) || allowedLetters[0];
+    const distractors = shuffleArray(allowedLetters.filter((l) => l.id !== target.id));
+
+    const pickDistractors = (offset: number): ArabicLetter[] => {
+      const picked: ArabicLetter[] = [];
+      const seen = new Set<string>();
+      for (let k = 0; k < distractors.length && picked.length < distractorCount; k++) {
+        const candidate = distractors[(offset + k) % distractors.length];
+        if (!seen.has(candidate.id)) {
+          seen.add(candidate.id);
+          picked.push(candidate);
+        }
+      }
+      return picked;
+    };
 
     const stages: Array<{
       heading: string;
@@ -195,7 +213,7 @@ function buildQuestions(
     ];
 
     const staticQuestions: RoundQuestion[] = stages.map((stage, idx) => {
-      const others = pick3(idx * 3);
+      const others = pickDistractors(idx * distractorCount);
       const options: OptionTile[] = shuffleArray([
         {
           id: `${target.id}_${idx}`,
@@ -228,13 +246,34 @@ function buildQuestions(
       purpose: 'vocabulary',
     });
 
-    return [...staticQuestions, buildWordStageQuestion(target, dynamicWord, manifest)];
+    const allChapterQuestions = [
+      ...staticQuestions,
+      buildWordStageQuestion(target, dynamicWord, manifest, allowedLetters, config.choicesCount),
+    ];
+    if (totalRounds <= allChapterQuestions.length) {
+      return allChapterQuestions.slice(0, totalRounds);
+    }
+    const extended: RoundQuestion[] = [];
+    while (extended.length < totalRounds) {
+      extended.push(allChapterQuestions[extended.length % allChapterQuestions.length]);
+    }
+    return extended;
   }
 
-  const selectedTargets = shuffleArray(ARABIC_LETTERS).slice(0, TOTAL_ROUNDS);
+  const selectedTargets: ArabicLetter[] = [];
+  while (selectedTargets.length < totalRounds) {
+    const batch = shuffleArray(allowedLetters);
+    for (const letter of batch) {
+      if (selectedTargets.length >= totalRounds) break;
+      selectedTargets.push(letter);
+    }
+  }
 
   return selectedTargets.map((target, idx) => {
-    const others = shuffleArray(ARABIC_LETTERS.filter((l) => l.id !== target.id)).slice(0, 3);
+    const others = shuffleArray(allowedLetters.filter((l) => l.id !== target.id)).slice(
+      0,
+      distractorCount
+    );
     const hintWord = pickInitialLocalWordForLetter({
       scope: `letter-hunt-hint:${target.id}`,
       letter: target,
@@ -272,13 +311,49 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   onBack,
 }) => {
   const { progress, awardStars, markLetterMastered, incrementGamesPlayed } = useProgress();
+  const { activeCurriculum } = useCurriculum();
   const audioConfig = useAudioConfig();
 
+  const config = useMemo(
+    () => resolveLetterHuntConfig(activeCurriculum),
+    [activeCurriculum]
+  );
+  const effectiveAudioMode = config.usesDynamicEnrichment ? audioConfig.mode : 'mp3';
+
+  const availableChapters = useMemo(
+    () =>
+      config.letters.map((letter) => {
+        const historical = CHAPTERS.find((c) => c.id === letter.chapter);
+        return (
+          historical ?? {
+            id: letter.chapter,
+            letterId: letter.id,
+            title: `Chapitre ${letter.chapter} — ${letter.nameFr}`,
+            letter: letter.letter,
+            phonetic: letter.phonetic,
+          }
+        );
+      }),
+    [config.letters]
+  );
+
+  const normalizeChapterFilter = useCallback(
+    (requested: number | 'all'): number | 'all' => {
+      if (!config.supportsChapterFilter) return 'all';
+      if (requested === 'all') return 'all';
+      if (availableChapters.some((c) => c.id === requested)) return requested;
+      return availableChapters[0]?.id ?? 'all';
+    },
+    [availableChapters, config.supportsChapterFilter]
+  );
+
   const [manifest, setManifest] = useState<AudioManifest | null>(null);
-  const [chapterFilter, setChapterFilter] = useState<number | 'all'>(initialChapter);
+  const [chapterFilter, setChapterFilter] = useState<number | 'all'>(() =>
+    normalizeChapterFilter(initialChapter)
+  );
   const [phase, setPhase] = useState<GamePhase>('PLAYING');
   const [questions, setQuestions] = useState<RoundQuestion[]>(() =>
-    buildQuestions(initialChapter, null)
+    buildQuestions(normalizeChapterFilter(initialChapter), null, config)
   );
   const [roundIdx, setRoundIdx] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
@@ -293,6 +368,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   const timerRef = useRef<number | null>(null);
   const refreshAbortRef = useRef<AbortController | null>(null);
   const selectionSeqRef = useRef(0);
+  const prevConfigSignatureRef = useRef<string>(config.configSignature);
 
   useEffect(() => {
     let active = true;
@@ -323,34 +399,48 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
     [manifest, progress.soundEnabled]
   );
 
-  const launchRoundSet = (targetFilter: number | 'all', speakFirst: boolean) => {
-    selectionSeqRef.current += 1;
-    if (timerRef.current) window.clearTimeout(timerRef.current);
-    refreshAbortRef.current?.abort();
-    refreshAbortRef.current = null;
-    setIsRefreshingWord(false);
-    stopSpeech();
+  const launchRoundSet = useCallback(
+    (targetFilter: number | 'all', speakFirst: boolean) => {
+      selectionSeqRef.current += 1;
+      if (timerRef.current) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      refreshAbortRef.current?.abort();
+      refreshAbortRef.current = null;
+      setIsRefreshingWord(false);
+      stopSpeech();
 
-    const built = buildQuestions(targetFilter, manifest);
-    setChapterFilter(targetFilter);
-    setQuestions(built);
-    setRoundIdx(0);
-    setCorrectCount(0);
-    setStreak(0);
-    setSelectedId(null);
-    setRoundStatus('idle');
-    setHadWrongAttempt(false);
-    setEarnedStarsInRun(0);
-    setPhase('PLAYING');
-    if (speakFirst && built[0]) {
-      speakQuestion(built[0]);
-    }
-  };
+      const safeFilter = normalizeChapterFilter(targetFilter);
+      const built = buildQuestions(safeFilter, manifest, config);
+      setChapterFilter(safeFilter);
+      setQuestions(built);
+      setRoundIdx(0);
+      setCorrectCount(0);
+      setStreak(0);
+      setSelectedId(null);
+      setRoundStatus('idle');
+      setHadWrongAttempt(false);
+      setEarnedStarsInRun(0);
+      setPhase('PLAYING');
+      if (speakFirst && built[0]) {
+        speakQuestion(built[0]);
+      }
+    },
+    [config, manifest, normalizeChapterFilter, speakQuestion]
+  );
 
   useEffect(() => {
     launchRoundSet(initialChapter, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialChapter]);
+
+  // Clean reset whenever active curriculum configuration changes
+  useEffect(() => {
+    if (prevConfigSignatureRef.current === config.configSignature) return;
+    prevConfigSignatureRef.current = config.configSignature;
+    launchRoundSet(normalizeChapterFilter(chapterFilter), false);
+  }, [config.configSignature, chapterFilter, launchRoundSet, normalizeChapterFilter]);
 
   useEffect(() => {
     if (audioConfig.mode === 'gemini-live') {
@@ -373,10 +463,10 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   const currentQuestion = questions[roundIdx];
 
   useEffect(() => {
-    if (audioConfig.mode === 'gemini-live' && currentQuestion?.target) {
+    if (effectiveAudioMode === 'gemini-live' && currentQuestion?.target) {
       requestLetterEnrichment(currentQuestion.target, manifest);
     }
-  }, [audioConfig.mode, currentQuestion?.target, manifest]);
+  }, [effectiveAudioMode, currentQuestion?.target, manifest]);
 
   const handleRefreshWordStage = useCallback(async () => {
     if (
@@ -403,7 +493,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
         manifest,
         currentArabicWord: currentQuestion.spokenText,
         purpose: 'audio-only', // Word stage displays text + audio (no SVG needed), requires exact audio
-        mode: audioConfig.mode,
+        mode: effectiveAudioMode,
         signal: controller.signal,
       });
 
@@ -411,7 +501,13 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
 
       if (word) {
         stopSpeech();
-        const refreshedQuestion = buildWordStageQuestion(targetLetterAtRequest, word, manifest);
+        const refreshedQuestion = buildWordStageQuestion(
+          targetLetterAtRequest,
+          word,
+          manifest,
+          config.letters,
+          config.choicesCount
+        );
         setQuestions((prev) =>
           prev.map((q, i) => (i === roundIdxAtRequest ? refreshedQuestion : q))
         );
@@ -427,14 +523,28 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
         setIsRefreshingWord(false);
       }
     }
-  }, [audioConfig.mode, currentQuestion, manifest, roundIdx, roundStatus, speakQuestion]);
+  }, [
+    config.choicesCount,
+    config.letters,
+    currentQuestion,
+    effectiveAudioMode,
+    manifest,
+    roundIdx,
+    roundStatus,
+    speakQuestion,
+  ]);
+
+  const totalRounds = questions.length || config.questionsPerSession;
 
   const advanceRound = (nextCorrectCount: number, nextStars: number) => {
-    if (roundIdx + 1 >= TOTAL_ROUNDS) {
-      const bonus = nextCorrectCount >= 7 ? 3 : 1;
+    if (roundIdx + 1 >= totalRounds) {
+      const bonus =
+        nextCorrectCount >= config.highScoreThreshold
+          ? config.highScoreBonusStars
+          : config.standardBonusStars;
       const totalAward = nextStars + bonus;
       setEarnedStarsInRun(totalAward);
-      awardStars(totalAward, `Chasse aux Lettres terminée (${nextCorrectCount}/${TOTAL_ROUNDS}) !`);
+      awardStars(totalAward, `${config.labelFr} terminée (${nextCorrectCount}/${totalRounds}) !`);
       incrementGamesPlayed();
       playSoundEffect('fanfare', progress.soundEnabled);
       speakFrenchAudio('enc_game_complete', { enabled: progress.soundEnabled });
@@ -458,7 +568,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       setRoundStatus('correct');
       const nextCorrect = hadWrongAttempt ? correctCount : correctCount + 1;
       const nextStreak = hadWrongAttempt ? 1 : streak + 1;
-      const starsForHit = hadWrongAttempt ? 1 : 2;
+      const starsForHit = hadWrongAttempt ? config.retryRewardStars : config.rewardStars;
       const nextStars = earnedStarsInRun + starsForHit;
 
       setCorrectCount(nextCorrect);
@@ -466,8 +576,10 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       setEarnedStarsInRun(nextStars);
       markLetterMastered(currentQuestion.target.id);
 
+      const scheduledSeq = selectionSeqRef.current;
       if (timerRef.current) window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(() => {
+        if (selectionSeqRef.current !== scheduledSeq) return;
         advanceRound(nextCorrect, nextStars);
       }, 1100);
     } else {
@@ -480,21 +592,37 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   };
 
   const chapterLabel = useMemo(() => {
-    if (chapterFilter === 'all') return '28 chapitres';
-    return CHAPTERS.find((c) => c.id === chapterFilter)?.title || `Chapitre ${chapterFilter}`;
-  }, [chapterFilter]);
+    if (chapterFilter === 'all') return `${availableChapters.length} chapitres`;
+    return availableChapters.find((c) => c.id === chapterFilter)?.title || `Chapitre ${chapterFilter}`;
+  }, [availableChapters, chapterFilter]);
 
   const activeChapterGlyph =
     chapterFilter === 'all'
-      ? 'أ-ي'
-      : CHAPTERS.find((c) => c.id === chapterFilter)?.letter || 'أ';
+      ? `${availableChapters[0]?.letter || 'أ'}-${availableChapters[availableChapters.length - 1]?.letter || 'ي'}`
+      : availableChapters.find((c) => c.id === chapterFilter)?.letter || availableChapters[0]?.letter || 'أ';
+
+  const nextChapterItem = useMemo(() => {
+    if (typeof chapterFilter !== 'number' || !config.supportsChapterFilter) return null;
+    const idx = availableChapters.findIndex((c) => c.id === chapterFilter);
+    if (idx < 0 || idx + 1 >= availableChapters.length) return null;
+    return availableChapters[idx + 1];
+  }, [availableChapters, chapterFilter, config.supportsChapterFilter]);
+
+  const optionsGridClass =
+    config.choicesCount === 2
+      ? 'grid-cols-2'
+      : config.choicesCount === 3
+      ? 'grid-cols-1 sm:grid-cols-3'
+      : config.choicesCount === 4
+      ? 'grid-cols-2 md:grid-cols-4'
+      : 'grid-cols-2 md:grid-cols-3';
 
   return (
     <ActivityStage
-      title="Chasse aux Lettres"
+      title={config.labelFr}
       subtitle={
         phase === 'PLAYING'
-          ? `${chapterLabel} · Manche ${roundIdx + 1}/${TOTAL_ROUNDS}`
+          ? `${chapterLabel} · Manche ${roundIdx + 1}/${totalRounds}`
           : chapterLabel
       }
       onBack={onBack}
@@ -506,14 +634,16 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
             +{earnedStarsInRun}
           </span>
 
-          <button
-            type="button"
-            onClick={() => setIsChapterDrawerOpen(true)}
-            className="min-h-[44px] px-3 rounded-xl bg-[#E0F2FE] border border-[#BAE6FD] hover:bg-[#BAE6FD]/60 text-[#0369A1] text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap active:scale-[0.98]"
-          >
-            <BookOpen className="w-4 h-4 shrink-0" />
-            <span>Chapitres</span>
-          </button>
+          {config.supportsChapterFilter && (
+            <button
+              type="button"
+              onClick={() => setIsChapterDrawerOpen(true)}
+              className="min-h-[44px] px-3 rounded-xl bg-[#E0F2FE] border border-[#BAE6FD] hover:bg-[#BAE6FD]/60 text-[#0369A1] text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap active:scale-[0.98]"
+            >
+              <BookOpen className="w-4 h-4 shrink-0" />
+              <span>Chapitres</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -545,7 +675,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
               <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-3">
                 <div className="text-xs text-[#64748B]">Réussite</div>
                 <div className="text-xl sm:text-2xl font-bold text-[#0F172A] tabular-nums">
-                  {correctCount} / {TOTAL_ROUNDS}
+                  {correctCount} / {totalRounds}
                 </div>
               </div>
               <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-3">
@@ -566,13 +696,13 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                 <RotateCcw className="w-4 h-4" />
                 Rejouer
               </button>
-              {typeof chapterFilter === 'number' && chapterFilter < 28 && (
+              {nextChapterItem && (
                 <button
                   type="button"
-                  onClick={() => launchRoundSet(chapterFilter + 1, true)}
+                  onClick={() => launchRoundSet(nextChapterItem.id, true)}
                   className="min-h-[48px] px-5 py-2.5 bg-[#059669] hover:bg-[#047857] text-white text-sm font-bold rounded-xl transition-colors whitespace-nowrap"
                 >
-                  Chapitre {chapterFilter + 1}
+                  Chapitre {nextChapterItem.id}
                 </button>
               )}
               <button
@@ -593,7 +723,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
               <div
                 className="h-full bg-[#0284C7] transition-transform duration-200 origin-left"
                 style={{
-                  transform: `scaleX(${(roundIdx + (roundStatus === 'correct' ? 1 : 0)) / TOTAL_ROUNDS})`,
+                  transform: `scaleX(${(roundIdx + (roundStatus === 'correct' ? 1 : 0)) / totalRounds})`,
                 }}
               />
             </div>
@@ -644,8 +774,8 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                 </div>
               </div>
 
-              {/* 4 Oversized Answer Tiles */}
-              <div className="flex-1 min-h-0 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 items-stretch">
+              {/* Oversized Answer Tiles */}
+              <div className={`flex-1 min-h-0 grid ${optionsGridClass} gap-3 sm:gap-4 items-stretch`}>
                 {currentQuestion.options.map((opt) => {
                   const isSelected = selectedId === opt.id;
                   const showCorrect = roundStatus === 'correct' && opt.isCorrect;
@@ -723,70 +853,74 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
         </div>
       )}
 
-      <EdgePullHandle
-        isVisible={!isChapterDrawerOpen}
-        onOpen={() => setIsChapterDrawerOpen(true)}
-        label="Chapitres"
-        badgeGlyph={activeChapterGlyph}
-        side="right"
-      />
+      {config.supportsChapterFilter && (
+        <>
+          <EdgePullHandle
+            isVisible={!isChapterDrawerOpen}
+            onOpen={() => setIsChapterDrawerOpen(true)}
+            label="Chapitres"
+            badgeGlyph={activeChapterGlyph}
+            side="right"
+          />
 
-      <SlidingPanel
-        isOpen={isChapterDrawerOpen}
-        onClose={() => setIsChapterDrawerOpen(false)}
-        title="Choisir un chapitre"
-        subtitle="Une lettre ou les 28 ensemble"
-        placement="bottom-md-right"
-        widthClass="md:w-[420px]"
-      >
-        <div className="space-y-3">
-          <button
-            type="button"
-            onClick={() => {
-              launchRoundSet('all', true);
-              setIsChapterDrawerOpen(false);
-            }}
-            className={`w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 text-sm font-bold transition-colors ${
-              chapterFilter === 'all'
-                ? 'bg-[#0284C7] text-white border-[#0369A1]'
-                : 'bg-[#F8FAFC] text-[#0F172A] border-[#CBD5E1] hover:bg-[#EEF2F6]'
-            }`}
+          <SlidingPanel
+            isOpen={isChapterDrawerOpen}
+            onClose={() => setIsChapterDrawerOpen(false)}
+            title="Choisir un chapitre"
+            subtitle={`Une lettre ou les ${availableChapters.length} ensemble`}
+            placement="bottom-md-right"
+            widthClass="md:w-[420px]"
           >
-            Tous les 28 chapitres (Défi mélangé)
-          </button>
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={() => {
+                  launchRoundSet('all', true);
+                  setIsChapterDrawerOpen(false);
+                }}
+                className={`w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 text-sm font-bold transition-colors ${
+                  chapterFilter === 'all'
+                    ? 'bg-[#0284C7] text-white border-[#0369A1]'
+                    : 'bg-[#F8FAFC] text-[#0F172A] border-[#CBD5E1] hover:bg-[#EEF2F6]'
+                }`}
+              >
+                Tous les {availableChapters.length} chapitres (Défi mélangé)
+              </button>
 
-          <div dir="rtl" className="grid grid-cols-4 gap-2">
-            {CHAPTERS.map((ch) => {
-              const active = chapterFilter === ch.id;
-              const mastered = progress.masteredLetterIds.includes(ch.letterId);
-              return (
-                <button
-                  key={ch.id}
-                  type="button"
-                  onClick={() => {
-                    launchRoundSet(ch.id, true);
-                    setIsChapterDrawerOpen(false);
-                  }}
-                  className={`min-h-[60px] rounded-xl border flex flex-col items-center justify-center p-1.5 transition-colors active:scale-[0.97] ${
-                    active
-                      ? 'bg-[#E0F2FE] border-2 border-[#0284C7] text-[#0369A1]'
-                      : mastered
-                      ? 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]'
-                      : 'bg-[#F8FAFC] text-[#0F172A] border-[#CBD5E1] hover:bg-[#EEF2F6]'
-                  }`}
-                >
-                  <span className="font-arabic text-2xl font-bold leading-none mb-0.5">
-                    {ch.letter}
-                  </span>
-                  <span className="text-[10px] font-semibold tabular-nums" dir="ltr">
-                    Ch. {ch.id}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </SlidingPanel>
+              <div dir="rtl" className="grid grid-cols-4 gap-2">
+                {availableChapters.map((ch) => {
+                  const active = chapterFilter === ch.id;
+                  const mastered = progress.masteredLetterIds.includes(ch.letterId);
+                  return (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      onClick={() => {
+                        launchRoundSet(ch.id, true);
+                        setIsChapterDrawerOpen(false);
+                      }}
+                      className={`min-h-[60px] rounded-xl border flex flex-col items-center justify-center p-1.5 transition-colors active:scale-[0.97] ${
+                        active
+                          ? 'bg-[#E0F2FE] border-2 border-[#0284C7] text-[#0369A1]'
+                          : mastered
+                          ? 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]'
+                          : 'bg-[#F8FAFC] text-[#0F172A] border-[#CBD5E1] hover:bg-[#EEF2F6]'
+                      }`}
+                    >
+                      <span className="font-arabic text-2xl font-bold leading-none mb-0.5">
+                        {ch.letter}
+                      </span>
+                      <span className="text-[10px] font-semibold tabular-nums" dir="ltr">
+                        Ch. {ch.id}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </SlidingPanel>
+        </>
+      )}
     </ActivityStage>
   );
 };

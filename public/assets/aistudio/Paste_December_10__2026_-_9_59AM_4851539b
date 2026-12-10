@@ -1,0 +1,1009 @@
+# ALIF-CURRICULUM-07 — Migration des activités pédagogiques vers le curriculum commun
+
+## 1. Contexte et décision du pilote
+
+Les missions suivantes ont été réalisées :
+
+- ALIF-CURRICULUM-01 — Rétro-ingénierie.
+- ALIF-CURRICULUM-02 — Fondations.
+- ALIF-CURRICULUM-02-CLOSURE — Revue de qualité.
+- ALIF-CURRICULUM-02-FIX — Sécurisation des fondations.
+- ALIF-CURRICULUM-03 — Progression multiniveau.
+- ALIF-CURRICULUM-04 — Catalogue audio unifié.
+- ALIF-CURRICULUM-05 — Migration pilote des chiffres.
+- ALIF-CURRICULUM-06 — Catalogue lexical commun.
+
+Dernière référence fonctionnelle qualifiée sur Redmi :
+
+`e5d0270 refactor(numbers): update curriculum configs and number cycle engine`
+
+CURRICULUM-05 a été validé physiquement sur Redmi avec 19 critères sur 19.
+
+CURRICULUM-06 a été livré avec :
+
+- 122 identités lexicales vocalisées distinctes.
+- 243 occurrences historiques conservées.
+- 408 associations lettre-mot.
+- 122 références audio lexicales résolues.
+- 275 ressources audio statiques actives.
+- 326 fichiers MP3 conservés.
+- 106 tests automatisés annoncés réussis.
+- Trois vérificateurs pré-build opérationnels.
+
+Le pilote a décidé de réaliser CURRICULUM-07 directement après CURRICULUM-06.
+
+La qualification locale et physique de ces deux missions sera regroupée à la fin de CURRICULUM-07.
+
+Ne pas attendre une qualification physique intermédiaire pour poursuivre les sous-missions.
+
+ALIF-APPCHECK-09 — Play Integrity reste suspendu.
+
+## 2. Objectif principal
+
+Migrer les dix activités pédagogiques restantes vers l'architecture multiniveau commune.
+
+À la fin de cette mission :
+
+- Les onze activités utilisent le curriculum actif.
+- Les paramètres pédagogiques variables proviennent du curriculum.
+- Les ressources lexicales sont mutualisées lorsque cela est pertinent.
+- Les ressources audio utilisent le catalogue commun.
+- Les ressources visuelles existantes sont réutilisées.
+- La progression reste compatible avec le schéma v2.
+- Le comportement actuel de 1P reste inchangé.
+- Aucun moteur pédagogique n'est dupliqué par niveau scolaire.
+
+Nous devons pouvoir ultérieurement introduire un nouveau programme scolaire en configurant les activités et les données compatibles, sans réécrire les composants.
+
+Ne pas prétendre qu'une activité peut supporter un nouveau contenu lorsque ses capacités techniques actuelles ne le permettent pas.
+
+## 3. Principes architecturaux impératifs
+
+Respecter les décisions déjà validées :
+
+- Simplicité avant tout.
+- Généricité maximale lorsqu'elle reste raisonnable.
+- Réutilisation des composants et services existants.
+- Une seule source de vérité pour chaque information.
+- Séparation entre données pédagogiques, configuration, ressources et moteur d'activité.
+- Qualification progressive.
+- Aucune surarchitecture.
+
+Ne pas créer :
+
+- Un moteur universel d'exercices.
+- Un langage de configuration spécifique.
+- Un framework de plugins pédagogiques.
+- Un deuxième catalogue lexical.
+- Un deuxième catalogue audio.
+- Un deuxième cache dynamique.
+- Une nouvelle base de données.
+- Une deuxième gestion de progression.
+- Un composant distinct par niveau scolaire.
+- Une nouvelle dépendance npm.
+
+Ne pas créer systématiquement un fichier de configuration, un service et un moteur pour chaque activité si quelques fonctions simples et les contrats existants suffisent.
+
+La migration des chiffres constitue une référence fonctionnelle, mais son organisation technique ne doit pas être reproduite mécaniquement pour toutes les activités.
+
+## 4. Audit préalable obligatoire
+
+Avant toute modification, analyser les sources actuelles.
+
+Identifier les onze composants pédagogiques et leurs dépendances réelles.
+
+Analyser notamment :
+
+- CurriculumContext.
+- CurriculumRegistry.
+- CurriculumValidator.
+- curriculum/types.ts.
+- levels/1p/curriculum.json.
+- numbersConfig.ts.
+- NumbersView.
+- lexicalCatalog.ts.
+- audioCatalog.ts.
+- alifWordBank.ts.
+- staticResourceService.ts.
+- resourceResolverService.ts.
+- pedagogicalContentService.ts.
+- dynamicCacheService.ts.
+- dynamicEnrichmentService.ts.
+- soundEngine.ts.
+- ProgressContext.
+- progressStorage.ts.
+- Les banques pédagogiques historiques.
+- Les moteurs de sélection et de cycles.
+- Les fonctions de normalisation arabe.
+- Les composants visuels partagés.
+
+Adapter les noms aux chemins réellement présents dans le projet.
+
+Vérifier les 106 tests existants avant de commencer.
+
+Établir pour chaque activité :
+
+- Les données utilisées.
+- Les paramètres pédagogiques codés en dur.
+- Les paramètres déjà présents dans le curriculum 1P.
+- Les règles techniques du moteur.
+- Les règles de sélection.
+- Les règles de récompense.
+- Les dépendances audio et visuelles.
+- Les dépendances au cache dynamique.
+- Les états persistés.
+- Les limites techniques.
+
+Ne pas inventer les règles à partir des seuls libellés de configuration.
+
+Le comportement actuel du code constitue la référence de parité fonctionnelle.
+
+## 5. Organisation de la mission
+
+Réaliser les migrations dans l'ordre suivant :
+
+- 07-A — Abécédaire.
+- 07-B — Dessin animalier.
+- 07-C — Chasse aux lettres.
+- 07-D — Mots mêlés.
+- 07-E — Ardoise magique.
+- 07-F — Ardoise des mots.
+- 07-G — Mémo images.
+- 07-H — Tableau alphabet.
+- 07-I — Coffre aux trésors.
+- 07-J — Test Vocal.
+- 07-CLOSURE — Qualification automatisée générale.
+
+Après chaque sous-mission :
+
+1. Vérifier la parité fonctionnelle.
+2. Exécuter les nouveaux tests concernés.
+3. Rejouer les tests de non-régression pertinents.
+4. Corriger immédiatement toute régression introduite.
+5. Consigner les modifications.
+6. Poursuivre la sous-mission suivante.
+
+Ne pas demander une validation humaine entre chaque sous-mission si les tests réussissent et si aucune décision architecturale nouvelle n'est nécessaire.
+
+Arrêter uniquement en cas de blocage réel, de régression non résolue ou de décision dépassant le périmètre autorisé.
+
+## 6. Configuration pédagogique commune
+
+Toutes les activités doivent accéder à leur configuration via CurriculumContext et les contrats communs.
+
+Ne pas importer directement le fichier JSON 1P dans les composants.
+
+Ne pas introduire de conditions spécifiques telles que :
+
+`schoolLevelId === '1P'`
+
+pour déterminer les règles pédagogiques.
+
+Distinguer :
+
+### A. Configuration du curriculum
+
+Exemples selon les besoins réels :
+
+- Activité disponible.
+- Titre.
+- Lettres autorisées.
+- Ensemble lexical autorisé.
+- Difficultés disponibles.
+- Difficulté par défaut.
+- Nombre de questions.
+- Nombre de propositions.
+- Nombre de paires.
+- Récompenses.
+- Contraintes pédagogiques.
+
+### B. Données communes
+
+- Lettres.
+- Mots.
+- Vocalisations.
+- Syllabes.
+- Illustrations.
+- Modèles de dessin.
+- Ressources audio.
+
+### C. Moteur technique
+
+- Sélection aléatoire.
+- Gestion des cycles.
+- Comparaison des réponses.
+- Calcul des résultats.
+- Gestion des états React.
+- Animations.
+- Lecture audio.
+- Gestion des interactions.
+- Gestion des timers.
+
+Ne pas déplacer les constantes purement techniques dans le curriculum.
+
+Ne pas transformer toutes les constantes du projet en paramètres configurables.
+
+Ajouter uniquement les paramètres présentant une véritable utilité pédagogique.
+
+## 7. Utilisation du catalogue lexical commun
+
+Réutiliser le catalogue lexical livré dans CURRICULUM-06.
+
+Respecter la distinction entre :
+
+- Identité lexicale.
+- Occurrence historique.
+- Association pédagogique.
+- Ressource audio.
+- Représentation visuelle.
+
+Pour préserver le comportement 1P, utiliser les occurrences et associations historiques appropriées à chaque activité.
+
+Ne pas remplacer automatiquement un ensemble historique par l'ensemble des 122 identités lexicales.
+
+Cela pourrait modifier :
+
+- Les probabilités de sélection.
+- Les mots proposés.
+- Les représentations visuelles.
+- Les traductions contextuelles.
+- Les associations lettre-mot.
+- Les difficultés.
+
+Ne pas dédupliquer automatiquement les occurrences utilisées par les moteurs de sélection.
+
+Préserver les différentes vocalisations :
+
+- خُرُوف
+- خَرُوف
+
+Préserver les traductions contextuelles et les représentations multiples.
+
+Le catalogue lexical actuel identifie les entrées à partir de leur forme vocalisée NFC.
+
+Ne pas étendre artificiellement ce mécanisme pour gérer des homonymes futurs non présents dans les données actuelles.
+
+Documenter simplement cette limite.
+
+## 8. Associations historiques et nouvelles associations
+
+L'audit initial avait identifié 404 associations lettre-mot.
+
+CURRICULUM-06 en annonce 408.
+
+Avant de migrer les consommateurs :
+
+- Identifier précisément l'origine de cette différence.
+- Distinguer les associations calculées du catalogue et les associations effectivement utilisées par les activités.
+- Vérifier les règles historiques de normalisation.
+- Vérifier les positions initiales, médianes et finales.
+- Vérifier les lettres présentes plusieurs fois.
+- Vérifier les associations provenant de chaque banque.
+
+Ne pas modifier silencieusement les ensembles de sélection historiques.
+
+Le nouveau catalogue peut exposer davantage d'associations sans que celles-ci soient automatiquement utilisées par les activités 1P.
+
+La parité fonctionnelle reste prioritaire.
+
+## 9. Intégration audio
+
+Réutiliser AudioCatalog et SoundEngine.
+
+Privilégier les références audio stables plutôt que les chemins physiques.
+
+Ne pas créer de deuxième moteur de lecture.
+
+Ne pas modifier les enregistrements existants.
+
+Ne pas modifier les voix.
+
+Ne pas générer de nouveaux MP3.
+
+Préserver les mécanismes existants de :
+
+- Lecture statique.
+- Lecture depuis le cache dynamique.
+- Lecture online.
+- Repli autorisé.
+- Arrêt audio.
+- Gestion des quotas.
+- Suspension des générations.
+- Préférences utilisateur.
+
+Ne pas introduire de requête IA supplémentaire.
+
+Ne pas modifier les règles de confidentialité ou de consentement.
+
+## 10. Sous-mission 07-A — Abécédaire
+
+Migrer l'Abécédaire vers le curriculum commun.
+
+Préserver :
+
+- Les 28 lettres existantes.
+- Leur ordre actuel.
+- Les formes et vocalisations.
+- Les 84 syllabes.
+- Les mots d'exemple.
+- Les illustrations.
+- Les chapitres.
+- Les audios.
+- La navigation.
+- La progression des lettres maîtrisées.
+- Les animations.
+- Le comportement Local et Online.
+
+Le curriculum doit pouvoir déterminer les lettres disponibles et les ensembles pédagogiques autorisés.
+
+Utiliser le catalogue lexical pour résoudre les mots d'exemple sans perdre leurs associations historiques.
+
+Ne pas modifier le comportement des générations dynamiques.
+
+Tester une configuration alternative limitée à quelques lettres, sans créer de programme scolaire officiel supplémentaire.
+
+## 11. Sous-mission 07-B — Dessin animalier
+
+Migrer les paramètres pédagogiques et les références lexicales.
+
+Préserver :
+
+- Les 75 modèles historiques.
+- Les associations lettre-animal.
+- Les animaux ne commençant pas nécessairement par la lettre étudiée.
+- Les tracés pointillés.
+- Les SVG.
+- Les outils de dessin.
+- La zone de dessin.
+- Les menus escamotables.
+- Les récompenses actuelles.
+- Les audios.
+- Les contenus dynamiques.
+
+Ne pas modifier les formes de dessin.
+
+Ne pas modifier les proportions.
+
+Ne pas modifier les interactions tactiles.
+
+Ne pas fusionner des modèles différents associés au même mot.
+
+Tester un ensemble animalier alternatif limité, issu des ressources existantes.
+
+## 12. Sous-mission 07-C — Chasse aux lettres
+
+Migrer les paramètres pédagogiques existants.
+
+Référence à reconfirmer dans le code :
+
+- 8 manches.
+- 4 propositions.
+- +2 étoiles à la première bonne réponse.
+- +1 étoile après nouvelle tentative.
+- Bonus final de +3 ou +1 selon le résultat.
+- Filtrage par chapitre.
+
+Préserver les règles exactes actuelles.
+
+Les paramètres variables doivent être lus depuis le curriculum.
+
+Préserver les ensembles lexicaux historiques et les positions des lettres.
+
+Garantir :
+
+- Des propositions distinctes.
+- La présence de la bonne réponse.
+- L'absence de lettre non autorisée.
+- L'absence de boucle infinie si le nombre de propositions est incompatible avec le contenu disponible.
+
+Tester une configuration alternative avec un nombre de manches ou de propositions différent.
+
+## 13. Sous-mission 07-D — Mots mêlés
+
+Migrer les paramètres de difficulté et les ensembles lexicaux.
+
+Référence à reconfirmer :
+
+- 6 mots par session.
+- Mots de 3 à 5 lettres.
+- Difficulté Découverte sans distracteur.
+- Difficulté Explorateur avec 2 distracteurs.
+- +3 étoiles par mot.
+- +2 étoiles en fin de session.
+
+Préserver les règles réelles du moteur.
+
+Ne pas modifier :
+
+- La segmentation arabe.
+- La gestion des lettres répétées.
+- Les formes vocalisées.
+- L'ordre de construction.
+- Les interactions tactiles.
+- Les animations.
+- Les règles de validation.
+- Les mécanismes de sélection dynamique.
+
+Tester une difficulté alternative compatible avec le moteur existant.
+
+Ne pas introduire la construction de phrases ou de mots plus complexes si le moteur actuel ne les supporte pas.
+
+## 14. Sous-mission 07-E — Ardoise magique
+
+Migrer les paramètres pédagogiques liés aux lettres, aux modèles de tracé et aux récompenses.
+
+Préserver :
+
+- Les modèles de tracé actuels.
+- Les points et guides de tracé.
+- La reconnaissance du geste.
+- Les outils.
+- Les couleurs.
+- Les dimensions.
+- Les interactions tactiles.
+- La récompense historique de +3 étoiles, si confirmée.
+
+Ne pas modifier l'algorithme de validation du tracé.
+
+Ne pas créer de nouveau moteur graphique.
+
+Ne pas introduire le tracé de mots entiers dans cette mission.
+
+Tester un ensemble alternatif de lettres utilisant les modèles existants.
+
+## 15. Sous-mission 07-F — Ardoise des mots
+
+Migrer les paramètres pédagogiques et les références lexicales.
+
+Préserver les 120 occurrences historiques de SLATE_WORDS_BANK.
+
+Préserver notamment :
+
+- beforeGap.
+- afterGap.
+- La lettre manquante.
+- La position de la lettre.
+- Les formes vocalisées.
+- Les traductions contextuelles.
+- Les illustrations.
+- Les modèles de tracé.
+- Les récompenses.
+- Les audios.
+- Les contenus dynamiques.
+
+Ne pas reconstruire arbitrairement les mots à partir de leur seule identité lexicale.
+
+Utiliser les associations historiques appropriées.
+
+Préserver la correspondance entre les identifiants techniques draw-word et draw-missing-letter lorsqu'elle est utilisée.
+
+Tester un ensemble lexical alternatif compatible avec les règles actuelles.
+
+## 16. Sous-mission 07-G — Mémo images
+
+Migrer les paramètres de session et les ensembles de mots.
+
+Référence à reconfirmer :
+
+- 6 paires.
+- +6 étoiles lorsque le nombre de coups est inférieur ou égal à 10.
+- +4 étoiles dans les autres cas.
+
+Préserver :
+
+- Les illustrations.
+- Les animations de retournement.
+- La sélection des paires.
+- Les règles de comparaison.
+- Les compteurs.
+- Les récompenses.
+- Les dimensions et le responsive.
+- L'utilisation existante du cache dynamique.
+
+Ne pas introduire d'enrichissement IA actif si l'activité n'en déclenche pas actuellement.
+
+Tester un nombre de paires alternatif compatible avec l'interface et le moteur.
+
+## 17. Sous-mission 07-H — Tableau alphabet
+
+Migrer les groupes de lettres et les paramètres pédagogiques.
+
+Référence à reconfirmer :
+
+- Groupe complet : lettres 1 à 28.
+- Groupe 1 : lettres 1 à 7.
+- Groupe 2 : lettres 8 à 14.
+- Groupe 3 : lettres 15 à 21.
+- Groupe 4 : lettres 22 à 28.
+- Récompense du groupe complet : +12 étoiles.
+- Récompense des groupes partiels : +5 étoiles.
+
+Préserver :
+
+- L'ordre des lettres.
+- Les groupes actuels.
+- Les interactions de déplacement.
+- La validation.
+- Les animations.
+- Les dimensions.
+- Les récompenses.
+
+Le moteur doit pouvoir utiliser un ensemble de lettres défini par le curriculum, dans les limites de ses capacités.
+
+Ne pas introduire de lettres supplémentaires ni modifier l'alphabet arabe existant.
+
+## 18. Sous-mission 07-I — Coffre aux trésors
+
+Migrer les paramètres pédagogiques de difficulté et les ensembles de ressources.
+
+Référence à reconfirmer :
+
+- Facile : 4 éléments.
+- Intermédiaire : 6 éléments.
+- Difficile : 8 éléments.
+- Difficulté Intermédiaire par défaut.
+- Récompense aléatoire de 1 à 10 étoiles.
+
+Préserver :
+
+- Les règles du jeu actuel.
+- Les interactions de glisser-déposer.
+- Les illustrations.
+- Les ressources audio.
+- Les mécanismes dynamiques.
+- Les récompenses.
+- Les huit TREASURE_STICKERS historiques.
+- Les données de progression existantes.
+
+Ne pas réintroduire un écran d'achat d'autocollants qui n'existe plus.
+
+Ne pas supprimer les mécanismes historiques de progression ou de récompense.
+
+Tester une difficulté alternative compatible avec le moteur.
+
+## 19. Sous-mission 07-J — Test Vocal
+
+Cette activité a été qualifiée sur Redmi avec Firebase AI Logic.
+
+La migration doit rester strictement limitée aux paramètres pédagogiques.
+
+Le curriculum pourra déterminer :
+
+- Les lettres autorisées.
+- Les cibles pédagogiques actuellement supportées.
+- Les récompenses.
+- Les éventuelles contraintes pédagogiques existantes.
+
+Préserver intégralement :
+
+- L'enregistrement microphone.
+- MediaRecorder.
+- Les mécanismes de capture audio existants.
+- La normalisation MIME.
+- Le repli WAV.
+- L'évaluation Firebase AI Logic.
+- Le modèle Gemini configuré.
+- Le mécanisme de consentement.
+- Les états de résultat.
+- Les circuits de suspension.
+- Les quotas.
+- Les diagnostics.
+- Le comportement PC.
+- Le comportement Android.
+- Les règles de confidentialité.
+- Le mode Local.
+- Le mode Online.
+
+Ne pas modifier Firebase App Check.
+
+Ne pas réintroduire SpeechRecognizer natif, Vosk ou un moteur supplémentaire.
+
+Ne pas modifier server.ts ou firebaseAiService.ts sauf nécessité absolue démontrée et approuvée par le pilote.
+
+Ne pas étendre l'évaluation aux mots, phrases ou nombres dans cette mission.
+
+Ne pas effectuer d'appel IA réel pendant les tests automatisés.
+
+ALIF-APPCHECK-09 reste suspendu.
+
+## 20. Cache dynamique et sélection pédagogique
+
+Les activités concernées doivent conserver leurs comportements actuels :
+
+- Sélection des ressources statiques.
+- Sélection des ressources dynamiques complètes.
+- Priorité aux ressources non encore présentées.
+- Cycles anti-répétition.
+- Publication atomique des ressources.
+- Enrichissement en arrière-plan.
+- Respect des quotas.
+- Suspension en cas de limite atteinte.
+- Persistance du cache.
+
+Le catalogue lexical ne doit pas devenir un nouveau cache.
+
+Ne pas recopier les ressources statiques dans IndexedDB.
+
+Ne pas modifier le schéma alif_dynamic_cache_v1.
+
+Ne pas modifier les clés historiques.
+
+Ne pas supprimer les ressources persistées.
+
+Ne pas introduire de nettoyage automatique.
+
+Pour les configurations alternatives de test, vérifier que les ressources dynamiques proposées restent compatibles avec les contraintes pédagogiques actives.
+
+Si un mécanisme historique ne peut pas encore appliquer certaines contraintes futures, documenter cette limite plutôt que d'introduire une refonte massive.
+
+## 21. Progression multiniveau
+
+Conserver ProgressContext comme source unique du paramètre schoolLevelId.
+
+Préserver le schéma v2.
+
+Les récompenses globales restent globales.
+
+Les données de maîtrise et les préférences pédagogiques propres à un niveau doivent conserver leur isolation.
+
+Ne pas introduire une migration v3.
+
+Ne pas modifier les données utilisateur sans nécessité.
+
+Ne pas ajouter de stockage parallèle pour les difficultés.
+
+Si une difficulté est actuellement un état local non persisté, ne pas la rendre persistante arbitrairement.
+
+Vérifier que la migration des activités ne provoque pas :
+
+- Une réinitialisation des étoiles.
+- Une perte des lettres maîtrisées.
+- Une perte des autocollants.
+- Une modification du compagnon.
+- Une modification des préférences audio.
+- Une perte de la difficulté des chiffres.
+- Une résurrection des anciennes données v1 après réinitialisation.
+
+## 22. Préparation du changement de niveau scolaire
+
+Le changement réel de niveau scolaire sera introduit dans CURRICULUM-08.
+
+Ne pas créer le sélecteur maintenant.
+
+Préparer néanmoins chaque activité à recevoir une configuration différente.
+
+Vérifier les comportements suivants :
+
+- Arrêt de la lecture audio précédente.
+- Annulation des timers obsolètes.
+- Annulation ou invalidation des traitements asynchrones concernés.
+- Absence de récompense tardive pour un ancien exercice.
+- Réinitialisation des cycles incompatibles.
+- Sélection d'une difficulté valide.
+- Sélection d'une cible compatible.
+- Absence de proposition issue de l'ancien curriculum.
+
+Réutiliser les mécanismes existants.
+
+Ne pas créer un orchestrateur global de transition dans cette mission.
+
+Ne pas réinitialiser le cache persistant.
+
+Ne pas supprimer la progression des autres niveaux.
+
+## 23. Validation pédagogique et capacités moteur
+
+Réutiliser les validateurs existants.
+
+Distinguer :
+
+1. Validité structurelle du curriculum.
+2. Cohérence pédagogique.
+3. Compatibilité avec les capacités du moteur.
+
+Exemples de configurations incompatibles :
+
+- Ensemble de lettres vide pour une activité nécessitant des lettres.
+- Nombre de propositions supérieur au nombre de réponses disponibles.
+- Nombre de paires supérieur au nombre de ressources compatibles.
+- Référence lexicale inexistante.
+- Modèle de dessin absent.
+- Difficulté par défaut inexistante.
+- Récompense négative.
+- Cible vocale non supportée.
+
+Ne pas créer dix validateurs volumineux et redondants si des fonctions partagées simples suffisent.
+
+Les validations doivent empêcher les configurations impossibles, sans transformer les anomalies historiques connues en nouvelles erreurs bloquantes arbitraires.
+
+## 24. Préservation du patrimoine historique
+
+Conserver intégralement :
+
+- Les 243 occurrences lexicales.
+- Les 122 formes vocalisées distinctes.
+- Les 121 formes normalisées.
+- Les 75 modèles de dessin.
+- Les 120 occurrences de l'ardoise.
+- Les 12 WORD_CHALLENGES.
+- Les 8 TREASURE_STICKERS.
+- Les 275 ressources audio statiques actives.
+- Les 326 MP3.
+- Les 89 jetons visuels historiques.
+
+Ne pas corriger dans cette mission les anomalies historiques d'illustration ou de traduction découvertes dans CURRICULUM-06.
+
+Ne pas corriger arbitrairement les vocalisations.
+
+Ne pas supprimer les ressources inutilisées.
+
+Si une ancienne méthode fusionne des variantes lexicales, conserver le comportement 1P lorsqu'il influence les résultats actuels et documenter la stratégie de correction future.
+
+Ne pas introduire de perte de patrimoine sous prétexte de déduplication.
+
+## 25. Préservation absolue de l'interface
+
+L'interface actuelle a été validée sur Redmi et Amazon Fire lors des précédentes qualifications.
+
+Ne modifier ni :
+
+- La page d'accueil.
+- Les cartes d'activité.
+- Les menus.
+- Le responsive.
+- Les couleurs.
+- Les dimensions.
+- Les polices.
+- Les illustrations.
+- Les animations.
+- Les boutons.
+- Les outils de dessin.
+- Les zones tactiles.
+- Les comportements de navigation.
+- Le bouton Quitter.
+
+Les seules adaptations textuelles autorisées sont celles nécessaires pour lire les libellés depuis le curriculum tout en conservant exactement les libellés 1P actuels.
+
+Ne pas profiter de cette mission pour améliorer le design.
+
+## 26. Démonstration de généricité
+
+Créer des fixtures de test non publiées.
+
+Ces fixtures doivent démontrer que les activités peuvent utiliser des paramètres différents sans modifier leur implémentation.
+
+Exemples :
+
+- Alphabet limité à quelques lettres.
+- Dessin limité à un sous-ensemble animalier.
+- Chasse aux lettres avec moins de manches.
+- Mots mêlés avec une difficulté différente.
+- Mémo images avec un nombre différent de paires.
+- Tableau alphabet avec un groupe personnalisé.
+- Coffre aux trésors avec une configuration compatible différente.
+- Test Vocal limité à certaines lettres.
+
+Les fixtures doivent utiliser uniquement des ressources existantes.
+
+Ne pas créer de programme 2P réel.
+
+Ne pas modifier DEFAULT_CURRICULUM_SOURCES pour publier les fixtures.
+
+Ne pas attribuer une valeur pédagogique officielle à ces configurations.
+
+## 27. Maîtrise de la complexité
+
+Les missions précédentes ont introduit plusieurs modules importants :
+
+- progressStorage.ts.
+- audioCatalog.ts.
+- numbersConfig.ts.
+- lexicalCatalog.ts.
+
+Le catalogue lexical représente déjà environ 1 236 lignes.
+
+Éviter une augmentation disproportionnée du volume de code.
+
+Pour chaque nouveau module, justifier :
+
+- Son besoin réel.
+- Sa responsabilité.
+- La raison pour laquelle un module existant ne suffit pas.
+- Sa réutilisation potentielle.
+- Son coût d'initialisation.
+
+Privilégier :
+
+- Les fonctions pures.
+- Les contrats existants.
+- Les accesseurs simples.
+- Les index déjà construits.
+- Les composants existants.
+- Les configurations déclaratives.
+
+Ne pas créer de catalogue par activité.
+
+Ne pas reconstruire le catalogue lexical à chaque rendu React.
+
+Ne pas effectuer de parcours complets inutiles.
+
+Ne pas introduire de chargement réseau.
+
+Tenir compte des capacités limitées de l'Amazon Fire 7 Kids.
+
+Ne pas refactoriser NumbersView, déjà qualifiée, sauf correction indispensable d'une régression introduite par cette mission.
+
+## 28. Tests automatisés obligatoires
+
+Conserver les 106 tests existants.
+
+Ajouter les tests nécessaires pour couvrir les dix migrations.
+
+Pour chaque activité, vérifier au minimum :
+
+- Résolution de la configuration active.
+- Parité de la configuration 1P.
+- Conservation des ensembles pédagogiques historiques.
+- Conservation des récompenses.
+- Conservation des règles de difficulté.
+- Résolution des ressources nécessaires.
+- Comportement avec une configuration alternative compatible.
+- Rejet explicite des configurations incompatibles.
+- Absence de résultat tardif après changement de configuration lorsque pertinent.
+- Absence de modification des données persistées non concernées.
+
+Tester les composants réels lorsque l'environnement le permet.
+
+Ne pas se limiter à tester des fonctions isolées si cela ne démontre pas que les composants utilisent effectivement le curriculum.
+
+Ne pas inventer un résultat de test visuel ou physique.
+
+Ne pas supprimer ou affaiblir les assertions existantes.
+
+Ne pas introduire de nouvelle dépendance de test.
+
+## 29. Qualification générale — 07-CLOSURE
+
+À la fin des dix migrations, exécuter réellement :
+
+- npx tsx scripts/test-curriculum.ts
+- npx tsx scripts/test-progress-migration.ts
+- npx tsx scripts/test-audio-catalog.ts
+- npx tsx scripts/test-numbers-curriculum.ts
+- npx tsx scripts/test-lexical-catalog.ts
+- Toutes les nouvelles suites de tests.
+- npm run verify:curriculum
+- npm run verify:audio-catalog
+- npm run verify:lexical-catalog
+- npm run lint
+- npm run build
+
+Vérifier :
+
+- Le fonctionnement des trois vérificateurs pré-build.
+- La conservation du postbuild.
+- Le démarrage réel de l'application.
+- L'accessibilité des onze activités.
+- L'absence de régression React.
+- L'absence de nouvelle dépendance.
+- L'absence de modification des ressources physiques.
+- L'absence de modification du stockage utilisateur.
+- L'absence de modification Android.
+- L'absence de modification Firebase App Check.
+
+Préparer une grille de qualification physique pour PC, Redmi et Amazon Fire 7 Kids.
+
+La qualification physique sera réalisée par le pilote après récupération de la livraison.
+
+## 30. Rapport final attendu
+
+### A. Synthèse générale
+
+Présenter :
+
+- Nombre d'activités migrées.
+- Nombre d'activités pilotées par le curriculum.
+- Nombre de tests existants conservés.
+- Nombre de nouveaux tests.
+- Résultat du build.
+- Verdict global.
+
+### B. Tableau de migration des onze activités
+
+Pour chaque activité, présenter :
+
+- Configuration utilisée avant.
+- Configuration utilisée après.
+- Paramètres pédagogiques externalisés.
+- Catalogue lexical utilisé ou non applicable.
+- Catalogue audio utilisé ou non applicable.
+- Progression utilisée.
+- Comportement dynamique préservé.
+- Preuve de généricité.
+- Résultat des tests.
+- Limitations.
+
+### C. Parité fonctionnelle 1P
+
+Fournir un tableau avant/après des règles réelles de chaque activité.
+
+Inclure les difficultés, les récompenses, les ensembles de données et les règles de sélection.
+
+Expliquer toute différence.
+
+Aucune modification pédagogique intentionnelle n'est autorisée.
+
+### D. Patrimoine pédagogique
+
+Confirmer les volumes avant/après.
+
+Expliquer précisément la différence historique entre 404 et 408 associations lettre-mot.
+
+Confirmer la conservation des variantes, traductions, représentations et occurrences historiques.
+
+### E. Modifications techniques
+
+Présenter :
+
+- Liste exacte des fichiers créés.
+- Liste exacte des fichiers modifiés.
+- Nombre de lignes ajoutées et supprimées.
+- Justification de chaque nouveau module.
+- Code pédagogique codé en dur supprimé.
+- Services réutilisés.
+- Complexité supplémentaire.
+- Limitations restantes.
+
+### F. Tests et qualification
+
+Présenter :
+
+- Résultats des tests après chaque sous-mission.
+- Résultats des 106 tests existants.
+- Résultats des nouveaux tests.
+- Résultats des trois vérificateurs.
+- Résultat TypeScript.
+- Résultat du build.
+- Résultat du démarrage.
+- Qualification physique restant à effectuer.
+
+### G. Verdict final
+
+Fournir :
+
+- PASS.
+- PASS AVEC RÉSERVES.
+- FAIL.
+
+Identifier explicitement les anomalies, risques, limites et décisions prises.
+
+Ne pas masquer une activité partiellement migrée derrière un verdict global.
+
+## 31. Éléments hors périmètre
+
+Ne pas réaliser :
+
+- Le sélecteur global de niveau scolaire.
+- La publication du programme 2P.
+- L'étude du PER suisse.
+- L'adaptation des programmes officiels genevois.
+- Alif Curriculum Studio.
+- La correction générale du patrimoine lexical.
+- Le nettoyage des ressources historiques.
+- La migration du cache dynamique.
+- La migration vers une nouvelle base de données.
+- Play Integrity.
+- Une refonte du Test Vocal.
+- Une refonte graphique.
+
+## 32. Condition de clôture
+
+Réaliser les dix sous-missions dans cette même mission CURRICULUM-07.
+
+Arrêter après la qualification automatisée générale.
+
+Ne pas commencer ALIF-CURRICULUM-08.
+
+Attendre la validation explicite du pilote.
+
+Notre objectif est d'obtenir une seule application, onze activités communes et des programmes scolaires configurables, en capitalisant sur tout le travail existant sans régression et sans complexité inutile.

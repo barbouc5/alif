@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   Check,
@@ -16,7 +16,9 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
-import { ARABIC_LETTERS, ArabicLetter } from '../data/arabicCurriculum';
+import { ArabicLetter } from '../data/arabicCurriculum';
+import { useCurriculum } from '../curriculum/CurriculumContext';
+import { resolveVocalConfig } from '../curriculum/activityConfig';
 import { useProgress } from '../context/ProgressContext';
 import {
   resolveLiveApiUrl,
@@ -98,8 +100,12 @@ function nowMs(): number {
 }
 
 export const TestVocalView: React.FC = () => {
+  const { activeCurriculum } = useCurriculum();
   const { progress, awardStars, markLetterMastered } = useProgress();
   const audioConfig = useAudioConfig();
+
+  const config = useMemo(() => resolveVocalConfig(activeCurriculum), [activeCurriculum]);
+  const letters = config.letters;
 
   const isOnlineMode = audioConfig.mode === 'gemini-live';
   const micApiAvailable = isMicrophoneApiAvailable();
@@ -118,7 +124,12 @@ export const TestVocalView: React.FC = () => {
   const [sessionSolvedIds, setSessionSolvedIds] = useState<string[]>([]);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-  const activeLetter: ArabicLetter = ARABIC_LETTERS[selectedIndex] || ARABIC_LETTERS[0];
+  const activeLetter: ArabicLetter = letters[selectedIndex] || letters[0];
+  const safeSelectedIndex = Math.max(
+    0,
+    letters.findIndex((l) => l.id === activeLetter.id)
+  );
+  const prevConfigSignatureRef = useRef<string>(config.configSignature);
 
   const streamRef = useRef<MediaStream | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -301,7 +312,7 @@ export const TestVocalView: React.FC = () => {
           setSessionSolvedIds((prev) =>
             prev.includes(targetLetter.id) ? prev : [...prev, targetLetter.id]
           );
-          awardStars(2, `Prononciation réussie : ${targetLetter.nameFr}`);
+          awardStars(config.rewardStars, `Prononciation réussie : ${targetLetter.nameFr}`);
           markLetterMastered(targetLetter.id);
         }
       } else if (result.status === 'incorrect') {
@@ -315,7 +326,7 @@ export const TestVocalView: React.FC = () => {
         }
       }
     },
-    [awardStars, markLetterMastered, progress.soundEnabled]
+    [awardStars, config.rewardStars, markLetterMastered, progress.soundEnabled]
   );
 
   const finalizeAndEvaluate = useCallback(
@@ -1294,8 +1305,20 @@ export const TestVocalView: React.FC = () => {
     }
   };
 
+  useEffect(() => {
+    if (prevConfigSignatureRef.current === config.configSignature) return;
+    prevConfigSignatureRef.current = config.configSignature;
+    attemptSeqRef.current += 1;
+    cleanupRecordingResources();
+    stopSpeech();
+    setSelectedIndex(0);
+    setPhase('idle');
+    setEvaluation(null);
+    setMicNotice(null);
+  }, [cleanupRecordingResources, config.configSignature]);
+
   const handleStepLetter = (delta: number) => {
-    const nextIdx = (selectedIndex + delta + ARABIC_LETTERS.length) % ARABIC_LETTERS.length;
+    const nextIdx = (safeSelectedIndex + delta + letters.length) % letters.length;
     handleSelectLetter(nextIdx, false);
   };
 
@@ -1327,10 +1350,14 @@ export const TestVocalView: React.FC = () => {
   const requiresParentalConsent = isOnlineMode && !voiceConsentGranted;
   const micDisabled = !micApiAvailable || requiresParentalConsent || phase === 'analyzing';
 
+  const solvedInCurriculumCount = sessionSolvedIds.filter((id) =>
+    letters.some((l) => l.id === id)
+  ).length;
+
   return (
     <ActivityStage
-      title="Test Vocal"
-      subtitle={`Lettre ${activeLetter.chapter}/28 · ${correctCount} ✓ / ${attemptsCount} essais`}
+      title={config.labelFr}
+      subtitle={`Lettre ${safeSelectedIndex + 1}/${letters.length} · ${correctCount} ✓ / ${attemptsCount} essais`}
       actions={
         <>
           <div className="inline-flex items-center gap-1.5 bg-white border border-[#E2E8F0] rounded-xl px-2.5 min-h-[44px] text-xs font-bold tabular-nums">
@@ -1358,7 +1385,9 @@ export const TestVocalView: React.FC = () => {
             className="min-h-[44px] px-3 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <LayoutGrid className="w-4 h-4 text-[#0284C7] shrink-0" />
-            <span>Choisir ({selectedIndex + 1}/28)</span>
+            <span>
+              Choisir ({safeSelectedIndex + 1}/{letters.length})
+            </span>
             <span className="font-arabic text-base leading-none text-[#B45309]" dir="rtl">
               {activeLetter.letter}
             </span>
@@ -1380,7 +1409,9 @@ export const TestVocalView: React.FC = () => {
           </button>
 
           <div className="text-center text-xs sm:text-sm font-bold text-[#475569] tabular-nums">
-            <span>{activeLetter.chapter} / 28</span>
+            <span>
+              {safeSelectedIndex + 1} / {letters.length}
+            </span>
             {sessionSolvedIds.includes(activeLetter.id) && (
               <span className="ml-2 inline-flex items-center gap-1 text-[#059669]">
                 <Star className="w-3.5 h-3.5 fill-[#10B981] text-[#10B981]" />
@@ -1698,7 +1729,7 @@ export const TestVocalView: React.FC = () => {
       <EdgePullHandle
         isVisible={!isDrawerOpen}
         onOpen={() => setIsDrawerOpen(true)}
-        label="28 lettres"
+        label={`${letters.length} lettres`}
         badgeGlyph={activeLetter.letter}
         ariaLabel="Choisir une lettre"
       />
@@ -1706,12 +1737,13 @@ export const TestVocalView: React.FC = () => {
       <SlidingPanel
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
-        title="Choisir une lettre (28)"
-        subtitle={`${sessionSolvedIds.length}/28 réussies`}
+        title={`Choisir une lettre (${letters.length})`}
+        subtitle={`${solvedInCurriculumCount}/${letters.length} réussies`}
         placement="bottom-md-right"
         widthClass="md:w-[400px]"
       >
         <LetterPickerGrid
+          letters={letters}
           selectedId={activeLetter.id}
           completedIds={sessionSolvedIds}
           onSelect={(_, idx) => handleSelectLetter(idx, true)}

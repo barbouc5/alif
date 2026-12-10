@@ -14,11 +14,16 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { ARABIC_LETTERS, ArabicLetter } from '../../data/arabicCurriculum';
-import { getWordsForLetter } from '../../data/wordSlateBank';
+import { ArabicLetter } from '../../data/arabicCurriculum';
 import { useProgress } from '../../context/ProgressContext';
+import { useCurriculum } from '../../curriculum/CurriculumContext';
+import {
+  getCurriculumSlateOccurrencesForLetter,
+  resolveDrawMissingLetterConfig,
+} from '../../curriculum/activityConfig';
+import { getUnifiedLexicalCatalog } from '../../utils/staticResourceService';
 import { AudioManifest } from '../../utils/audioInventory';
-import { useAudioConfig } from '../../utils/audioModeConfig';
+import { AudioMode, useAudioConfig } from '../../utils/audioModeConfig';
 import {
   AlifWordEntry,
   buildMissingLetterGap,
@@ -61,17 +66,64 @@ const INK_COLORS = [
 
 export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ onBack }) => {
   const { progress, awardStars, markLetterMastered, incrementGamesPlayed } = useProgress();
+  const { activeCurriculum } = useCurriculum();
   const audioConfig = useAudioConfig();
 
+  const config = useMemo(
+    () => resolveDrawMissingLetterConfig(activeCurriculum),
+    [activeCurriculum]
+  );
+  const letters = config.letters;
+  const effectiveAudioMode: AudioMode =
+    config.usesDynamicEnrichment && !config.allowedSlateIds ? audioConfig.mode : 'mp3';
+
   const [manifest, setManifest] = useState<AudioManifest | null>(null);
-  const [selectedLetter, setSelectedLetter] = useState<ArabicLetter>(ARABIC_LETTERS[0]);
+  const [selectedLetter, setSelectedLetter] = useState<ArabicLetter>(letters[0]);
+
+  const pickCurriculumSlateWord = useCallback(
+    (letter: ArabicLetter, currentManifest: AudioManifest | null, excludeArabic?: string): AlifWordEntry => {
+      if (config.allowedSlateIds) {
+        const catalog = getUnifiedLexicalCatalog(currentManifest);
+        const occs = getCurriculumSlateOccurrencesForLetter(
+          letter.id,
+          config.allowedSlateIds,
+          catalog
+        );
+        if (occs.length > 0) {
+          const allLocal = getLocalMp3WordsForLetter(letter, currentManifest);
+          const matchingEntries: AlifWordEntry[] = occs.map((occ) => {
+            const existing = allLocal.find((w) => w.arabicWord === occ.arabicText);
+            if (existing) return existing;
+            return {
+              id: occ.id,
+              arabicWord: occ.arabicText,
+              french: occ.translationFr ?? occ.arabicText,
+              translit: occ.translit,
+              visual: occ.visualRef?.visual ?? { type: 'story', id: letter.illustrationId },
+              letterId: letter.id,
+              startsWithLetter: occ.startsWithLetter ?? true,
+              source: 'mp3',
+            };
+          });
+          const filtered = excludeArabic
+            ? matchingEntries.filter((e) => e.arabicWord !== excludeArabic)
+            : matchingEntries;
+          const pool = filtered.length > 0 ? filtered : matchingEntries;
+          return pool[0];
+        }
+      }
+      return pickInitialLocalWordForLetter({
+        scope: `slate:${letter.id}`,
+        letter,
+        manifest: currentManifest,
+        purpose: 'slate',
+      });
+    },
+    [config.allowedSlateIds]
+  );
+
   const [currentWord, setCurrentWord] = useState<AlifWordEntry>(() =>
-    pickInitialLocalWordForLetter({
-      scope: `slate:${ARABIC_LETTERS[0].id}`,
-      letter: ARABIC_LETTERS[0],
-      manifest: null,
-      purpose: 'slate',
-    })
+    pickCurriculumSlateWord(letters[0], null)
   );
   const [isRefreshingWord, setIsRefreshingWord] = useState(false);
 
@@ -94,8 +146,18 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
   const completedRef = useRef(false);
   const refreshAbortRef = useRef<AbortController | null>(null);
   const selectionSeqRef = useRef(0);
-  const activeLetterIdRef = useRef<string>(selectedLetter.id);
-  activeLetterIdRef.current = selectedLetter.id;
+  const prevConfigSignatureRef = useRef<string>(config.configSignature);
+
+  const activeLetter = useMemo(
+    () => letters.find((l) => l.id === selectedLetter.id) || letters[0],
+    [letters, selectedLetter.id]
+  );
+  const selectedIndex = Math.max(
+    0,
+    letters.findIndex((l) => l.id === activeLetter.id)
+  );
+  const activeLetterIdRef = useRef<string>(activeLetter.id);
+  activeLetterIdRef.current = activeLetter.id;
 
   useEffect(() => {
     let active = true;
@@ -109,35 +171,43 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
     };
   }, []);
 
-  const localWordsForLetter = useMemo(
-    () => getLocalMp3WordsForLetter(selectedLetter, manifest),
-    [selectedLetter, manifest]
+  const curatedSlateOccurrences = useMemo(
+    () =>
+      getCurriculumSlateOccurrencesForLetter(
+        activeLetter.id,
+        config.allowedSlateIds,
+        getUnifiedLexicalCatalog(manifest)
+      ),
+    [activeLetter.id, config.allowedSlateIds, manifest]
   );
 
-  const curatedSlateWords = useMemo(
-    () => getWordsForLetter(selectedLetter.id),
-    [selectedLetter.id]
-  );
+  const localWordsForLetter = useMemo(() => {
+    const base = getLocalMp3WordsForLetter(activeLetter, manifest);
+    if (!config.allowedSlateIds || curatedSlateOccurrences.length === 0) return base;
+    const allowedTexts = new Set(curatedSlateOccurrences.map((o) => o.arabicText));
+    const filtered = base.filter((w) => allowedTexts.has(w.arabicWord));
+    return filtered.length > 0 ? filtered : base;
+  }, [activeLetter, manifest, config.allowedSlateIds, curatedSlateOccurrences]);
 
   const missingGap = useMemo(() => {
     const norm = normalizeArabicKey(currentWord.arabicWord);
-    const curated = curatedSlateWords.find(
-      (item) => normalizeArabicKey(item.arabicWord) === norm
+    const curated = curatedSlateOccurrences.find(
+      (item) => normalizeArabicKey(item.arabicText) === norm
     );
-    if (curated) {
+    if (curated && curated.beforeGap !== undefined && curated.afterGap !== undefined) {
       return { beforeGap: curated.beforeGap, afterGap: curated.afterGap };
     }
     return (
-      buildMissingLetterGap(currentWord.arabicWord, selectedLetter.letter) || {
+      buildMissingLetterGap(currentWord.arabicWord, activeLetter.letter) || {
         beforeGap: '',
         afterGap: '',
       }
     );
-  }, [currentWord.arabicWord, curatedSlateWords, selectedLetter.letter]);
+  }, [currentWord.arabicWord, curatedSlateOccurrences, activeLetter.letter]);
 
   const allTargets = useMemo(
-    () => [...selectedLetter.tracePoints, ...(selectedLetter.traceDots || [])],
-    [selectedLetter]
+    () => [...activeLetter.tracePoints, ...(activeLetter.traceDots || [])],
+    [activeLetter]
   );
 
   const openPanel = (tab: DrawerTab) => {
@@ -164,7 +234,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
 
   useEffect(() => {
     clearSlate();
-  }, [selectedLetter.id, currentWord.id, clearSlate]);
+  }, [activeLetter.id, currentWord.id, clearSlate]);
 
   useEffect(() => {
     return () => {
@@ -191,13 +261,32 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
     });
   }, [audioConfig.mode, localWordsForLetter]);
 
+  // Clean reset whenever active curriculum configuration changes
+  useEffect(() => {
+    if (prevConfigSignatureRef.current === config.configSignature) return;
+    prevConfigSignatureRef.current = config.configSignature;
+    selectionSeqRef.current += 1;
+    refreshAbortRef.current?.abort();
+    refreshAbortRef.current = null;
+    if (demoTimerRef.current) {
+      window.clearInterval(demoTimerRef.current);
+      demoTimerRef.current = null;
+    }
+    setIsAnimatingDemo(false);
+    setIsRefreshingWord(false);
+    stopSpeech();
+    setSelectedLetter(letters[0]);
+    setCurrentWord(pickCurriculumSlateWord(letters[0], manifest));
+    clearSlate();
+  }, [config.configSignature, letters, manifest, pickCurriculumSlateWord, clearSlate]);
+
   // Trigger non-blocking background enrichment for ONLY the active letter when online.
   // Background arrivals enrich the cache ONLY without mutating displayed content or slate strokes.
   useEffect(() => {
-    if (audioConfig.mode === 'gemini-live') {
-      requestLetterEnrichment(selectedLetter, manifest);
+    if (effectiveAudioMode === 'gemini-live') {
+      requestLetterEnrichment(activeLetter, manifest);
     }
-  }, [audioConfig.mode, selectedLetter, manifest]);
+  }, [effectiveAudioMode, activeLetter, manifest]);
 
   const playCurrentWordAudio = useCallback(
     (entry: AlifWordEntry, onEnd?: () => void) => {
@@ -224,17 +313,18 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
     playCurrentWordAudio(currentWord, () => {
       speakFrenchBravo({ enabled: progress.soundEnabled });
     });
-    awardStars(3, `Mot « ${currentWord.french} » complété à la main !`);
-    markLetterMastered(selectedLetter.id);
+    awardStars(config.rewardStars, `Mot « ${currentWord.french} » complété à la main !`);
+    markLetterMastered(activeLetter.id);
     incrementGamesPlayed();
   }, [
     awardStars,
+    config.rewardStars,
     currentWord,
     incrementGamesPlayed,
     markLetterMastered,
     playCurrentWordAudio,
     progress.soundEnabled,
-    selectedLetter.id,
+    activeLetter.id,
   ]);
 
   const handleChooseLetter = (letter: ArabicLetter) => {
@@ -245,12 +335,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
     setIsRefreshingWord(false);
     stopSpeech();
 
-    const chosenWord = pickInitialLocalWordForLetter({
-      scope: `slate:${letter.id}`,
-      letter,
-      manifest,
-      purpose: 'slate',
-    });
+    const chosenWord = pickCurriculumSlateWord(letter, manifest);
 
     setSelectedLetter(letter);
     setCurrentWord(chosenWord);
@@ -271,8 +356,8 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
   };
 
   const handleRandomLetter = () => {
-    const others = ARABIC_LETTERS.filter((l) => l.id !== selectedLetter.id);
-    const random = others[Math.floor(Math.random() * others.length)] || ARABIC_LETTERS[0];
+    const others = letters.filter((l) => l.id !== activeLetter.id);
+    const random = others[Math.floor(Math.random() * others.length)] || letters[0];
     handleChooseLetter(random);
   };
 
@@ -282,19 +367,23 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
     refreshAbortRef.current = controller;
     const requestSeq = selectionSeqRef.current + 1;
     selectionSeqRef.current = requestSeq;
-    const letterIdAtRequest = selectedLetter.id;
+    const letterIdAtRequest = activeLetter.id;
     setIsRefreshingWord(true);
 
     try {
-      const { word } = await fetchNextPedagogicalWord({
-        scope: `slate:${selectedLetter.id}`,
-        letter: selectedLetter,
-        manifest,
-        currentArabicWord: currentWord.arabicWord,
-        purpose: 'slate',
-        mode: audioConfig.mode,
-        signal: controller.signal,
-      });
+      const word = config.allowedSlateIds
+        ? pickCurriculumSlateWord(activeLetter, manifest, currentWord.arabicWord)
+        : (
+            await fetchNextPedagogicalWord({
+              scope: `slate:${activeLetter.id}`,
+              letter: activeLetter,
+              manifest,
+              currentArabicWord: currentWord.arabicWord,
+              purpose: 'slate',
+              mode: effectiveAudioMode,
+              signal: controller.signal,
+            })
+          ).word;
 
       if (
         controller.signal.aborted ||
@@ -326,10 +415,12 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
       }
     }
   }, [
-    selectedLetter,
+    activeLetter,
+    config.allowedSlateIds,
     manifest,
     currentWord,
-    audioConfig.mode,
+    effectiveAudioMode,
+    pickCurriculumSlateWord,
     clearSlate,
     progress.soundEnabled,
     localWordsForLetter,
@@ -453,13 +544,13 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
       return;
     }
 
-    const pts = selectedLetter.tracePoints;
+    const pts = activeLetter.tracePoints;
     let step = 0;
 
     demoTimerRef.current = window.setInterval(() => {
       if (step >= pts.length - 1) {
-        if (selectedLetter.traceDots) {
-          selectedLetter.traceDots.forEach((d) => {
+        if (activeLetter.traceDots) {
+          activeLetter.traceDots.forEach((d) => {
             ctx.fillStyle = '#F59E0B';
             ctx.beginPath();
             ctx.arc((d.x / 100) * canvas.width, (d.y / 100) * canvas.height, 10, 0, Math.PI * 2);
@@ -492,8 +583,8 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
 
   return (
     <ActivityStage
-      title="Ardoise des Mots"
-      subtitle={`${selectedLetter.nameFr} (${selectedLetter.order}/28) · Réussis : ${wordsSolvedCount}`}
+      title={config.labelFr}
+      subtitle={`${activeLetter.nameFr} (${selectedIndex + 1}/${letters.length}) · Réussis : ${wordsSolvedCount}`}
       onBack={onBack}
       backLabel="Jeux"
       actions={
@@ -514,7 +605,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
             className="min-h-[44px] px-3 rounded-xl bg-[#E0F2FE] border border-[#BAE6FD] hover:bg-[#BAE6FD]/60 text-[#0369A1] text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap active:scale-[0.98]"
           >
             <Grid2x2 className="w-4 h-4 shrink-0" />
-            <span>28 lettres</span>
+            <span>{letters.length} lettres</span>
           </button>
         </>
       }
@@ -537,7 +628,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
                       ? entryHasAudio(currentWord)
                         ? 'Voix Kore en ligne'
                         : 'Nouveau mot · audio en attente'
-                      : selectedLetter.nameFr)}
+                      : activeLetter.nameFr)}
                 </p>
                 <p className="text-base sm:text-lg font-bold text-[#0F172A] truncate">
                   {currentWord.french}
@@ -569,7 +660,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
                 )}
                 <span>{entryHasAudio(currentWord) ? 'Écouter' : 'Audio…'}</span>
               </button>
-              {(audioConfig.mode === 'gemini-live' || localWordsForLetter.length > 1) && (
+              {(effectiveAudioMode === 'gemini-live' || localWordsForLetter.length > 1) && (
                 <button
                   type="button"
                   onClick={() => void handleGenerateNewWord()}
@@ -609,11 +700,11 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
               }`}
               aria-label={
                 completed
-                  ? `Lettre ${selectedLetter.nameFr} complétée`
-                  : `Dessiner la lettre manquante ${selectedLetter.nameFr}`
+                  ? `Lettre ${activeLetter.nameFr} complétée`
+                  : `Dessiner la lettre manquante ${activeLetter.nameFr}`
               }
             >
-              {completed ? selectedLetter.letter : <PenTool className="w-5 h-5" />}
+              {completed ? activeLetter.letter : <PenTool className="w-5 h-5" />}
             </span>
 
             {missingGap.afterGap && (
@@ -629,11 +720,11 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
               <div className="flex items-center gap-2 text-[#065F46] font-bold text-xs sm:text-sm">
                 <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0" />
                 <span className="truncate">
-                  Bravo ! {currentWord.arabicWord} (+3 étoiles)
+                  Bravo ! {currentWord.arabicWord} (+{config.rewardStars} étoiles)
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
-                {(audioConfig.mode === 'gemini-live' || localWordsForLetter.length > 1) && (
+                {(effectiveAudioMode === 'gemini-live' || localWordsForLetter.length > 1) && (
                   <button
                     type="button"
                     onClick={() => void handleGenerateNewWord()}
@@ -660,7 +751,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
           ) : (
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs font-bold text-[#334155] tabular-nums">
-                <span>Lettre à dessiner : {selectedLetter.nameFr}</span>
+                <span>Lettre à dessiner : {activeLetter.nameFr}</span>
                 {showGuide && <span>{percentDone}%</span>}
               </div>
               {showGuide && (
@@ -689,7 +780,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
                     aria-hidden="true"
                   >
                     <span className="font-arabic text-[160px] sm:text-[210px] leading-none text-[#CBD5E1]/55">
-                      {selectedLetter.letter}
+                      {activeLetter.letter}
                     </span>
                   </div>
 
@@ -698,13 +789,13 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
                     className="absolute inset-0 w-full h-full pointer-events-none"
                     aria-hidden="true"
                   >
-                    {selectedLetter.tracePoints.length > 1 && (
+                    {activeLetter.tracePoints.length > 1 && (
                       <polyline
                         fill="none"
                         stroke="#94A3B8"
                         strokeWidth="1.2"
                         strokeDasharray="2 2"
-                        points={selectedLetter.tracePoints.map((p) => `${p.x},${p.y}`).join(' ')}
+                        points={activeLetter.tracePoints.map((p) => `${p.x},${p.y}`).join(' ')}
                       />
                     )}
                     {allTargets.map((pt, i) => {
@@ -810,7 +901,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
         isVisible={!isDrawerOpen}
         onOpen={() => openPanel('letters')}
         label="Aide & Lettres"
-        badgeGlyph={selectedLetter.letter}
+        badgeGlyph={activeLetter.letter}
         side="right"
       />
 
@@ -818,7 +909,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
         title={drawerTab === 'letters' ? 'Choisir une lettre' : 'Indice du tracé'}
-        subtitle={`${selectedLetter.nameFr} · Son [${selectedLetter.phonetic}]`}
+        subtitle={`${activeLetter.nameFr} · Son [${activeLetter.phonetic}]`}
         placement="bottom-md-right"
         widthClass="md:w-[420px]"
       >
@@ -833,7 +924,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
                   : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
-              28 lettres ({selectedLetter.order}/28)
+              {letters.length} lettres ({selectedIndex + 1}/{letters.length})
             </button>
             <button
               type="button"
@@ -850,9 +941,10 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
 
           {drawerTab === 'letters' ? (
             <LetterPickerGrid
-              selectedId={selectedLetter.id}
+              selectedId={activeLetter.id}
               completedIds={progress.masteredLetterIds}
               showFilterTabs
+              letters={letters}
               onSelect={(letter) => handleChooseLetter(letter)}
             />
           ) : (
@@ -860,14 +952,14 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <h3 className="text-xl font-bold text-[#0F172A]">
-                    {selectedLetter.nameFr} ({selectedLetter.letter})
+                    {activeLetter.nameFr} ({activeLetter.letter})
                   </h3>
-                  <p className="text-xs text-[#64748B]">Son [{selectedLetter.phonetic}]</p>
+                  <p className="text-xs text-[#64748B]">Son [{activeLetter.phonetic}]</p>
                 </div>
                 <button
                   type="button"
                   onClick={() =>
-                    speakArabicText(selectedLetter.arabicName, {
+                    speakArabicText(activeLetter.arabicName, {
                       enabled: progress.soundEnabled,
                       style: 'letter',
                     })
@@ -880,7 +972,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
               </div>
 
               <p className="text-sm text-[#475569] leading-relaxed bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-3.5">
-                {selectedLetter.tipFr}
+                {activeLetter.tipFr}
               </p>
 
               <button
@@ -892,7 +984,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
               >
                 <span className="inline-flex items-center gap-1.5">
                   <Star className="w-4 h-4 text-[#D97706] shrink-0" />
-                  <span>Dessine « {selectedLetter.nameFr} » pour gagner +3 étoiles.</span>
+                  <span>Dessine « {activeLetter.nameFr} » pour gagner +{config.rewardStars} étoiles.</span>
                 </span>
                 <Volume2 className="w-4 h-4 text-[#0284C7] shrink-0" />
               </button>

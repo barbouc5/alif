@@ -1,6 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, HelpCircle, RotateCcw, Star, Volume2 } from 'lucide-react';
 import { useProgress } from '../../context/ProgressContext';
+import { useCurriculum } from '../../curriculum/CurriculumContext';
+import {
+  filterWordEntriesByAllowedLexicalIds,
+  resolveMemoryConfig,
+  type ResolvedMemoryConfig,
+} from '../../curriculum/activityConfig';
+import { getUnifiedLexicalCatalog } from '../../utils/staticResourceService';
 import { AudioManifest } from '../../utils/audioInventory';
 import { AudioMode, useAudioConfig } from '../../utils/audioModeConfig';
 import { AlifWordEntry, getAllVerifiedLocalWords } from '../../utils/alifWordBank';
@@ -32,7 +39,7 @@ interface MemoryPairsGameProps {
   onBack: () => void;
 }
 
-function shuffle<T>(arr: T[]): T[] {
+function shuffle<T>(arr: readonly T[]): T[] {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -41,14 +48,49 @@ function shuffle<T>(arr: T[]): T[] {
   return copy;
 }
 
-function createDeck(manifest: AudioManifest | null, mode: AudioMode): MemoryCard[] {
-  const chosen = buildSessionWordDeck({
-    scope: 'memory',
-    count: 6,
-    manifest,
-    mode,
-    uniqueVisuals: true,
-  });
+function createDeck(
+  manifest: AudioManifest | null,
+  mode: AudioMode,
+  config: ResolvedMemoryConfig
+): MemoryCard[] {
+  let chosen: AlifWordEntry[];
+
+  if (config.allowedLexicalIds !== null) {
+    const catalog = getUnifiedLexicalCatalog(manifest);
+    const eligible = filterWordEntriesByAllowedLexicalIds(
+      getAllVerifiedLocalWords(manifest),
+      config.allowedLexicalIds,
+      catalog
+    );
+    const seenVisuals = new Set<string>();
+    const uniqueVisualEntries: AlifWordEntry[] = [];
+    for (const entry of shuffle(eligible)) {
+      const token = `${entry.visual.type}:${entry.visual.id}`;
+      if (seenVisuals.has(token)) continue;
+      seenVisuals.add(token);
+      uniqueVisualEntries.push(entry);
+      if (uniqueVisualEntries.length >= config.pairsCount) break;
+    }
+    chosen =
+      uniqueVisualEntries.length >= 2
+        ? uniqueVisualEntries
+        : buildSessionWordDeck({
+            scope: 'memory',
+            count: config.pairsCount,
+            manifest,
+            mode: 'mp3',
+            uniqueVisuals: true,
+          });
+  } else {
+    chosen = buildSessionWordDeck({
+      scope: 'memory',
+      count: config.pairsCount,
+      manifest,
+      mode,
+      uniqueVisuals: true,
+    });
+  }
+
   const cards: MemoryCard[] = [];
   chosen.forEach((entry, idx) => {
     const pairId = `${entry.id}_${idx}`;
@@ -70,11 +112,23 @@ function createDeck(manifest: AudioManifest | null, mode: AudioMode): MemoryCard
 
 export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
   const { progress, awardStars, incrementGamesPlayed } = useProgress();
+  const { activeCurriculum } = useCurriculum();
   const audioConfig = useAudioConfig();
+
+  const config = useMemo(
+    () => resolveMemoryConfig(activeCurriculum),
+    [activeCurriculum]
+  );
+  const effectiveAudioMode: AudioMode =
+    config.consumesDynamicCache && config.allowedLexicalIds === null
+      ? audioConfig.mode
+      : 'mp3';
 
   const [manifest, setManifest] = useState<AudioManifest | null>(null);
   const [phase, setPhase] = useState<GamePhase>('PLAYING');
-  const [cards, setCards] = useState<MemoryCard[]>(() => createDeck(null, audioConfig.mode));
+  const [cards, setCards] = useState<MemoryCard[]>(() =>
+    createDeck(null, effectiveAudioMode, config)
+  );
   const [flippedUids, setFlippedUids] = useState<string[]>([]);
   const [matchedPairIds, setMatchedPairIds] = useState<string[]>([]);
   const [moves, setMoves] = useState(0);
@@ -82,6 +136,10 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const lockRef = useRef(false);
   const timeoutRef = useRef<number | null>(null);
+  const sessionSeqRef = useRef(0);
+  const prevConfigSignatureRef = useRef<string>(config.configSignature);
+
+  const totalPairs = Math.max(1, Math.floor(cards.length / 2) || config.pairsCount);
 
   useEffect(() => {
     let active = true;
@@ -92,16 +150,40 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
       .catch(() => {});
     return () => {
       active = false;
+      sessionSeqRef.current += 1;
       if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
       stopSpeech();
     };
   }, []);
 
-  const startGame = () => {
-    if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
+  // Clean reset whenever active curriculum configuration changes
+  useEffect(() => {
+    if (prevConfigSignatureRef.current === config.configSignature) return;
+    prevConfigSignatureRef.current = config.configSignature;
+    sessionSeqRef.current += 1;
+    if (timeoutRef.current) {
+      window.clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
     stopSpeech();
     lockRef.current = false;
-    setCards(createDeck(manifest, audioConfig.mode));
+    setCards(createDeck(manifest, effectiveAudioMode, config));
+    setFlippedUids([]);
+    setMatchedPairIds([]);
+    setMoves(0);
+    setEarnedStars(0);
+    setPhase('PLAYING');
+  }, [config, effectiveAudioMode, manifest]);
+
+  const startGame = () => {
+    sessionSeqRef.current += 1;
+    if (timeoutRef.current) {
+      window.clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    stopSpeech();
+    lockRef.current = false;
+    setCards(createDeck(manifest, effectiveAudioMode, config));
     setFlippedUids([]);
     setMatchedPairIds([]);
     setMoves(0);
@@ -133,6 +215,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
 
       const first = cards.find((c) => c.uid === nextFlipped[0]);
       const second = cards.find((c) => c.uid === nextFlipped[1]);
+      const scheduledSeq = sessionSeqRef.current;
 
       if (first && second && first.pairId === second.pairId) {
         const nextMatched = [...matchedPairIds, first.pairId];
@@ -141,12 +224,16 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
         lockRef.current = false;
         playSoundEffect('success', progress.soundEnabled);
 
-        if (nextMatched.length === 6) {
-          const stars = nextMoves <= 10 ? 6 : 4;
+        if (nextMatched.length === totalPairs) {
+          const stars =
+            nextMoves <= config.fastMovesThreshold
+              ? config.fastRewardStars
+              : config.standardRewardStars;
           setEarnedStars(stars);
           awardStars(stars, `Mémo réussi en ${nextMoves} coups !`);
           incrementGamesPlayed();
           timeoutRef.current = window.setTimeout(() => {
+            if (sessionSeqRef.current !== scheduledSeq) return;
             playSoundEffect('fanfare', progress.soundEnabled);
             speakFrenchAudio('enc_game_complete', { enabled: progress.soundEnabled });
             setPhase('ROUND_SUMMARY');
@@ -154,6 +241,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
         }
       } else {
         timeoutRef.current = window.setTimeout(() => {
+          if (sessionSeqRef.current !== scheduledSeq) return;
           setFlippedUids([]);
           lockRef.current = false;
         }, 850);
@@ -161,10 +249,17 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
     }
   };
 
+  const boardGridClass =
+    totalPairs === 6
+      ? 'grid-cols-3 md:grid-cols-4 grid-rows-4 md:grid-rows-3'
+      : totalPairs <= 4
+      ? 'grid-cols-2 md:grid-cols-4'
+      : 'grid-cols-3 md:grid-cols-5';
+
   return (
     <ActivityStage
-      title="Mémo Images"
-      subtitle={`Paires : ${matchedPairIds.length}/6 · Essais : ${moves}`}
+      title={config.labelFr}
+      subtitle={`Paires : ${matchedPairIds.length}/${totalPairs} · Essais : ${moves}`}
       onBack={onBack}
       backLabel="Jeux"
       actions={
@@ -202,7 +297,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
                 Quelle mémoire incroyable !
               </h2>
               <p className="text-sm text-[#475569] mt-1">
-                6 paires retrouvées en {moves} essais.
+                {totalPairs} paires retrouvées en {moves} essais.
               </p>
             </div>
 
@@ -234,7 +329,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
           </div>
         </div>
       ) : (
-        <div className="flex-1 min-h-0 grid grid-cols-3 md:grid-cols-4 grid-rows-4 md:grid-rows-3 gap-2.5 sm:gap-3.5 w-full max-w-4xl mx-auto">
+        <div className={`flex-1 min-h-0 grid ${boardGridClass} gap-2.5 sm:gap-3.5 w-full max-w-4xl mx-auto`}>
           {cards.map((card) => {
             const isMatched = matchedPairIds.includes(card.pairId);
             const isRevealed = isMatched || flippedUids.includes(card.uid);
@@ -292,7 +387,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
         isOpen={isHelpOpen}
         onClose={() => setIsHelpOpen(false)}
         title="Règle du Mémo"
-        subtitle="6 paires à retrouver"
+        subtitle={`${totalPairs} paires à retrouver`}
         placement="bottom-md-right"
         widthClass="md:w-[340px]"
       >

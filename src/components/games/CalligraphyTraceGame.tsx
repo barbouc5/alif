@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   ChevronLeft,
@@ -9,8 +9,10 @@ import {
   Star,
   Volume2,
 } from 'lucide-react';
-import { ARABIC_LETTERS, ArabicLetter } from '../../data/arabicCurriculum';
+import { ArabicLetter } from '../../data/arabicCurriculum';
 import { useProgress } from '../../context/ProgressContext';
+import { useCurriculum } from '../../curriculum/CurriculumContext';
+import { resolveCalligraphyConfig } from '../../curriculum/activityConfig';
 import {
   playSoundEffect,
   speakArabicText,
@@ -39,10 +41,17 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
   onBack,
 }) => {
   const { progress, awardStars, markLetterMastered, incrementGamesPlayed } = useProgress();
+  const { activeCurriculum } = useCurriculum();
+
+  const config = useMemo(
+    () => resolveCalligraphyConfig(activeCurriculum),
+    [activeCurriculum]
+  );
+  const letters = config.letters;
 
   const initialIdx = Math.max(
     0,
-    ARABIC_LETTERS.findIndex((l) => l.id === initialLetterId)
+    letters.findIndex((l) => l.id === initialLetterId)
   );
   const [letterIdx, setLetterIdx] = useState(initialIdx);
   const [inkHex, setInkHex] = useState(INK_COLORS[0].hex);
@@ -56,8 +65,13 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
   const lastPointRef = useRef<{ x: number; y: number } | null>(null);
   const demoTimerRef = useRef<number | null>(null);
   const completedRef = useRef(false);
+  const prevConfigSignatureRef = useRef<string>(config.configSignature);
 
-  const currentLetter: ArabicLetter = ARABIC_LETTERS[letterIdx] || ARABIC_LETTERS[0];
+  const currentLetter: ArabicLetter = letters[letterIdx] || letters[0];
+  const selectedIndex = Math.max(
+    0,
+    letters.findIndex((l) => l.id === currentLetter.id)
+  );
 
   const allTargets = [
     ...currentLetter.tracePoints,
@@ -82,6 +96,20 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
   useEffect(() => {
     clearSlate();
   }, [letterIdx, clearSlate]);
+
+  // Clean reset whenever active curriculum configuration changes
+  useEffect(() => {
+    if (prevConfigSignatureRef.current === config.configSignature) return;
+    prevConfigSignatureRef.current = config.configSignature;
+    if (demoTimerRef.current) {
+      window.clearInterval(demoTimerRef.current);
+      demoTimerRef.current = null;
+    }
+    setIsAnimatingDemo(false);
+    stopSpeech();
+    setLetterIdx(0);
+    clearSlate();
+  }, [config.configSignature, clearSlate]);
 
   useEffect(() => {
     return () => {
@@ -135,7 +163,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
               speakFrenchBravo({ enabled: progress.soundEnabled });
             },
           });
-          awardStars(3, `Tracé réussi pour ${currentLetter.nameFr} !`);
+          awardStars(config.rewardStars, `Tracé réussi pour ${currentLetter.nameFr} !`);
           markLetterMastered(currentLetter.id);
           incrementGamesPlayed();
         }
@@ -239,15 +267,15 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
 
   return (
     <ActivityStage
-      title="Ardoise Magique"
-      subtitle={`${currentLetter.nameFr} (${currentLetter.order}/28)`}
+      title={config.labelFr}
+      subtitle={`${currentLetter.nameFr} (${selectedIndex + 1}/${letters.length})`}
       onBack={onBack}
       backLabel="Jeux"
       actions={
         <>
           <button
             type="button"
-            onClick={() => setLetterIdx((i) => (i - 1 + ARABIC_LETTERS.length) % ARABIC_LETTERS.length)}
+            onClick={() => setLetterIdx((i) => (i - 1 + letters.length) % letters.length)}
             aria-label="Lettre précédente"
             className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white border border-[#CBD5E1] hover:bg-[#F1F5F9] text-[#0F172A] active:scale-[0.97]"
           >
@@ -260,12 +288,12 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
             className="min-h-[44px] px-3 rounded-xl bg-[#E0F2FE] border border-[#BAE6FD] hover:bg-[#BAE6FD]/60 text-[#0369A1] text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap active:scale-[0.98]"
           >
             <Grid2x2 className="w-4 h-4 shrink-0" />
-            <span>28 lettres</span>
+            <span>{letters.length} lettres</span>
           </button>
 
           <button
             type="button"
-            onClick={() => setLetterIdx((i) => (i + 1) % ARABIC_LETTERS.length)}
+            onClick={() => setLetterIdx((i) => (i + 1) % letters.length)}
             aria-label="Lettre suivante"
             className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white border border-[#CBD5E1] hover:bg-[#F1F5F9] text-[#0F172A] active:scale-[0.97]"
           >
@@ -426,12 +454,12 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
               <div className="p-3 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] space-y-2.5">
                 <div className="flex items-center gap-2 text-[#065F46] font-bold text-xs sm:text-sm">
                   <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0" />
-                  <span>Bravo ! +3 étoiles gagnées.</span>
+                  <span>Bravo ! +{config.rewardStars} étoiles gagnées.</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    onClick={() => setLetterIdx((i) => (i + 1) % ARABIC_LETTERS.length)}
+                    onClick={() => setLetterIdx((i) => (i + 1) % letters.length)}
                     className="min-h-[44px] px-4 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap"
                   >
                     Suivante
@@ -467,7 +495,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
       <EdgePullHandle
         isVisible={!isPickerOpen}
         onOpen={() => setIsPickerOpen(true)}
-        label="28 lettres"
+        label={`${letters.length} lettres`}
         badgeGlyph={currentLetter.letter}
         side="right"
       />
@@ -476,7 +504,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
         isOpen={isPickerOpen}
         onClose={() => setIsPickerOpen(false)}
         title="Choisir une lettre"
-        subtitle="28 lettres arabes à tracer"
+        subtitle={`${letters.length} lettres arabes à tracer`}
         placement="bottom-md-right"
         widthClass="md:w-[420px]"
       >
@@ -484,6 +512,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
           selectedId={currentLetter.id}
           completedIds={progress.masteredLetterIds}
           showFilterTabs
+          letters={letters}
           onSelect={(_, index) => {
             setLetterIdx(index);
             setIsPickerOpen(false);

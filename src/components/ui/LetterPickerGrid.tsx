@@ -9,6 +9,7 @@ interface LetterPickerGridProps {
   onSelect: (letter: ArabicLetter, index: number) => void;
   completedIds?: string[];
   showFilterTabs?: boolean;
+  letters?: readonly ArabicLetter[];
 }
 
 export const LetterPickerGrid: React.FC<LetterPickerGridProps> = ({
@@ -16,11 +17,12 @@ export const LetterPickerGrid: React.FC<LetterPickerGridProps> = ({
   onSelect,
   completedIds = [],
   showFilterTabs = false,
+  letters = ARABIC_LETTERS,
 }) => {
   const [filter, setFilter] = useState<LetterFilter>('all');
 
   const items = useMemo(() => {
-    const mapped = ARABIC_LETTERS.map((letter, index) => ({ letter, index }));
+    const mapped = letters.map((letter, index) => ({ letter, index }));
     if (filter === 'todo') {
       return mapped.filter(({ letter }) => !completedIds.includes(letter.id));
     }
@@ -28,7 +30,7 @@ export const LetterPickerGrid: React.FC<LetterPickerGridProps> = ({
       return mapped.filter(({ letter }) => completedIds.includes(letter.id));
     }
     return mapped;
-  }, [filter, completedIds]);
+  }, [letters, filter, completedIds]);
 
   return (
     <div className="space-y-3">
@@ -36,7 +38,7 @@ export const LetterPickerGrid: React.FC<LetterPickerGridProps> = ({
         <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#F1F5F9] rounded-xl">
           {(
             [
-              { id: 'all', label: 'Toutes (28)' },
+              { id: 'all', label: `Toutes (${letters.length})` },
               { id: 'todo', label: 'À découvrir' },
               { id: 'done', label: 'Acquises' },
             ] as const

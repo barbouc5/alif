@@ -11,6 +11,10 @@ import {
   createAudioCatalog,
 } from './audioCatalog';
 import {
+  createLexicalCatalog,
+  type LexicalCatalog,
+} from './lexicalCatalog';
+import {
   ALLOWED_ANIMAL_SHAPES,
   ALLOWED_PICTOGRAM_IDS,
   ALLOWED_STORY_IDS,
@@ -316,6 +320,29 @@ export function findStaticAudioByIdOrKey(
   manifest: AudioManifest | null
 ): AudioResource | null {
   return getUnifiedStaticAudioCatalog(manifest).resolve(idOrKey);
+}
+
+const unifiedLexicalCatalogCache = new WeakMap<AudioManifest, LexicalCatalog>();
+let nullManifestUnifiedLexicalCatalog: LexicalCatalog | null = null;
+
+/**
+ * Returns a memoized read-only view of the unified common lexical catalog
+ * (122 distinct vocalized entries across 243 historical pedagogical occurrences).
+ */
+export function getUnifiedLexicalCatalog(manifest: AudioManifest | null): LexicalCatalog {
+  if (!manifest) {
+    if (!nullManifestUnifiedLexicalCatalog) {
+      nullManifestUnifiedLexicalCatalog = createLexicalCatalog(
+        getUnifiedStaticAudioCatalog(null)
+      );
+    }
+    return nullManifestUnifiedLexicalCatalog;
+  }
+  const existing = unifiedLexicalCatalogCache.get(manifest);
+  if (existing) return existing;
+  const created = createLexicalCatalog(getUnifiedStaticAudioCatalog(manifest));
+  unifiedLexicalCatalogCache.set(manifest, created);
+  return created;
 }
 
 export function getStaticResourceSummary(manifest: AudioManifest | null): {

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Eye,
@@ -10,8 +10,13 @@ import {
   Star,
   Volume2,
 } from 'lucide-react';
-import { ARABIC_LETTERS, ArabicLetter } from '../../data/arabicCurriculum';
+import { ArabicLetter } from '../../data/arabicCurriculum';
 import { useProgress } from '../../context/ProgressContext';
+import { useCurriculum } from '../../curriculum/CurriculumContext';
+import {
+  resolveActiveDifficultyById,
+  resolveAlphabetOrderConfig,
+} from '../../curriculum/activityConfig';
 import {
   playSoundEffect,
   speakArabicText,
@@ -22,27 +27,13 @@ import { ActivityStage } from '../ui/ActivityStage';
 import { SlidingPanel } from '../ui/SlidingPanel';
 import { EdgePullHandle } from '../ui/EdgePullHandle';
 
-type BoardRange = 'all' | 'g1' | 'g2' | 'g3' | 'g4';
 type BoardState = 'ORDERED' | 'SHUFFLED' | 'SOLVED';
 
 interface AlphabetOrderGameProps {
   onBack: () => void;
 }
 
-const RANGE_OPTIONS: Array<{ id: BoardRange; label: string; start: number; end: number }> = [
-  { id: 'all', label: 'Tout l’alphabet (28)', start: 1, end: 28 },
-  { id: 'g1', label: '1 à 7 (أ – خ)', start: 1, end: 7 },
-  { id: 'g2', label: '8 à 14 (د – ص)', start: 8, end: 14 },
-  { id: 'g3', label: '15 à 21 (ض – ق)', start: 15, end: 21 },
-  { id: 'g4', label: '22 à 28 (ك – ي)', start: 22, end: 28 },
-];
-
-function getSubset(range: BoardRange): ArabicLetter[] {
-  const opt = RANGE_OPTIONS.find((r) => r.id === range) || RANGE_OPTIONS[0];
-  return ARABIC_LETTERS.filter((l) => l.order >= opt.start && l.order <= opt.end);
-}
-
-function derangedShuffle(items: ArabicLetter[]): ArabicLetter[] {
+function derangedShuffle(items: readonly ArabicLetter[]): ArabicLetter[] {
   if (items.length <= 1) return [...items];
   const copy = [...items];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -58,9 +49,26 @@ function derangedShuffle(items: ArabicLetter[]): ArabicLetter[] {
 
 export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) => {
   const { progress, awardStars, incrementGamesPlayed } = useProgress();
-  const [range, setRange] = useState<BoardRange>('all');
+  const { activeCurriculum } = useCurriculum();
+
+  const config = useMemo(
+    () => resolveAlphabetOrderConfig(activeCurriculum),
+    [activeCurriculum]
+  );
+
+  const [selectedGroupId, setSelectedGroupId] = useState<string>(config.defaultDifficultyId);
+  const activeGroup = useMemo(
+    () =>
+      resolveActiveDifficultyById(
+        config.difficulties,
+        selectedGroupId,
+        config.defaultDifficultyId
+      ).difficulty,
+    [config.difficulties, selectedGroupId, config.defaultDifficultyId]
+  );
+
   const [boardState, setBoardState] = useState<BoardState>('ORDERED');
-  const [tiles, setTiles] = useState<ArabicLetter[]>(() => getSubset('all'));
+  const [tiles, setTiles] = useState<ArabicLetter[]>(() => [...activeGroup.letters]);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [moves, setMoves] = useState(0);
@@ -68,11 +76,32 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
   const [earnedStars, setEarnedStars] = useState(0);
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
 
+  const prevConfigSignatureRef = useRef<string>(config.configSignature);
+
   useEffect(() => {
     return () => stopSpeech();
   }, []);
 
-  const expectedOrder = useMemo(() => getSubset(range), [range]);
+  // Clean reset whenever active curriculum configuration changes
+  useEffect(() => {
+    if (prevConfigSignatureRef.current === config.configSignature) return;
+    prevConfigSignatureRef.current = config.configSignature;
+    stopSpeech();
+    const defaultGroup = resolveActiveDifficultyById(
+      config.difficulties,
+      config.defaultDifficultyId,
+      config.defaultDifficultyId
+    ).difficulty;
+    setSelectedGroupId(defaultGroup.id);
+    setTiles([...defaultGroup.letters]);
+    setBoardState('ORDERED');
+    setSelectedIdx(null);
+    setDragIdx(null);
+    setMoves(0);
+    setEarnedStars(0);
+  }, [config.configSignature, config.defaultDifficultyId, config.difficulties]);
+
+  const expectedOrder = activeGroup.letters;
 
   const correctCount = useMemo(() => {
     return tiles.reduce(
@@ -81,9 +110,14 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
     );
   }, [tiles, expectedOrder]);
 
-  const handleRangeChange = (nextRange: BoardRange) => {
-    setRange(nextRange);
-    setTiles(getSubset(nextRange));
+  const handleRangeChange = (nextGroupId: string) => {
+    const nextGroup = resolveActiveDifficultyById(
+      config.difficulties,
+      nextGroupId,
+      config.defaultDifficultyId
+    ).difficulty;
+    setSelectedGroupId(nextGroup.id);
+    setTiles([...nextGroup.letters]);
     setBoardState('ORDERED');
     setSelectedIdx(null);
     setDragIdx(null);
@@ -94,8 +128,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
   };
 
   const handleShuffle = () => {
-    const base = getSubset(range);
-    setTiles(derangedShuffle(base));
+    setTiles(derangedShuffle(expectedOrder));
     setBoardState('SHUFFLED');
     setSelectedIdx(null);
     setDragIdx(null);
@@ -105,7 +138,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
   };
 
   const handleResetOrdered = () => {
-    setTiles(getSubset(range));
+    setTiles([...expectedOrder]);
     setBoardState('ORDERED');
     setSelectedIdx(null);
     setDragIdx(null);
@@ -127,14 +160,14 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
 
     const isAllSolved = next.every((tile, i) => tile.id === expectedOrder[i].id);
     if (isAllSolved) {
-      const reward = range === 'all' ? 12 : 5;
+      const reward = activeGroup.rewardStars;
       setBoardState('SOLVED');
       setEarnedStars(reward);
       playSoundEffect('fanfare', progress.soundEnabled);
       speakFrenchAudio('enc_game_complete', { enabled: progress.soundEnabled });
       awardStars(
         reward,
-        range === 'all'
+        activeGroup.id === 'all'
           ? 'Tout l’alphabet arabe remis dans le bon ordre !'
           : 'Tableau d’alphabet remis en ordre !'
       );
@@ -188,12 +221,12 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
   };
 
   const progressPercent = Math.round((correctCount / Math.max(1, expectedOrder.length)) * 100);
-  const currentRangeLabel = RANGE_OPTIONS.find((r) => r.id === range)?.label || '28 lettres';
+  const currentRangeLabel = activeGroup.labelFr;
   const isFullAlphabet = expectedOrder.length > 7;
 
   return (
     <ActivityStage
-      title="Tableau Alphabet"
+      title={config.labelFr}
       subtitle={`${currentRangeLabel} · ${correctCount}/${expectedOrder.length}`}
       onBack={onBack}
       backLabel="Jeux"
@@ -349,7 +382,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
         isOpen={isOptionsOpen}
         onClose={() => setIsOptionsOpen(false)}
         title="Plages & Options"
-        subtitle="De droite à gauche (1 à 28)"
+        subtitle={`De droite à gauche (${activeGroup.startOrder} à ${activeGroup.endOrder})`}
         placement="bottom-md-right"
         widthClass="md:w-[360px]"
       >
@@ -359,18 +392,18 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
               Choisir les lettres
             </p>
             <div className="grid grid-cols-1 gap-2">
-              {RANGE_OPTIONS.map((opt) => (
+              {config.difficulties.map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
                   onClick={() => handleRangeChange(opt.id)}
                   className={`min-h-[46px] px-4 py-2 rounded-xl border-2 text-left text-sm font-bold transition-colors ${
-                    range === opt.id
+                    activeGroup.id === opt.id
                       ? 'bg-[#E0F2FE] border-[#0284C7] text-[#0369A1]'
                       : 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A] hover:bg-[#EEF2F6]'
                   }`}
                 >
-                  {opt.label}
+                  {opt.labelFr}
                 </button>
               ))}
             </div>

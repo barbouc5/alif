@@ -12,8 +12,16 @@ import {
   VolumeX,
   XCircle,
 } from 'lucide-react';
-import { ARABIC_LETTERS } from '../../data/arabicCurriculum';
+import { ArabicLetter } from '../../data/arabicCurriculum';
 import { useProgress } from '../../context/ProgressContext';
+import { useCurriculum } from '../../curriculum/CurriculumContext';
+import {
+  filterWordEntriesByAllowedLexicalIds,
+  resolveActiveDifficultyById,
+  resolveWordBuilderConfig,
+  type ResolvedWordBuilderConfig,
+} from '../../curriculum/activityConfig';
+import { getUnifiedLexicalCatalog } from '../../utils/staticResourceService';
 import { AudioManifest } from '../../utils/audioInventory';
 import { AudioMode, useAudioConfig } from '../../utils/audioModeConfig';
 import {
@@ -56,9 +64,7 @@ interface WordBuilderGameProps {
   onBack: () => void;
 }
 
-const TOTAL_WORDS = 6;
-
-function shuffle<T>(arr: T[]): T[] {
+function shuffle<T>(arr: readonly T[]): T[] {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -74,28 +80,51 @@ function toBuilderItem(entry: AlifWordEntry): BuilderWordItem {
   };
 }
 
-function createWordDeck(manifest: AudioManifest | null, mode: AudioMode): BuilderWordItem[] {
+function createWordDeck(
+  manifest: AudioManifest | null,
+  mode: AudioMode,
+  config: ResolvedWordBuilderConfig
+): BuilderWordItem[] {
+  if (config.allowedLexicalIds !== null) {
+    const catalog = getUnifiedLexicalCatalog(manifest);
+    const eligible = filterWordEntriesByAllowedLexicalIds(
+      getAllVerifiedLocalWords(manifest),
+      config.allowedLexicalIds,
+      catalog
+    ).filter((entry) => {
+      const len = extractBaseArabicLetters(entry.arabicWord).length;
+      return len >= config.minWordLetters && len <= config.maxWordLetters;
+    });
+    if (eligible.length > 0) {
+      return shuffle(eligible).slice(0, config.questionsPerSession).map(toBuilderItem);
+    }
+  }
+
   const entries = buildSessionWordDeck({
     scope: 'word-builder',
-    count: TOTAL_WORDS,
+    count: config.questionsPerSession,
     manifest,
     mode,
-    minLetters: 3,
-    maxLetters: 5,
+    minLetters: config.minWordLetters,
+    maxLetters: config.maxWordLetters,
   });
   return entries.map(toBuilderItem);
 }
 
-function buildBank(challenge: BuilderWordItem, addDistractors: boolean): TileToken[] {
+function buildBank(
+  challenge: BuilderWordItem,
+  distractorCount: number,
+  allowedLetters: readonly ArabicLetter[]
+): TileToken[] {
   const base: TileToken[] = challenge.letters.map((letter, idx) => ({
     uid: `${challenge.entry.id}_req_${idx}_${letter}`,
     letter,
   }));
 
-  if (addDistractors) {
+  if (distractorCount > 0) {
     const extras = shuffle(
-      ARABIC_LETTERS.map((l) => l.letter).filter((ch) => !challenge.letters.includes(ch))
-    ).slice(0, 2);
+      allowedLetters.map((l) => l.letter).filter((ch) => !challenge.letters.includes(ch))
+    ).slice(0, distractorCount);
     extras.forEach((letter, idx) => {
       base.push({ uid: `${challenge.entry.id}_dist_${idx}_${letter}`, letter });
     });
@@ -106,16 +135,39 @@ function buildBank(challenge: BuilderWordItem, addDistractors: boolean): TileTok
 
 export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
   const { progress, awardStars, incrementGamesPlayed } = useProgress();
+  const { activeCurriculum } = useCurriculum();
   const audioConfig = useAudioConfig();
 
+  const config = useMemo(
+    () => resolveWordBuilderConfig(activeCurriculum),
+    [activeCurriculum]
+  );
+  const effectiveAudioMode: AudioMode =
+    config.usesDynamicEnrichment && config.allowedLexicalIds === null
+      ? audioConfig.mode
+      : 'mp3';
+
   const [manifest, setManifest] = useState<AudioManifest | null>(null);
-  const [includeDistractors, setIncludeDistractors] = useState(false);
+  const [selectedDifficultyId, setSelectedDifficultyId] = useState<string>(
+    config.defaultDifficultyId
+  );
+
+  const activeDifficulty = useMemo(
+    () =>
+      resolveActiveDifficultyById(
+        config.difficulties,
+        selectedDifficultyId,
+        config.defaultDifficultyId
+      ).difficulty,
+    [config.difficulties, selectedDifficultyId, config.defaultDifficultyId]
+  );
+
   const [deck, setDeck] = useState<BuilderWordItem[]>(() =>
-    createWordDeck(null, audioConfig.mode)
+    createWordDeck(null, effectiveAudioMode, config)
   );
   const [idx, setIdx] = useState(0);
   const [bank, setBank] = useState<TileToken[]>(() =>
-    deck[0] ? buildBank(deck[0], false) : []
+    deck[0] ? buildBank(deck[0], activeDifficulty.distractorCount, config.letters) : []
   );
   const [placed, setPlaced] = useState<TileToken[]>([]);
   const [status, setStatus] = useState<'idle' | 'correct' | 'wrong'>('idle');
@@ -127,6 +179,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
 
   const refreshAbortRef = useRef<AbortController | null>(null);
   const selectionSeqRef = useRef(0);
+  const prevConfigSignatureRef = useRef<string>(config.configSignature);
 
   useEffect(() => {
     let active = true;
@@ -154,38 +207,41 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
   );
 
   const startRound = useCallback(
-    (word: BuilderWordItem, distractors: boolean, speak = true) => {
-      setBank(buildBank(word, distractors));
+    (word: BuilderWordItem, distractorCount: number, speak = true) => {
+      setBank(buildBank(word, distractorCount, config.letters));
       setPlaced([]);
       setStatus('idle');
       if (speak) {
         playWordEntry(word.entry);
       }
     },
-    [playWordEntry]
+    [config.letters, playWordEntry]
   );
 
-  const startGame = (distractors = includeDistractors) => {
-    selectionSeqRef.current += 1;
-    refreshAbortRef.current?.abort();
-    refreshAbortRef.current = null;
-    setIsRefreshingWord(false);
-    stopSpeech();
+  const startGame = useCallback(
+    (distractorCount = activeDifficulty.distractorCount, speakFirst = true) => {
+      selectionSeqRef.current += 1;
+      refreshAbortRef.current?.abort();
+      refreshAbortRef.current = null;
+      setIsRefreshingWord(false);
+      stopSpeech();
 
-    const chosen = createWordDeck(manifest, audioConfig.mode);
-    setDeck(chosen);
-    setIdx(0);
-    setEarnedStars(0);
-    setSolvedCount(0);
-    setPhase('PLAYING');
-    if (chosen[0]) {
-      startRound(chosen[0], distractors, true);
-    }
-  };
+      const chosen = createWordDeck(manifest, effectiveAudioMode, config);
+      setDeck(chosen);
+      setIdx(0);
+      setEarnedStars(0);
+      setSolvedCount(0);
+      setPhase('PLAYING');
+      if (chosen[0]) {
+        startRound(chosen[0], distractorCount, speakFirst);
+      }
+    },
+    [activeDifficulty.distractorCount, config, effectiveAudioMode, manifest, startRound]
+  );
 
   useEffect(() => {
     if (deck[0]) {
-      setBank(buildBank(deck[0], includeDistractors));
+      setBank(buildBank(deck[0], activeDifficulty.distractorCount, config.letters));
     }
     return () => {
       refreshAbortRef.current?.abort();
@@ -193,6 +249,19 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Clean reset whenever active curriculum configuration changes
+  useEffect(() => {
+    if (prevConfigSignatureRef.current === config.configSignature) return;
+    prevConfigSignatureRef.current = config.configSignature;
+    const defaultDiff = resolveActiveDifficultyById(
+      config.difficulties,
+      config.defaultDifficultyId,
+      config.defaultDifficultyId
+    ).difficulty;
+    setSelectedDifficultyId(defaultDiff.id);
+    startGame(defaultDiff.distractorCount, false);
+  }, [config.configSignature, config.defaultDifficultyId, config.difficulties, startGame]);
 
   // Clean reversion when user switches back to offline MP3 mode
   useEffect(() => {
@@ -207,13 +276,21 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
 
     if (currentWord && currentWord.entry.source === 'gemini-live') {
       stopSpeech();
-      const replacement = createWordDeck(manifest, 'mp3')[0];
+      const replacement = createWordDeck(manifest, 'mp3', config)[0];
       if (replacement) {
         setDeck((prev) => prev.map((item, i) => (i === idx ? replacement : item)));
-        startRound(replacement, includeDistractors, false);
+        startRound(replacement, activeDifficulty.distractorCount, false);
       }
     }
-  }, [audioConfig.mode, currentWord, idx, includeDistractors, manifest, startRound]);
+  }, [
+    activeDifficulty.distractorCount,
+    audioConfig.mode,
+    config,
+    currentWord,
+    idx,
+    manifest,
+    startRound,
+  ]);
 
   /**
    * Refreshes ONLY the current word slot atomically without losing round index, stars, or difficulty mode.
@@ -230,41 +307,52 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
     setIsRefreshingWord(true);
 
     try {
-      const randomLetter =
-        ARABIC_LETTERS[Math.floor(Math.random() * ARABIC_LETTERS.length)] || ARABIC_LETTERS[0];
+      let nextEntry: AlifWordEntry | undefined;
 
-      const { word } = await fetchNextPedagogicalWord({
-        scope: 'word-builder',
-        letter: randomLetter,
-        manifest,
-        currentArabicWord: currentWord.entry.arabicWord,
-        purpose: 'builder',
-        maxBaseLetters: 5,
-        mode: audioConfig.mode,
-        signal: controller.signal,
-      });
+      if (config.allowedLexicalIds !== null) {
+        const candidates = createWordDeck(manifest, 'mp3', config);
+        nextEntry =
+          candidates.find((c) => c.entry.arabicWord !== currentWord.entry.arabicWord)?.entry ??
+          candidates[0]?.entry;
+      } else {
+        const randomLetter =
+          config.letters[Math.floor(Math.random() * config.letters.length)] || config.letters[0];
+
+        const { word } = await fetchNextPedagogicalWord({
+          scope: 'word-builder',
+          letter: randomLetter,
+          manifest,
+          currentArabicWord: currentWord.entry.arabicWord,
+          purpose: 'builder',
+          maxBaseLetters: config.maxWordLetters,
+          mode: effectiveAudioMode,
+          signal: controller.signal,
+        });
+
+        if (controller.signal.aborted || selectionSeqRef.current !== requestSeq) return;
+
+        nextEntry =
+          word &&
+          extractBaseArabicLetters(word.arabicWord).length >= config.minWordLetters &&
+          extractBaseArabicLetters(word.arabicWord).length <= config.maxWordLetters
+            ? word
+            : buildSessionWordDeck({
+                scope: 'word-builder',
+                count: 1,
+                manifest,
+                mode: 'mp3',
+                minLetters: config.minWordLetters,
+                maxLetters: config.maxWordLetters,
+              })[0];
+      }
 
       if (controller.signal.aborted || selectionSeqRef.current !== requestSeq) return;
-
-      const nextEntry =
-        word &&
-        extractBaseArabicLetters(word.arabicWord).length >= 3 &&
-        extractBaseArabicLetters(word.arabicWord).length <= 5
-          ? word
-          : buildSessionWordDeck({
-              scope: 'word-builder',
-              count: 1,
-              manifest,
-              mode: 'mp3',
-              minLetters: 3,
-              maxLetters: 5,
-            })[0];
 
       if (nextEntry) {
         stopSpeech();
         const nextItem = toBuilderItem(nextEntry);
         setDeck((prev) => prev.map((item, i) => (i === slotIdxAtRequest ? nextItem : item)));
-        startRound(nextItem, includeDistractors, true);
+        startRound(nextItem, activeDifficulty.distractorCount, true);
       }
     } finally {
       if (refreshAbortRef.current === controller) {
@@ -275,10 +363,11 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
       }
     }
   }, [
-    audioConfig.mode,
+    activeDifficulty.distractorCount,
+    config,
     currentWord,
+    effectiveAudioMode,
     idx,
-    includeDistractors,
     manifest,
     startRound,
     status,
@@ -293,7 +382,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
       playSoundEffect('success', progress.soundEnabled);
       playWordEntry(word.entry);
       setStatus('correct');
-      setEarnedStars((s) => s + 3);
+      setEarnedStars((s) => s + config.rewardStars);
       setSolvedCount((c) => c + 1);
     } else {
       playSoundEffect('tryAgain', progress.soundEnabled);
@@ -333,7 +422,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
 
   const handleNextWord = () => {
     if (idx + 1 >= deck.length) {
-      const total = earnedStars + 2;
+      const total = earnedStars + config.completionBonusStars;
       setEarnedStars(total);
       awardStars(total, `Atelier des Mots terminé (${solvedCount}/${deck.length}) !`);
       incrementGamesPlayed();
@@ -343,24 +432,29 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
     } else {
       const nextIdx = idx + 1;
       setIdx(nextIdx);
-      startRound(deck[nextIdx], includeDistractors, true);
+      startRound(deck[nextIdx], activeDifficulty.distractorCount, true);
     }
   };
 
-  const handleModeSelect = (withDistractors: boolean) => {
-    setIncludeDistractors(withDistractors);
+  const handleModeSelect = (difficultyId: string) => {
+    const resolved = resolveActiveDifficultyById(
+      config.difficulties,
+      difficultyId,
+      config.defaultDifficultyId
+    ).difficulty;
+    setSelectedDifficultyId(resolved.id);
     if (currentWord && phase === 'PLAYING') {
-      startRound(currentWord, withDistractors, false);
+      startRound(currentWord, resolved.distractorCount, false);
     }
     setIsOptionsOpen(false);
   };
 
   return (
     <ActivityStage
-      title="Mots Mêlés"
+      title={config.labelFr}
       subtitle={
         phase === 'PLAYING'
-          ? `Mot ${idx + 1}/${deck.length} · ${includeDistractors ? 'Explorateur' : 'Découverte'}`
+          ? `Mot ${idx + 1}/${deck.length} · ${activeDifficulty.shortLabel}`
           : 'Série terminée'
       }
       onBack={onBack}
@@ -383,7 +477,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
 
           <button
             type="button"
-            onClick={() => startGame(includeDistractors)}
+            onClick={() => startGame(activeDifficulty.distractorCount)}
             aria-label="Nouvelle série de mots"
             className="min-h-[44px] min-w-[44px] px-2.5 rounded-xl bg-white border border-[#CBD5E1] hover:bg-[#F1F5F9] text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap active:scale-[0.98]"
           >
@@ -420,7 +514,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
             <div className="flex flex-wrap items-center justify-center gap-2.5">
               <button
                 type="button"
-                onClick={() => startGame(includeDistractors)}
+                onClick={() => startGame(activeDifficulty.distractorCount)}
                 className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-bold rounded-xl transition-colors whitespace-nowrap"
               >
                 <RotateCcw className="w-4 h-4" />
@@ -648,31 +742,30 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
         <div className="space-y-4">
           <div className="space-y-2">
             <p className="text-xs font-bold text-[#64748B] uppercase tracking-wide">Mode de jeu</p>
-            <button
-              type="button"
-              onClick={() => handleModeSelect(false)}
-              className={`w-full min-h-[52px] px-4 py-3 rounded-2xl border-2 text-left transition-colors ${
-                !includeDistractors
-                  ? 'bg-[#E0F2FE] border-[#0284C7] text-[#0369A1]'
-                  : 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A] hover:bg-[#EEF2F6]'
-              }`}
-            >
-              <div className="text-sm font-bold">Mode Découverte</div>
-              <div className="text-xs opacity-80">Uniquement les lettres du mot</div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleModeSelect(true)}
-              className={`w-full min-h-[52px] px-4 py-3 rounded-2xl border-2 text-left transition-colors ${
-                includeDistractors
-                  ? 'bg-[#E0F2FE] border-[#0284C7] text-[#0369A1]'
-                  : 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A] hover:bg-[#EEF2F6]'
-              }`}
-            >
-              <div className="text-sm font-bold">Mode Explorateur</div>
-              <div className="text-xs opacity-80">Avec 2 lettres pièges en plus</div>
-            </button>
+            {config.difficulties.map((diff) => {
+              const isSelected = activeDifficulty.id === diff.id;
+              const desc =
+                diff.distractorCount <= 0
+                  ? 'Uniquement les lettres du mot'
+                  : diff.distractorCount === 1
+                  ? 'Avec 1 lettre piège en plus'
+                  : `Avec ${diff.distractorCount} lettres pièges en plus`;
+              return (
+                <button
+                  key={diff.id}
+                  type="button"
+                  onClick={() => handleModeSelect(diff.id)}
+                  className={`w-full min-h-[52px] px-4 py-3 rounded-2xl border-2 text-left transition-colors ${
+                    isSelected
+                      ? 'bg-[#E0F2FE] border-[#0284C7] text-[#0369A1]'
+                      : 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A] hover:bg-[#EEF2F6]'
+                  }`}
+                >
+                  <div className="text-sm font-bold">{diff.labelFr}</div>
+                  <div className="text-xs opacity-80">{desc}</div>
+                </button>
+              );
+            })}
           </div>
 
           <div className="p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#475569] leading-relaxed">

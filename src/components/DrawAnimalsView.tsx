@@ -16,8 +16,14 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { ARABIC_LETTERS, ArabicLetter } from '../data/arabicCurriculum';
+import { ArabicLetter } from '../data/arabicCurriculum';
 import { useProgress } from '../context/ProgressContext';
+import { useCurriculum } from '../curriculum/CurriculumContext';
+import {
+  getCurriculumAnimalOccurrencesForLetter,
+  resolveDrawAnimalsConfig,
+} from '../curriculum/activityConfig';
+import { getUnifiedLexicalCatalog } from '../utils/staticResourceService';
 import { AudioManifest } from '../utils/audioInventory';
 import { useAudioConfig } from '../utils/audioModeConfig';
 import {
@@ -118,18 +124,64 @@ function drawStrokeOnContext(ctx: CanvasRenderingContext2D, stroke: DrawingStrok
 
 export const DrawAnimalsView: React.FC = () => {
   const { progress, awardStars, markLetterMastered, incrementGamesPlayed } = useProgress();
+  const { activeCurriculum } = useCurriculum();
   const audioConfig = useAudioConfig();
+
+  const config = useMemo(
+    () => resolveDrawAnimalsConfig(activeCurriculum),
+    [activeCurriculum]
+  );
+  const letters = config.letters;
+  const effectiveAudioMode = config.usesDynamicEnrichment ? audioConfig.mode : 'mp3';
 
   const [manifest, setManifest] = useState<AudioManifest | null>(null);
   const [letterIdx, setLetterIdx] = useState(0);
+
+  const pickCurriculumLocalSuggestion = useCallback(
+    (letter: ArabicLetter, currentManifest: AudioManifest | null, excludeArabic?: string): AlifWordEntry => {
+      if (config.allowedAnimalIds) {
+        const catalog = getUnifiedLexicalCatalog(currentManifest);
+        const occs = getCurriculumAnimalOccurrencesForLetter(
+          letter.id,
+          config.allowedAnimalIds,
+          catalog
+        );
+        if (occs.length > 0) {
+          const allLocal = getLocalMp3WordsForLetter(letter, currentManifest);
+          const matchingEntries: AlifWordEntry[] = occs.map((occ) => {
+            const existing = allLocal.find((w) => w.arabicWord === occ.arabicText);
+            if (existing) return existing;
+            return {
+              id: occ.id,
+              arabicWord: occ.arabicText,
+              french: occ.translationFr ?? occ.arabicText,
+              translit: occ.translit,
+              visual: occ.visualRef?.visual ?? { type: 'story', id: letter.illustrationId },
+              letterId: letter.id,
+              startsWithLetter: occ.startsWithLetter ?? true,
+              source: 'mp3',
+            };
+          });
+          const filtered = excludeArabic
+            ? matchingEntries.filter((e) => e.arabicWord !== excludeArabic)
+            : matchingEntries;
+          const pool = filtered.length > 0 ? filtered : matchingEntries;
+          return pool[0];
+        }
+      }
+      return pickInitialLocalWordForLetter({
+        scope: `draw:${letter.id}`,
+        letter,
+        manifest: currentManifest,
+        purpose: 'drawing',
+        preferAnimalShape: true,
+      });
+    },
+    [config.allowedAnimalIds]
+  );
+
   const [currentSuggestion, setCurrentSuggestion] = useState<AlifWordEntry>(() =>
-    pickInitialLocalWordForLetter({
-      scope: `draw:${ARABIC_LETTERS[0].id}`,
-      letter: ARABIC_LETTERS[0],
-      manifest: null,
-      purpose: 'drawing',
-      preferAnimalShape: true,
-    })
+    pickCurriculumLocalSuggestion(letters[0], null)
   );
   const [isRefreshingSuggestion, setIsRefreshingSuggestion] = useState(false);
 
@@ -147,15 +199,29 @@ export const DrawAnimalsView: React.FC = () => {
   const isDrawingRef = useRef(false);
   const refreshAbortRef = useRef<AbortController | null>(null);
   const selectionSeqRef = useRef(0);
+  const prevConfigSignatureRef = useRef<string>(config.configSignature);
 
-  const selectedLetter: ArabicLetter = ARABIC_LETTERS[letterIdx] || ARABIC_LETTERS[0];
+  const selectedLetter: ArabicLetter = letters[letterIdx] || letters[0];
+  const selectedIndex = Math.max(
+    0,
+    letters.findIndex((l) => l.id === selectedLetter.id)
+  );
   const activeLetterIdRef = useRef<string>(selectedLetter.id);
   activeLetterIdRef.current = selectedLetter.id;
 
-  const localWordsForLetter = useMemo(
-    () => getLocalMp3WordsForLetter(selectedLetter, manifest),
-    [selectedLetter, manifest]
-  );
+  const localWordsForLetter = useMemo(() => {
+    const base = getLocalMp3WordsForLetter(selectedLetter, manifest);
+    if (!config.allowedAnimalIds) return base;
+    const occs = getCurriculumAnimalOccurrencesForLetter(
+      selectedLetter.id,
+      config.allowedAnimalIds,
+      getUnifiedLexicalCatalog(manifest)
+    );
+    if (occs.length === 0) return base;
+    const allowedTexts = new Set(occs.map((o) => o.arabicText));
+    const filtered = base.filter((w) => allowedTexts.has(w.arabicWord));
+    return filtered.length > 0 ? filtered : base;
+  }, [selectedLetter, manifest, config.allowedAnimalIds]);
 
   const shapeGeometry = useMemo(
     () =>
@@ -263,14 +329,28 @@ export const DrawAnimalsView: React.FC = () => {
     }
   }, [drawingIdentityKey, handleClearSheet]);
 
+  // Clean reset whenever the active curriculum configuration changes
+  useEffect(() => {
+    if (prevConfigSignatureRef.current === config.configSignature) return;
+    prevConfigSignatureRef.current = config.configSignature;
+    selectionSeqRef.current += 1;
+    refreshAbortRef.current?.abort();
+    refreshAbortRef.current = null;
+    setIsRefreshingSuggestion(false);
+    stopSpeech();
+    setLetterIdx(0);
+    setCurrentSuggestion(pickCurriculumLocalSuggestion(letters[0], manifest));
+    handleClearSheet();
+  }, [config.configSignature, letters, manifest, pickCurriculumLocalSuggestion, handleClearSheet]);
+
   // Trigger non-blocking background enrichment for ONLY the active letter when online.
   // Background arrivals ONLY enrich the cache for upcoming selections; they NEVER mutate
   // the currently displayed suggestion or clear the child's ongoing drawing.
   useEffect(() => {
-    if (audioConfig.mode === 'gemini-live') {
+    if (effectiveAudioMode === 'gemini-live' && !config.allowedAnimalIds) {
       requestLetterEnrichment(selectedLetter, manifest);
     }
-  }, [audioConfig.mode, selectedLetter, manifest]);
+  }, [effectiveAudioMode, config.allowedAnimalIds, selectedLetter, manifest]);
 
   const playSuggestionAudio = useCallback(
     (entry: AlifWordEntry, onEnd?: () => void) => {
@@ -312,16 +392,10 @@ export const DrawAnimalsView: React.FC = () => {
     setIsRefreshingSuggestion(false);
     stopSpeech();
 
-    const normalized = (nextIdx + ARABIC_LETTERS.length) % ARABIC_LETTERS.length;
-    const nextLetter = ARABIC_LETTERS[normalized];
+    const normalized = (nextIdx + letters.length) % letters.length;
+    const nextLetter = letters[normalized];
     activeLetterIdRef.current = nextLetter.id;
-    const nextSuggestion = pickInitialLocalWordForLetter({
-      scope: `draw:${nextLetter.id}`,
-      letter: nextLetter,
-      manifest,
-      purpose: 'drawing',
-      preferAnimalShape: true,
-    });
+    const nextSuggestion = pickCurriculumLocalSuggestion(nextLetter, manifest);
 
     setLetterIdx(normalized);
     setCurrentSuggestion(nextSuggestion);
@@ -350,15 +424,20 @@ export const DrawAnimalsView: React.FC = () => {
     setIsRefreshingSuggestion(true);
 
     try {
-      const { word } = await fetchNextPedagogicalWord({
-        scope: `draw:${selectedLetter.id}`,
-        letter: selectedLetter,
-        manifest,
-        currentArabicWord: currentSuggestion.arabicWord,
-        purpose: 'drawing',
-        mode: audioConfig.mode,
-        signal: controller.signal,
-      });
+      const nextWord: AlifWordEntry | null = config.allowedAnimalIds
+        ? pickCurriculumLocalSuggestion(selectedLetter, manifest, currentSuggestion.arabicWord)
+        : (
+            await fetchNextPedagogicalWord({
+              scope: `draw:${selectedLetter.id}`,
+              letter: selectedLetter,
+              manifest,
+              currentArabicWord: currentSuggestion.arabicWord,
+              purpose: 'drawing',
+              mode: effectiveAudioMode,
+              signal: controller.signal,
+            })
+          ).word;
+      const word = nextWord;
 
       if (
         controller.signal.aborted ||
@@ -401,7 +480,9 @@ export const DrawAnimalsView: React.FC = () => {
     selectedLetter,
     manifest,
     currentSuggestion,
-    audioConfig.mode,
+    effectiveAudioMode,
+    config.allowedAnimalIds,
+    pickCurriculumLocalSuggestion,
     progress.soundEnabled,
     localWordsForLetter,
     playSuggestionAudio,
@@ -421,7 +502,7 @@ export const DrawAnimalsView: React.FC = () => {
     playSuggestionAudio(currentSuggestion, () => {
       speakFrenchAudio('enc_draw_success', { enabled: progress.soundEnabled });
     });
-    awardStars(2, `Super dessin : ${currentSuggestion.french} !`);
+    awardStars(config.rewardStars, `Super dessin : ${currentSuggestion.french} !`);
     markLetterMastered(selectedLetter.id);
     incrementGamesPlayed();
   };
@@ -495,12 +576,14 @@ export const DrawAnimalsView: React.FC = () => {
         : 'Contient cette lettre'
       : 'Choisir une lettre';
 
-  const canRefresh = audioConfig.mode === 'gemini-live' || localWordsForLetter.length > 1;
+  const canRefresh =
+    (effectiveAudioMode === 'gemini-live' && !config.allowedAnimalIds) ||
+    localWordsForLetter.length > 1;
 
   return (
     <ActivityStage
       title={`Dessiner · ${currentSuggestion.french}`}
-      subtitle={`Lettre ${selectedLetter.nameFr} (${selectedLetter.letter}) · ${selectedLetter.order}/28`}
+      subtitle={`Lettre ${selectedLetter.nameFr} (${selectedLetter.letter}) · ${selectedIndex + 1}/${letters.length}`}
       actions={
         <>
           <button
@@ -701,7 +784,7 @@ export const DrawAnimalsView: React.FC = () => {
               [
                 { id: 'tools', label: 'Outils' },
                 { id: 'animal', label: 'Mot & Dessin' },
-                { id: 'letters', label: '28 lettres' },
+                { id: 'letters', label: `${letters.length} lettres` },
               ] as const
             ).map((tab) => (
               <button
@@ -867,7 +950,7 @@ export const DrawAnimalsView: React.FC = () => {
               {finishedRewarded ? (
                 <div className="p-3 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] flex items-center gap-2 text-sm font-bold text-[#065F46]">
                   <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0" />
-                  <span>Bravo ! +2 étoiles ajoutées.</span>
+                  <span>Bravo ! +{config.rewardStars} étoiles ajoutées.</span>
                 </div>
               ) : (
                 <button
@@ -877,7 +960,7 @@ export const DrawAnimalsView: React.FC = () => {
                   className="w-full min-h-[50px] px-4 rounded-xl bg-[#059669] hover:bg-[#047857] disabled:opacity-45 text-white text-sm font-bold inline-flex items-center justify-center gap-2"
                 >
                   <Star className="w-4 h-4 fill-white" />
-                  J’ai fini ! (+2 ★)
+                  J’ai fini ! (+{config.rewardStars} ★)
                 </button>
               )}
 
@@ -1003,6 +1086,7 @@ export const DrawAnimalsView: React.FC = () => {
             <LetterPickerGrid
               selectedId={selectedLetter.id}
               completedIds={progress.masteredLetterIds}
+              letters={letters}
               onSelect={(_, idx) => selectLetterByIndex(idx, true)}
             />
           )}

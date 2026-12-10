@@ -16,6 +16,7 @@ import {
   DEFAULT_SCHOOL_LEVEL_ID,
 } from '../src/curriculum/curriculumRegistry';
 import { isSchoolLevelId, validateCurriculum } from '../src/curriculum/curriculumValidator';
+import { validateCurriculumActivitiesCompatibility } from '../src/curriculum/activityConfig';
 import { validateNumbersActivityConfig } from '../src/curriculum/numbersConfig';
 import { CURRICULUM_SCHEMA_VERSION } from '../src/curriculum/types';
 
@@ -98,6 +99,17 @@ function main(): void {
         }
         continue;
       }
+    }
+
+    const activitiesValidation = validateCurriculumActivitiesCompatibility(result.curriculum);
+    if (!activitiesValidation.valid) {
+      errorCount += activitiesValidation.issues.length;
+      for (const issue of activitiesValidation.issues) {
+        console.error(
+          `[AlifCurriculum][verify] programme="${registryKey}" · activity="${issue.activityId}" · scope="${issue.scope}" · path="${issue.path}" · ${issue.code} : ${issue.message}`
+        );
+      }
+      continue;
     }
 
     validatedCount += 1;

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Gem,
@@ -11,10 +11,17 @@ import {
   Star,
   Volume2,
 } from 'lucide-react';
+import { useCurriculum } from '../curriculum/CurriculumContext';
+import {
+  filterWordEntriesByAllowedLexicalIds,
+  resolveActiveDifficultyById,
+  resolveTreasureChestConfig,
+} from '../curriculum/activityConfig';
 import { useProgress } from '../context/ProgressContext';
 import { AudioManifest } from '../utils/audioInventory';
 import { useAudioConfig } from '../utils/audioModeConfig';
 import { getAllVerifiedLocalWords } from '../utils/alifWordBank';
+import { getUnifiedLexicalCatalog } from '../utils/staticResourceService';
 import { playPedagogicalWord } from '../utils/pedagogicalContentService';
 import {
   loadAudioManifest,
@@ -27,8 +34,6 @@ import {
   buildTreasureDeck,
   createTreasureRound,
   evaluateTreasureDrop,
-  TREASURE_DIFFICULTIES,
-  TreasureDifficulty,
   TreasureRoundState,
   TreasureSlot,
 } from '../utils/treasureGameEngine';
@@ -65,22 +70,71 @@ const ClosedChestBadge: React.FC = () => (
 );
 
 export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) => {
+  const { activeCurriculum } = useCurriculum();
   const { progress, awardStars, incrementGamesPlayed } = useProgress();
   const audioConfig = useAudioConfig();
 
+  const config = useMemo(
+    () => resolveTreasureChestConfig(activeCurriculum),
+    [activeCurriculum]
+  );
+
+  const rewardRange = useMemo(
+    () => ({ min: config.rewardStarsMin, max: config.rewardStarsMax }),
+    [config.rewardStarsMin, config.rewardStarsMax]
+  );
+
   const [manifest, setManifest] = useState<AudioManifest | null>(null);
-  const [difficulty, setDifficulty] = useState<TreasureDifficulty>('medium');
+  const [difficultyId, setDifficultyId] = useState<string>(config.defaultDifficultyId);
   const [isPreparingRound, setIsPreparingRound] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
 
-  const roundSeqRef = useRef(1);
-  const [round, setRound] = useState<TreasureRoundState>(() =>
-    createTreasureRound({
-      roundId: 1,
-      difficulty: 'medium',
-      candidates: buildStaticTreasureDeck({ difficulty: 'medium', manifest: null }),
-    })
+  const activeDifficulty = useMemo(
+    () =>
+      resolveActiveDifficultyById(config.difficulties, difficultyId, config.defaultDifficultyId)
+        .difficulty,
+    [config.difficulties, difficultyId, config.defaultDifficultyId]
   );
+
+  const resolveAllowedEntries = useCallback(
+    (activeManifest: AudioManifest | null) => {
+      if (!config.allowedLexicalIds) return undefined;
+      return filterWordEntriesByAllowedLexicalIds(
+        getAllVerifiedLocalWords(activeManifest),
+        config.allowedLexicalIds,
+        getUnifiedLexicalCatalog(activeManifest)
+      );
+    },
+    [config.allowedLexicalIds]
+  );
+
+  const roundSeqRef = useRef(1);
+  const [round, setRound] = useState<TreasureRoundState>(() => {
+    const initialDiff = resolveActiveDifficultyById(
+      config.difficulties,
+      config.defaultDifficultyId,
+      config.defaultDifficultyId
+    ).difficulty;
+    const initialAllowed = config.allowedLexicalIds
+      ? filterWordEntriesByAllowedLexicalIds(
+          getAllVerifiedLocalWords(null),
+          config.allowedLexicalIds,
+          getUnifiedLexicalCatalog(null)
+        )
+      : undefined;
+    return createTreasureRound({
+      roundId: 1,
+      difficulty: initialDiff.id,
+      count: initialDiff.pairsCount,
+      rewardRange: { min: config.rewardStarsMin, max: config.rewardStarsMax },
+      candidates: buildStaticTreasureDeck({
+        difficulty: initialDiff.id,
+        count: initialDiff.pairsCount,
+        manifest: null,
+        allowedEntries: initialAllowed,
+      }),
+    });
+  });
 
   const [selectedWordId, setSelectedWordId] = useState<string | null>(null);
   const [dragState, setDragState] = useState<ActiveDragState | null>(null);
@@ -94,8 +148,10 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
   const dropZoneRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const roundAbortRef = useRef<AbortController | null>(null);
   const feedbackTimerRef = useRef<number | null>(null);
+  const victoryTimerRef = useRef<number | null>(null);
   const dragRef = useRef<ActiveDragState | null>(null);
   const roundRef = useRef<TreasureRoundState>(round);
+  const prevConfigSignatureRef = useRef<string>(config.configSignature);
 
   useEffect(() => {
     dragRef.current = dragState;
@@ -106,7 +162,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
   }, [round]);
 
   const startNewRound = useCallback(
-    async (nextDifficulty: TreasureDifficulty, activeManifest: AudioManifest | null) => {
+    async (nextDiffId: string, activeManifest: AudioManifest | null) => {
       roundAbortRef.current?.abort();
       const controller = new AbortController();
       roundAbortRef.current = controller;
@@ -115,6 +171,10 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
         window.clearTimeout(feedbackTimerRef.current);
         feedbackTimerRef.current = null;
       }
+      if (victoryTimerRef.current) {
+        window.clearTimeout(victoryTimerRef.current);
+        victoryTimerRef.current = null;
+      }
 
       stopSpeech();
       setSelectedWordId(null);
@@ -122,6 +182,13 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
       setHoveredTargetId(null);
       setWrongTargetId(null);
       setRecentlyOpenedId(null);
+
+      const resolvedDiff = resolveActiveDifficultyById(
+        config.difficulties,
+        nextDiffId,
+        config.defaultDifficultyId
+      ).difficulty;
+      const allowedEntries = resolveAllowedEntries(activeManifest);
 
       const nextRoundId = roundSeqRef.current + 1;
       roundSeqRef.current = nextRoundId;
@@ -134,13 +201,17 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
         awardedSlotIdsRef.current = new Set();
         roundCompletedRef.current = false;
         const staticDeck = buildStaticTreasureDeck({
-          difficulty: nextDifficulty,
+          difficulty: resolvedDiff.id,
+          count: resolvedDiff.pairsCount,
           manifest: activeManifest,
+          allowedEntries,
         });
         setRound(
           createTreasureRound({
             roundId: nextRoundId,
-            difficulty: nextDifficulty,
+            difficulty: resolvedDiff.id,
+            count: resolvedDiff.pairsCount,
+            rewardRange,
             candidates: staticDeck,
           })
         );
@@ -152,10 +223,14 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
       setIsPreparingRound(true);
       try {
         const deck = await buildTreasureDeck({
-          difficulty: nextDifficulty,
+          difficulty: resolvedDiff.id,
+          count: resolvedDiff.pairsCount,
           manifest: activeManifest,
           mode: audioConfig.mode,
           signal: controller.signal,
+          allowedEntries,
+          enableEnrichment: config.usesDynamicEnrichment,
+          consumeDynamicCache: config.consumesDynamicCache,
         });
         if (controller.signal.aborted) return;
 
@@ -164,7 +239,9 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
         setRound(
           createTreasureRound({
             roundId: nextRoundId,
-            difficulty: nextDifficulty,
+            difficulty: resolvedDiff.id,
+            count: resolvedDiff.pairsCount,
+            rewardRange,
             candidates: deck,
           })
         );
@@ -173,13 +250,17 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
         awardedSlotIdsRef.current = new Set();
         roundCompletedRef.current = false;
         const fallbackDeck = buildStaticTreasureDeck({
-          difficulty: nextDifficulty,
+          difficulty: resolvedDiff.id,
+          count: resolvedDiff.pairsCount,
           manifest: activeManifest,
+          allowedEntries,
         });
         setRound(
           createTreasureRound({
             roundId: nextRoundId,
-            difficulty: nextDifficulty,
+            difficulty: resolvedDiff.id,
+            count: resolvedDiff.pairsCount,
+            rewardRange,
             candidates: fallbackDeck,
           })
         );
@@ -189,8 +270,24 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
         }
       }
     },
-    [audioConfig.mode]
+    [
+      audioConfig.mode,
+      config.consumesDynamicCache,
+      config.defaultDifficultyId,
+      config.difficulties,
+      config.usesDynamicEnrichment,
+      resolveAllowedEntries,
+      rewardRange,
+    ]
   );
+
+  // Clean reset whenever active curriculum config changes
+  useEffect(() => {
+    if (prevConfigSignatureRef.current === config.configSignature) return;
+    prevConfigSignatureRef.current = config.configSignature;
+    setDifficultyId(config.defaultDifficultyId);
+    void startNewRound(config.defaultDifficultyId, manifest);
+  }, [config.configSignature, config.defaultDifficultyId, manifest, startNewRound]);
 
   // Load static audio manifest once on mount and initialize round
   useEffect(() => {
@@ -200,7 +297,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
         if (!active) return;
         setManifest(loaded);
         if (audioConfig.mode === 'gemini-live') {
-          void startNewRound(difficulty, loaded);
+          void startNewRound(activeDifficulty.id, loaded);
         } else {
           // Ensure static deck strictly matches verified manifest entries
           awardedSlotIdsRef.current = new Set();
@@ -210,8 +307,15 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
           setRound(
             createTreasureRound({
               roundId: nextRoundId,
-              difficulty,
-              candidates: buildStaticTreasureDeck({ difficulty, manifest: loaded }),
+              difficulty: activeDifficulty.id,
+              count: activeDifficulty.pairsCount,
+              rewardRange,
+              candidates: buildStaticTreasureDeck({
+                difficulty: activeDifficulty.id,
+                count: activeDifficulty.pairsCount,
+                manifest: loaded,
+                allowedEntries: resolveAllowedEntries(loaded),
+              }),
             })
           );
         }
@@ -222,6 +326,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
       active = false;
       roundAbortRef.current?.abort();
       if (feedbackTimerRef.current) window.clearTimeout(feedbackTimerRef.current);
+      if (victoryTimerRef.current) window.clearTimeout(victoryTimerRef.current);
       stopSpeech();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -279,7 +384,8 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
       if (result.nextState.completed && !roundCompletedRef.current) {
         roundCompletedRef.current = true;
         incrementGamesPlayed();
-        window.setTimeout(() => {
+        if (victoryTimerRef.current) window.clearTimeout(victoryTimerRef.current);
+        victoryTimerRef.current = window.setTimeout(() => {
           playSoundEffect('fanfare', progress.soundEnabled);
           speakFrenchBravo({ enabled: progress.soundEnabled });
         }, 650);
@@ -400,11 +506,11 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
     }
   };
 
-  const handleSelectDifficulty = (nextDiff: TreasureDifficulty) => {
-    if (nextDiff === difficulty && !round.completed) return;
-    setDifficulty(nextDiff);
+  const handleSelectDifficulty = (nextDiffId: string) => {
+    if (nextDiffId === activeDifficulty.id && !round.completed) return;
+    setDifficultyId(nextDiffId);
     playSoundEffect('pop', progress.soundEnabled);
-    void startNewRound(nextDiff, manifest);
+    void startNewRound(nextDiffId, manifest);
   };
 
   const remainingWordSlots = round.wordOrder
@@ -420,25 +526,24 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
 
   return (
     <ActivityStage
-      title="Coffre aux Trésors"
+      title={config.labelFr}
       subtitle={`Score : ${round.score} ★ · ${round.solvedCount} / ${round.totalCount} trésors`}
       onBack={onBack}
       actions={
         <div className="flex items-center gap-1.5 sm:gap-2">
-          {/* Difficulty segmented buttons (4 / 6 / 8) */}
+          {/* Difficulty segmented buttons */}
           <div
             role="group"
             aria-label="Niveau de difficulté"
             className="inline-flex items-center p-0.5 rounded-xl bg-[#EEF2F6] border border-[#E2E8F0]"
           >
-            {(['easy', 'medium', 'hard'] as TreasureDifficulty[]).map((diffKey) => {
-              const cfg = TREASURE_DIFFICULTIES[diffKey];
-              const isActive = difficulty === diffKey;
+            {config.difficulties.map((cfg) => {
+              const isActive = activeDifficulty.id === cfg.id;
               return (
                 <button
-                  key={diffKey}
+                  key={cfg.id}
                   type="button"
-                  onClick={() => handleSelectDifficulty(diffKey)}
+                  onClick={() => handleSelectDifficulty(cfg.id)}
                   disabled={isPreparingRound}
                   className={`min-h-[38px] px-2 sm:px-2.5 rounded-lg text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap ${
                     isActive
@@ -446,8 +551,8 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
                       : 'text-[#475569] hover:text-[#0F172A]'
                   }`}
                 >
-                  <span className="hidden sm:inline">{cfg.label}</span>
-                  <span className="sm:hidden">{cfg.count}</span>
+                  <span className="hidden sm:inline">{cfg.shortLabel}</span>
+                  <span className="sm:hidden">{cfg.pairsCount}</span>
                 </button>
               );
             })}
@@ -457,7 +562,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
             type="button"
             onClick={() => {
               playSoundEffect('pop', progress.soundEnabled);
-              void startNewRound(difficulty, manifest);
+              void startNewRound(activeDifficulty.id, manifest);
             }}
             disabled={isPreparingRound}
             aria-label="Nouvelle partie"
@@ -566,7 +671,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
                 type="button"
                 onClick={() => {
                   playSoundEffect('pop', progress.soundEnabled);
-                  void startNewRound(difficulty, manifest);
+                  void startNewRound(activeDifficulty.id, manifest);
                 }}
                 className="min-h-[50px] px-6 py-2.5 rounded-2xl bg-[#D97706] hover:bg-[#B45309] text-white text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] whitespace-nowrap"
               >
@@ -798,11 +903,15 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
       <SlidingPanel
         isOpen={isHelpOpen}
         onClose={() => setIsHelpOpen(false)}
-        title="Comment jouer au Coffre aux Trésors ?"
+        title={`Comment jouer au ${config.labelFr} ?`}
       >
         <div className="space-y-3 text-sm text-[#334155]">
           <p>
-            Chaque illustration cache une récompense mystère de <strong>1 à 10 étoiles</strong> !
+            Chaque illustration cache une récompense mystère de{' '}
+            <strong>
+              {config.rewardStarsMin} à {config.rewardStarsMax} étoiles
+            </strong>{' '}
+            !
           </p>
           <ul className="list-disc pl-5 space-y-1.5">
             <li>
@@ -817,8 +926,16 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
               d’erreur, aucune étoile n’est retirée : tu peux réessayer librement.
             </li>
             <li>
-              Choisis ton niveau en haut : <strong>Facile (4)</strong>,{' '}
-              <strong>Intermédiaire (6)</strong> ou <strong>Difficile (8)</strong>.
+              Choisis ton niveau en haut :{' '}
+              {config.difficulties.map((d, idx) => (
+                <React.Fragment key={d.id}>
+                  {idx > 0 && (idx === config.difficulties.length - 1 ? ' ou ' : ', ')}
+                  <strong>
+                    {d.shortLabel} ({d.pairsCount})
+                  </strong>
+                </React.Fragment>
+              ))}
+              .
             </li>
           </ul>
         </div>

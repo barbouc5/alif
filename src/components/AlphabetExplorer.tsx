@@ -12,8 +12,10 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { ARABIC_LETTERS, ArabicLetter } from '../data/arabicCurriculum';
+import { ArabicLetter } from '../data/arabicCurriculum';
 import { useProgress } from '../context/ProgressContext';
+import { useCurriculum } from '../curriculum/CurriculumContext';
+import { resolveAlphabetConfig } from '../curriculum/activityConfig';
 import { AudioManifest } from '../utils/audioInventory';
 import {
   AlifWordEntry,
@@ -55,21 +57,38 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
   onPlayChapter,
 }) => {
   const { progress, markLetterMastered } = useProgress();
+  const { activeCurriculum } = useCurriculum();
   const audioConfig = useAudioConfig();
 
-  const [selectedId, setSelectedId] = useState<string>(ARABIC_LETTERS[0].id);
+  const config = useMemo(
+    () => resolveAlphabetConfig(activeCurriculum),
+    [activeCurriculum]
+  );
+  const letters = config.letters;
+  const effectiveAudioMode = config.usesDynamicEnrichment ? audioConfig.mode : 'mp3';
+
+  const [selectedId, setSelectedId] = useState<string>(letters[0].id);
   const [isChaptersOpen, setIsChaptersOpen] = useState(false);
   const [manifest, setManifest] = useState<AudioManifest | null>(null);
   const [isRefreshingWord, setIsRefreshingWord] = useState(false);
 
   const selectedLetter: ArabicLetter =
-    ARABIC_LETTERS.find((l) => l.id === selectedId) || ARABIC_LETTERS[0];
+    letters.find((l) => l.id === selectedId) || letters[0];
+  const selectedIndex = Math.max(
+    0,
+    letters.findIndex((l) => l.id === selectedLetter.id)
+  );
+  const masteredCountInScope = useMemo(
+    () => letters.filter((l) => progress.masteredLetterIds.includes(l.id)).length,
+    [letters, progress.masteredLetterIds]
+  );
   const isMastered = progress.masteredLetterIds.includes(selectedLetter.id);
 
   const activeFetchAbortRef = useRef<AbortController | null>(null);
   const selectionSeqRef = useRef(0);
   const activeLetterIdRef = useRef<string>(selectedLetter.id);
   activeLetterIdRef.current = selectedLetter.id;
+  const prevConfigSignatureRef = useRef<string>(config.configSignature);
 
   // Load static production manifest once so local MP3 pool is 100% verified
   useEffect(() => {
@@ -93,12 +112,26 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
 
   const [activeWord, setActiveWord] = useState<AlifWordEntry>(() =>
     pickInitialLocalWordForLetter({
-      scope: `alif:${ARABIC_LETTERS[0].id}`,
-      letter: ARABIC_LETTERS[0],
+      scope: `alif:${letters[0].id}`,
+      letter: letters[0],
       manifest: null,
       purpose: 'vocabulary',
     })
   );
+
+  // Clean reset whenever the active curriculum configuration changes
+  useEffect(() => {
+    if (prevConfigSignatureRef.current === config.configSignature) return;
+    prevConfigSignatureRef.current = config.configSignature;
+    selectionSeqRef.current += 1;
+    if (activeFetchAbortRef.current) {
+      activeFetchAbortRef.current.abort();
+      activeFetchAbortRef.current = null;
+    }
+    stopSpeech();
+    setIsRefreshingWord(false);
+    setSelectedId(letters[0].id);
+  }, [config.configSignature, letters]);
 
   // Keep activeWord aligned whenever the selected letter or manifest changes
   useEffect(() => {
@@ -150,10 +183,10 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
   // Trigger non-blocking background enrichment for ONLY the active letter when online.
   // Late background arrivals enrich the cache ONLY and never mutate currently displayed content.
   useEffect(() => {
-    if (audioConfig.mode === 'gemini-live') {
+    if (effectiveAudioMode === 'gemini-live') {
       requestLetterEnrichment(selectedLetter, manifest);
     }
-  }, [audioConfig.mode, selectedLetter, manifest]);
+  }, [effectiveAudioMode, selectedLetter, manifest]);
 
   useEffect(() => {
     void preloadArabicSpeech(selectedLetter.arabicName, 'letter');
@@ -204,7 +237,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
         manifest,
         currentArabicWord: activeWord.arabicWord,
         purpose: 'vocabulary',
-        mode: audioConfig.mode,
+        mode: effectiveAudioMode,
         signal: controller.signal,
       });
 
@@ -233,7 +266,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
     }
   }, [
     activeWord,
-    audioConfig.mode,
+    effectiveAudioMode,
     manifest,
     playWordEntry,
     selectedLetter,
@@ -254,9 +287,9 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
   };
 
   const stepChapter = (delta: number) => {
-    const idx = ARABIC_LETTERS.findIndex((l) => l.id === selectedLetter.id);
-    const nextIdx = (idx + delta + ARABIC_LETTERS.length) % ARABIC_LETTERS.length;
-    handleSelectLetter(ARABIC_LETTERS[nextIdx]);
+    const idx = letters.findIndex((l) => l.id === selectedLetter.id);
+    const nextIdx = (idx + delta + letters.length) % letters.length;
+    handleSelectLetter(letters[nextIdx]);
   };
 
   const wordParts = useMemo(
@@ -266,12 +299,12 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
 
   // In MP3 mode, disable Refresh if strictly no other local word exists for this letter
   const canRefreshWord =
-    audioConfig.mode === 'gemini-live' ? true : localWordPool.length > 1;
+    effectiveAudioMode === 'gemini-live' ? true : localWordPool.length > 1;
 
   return (
     <ActivityStage
       title={`${selectedLetter.nameFr} · ${selectedLetter.letter}`}
-      subtitle={`Chapitre ${selectedLetter.chapter}/28 · Son [${selectedLetter.phonetic}] · ${progress.masteredLetterIds.length}/28 acquis`}
+      subtitle={`Chapitre ${selectedIndex + 1}/${letters.length} · Son [${selectedLetter.phonetic}] · ${masteredCountInScope}/${letters.length} acquis`}
       actions={
         <>
           <button
@@ -315,7 +348,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
             className="min-h-[44px] px-3 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
           >
             <LayoutGrid className="w-4 h-4 text-[#0284C7] shrink-0" />
-            <span className="hidden sm:inline">28 lettres</span>
+            <span className="hidden sm:inline">{letters.length} lettres</span>
             <span className="font-arabic text-base leading-none text-[#B45309]" dir="rtl">
               {selectedLetter.letter}
             </span>
@@ -552,15 +585,15 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
       <EdgePullHandle
         isVisible={!isChaptersOpen}
         onOpen={() => setIsChaptersOpen(true)}
-        label="28 lettres"
+        label={`${letters.length} lettres`}
         badgeGlyph={selectedLetter.letter}
-        ariaLabel="Ouvrir les 28 chapitres"
+        ariaLabel={`Ouvrir les ${letters.length} chapitres`}
       />
 
       <SlidingPanel
         isOpen={isChaptersOpen}
         onClose={() => setIsChaptersOpen(false)}
-        title="Les 28 chapitres"
+        title={`Les ${letters.length} chapitres`}
         subtitle="De droite à gauche · Touche une lettre"
         placement="bottom-md-right"
         widthClass="md:w-[420px]"
@@ -569,6 +602,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
           selectedId={selectedLetter.id}
           completedIds={progress.masteredLetterIds}
           showFilterTabs
+          letters={letters}
           onSelect={(letter) => handleSelectLetter(letter, true)}
         />
       </SlidingPanel>

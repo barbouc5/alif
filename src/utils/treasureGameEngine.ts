@@ -43,9 +43,11 @@ export interface TreasureSlot {
   audioOrigin: ResourceOrigin;
 }
 
+export type TreasureDifficultyId = TreasureDifficulty | (string & {});
+
 export interface TreasureRoundState {
   roundId: number;
-  difficulty: TreasureDifficulty;
+  difficulty: TreasureDifficultyId;
   slots: TreasureSlot[];
   /** Shuffled slot IDs defining the order of Arabic word labels in Bloc 2 */
   wordOrder: string[];
@@ -53,6 +55,14 @@ export interface TreasureRoundState {
   solvedCount: number;
   totalCount: number;
   completed: boolean;
+}
+
+function resolveTargetCount(difficulty: TreasureDifficultyId, explicitCount?: number): number {
+  if (typeof explicitCount === 'number' && Number.isFinite(explicitCount) && explicitCount >= 1) {
+    return Math.floor(explicitCount);
+  }
+  const known = TREASURE_DIFFICULTIES[difficulty as TreasureDifficulty];
+  return known ? known.count : TREASURE_DIFFICULTIES.medium.count;
 }
 
 export interface TreasureDropEvaluation {
@@ -101,8 +111,9 @@ export interface TreasureDeckCandidate {
  */
 export function createTreasureRound(params: {
   roundId: number;
-  difficulty: TreasureDifficulty;
+  difficulty: TreasureDifficultyId;
   candidates: TreasureDeckCandidate[];
+  count?: number;
   rewardRange?: TreasureRewardRange;
   rng?: () => number;
 }): TreasureRoundState {
@@ -110,11 +121,12 @@ export function createTreasureRound(params: {
     roundId,
     difficulty,
     candidates,
+    count,
     rewardRange = DEFAULT_TREASURE_REWARD_RANGE,
     rng = Math.random,
   } = params;
 
-  const targetCount = TREASURE_DIFFICULTIES[difficulty].count;
+  const targetCount = resolveTargetCount(difficulty, count);
   const deduplicated: TreasureDeckCandidate[] = [];
   const usedWords = new Set<string>();
   const usedVisuals = new Set<string>();
@@ -214,11 +226,34 @@ export function evaluateTreasureDrop(
  * Builds a synchronous static offline deck (0 network calls, works with empty dynamic cache).
  */
 export function buildStaticTreasureDeck(params: {
-  difficulty: TreasureDifficulty;
+  difficulty: TreasureDifficultyId;
   manifest: AudioManifest | null;
+  count?: number;
+  allowedEntries?: readonly AlifWordEntry[];
 }): TreasureDeckCandidate[] {
-  const { difficulty, manifest } = params;
-  const count = TREASURE_DIFFICULTIES[difficulty].count;
+  const { difficulty, manifest, count: explicitCount, allowedEntries } = params;
+  const count = resolveTargetCount(difficulty, explicitCount);
+
+  if (allowedEntries && allowedEntries.length > 0) {
+    const picked: TreasureDeckCandidate[] = [];
+    const usedWords = new Set<string>();
+    const usedVisuals = new Set<string>();
+    for (const entry of shuffleItems([...allowedEntries])) {
+      if (picked.length >= count) break;
+      const wKey = normalizeArabicKey(entry.arabicWord);
+      const vKey = visualIdentityKey(entry);
+      if (!wKey || usedWords.has(wKey) || usedVisuals.has(vKey)) continue;
+      usedWords.add(wKey);
+      usedVisuals.add(vKey);
+      picked.push({
+        entry,
+        visualOrigin: 'static',
+        audioOrigin: 'static',
+      });
+    }
+    return picked;
+  }
+
   const words = buildSessionWordDeck({
     scope: 'treasure-chest',
     count,
@@ -242,17 +277,30 @@ export function buildStaticTreasureDeck(params: {
  *   filling remaining slots with non-repeating static words so every card has valid coherent resources.
  */
 export async function buildTreasureDeck(params: {
-  difficulty: TreasureDifficulty;
+  difficulty: TreasureDifficultyId;
   manifest: AudioManifest | null;
   mode: AudioMode;
   signal?: AbortSignal;
+  count?: number;
+  allowedEntries?: readonly AlifWordEntry[];
+  enableEnrichment?: boolean;
+  consumeDynamicCache?: boolean;
 }): Promise<TreasureDeckCandidate[]> {
-  const { difficulty, manifest, mode, signal } = params;
-  const count = TREASURE_DIFFICULTIES[difficulty].count;
+  const {
+    difficulty,
+    manifest,
+    mode,
+    signal,
+    count: explicitCount,
+    allowedEntries,
+    enableEnrichment = true,
+    consumeDynamicCache = true,
+  } = params;
+  const count = resolveTargetCount(difficulty, explicitCount);
 
-  // Strict offline MP3 mode: zero network calls, zero dependency on dynamic cache
-  if (mode === 'mp3') {
-    return buildStaticTreasureDeck({ difficulty, manifest });
+  // Strict offline MP3 mode OR curriculum-restricted lexical pool: zero network calls
+  if (mode === 'mp3' || (allowedEntries && allowedEntries.length > 0)) {
+    return buildStaticTreasureDeck({ difficulty, manifest, count, allowedEntries });
   }
 
   const chosen: TreasureDeckCandidate[] = [];
@@ -271,28 +319,30 @@ export async function buildTreasureDeck(params: {
   };
 
   // 1. Mix in ONLY complete cached dynamic words (word + exact visual/SVG + exact audio; 0 network wait)
-  try {
-    const hydrated = shuffleItems(await hydrateAllDynamicWords(manifest)).filter(
-      (item) => item.isComplete
-    );
-    const maxDynamicSlots = Math.min(hydrated.length, Math.max(2, Math.floor(count / 2)));
-    for (const item of hydrated) {
-      if (chosen.length >= maxDynamicSlots || signal?.aborted) break;
-      const added = tryAdd({
-        entry: item.entry,
-        visualOrigin: item.visualSource === 'static' ? 'static' : 'cache',
-        audioOrigin: item.audioSource === 'static' ? 'static' : 'cache',
-      });
-      if (added) {
-        markSessionWordSeen('treasure-chest', item.entry.arabicWord);
+  if (consumeDynamicCache) {
+    try {
+      const hydrated = shuffleItems(await hydrateAllDynamicWords(manifest)).filter(
+        (item) => item.isComplete
+      );
+      const maxDynamicSlots = Math.min(hydrated.length, Math.max(2, Math.floor(count / 2)));
+      for (const item of hydrated) {
+        if (chosen.length >= maxDynamicSlots || signal?.aborted) break;
+        const added = tryAdd({
+          entry: item.entry,
+          visualOrigin: item.visualSource === 'static' ? 'static' : 'cache',
+          audioOrigin: item.audioSource === 'static' ? 'static' : 'cache',
+        });
+        if (added) {
+          markSessionWordSeen('treasure-chest', item.entry.arabicWord);
+        }
       }
+    } catch {
+      // Graceful fallback if IndexedDB is unavailable
     }
-  } catch {
-    // Graceful fallback if IndexedDB is unavailable
   }
 
   // 2. Trigger fire-and-forget enrichment for ONE letter only (never blocks the game, never all 28 letters)
-  if (!signal?.aborted) {
+  if (enableEnrichment && !signal?.aborted) {
     const singleLetter = ARABIC_LETTERS[Math.floor(Math.random() * ARABIC_LETTERS.length)];
     requestLetterEnrichment(singleLetter, manifest);
   }
