@@ -12,6 +12,29 @@ import {
 } from '../data/animalDrawingBank.ts';
 import { SLATE_WORDS_BANK } from '../data/wordSlateBank.ts';
 import { type AudioManifest, resolveArabicCanonicalKey } from './audioInventory.ts';
+import {
+  type ArabicGraphemePart,
+  buildMissingLetterGap,
+  extractBaseArabicLetters,
+  isBaseCharMatchingTarget,
+  normalizeArabicKey,
+  splitArabicWordForHighlight,
+  stripArabicDiacritics,
+  validateDynamicArabicWord,
+  wordContainsTargetLetter,
+} from '../curriculum/languages/ar/arabicLanguageAdapter.ts';
+
+export type { ArabicGraphemePart };
+export {
+  buildMissingLetterGap,
+  extractBaseArabicLetters,
+  isBaseCharMatchingTarget,
+  normalizeArabicKey,
+  splitArabicWordForHighlight,
+  stripArabicDiacritics,
+  validateDynamicArabicWord,
+  wordContainsTargetLetter,
+};
 
 /**
  * Curated everyday pictograms rendered locally as lightweight inline SVGs (0 AI image gen).
@@ -175,64 +198,6 @@ export function entryHasAudio(entry: AlifWordEntry | null | undefined): boolean 
   if (entry.hasAudio === false) return false;
   if (entry.source === 'mp3') return true;
   return Boolean(entry.audioUrl);
-}
-
-export interface ArabicGraphemePart {
-  base: string;
-  cluster: string;
-  isTarget: boolean;
-}
-
-const ARABIC_COMBINING_RE = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/;
-const ARABIC_DIACRITIC_RE = /[\u064B-\u0652\u0670]/;
-const ARABIC_STRIP_ALL_RE = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\s]/g;
-const ARABIC_ALLOWED_WORD_RE = /^[\u0621-\u064A\u064B-\u065F\u0670]+$/;
-
-export function stripArabicDiacritics(input: string): string {
-  return input.replace(ARABIC_STRIP_ALL_RE, '').trim();
-}
-
-export function normalizeArabicKey(input: string): string {
-  return stripArabicDiacritics(input)
-    .replace(/[أإآ]/g, 'ا')
-    .replace(/ى/g, 'ي');
-}
-
-export function isBaseCharMatchingTarget(baseChar: string, targetLetter: string): boolean {
-  const cleanTarget = stripArabicDiacritics(targetLetter);
-  if (!baseChar || !cleanTarget) return false;
-  if (cleanTarget === 'أ' || cleanTarget === 'ا') {
-    return baseChar === 'أ' || baseChar === 'إ' || baseChar === 'آ' || baseChar === 'ا';
-  }
-  return baseChar === cleanTarget;
-}
-
-/**
- * Splits a diacritized Arabic word into base-letter clusters with their attached harakat,
- * marking every occurrence of the studied letter for inline visual highlighting.
- */
-export function splitArabicWordForHighlight(
-  word: string,
-  targetLetter: string
-): ArabicGraphemePart[] {
-  const parts: ArabicGraphemePart[] = [];
-  for (const ch of Array.from(word)) {
-    if (ARABIC_COMBINING_RE.test(ch) && parts.length > 0) {
-      parts[parts.length - 1].cluster += ch;
-    } else {
-      parts.push({
-        base: ch,
-        cluster: ch,
-        isTarget: isBaseCharMatchingTarget(ch, targetLetter),
-      });
-    }
-  }
-  return parts;
-}
-
-export function wordContainsTargetLetter(word: string, targetLetter: string): boolean {
-  const parts = splitArabicWordForHighlight(word, targetLetter);
-  return parts.some((p) => p.isTarget);
 }
 
 /**
@@ -415,48 +380,6 @@ export function getLocalMp3WordsForLetter(
   return result;
 }
 
-const NON_LEFT_CONNECTING_ARABIC = new Set(['ا', 'أ', 'إ', 'آ', 'د', 'ذ', 'ر', 'ز', 'و', 'ة']);
-
-/**
- * Extracts clean base Arabic letters (no harakat) for tile-building games.
- */
-export function extractBaseArabicLetters(arabicWord: string): string[] {
-  return Array.from(stripArabicDiacritics(arabicWord)).filter((ch) =>
-    /^[\u0621-\u064A]$/.test(ch)
-  );
-}
-
-/**
- * Splits any vocalized Arabic word into beforeGap / afterGap around the first occurrence
- * of `targetLetter`, inserting proper Arabic tatweel joiners when neighboring letters connect.
- */
-export function buildMissingLetterGap(
-  arabicWord: string,
-  targetLetter: string
-): { beforeGap: string; afterGap: string } | null {
-  const parts = splitArabicWordForHighlight(arabicWord, targetLetter);
-  const targetIdx = parts.findIndex((p) => p.isTarget);
-  if (targetIdx === -1) return null;
-
-  const beforeParts = parts.slice(0, targetIdx);
-  const afterParts = parts.slice(targetIdx + 1);
-
-  let beforeGap = beforeParts.map((p) => p.cluster).join('');
-  let afterGap = afterParts.map((p) => p.cluster).join('');
-
-  const prevBase = beforeParts[beforeParts.length - 1]?.base;
-  const targetBase = parts[targetIdx]?.base;
-
-  if (prevBase && !NON_LEFT_CONNECTING_ARABIC.has(prevBase)) {
-    beforeGap += 'ـ';
-  }
-  if (afterParts.length > 0 && targetBase && !NON_LEFT_CONNECTING_ARABIC.has(targetBase)) {
-    afterGap = `ـ${afterGap}`;
-  }
-
-  return { beforeGap, afterGap };
-}
-
 /**
  * Returns all deduplicated local words verified against the MP3 manifest,
  * suitable for WordBuilder, MemoryPairs, and cross-letter games.
@@ -538,53 +461,6 @@ export function parseVisualToken(rawToken: unknown, fallbackIllustration: Illust
     }
   }
   return { type: 'story', id: fallbackIllustration };
-}
-
-export function validateDynamicArabicWord(
-  arabicWord: unknown,
-  french: unknown,
-  targetLetter: string,
-  excludeNormalized?: Set<string>
-): { valid: true; arabicWord: string; french: string } | { valid: false; reason: string } {
-  if (typeof arabicWord !== 'string' || typeof french !== 'string') {
-    return { valid: false, reason: 'Champs manquants' };
-  }
-
-  // Strip harmless tatweel (kashida) and accidental outer punctuation/quotes before strict regex check
-  const cleanAr = arabicWord
-    .replace(/\u0640/g, '')
-    .replace(/^[«»"'،,.!?؛:\s]+|[«»"'،,.!?؛:\s]+$/g, '')
-    .trim();
-  const cleanFr = french
-    .replace(/^[«»"'\s]+|[«»"'\s]+$/g, '')
-    .trim();
-
-  if (!cleanAr || !cleanFr || cleanFr.length > 40) {
-    return { valid: false, reason: 'Texte vide ou trop long' };
-  }
-
-  if (!ARABIC_ALLOWED_WORD_RE.test(cleanAr)) {
-    return { valid: false, reason: 'Caractères non arabes ou espaces détectés' };
-  }
-
-  const baseOnly = stripArabicDiacritics(cleanAr);
-  if (baseOnly.length < 2 || baseOnly.length > 12) {
-    return { valid: false, reason: 'Longueur de mot inadaptée' };
-  }
-
-  if (!ARABIC_DIACRITIC_RE.test(cleanAr)) {
-    return { valid: false, reason: 'Voyelles diacritiques absentes' };
-  }
-
-  if (!wordContainsTargetLetter(cleanAr, targetLetter)) {
-    return { valid: false, reason: 'Lettre cible absente du mot' };
-  }
-
-  if (excludeNormalized && excludeNormalized.has(normalizeArabicKey(cleanAr))) {
-    return { valid: false, reason: 'Mot déjà présent dans le catalogue ou la session' };
-  }
-
-  return { valid: true, arabicWord: cleanAr, french: cleanFr };
 }
 
 /**

@@ -1,117 +1,17 @@
-import { ARABIC_LETTERS, ArabicLetter } from '../data/arabicCurriculum';
+import {
+  type PronunciationStatus,
+  evaluateTranscriptLocally,
+  normalizeSpeechText,
+} from '../curriculum/languages/ar/arabicLanguageAdapter.ts';
 
-export type PronunciationStatus = 'correct' | 'incorrect' | 'uncertain';
+export type { PronunciationStatus };
+export { evaluateTranscriptLocally, normalizeSpeechText };
 
 export interface PronunciationEvaluationResult {
   status: PronunciationStatus;
   heardSummary: string;
   tipFr: string;
   source: 'server' | 'local' | 'vad';
-}
-
-const LETTER_ALIASES: Record<string, string[]> = {
-  alif: ['ا', 'أ', 'إ', 'آ', 'الف', 'ألف', 'alif', 'alef', 'a'],
-  ba: ['ب', 'با', 'باء', 'ba', 'baa', 'be'],
-  ta: ['ت', 'تا', 'تاء', 'ta', 'taa', 'te'],
-  tha: ['ث', 'ثا', 'ثاء', 'tha', 'thaa', 'sa'],
-  jim: ['ج', 'جيم', 'jim', 'djim', 'jeem', 'gim'],
-  ha: ['ح', 'حا', 'حاء', 'ha', 'haa'],
-  kha: ['خ', 'خا', 'خاء', 'kha', 'khaa'],
-  dal: ['د', 'دال', 'dal', 'daal'],
-  dhal: ['ذ', 'ذال', 'dhal', 'zal', 'thal'],
-  ra: ['ر', 'را', 'راء', 'ra', 'raa'],
-  zay: ['ز', 'زاي', 'زين', 'زا', 'zay', 'zayn', 'za', 'zai'],
-  sin: ['س', 'سين', 'sin', 'seen', 'sine'],
-  shin: ['ش', 'شين', 'shin', 'sheen', 'chin', 'chine'],
-  sad: ['ص', 'صاد', 'sad', 'saad', 'sod'],
-  dad: ['ض', 'ضاد', 'dad', 'daad', 'dod'],
-  ta_emph: ['ط', 'طا', 'طاء', 'ta', 'taa', 'to'],
-  dha_emph: ['ظ', 'ظا', 'ظاء', 'dha', 'zaa', 'dho', 'zo'],
-  ayn: ['ع', 'عين', 'ayn', 'ain', 'ayne', 'aïn'],
-  ghayn: ['غ', 'غين', 'ghayn', 'ghain', 'ghayne', 'rain'],
-  fa: ['ف', 'فا', 'فاء', 'fa', 'faa'],
-  qaf: ['ق', 'قاف', 'qaf', 'qaaf', 'kaf', 'gaf'],
-  kaf: ['ك', 'كاف', 'kaf', 'kaaf', 'kef'],
-  lam: ['ل', 'لام', 'lam', 'laam', 'lame'],
-  mim: ['م', 'ميم', 'mim', 'meem', 'mime'],
-  nun: ['ن', 'نون', 'nun', 'noon', 'noune', 'noun'],
-  ha_round: ['ه', 'ها', 'هاء', 'هـ', 'ha', 'haa'],
-  waw: ['و', 'واو', 'waw', 'waaw', 'ouaou', 'wow'],
-  ya: ['ي', 'يا', 'ياء', 'ya', 'yaa'],
-};
-
-export function normalizeSpeechText(raw: string): string {
-  return raw
-    .trim()
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[\u064B-\u065F\u0670]/g, '')
-    .replace(/[أإآٱ]/g, 'ا')
-    .replace(/ى/g, 'ي')
-    .replace(/ة/g, 'ه')
-    .replace(/[‘’'"`.,!?؛،\-]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-export function evaluateTranscriptLocally(
-  rawTranscript: string,
-  targetLetter: ArabicLetter
-): PronunciationStatus {
-  const normalized = normalizeSpeechText(rawTranscript);
-  if (!normalized) return 'uncertain';
-
-  const tokens = normalized.split(' ').filter(Boolean);
-  const targetAliases = (LETTER_ALIASES[targetLetter.id] || []).map(normalizeSpeechText);
-  const fullTargetAliases = [
-    ...targetAliases,
-    normalizeSpeechText(targetLetter.letter),
-    normalizeSpeechText(targetLetter.arabicName),
-    normalizeSpeechText(targetLetter.nameFr),
-  ];
-
-  for (const alias of fullTargetAliases) {
-    if (!alias) continue;
-    if (normalized === alias || tokens.includes(alias)) {
-      return 'correct';
-    }
-    if (alias.length >= 2 && normalized.includes(alias)) {
-      return 'correct';
-    }
-  }
-
-  // Check if the child clearly pronounced another Arabic letter
-  for (const other of ARABIC_LETTERS) {
-    if (other.id === targetLetter.id) continue;
-    // Allow overlapping emphatic/non-emphatic Latin pairs not to false-fail
-    if (
-      (targetLetter.id === 'ta' && other.id === 'ta_emph') ||
-      (targetLetter.id === 'ta_emph' && other.id === 'ta') ||
-      (targetLetter.id === 'ha' && other.id === 'ha_round') ||
-      (targetLetter.id === 'ha_round' && other.id === 'ha') ||
-      (targetLetter.id === 'kaf' && other.id === 'qaf') ||
-      (targetLetter.id === 'qaf' && other.id === 'kaf')
-    ) {
-      continue;
-    }
-
-    const otherAliases = [
-      ...(LETTER_ALIASES[other.id] || []),
-      other.letter,
-      other.arabicName,
-      other.nameFr,
-    ].map(normalizeSpeechText);
-
-    for (const alias of otherAliases) {
-      if (!alias) continue;
-      if (normalized === alias || tokens.includes(alias)) {
-        return 'incorrect';
-      }
-    }
-  }
-
-  return 'uncertain';
 }
 
 export function encodePcm16ToWavBlob(

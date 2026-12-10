@@ -12,6 +12,7 @@ import {
   normalizeAudioText,
   resolveArabicCanonicalKey,
 } from './audioInventory';
+import { computeArabicConsonantSkeleton } from '../curriculum/languages/ar/arabicLanguageAdapter';
 
 export type AudioContentType =
   | 'letter'
@@ -40,9 +41,6 @@ const KNOWN_LANGUAGES = new Set<AudioLang>(['ar', 'fr']);
 
 // Safe relative static MP3 path under public/ (e.g. "audio/ar/numbers/ar_number_00_sifr.mp3")
 const SAFE_STATIC_MP3_PATH_RE = /^audio\/[a-zA-Z0-9/_-]+\.mp3$/;
-
-// Strips diacritics/tatweel/whitespace ONLY for non-destructive variant grouping (never primary identity)
-const ARABIC_STRIP_FOR_GROUPING_RE = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\s]/g;
 
 /**
  * Minimal, school-level-independent identity of an embedded static audio resource.
@@ -174,14 +172,6 @@ export function isValidStaticAudioPath(relativePath: string): boolean {
   if (!trimmed || trimmed !== relativePath) return false;
   if (trimmed.includes('..') || trimmed.includes('//') || trimmed.includes('\\')) return false;
   return SAFE_STATIC_MP3_PATH_RE.test(trimmed);
-}
-
-function computeArabicConsonantSkeleton(input: string): string {
-  return normalizeAudioText(input)
-    .replace(ARABIC_STRIP_FOR_GROUPING_RE, '')
-    .replace(/[أإآٱ]/g, 'ا')
-    .replace(/ى/g, 'ي')
-    .trim();
 }
 
 function buildNumberAudioResources(
