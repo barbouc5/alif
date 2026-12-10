@@ -66,7 +66,11 @@ const INK_COLORS = [
 
 export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ onBack }) => {
   const { progress, awardStars, markLetterMastered, incrementGamesPlayed } = useProgress();
-  const { activeCurriculum } = useCurriculum();
+  const { activeCurriculum, activeLanguage, linguisticAdapter } = useCurriculum();
+  const fontClass = activeLanguage.typography.fontClass;
+  const writingDir = activeLanguage.writingDirection;
+  const normalizeSearchKey = linguisticAdapter?.normalizeSearchKey ?? normalizeArabicKey;
+  const buildMissingUnitGap = linguisticAdapter?.buildMissingUnitGap ?? buildMissingLetterGap;
   const audioConfig = useAudioConfig();
 
   const config = useMemo(
@@ -190,20 +194,26 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
   }, [activeLetter, manifest, config.allowedSlateIds, curatedSlateOccurrences]);
 
   const missingGap = useMemo(() => {
-    const norm = normalizeArabicKey(currentWord.arabicWord);
+    const norm = normalizeSearchKey(currentWord.arabicWord);
     const curated = curatedSlateOccurrences.find(
-      (item) => normalizeArabicKey(item.arabicText) === norm
+      (item) => normalizeSearchKey(item.arabicText) === norm
     );
     if (curated && curated.beforeGap !== undefined && curated.afterGap !== undefined) {
       return { beforeGap: curated.beforeGap, afterGap: curated.afterGap };
     }
     return (
-      buildMissingLetterGap(currentWord.arabicWord, activeLetter.letter) || {
+      buildMissingUnitGap(currentWord.arabicWord, activeLetter.letter) || {
         beforeGap: '',
         afterGap: '',
       }
     );
-  }, [currentWord.arabicWord, curatedSlateOccurrences, activeLetter.letter]);
+  }, [
+    activeLetter.letter,
+    buildMissingUnitGap,
+    curatedSlateOccurrences,
+    currentWord.arabicWord,
+    normalizeSearchKey,
+  ]);
 
   const allTargets = useMemo(
     () => [...activeLetter.tracePoints, ...(activeLetter.traceDots || [])],
@@ -679,21 +689,21 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
             </div>
           </div>
 
-          {/* RTL Missing-Letter Word Display */}
+          {/* Target-Language Writing-Direction Missing-Letter Word Display */}
           <div
-            dir="rtl"
+            dir={writingDir}
             className={`rounded-2xl border-2 px-3 py-3 sm:py-4 flex items-center justify-center gap-2 flex-wrap transition-colors ${
               completed ? 'bg-[#ECFDF5] border-[#059669]' : 'bg-[#F8FAFC] border-[#CBD5E1]'
             }`}
           >
             {missingGap.beforeGap && (
-              <span className="font-arabic text-3xl sm:text-4xl font-bold text-[#0F172A] leading-normal">
+              <span className={`${fontClass} text-3xl sm:text-4xl font-bold text-[#0F172A] leading-normal`}>
                 {missingGap.beforeGap}
               </span>
             )}
 
             <span
-              className={`min-w-[52px] h-12 sm:h-14 px-2.5 rounded-xl border-2 flex items-center justify-center font-arabic text-3xl sm:text-4xl font-bold transition-colors ${
+              className={`min-w-[52px] h-12 sm:h-14 px-2.5 rounded-xl border-2 flex items-center justify-center ${fontClass} text-3xl sm:text-4xl font-bold transition-colors ${
                 completed
                   ? 'bg-white border-[#059669] text-[#059669]'
                   : 'bg-[#E0F2FE]/70 border-dashed border-[#0284C7] text-[#0284C7]'
@@ -708,7 +718,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
             </span>
 
             {missingGap.afterGap && (
-              <span className="font-arabic text-3xl sm:text-4xl font-bold text-[#0F172A] leading-normal">
+              <span className={`${fontClass} text-3xl sm:text-4xl font-bold text-[#0F172A] leading-normal`}>
                 {missingGap.afterGap}
               </span>
             )}
@@ -779,7 +789,10 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
                     className="absolute inset-0 flex items-center justify-center pointer-events-none select-none"
                     aria-hidden="true"
                   >
-                    <span className="font-arabic text-[160px] sm:text-[210px] leading-none text-[#CBD5E1]/55">
+                    <span
+                      dir={writingDir}
+                      className={`${fontClass} text-[160px] sm:text-[210px] leading-none text-[#CBD5E1]/55`}
+                    >
                       {activeLetter.letter}
                     </span>
                   </div>

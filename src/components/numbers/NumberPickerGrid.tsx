@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArabicNumberItem } from '../../data/arabicNumbersCurriculum';
+import { useCurriculum } from '../../curriculum/CurriculumContext';
 
 interface NumberPickerGridProps {
   numbers: readonly ArabicNumberItem[];
@@ -16,6 +17,7 @@ export const NumberPickerGrid: React.FC<NumberPickerGridProps> = ({
   selectedValue,
   onSelect,
 }) => {
+  const { activeLanguage } = useCurriculum();
   return (
     <div className="grid grid-cols-3 sm:grid-cols-4 gap-2" dir="ltr">
       {numbers.map((item) => {
@@ -39,8 +41,8 @@ export const NumberPickerGrid: React.FC<NumberPickerGridProps> = ({
               {item.display}
             </span>
             <span
-              dir="rtl"
-              className="font-arabic text-sm font-bold text-[#475569] leading-tight truncate max-w-full"
+              dir={activeLanguage.readingDirection}
+              className={`${activeLanguage.typography.fontClass} text-sm font-bold text-[#475569] leading-tight truncate max-w-full`}
             >
               {item.arabicName}
             </span>

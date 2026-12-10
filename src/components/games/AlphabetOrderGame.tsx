@@ -49,7 +49,7 @@ function derangedShuffle(items: readonly ArabicLetter[]): ArabicLetter[] {
 
 export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) => {
   const { progress, awardStars, incrementGamesPlayed } = useProgress();
-  const { activeCurriculum } = useCurriculum();
+  const { activeCurriculum, activeLanguage } = useCurriculum();
 
   const config = useMemo(
     () => resolveAlphabetOrderConfig(activeCurriculum),
@@ -300,7 +300,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
 
         {/* RTL Alphabet Grid sized to never overflow Fire 7 */}
         <div
-          dir="rtl"
+          dir={activeLanguage.readingDirection}
           className={`grid gap-1.5 sm:gap-2 ${
             isFullAlphabet
               ? 'flex-1 min-h-0 grid-cols-4 md:grid-cols-7 grid-rows-7 md:grid-rows-4'
@@ -355,7 +355,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
                   )}
                 </div>
 
-                <span className="font-arabic text-2xl sm:text-3xl leading-none">
+                <span className={`${activeLanguage.typography.fontClass} text-2xl sm:text-3xl leading-none`}>
                   {tile.letter}
                 </span>
 

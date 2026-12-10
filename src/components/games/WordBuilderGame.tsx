@@ -73,17 +73,21 @@ function shuffle<T>(arr: readonly T[]): T[] {
   return copy;
 }
 
-function toBuilderItem(entry: AlifWordEntry): BuilderWordItem {
+function toBuilderItem(
+  entry: AlifWordEntry,
+  extractBaseUnits: (word: string) => string[] = extractBaseArabicLetters
+): BuilderWordItem {
   return {
     entry,
-    letters: extractBaseArabicLetters(entry.arabicWord),
+    letters: extractBaseUnits(entry.arabicWord),
   };
 }
 
 function createWordDeck(
   manifest: AudioManifest | null,
   mode: AudioMode,
-  config: ResolvedWordBuilderConfig
+  config: ResolvedWordBuilderConfig,
+  extractBaseUnits: (word: string) => string[] = extractBaseArabicLetters
 ): BuilderWordItem[] {
   if (config.allowedLexicalIds !== null) {
     const catalog = getUnifiedLexicalCatalog(manifest);
@@ -92,11 +96,13 @@ function createWordDeck(
       config.allowedLexicalIds,
       catalog
     ).filter((entry) => {
-      const len = extractBaseArabicLetters(entry.arabicWord).length;
+      const len = extractBaseUnits(entry.arabicWord).length;
       return len >= config.minWordLetters && len <= config.maxWordLetters;
     });
     if (eligible.length > 0) {
-      return shuffle(eligible).slice(0, config.questionsPerSession).map(toBuilderItem);
+      return shuffle(eligible)
+        .slice(0, config.questionsPerSession)
+        .map((entry) => toBuilderItem(entry, extractBaseUnits));
     }
   }
 
@@ -108,7 +114,7 @@ function createWordDeck(
     minLetters: config.minWordLetters,
     maxLetters: config.maxWordLetters,
   });
-  return entries.map(toBuilderItem);
+  return entries.map((entry) => toBuilderItem(entry, extractBaseUnits));
 }
 
 function buildBank(
@@ -135,7 +141,11 @@ function buildBank(
 
 export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
   const { progress, awardStars, incrementGamesPlayed } = useProgress();
-  const { activeCurriculum } = useCurriculum();
+  const { activeCurriculum, activeLanguage, linguisticAdapter } = useCurriculum();
+  const fontClass = activeLanguage.typography.fontClass;
+  const readingDir = activeLanguage.readingDirection;
+  const writingDir = activeLanguage.writingDirection;
+  const extractBaseUnits = linguisticAdapter?.extractBaseUnits ?? extractBaseArabicLetters;
   const audioConfig = useAudioConfig();
 
   const config = useMemo(
@@ -163,7 +173,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
   );
 
   const [deck, setDeck] = useState<BuilderWordItem[]>(() =>
-    createWordDeck(null, effectiveAudioMode, config)
+    createWordDeck(null, effectiveAudioMode, config, extractBaseUnits)
   );
   const [idx, setIdx] = useState(0);
   const [bank, setBank] = useState<TileToken[]>(() =>
@@ -226,7 +236,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
       setIsRefreshingWord(false);
       stopSpeech();
 
-      const chosen = createWordDeck(manifest, effectiveAudioMode, config);
+      const chosen = createWordDeck(manifest, effectiveAudioMode, config, extractBaseUnits);
       setDeck(chosen);
       setIdx(0);
       setEarnedStars(0);
@@ -236,7 +246,14 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
         startRound(chosen[0], distractorCount, speakFirst);
       }
     },
-    [activeDifficulty.distractorCount, config, effectiveAudioMode, manifest, startRound]
+    [
+      activeDifficulty.distractorCount,
+      config,
+      effectiveAudioMode,
+      extractBaseUnits,
+      manifest,
+      startRound,
+    ]
   );
 
   useEffect(() => {
@@ -276,7 +293,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
 
     if (currentWord && currentWord.entry.source === 'gemini-live') {
       stopSpeech();
-      const replacement = createWordDeck(manifest, 'mp3', config)[0];
+      const replacement = createWordDeck(manifest, 'mp3', config, extractBaseUnits)[0];
       if (replacement) {
         setDeck((prev) => prev.map((item, i) => (i === idx ? replacement : item)));
         startRound(replacement, activeDifficulty.distractorCount, false);
@@ -287,6 +304,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
     audioConfig.mode,
     config,
     currentWord,
+    extractBaseUnits,
     idx,
     manifest,
     startRound,
@@ -310,7 +328,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
       let nextEntry: AlifWordEntry | undefined;
 
       if (config.allowedLexicalIds !== null) {
-        const candidates = createWordDeck(manifest, 'mp3', config);
+        const candidates = createWordDeck(manifest, 'mp3', config, extractBaseUnits);
         nextEntry =
           candidates.find((c) => c.entry.arabicWord !== currentWord.entry.arabicWord)?.entry ??
           candidates[0]?.entry;
@@ -333,8 +351,8 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
 
         nextEntry =
           word &&
-          extractBaseArabicLetters(word.arabicWord).length >= config.minWordLetters &&
-          extractBaseArabicLetters(word.arabicWord).length <= config.maxWordLetters
+          extractBaseUnits(word.arabicWord).length >= config.minWordLetters &&
+          extractBaseUnits(word.arabicWord).length <= config.maxWordLetters
             ? word
             : buildSessionWordDeck({
                 scope: 'word-builder',
@@ -350,7 +368,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
 
       if (nextEntry) {
         stopSpeech();
-        const nextItem = toBuilderItem(nextEntry);
+        const nextItem = toBuilderItem(nextEntry, extractBaseUnits);
         setDeck((prev) => prev.map((item, i) => (i === slotIdxAtRequest ? nextItem : item)));
         startRound(nextItem, activeDifficulty.distractorCount, true);
       }
@@ -367,6 +385,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
     config,
     currentWord,
     effectiveAudioMode,
+    extractBaseUnits,
     idx,
     manifest,
     startRound,
@@ -610,9 +629,16 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
                 className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-medium text-[#64748B] hover:text-[#0369A1] transition-colors"
               >
                 <Volume2 className="w-3.5 h-3.5 text-[#0284C7]" />
-                <span>Sens arabe : de droite à gauche (←)</span>
+                <span>
+                  {writingDir === 'rtl'
+                    ? 'Sens arabe : de droite à gauche (←)'
+                    : 'Sens d’écriture : de gauche à droite (→)'}
+                </span>
               </button>
-              <div dir="rtl" className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
+              <div
+                dir={writingDir}
+                className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5"
+              >
                 {currentWord.letters.map((_, slotIndex) => {
                   const token = placed[slotIndex];
                   return (
@@ -629,7 +655,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
                       }`}
                     >
                       {token ? (
-                        <span className="font-arabic text-3xl sm:text-4xl leading-none">
+                        <span className={`${fontClass} text-3xl sm:text-4xl leading-none`}>
                           {token.letter}
                         </span>
                       ) : (
@@ -661,7 +687,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
                           : 'bg-[#F8FAFC] border-[#CBD5E1] hover:border-[#0284C7] hover:bg-white text-[#0F172A] active:scale-95'
                       }`}
                     >
-                      <span className="font-arabic text-3xl sm:text-4xl leading-none">
+                      <span className={`${fontClass} text-3xl sm:text-4xl leading-none`}>
                         {tile.letter}
                       </span>
                     </button>
@@ -697,7 +723,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
                 <div className="flex items-center gap-2.5">
                   <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#059669]">
                     <CheckCircle2 className="w-5 h-5 shrink-0" />
-                    <span className="font-arabic text-xl leading-none" dir="rtl">
+                    <span className={`${fontClass} text-xl leading-none`} dir={readingDir}>
                       {currentWord.entry.arabicWord}
                     </span>
                   </span>

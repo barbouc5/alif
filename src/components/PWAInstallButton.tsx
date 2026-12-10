@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Download, Smartphone, X } from 'lucide-react';
+import { useCurriculum } from '../curriculum/CurriculumContext';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
 interface PWAInstallButtonProps {
@@ -7,6 +8,7 @@ interface PWAInstallButtonProps {
 }
 
 export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'primary' }) => {
+  const { applicationConfig } = useCurriculum();
   const { isInstallable, isInstalled, isIOS, isAndroid, install } = usePWAInstall();
   const [showGuideModal, setShowGuideModal] = useState(false);
 
@@ -76,7 +78,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'p
               <ol className="space-y-2.5 text-sm text-[#475569] leading-relaxed mb-6">
                 <li>1. Ouvrez ce lien dans <strong>Chrome</strong> sur votre smartphone Android (ou votre ordinateur).</li>
                 <li>2. Appuyez sur l’icône d’installation dans la barre d’adresse ou sur le menu <strong>⋮ → Installer l’application</strong>.</li>
-                <li>3. L’icône <strong>Alif</strong> apparaîtra sur votre écran d’accueil et fonctionnera même hors ligne.</li>
+                <li>3. L’icône <strong>{applicationConfig.name}</strong> apparaîtra sur votre écran d’accueil et fonctionnera même hors ligne.</li>
               </ol>
             )}
 

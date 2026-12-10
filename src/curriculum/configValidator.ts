@@ -825,3 +825,32 @@ export function validateConfigurationStack(
     issues: [],
   };
 }
+
+function loadBundledApplicationConfig(): ValidatedApplicationConfig {
+  const result = validateApplicationConfig(DEFAULT_APPLICATION_CONFIG_SOURCE);
+  if (!result.valid) {
+    const details = result.issues.map((i) => `${i.code}@${i.path}: ${i.message}`).join(' | ');
+    const message = `[AlifConfig] Bundled application.json failed validation: ${details}`;
+    console.error(message);
+    throw new Error(message);
+  }
+  return result.data;
+}
+
+function loadBundledLanguageConfig(): ValidatedLanguageConfig {
+  const result = validateLanguageConfig(DEFAULT_ARABIC_LANGUAGE_CONFIG_SOURCE);
+  if (!result.valid) {
+    const details = result.issues.map((i) => `${i.code}@${i.path}: ${i.message}`).join(' | ');
+    const message = `[AlifConfig] Bundled language.json failed validation: ${details}`;
+    console.error(message);
+    throw new Error(message);
+  }
+  return result.data;
+}
+
+/**
+ * Validated singleton runtime configurations (computed once at module load, zero network I/O,
+ * zero React dependency, shared by both React contexts and non-React utility services).
+ */
+export const DEFAULT_APPLICATION_CONFIG: ValidatedApplicationConfig = loadBundledApplicationConfig();
+export const DEFAULT_ACTIVE_LANGUAGE: ValidatedLanguageConfig = loadBundledLanguageConfig();

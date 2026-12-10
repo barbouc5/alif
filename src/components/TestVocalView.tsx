@@ -100,7 +100,10 @@ function nowMs(): number {
 }
 
 export const TestVocalView: React.FC = () => {
-  const { activeCurriculum } = useCurriculum();
+  const { activeCurriculum, activeLanguage } = useCurriculum();
+  const fontClass = activeLanguage.typography.fontClass;
+  const readingDir = activeLanguage.readingDirection;
+  const speechRecognitionLocale = activeLanguage.audio.speechRecognitionLocale;
   const { progress, awardStars, markLetterMastered } = useProgress();
   const audioConfig = useAudioConfig();
 
@@ -1250,7 +1253,7 @@ export const TestVocalView: React.FC = () => {
 
     // Optional browser speech recognition ONLY in Online mode with explicit parental consent
     if (isOnlineMode && voiceConsentGranted) {
-      const recognition = createOptionalArabicSpeechRecognition();
+      const recognition = createOptionalArabicSpeechRecognition(speechRecognitionLocale);
       if (recognition) {
         recognitionRef.current = recognition;
         recognition.onresult = (ev) => {
@@ -1273,7 +1276,14 @@ export const TestVocalView: React.FC = () => {
     stopTimeoutRef.current = window.setTimeout(() => {
       stopRecordingAndAnalyze();
     }, MAX_RECORDING_MS);
-  }, [emitVocalDiag, isOnlineMode, phase, stopRecordingAndAnalyze, voiceConsentGranted]);
+  }, [
+    emitVocalDiag,
+    isOnlineMode,
+    phase,
+    speechRecognitionLocale,
+    stopRecordingAndAnalyze,
+    voiceConsentGranted,
+  ]);
 
   const handleMicToggle = () => {
     if (!micApiAvailable || (isOnlineMode && !voiceConsentGranted)) return;
@@ -1388,7 +1398,10 @@ export const TestVocalView: React.FC = () => {
             <span>
               Choisir ({safeSelectedIndex + 1}/{letters.length})
             </span>
-            <span className="font-arabic text-base leading-none text-[#B45309]" dir="rtl">
+            <span
+              className={`${fontClass} text-base leading-none text-[#B45309]`}
+              dir={readingDir}
+            >
               {activeLetter.letter}
             </span>
           </button>
@@ -1440,8 +1453,8 @@ export const TestVocalView: React.FC = () => {
               aria-label={`Écouter ${activeLetter.nameFr}`}
             >
               <span
-                className="font-arabic text-7xl sm:text-8xl font-bold text-[#0F172A] leading-none"
-                dir="rtl"
+                className={`${fontClass} text-7xl sm:text-8xl font-bold text-[#0F172A] leading-none`}
+                dir={readingDir}
               >
                 {activeLetter.letter}
               </span>
@@ -1452,7 +1465,7 @@ export const TestVocalView: React.FC = () => {
                 <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A]">
                   {activeLetter.nameFr}
                 </h2>
-                <span className="font-arabic text-2xl font-bold text-[#0284C7]" dir="rtl">
+                <span className={`${fontClass} text-2xl font-bold text-[#0284C7]`} dir={readingDir}>
                   {activeLetter.arabicName}
                 </span>
               </div>

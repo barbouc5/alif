@@ -4,6 +4,7 @@ import { GameId } from './HomeView';
 import { SafeImage } from './SafeImage';
 import { StoryIllustration } from './StoryIllustration';
 import { ActivityStage } from './ui/ActivityStage';
+import { useCurriculum } from '../curriculum/CurriculumContext';
 
 interface MiniGamesHubProps {
   onStartGame: (
@@ -13,6 +14,10 @@ interface MiniGamesHubProps {
 }
 
 export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({ onStartGame }) => {
+  const { activeLanguage } = useCurriculum();
+  const fontClass = activeLanguage.typography.fontClass;
+  const readingDir = activeLanguage.readingDirection;
+  const writingDir = activeLanguage.writingDirection;
   const games: Array<{
     key: string;
     id: GameId;
@@ -101,11 +106,11 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({ onStartGame }) => {
                       fallbackLabel={game.title}
                     />
                   ) : game.id === 'alphabet-order' ? (
-                    <div className="flex items-center gap-1.5 px-3" dir="rtl">
+                    <div className="flex items-center gap-1.5 px-3" dir={readingDir}>
                       {['أ', 'ب', 'ت', 'ث'].map((glyph, idx) => (
                         <span
                           key={glyph}
-                          className={`w-10 h-11 rounded-xl border flex items-center justify-center font-arabic text-xl font-bold ${
+                          className={`w-10 h-11 rounded-xl border flex items-center justify-center ${fontClass} text-xl font-bold ${
                             idx < 2
                               ? 'bg-[#ECFDF5] border-[#10B981] text-[#047857]'
                               : 'bg-white border-[#CBD5E1] text-[#0F172A]'
@@ -116,15 +121,18 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({ onStartGame }) => {
                       ))}
                     </div>
                   ) : game.id === 'draw-word' ? (
-                    <div className="flex items-center gap-2 px-3" dir="rtl">
+                    <div className="flex items-center gap-2 px-3" dir={writingDir}>
                       <span className="w-10 h-11 rounded-xl border-2 border-dashed border-[#0284C7] bg-[#E0F2FE]/60 flex items-center justify-center text-[#0284C7]">
                         <PenTool className="w-4 h-4" />
                       </span>
-                      <span className="font-arabic text-3xl font-bold text-[#0F172A]">سَد</span>
+                      <span className={`${fontClass} text-3xl font-bold text-[#0F172A]`}>سَد</span>
                     </div>
                   ) : (
                     <div className="flex items-center gap-3">
-                      <div className="w-16 h-20 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center font-arabic text-2xl font-bold text-[#0284C7]">
+                      <div
+                        dir={readingDir}
+                        className={`w-16 h-20 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center ${fontClass} text-2xl font-bold text-[#0284C7]`}
+                      >
                         نَجْم
                       </div>
                       <div className="w-16 h-20 rounded-xl bg-white border border-[#CBD5E1] flex flex-col items-center justify-center">

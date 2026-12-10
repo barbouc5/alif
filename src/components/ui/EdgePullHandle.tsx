@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { GripHorizontal, GripVertical } from 'lucide-react';
+import { useCurriculum } from '../../curriculum/CurriculumContext';
 
 interface EdgePullHandleProps {
   isVisible: boolean;
@@ -22,6 +23,7 @@ export const EdgePullHandle: React.FC<EdgePullHandleProps> = ({
   ariaLabel,
   accentColorClass = 'text-[#38BDF8]',
 }) => {
+  const { activeLanguage } = useCurriculum();
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
 
   if (!isVisible) return null;
@@ -66,7 +68,10 @@ export const EdgePullHandle: React.FC<EdgePullHandleProps> = ({
       {icon}
       <span>{label}</span>
       {badgeGlyph && (
-        <span className="font-arabic text-base leading-none text-[#FDE68A]" dir="rtl">
+        <span
+          className={`${activeLanguage.typography.fontClass} text-base leading-none text-[#FDE68A]`}
+          dir={activeLanguage.readingDirection}
+        >
           {badgeGlyph}
         </span>
       )}

@@ -32,7 +32,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
     setSchoolLevelId,
     resetProgress,
   } = useProgress();
-  const { activeCurriculum, availableCurricula } = useCurriculum();
+  const { activeCurriculum, availableCurricula, applicationConfig } = useCurriculum();
   const [confirmReset, setConfirmReset] = useState(false);
   const rank = getExplorerRank(progress.totalEarnedStars);
 
@@ -194,7 +194,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
           <div className="min-w-0">
             <h3 className="text-sm font-bold text-[#0F172A]">Application tablette</h3>
             <p className="text-xs text-[#64748B]">
-              Installer Alif sur l’écran d’accueil
+              Installer {applicationConfig.name} sur l’écran d’accueil
             </p>
           </div>
           <PWAInstallButton variant="primary" />

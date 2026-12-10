@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { ARABIC_LETTERS, ArabicLetter } from '../../data/arabicCurriculum';
+import { useCurriculum } from '../../curriculum/CurriculumContext';
 
 type LetterFilter = 'all' | 'todo' | 'done';
 
@@ -19,6 +20,7 @@ export const LetterPickerGrid: React.FC<LetterPickerGridProps> = ({
   showFilterTabs = false,
   letters = ARABIC_LETTERS,
 }) => {
+  const { activeLanguage } = useCurriculum();
   const [filter, setFilter] = useState<LetterFilter>('all');
 
   const items = useMemo(() => {
@@ -64,7 +66,7 @@ export const LetterPickerGrid: React.FC<LetterPickerGridProps> = ({
           Aucune lettre dans cette catégorie.
         </div>
       ) : (
-        <div className="grid grid-cols-4 gap-2" dir="rtl">
+        <div className="grid grid-cols-4 gap-2" dir={activeLanguage.readingDirection}>
           {items.map(({ letter, index }) => {
             const isSelected = letter.id === selectedId;
             const isCompleted = completedIds.includes(letter.id);
@@ -81,7 +83,7 @@ export const LetterPickerGrid: React.FC<LetterPickerGridProps> = ({
                     : 'bg-[#F8FAFC] border-[#CBD5E1] hover:bg-[#EEF2F6] text-[#0F172A]'
                 }`}
               >
-                <span className="font-arabic text-2xl font-bold leading-none mb-0.5">
+                <span className={`${activeLanguage.typography.fontClass} text-2xl font-bold leading-none mb-0.5`}>
                   {letter.letter}
                 </span>
                 <span className="text-[11px] font-semibold truncate max-w-full" dir="ltr">

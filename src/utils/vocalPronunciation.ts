@@ -1,3 +1,4 @@
+import { DEFAULT_ACTIVE_LANGUAGE } from '../curriculum/configValidator.ts';
 import {
   type PronunciationStatus,
   evaluateTranscriptLocally,
@@ -97,7 +98,13 @@ export interface SpeechRecognitionLike {
   abort: () => void;
 }
 
-export function createOptionalArabicSpeechRecognition(): SpeechRecognitionLike | null {
+const DEFAULT_SPEECH_RECOGNITION_LOCALE: string =
+  DEFAULT_ACTIVE_LANGUAGE.audio.speechRecognitionLocale ??
+  DEFAULT_ACTIVE_LANGUAGE.audio.ttsLocale;
+
+export function createOptionalArabicSpeechRecognition(
+  speechLocale?: string
+): SpeechRecognitionLike | null {
   if (typeof window === 'undefined') return null;
   const win = window as unknown as {
     SpeechRecognition?: new () => SpeechRecognitionLike;
@@ -107,7 +114,7 @@ export function createOptionalArabicSpeechRecognition(): SpeechRecognitionLike |
   if (!Ctor) return null;
   try {
     const rec = new Ctor();
-    rec.lang = 'ar-SA';
+    rec.lang = speechLocale || DEFAULT_SPEECH_RECOGNITION_LOCALE;
     rec.interimResults = false;
     rec.maxAlternatives = 3;
     rec.continuous = false;

@@ -41,7 +41,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
   onBack,
 }) => {
   const { progress, awardStars, markLetterMastered, incrementGamesPlayed } = useProgress();
-  const { activeCurriculum } = useCurriculum();
+  const { activeCurriculum, activeLanguage } = useCurriculum();
 
   const config = useMemo(
     () => resolveCalligraphyConfig(activeCurriculum),
@@ -314,7 +314,10 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
                 className="absolute inset-0 flex items-center justify-center pointer-events-none select-none"
                 aria-hidden="true"
               >
-                <span className="font-arabic text-[180px] sm:text-[220px] leading-none text-[#CBD5E1]/55">
+                <span
+                  dir={activeLanguage.writingDirection}
+                  className={`${activeLanguage.typography.fontClass} text-[180px] sm:text-[220px] leading-none text-[#CBD5E1]/55`}
+                >
                   {currentLetter.letter}
                 </span>
               </div>

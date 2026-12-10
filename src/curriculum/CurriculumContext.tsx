@@ -1,9 +1,7 @@
 import React, { createContext, useContext, useMemo } from 'react';
 import {
-  DEFAULT_APPLICATION_CONFIG_SOURCE,
-  DEFAULT_ARABIC_LANGUAGE_CONFIG_SOURCE,
-  validateApplicationConfig,
-  validateLanguageConfig,
+  DEFAULT_ACTIVE_LANGUAGE,
+  DEFAULT_APPLICATION_CONFIG,
 } from './configValidator';
 import {
   CurriculumManager,
@@ -28,34 +26,8 @@ import {
   ValidatedLanguageConfig,
 } from './types';
 
-function loadBundledApplicationConfig(): ValidatedApplicationConfig {
-  const result = validateApplicationConfig(DEFAULT_APPLICATION_CONFIG_SOURCE);
-  if (!result.valid) {
-    const details = result.issues.map((i) => `${i.code}@${i.path}: ${i.message}`).join(' | ');
-    const message = `[AlifConfig] Bundled application.json failed validation: ${details}`;
-    console.error(message);
-    throw new Error(message);
-  }
-  return result.data;
-}
+export { DEFAULT_ACTIVE_LANGUAGE, DEFAULT_APPLICATION_CONFIG };
 
-function loadBundledLanguageConfig(): ValidatedLanguageConfig {
-  const result = validateLanguageConfig(DEFAULT_ARABIC_LANGUAGE_CONFIG_SOURCE);
-  if (!result.valid) {
-    const details = result.issues.map((i) => `${i.code}@${i.path}: ${i.message}`).join(' | ');
-    const message = `[AlifConfig] Bundled language.json failed validation: ${details}`;
-    console.error(message);
-    throw new Error(message);
-  }
-  return result.data;
-}
-
-/**
- * Validated singleton runtime configurations (computed once at module load, zero network I/O,
- * zero per-render JSON parsing or re-validation).
- */
-export const DEFAULT_APPLICATION_CONFIG: ValidatedApplicationConfig = loadBundledApplicationConfig();
-export const DEFAULT_ACTIVE_LANGUAGE: ValidatedLanguageConfig = loadBundledLanguageConfig();
 const DEFAULT_LANGUAGE_RESOLUTION: LinguisticAdapterResolution =
   resolveLinguisticAdapter(DEFAULT_ACTIVE_LANGUAGE);
 

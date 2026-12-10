@@ -1,5 +1,6 @@
 import React from 'react';
 import { LogOut, Play, Power, X } from 'lucide-react';
+import { useCurriculum } from '../../curriculum/CurriculumContext';
 
 interface ExitAppModalProps {
   mode: 'confirm' | 'closed' | null;
@@ -14,6 +15,7 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
   onConfirmExit,
   onReopen,
 }) => {
+  const { applicationConfig } = useCurriculum();
   if (!mode) return null;
 
   if (mode === 'closed') {
@@ -27,7 +29,7 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
         <div className="w-full max-w-sm bg-white border border-[#E2E8F0] rounded-3xl shadow-xl p-6 flex flex-col items-center gap-4">
           <img
             src="/alif-mba-icon-192.png"
-            alt="Alif"
+            alt={applicationConfig.name}
             className="w-20 h-20 rounded-2xl shadow-md object-cover"
           />
           <div className="space-y-1.5">
@@ -48,7 +50,7 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
             className="w-full min-h-[50px] px-5 py-3 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-colors active:scale-[0.98]"
           >
             <Play className="w-4 h-4 fill-current shrink-0" />
-            <span>Rouvrir Alif</span>
+            <span>Rouvrir {applicationConfig.name}</span>
           </button>
         </div>
       </div>
@@ -79,7 +81,7 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
         <div className="relative">
           <img
             src="/alif-mba-icon-192.png"
-            alt="Alif"
+            alt={applicationConfig.name}
             className="w-16 h-16 rounded-2xl shadow-sm object-cover"
           />
           <span className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-[#FEF2F2] border-2 border-white text-[#DC2626] flex items-center justify-center shadow-sm">
@@ -92,7 +94,7 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
             id="exit-confirm-title"
             className="font-display text-xl font-bold text-[#0F172A]"
           >
-            Quitter Alif ?
+            Quitter {applicationConfig.name} ?
           </h2>
           <p className="text-sm text-[#475569]">
             Ta progression et tes étoiles sont bien enregistrées.

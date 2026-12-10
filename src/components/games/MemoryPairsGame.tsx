@@ -112,7 +112,9 @@ function createDeck(
 
 export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
   const { progress, awardStars, incrementGamesPlayed } = useProgress();
-  const { activeCurriculum } = useCurriculum();
+  const { activeCurriculum, activeLanguage } = useCurriculum();
+  const fontClass = activeLanguage.typography.fontClass;
+  const readingDir = activeLanguage.readingDirection;
   const audioConfig = useAudioConfig();
 
   const config = useMemo(
@@ -349,12 +351,18 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
                 }`}
               >
                 {!isRevealed ? (
-                  <span className="font-arabic text-3xl sm:text-4xl opacity-90" aria-label="Carte cachée">
+                  <span
+                    className={`${fontClass} text-3xl sm:text-4xl opacity-90`}
+                    aria-label="Carte cachée"
+                  >
                     ؟
                   </span>
                 ) : card.kind === 'arabic' ? (
                   <div className="flex flex-col items-center gap-0.5">
-                    <span className="font-arabic text-2xl sm:text-3xl font-bold leading-tight" dir="rtl">
+                    <span
+                      className={`${fontClass} text-2xl sm:text-3xl font-bold leading-tight`}
+                      dir={readingDir}
+                    >
                       {card.entry.arabicWord}
                     </span>
                     {card.entry.translit && (
@@ -393,7 +401,10 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
       >
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-4">
-            <div className="h-22 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center font-arabic text-2xl font-bold text-[#0284C7]">
+            <div
+              dir={readingDir}
+              className={`h-22 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center ${fontClass} text-2xl font-bold text-[#0284C7]`}
+            >
               قَمَر
             </div>
             <div className="h-22 rounded-xl bg-white border border-[#CBD5E1] flex flex-col items-center justify-center p-2">

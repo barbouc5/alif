@@ -124,7 +124,9 @@ function drawStrokeOnContext(ctx: CanvasRenderingContext2D, stroke: DrawingStrok
 
 export const DrawAnimalsView: React.FC = () => {
   const { progress, awardStars, markLetterMastered, incrementGamesPlayed } = useProgress();
-  const { activeCurriculum } = useCurriculum();
+  const { activeCurriculum, activeLanguage, linguisticAdapter } = useCurriculum();
+  const fontClass = activeLanguage.typography.fontClass;
+  const readingDir = activeLanguage.readingDirection;
   const audioConfig = useAudioConfig();
 
   const config = useMemo(
@@ -245,8 +247,11 @@ export const DrawAnimalsView: React.FC = () => {
   const prevDrawingKeyRef = useRef<string>(drawingIdentityKey);
 
   const highlightedClusters = useMemo(
-    () => splitArabicWordForHighlight(currentSuggestion.arabicWord, selectedLetter.letter),
-    [currentSuggestion.arabicWord, selectedLetter.letter]
+    () =>
+      linguisticAdapter
+        ? linguisticAdapter.segmentWord(currentSuggestion.arabicWord, selectedLetter.letter)
+        : splitArabicWordForHighlight(currentSuggestion.arabicWord, selectedLetter.letter),
+    [linguisticAdapter, currentSuggestion.arabicWord, selectedLetter.letter]
   );
 
   const startsWithLetter = Boolean(highlightedClusters[0]?.isTarget);
@@ -618,7 +623,10 @@ export const DrawAnimalsView: React.FC = () => {
             className="min-h-[44px] px-2.5 sm:px-3 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <LayoutGrid className="w-3.5 h-3.5 text-[#0284C7] shrink-0" />
-            <span className="font-arabic text-base leading-none text-[#B45309]" dir="rtl">
+            <span
+              className={`${fontClass} text-base leading-none text-[#B45309]`}
+              dir={readingDir}
+            >
               {selectedLetter.letter}
             </span>
           </button>
@@ -685,8 +693,8 @@ export const DrawAnimalsView: React.FC = () => {
               {currentSuggestion.french}
             </span>
             <span
-              className="font-arabic text-xl sm:text-2xl font-bold text-[#0F172A]/85 shrink-0"
-              dir="rtl"
+              className={`${fontClass} text-xl sm:text-2xl font-bold text-[#0F172A]/85 shrink-0`}
+              dir={readingDir}
             >
               {highlightedClusters.map((part, idx) => (
                 <span
@@ -817,7 +825,8 @@ export const DrawAnimalsView: React.FC = () => {
                         style: 'letter',
                       })
                     }
-                    className="w-12 h-12 rounded-xl bg-white border-2 border-[#F59E0B] flex items-center justify-center font-arabic text-3xl font-bold text-[#B45309] shrink-0"
+                    className={`w-12 h-12 rounded-xl bg-white border-2 border-[#F59E0B] flex items-center justify-center ${fontClass} text-3xl font-bold text-[#B45309] shrink-0`}
+                    dir={readingDir}
                   >
                     {selectedLetter.letter}
                   </button>
@@ -1009,7 +1018,10 @@ export const DrawAnimalsView: React.FC = () => {
                     </div>
                   ) : null}
                 </div>
-                <div className="font-arabic text-3xl sm:text-4xl font-bold text-[#0F172A] shrink-0" dir="rtl">
+                <div
+                  className={`${fontClass} text-3xl sm:text-4xl font-bold text-[#0F172A] shrink-0`}
+                  dir={readingDir}
+                >
                   {highlightedClusters.map((part, idx) => (
                     <span
                       key={idx}

@@ -44,7 +44,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onOpenSettings,
 }) => {
   const { progress } = useProgress();
-  const { activeCurriculum } = useCurriculum();
+  const { activeCurriculum, applicationConfig } = useCurriculum();
   const audioConfig = useAudioConfig();
   const effectiveAudioMode = getEffectiveAudioMode(audioConfig);
   const homeAudioLabel = getHomeAudioLabel(audioConfig);
@@ -193,7 +193,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               src="/assets/home/hero-lion.webp"
               alt="Le lion souriant d'Alif avec son écharpe bleue, son livre ouvert sur la lettre Alif et sa lanterne magique"
               className="w-full h-full object-cover object-[center_28%]"
-              fallbackLabel="Alif"
+              fallbackLabel={applicationConfig.name}
             />
           </div>
         </section>

@@ -83,7 +83,10 @@ function getChoiceGridClassName(optionCount: number): string {
 
 export const NumbersView: React.FC = () => {
   const { progress, awardStars, incrementGamesPlayed, setNumbersLevel } = useProgress();
-  const { activeCurriculum } = useCurriculum();
+  const { activeCurriculum, activeLanguage } = useCurriculum();
+  const fontClass = activeLanguage.typography.fontClass;
+  const readingDir = activeLanguage.readingDirection;
+  const ttsLocale = activeLanguage.audio.ttsLocale;
 
   const numbersConfig = useMemo(
     () => resolveNumbersActivityConfig(activeCurriculum, getLoadedAudioCatalog()),
@@ -168,19 +171,22 @@ export const NumbersView: React.FC = () => {
     return inRange ?? levelNumbers[0];
   }, [levelNumbers, recognizeTarget]);
 
-  const fallbackToWebSpeech = useCallback((item: ArabicNumberItem) => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(item.arabicName);
-        utter.lang = 'ar-SA';
-        utter.rate = 0.85;
-        window.speechSynthesis.speak(utter);
-      } catch {
-        // Ignore speech synthesis failures on restricted WebViews
+  const fallbackToWebSpeech = useCallback(
+    (item: ArabicNumberItem) => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(item.arabicName);
+          utter.lang = ttsLocale;
+          utter.rate = 0.85;
+          window.speechSynthesis.speak(utter);
+        } catch {
+          // Ignore speech synthesis failures on restricted WebViews
+        }
       }
-    }
-  }, []);
+    },
+    [ttsLocale]
+  );
 
   const speakNumberItem = useCallback(
     (item: ArabicNumberItem) => {
@@ -602,8 +608,8 @@ export const NumbersView: React.FC = () => {
                     {selectedItem.display}
                   </span>
                   <span
-                    dir="rtl"
-                    className="font-arabic text-3xl sm:text-4xl font-bold text-[#0369A1] leading-snug"
+                    dir={readingDir}
+                    className={`${fontClass} text-3xl sm:text-4xl font-bold text-[#0369A1] leading-snug`}
                   >
                     {selectedItem.arabicName}
                   </span>
@@ -685,8 +691,8 @@ export const NumbersView: React.FC = () => {
                   {recognizeRevealed && (
                     <div className="mt-2 flex flex-col items-center gap-2">
                       <span
-                        dir="rtl"
-                        className="font-arabic text-3xl sm:text-4xl font-bold text-[#0369A1]"
+                        dir={readingDir}
+                        className={`${fontClass} text-3xl sm:text-4xl font-bold text-[#0369A1]`}
                       >
                         {effectiveRecognizeTarget.arabicName}
                       </span>
@@ -819,8 +825,8 @@ export const NumbersView: React.FC = () => {
                     {listenQuestion.solved && (
                       <>
                         <span
-                          dir="rtl"
-                          className="font-arabic text-2xl sm:text-3xl font-bold text-[#0F172A]"
+                          dir={readingDir}
+                          className={`${fontClass} text-2xl sm:text-3xl font-bold text-[#0F172A]`}
                         >
                           {listenQuestion.target.arabicName}
                         </span>
@@ -923,8 +929,8 @@ export const NumbersView: React.FC = () => {
                     {countQuestion.solved && (
                       <div className="inline-flex items-center gap-2.5">
                         <span
-                          dir="rtl"
-                          className="font-arabic text-2xl sm:text-3xl font-bold text-[#0F172A]"
+                          dir={readingDir}
+                          className={`${fontClass} text-2xl sm:text-3xl font-bold text-[#0F172A]`}
                         >
                           {countQuestion.target.arabicName}
                         </span>

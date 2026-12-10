@@ -70,7 +70,9 @@ const ClosedChestBadge: React.FC = () => (
 );
 
 export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) => {
-  const { activeCurriculum } = useCurriculum();
+  const { activeCurriculum, activeLanguage } = useCurriculum();
+  const fontClass = activeLanguage.typography.fontClass;
+  const readingDir = activeLanguage.readingDirection;
   const { progress, awardStars, incrementGamesPlayed } = useProgress();
   const audioConfig = useAudioConfig();
 
@@ -656,7 +658,10 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
                     customOutline={slot.entry.customOutline}
                     className="w-9 h-9"
                   />
-                  <span className="font-arabic text-base font-bold text-[#0F172A]" dir="rtl">
+                  <span
+                    className={`${fontClass} text-base font-bold text-[#0F172A]`}
+                    dir={readingDir}
+                  >
                     {slot.entry.arabicWord}
                   </span>
                   <span className="text-[11px] font-bold text-[#D97706] tabular-nums">
@@ -776,8 +781,8 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
                     {slot.solved ? (
                       <div className="w-full min-h-[38px] px-2 py-1 rounded-xl bg-white border border-[#A7F3D0] flex items-center justify-center gap-1.5">
                         <span
-                          className="font-arabic text-xl sm:text-2xl font-bold text-[#065F46] leading-tight"
-                          dir="rtl"
+                          className={`${fontClass} text-xl sm:text-2xl font-bold text-[#065F46] leading-tight`}
+                          dir={readingDir}
                         >
                           {slot.entry.arabicWord}
                         </span>
@@ -865,8 +870,8 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
                     </button>
 
                     <span
-                      className="flex-1 text-center font-arabic text-2xl sm:text-[28px] font-bold text-[#0F172A] leading-tight"
-                      dir="rtl"
+                      className={`flex-1 text-center ${fontClass} text-2xl sm:text-[28px] font-bold text-[#0F172A] leading-tight`}
+                      dir={readingDir}
                     >
                       {slot.entry.arabicWord}
                     </span>
@@ -893,7 +898,10 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
           }}
         >
           <div className="min-w-[144px] px-4 py-2.5 rounded-2xl bg-[#FFFBEB] border-2 border-[#D97706] shadow-lg text-center">
-            <span className="font-arabic text-2xl sm:text-3xl font-bold text-[#0F172A]" dir="rtl">
+            <span
+              className={`${fontClass} text-2xl sm:text-3xl font-bold text-[#0F172A]`}
+              dir={readingDir}
+            >
               {dragState.arabicWord}
             </span>
           </div>

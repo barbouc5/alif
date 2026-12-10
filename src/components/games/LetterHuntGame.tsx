@@ -23,6 +23,7 @@ import {
   getLocalMp3WordsForLetter,
   normalizeArabicKey,
 } from '../../utils/alifWordBank';
+import type { LanguageCapabilities } from '../../curriculum/types';
 import { requestLetterEnrichment } from '../../utils/dynamicEnrichmentService';
 import {
   fetchNextPedagogicalWord,
@@ -81,9 +82,10 @@ function buildWordStageQuestion(
   wordEntry: AlifWordEntry,
   manifest: AudioManifest | null,
   allowedLetters: readonly ArabicLetter[],
-  choicesCount: number
+  choicesCount: number,
+  normalizeKey: (input: string) => string = normalizeArabicKey
 ): RoundQuestion {
-  const targetNorm = normalizeArabicKey(wordEntry.arabicWord);
+  const targetNorm = normalizeKey(wordEntry.arabicWord);
   const distractorLimit = Math.max(1, choicesCount - 1);
   const distractorLetters = shuffleArray(allowedLetters.filter((l) => l.id !== target.id));
   const distractorTiles: OptionTile[] = [];
@@ -93,9 +95,9 @@ function buildWordStageQuestion(
     if (distractorTiles.length >= distractorLimit) break;
     const pool = getLocalMp3WordsForLetter(letter, manifest);
     const picked =
-      pool.find((w) => !usedNorms.has(normalizeArabicKey(w.arabicWord))) || pool[0];
+      pool.find((w) => !usedNorms.has(normalizeKey(w.arabicWord))) || pool[0];
     if (!picked) continue;
-    const norm = normalizeArabicKey(picked.arabicWord);
+    const norm = normalizeKey(picked.arabicWord);
     if (usedNorms.has(norm)) continue;
     usedNorms.add(norm);
     distractorTiles.push({
@@ -130,7 +132,9 @@ function buildWordStageQuestion(
 function buildQuestions(
   chapterFilter: number | 'all',
   manifest: AudioManifest | null,
-  config: ResolvedLetterHuntConfig
+  config: ResolvedLetterHuntConfig,
+  capabilities: Pick<LanguageCapabilities, 'shortVowelDiacritics' | 'contextualForms'>,
+  normalizeKey: (input: string) => string = normalizeArabicKey
 ): RoundQuestion[] {
   const allowedLetters = config.letters;
   const totalRounds = config.questionsPerSession;
@@ -168,48 +172,56 @@ function buildQuestions(
         speechStyle: 'letter',
         getGlyph: (l) => l.letter,
       },
-      {
-        heading: `« ${target.nameFr} » + Fatha`,
-        detail: 'Voyelle courte [a] au-dessus',
-        spoken: target.vowels.fatha,
-        speechStyle: 'vowel',
-        getGlyph: (l) => l.vowels.fatha,
-      },
-      {
-        heading: `« ${target.nameFr} » + Kasra`,
-        detail: 'Voyelle courte [i] en dessous',
-        spoken: target.vowels.kasra,
-        speechStyle: 'vowel',
-        getGlyph: (l) => l.vowels.kasra,
-      },
-      {
-        heading: `« ${target.nameFr} » + Damma`,
-        detail: 'Voyelle courte [ou] en boucle',
-        spoken: target.vowels.damma,
-        speechStyle: 'vowel',
-        getGlyph: (l) => l.vowels.damma,
-      },
-      {
-        heading: `« ${target.nameFr} » au début`,
-        detail: 'Forme initiale du mot',
-        spoken: target.arabicName,
-        speechStyle: 'letter',
-        getGlyph: (l) => l.forms.initial,
-      },
-      {
-        heading: `« ${target.nameFr} » au milieu`,
-        detail: 'Forme médiane du mot',
-        spoken: target.arabicName,
-        speechStyle: 'letter',
-        getGlyph: (l) => l.forms.medial,
-      },
-      {
-        heading: `« ${target.nameFr} » à la fin`,
-        detail: 'Forme finale du mot',
-        spoken: target.arabicName,
-        speechStyle: 'letter',
-        getGlyph: (l) => l.forms.final,
-      },
+      ...(capabilities.shortVowelDiacritics
+        ? [
+            {
+              heading: `« ${target.nameFr} » + Fatha`,
+              detail: 'Voyelle courte [a] au-dessus',
+              spoken: target.vowels.fatha,
+              speechStyle: 'vowel' as const,
+              getGlyph: (l: ArabicLetter) => l.vowels.fatha,
+            },
+            {
+              heading: `« ${target.nameFr} » + Kasra`,
+              detail: 'Voyelle courte [i] en dessous',
+              spoken: target.vowels.kasra,
+              speechStyle: 'vowel' as const,
+              getGlyph: (l: ArabicLetter) => l.vowels.kasra,
+            },
+            {
+              heading: `« ${target.nameFr} » + Damma`,
+              detail: 'Voyelle courte [ou] en boucle',
+              spoken: target.vowels.damma,
+              speechStyle: 'vowel' as const,
+              getGlyph: (l: ArabicLetter) => l.vowels.damma,
+            },
+          ]
+        : []),
+      ...(capabilities.contextualForms
+        ? [
+            {
+              heading: `« ${target.nameFr} » au début`,
+              detail: 'Forme initiale du mot',
+              spoken: target.arabicName,
+              speechStyle: 'letter' as const,
+              getGlyph: (l: ArabicLetter) => l.forms.initial,
+            },
+            {
+              heading: `« ${target.nameFr} » au milieu`,
+              detail: 'Forme médiane du mot',
+              spoken: target.arabicName,
+              speechStyle: 'letter' as const,
+              getGlyph: (l: ArabicLetter) => l.forms.medial,
+            },
+            {
+              heading: `« ${target.nameFr} » à la fin`,
+              detail: 'Forme finale du mot',
+              spoken: target.arabicName,
+              speechStyle: 'letter' as const,
+              getGlyph: (l: ArabicLetter) => l.forms.final,
+            },
+          ]
+        : []),
     ];
 
     const staticQuestions: RoundQuestion[] = stages.map((stage, idx) => {
@@ -248,7 +260,14 @@ function buildQuestions(
 
     const allChapterQuestions = [
       ...staticQuestions,
-      buildWordStageQuestion(target, dynamicWord, manifest, allowedLetters, config.choicesCount),
+      buildWordStageQuestion(
+        target,
+        dynamicWord,
+        manifest,
+        allowedLetters,
+        config.choicesCount,
+        normalizeKey
+      ),
     ];
     if (totalRounds <= allChapterQuestions.length) {
       return allChapterQuestions.slice(0, totalRounds);
@@ -311,7 +330,10 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   onBack,
 }) => {
   const { progress, awardStars, markLetterMastered, incrementGamesPlayed } = useProgress();
-  const { activeCurriculum } = useCurriculum();
+  const { activeCurriculum, activeLanguage, linguisticAdapter } = useCurriculum();
+  const fontClass = activeLanguage.typography.fontClass;
+  const readingDir = activeLanguage.readingDirection;
+  const normalizeSearchKey = linguisticAdapter?.normalizeSearchKey ?? normalizeArabicKey;
   const audioConfig = useAudioConfig();
 
   const config = useMemo(
@@ -353,7 +375,13 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   );
   const [phase, setPhase] = useState<GamePhase>('PLAYING');
   const [questions, setQuestions] = useState<RoundQuestion[]>(() =>
-    buildQuestions(normalizeChapterFilter(initialChapter), null, config)
+    buildQuestions(
+      normalizeChapterFilter(initialChapter),
+      null,
+      config,
+      activeLanguage.capabilities,
+      normalizeSearchKey
+    )
   );
   const [roundIdx, setRoundIdx] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
@@ -412,7 +440,13 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       stopSpeech();
 
       const safeFilter = normalizeChapterFilter(targetFilter);
-      const built = buildQuestions(safeFilter, manifest, config);
+      const built = buildQuestions(
+        safeFilter,
+        manifest,
+        config,
+        activeLanguage.capabilities,
+        normalizeSearchKey
+      );
       setChapterFilter(safeFilter);
       setQuestions(built);
       setRoundIdx(0);
@@ -427,7 +461,14 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
         speakQuestion(built[0]);
       }
     },
-    [config, manifest, normalizeChapterFilter, speakQuestion]
+    [
+      activeLanguage.capabilities,
+      config,
+      manifest,
+      normalizeChapterFilter,
+      normalizeSearchKey,
+      speakQuestion,
+    ]
   );
 
   useEffect(() => {
@@ -506,7 +547,8 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
           word,
           manifest,
           config.letters,
-          config.choicesCount
+          config.choicesCount,
+          normalizeSearchKey
         );
         setQuestions((prev) =>
           prev.map((q, i) => (i === roundIdxAtRequest ? refreshedQuestion : q))
@@ -797,10 +839,10 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                       }`}
                     >
                       <span
-                        className={`font-arabic leading-none mb-1.5 ${
+                        className={`${fontClass} leading-none mb-1.5 ${
                           isWord ? 'text-3xl sm:text-4xl' : 'text-5xl sm:text-6xl'
                         }`}
-                        dir="rtl"
+                        dir={readingDir}
                       >
                         {opt.displayGlyph}
                       </span>
@@ -887,7 +929,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                 Tous les {availableChapters.length} chapitres (Défi mélangé)
               </button>
 
-              <div dir="rtl" className="grid grid-cols-4 gap-2">
+              <div dir={readingDir} className="grid grid-cols-4 gap-2">
                 {availableChapters.map((ch) => {
                   const active = chapterFilter === ch.id;
                   const mastered = progress.masteredLetterIds.includes(ch.letterId);
@@ -907,7 +949,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                           : 'bg-[#F8FAFC] text-[#0F172A] border-[#CBD5E1] hover:bg-[#EEF2F6]'
                       }`}
                     >
-                      <span className="font-arabic text-2xl font-bold leading-none mb-0.5">
+                      <span className={`${fontClass} text-2xl font-bold leading-none mb-0.5`}>
                         {ch.letter}
                       </span>
                       <span className="text-[10px] font-semibold tabular-nums" dir="ltr">

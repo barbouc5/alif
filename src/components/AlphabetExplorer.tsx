@@ -57,7 +57,9 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
   onPlayChapter,
 }) => {
   const { progress, markLetterMastered } = useProgress();
-  const { activeCurriculum } = useCurriculum();
+  const { activeCurriculum, activeLanguage, linguisticAdapter } = useCurriculum();
+  const fontClass = activeLanguage.typography.fontClass;
+  const readingDir = activeLanguage.readingDirection;
   const audioConfig = useAudioConfig();
 
   const config = useMemo(
@@ -293,8 +295,11 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
   };
 
   const wordParts = useMemo(
-    () => splitArabicWordForHighlight(activeWord.arabicWord, selectedLetter.letter),
-    [activeWord.arabicWord, selectedLetter.letter]
+    () =>
+      linguisticAdapter
+        ? linguisticAdapter.segmentWord(activeWord.arabicWord, selectedLetter.letter)
+        : splitArabicWordForHighlight(activeWord.arabicWord, selectedLetter.letter),
+    [linguisticAdapter, activeWord.arabicWord, selectedLetter.letter]
   );
 
   // In MP3 mode, disable Refresh if strictly no other local word exists for this letter
@@ -349,7 +354,10 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
           >
             <LayoutGrid className="w-4 h-4 text-[#0284C7] shrink-0" />
             <span className="hidden sm:inline">{letters.length} lettres</span>
-            <span className="font-arabic text-base leading-none text-[#B45309]" dir="rtl">
+            <span
+              className={`${fontClass} text-base leading-none text-[#B45309]`}
+              dir={readingDir}
+            >
               {selectedLetter.letter}
             </span>
           </button>
@@ -373,8 +381,8 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
                 className="min-h-[120px] bg-[#E0F2FE]/45 border-2 border-[#BAE6FD] hover:border-[#0284C7] rounded-2xl p-3 flex flex-col items-center justify-center transition-colors active:scale-[0.98]"
               >
                 <span
-                  className="font-arabic text-6xl sm:text-7xl text-[#0F172A] leading-none mb-1.5"
-                  dir="rtl"
+                  className={`${fontClass} text-6xl sm:text-7xl text-[#0F172A] leading-none mb-1.5`}
+                  dir={readingDir}
                 >
                   {selectedLetter.letter}
                 </span>
@@ -408,8 +416,8 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
                     className="w-11 h-11 sm:w-12 sm:h-12 mb-1.5 shrink-0"
                   />
                   <span
-                    className="font-arabic text-2xl sm:text-[26px] font-bold text-[#0F172A] leading-snug"
-                    dir="rtl"
+                    className={`${fontClass} text-2xl sm:text-[26px] font-bold text-[#0F172A] leading-snug`}
+                    dir={readingDir}
                   >
                     {wordParts.map((part, idx) =>
                       part.isTarget ? (
@@ -472,66 +480,70 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
 
           {/* Right Zone: Vowels + Forms + Direct Actions */}
           <div className="md:col-span-7 flex flex-col justify-between gap-2.5 sm:gap-3">
-            <div>
-              <p className="text-xs font-bold text-[#64748B] mb-1.5">
-                Voyelles (touche pour écouter)
-              </p>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { label: 'a · Fatha', glyph: selectedLetter.vowels.fatha },
-                  { label: 'i · Kasra', glyph: selectedLetter.vowels.kasra },
-                  { label: 'ou · Damma', glyph: selectedLetter.vowels.damma },
-                ].map((v) => (
-                  <button
-                    key={v.label}
-                    type="button"
-                    onClick={() =>
-                      speakArabicText(v.glyph, {
-                        enabled: progress.soundEnabled,
-                        style: 'vowel',
-                      })
-                    }
-                    className="min-h-[68px] sm:min-h-[76px] py-2 px-2 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#0284C7] text-center transition-colors active:scale-[0.98]"
-                  >
-                    <span
-                      className="block font-arabic text-3xl text-[#0F172A] leading-tight"
-                      dir="rtl"
+            {activeLanguage.capabilities.shortVowelDiacritics && (
+              <div>
+                <p className="text-xs font-bold text-[#64748B] mb-1.5">
+                  Voyelles (touche pour écouter)
+                </p>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { label: 'a · Fatha', glyph: selectedLetter.vowels.fatha },
+                    { label: 'i · Kasra', glyph: selectedLetter.vowels.kasra },
+                    { label: 'ou · Damma', glyph: selectedLetter.vowels.damma },
+                  ].map((v) => (
+                    <button
+                      key={v.label}
+                      type="button"
+                      onClick={() =>
+                        speakArabicText(v.glyph, {
+                          enabled: progress.soundEnabled,
+                          style: 'vowel',
+                        })
+                      }
+                      className="min-h-[68px] sm:min-h-[76px] py-2 px-2 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#0284C7] text-center transition-colors active:scale-[0.98]"
                     >
-                      {v.glyph}
-                    </span>
-                    <span className="block text-[11px] text-[#0369A1] font-semibold mt-0.5">
-                      {v.label}
-                    </span>
-                  </button>
-                ))}
+                      <span
+                        className={`block ${fontClass} text-3xl text-[#0F172A] leading-tight`}
+                        dir={readingDir}
+                      >
+                        {v.glyph}
+                      </span>
+                      <span className="block text-[11px] text-[#0369A1] font-semibold mt-0.5">
+                        {v.label}
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
-            <div>
-              <p className="text-xs font-bold text-[#64748B] mb-1.5">Formes dans un mot</p>
-              <div className="grid grid-cols-3 gap-2 text-center">
-                {[
-                  { label: 'Début', glyph: selectedLetter.forms.initial },
-                  { label: 'Milieu', glyph: selectedLetter.forms.medial },
-                  { label: 'Fin', glyph: selectedLetter.forms.final },
-                ].map((f) => (
-                  <div
-                    key={f.label}
-                    className="py-2 px-2 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]"
-                  >
-                    <span
-                      className="block font-arabic text-2xl text-[#0F172A]"
-                      dir="rtl"
+            {activeLanguage.capabilities.contextualForms && (
+              <div>
+                <p className="text-xs font-bold text-[#64748B] mb-1.5">Formes dans un mot</p>
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  {[
+                    { label: 'Début', glyph: selectedLetter.forms.initial },
+                    { label: 'Milieu', glyph: selectedLetter.forms.medial },
+                    { label: 'Fin', glyph: selectedLetter.forms.final },
+                  ].map((f) => (
+                    <div
+                      key={f.label}
+                      className="py-2 px-2 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]"
                     >
-                      {f.glyph}
-                    </span>
-                    <span className="block text-[11px] text-[#64748B] font-semibold">
-                      {f.label}
-                    </span>
-                  </div>
-                ))}
+                      <span
+                        className={`block ${fontClass} text-2xl text-[#0F172A]`}
+                        dir={readingDir}
+                      >
+                        {f.glyph}
+                      </span>
+                      <span className="block text-[11px] text-[#64748B] font-semibold">
+                        {f.label}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Child-Friendly Color-Coded Action Row */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-[#E2E8F0]">
