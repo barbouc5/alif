@@ -8,8 +8,11 @@ import {
   CurriculumStatus,
   CurriculumValidationIssue,
   CurriculumValidationResult,
+  DisciplineConfig,
+  DisciplineKind,
   KNOWN_ACTIVITY_IDS,
   KNOWN_CURRICULUM_STATUSES,
+  KNOWN_DISCIPLINE_KINDS,
   KNOWN_SCHOOL_LEVEL_IDS,
   SchoolLevelId,
   ValidatedCurriculum,
@@ -18,6 +21,8 @@ import {
 const SCHOOL_LEVEL_SET = new Set<string>(KNOWN_SCHOOL_LEVEL_IDS);
 const STATUS_SET = new Set<string>(KNOWN_CURRICULUM_STATUSES);
 const ACTIVITY_ID_SET = new Set<string>(KNOWN_ACTIVITY_IDS);
+const DISCIPLINE_KIND_SET = new Set<string>(KNOWN_DISCIPLINE_KINDS);
+const SAFE_IDENTIFIER_RE = /^[a-z0-9][a-z0-9._:-]{0,63}$/i;
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -45,6 +50,199 @@ export function isCurriculumStatus(value: unknown): value is CurriculumStatus {
 
 export function isActivityId(value: unknown): value is ActivityId {
   return typeof value === 'string' && ACTIVITY_ID_SET.has(value);
+}
+
+export function isDisciplineKind(value: unknown): value is DisciplineKind {
+  return typeof value === 'string' && DISCIPLINE_KIND_SET.has(value);
+}
+
+function isValidIdentifier(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    value.trim() === value &&
+    SAFE_IDENTIFIER_RE.test(value)
+  );
+}
+
+function validateOptionalIdList(
+  raw: unknown,
+  path: string,
+  issues: CurriculumValidationIssue[]
+): readonly string[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) {
+    issues.push({
+      code: 'INVALID_METADATA',
+      path,
+      message: `${path} must be an array of non-empty identifiers when provided.`,
+    });
+    return undefined;
+  }
+  const out: string[] = [];
+  const seen = new Set<string>();
+  raw.forEach((item, idx) => {
+    if (!isValidIdentifier(item)) {
+      issues.push({
+        code: 'INVALID_METADATA',
+        path: `${path}[${idx}]`,
+        message: `Identifier "${String(item ?? '')}" must match ${SAFE_IDENTIFIER_RE.source}.`,
+      });
+      return;
+    }
+    if (seen.has(item)) {
+      issues.push({
+        code: 'INVALID_METADATA',
+        path: `${path}[${idx}]`,
+        message: `Duplicate identifier "${item}" in ${path}.`,
+      });
+      return;
+    }
+    seen.add(item);
+    out.push(item);
+  });
+  return out;
+}
+
+function validateDisciplines(
+  raw: unknown,
+  issues: CurriculumValidationIssue[]
+): readonly DisciplineConfig[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) {
+    issues.push({
+      code: 'INVALID_DISCIPLINES',
+      path: '$.disciplines',
+      message: 'Curriculum disciplines must be an array when provided.',
+    });
+    return undefined;
+  }
+
+  const out: DisciplineConfig[] = [];
+  const seenIds = new Set<string>();
+
+  raw.forEach((entry, idx) => {
+    const entryPath = `$.disciplines[${idx}]`;
+    if (!isPlainObject(entry)) {
+      issues.push({
+        code: 'INVALID_DISCIPLINES',
+        path: entryPath,
+        message: 'Discipline entry must be an object.',
+      });
+      return;
+    }
+
+    let entryError = false;
+
+    if (!isValidIdentifier(entry.id)) {
+      issues.push({
+        code: 'INVALID_DISCIPLINES',
+        path: `${entryPath}.id`,
+        message: `Discipline id "${String(entry.id ?? '')}" must be a valid non-empty identifier.`,
+      });
+      entryError = true;
+    } else if (seenIds.has(entry.id)) {
+      issues.push({
+        code: 'DUPLICATE_DISCIPLINE_ID',
+        path: `${entryPath}.id`,
+        message: `Duplicate discipline id "${entry.id}" in curriculum.`,
+      });
+      entryError = true;
+    } else {
+      seenIds.add(entry.id);
+    }
+
+    if (!isNonEmptyString(entry.labelFr)) {
+      issues.push({
+        code: 'INVALID_DISCIPLINES',
+        path: `${entryPath}.labelFr`,
+        message: 'Discipline labelFr must be a non-empty string.',
+      });
+      entryError = true;
+    }
+
+    if (!isDisciplineKind(entry.kind)) {
+      issues.push({
+        code: 'INVALID_DISCIPLINES',
+        path: `${entryPath}.kind`,
+        message: `Discipline kind "${String(entry.kind ?? '')}" must be "language" or "general".`,
+      });
+      entryError = true;
+    }
+
+    if (entry.kind === 'language') {
+      if (!isValidIdentifier(entry.languageId)) {
+        issues.push({
+          code: 'INVALID_DISCIPLINES',
+          path: `${entryPath}.languageId`,
+          message: 'Language discipline must declare a valid languageId.',
+        });
+        entryError = true;
+      }
+    } else if (entry.languageId !== undefined && !isValidIdentifier(entry.languageId)) {
+      issues.push({
+        code: 'INVALID_DISCIPLINES',
+        path: `${entryPath}.languageId`,
+        message: 'Discipline languageId must be a valid identifier when provided.',
+      });
+      entryError = true;
+    }
+
+    if (typeof entry.enabled !== 'boolean') {
+      issues.push({
+        code: 'INVALID_DISCIPLINES',
+        path: `${entryPath}.enabled`,
+        message: 'Discipline enabled flag must be a boolean.',
+      });
+      entryError = true;
+    }
+
+    const validActivityIds: ActivityId[] = [];
+    const seenActIds = new Set<ActivityId>();
+    if (!Array.isArray(entry.activityIds)) {
+      issues.push({
+        code: 'INVALID_DISCIPLINES',
+        path: `${entryPath}.activityIds`,
+        message: 'Discipline activityIds must be an array.',
+      });
+      entryError = true;
+    } else {
+      entry.activityIds.forEach((actId, actIdx) => {
+        if (!isActivityId(actId)) {
+          issues.push({
+            code: 'INVALID_ACTIVITY_ID',
+            path: `${entryPath}.activityIds[${actIdx}]`,
+            message: `Unknown activity id "${String(actId ?? '')}" in discipline "${String(entry.id ?? '')}".`,
+          });
+          entryError = true;
+          return;
+        }
+        if (seenActIds.has(actId)) {
+          issues.push({
+            code: 'DUPLICATE_ACTIVITY_ID',
+            path: `${entryPath}.activityIds[${actIdx}]`,
+            message: `Duplicate activity id "${actId}" in discipline "${String(entry.id ?? '')}".`,
+          });
+          entryError = true;
+          return;
+        }
+        seenActIds.add(actId);
+        validActivityIds.push(actId);
+      });
+    }
+
+    if (!entryError) {
+      out.push({
+        id: entry.id as string,
+        labelFr: (entry.labelFr as string).trim(),
+        kind: entry.kind as DisciplineKind,
+        ...(entry.languageId !== undefined ? { languageId: entry.languageId as string } : {}),
+        enabled: entry.enabled as boolean,
+        activityIds: validActivityIds,
+      });
+    }
+  });
+
+  return out;
 }
 
 function validateFlatParams(
@@ -199,6 +397,15 @@ function validateActivity(
     hasError = true;
   }
 
+  if (raw.disciplineId !== undefined && !isValidIdentifier(raw.disciplineId)) {
+    issues.push({
+      code: 'INVALID_ACTIVITIES',
+      path: `${path}.disciplineId`,
+      message: 'Activity disciplineId must be a valid identifier when provided.',
+    });
+    hasError = true;
+  }
+
   if (raw.rewardStars !== undefined && !isNonNegativeInteger(raw.rewardStars)) {
     issues.push({
       code: 'INVALID_ACTIVITIES',
@@ -314,6 +521,7 @@ function validateActivity(
     enabled: raw.enabled as boolean,
     labelFr: (raw.labelFr as string).trim(),
     ...(raw.labelAr !== undefined ? { labelAr: (raw.labelAr as string).trim() } : {}),
+    ...(raw.disciplineId !== undefined ? { disciplineId: raw.disciplineId as string } : {}),
     ...(validatedDefaultDifficultyId !== undefined
       ? { defaultDifficultyId: validatedDefaultDifficultyId }
       : {}),
@@ -403,9 +611,26 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
       }
     }
 
+    const optionalIdFields = ['programId', 'cycleId', 'defaultDisciplineId'] as const;
+    for (const field of optionalIdFields) {
+      if (meta[field] !== undefined && !isValidIdentifier(meta[field])) {
+        issues.push({
+          code: 'INVALID_METADATA',
+          path: `$.metadata.${field}`,
+          message: `Metadata field "${field}" must be a valid non-empty identifier when provided.`,
+        });
+        metaError = true;
+      }
+    }
+
     if (!metaError) {
       validatedMetadata = {
         id: meta.id as SchoolLevelId,
+        ...(meta.programId !== undefined ? { programId: meta.programId as string } : {}),
+        ...(meta.cycleId !== undefined ? { cycleId: meta.cycleId as string } : {}),
+        ...(meta.defaultDisciplineId !== undefined
+          ? { defaultDisciplineId: meta.defaultDisciplineId as string }
+          : {}),
         code: (meta.code as string).trim(),
         labelFr: (meta.labelFr as string).trim(),
         labelAr: (meta.labelAr as string).trim(),
@@ -415,6 +640,15 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
       };
     }
   }
+
+  const validatedDisciplines = validateDisciplines(raw.disciplines, issues);
+  const validatedThemeIds = validateOptionalIdList(raw.themeIds, '$.themeIds', issues);
+  const validatedObjectiveIds = validateOptionalIdList(raw.objectiveIds, '$.objectiveIds', issues);
+  const validatedCompetencyIds = validateOptionalIdList(
+    raw.competencyIds,
+    '$.competencyIds',
+    issues
+  );
 
   const validatedActivities: ActivityConfig[] = [];
   const seenActivityIds = new Set<ActivityId>();
@@ -457,6 +691,49 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
     }
   }
 
+  // Cross-check disciplines <-> activities & metadata.defaultDisciplineId when disciplines are declared
+  if (validatedDisciplines !== undefined) {
+    const disciplineIds = new Set(validatedDisciplines.map((d) => d.id));
+    if (
+      validatedMetadata?.defaultDisciplineId !== undefined &&
+      !disciplineIds.has(validatedMetadata.defaultDisciplineId)
+    ) {
+      issues.push({
+        code: 'DISCIPLINE_ACTIVITY_MISMATCH',
+        path: '$.metadata.defaultDisciplineId',
+        message: `defaultDisciplineId "${validatedMetadata.defaultDisciplineId}" does not match any declared discipline.`,
+      });
+    }
+
+    validatedDisciplines.forEach((disc, idx) => {
+      disc.activityIds.forEach((actId, actIdx) => {
+        if (!seenActivityIds.has(actId)) {
+          issues.push({
+            code: 'DISCIPLINE_ACTIVITY_MISMATCH',
+            path: `$.disciplines[${idx}].activityIds[${actIdx}]`,
+            message: `Discipline "${disc.id}" references undeclared activity "${actId}".`,
+          });
+        }
+      });
+    });
+
+    validatedActivities.forEach((act, idx) => {
+      if (act.disciplineId !== undefined && !disciplineIds.has(act.disciplineId)) {
+        issues.push({
+          code: 'DISCIPLINE_ACTIVITY_MISMATCH',
+          path: `$.activities[${idx}].disciplineId`,
+          message: `Activity "${act.id}" references unknown disciplineId "${act.disciplineId}".`,
+        });
+      }
+    });
+  } else if (validatedMetadata?.defaultDisciplineId !== undefined) {
+    issues.push({
+      code: 'DISCIPLINE_ACTIVITY_MISMATCH',
+      path: '$.metadata.defaultDisciplineId',
+      message: 'defaultDisciplineId requires a non-empty disciplines array.',
+    });
+  }
+
   if (issues.length > 0 || !validatedMetadata) {
     return { valid: false, curriculum: null, issues };
   }
@@ -464,6 +741,10 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
   const curriculum: ValidatedCurriculum = {
     schemaVersion: CURRICULUM_SCHEMA_VERSION,
     metadata: validatedMetadata,
+    ...(validatedDisciplines !== undefined ? { disciplines: validatedDisciplines } : {}),
+    ...(validatedThemeIds !== undefined ? { themeIds: validatedThemeIds } : {}),
+    ...(validatedObjectiveIds !== undefined ? { objectiveIds: validatedObjectiveIds } : {}),
+    ...(validatedCompetencyIds !== undefined ? { competencyIds: validatedCompetencyIds } : {}),
     activities: validatedActivities,
   };
 

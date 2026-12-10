@@ -2,6 +2,8 @@
   "schemaVersion": 1,
   "metadata": {
     "id": "1P",
+    "programId": "alif-1p",
+    "defaultDisciplineId": "arabic-language",
     "code": "1P",
     "labelFr": "Primaire 1P",
     "labelAr": "السنة الأولى ابتدائي",
@@ -9,6 +11,28 @@
     "descriptionFr": "Découverte de l'alphabet arabe, des voyelles courtes, des premiers mots, des chiffres de 0 à 20 et de la prononciation.",
     "status": "active"
   },
+  "disciplines": [
+    {
+      "id": "arabic-language",
+      "labelFr": "Langue arabe",
+      "kind": "language",
+      "languageId": "ar",
+      "enabled": true,
+      "activityIds": [
+        "alphabet",
+        "numbers",
+        "draw-animals",
+        "vocal",
+        "letter-hunt",
+        "word-builder",
+        "calligraphy",
+        "draw-missing-letter",
+        "memory",
+        "alphabet-order",
+        "treasure-chest"
+      ]
+    }
+  ],
   "activities": [
     {
       "id": "alphabet",

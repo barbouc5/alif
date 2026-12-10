@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "appId": "alif",
+  "name": "Alif",
+  "targetLanguageId": "ar",
+  "uiLanguageId": "fr",
+  "instructionLanguageId": "fr",
+  "translationLanguageId": "fr",
+  "defaultSchoolLevelId": "1P",
+  "languageConfigRef": "src/curriculum/languages/ar/language.json"
+}

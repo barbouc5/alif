@@ -7,10 +7,113 @@
  */
 
 export const CURRICULUM_SCHEMA_VERSION = 1 as const;
+export const APPLICATION_CONFIG_SCHEMA_VERSION = 1 as const;
+export const LANGUAGE_CONFIG_SCHEMA_VERSION = 1 as const;
+
+export const KNOWN_TEXT_DIRECTIONS = ['ltr', 'rtl'] as const;
+export type TextDirection = (typeof KNOWN_TEXT_DIRECTIONS)[number];
+
+export const KNOWN_DISCIPLINE_KINDS = ['language', 'general'] as const;
+export type DisciplineKind = (typeof KNOWN_DISCIPLINE_KINDS)[number];
+
+/**
+ * Declarative linguistic capability keys.
+ * A language config may declare future capabilities as `false`, but declaring `true`
+ * for an unimplemented capability MUST be rejected by compatibility validation.
+ */
+export const KNOWN_LANGUAGE_CAPABILITY_KEYS = [
+  'contextualForms',
+  'shortVowelDiacritics',
+  'letterCase',
+  'singleStrokeTracing',
+  'multiStrokeTracing',
+  'vocalPronunciationEvaluation',
+  'dynamicEnrichment',
+] as const;
+export type LanguageCapabilityKey = (typeof KNOWN_LANGUAGE_CAPABILITY_KEYS)[number];
+export type LanguageCapabilities = Readonly<Record<LanguageCapabilityKey, boolean>>;
+
+/**
+ * Intrinsic properties of a natural language / writing system
+ * (distinct from engine capabilities actually implemented by the application).
+ */
+export interface LanguageCharacteristics {
+  readonly hasContextualForms: boolean;
+  readonly hasDiacritics: boolean;
+  readonly hasLetterCase: boolean;
+  readonly preserveDiacriticsInIdentity: boolean;
+}
+
+export interface LanguageTypographyConfig {
+  readonly fontClass: string;
+}
+
+export interface LanguageAudioConfig {
+  readonly ttsLocale: string;
+  readonly speechRecognitionLocale?: string;
+  readonly defaultVoice?: string;
+  readonly manifestRef: string;
+}
+
+/**
+ * References to actually existing workspace resources for a language.
+ * Optional future catalog fields must NEVER point to non-existent files.
+ */
+export interface LanguageResourceRefs {
+  readonly audioManifestRef: string;
+  readonly alphabetSourceRef?: string;
+  readonly numbersSourceRef?: string;
+  readonly animalDrawingSourceRef?: string;
+  readonly wordSlateSourceRef?: string;
+  readonly lexicalCatalogRef?: string;
+  readonly tracingModelsRef?: string;
+}
+
+export interface LanguageConfigDefinition {
+  readonly schemaVersion: number;
+  readonly id: string;
+  readonly bcp47: string;
+  readonly labelFr: string;
+  readonly nativeName: string;
+  readonly script: string;
+  readonly readingDirection: TextDirection;
+  readonly writingDirection: TextDirection;
+  readonly typography: LanguageTypographyConfig;
+  readonly audio: LanguageAudioConfig;
+  readonly characteristics: LanguageCharacteristics;
+  readonly capabilities: LanguageCapabilities;
+  readonly resources: LanguageResourceRefs;
+}
+
+export interface ValidatedLanguageConfig extends LanguageConfigDefinition {
+  readonly schemaVersion: typeof LANGUAGE_CONFIG_SCHEMA_VERSION;
+}
+
+/**
+ * Minimal build-time application configuration separating taught language,
+ * UI language, instruction language, translation language, and default school level.
+ */
+export interface ApplicationConfigDefinition {
+  readonly schemaVersion: number;
+  readonly appId: string;
+  readonly name: string;
+  readonly targetLanguageId: string;
+  readonly uiLanguageId: string;
+  readonly instructionLanguageId: string;
+  readonly translationLanguageId: string;
+  readonly defaultSchoolLevelId: SchoolLevelId;
+  readonly languageConfigRef: string;
+  /** Optional future reference to a menu presentation config (`menus.json`). */
+  readonly menuConfigRef?: string;
+}
+
+export interface ValidatedApplicationConfig extends ApplicationConfigDefinition {
+  readonly schemaVersion: typeof APPLICATION_CONFIG_SCHEMA_VERSION;
+}
 
 /**
  * Eight Geneva primary school levels (1P to 8P).
- * Only 1P is active in ALIF-CURRICULUM-02-FIX; 2P–8P are structural identifiers only.
+ * Only 1P is active; 2P–8P are structural identifiers only.
  */
 export const KNOWN_SCHOOL_LEVEL_IDS = ['1P', '2P', '3P', '4P', '5P', '6P', '7P', '8P'] as const;
 export type SchoolLevelId = (typeof KNOWN_SCHOOL_LEVEL_IDS)[number];
@@ -36,6 +139,20 @@ export type ActivityId = (typeof KNOWN_ACTIVITY_IDS)[number];
 export type ActivityDifficultyParamValue = string | number | boolean;
 
 /**
+ * Discipline entry inside a school-level program.
+ * A school-level program may host one or multiple disciplines without coupling
+ * the program identity (`programId`) to a single discipline.
+ */
+export interface DisciplineConfig {
+  readonly id: string;
+  readonly labelFr: string;
+  readonly kind: DisciplineKind;
+  readonly languageId?: string;
+  readonly enabled: boolean;
+  readonly activityIds: readonly ActivityId[];
+}
+
+/**
  * Internal difficulty preset scoped to a single activity (strictly distinct from
  * the global school level).
  */
@@ -54,6 +171,8 @@ export interface ActivityConfig {
   readonly enabled: boolean;
   readonly labelFr: string;
   readonly labelAr?: string;
+  /** Optional link to a discipline declared in the parent program. */
+  readonly disciplineId?: string;
   readonly defaultDifficultyId?: string;
   readonly difficulties: readonly ActivityDifficultyConfig[];
   readonly params?: Readonly<Record<string, ActivityDifficultyParamValue>>;
@@ -70,6 +189,12 @@ export interface ActivityConfig {
  */
 export interface CurriculumMetadata {
   readonly id: SchoolLevelId;
+  /** Stable school-level program identifier independent of any single discipline (e.g. "alif-1p"). */
+  readonly programId?: string;
+  /** Optional school cycle identifier (e.g. "cycle-1"), reserved for PER alignment. */
+  readonly cycleId?: string;
+  /** Optional default discipline identifier within this school-level program. */
+  readonly defaultDisciplineId?: string;
   readonly code: string;
   readonly labelFr: string;
   readonly labelAr: string;
@@ -80,10 +205,16 @@ export interface CurriculumMetadata {
 
 /**
  * Raw shape of a versioned curriculum JSON document.
+ * Optional `disciplines`, `themeIds`, `objectiveIds`, and `competencyIds` are additive
+ * non-freezing anchors reserved for future PER alignment without breaking 1P parity.
  */
 export interface CurriculumDefinition {
   readonly schemaVersion: number;
   readonly metadata: CurriculumMetadata;
+  readonly disciplines?: readonly DisciplineConfig[];
+  readonly themeIds?: readonly string[];
+  readonly objectiveIds?: readonly string[];
+  readonly competencyIds?: readonly string[];
   readonly activities: readonly ActivityConfig[];
 }
 
@@ -100,12 +231,15 @@ export type CurriculumValidationIssueCode =
   | 'INVALID_METADATA'
   | 'INVALID_LEVEL_ID'
   | 'INVALID_STATUS'
+  | 'INVALID_DISCIPLINES'
+  | 'DUPLICATE_DISCIPLINE_ID'
   | 'INVALID_ACTIVITIES'
   | 'INVALID_ACTIVITY_ID'
   | 'DUPLICATE_ACTIVITY_ID'
   | 'INVALID_DIFFICULTY'
   | 'DUPLICATE_DIFFICULTY_ID'
-  | 'UNKNOWN_DEFAULT_DIFFICULTY';
+  | 'UNKNOWN_DEFAULT_DIFFICULTY'
+  | 'DISCIPLINE_ACTIVITY_MISMATCH';
 
 export interface CurriculumValidationIssue {
   readonly code: CurriculumValidationIssueCode;
@@ -123,6 +257,44 @@ export type CurriculumValidationResult =
       readonly valid: false;
       readonly curriculum: null;
       readonly issues: readonly CurriculumValidationIssue[];
+    };
+
+export type ConfigValidationScope = 'structural' | 'coherence' | 'compatibility';
+export type ConfigValidationTarget = 'application' | 'language' | 'curriculum' | 'stack';
+
+export type ConfigValidationIssueCode =
+  | 'INVALID_ROOT'
+  | 'UNSUPPORTED_SCHEMA_VERSION'
+  | 'MISSING_IDENTIFIER'
+  | 'INVALID_FIELD'
+  | 'INVALID_DIRECTION'
+  | 'INVALID_REFERENCE'
+  | 'MISSING_REFERENCE_FILE'
+  | 'UNAVAILABLE_DEFAULT_PROGRAM'
+  | 'UNSUPPORTED_LANGUAGE'
+  | 'UNSUPPORTED_CAPABILITY'
+  | 'DUPLICATE_IDENTIFIER'
+  | 'DISCIPLINE_ACTIVITY_MISMATCH'
+  | 'CONFIG_COHERENCE_MISMATCH';
+
+export interface ConfigValidationIssue {
+  readonly target: ConfigValidationTarget;
+  readonly scope: ConfigValidationScope;
+  readonly code: ConfigValidationIssueCode;
+  readonly path: string;
+  readonly message: string;
+}
+
+export type ConfigValidationResult<T> =
+  | {
+      readonly valid: true;
+      readonly data: T;
+      readonly issues: readonly [];
+    }
+  | {
+      readonly valid: false;
+      readonly data: null;
+      readonly issues: readonly ConfigValidationIssue[];
     };
 
 export interface CurriculumRegistryEntry {

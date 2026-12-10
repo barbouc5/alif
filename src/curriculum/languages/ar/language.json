@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "ar",
+  "bcp47": "ar",
+  "labelFr": "Arabe",
+  "nativeName": "العربية",
+  "script": "Arab",
+  "readingDirection": "rtl",
+  "writingDirection": "rtl",
+  "typography": {
+    "fontClass": "font-arabic"
+  },
+  "audio": {
+    "ttsLocale": "ar-SA",
+    "speechRecognitionLocale": "ar-SA",
+    "defaultVoice": "Kore",
+    "manifestRef": "public/audio/manifest.json"
+  },
+  "characteristics": {
+    "hasContextualForms": true,
+    "hasDiacritics": true,
+    "hasLetterCase": false,
+    "preserveDiacriticsInIdentity": true
+  },
+  "capabilities": {
+    "contextualForms": true,
+    "shortVowelDiacritics": true,
+    "letterCase": false,
+    "singleStrokeTracing": true,
+    "multiStrokeTracing": false,
+    "vocalPronunciationEvaluation": true,
+    "dynamicEnrichment": true
+  },
+  "resources": {
+    "audioManifestRef": "public/audio/manifest.json",
+    "alphabetSourceRef": "src/data/arabicCurriculum.ts",
+    "numbersSourceRef": "src/data/arabicNumbersCurriculum.ts",
+    "animalDrawingSourceRef": "src/data/animalDrawingBank.ts",
+    "wordSlateSourceRef": "src/data/wordSlateBank.ts"
+  }
+}
