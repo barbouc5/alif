@@ -2,11 +2,7 @@ import React, { useEffect, useMemo } from 'react';
 import {
   Award,
   BookOpen,
-  Gamepad2,
   HardDrive,
-  Mic,
-  Palette,
-  PenTool,
   Play,
   Radio,
   Sparkles,
@@ -24,6 +20,7 @@ import {
 } from '../utils/audioModeConfig';
 import { SafeImage } from './SafeImage';
 import { StoryIllustration } from './StoryIllustration';
+import { BottomPedagogicalNav } from './ui/BottomPedagogicalNav';
 
 export type GameId =
   | 'letter-hunt'
@@ -34,50 +31,6 @@ export type GameId =
   | 'draw-word'
   | 'treasure-chest';
 export type AppSection = 'home' | 'games' | 'alphabet' | 'numbers' | 'draw' | 'vocal';
-
-const NumbersBlocksIcon: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
-  <svg viewBox="0 0 40 32" className={className} aria-hidden="true">
-    {/* Block 1 */}
-    <rect x="1.5" y="10" width="11.5" height="19" rx="3.2" fill="#0284C7" />
-    <text
-      x="7.25"
-      y="23.5"
-      textAnchor="middle"
-      fill="#FFFFFF"
-      fontSize="11.5"
-      fontWeight="800"
-      fontFamily="system-ui, -apple-system, sans-serif"
-    >
-      1
-    </text>
-    {/* Block 2 */}
-    <rect x="14.25" y="3" width="11.5" height="26" rx="3.2" fill="#F59E0B" />
-    <text
-      x="20"
-      y="20.5"
-      textAnchor="middle"
-      fill="#FFFFFF"
-      fontSize="11.5"
-      fontWeight="800"
-      fontFamily="system-ui, -apple-system, sans-serif"
-    >
-      2
-    </text>
-    {/* Block 3 */}
-    <rect x="27" y="7" width="11.5" height="22" rx="3.2" fill="#10B981" />
-    <text
-      x="32.75"
-      y="22"
-      textAnchor="middle"
-      fill="#FFFFFF"
-      fontSize="11.5"
-      fontWeight="800"
-      fontFamily="system-ui, -apple-system, sans-serif"
-    >
-      3
-    </text>
-  </svg>
-);
 
 interface HomeViewProps {
   onNavigate: (section: AppSection) => void;
@@ -111,78 +64,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const activeCompanion =
     TREASURE_STICKERS.find((s) => s.id === progress.activeCompanionId) ||
     TREASURE_STICKERS[0];
-
-  const activityShortcuts: Array<{
-    key: string;
-    label: string;
-    sublabel: string;
-    icon: React.ComponentType<{ className?: string }>;
-    tintBg: string;
-    tintBorder: string;
-    iconColor: string;
-    onClick: () => void;
-  }> = [
-    {
-      key: 'alphabet',
-      label: 'Abécédaire',
-      sublabel: `${activeAlphabetCount} lettres`,
-      icon: BookOpen,
-      tintBg: 'bg-[#E0F2FE]/60 hover:bg-[#E0F2FE]',
-      tintBorder: 'border-[#BAE6FD]',
-      iconColor: 'text-[#0284C7]',
-      onClick: () => onNavigate('alphabet'),
-    },
-    {
-      key: 'draw',
-      label: 'Dessiner',
-      sublabel: 'Ardoise libre',
-      icon: Palette,
-      tintBg: 'bg-[#ECFDF5]/70 hover:bg-[#ECFDF5]',
-      tintBorder: 'border-[#A7F3D0]',
-      iconColor: 'text-[#059669]',
-      onClick: () => onNavigate('draw'),
-    },
-    {
-      key: 'vocal',
-      label: 'Test Vocal',
-      sublabel: 'Parler au micro',
-      icon: Mic,
-      tintBg: 'bg-[#FEF2F2]/70 hover:bg-[#FEF2F2]',
-      tintBorder: 'border-[#FECACA]',
-      iconColor: 'text-[#DC2626]',
-      onClick: () => onNavigate('vocal'),
-    },
-    {
-      key: 'letter-hunt',
-      label: 'Chasse Lettres',
-      sublabel: 'Écouter & trouver',
-      icon: Gamepad2,
-      tintBg: 'bg-[#EEF2FF]/70 hover:bg-[#EEF2FF]',
-      tintBorder: 'border-[#C7D2FE]',
-      iconColor: 'text-[#4F46E5]',
-      onClick: () => onStartGame('letter-hunt'),
-    },
-    {
-      key: 'calligraphy',
-      label: 'Tracer',
-      sublabel: 'Calligraphie',
-      icon: PenTool,
-      tintBg: 'bg-[#FFFBEB]/80 hover:bg-[#FEF3C7]/70',
-      tintBorder: 'border-[#FDE68A]',
-      iconColor: 'text-[#D97706]',
-      onClick: () => onStartGame('calligraphy'),
-    },
-    {
-      key: 'numbers',
-      label: 'Les chiffres',
-      sublabel: 'Apprends à compter en arabe !',
-      icon: NumbersBlocksIcon,
-      tintBg: 'bg-[#FFFBEB]/85 hover:bg-[#FEF3C7]/80',
-      tintBorder: 'border-[#FDE68A]',
-      iconColor: 'text-[#D97706]',
-      onClick: () => onNavigate('numbers'),
-    },
-  ];
 
   return (
     <div className="relative h-full w-full overflow-hidden">
@@ -317,30 +198,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
         </section>
 
-        {/* Direct Visual Activity Grid (Large Child-Friendly Tap Tiles) */}
-        <section aria-label="Accès direct aux activités" className="shrink-0">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3">
-            {activityShortcuts.map((item) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={item.onClick}
-                  className={`min-h-[76px] sm:min-h-[86px] p-2.5 sm:p-3 rounded-2xl border backdrop-blur-[2px] ${item.tintBorder} ${item.tintBg} flex flex-col items-center justify-center text-center gap-1 transition-transform active:scale-[0.97]`}
-                >
-                  <Icon className={`w-6 h-6 sm:w-7 sm:h-7 ${item.iconColor} shrink-0`} />
-                  <span className="text-xs sm:text-sm font-bold text-[#0F172A] leading-tight truncate max-w-full">
-                    {item.label}
-                  </span>
-                  <span className="text-[10px] sm:text-[11px] font-medium text-[#64748B] truncate max-w-full">
-                    {item.sublabel}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
+        {/* Unified Primary Bottom Pedagogical Navigation (Large Child-Friendly Tap Cards) */}
+        <BottomPedagogicalNav
+          variant="cards"
+          activeSection="home"
+          activeGame={null}
+          onNavigate={onNavigate}
+          onStartGame={onStartGame}
+        />
       </div>
     </div>
   );

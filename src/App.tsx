@@ -1,12 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  BookOpen,
-  Calculator,
-  Gamepad2,
   HardDrive,
-  Home,
-  Mic,
-  Palette,
   Power,
   SlidersHorizontal,
   Star,
@@ -34,26 +28,13 @@ import { AlphabetOrderGame } from './components/games/AlphabetOrderGame';
 import { DrawMissingLetterGame } from './components/games/DrawMissingLetterGame';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { AudioConfigModal } from './components/AudioConfigModal';
+import { BottomPedagogicalNav } from './components/ui/BottomPedagogicalNav';
 import { SettingsPanel } from './components/ui/SettingsPanel';
 import { ExitAppModal } from './components/ui/ExitAppModal';
 import { useAudioConfig } from './utils/audioModeConfig';
 import { useEnrichmentStatus } from './utils/dynamicEnrichmentService';
 import { playSoundEffect, stopSpeech, warmAudioManifest } from './utils/soundEngine';
 import { requestAppExit } from './utils/appExit';
-
-const NAV_ITEMS: Array<{
-  id: AppSection;
-  label: string;
-  shortLabel: string;
-  icon: React.ComponentType<{ className?: string }>;
-}> = [
-  { id: 'home', label: 'Accueil', shortLabel: 'Accueil', icon: Home },
-  { id: 'games', label: 'Mini-jeux', shortLabel: 'Jeux', icon: Gamepad2 },
-  { id: 'alphabet', label: 'Abécédaire', shortLabel: 'Lettres', icon: BookOpen },
-  { id: 'numbers', label: 'Les chiffres', shortLabel: 'Chiffres', icon: Calculator },
-  { id: 'draw', label: 'Dessiner', shortLabel: 'Dessin', icon: Palette },
-  { id: 'vocal', label: 'Test Vocal', shortLabel: 'Micro', icon: Mic },
-];
 
 const AppShell: React.FC = () => {
   const { progress, schoolLevelId, rewardToast, toggleSound, dismissToast } = useProgress();
@@ -113,12 +94,14 @@ const AppShell: React.FC = () => {
     setIsSettingsOpen(false);
   };
 
+  const isHomeView = section === 'home' && activeGame === null;
+
   return (
     <div className="h-[100dvh] flex flex-col bg-[#F7F9FC] text-[#0F172A] overflow-hidden">
-      {/* Compact Single-Row Top Bar (52px on tablet landscape/desktop, 48px on portrait) */}
+      {/* Compact Utility-Only Top Bar (no duplicated pedagogical menu on any viewport) */}
       <header className="shrink-0 bg-white border-b border-[#E2E8F0]">
-        <div className="max-w-6xl mx-auto px-2 sm:px-3.5 h-[48px] md:h-[52px] flex items-center justify-between gap-1.5 sm:gap-2">
-          {/* Zone 1: Brand Graphic Logo Only (frees horizontal space on small mobile screens) */}
+        <div className="max-w-6xl mx-auto px-2 sm:px-3.5 h-[48px] md:h-[52px] flex items-center justify-between gap-2">
+          {/* Brand Graphic Logo -> Home */}
           <button
             type="button"
             onClick={() => handleNavigate('home')}
@@ -133,34 +116,8 @@ const AppShell: React.FC = () => {
             />
           </button>
 
-          {/* Zone 2: Adaptable / Horizontally Scrollable Center Nav on Tablet & Desktop */}
-          <nav
-            aria-label="Navigation principale"
-            className="hidden md:flex flex-1 min-w-0 items-center justify-start lg:justify-center gap-1 lg:gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-0.5"
-          >
-            {NAV_ITEMS.map((link) => {
-              const Icon = link.icon;
-              const isCurrent = section === link.id && (!activeGame || link.id === 'games');
-              return (
-                <button
-                  key={link.id}
-                  type="button"
-                  onClick={() => handleNavigate(link.id)}
-                  className={`min-h-[44px] px-2.5 lg:px-3 py-1.5 rounded-xl border text-xs lg:text-sm font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors active:scale-[0.98] ${
-                    isCurrent
-                      ? 'bg-[#E0F2FE] border-[#0284C7] text-[#0369A1]'
-                      : 'bg-[#F8FAFC] border-transparent text-[#334155] hover:bg-[#EEF2F6]'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{link.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Zone 3: Pinned Quick Actions (Stars, Sound, Mode, Réglages, Quitter) */}
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          {/* Pinned Utility Actions (Stars, Sound, Mode & Online Status, Réglages, Quitter) */}
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <span className="inline-flex items-center gap-1 text-xs font-bold text-[#D97706] tabular-nums px-1 whitespace-nowrap">
               <Star className="w-3.5 h-3.5 fill-[#F59E0B] text-[#D97706] shrink-0" />
               {progress.stars}
@@ -225,7 +182,7 @@ const AppShell: React.FC = () => {
               )}
               <span>{isOnlinePref ? 'En ligne' : 'Local'}</span>
               {isOnlinePref && (
-                <span className="hidden xl:inline-flex items-center gap-1 text-[10px] font-semibold opacity-85 border-l border-current/20 pl-1.5">
+                <span className="hidden md:inline-flex items-center gap-1 text-[10px] font-semibold opacity-85 border-l border-current/20 pl-1.5">
                   <span
                     className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                       isEnrichmentActive
@@ -248,10 +205,10 @@ const AppShell: React.FC = () => {
               onClick={() => setIsSettingsOpen(true)}
               aria-label="Réglages et mode hors ligne"
               title="Réglages"
-              className="min-h-[44px] min-w-[44px] px-2 lg:px-2.5 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors active:scale-[0.97]"
+              className="min-h-[44px] min-w-[44px] px-2 sm:px-2.5 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors active:scale-[0.97]"
             >
               <SlidersHorizontal className="w-4 h-4 text-[#0284C7] shrink-0" />
-              <span className="hidden xl:inline">Réglages</span>
+              <span className="hidden sm:inline">Réglages</span>
             </button>
 
             <button
@@ -272,7 +229,7 @@ const AppShell: React.FC = () => {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-18 md:bottom-4 left-3 right-3 sm:left-auto sm:right-5 z-50 sm:max-w-sm bg-white border border-[#FDE68A] shadow-lg rounded-2xl p-3 flex items-center gap-3"
+          className="fixed bottom-[68px] left-3 right-3 sm:left-auto sm:right-5 z-50 sm:max-w-sm bg-white border border-[#FDE68A] shadow-lg rounded-2xl p-3 flex items-center gap-3"
         >
           <div className="w-9 h-9 rounded-xl bg-[#FFFBEB] flex items-center justify-center shrink-0">
             <Star className="w-5 h-5 fill-[#F59E0B] text-[#D97706]" />
@@ -340,33 +297,16 @@ const AppShell: React.FC = () => {
         )}
       </main>
 
-      {/* Portrait Thumb-Zone Bottom Tab Bar (< 768px) — scrollable for 6 entries */}
-      <nav
-        aria-label="Navigation tactile"
-        className="md:hidden shrink-0 h-[62px] bg-white border-t border-[#E2E8F0] flex items-center gap-0.5 px-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {NAV_ITEMS.map((link) => {
-          const Icon = link.icon;
-          const isCurrent = section === link.id && (!activeGame || link.id === 'games');
-          return (
-            <button
-              key={link.id}
-              type="button"
-              onClick={() => handleNavigate(link.id)}
-              className={`flex-1 min-w-[60px] h-[52px] px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 shrink-0 transition-colors active:scale-[0.96] ${
-                isCurrent
-                  ? 'bg-[#E0F2FE] text-[#0369A1]'
-                  : 'text-[#475569] hover:bg-[#F8FAFC]'
-              }`}
-            >
-              <Icon className="w-5 h-5 shrink-0" />
-              <span className="text-[10px] font-bold leading-none truncate max-w-full px-0.5">
-                {link.shortLabel}
-              </span>
-            </button>
-          );
-        })}
-      </nav>
+      {/* Unified Bottom Pedagogical Navigation Dock (shown outside HomeView on ALL resolutions) */}
+      {!isHomeView && (
+        <BottomPedagogicalNav
+          variant="dock"
+          activeSection={section}
+          activeGame={activeGame}
+          onNavigate={handleNavigate}
+          onStartGame={(g) => handleStartGame(g)}
+        />
+      )}
 
       <OfflineIndicator />
 
