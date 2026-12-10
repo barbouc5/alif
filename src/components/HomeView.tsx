@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import {
   Award,
   BookOpen,
@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import { getExplorerRank, TREASURE_STICKERS } from '../data/arabicCurriculum';
 import { useProgress } from '../context/ProgressContext';
+import { useCurriculum } from '../curriculum/CurriculumContext';
+import { resolveAlphabetConfig } from '../curriculum/activityConfig';
 import {
   checkLiveAvailability,
   getEffectiveAudioMode,
@@ -89,10 +91,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onOpenSettings,
 }) => {
   const { progress } = useProgress();
+  const { activeCurriculum } = useCurriculum();
   const audioConfig = useAudioConfig();
   const effectiveAudioMode = getEffectiveAudioMode(audioConfig);
   const homeAudioLabel = getHomeAudioLabel(audioConfig);
   const isOnlineLiveActive = effectiveAudioMode === 'online-live';
+  const activeAlphabetCount = useMemo(
+    () => resolveAlphabetConfig(activeCurriculum).letters.length,
+    [activeCurriculum]
+  );
 
   useEffect(() => {
     if (audioConfig.mode === 'gemini-live') {
@@ -118,7 +125,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
     {
       key: 'alphabet',
       label: 'Abécédaire',
-      sublabel: '28 lettres',
+      sublabel: `${activeAlphabetCount} lettres`,
       icon: BookOpen,
       tintBg: 'bg-[#E0F2FE]/60 hover:bg-[#E0F2FE]',
       tintBorder: 'border-[#BAE6FD]',
@@ -212,10 +219,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <div className="w-10 h-10 rounded-xl bg-[#F8FAFC]/90 border border-[#E2E8F0] flex items-center justify-center shrink-0 shadow-xs">
                 <StoryIllustration id={activeCompanion.illustrationId} className="w-7 h-7" />
               </div>
-              <div className="min-w-0 text-xs sm:text-sm text-[#475569] [text-shadow:0_1px_6px_rgba(255,255,255,0.95),0_0_2px_rgba(255,255,255,0.95)]">
+              <div className="min-w-0 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs sm:text-sm text-[#475569] [text-shadow:0_1px_6px_rgba(255,255,255,0.95),0_0_2px_rgba(255,255,255,0.95)]">
                 <span className="font-bold text-[#0F172A]">{activeCompanion.title}</span>
                 <span aria-hidden="true"> · </span>
                 <span className="text-[#0369A1] font-semibold">{rank.title}</span>
+                <span
+                  aria-label={`Niveau scolaire actif : ${activeCurriculum.metadata.labelFr}`}
+                  title={`Niveau scolaire : ${activeCurriculum.metadata.labelFr}`}
+                  className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-white/90 border border-[#BAE6FD] text-[11px] font-extrabold text-[#0369A1] leading-none [text-shadow:none]"
+                >
+                  {activeCurriculum.metadata.code}
+                </span>
               </div>
             </div>
 
@@ -244,7 +258,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </span>
               <span className="inline-flex items-center gap-1.5 text-[#0369A1] tabular-nums">
                 <BookOpen className="w-4 h-4 text-[#0284C7] drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]" />
-                {progress.masteredLetterIds.length} / 28 lettres
+                {progress.masteredLetterIds.length} / {activeAlphabetCount} lettres
               </span>
               <span className="inline-flex items-center gap-1.5 text-[#047857] tabular-nums">
                 <Award className="w-4 h-4 text-[#059669] drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]" />

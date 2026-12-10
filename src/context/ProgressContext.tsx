@@ -2,7 +2,9 @@ import React, { createContext, useContext, useEffect, useMemo, useRef, useState 
 import { ARABIC_LETTERS, TREASURE_STICKERS } from '../data/arabicCurriculum';
 import { CurriculumManager, curriculumManager } from '../curriculum/curriculumRegistry';
 import { SchoolLevelId } from '../curriculum/types';
-import { playSoundEffect } from '../utils/soundEngine';
+import { playSoundEffect, stopSpeech } from '../utils/soundEngine';
+import { resetEnrichmentQueue } from '../utils/dynamicEnrichmentService';
+import { clearSessionSeenWords } from '../utils/pedagogicalContentService';
 import {
   LevelProgress,
   NumbersDifficultyId,
@@ -204,8 +206,20 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
   };
 
   const setSchoolLevelId = (nextLevelId: SchoolLevelId): boolean => {
+    // No-op when requesting the already-active level (avoids redundant transition & preserves fallback preference)
+    if (nextLevelId === activeSchoolLevelId) {
+      return false;
+    }
     const preview = applySetSchoolLevel(storedRef.current, nextLevelId, manager);
     if (!preview.accepted) return false;
+
+    // Cleanly stop audio, cancel stale background enrichment tasks (preserving IndexedDB cache),
+    // and clear incompatible anti-repetition word cycles before activating the new level.
+    stopSpeech();
+    resetEnrichmentQueue('school-level-switch');
+    clearSessionSeenWords();
+    setRewardToast(null);
+
     mutateStored((prev) => applySetSchoolLevel(prev, nextLevelId, manager).next);
     return true;
   };

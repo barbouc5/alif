@@ -16,8 +16,9 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
-import { ProgressProvider, useProgress } from './context/ProgressContext';
+import { ProgressProvider, StorageAdapter, useProgress } from './context/ProgressContext';
 import { CurriculumProvider } from './curriculum/CurriculumContext';
+import { CurriculumManager, curriculumManager } from './curriculum/curriculumRegistry';
 import { AppSection, GameId, HomeView } from './components/HomeView';
 import { MiniGamesHub } from './components/MiniGamesHub';
 import { AlphabetExplorer } from './components/AlphabetExplorer';
@@ -55,7 +56,7 @@ const NAV_ITEMS: Array<{
 ];
 
 const AppShell: React.FC = () => {
-  const { progress, rewardToast, toggleSound, dismissToast } = useProgress();
+  const { progress, schoolLevelId, rewardToast, toggleSound, dismissToast } = useProgress();
   const audioConfig = useAudioConfig();
   const enrichmentStatus = useEnrichmentStatus();
   const [section, setSection] = useState<AppSection>('home');
@@ -103,6 +104,13 @@ const AppShell: React.FC = () => {
     }
     setSection('games');
     setActiveGame(game);
+  };
+
+  const handleSchoolLevelChanged = () => {
+    setActiveGame(null);
+    setTraceLetterId(undefined);
+    setSection('home');
+    setIsSettingsOpen(false);
   };
 
   return (
@@ -288,8 +296,8 @@ const AppShell: React.FC = () => {
         </div>
       )}
 
-      {/* Main Content Stage (flex-1 min-h-0 maximizes child activity viewport) */}
-      <main className="flex-1 min-h-0 flex flex-col overflow-hidden">
+      {/* Main Content Stage (flex-1 min-h-0 maximizes child activity viewport; keyed on active school level for clean unmount/remount on level switch) */}
+      <main key={schoolLevelId} className="flex-1 min-h-0 flex flex-col overflow-hidden">
         {activeGame === 'letter-hunt' ? (
           <LetterHuntGame
             initialChapter={huntChapter}
@@ -370,6 +378,7 @@ const AppShell: React.FC = () => {
       <SettingsPanel
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
+        onSchoolLevelChanged={handleSchoolLevelChanged}
         onRequestExit={() => {
           setIsSettingsOpen(false);
           setExitModalMode('confirm');
@@ -386,17 +395,27 @@ const AppShell: React.FC = () => {
   );
 };
 
-const ProgressConnectedCurriculumProvider: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
+const ProgressConnectedCurriculumProvider: React.FC<{
+  children: React.ReactNode;
+  manager?: CurriculumManager;
+}> = ({ children, manager = curriculumManager }) => {
   const { schoolLevelId } = useProgress();
-  return <CurriculumProvider levelId={schoolLevelId}>{children}</CurriculumProvider>;
+  return (
+    <CurriculumProvider manager={manager} levelId={schoolLevelId}>
+      {children}
+    </CurriculumProvider>
+  );
 };
 
-export default function App() {
+export interface AppProps {
+  manager?: CurriculumManager;
+  storage?: StorageAdapter | null;
+}
+
+export default function App({ manager = curriculumManager, storage }: AppProps) {
   return (
-    <ProgressProvider>
-      <ProgressConnectedCurriculumProvider>
+    <ProgressProvider manager={manager} storage={storage}>
+      <ProgressConnectedCurriculumProvider manager={manager}>
         <AppShell />
       </ProgressConnectedCurriculumProvider>
     </ProgressProvider>

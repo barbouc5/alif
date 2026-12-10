@@ -9,7 +9,9 @@ import {
   CurriculumMetadata,
   CurriculumRegistryEntry,
   CurriculumResolutionResult,
+  CurriculumStatus,
   CurriculumValidationIssue,
+  KNOWN_SCHOOL_LEVEL_IDS,
   SchoolLevelId,
   ValidatedCurriculum,
 } from './types';
@@ -374,6 +376,54 @@ export function createCurriculumManager(
     getEnabledActivities,
     getActivityDifficulty,
   };
+}
+
+export interface SchoolLevelOption {
+  readonly levelId: SchoolLevelId;
+  readonly code: string;
+  readonly labelFr: string;
+  readonly ageRangeFr: string | null;
+  readonly status: CurriculumStatus | 'invalid';
+  readonly selectable: boolean;
+}
+
+/**
+ * Builds the ordered list of all known primary school levels (1P..8P) strictly
+ * from the registered curricula entries — zero hardcoded selectable levels.
+ * A level becomes selectable automatically as soon as a valid active curriculum
+ * is registered for it.
+ */
+export function buildSchoolLevelOptions(
+  entries: readonly CurriculumRegistryEntry[]
+): readonly SchoolLevelOption[] {
+  const byId = new Map<SchoolLevelId, CurriculumRegistryEntry>();
+  for (const entry of entries) {
+    byId.set(entry.levelId, entry);
+  }
+
+  return KNOWN_SCHOOL_LEVEL_IDS.map((levelId) => {
+    const entry = byId.get(levelId);
+    if (!entry) {
+      return {
+        levelId,
+        code: levelId,
+        labelFr: `Primaire ${levelId}`,
+        ageRangeFr: null,
+        status: 'coming-soon',
+        selectable: false,
+      };
+    }
+
+    const selectable = Boolean(entry.valid && entry.metadata && entry.status === 'active');
+    return {
+      levelId,
+      code: entry.metadata?.code ?? levelId,
+      labelFr: entry.metadata?.labelFr ?? `Primaire ${levelId}`,
+      ageRangeFr: entry.metadata?.ageRangeFr ?? null,
+      status: entry.valid ? entry.status : 'invalid',
+      selectable,
+    };
+  });
 }
 
 /**

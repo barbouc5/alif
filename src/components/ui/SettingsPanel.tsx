@@ -1,6 +1,9 @@
-import React, { useState } from 'react';
-import { Award, Power, RotateCcw, Star, Volume2, VolumeX } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Award, GraduationCap, Power, RotateCcw, Star, Volume2, VolumeX } from 'lucide-react';
 import { useProgress } from '../../context/ProgressContext';
+import { useCurriculum } from '../../curriculum/CurriculumContext';
+import { buildSchoolLevelOptions } from '../../curriculum/curriculumRegistry';
+import { resolveAlphabetConfig } from '../../curriculum/activityConfig';
 import { getExplorerRank, TREASURE_STICKERS } from '../../data/arabicCurriculum';
 import { playSoundEffect, stopSpeech } from '../../utils/soundEngine';
 import { OfflineAudioPackControl } from '../OfflineAudioPackControl';
@@ -11,16 +14,36 @@ interface SettingsPanelProps {
   isOpen: boolean;
   onClose: () => void;
   onRequestExit?: () => void;
+  onSchoolLevelChanged?: () => void;
 }
 
 export const SettingsPanel: React.FC<SettingsPanelProps> = ({
   isOpen,
   onClose,
   onRequestExit,
+  onSchoolLevelChanged,
 }) => {
-  const { progress, toggleSound, resetProgress } = useProgress();
+  const {
+    progress,
+    schoolLevelId,
+    storedSchoolLevelId,
+    usedLevelFallback,
+    toggleSound,
+    setSchoolLevelId,
+    resetProgress,
+  } = useProgress();
+  const { activeCurriculum, availableCurricula } = useCurriculum();
   const [confirmReset, setConfirmReset] = useState(false);
   const rank = getExplorerRank(progress.totalEarnedStars);
+
+  const schoolLevelOptions = useMemo(
+    () => buildSchoolLevelOptions(availableCurricula),
+    [availableCurricula]
+  );
+  const activeAlphabetCount = useMemo(
+    () => resolveAlphabetConfig(activeCurriculum).letters.length,
+    [activeCurriculum]
+  );
 
   return (
     <SlidingPanel
@@ -47,7 +70,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
           <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3">
             <span className="text-[11px] text-[#64748B] block">Lettres</span>
             <span className="text-lg font-bold text-[#0F172A] tabular-nums">
-              {progress.masteredLetterIds.length}/28
+              {progress.masteredLetterIds.length}/{activeAlphabetCount}
             </span>
           </div>
           <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3">
@@ -62,6 +85,75 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
         <p className="text-xs font-medium text-[#64748B]">
           Rang actuel : <strong className="text-[#0F172A]">{rank.title}</strong> · {progress.gamesPlayed} parties jouées
         </p>
+
+        {/* Global School Level Selector (registry-driven, 1P..8P) */}
+        <section
+          aria-label="Niveau scolaire"
+          className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-3.5 space-y-2.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <GraduationCap className="w-4 h-4 text-[#0284C7] shrink-0" aria-hidden="true" />
+              <h3 className="text-sm font-bold text-[#0F172A]">Niveau scolaire</h3>
+            </div>
+            <span className="text-xs font-bold text-[#0369A1] bg-[#E0F2FE] border border-[#BAE6FD] px-2 py-0.5 rounded-lg whitespace-nowrap">
+              {activeCurriculum.metadata.code} · {activeCurriculum.metadata.labelFr}
+            </span>
+          </div>
+
+          {usedLevelFallback && storedSchoolLevelId !== schoolLevelId && (
+            <p className="text-[11px] font-medium text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] rounded-xl px-2.5 py-1.5">
+              Niveau mémorisé ({storedSchoolLevelId}) indisponible : programme {schoolLevelId} actif par défaut.
+            </p>
+          )}
+
+          <div
+            role="group"
+            aria-label="Choisir le niveau scolaire"
+            className="grid grid-cols-4 gap-1.5"
+          >
+            {schoolLevelOptions.map((option) => {
+              const isActive = option.levelId === schoolLevelId;
+              const isSelectable = option.selectable;
+              const statusLabel = isActive
+                ? 'Actif'
+                : isSelectable
+                ? 'Disponible'
+                : option.status === 'disabled' || option.status === 'invalid'
+                ? 'Indisponible'
+                : 'À venir';
+
+              return (
+                <button
+                  key={option.levelId}
+                  type="button"
+                  disabled={!isSelectable}
+                  aria-pressed={isActive}
+                  aria-label={`${option.labelFr} — ${statusLabel}`}
+                  onClick={() => {
+                    if (!isSelectable || isActive) return;
+                    const switched = setSchoolLevelId(option.levelId);
+                    if (switched) {
+                      onSchoolLevelChanged?.();
+                    }
+                  }}
+                  className={`min-h-[46px] px-1.5 py-1.5 rounded-xl border text-center flex flex-col items-center justify-center transition-colors ${
+                    isActive
+                      ? 'bg-[#E0F2FE] border-[#0284C7] text-[#0369A1] font-bold shadow-xs'
+                      : isSelectable
+                      ? 'bg-white border-[#CBD5E1] hover:border-[#0284C7] hover:bg-[#F0F9FF] text-[#0F172A] font-bold active:scale-[0.98]'
+                      : 'bg-[#F1F5F9] border-[#E2E8F0] text-[#94A3B8] cursor-not-allowed'
+                  }`}
+                >
+                  <span className="text-xs font-extrabold leading-tight">{option.code}</span>
+                  <span className="text-[10px] font-semibold leading-tight mt-0.5 truncate max-w-full">
+                    {statusLabel}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
         {/* Sound Toggle */}
         <button
