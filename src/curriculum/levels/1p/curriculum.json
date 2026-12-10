@@ -39,7 +39,9 @@
           "params": {
             "min": 0,
             "max": 10,
-            "choicesCount": 3
+            "choicesCount": 3,
+            "titleFr": "Niveau 1 · Découverte",
+            "rangeLabelFr": "0 à 10"
           }
         },
         {
@@ -49,7 +51,9 @@
           "params": {
             "min": 0,
             "max": 20,
-            "choicesCount": 3
+            "choicesCount": 3,
+            "titleFr": "Niveau 2 · Progression",
+            "rangeLabelFr": "0 à 20"
           }
         }
       ]

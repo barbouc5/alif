@@ -16,6 +16,7 @@ import {
   DEFAULT_SCHOOL_LEVEL_ID,
 } from '../src/curriculum/curriculumRegistry';
 import { isSchoolLevelId, validateCurriculum } from '../src/curriculum/curriculumValidator';
+import { validateNumbersActivityConfig } from '../src/curriculum/numbersConfig';
 import { CURRICULUM_SCHEMA_VERSION } from '../src/curriculum/types';
 
 function readFixtureArg(argv: string[]): string | null {
@@ -83,6 +84,20 @@ function main(): void {
         `[AlifCurriculum][verify] programme="${registryKey}" · path="$.metadata.id" · INVALID_LEVEL_ID : La clé "${registryKey}" ne correspond pas à metadata.id "${result.curriculum.metadata.id}".`
       );
       continue;
+    }
+
+    const numbersActivity = result.curriculum.activities.find((a) => a.id === 'numbers');
+    if (numbersActivity && numbersActivity.enabled) {
+      const numbersValidation = validateNumbersActivityConfig(numbersActivity);
+      if (!numbersValidation.valid) {
+        errorCount += numbersValidation.issues.length;
+        for (const issue of numbersValidation.issues) {
+          console.error(
+            `[AlifCurriculum][verify] programme="${registryKey}" · scope="${issue.scope}" · path="${issue.path}" · ${issue.code} : ${issue.message}`
+          );
+        }
+        continue;
+      }
     }
 
     validatedCount += 1;

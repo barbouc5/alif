@@ -31,11 +31,28 @@ export interface StorageAdapter {
 }
 
 /**
+ * Difficulty identifier for the Numbers activity inside v2 level progress.
+ * Accepts legacy 1P identifiers ('level-10' | 'level-20') as well as future
+ * curriculum-declared difficulty IDs without requiring a v3 schema migration.
+ */
+export type NumbersDifficultyId = NumberLevelId | (string & {});
+
+const SAFE_NUMBERS_DIFFICULTY_ID_RE = /^[a-z0-9][a-z0-9_-]{0,47}$/i;
+
+export function isValidNumbersDifficultyId(value: unknown): value is NumbersDifficultyId {
+  return (
+    typeof value === 'string' &&
+    value.trim() === value &&
+    SAFE_NUMBERS_DIFFICULTY_ID_RE.test(value)
+  );
+}
+
+/**
  * Pedagogical progress scoped to a single school level (e.g. 1P, 2P...).
  */
 export interface LevelProgress {
   masteredLetterIds: string[];
-  numbersLevel: NumberLevelId;
+  numbersLevel: NumbersDifficultyId;
 }
 
 /**
@@ -74,7 +91,7 @@ export interface PlayerProgress {
   activeCompanionId: string;
   gamesPlayed: number;
   soundEnabled: boolean;
-  numbersLevel: NumberLevelId;
+  numbersLevel: NumbersDifficultyId;
 }
 
 export type ProgressLoadStatus =
@@ -352,7 +369,7 @@ export function validateStoredProgressV2(raw: unknown): StoredProgressV2Validati
         reason: `byLevel["${levelKey}"].masteredLetterIds must be an array of strings.`,
       };
     }
-    if (!isValidNumberLevelId(rawLevelProgress.numbersLevel)) {
+    if (!isValidNumbersDifficultyId(rawLevelProgress.numbersLevel)) {
       return {
         valid: false,
         code: 'INVALID_STRUCTURE',
@@ -911,10 +928,10 @@ export function applyMarkLetterMastered(
  */
 export function applySetNumbersLevel(
   stored: StoredProgressV2,
-  numbersLevel: NumberLevelId,
+  numbersLevel: NumbersDifficultyId,
   targetLevelId: SchoolLevelId
 ): StoredProgressV2 {
-  if (!isValidNumberLevelId(numbersLevel)) return stored;
+  if (!isValidNumbersDifficultyId(numbersLevel)) return stored;
   const currentLevel = getLevelProgress(stored, targetLevelId);
   if (currentLevel.numbersLevel === numbersLevel && stored.byLevel[targetLevelId]) {
     return stored;

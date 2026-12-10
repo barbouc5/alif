@@ -1,11 +1,11 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ARABIC_LETTERS, TREASURE_STICKERS } from '../data/arabicCurriculum';
-import { NumberLevelId, isValidNumberLevelId } from '../data/arabicNumbersCurriculum';
 import { CurriculumManager, curriculumManager } from '../curriculum/curriculumRegistry';
 import { SchoolLevelId } from '../curriculum/types';
 import { playSoundEffect } from '../utils/soundEngine';
 import {
   LevelProgress,
+  NumbersDifficultyId,
   PlayerProgress,
   ProgressLoadResult,
   ProgressLoadStatus,
@@ -22,13 +22,21 @@ import {
   createResetStoredProgressV2,
   getBrowserStorageAdapter,
   getLevelProgress,
+  isValidNumbersDifficultyId,
   loadOrMigrateProgress,
   projectPlayerProgress,
   resolveActiveSchoolLevel,
   saveStoredProgressV2,
 } from './progressStorage';
 
-export type { LevelProgress, PlayerProgress, ProgressLoadStatus, StorageAdapter, StoredProgressV2 };
+export type {
+  LevelProgress,
+  NumbersDifficultyId,
+  PlayerProgress,
+  ProgressLoadStatus,
+  StorageAdapter,
+  StoredProgressV2,
+};
 
 interface RewardToast {
   id: number;
@@ -51,7 +59,7 @@ export interface ProgressContextValue {
   setActiveCompanion: (stickerId: string) => void;
   incrementGamesPlayed: () => void;
   toggleSound: () => void;
-  setNumbersLevel: (level: NumberLevelId, targetLevelId?: SchoolLevelId) => void;
+  setNumbersLevel: (level: NumbersDifficultyId, targetLevelId?: SchoolLevelId) => void;
   setSchoolLevelId: (levelId: SchoolLevelId) => boolean;
   resetProgress: () => void;
   dismissToast: () => void;
@@ -189,8 +197,8 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
     mutateStored((prev) => applyToggleSound(prev));
   };
 
-  const setNumbersLevel = (level: NumberLevelId, targetLevelId?: SchoolLevelId) => {
-    if (!isValidNumberLevelId(level)) return;
+  const setNumbersLevel = (level: NumbersDifficultyId, targetLevelId?: SchoolLevelId) => {
+    if (!isValidNumbersDifficultyId(level)) return;
     const effectiveLevel = targetLevelId ?? activeSchoolLevelId;
     mutateStored((prev) => applySetNumbersLevel(prev, level, effectiveLevel));
   };

@@ -14,26 +14,34 @@ import {
 } from 'lucide-react';
 import {
   ARABIC_NUMBER_BY_VALUE,
-  ArabicNumberItem,
-  NUMBER_LEVELS,
-  NumberLevelId,
-  getNumberLevelDefinition,
-  getNumbersForLevel,
+  type ArabicNumberItem,
 } from '../data/arabicNumbersCurriculum';
 import { useProgress } from '../context/ProgressContext';
+import { useCurriculum } from '../curriculum/CurriculumContext';
 import {
-  NumberCycleState,
+  type ResolvedNumbersDifficulty,
+  resolveActiveNumbersDifficulty,
+  resolveNumberAudioResource,
+  resolveNumbersActivityConfig,
+} from '../curriculum/numbersConfig';
+import {
+  type NumberCycleState,
   buildNumberChoices,
   createInitialCycleState,
   drawNextFromCycle,
 } from '../utils/numberCycleEngine';
-import { playAudioFileUrl, playSoundEffect, stopSpeech } from '../utils/soundEngine';
+import {
+  getLoadedAudioCatalog,
+  playCatalogAudio,
+  playSoundEffect,
+  stopSpeech,
+} from '../utils/soundEngine';
 import { ActivityStage } from './ui/ActivityStage';
 import { EdgePullHandle } from './ui/EdgePullHandle';
 import { SlidingPanel } from './ui/SlidingPanel';
 import { NumberPickerGrid } from './numbers/NumberPickerGrid';
 import {
-  CountingThemeDefinition,
+  type CountingThemeDefinition,
   NumberQuantityVisual,
   pickRandomCountingTheme,
 } from './numbers/NumberQuantityVisual';
@@ -47,6 +55,8 @@ interface ChoiceQuestionState {
   solved: boolean;
   feedbackText: string | null;
   theme?: CountingThemeDefinition;
+  /** Session epoch when this question was created (prevents stale rewards after config switch). */
+  epoch: number;
 }
 
 const MODE_TABS: Array<{
@@ -61,19 +71,43 @@ const MODE_TABS: Array<{
   { id: 'count', label: 'Compter', shortLabel: 'Compter', icon: Calculator },
 ];
 
+function getChoiceGridClassName(optionCount: number): string {
+  if (optionCount <= 3) {
+    return 'w-full max-w-lg grid grid-cols-3 gap-2.5 sm:gap-4';
+  }
+  if (optionCount === 4) {
+    return 'w-full max-w-2xl grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4';
+  }
+  return 'w-full max-w-2xl grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4';
+}
+
 export const NumbersView: React.FC = () => {
   const { progress, awardStars, incrementGamesPlayed, setNumbersLevel } = useProgress();
-  const activeLevel: NumberLevelId = progress.numbersLevel;
-  const levelDef = useMemo(() => getNumberLevelDefinition(activeLevel), [activeLevel]);
-  const levelNumbers = useMemo(() => getNumbersForLevel(activeLevel), [activeLevel]);
-  const levelValues = useMemo(() => levelNumbers.map((n) => n.value), [levelNumbers]);
+  const { activeCurriculum } = useCurriculum();
+
+  const numbersConfig = useMemo(
+    () => resolveNumbersActivityConfig(activeCurriculum, getLoadedAudioCatalog()),
+    [activeCurriculum]
+  );
+
+  const difficultyResolution = useMemo(
+    () => resolveActiveNumbersDifficulty(numbersConfig, progress.numbersLevel),
+    [numbersConfig, progress.numbersLevel]
+  );
+
+  const activeDifficulty: ResolvedNumbersDifficulty = difficultyResolution.difficulty;
+  const activeDifficultyKey = `${numbersConfig.configSignature}|${activeDifficulty.id}`;
+  const levelNumbers = activeDifficulty.numbers;
+  const levelValues = activeDifficulty.values;
+  const choicesCount = activeDifficulty.choicesCount;
+  const rewardStars = activeDifficulty.rewardStars;
 
   const [mode, setMode] = useState<NumbersActivityMode>('learn');
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
 
-  // Mode 1: Apprendre
-  const [selectedValue, setSelectedValue] = useState<number>(0);
+  // Mode 1: Apprendre (always anchored to the active curriculum range)
+  const [selectedValue, setSelectedValue] = useState<number>(() => levelNumbers[0].value);
 
   // Mode 2: Reconnaître
   const [recognizeTarget, setRecognizeTarget] = useState<ArabicNumberItem>(
@@ -87,8 +121,10 @@ export const NumbersView: React.FC = () => {
   // Mode 4: Compter
   const [countQuestion, setCountQuestion] = useState<ChoiceQuestionState | null>(null);
 
-  // Independent non-repeating cycles per mode (strictly reset on level change)
-  const learnRandomCycleRef = useRef<NumberCycleState>(createInitialCycleState(levelValues, 0));
+  // Independent non-repeating cycles per mode (strictly reset on curriculum or difficulty change)
+  const learnRandomCycleRef = useRef<NumberCycleState>(
+    createInitialCycleState(levelValues, levelNumbers[0].value)
+  );
   const recognizeCycleRef = useRef<NumberCycleState>(createInitialCycleState(levelValues));
   const listenCycleRef = useRef<NumberCycleState>(createInitialCycleState(levelValues));
   const countCycleRef = useRef<NumberCycleState>(createInitialCycleState(levelValues));
@@ -96,34 +132,92 @@ export const NumbersView: React.FC = () => {
   const soundEnabledRef = useRef<boolean>(progress.soundEnabled);
   soundEnabledRef.current = progress.soundEnabled;
 
-  const selectedItem: ArabicNumberItem =
-    ARABIC_NUMBER_BY_VALUE.get(selectedValue) || levelNumbers[0];
+  // Monotonic epoch & timer registry to cancel late audio/rewards on config or mode switch
+  const sessionEpochRef = useRef<number>(1);
+  const pendingTimersRef = useRef<Set<number>>(new Set());
 
-  const speakNumberItem = useCallback((item: ArabicNumberItem) => {
-    if (!soundEnabledRef.current) return;
-    setIsSpeaking(true);
-    void playAudioFileUrl(item.audioFile, {
-      enabled: true,
-      onEnd: () => setIsSpeaking(false),
-      onError: () => {
-        setIsSpeaking(false);
-        // Graceful offline fallback via Web Speech API only if an audio file fails to load
-        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-          try {
-            window.speechSynthesis.cancel();
-            const utter = new SpeechSynthesisUtterance(item.arabicName);
-            utter.lang = 'ar-SA';
-            utter.rate = 0.85;
-            window.speechSynthesis.speak(utter);
-          } catch {
-            // Ignore speech synthesis failures on restricted WebViews
-          }
-        }
-      },
-    });
+  const clearPendingTimers = useCallback(() => {
+    if (typeof window === 'undefined') {
+      pendingTimersRef.current.clear();
+      return;
+    }
+    for (const timerId of pendingTimersRef.current) {
+      window.clearTimeout(timerId);
+    }
+    pendingTimersRef.current.clear();
   }, []);
 
+  const scheduleTimer = useCallback((fn: () => void, delayMs: number, expectedEpoch: number) => {
+    if (typeof window === 'undefined') return;
+    const timerId = window.setTimeout(() => {
+      pendingTimersRef.current.delete(timerId);
+      if (sessionEpochRef.current !== expectedEpoch) return;
+      fn();
+    }, delayMs);
+    pendingTimersRef.current.add(timerId);
+  }, []);
+
+  // Keep selected item strictly inside the active curriculum difficulty bounds
+  const selectedItem: ArabicNumberItem = useMemo(() => {
+    const exact = levelNumbers.find((n) => n.value === selectedValue);
+    return exact ?? levelNumbers[0];
+  }, [levelNumbers, selectedValue]);
+
+  const effectiveRecognizeTarget: ArabicNumberItem = useMemo(() => {
+    const inRange = levelNumbers.find((n) => n.value === recognizeTarget.value);
+    return inRange ?? levelNumbers[0];
+  }, [levelNumbers, recognizeTarget]);
+
+  const fallbackToWebSpeech = useCallback((item: ArabicNumberItem) => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(item.arabicName);
+        utter.lang = 'ar-SA';
+        utter.rate = 0.85;
+        window.speechSynthesis.speak(utter);
+      } catch {
+        // Ignore speech synthesis failures on restricted WebViews
+      }
+    }
+  }, []);
+
+  const speakNumberItem = useCallback(
+    (item: ArabicNumberItem) => {
+      if (!soundEnabledRef.current) return;
+      const epoch = sessionEpochRef.current;
+      const audioResource = resolveNumberAudioResource(item.value, getLoadedAudioCatalog());
+
+      if (!audioResource) {
+        console.warn(
+          `[AlifNumbers] Audio introuvable dans le catalogue unifié pour le nombre ${item.value}.`
+        );
+        setIsSpeaking(false);
+        fallbackToWebSpeech(item);
+        return;
+      }
+
+      setIsSpeaking(true);
+      void playCatalogAudio(audioResource.key, {
+        enabled: true,
+        onEnd: () => {
+          if (sessionEpochRef.current === epoch) {
+            setIsSpeaking(false);
+          }
+        },
+        onError: () => {
+          if (sessionEpochRef.current !== epoch) return;
+          setIsSpeaking(false);
+          // Graceful offline fallback via Web Speech API only if an audio file fails to load
+          fallbackToWebSpeech(item);
+        },
+      });
+    },
+    [fallbackToWebSpeech]
+  );
+
   const stopAllAudio = useCallback(() => {
+    clearPendingTimers();
     stopSpeech();
     setIsSpeaking(false);
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -133,59 +227,70 @@ export const NumbersView: React.FC = () => {
         // Ignore cleanup errors
       }
     }
-  }, []);
+  }, [clearPendingTimers]);
 
   const startNextRecognize = useCallback(
-    (values: readonly number[], resetCycle = false) => {
+    (difficulty: ResolvedNumbersDifficulty, resetCycle = false) => {
       stopAllAudio();
       const baseState = resetCycle
-        ? createInitialCycleState(values)
+        ? createInitialCycleState(difficulty.values)
         : recognizeCycleRef.current;
-      const { value, nextState } = drawNextFromCycle(baseState, values);
+      const { value, nextState } = drawNextFromCycle(baseState, difficulty.values);
       recognizeCycleRef.current = nextState;
-      const nextItem = ARABIC_NUMBER_BY_VALUE.get(value) || getNumbersForLevel(activeLevel)[0];
+      const nextItem = ARABIC_NUMBER_BY_VALUE.get(value) || difficulty.numbers[0];
       setRecognizeTarget(nextItem);
       setRecognizeRevealed(false);
     },
-    [activeLevel, stopAllAudio]
+    [stopAllAudio]
   );
 
   const startNextListen = useCallback(
-    (values: readonly number[], autoPlay: boolean, resetCycle = false) => {
+    (difficulty: ResolvedNumbersDifficulty, autoPlay: boolean, resetCycle = false) => {
       stopAllAudio();
+      const epoch = sessionEpochRef.current;
       const baseState = resetCycle
-        ? createInitialCycleState(values)
+        ? createInitialCycleState(difficulty.values)
         : listenCycleRef.current;
-      const { value, nextState } = drawNextFromCycle(baseState, values);
+      const { value, nextState } = drawNextFromCycle(baseState, difficulty.values);
       listenCycleRef.current = nextState;
-      const nextItem = ARABIC_NUMBER_BY_VALUE.get(value) || getNumbersForLevel(activeLevel)[0];
-      const options = buildNumberChoices(nextItem.value, values, 3);
+      const nextItem = ARABIC_NUMBER_BY_VALUE.get(value) || difficulty.numbers[0];
+      const options = buildNumberChoices(
+        nextItem.value,
+        difficulty.values,
+        difficulty.choicesCount
+      );
       setListenQuestion({
         target: nextItem,
         options,
         wrongGuesses: [],
         solved: false,
         feedbackText: null,
+        epoch,
       });
       if (autoPlay) {
-        window.setTimeout(() => {
+        scheduleTimer(() => {
           speakNumberItem(nextItem);
-        }, 120);
+        }, 120, epoch);
       }
     },
-    [activeLevel, speakNumberItem, stopAllAudio]
+    [scheduleTimer, speakNumberItem, stopAllAudio]
   );
 
   const startNextCount = useCallback(
-    (values: readonly number[], resetCycle = false) => {
+    (difficulty: ResolvedNumbersDifficulty, resetCycle = false) => {
       stopAllAudio();
+      const epoch = sessionEpochRef.current;
       const baseState = resetCycle
-        ? createInitialCycleState(values)
+        ? createInitialCycleState(difficulty.values)
         : countCycleRef.current;
-      const { value, nextState } = drawNextFromCycle(baseState, values);
+      const { value, nextState } = drawNextFromCycle(baseState, difficulty.values);
       countCycleRef.current = nextState;
-      const nextItem = ARABIC_NUMBER_BY_VALUE.get(value) || getNumbersForLevel(activeLevel)[0];
-      const options = buildNumberChoices(nextItem.value, values, 3);
+      const nextItem = ARABIC_NUMBER_BY_VALUE.get(value) || difficulty.numbers[0];
+      const options = buildNumberChoices(
+        nextItem.value,
+        difficulty.values,
+        difficulty.choicesCount
+      );
       const theme = pickRandomCountingTheme(lastCountThemeRef.current);
       lastCountThemeRef.current = theme.id;
       setCountQuestion({
@@ -195,40 +300,49 @@ export const NumbersView: React.FC = () => {
         solved: false,
         feedbackText: null,
         theme,
+        epoch,
       });
     },
-    [activeLevel, stopAllAudio]
+    [stopAllAudio]
   );
 
-  // Reset cycles and active questions whenever the pedagogical level changes
+  // Reset cycles, pending timers, and active questions whenever the active curriculum or difficulty changes
   useEffect(() => {
+    sessionEpochRef.current += 1;
     stopAllAudio();
-    const values = getNumbersForLevel(activeLevel).map((n) => n.value);
+    setIsPickerOpen(false);
 
-    setSelectedValue((curr) => (curr > levelDef.max ? 0 : curr));
-    learnRandomCycleRef.current = createInitialCycleState(values, selectedValue <= levelDef.max ? selectedValue : 0);
-    recognizeCycleRef.current = createInitialCycleState(values);
-    listenCycleRef.current = createInitialCycleState(values);
-    countCycleRef.current = createInitialCycleState(values);
+    const nextSelected = activeDifficulty.values.includes(selectedValue)
+      ? selectedValue
+      : activeDifficulty.numbers[0].value;
+    setSelectedValue(nextSelected);
 
-    startNextRecognize(values, true);
-    startNextListen(values, mode === 'listen', true);
-    startNextCount(values, true);
+    learnRandomCycleRef.current = createInitialCycleState(activeDifficulty.values, nextSelected);
+    recognizeCycleRef.current = createInitialCycleState(activeDifficulty.values);
+    listenCycleRef.current = createInitialCycleState(activeDifficulty.values);
+    countCycleRef.current = createInitialCycleState(activeDifficulty.values);
+
+    startNextRecognize(activeDifficulty, true);
+    startNextListen(activeDifficulty, mode === 'listen', true);
+    startNextCount(activeDifficulty, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeLevel]);
+  }, [activeDifficultyKey]);
 
-  // Stop speech cleanly on unmount
+  // Stop speech and pending timers cleanly on unmount
   useEffect(() => {
     return () => {
+      sessionEpochRef.current += 1;
       stopAllAudio();
     };
   }, [stopAllAudio]);
 
-  const handleSelectLevel = (nextLevel: NumberLevelId) => {
-    if (nextLevel === activeLevel) return;
+  const handleSelectDifficulty = (nextDifficultyId: string) => {
+    if (nextDifficultyId === activeDifficulty.id) return;
+    if (!numbersConfig.difficulties.some((d) => d.id === nextDifficultyId)) return;
+    sessionEpochRef.current += 1;
     stopAllAudio();
     setIsPickerOpen(false);
-    setNumbersLevel(nextLevel);
+    setNumbersLevel(nextDifficultyId);
   };
 
   const handleSelectMode = (nextMode: NumbersActivityMode) => {
@@ -238,11 +352,11 @@ export const NumbersView: React.FC = () => {
     setMode(nextMode);
 
     if (nextMode === 'recognize') {
-      startNextRecognize(levelValues, false);
+      startNextRecognize(activeDifficulty, false);
     } else if (nextMode === 'listen') {
-      startNextListen(levelValues, true, false);
+      startNextListen(activeDifficulty, true, false);
     } else if (nextMode === 'count') {
-      startNextCount(levelValues, false);
+      startNextCount(activeDifficulty, false);
     }
   };
 
@@ -262,7 +376,8 @@ export const NumbersView: React.FC = () => {
 
   const handleStepLearn = (delta: number) => {
     const idx = levelNumbers.findIndex((n) => n.value === selectedItem.value);
-    const nextIdx = (idx + delta + levelNumbers.length) % levelNumbers.length;
+    const safeIdx = idx >= 0 ? idx : 0;
+    const nextIdx = (safeIdx + delta + levelNumbers.length) % levelNumbers.length;
     handleSelectNumber(levelNumbers[nextIdx]);
   };
 
@@ -278,19 +393,31 @@ export const NumbersView: React.FC = () => {
     if (!recognizeRevealed) {
       setRecognizeRevealed(true);
     }
-    speakNumberItem(recognizeTarget);
+    speakNumberItem(effectiveRecognizeTarget);
   };
 
   // --- Mode 3: Écouter et choisir handlers ---
   const handleChooseListenOption = (chosenValue: number) => {
-    if (!listenQuestion || listenQuestion.solved) return;
+    if (
+      !listenQuestion ||
+      listenQuestion.solved ||
+      listenQuestion.epoch !== sessionEpochRef.current
+    ) {
+      return;
+    }
 
     if (chosenValue === listenQuestion.target.value) {
+      const epoch = sessionEpochRef.current;
       playSoundEffect('success', progress.soundEnabled);
-      awardStars(1, `Bravo ! ${listenQuestion.target.display} se dit « ${listenQuestion.target.arabicName} » !`);
+      if (rewardStars > 0) {
+        awardStars(
+          rewardStars,
+          `Bravo ! ${listenQuestion.target.display} se dit « ${listenQuestion.target.arabicName} » !`
+        );
+      }
       incrementGamesPlayed();
       setListenQuestion((prev) =>
-        prev
+        prev && prev.epoch === epoch
           ? {
               ...prev,
               solved: true,
@@ -298,9 +425,9 @@ export const NumbersView: React.FC = () => {
             }
           : prev
       );
-      window.setTimeout(() => {
+      scheduleTimer(() => {
         speakNumberItem(listenQuestion.target);
-      }, 320);
+      }, 320, epoch);
     } else {
       playSoundEffect('tryAgain', progress.soundEnabled);
       setListenQuestion((prev) =>
@@ -319,14 +446,23 @@ export const NumbersView: React.FC = () => {
 
   // --- Mode 4: Compter handlers ---
   const handleChooseCountOption = (chosenValue: number) => {
-    if (!countQuestion || countQuestion.solved) return;
+    if (
+      !countQuestion ||
+      countQuestion.solved ||
+      countQuestion.epoch !== sessionEpochRef.current
+    ) {
+      return;
+    }
 
     if (chosenValue === countQuestion.target.value) {
+      const epoch = sessionEpochRef.current;
       playSoundEffect('success', progress.soundEnabled);
-      awardStars(1, `Bravo ! Il y en a ${countQuestion.target.display} !`);
+      if (rewardStars > 0) {
+        awardStars(rewardStars, `Bravo ! Il y en a ${countQuestion.target.display} !`);
+      }
       incrementGamesPlayed();
       setCountQuestion((prev) =>
-        prev
+        prev && prev.epoch === epoch
           ? {
               ...prev,
               solved: true,
@@ -334,9 +470,9 @@ export const NumbersView: React.FC = () => {
             }
           : prev
       );
-      window.setTimeout(() => {
+      scheduleTimer(() => {
         speakNumberItem(countQuestion.target);
-      }, 320);
+      }, 320, epoch);
     } else {
       playSoundEffect('tryAgain', progress.soundEnabled);
       setCountQuestion((prev) =>
@@ -353,27 +489,35 @@ export const NumbersView: React.FC = () => {
     }
   };
 
+  const stageSubtitle =
+    activeDifficulty.titleFr === activeDifficulty.rangeLabelFr
+      ? activeDifficulty.titleFr
+      : `${activeDifficulty.titleFr} · ${activeDifficulty.rangeLabelFr}`;
+
+  const listenGridClass = getChoiceGridClassName(listenQuestion?.options.length ?? choicesCount);
+  const countGridClass = getChoiceGridClassName(countQuestion?.options.length ?? choicesCount);
+
   return (
     <ActivityStage
-      title="Les chiffres — الأَرْقَام"
-      subtitle={`${levelDef.titleFr} · ${levelDef.label}`}
+      title={numbersConfig.title}
+      subtitle={stageSubtitle}
       actions={
         <>
-          {/* Compact Level Selector: 0 à 10 | 0 à 20 */}
+          {/* Compact Curriculum Difficulty Selector */}
           <div
             role="radiogroup"
             aria-label="Niveau des nombres"
             className="inline-flex items-center p-1 rounded-xl bg-[#EEF2F6] border border-[#CBD5E1] shrink-0"
           >
-            {NUMBER_LEVELS.map((lvl) => {
-              const isActive = lvl.id === activeLevel;
+            {numbersConfig.difficulties.map((diff) => {
+              const isActive = diff.id === activeDifficulty.id;
               return (
                 <button
-                  key={lvl.id}
+                  key={diff.id}
                   type="button"
                   role="radio"
                   aria-checked={isActive}
-                  onClick={() => handleSelectLevel(lvl.id)}
+                  onClick={() => handleSelectDifficulty(diff.id)}
                   className={`min-h-[36px] px-2.5 sm:px-3 rounded-lg text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${
                     isActive
                       ? 'bg-[#0284C7] text-white shadow-xs'
@@ -381,7 +525,7 @@ export const NumbersView: React.FC = () => {
                   }`}
                 >
                   <span dir="ltr" className="tabular-nums [unicode-bidi:isolate]">
-                    {lvl.label}
+                    {diff.rangeLabelFr}
                   </span>
                 </button>
               );
@@ -506,7 +650,7 @@ export const NumbersView: React.FC = () => {
                 >
                   <LayoutGrid className="w-4 h-4 text-[#0284C7] shrink-0" />
                   <span dir="ltr" className="tabular-nums [unicode-bidi:isolate]">
-                    {levelDef.label}
+                    {activeDifficulty.rangeLabelFr}
                   </span>
                 </button>
 
@@ -535,7 +679,7 @@ export const NumbersView: React.FC = () => {
                     dir="ltr"
                     className="text-7xl sm:text-8xl font-extrabold text-[#0F172A] leading-none tabular-nums [unicode-bidi:isolate]"
                   >
-                    {recognizeTarget.display}
+                    {effectiveRecognizeTarget.display}
                   </span>
 
                   {recognizeRevealed && (
@@ -544,11 +688,11 @@ export const NumbersView: React.FC = () => {
                         dir="rtl"
                         className="font-arabic text-3xl sm:text-4xl font-bold text-[#0369A1]"
                       >
-                        {recognizeTarget.arabicName}
+                        {effectiveRecognizeTarget.arabicName}
                       </span>
                       <button
                         type="button"
-                        onClick={() => speakNumberItem(recognizeTarget)}
+                        onClick={() => speakNumberItem(effectiveRecognizeTarget)}
                         className="min-h-[44px] px-4 rounded-xl bg-[#E0F2FE] hover:bg-[#BAE6FD] text-[#0369A1] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors"
                       >
                         <Volume2 className="w-4 h-4 shrink-0" />
@@ -562,7 +706,7 @@ export const NumbersView: React.FC = () => {
                 {recognizeRevealed && (
                   <div className="w-full max-w-2xl flex items-center justify-center">
                     <NumberQuantityVisual
-                      quantity={recognizeTarget.quantity}
+                      quantity={effectiveRecognizeTarget.quantity}
                       theme="star"
                       compact
                       showCountHints
@@ -592,7 +736,7 @@ export const NumbersView: React.FC = () => {
 
                 <button
                   type="button"
-                  onClick={() => startNextRecognize(levelValues, false)}
+                  onClick={() => startNextRecognize(activeDifficulty, false)}
                   className="min-h-[52px] px-4 rounded-2xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 transition-colors active:scale-[0.98]"
                 >
                   <span>Suivant</span>
@@ -620,11 +764,8 @@ export const NumbersView: React.FC = () => {
                   </button>
                 </div>
 
-                {/* 3 Large Touch-Friendly Options */}
-                <div
-                  className="w-full max-w-lg grid grid-cols-3 gap-2.5 sm:gap-4"
-                  dir="ltr"
-                >
+                {/* Large Touch-Friendly Options (configured via curriculum choicesCount) */}
+                <div className={listenGridClass} dir="ltr">
                   {listenQuestion.options.map((optVal) => {
                     const isCorrect = optVal === listenQuestion.target.value;
                     const isWrong = listenQuestion.wrongGuesses.includes(optVal);
@@ -698,7 +839,7 @@ export const NumbersView: React.FC = () => {
               <div className="shrink-0 flex justify-end pt-2.5 border-t border-[#E2E8F0]">
                 <button
                   type="button"
-                  onClick={() => startNextListen(levelValues, true, false)}
+                  onClick={() => startNextListen(activeDifficulty, true, false)}
                   className="w-full sm:w-auto min-h-[50px] px-6 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 transition-colors active:scale-[0.98]"
                 >
                   <span>Question suivante</span>
@@ -727,11 +868,8 @@ export const NumbersView: React.FC = () => {
                   />
                 </div>
 
-                {/* 3 Large Touch-Friendly Options */}
-                <div
-                  className="w-full max-w-lg grid grid-cols-3 gap-2.5 sm:gap-4"
-                  dir="ltr"
-                >
+                {/* Large Touch-Friendly Options (configured via curriculum choicesCount) */}
+                <div className={countGridClass} dir="ltr">
                   {countQuestion.options.map((optVal) => {
                     const isCorrect = optVal === countQuestion.target.value;
                     const isWrong = countQuestion.wrongGuesses.includes(optVal);
@@ -808,7 +946,7 @@ export const NumbersView: React.FC = () => {
               <div className="shrink-0 flex justify-end pt-2.5 border-t border-[#E2E8F0]">
                 <button
                   type="button"
-                  onClick={() => startNextCount(levelValues, false)}
+                  onClick={() => startNextCount(activeDifficulty, false)}
                   className="w-full sm:w-auto min-h-[50px] px-6 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 transition-colors active:scale-[0.98]"
                 >
                   <span>Exercice suivant</span>
@@ -825,7 +963,7 @@ export const NumbersView: React.FC = () => {
         <EdgePullHandle
           isVisible={!isPickerOpen}
           onOpen={() => setIsPickerOpen(true)}
-          label={levelDef.label}
+          label={activeDifficulty.rangeLabelFr}
           icon={
             <span
               dir="ltr"
@@ -841,7 +979,7 @@ export const NumbersView: React.FC = () => {
       <SlidingPanel
         isOpen={isPickerOpen}
         onClose={() => setIsPickerOpen(false)}
-        title={`Les nombres (${levelDef.label})`}
+        title={`Les nombres (${activeDifficulty.rangeLabelFr})`}
         subtitle="Touche un nombre pour l’écouter"
         placement="bottom-md-right"
         widthClass="md:w-[420px]"
