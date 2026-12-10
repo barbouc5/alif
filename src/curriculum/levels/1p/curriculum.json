@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "metadata": {
+    "id": "1P",
+    "code": "1P",
+    "labelFr": "Primaire 1P",
+    "labelAr": "السنة الأولى ابتدائي",
+    "ageRangeFr": "5 – 6 ans",
+    "descriptionFr": "Découverte de l'alphabet arabe, des voyelles courtes, des premiers mots, des chiffres de 0 à 20 et de la prononciation.",
+    "status": "active"
+  },
+  "activities": [
+    {
+      "id": "alphabet",
+      "enabled": true,
+      "labelFr": "Abécédaire",
+      "labelAr": "الحُرُوف",
+      "difficulties": [],
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true
+    },
+    {
+      "id": "numbers",
+      "enabled": true,
+      "labelFr": "Les chiffres",
+      "labelAr": "الأَرْقَام",
+      "defaultDifficultyId": "level-10",
+      "rewardStars": 1,
+      "params": {
+        "continuousCycles": true
+      },
+      "usesDynamicEnrichment": false,
+      "consumesDynamicCache": false,
+      "difficulties": [
+        {
+          "id": "level-10",
+          "labelFr": "Nombres de 0 à 10",
+          "shortLabel": "0–10",
+          "params": {
+            "min": 0,
+            "max": 10,
+            "choicesCount": 3
+          }
+        },
+        {
+          "id": "level-20",
+          "labelFr": "Nombres de 0 à 20",
+          "shortLabel": "0–20",
+          "params": {
+            "min": 0,
+            "max": 20,
+            "choicesCount": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "draw-animals",
+      "enabled": true,
+      "labelFr": "Dessiner les animaux",
+      "labelAr": "الرَّسْم",
+      "rewardStars": 2,
+      "difficulties": [],
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true
+    },
+    {
+      "id": "vocal",
+      "enabled": true,
+      "labelFr": "Test Vocal",
+      "labelAr": "النُّطْق",
+      "rewardStars": 2,
+      "difficulties": [],
+      "usesDynamicEnrichment": false,
+      "consumesDynamicCache": false
+    },
+    {
+      "id": "letter-hunt",
+      "enabled": true,
+      "labelFr": "Chasse aux Lettres",
+      "questionsPerSession": 8,
+      "rewardStars": 2,
+      "params": {
+        "choicesCount": 4,
+        "retryRewardStars": 1,
+        "highScoreThreshold": 7,
+        "highScoreBonusStars": 3,
+        "standardBonusStars": 1,
+        "supportsChapterFilter": true
+      },
+      "difficulties": [],
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true
+    },
+    {
+      "id": "word-builder",
+      "enabled": true,
+      "labelFr": "Mots Mêlés",
+      "defaultDifficultyId": "discovery",
+      "questionsPerSession": 6,
+      "rewardStars": 3,
+      "params": {
+        "minWordLetters": 3,
+        "maxWordLetters": 5,
+        "completionBonusStars": 2
+      },
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true,
+      "difficulties": [
+        {
+          "id": "discovery",
+          "labelFr": "Mode Découverte",
+          "shortLabel": "Découverte",
+          "params": {
+            "includeDistractors": false,
+            "distractorCount": 0
+          }
+        },
+        {
+          "id": "explorer",
+          "labelFr": "Mode Explorateur",
+          "shortLabel": "Explorateur",
+          "params": {
+            "includeDistractors": true,
+            "distractorCount": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "calligraphy",
+      "enabled": true,
+      "labelFr": "Ardoise Magique",
+      "rewardStars": 3,
+      "difficulties": [],
+      "usesDynamicEnrichment": false,
+      "consumesDynamicCache": false
+    },
+    {
+      "id": "draw-missing-letter",
+      "enabled": true,
+      "labelFr": "Ardoise des Mots",
+      "rewardStars": 3,
+      "difficulties": [],
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true
+    },
+    {
+      "id": "memory",
+      "enabled": true,
+      "labelFr": "Mémo Images",
+      "params": {
+        "pairsCount": 6,
+        "fastMovesThreshold": 10,
+        "fastRewardStars": 6,
+        "standardRewardStars": 4
+      },
+      "difficulties": [],
+      "usesDynamicEnrichment": false,
+      "consumesDynamicCache": true
+    },
+    {
+      "id": "alphabet-order",
+      "enabled": true,
+      "labelFr": "Tableau Alphabet",
+      "defaultDifficultyId": "all",
+      "usesDynamicEnrichment": false,
+      "consumesDynamicCache": false,
+      "difficulties": [
+        {
+          "id": "all",
+          "labelFr": "Tout l'alphabet (28)",
+          "shortLabel": "1–28",
+          "params": {
+            "startOrder": 1,
+            "endOrder": 28,
+            "rewardStars": 12
+          }
+        },
+        {
+          "id": "g1",
+          "labelFr": "1 à 7 (أ – خ)",
+          "shortLabel": "1–7",
+          "params": {
+            "startOrder": 1,
+            "endOrder": 7,
+            "rewardStars": 5
+          }
+        },
+        {
+          "id": "g2",
+          "labelFr": "8 à 14 (د – ص)",
+          "shortLabel": "8–14",
+          "params": {
+            "startOrder": 8,
+            "endOrder": 14,
+            "rewardStars": 5
+          }
+        },
+        {
+          "id": "g3",
+          "labelFr": "15 à 21 (ض – ق)",
+          "shortLabel": "15–21",
+          "params": {
+            "startOrder": 15,
+            "endOrder": 21,
+            "rewardStars": 5
+          }
+        },
+        {
+          "id": "g4",
+          "labelFr": "22 à 28 (ك – ي)",
+          "shortLabel": "22–28",
+          "params": {
+            "startOrder": 22,
+            "endOrder": 28,
+            "rewardStars": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "treasure-chest",
+      "enabled": true,
+      "labelFr": "Coffre aux Trésors",
+      "defaultDifficultyId": "medium",
+      "params": {
+        "rewardStarsMin": 1,
+        "rewardStarsMax": 10
+      },
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true,
+      "difficulties": [
+        {
+          "id": "easy",
+          "labelFr": "4 mots",
+          "shortLabel": "Facile",
+          "params": {
+            "pairsCount": 4
+          }
+        },
+        {
+          "id": "medium",
+          "labelFr": "6 mots",
+          "shortLabel": "Intermédiaire",
+          "params": {
+            "pairsCount": 6
+          }
+        },
+        {
+          "id": "hard",
+          "labelFr": "8 mots",
+          "shortLabel": "Difficile",
+          "params": {
+            "pairsCount": 8
+          }
+        }
+      ]
+    }
+  ]
+}

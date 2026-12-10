@@ -1,37 +1,34 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ARABIC_LETTERS, TREASURE_STICKERS } from '../data/arabicCurriculum';
-import {
-  DEFAULT_NUMBER_LEVEL,
-  NumberLevelId,
-  isValidNumberLevelId,
-} from '../data/arabicNumbersCurriculum';
+import { NumberLevelId, isValidNumberLevelId } from '../data/arabicNumbersCurriculum';
+import { CurriculumManager, curriculumManager } from '../curriculum/curriculumRegistry';
+import { SchoolLevelId } from '../curriculum/types';
 import { playSoundEffect } from '../utils/soundEngine';
+import {
+  LevelProgress,
+  PlayerProgress,
+  ProgressLoadResult,
+  ProgressLoadStatus,
+  StorageAdapter,
+  StoredProgressV2,
+  applyAwardStars,
+  applyIncrementGamesPlayed,
+  applyMarkLetterMastered,
+  applySetActiveCompanion,
+  applySetNumbersLevel,
+  applySetSchoolLevel,
+  applyToggleSound,
+  applyUnlockSticker,
+  createResetStoredProgressV2,
+  getBrowserStorageAdapter,
+  getLevelProgress,
+  loadOrMigrateProgress,
+  projectPlayerProgress,
+  resolveActiveSchoolLevel,
+  saveStoredProgressV2,
+} from './progressStorage';
 
-export interface PlayerProgress {
-  stars: number;
-  totalEarnedStars: number;
-  streak: number;
-  masteredLetterIds: string[];
-  unlockedStickerIds: string[];
-  activeCompanionId: string;
-  gamesPlayed: number;
-  soundEnabled: boolean;
-  numbersLevel: NumberLevelId;
-}
-
-const DEFAULT_PROGRESS: PlayerProgress = {
-  stars: 6,
-  totalEarnedStars: 6,
-  streak: 1,
-  masteredLetterIds: ['alif'],
-  unlockedStickerIds: ['stk_fennec'],
-  activeCompanionId: 'stk_fennec',
-  gamesPlayed: 0,
-  soundEnabled: true,
-  numbersLevel: DEFAULT_NUMBER_LEVEL,
-};
-
-const STORAGE_KEY = 'alif_compagnie_progress_v1';
+export type { LevelProgress, PlayerProgress, ProgressLoadStatus, StorageAdapter, StoredProgressV2 };
 
 interface RewardToast {
   id: number;
@@ -39,51 +36,85 @@ interface RewardToast {
   starsDelta?: number;
 }
 
-interface ProgressContextValue {
+export interface ProgressContextValue {
   progress: PlayerProgress;
+  schoolLevelId: SchoolLevelId;
+  storedSchoolLevelId: SchoolLevelId;
+  levelProgress: LevelProgress;
+  byLevel: Readonly<Partial<Record<SchoolLevelId, LevelProgress>>>;
+  storageStatus: ProgressLoadStatus;
+  usedLevelFallback: boolean;
   rewardToast: RewardToast | null;
   awardStars: (amount: number, reason?: string) => void;
-  markLetterMastered: (letterId: string) => void;
+  markLetterMastered: (letterId: string, targetLevelId?: SchoolLevelId) => void;
   unlockSticker: (stickerId: string) => boolean;
   setActiveCompanion: (stickerId: string) => void;
   incrementGamesPlayed: () => void;
   toggleSound: () => void;
-  setNumbersLevel: (level: NumberLevelId) => void;
+  setNumbersLevel: (level: NumberLevelId, targetLevelId?: SchoolLevelId) => void;
+  setSchoolLevelId: (levelId: SchoolLevelId) => boolean;
   resetProgress: () => void;
   dismissToast: () => void;
 }
 
+export interface ProgressProviderProps {
+  children: React.ReactNode;
+  manager?: CurriculumManager;
+  storage?: StorageAdapter | null;
+}
+
 const ProgressContext = createContext<ProgressContextValue | null>(null);
 
-export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [progress, setProgress] = useState<PlayerProgress>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as Partial<PlayerProgress>;
-        return {
-          ...DEFAULT_PROGRESS,
-          ...parsed,
-          numbersLevel: isValidNumberLevelId(parsed.numbersLevel)
-            ? parsed.numbersLevel
-            : DEFAULT_NUMBER_LEVEL,
-        };
-      }
-    } catch {
-      // Ignore storage errors
-    }
-    return DEFAULT_PROGRESS;
-  });
+export const ProgressProvider: React.FC<ProgressProviderProps> = ({
+  children,
+  manager = curriculumManager,
+  storage,
+}) => {
+  const resolvedStorage = useMemo<StorageAdapter | null>(
+    () => (storage === undefined ? getBrowserStorageAdapter() : storage),
+    [storage]
+  );
 
+  const initialLoadRef = useRef<ProgressLoadResult | null>(null);
+  if (initialLoadRef.current === null) {
+    initialLoadRef.current = loadOrMigrateProgress(resolvedStorage, manager);
+  }
+  const initialLoad = initialLoadRef.current;
+
+  const [storedProgress, setStoredProgress] = useState<StoredProgressV2>(initialLoad.stored);
+  const [storageStatus, setStorageStatus] = useState<ProgressLoadStatus>(initialLoad.status);
   const [rewardToast, setRewardToast] = useState<RewardToast | null>(null);
 
+  // Prevents overwriting corrupt or unsupported stored payloads automatically on mount.
+  const canPersistRef = useRef<boolean>(!initialLoad.preserveStorageOnMount);
+  // Avoids redundant immediate writes when v2 was just loaded or verified during migration.
+  const shouldWriteOnNextEffectRef = useRef<boolean>(initialLoad.status === 'fresh-install');
+  const storedRef = useRef<StoredProgressV2>(storedProgress);
+  storedRef.current = storedProgress;
+
+  const levelResolution = useMemo(
+    () => resolveActiveSchoolLevel(storedProgress.schoolLevelId, manager),
+    [storedProgress.schoolLevelId, manager]
+  );
+
+  const activeSchoolLevelId = levelResolution.activeSchoolLevelId;
+  const activeLevelProgress = useMemo(
+    () => getLevelProgress(storedProgress, activeSchoolLevelId),
+    [storedProgress, activeSchoolLevelId]
+  );
+
+  const progress = useMemo<PlayerProgress>(
+    () => projectPlayerProgress(storedProgress, activeSchoolLevelId),
+    [storedProgress, activeSchoolLevelId]
+  );
+
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-    } catch {
-      // Ignore storage errors
+    if (!canPersistRef.current || !shouldWriteOnNextEffectRef.current) {
+      return;
     }
-  }, [progress]);
+    shouldWriteOnNextEffectRef.current = false;
+    saveStoredProgressV2(storedProgress, resolvedStorage);
+  }, [storedProgress, resolvedStorage]);
 
   useEffect(() => {
     if (!rewardToast) return;
@@ -91,53 +122,52 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return () => window.clearTimeout(timer);
   }, [rewardToast]);
 
-  const awardStars = (amount: number, reason?: string) => {
-    if (amount <= 0) return;
-    setProgress((prev) => ({
-      ...prev,
-      stars: prev.stars + amount,
-      totalEarnedStars: prev.totalEarnedStars + amount,
-    }));
-    setRewardToast({
-      id: Date.now(),
-      message: reason || 'Bravo ! Tu as gagné de nouvelles étoiles !',
-      starsDelta: amount,
+  const mutateStored = (updater: (prev: StoredProgressV2) => StoredProgressV2) => {
+    setStoredProgress((prev) => {
+      const next = updater(prev);
+      if (next !== prev) {
+        shouldWriteOnNextEffectRef.current = true;
+      }
+      return next;
     });
   };
 
-  const markLetterMastered = (letterId: string) => {
+  const awardStars = (amount: number, reason?: string) => {
+    if (!Number.isFinite(amount) || amount <= 0) return;
+    mutateStored((prev) => applyAwardStars(prev, amount));
+    setRewardToast({
+      id: Date.now(),
+      message: reason || 'Bravo ! Tu as gagné de nouvelles étoiles !',
+      starsDelta: Math.floor(amount),
+    });
+  };
+
+  const markLetterMastered = (letterId: string, targetLevelId?: SchoolLevelId) => {
     const valid = ARABIC_LETTERS.some((l) => l.id === letterId);
     if (!valid) return;
-    setProgress((prev) => {
-      if (prev.masteredLetterIds.includes(letterId)) return prev;
-      playSoundEffect('success', prev.soundEnabled);
-      setRewardToast({
-        id: Date.now(),
-        message: 'Nouvelle lettre maîtrisée !',
-        starsDelta: 2,
-      });
-      return {
-        ...prev,
-        stars: prev.stars + 2,
-        totalEarnedStars: prev.totalEarnedStars + 2,
-        masteredLetterIds: [...prev.masteredLetterIds, letterId],
-      };
+    const effectiveLevel = targetLevelId ?? activeSchoolLevelId;
+    const currentLevel = getLevelProgress(storedRef.current, effectiveLevel);
+    if (currentLevel.masteredLetterIds.includes(letterId)) return;
+
+    playSoundEffect('success', storedRef.current.soundEnabled);
+    setRewardToast({
+      id: Date.now(),
+      message: 'Nouvelle lettre maîtrisée !',
+      starsDelta: 2,
     });
+
+    mutateStored((prev) => applyMarkLetterMastered(prev, letterId, effectiveLevel).next);
   };
 
   const unlockSticker = (stickerId: string): boolean => {
     const sticker = TREASURE_STICKERS.find((s) => s.id === stickerId);
     if (!sticker) return false;
-    if (progress.unlockedStickerIds.includes(stickerId)) return true;
-    if (progress.stars < sticker.costStars) return false;
+    const preview = applyUnlockSticker(storedRef.current, stickerId, sticker.costStars);
+    if (!preview.unlocked) return false;
+    if (preview.alreadyOwned) return true;
 
-    playSoundEffect('unlock', progress.soundEnabled);
-    setProgress((prev) => ({
-      ...prev,
-      stars: prev.stars - sticker.costStars,
-      unlockedStickerIds: [...prev.unlockedStickerIds, stickerId],
-      activeCompanionId: stickerId,
-    }));
+    playSoundEffect('unlock', storedRef.current.soundEnabled);
+    mutateStored((prev) => applyUnlockSticker(prev, stickerId, sticker.costStars).next);
     setRewardToast({
       id: Date.now(),
       message: `Trésor débloqué : ${sticker.title} !`,
@@ -146,30 +176,40 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const setActiveCompanion = (stickerId: string) => {
-    if (!progress.unlockedStickerIds.includes(stickerId)) return;
-    playSoundEffect('pop', progress.soundEnabled);
-    setProgress((prev) => ({ ...prev, activeCompanionId: stickerId }));
+    if (!storedRef.current.unlockedStickerIds.includes(stickerId)) return;
+    playSoundEffect('pop', storedRef.current.soundEnabled);
+    mutateStored((prev) => applySetActiveCompanion(prev, stickerId).next);
   };
 
   const incrementGamesPlayed = () => {
-    setProgress((prev) => ({
-      ...prev,
-      gamesPlayed: prev.gamesPlayed + 1,
-      streak: prev.streak + (prev.gamesPlayed % 3 === 2 ? 1 : 0),
-    }));
+    mutateStored((prev) => applyIncrementGamesPlayed(prev));
   };
 
   const toggleSound = () => {
-    setProgress((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }));
+    mutateStored((prev) => applyToggleSound(prev));
   };
 
-  const setNumbersLevel = (level: NumberLevelId) => {
+  const setNumbersLevel = (level: NumberLevelId, targetLevelId?: SchoolLevelId) => {
     if (!isValidNumberLevelId(level)) return;
-    setProgress((prev) => (prev.numbersLevel === level ? prev : { ...prev, numbersLevel: level }));
+    const effectiveLevel = targetLevelId ?? activeSchoolLevelId;
+    mutateStored((prev) => applySetNumbersLevel(prev, level, effectiveLevel));
+  };
+
+  const setSchoolLevelId = (nextLevelId: SchoolLevelId): boolean => {
+    const preview = applySetSchoolLevel(storedRef.current, nextLevelId, manager);
+    if (!preview.accepted) return false;
+    mutateStored((prev) => applySetSchoolLevel(prev, nextLevelId, manager).next);
+    return true;
   };
 
   const resetProgress = () => {
-    setProgress(DEFAULT_PROGRESS);
+    const cleanV2 = createResetStoredProgressV2();
+    // Explicit user reset writes a clean valid v2 record so reloads NEVER re-import v1 backup.
+    canPersistRef.current = true;
+    shouldWriteOnNextEffectRef.current = false;
+    saveStoredProgressV2(cleanV2, resolvedStorage);
+    setStoredProgress(cleanV2);
+    setStorageStatus('loaded-v2');
     setRewardToast({
       id: Date.now(),
       message: 'Progression remise à zéro pour une nouvelle aventure.',
@@ -182,6 +222,12 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     <ProgressContext.Provider
       value={{
         progress,
+        schoolLevelId: activeSchoolLevelId,
+        storedSchoolLevelId: storedProgress.schoolLevelId,
+        levelProgress: activeLevelProgress,
+        byLevel: storedProgress.byLevel,
+        storageStatus,
+        usedLevelFallback: levelResolution.usedFallback,
         rewardToast,
         awardStars,
         markLetterMastered,
@@ -190,6 +236,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         incrementGamesPlayed,
         toggleSound,
         setNumbersLevel,
+        setSchoolLevelId,
         resetProgress,
         dismissToast,
       }}

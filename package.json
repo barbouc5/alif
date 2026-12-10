@@ -6,11 +6,13 @@
   "scripts": {
     "dev": "tsx server.ts",
     "start": "NODE_ENV=production node server.ts",
+    "prebuild": "npm run verify:curriculum",
     "build": "vite build",
     "postbuild": "node scripts/sync-android-icons.mjs --if-present && node scripts/sync-android-exit-bridge.mjs --if-present",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
+    "verify:curriculum": "tsx scripts/verify-curriculum.ts",
     "generate:audio": "tsx scripts/generate-audio-pack.ts",
     "verify:audio": "tsx scripts/generate-audio-pack.ts --check",
     "generate:poc": "tsx scripts/generate-audio-poc.ts",

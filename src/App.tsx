@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { ProgressProvider, useProgress } from './context/ProgressContext';
+import { CurriculumProvider } from './curriculum/CurriculumContext';
 import { AppSection, GameId, HomeView } from './components/HomeView';
 import { MiniGamesHub } from './components/MiniGamesHub';
 import { AlphabetExplorer } from './components/AlphabetExplorer';
@@ -385,10 +386,19 @@ const AppShell: React.FC = () => {
   );
 };
 
+const ProgressConnectedCurriculumProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  const { schoolLevelId } = useProgress();
+  return <CurriculumProvider levelId={schoolLevelId}>{children}</CurriculumProvider>;
+};
+
 export default function App() {
   return (
     <ProgressProvider>
-      <AppShell />
+      <ProgressConnectedCurriculumProvider>
+        <AppShell />
+      </ProgressConnectedCurriculumProvider>
     </ProgressProvider>
   );
 }
