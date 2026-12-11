@@ -16,6 +16,7 @@ import { ArabicLetter } from '../../data/arabicCurriculum';
 import { useProgress } from '../../context/ProgressContext';
 import { useCurriculum } from '../../curriculum/CurriculumContext';
 import {
+  buildCurriculumEnrichmentContext,
   filterWordEntriesByAllowedLexicalIds,
   resolveActiveDifficultyById,
   resolveWordBuilderConfig,
@@ -29,6 +30,10 @@ import {
   entryHasAudio,
   getAllVerifiedLocalWords,
 } from '../../utils/alifWordBank';
+import {
+  hydrateAllDynamicWords,
+  subscribeDynamicCache,
+} from '../../utils/dynamicCacheService';
 import {
   buildSessionWordDeck,
   fetchNextPedagogicalWord,
@@ -82,29 +87,27 @@ function toBuilderItem(
   };
 }
 
+function resolveStaticBaseline(
+  manifest: AudioManifest | null,
+  config: ResolvedWordBuilderConfig
+): AlifWordEntry[] | undefined {
+  if (config.allowedLexicalIds === null) return undefined;
+  const catalog = getUnifiedLexicalCatalog(manifest);
+  const filtered = filterWordEntriesByAllowedLexicalIds(
+    getAllVerifiedLocalWords(manifest),
+    config.allowedLexicalIds,
+    catalog
+  );
+  return filtered.length > 0 ? filtered : undefined;
+}
+
 function createWordDeck(
   manifest: AudioManifest | null,
   mode: AudioMode,
   config: ResolvedWordBuilderConfig,
-  extractBaseUnits: (word: string) => string[]
+  extractBaseUnits: (word: string) => string[],
+  dynamicEntries?: readonly AlifWordEntry[]
 ): BuilderWordItem[] {
-  if (config.allowedLexicalIds !== null) {
-    const catalog = getUnifiedLexicalCatalog(manifest);
-    const eligible = filterWordEntriesByAllowedLexicalIds(
-      getAllVerifiedLocalWords(manifest),
-      config.allowedLexicalIds,
-      catalog
-    ).filter((entry) => {
-      const len = extractBaseUnits(entry.arabicWord).length;
-      return len >= config.minWordLetters && len <= config.maxWordLetters;
-    });
-    if (eligible.length > 0) {
-      return shuffle(eligible)
-        .slice(0, config.questionsPerSession)
-        .map((entry) => toBuilderItem(entry, extractBaseUnits));
-    }
-  }
-
   const entries = buildSessionWordDeck({
     scope: 'word-builder',
     count: config.questionsPerSession,
@@ -112,6 +115,10 @@ function createWordDeck(
     mode,
     minLetters: config.minWordLetters,
     maxLetters: config.maxWordLetters,
+    staticPoolOverride: resolveStaticBaseline(manifest, config),
+    allowedLetterIds: config.allowedLetterIds,
+    consumeDynamicCache: config.consumesDynamicCache,
+    dynamicEntries,
   });
   return entries.map((entry) => toBuilderItem(entry, extractBaseUnits));
 }
@@ -145,14 +152,23 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
   const readingDir = activeLanguage.readingDirection;
   const writingDir = activeLanguage.writingDirection;
   const { extractBaseUnits } = linguisticAdapter;
+  const wordContainsTargetUnit = linguisticAdapter.wordContainsTargetUnit;
   const audioConfig = useAudioConfig();
 
   const config = useMemo(
     () => resolveWordBuilderConfig(activeCurriculum),
     [activeCurriculum]
   );
+  const enrichmentContext = useMemo(
+    () =>
+      buildCurriculumEnrichmentContext(activeCurriculum, {
+        minWordLetters: config.minWordLetters,
+        maxWordLetters: config.maxWordLetters,
+      }),
+    [activeCurriculum, config.minWordLetters, config.maxWordLetters]
+  );
   const effectiveAudioMode: AudioMode =
-    config.usesDynamicEnrichment && config.allowedLexicalIds === null
+    config.usesDynamicEnrichment || config.consumesDynamicCache
       ? audioConfig.mode
       : 'mp3';
 
@@ -171,6 +187,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
     [config.difficulties, selectedDifficultyId, config.defaultDifficultyId]
   );
 
+  const cachedDynamicRef = useRef<AlifWordEntry[]>([]);
   const [deck, setDeck] = useState<BuilderWordItem[]>(() =>
     createWordDeck(null, effectiveAudioMode, config, extractBaseUnits)
   );
@@ -201,6 +218,29 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
       active = false;
     };
   }, []);
+
+  // Hydrate strictly complete entries from the shared persistent dynamic cache ONLY in Online mode
+  useEffect(() => {
+    if (effectiveAudioMode !== 'gemini-live' || !config.consumesDynamicCache) {
+      cachedDynamicRef.current = [];
+      return;
+    }
+    let active = true;
+    const refreshCacheSnapshot = () => {
+      void hydrateAllDynamicWords(manifest)
+        .then((items) => {
+          if (!active) return;
+          cachedDynamicRef.current = items.filter((i) => i.isComplete).map((i) => i.entry);
+        })
+        .catch(() => {});
+    };
+    refreshCacheSnapshot();
+    const unsub = subscribeDynamicCache(refreshCacheSnapshot);
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [effectiveAudioMode, config.consumesDynamicCache, manifest]);
 
   const currentWord = deck[idx];
 
@@ -235,7 +275,13 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
       setIsRefreshingWord(false);
       stopSpeech();
 
-      const chosen = createWordDeck(manifest, effectiveAudioMode, config, extractBaseUnits);
+      const chosen = createWordDeck(
+        manifest,
+        effectiveAudioMode,
+        config,
+        extractBaseUnits,
+        effectiveAudioMode === 'gemini-live' ? cachedDynamicRef.current : undefined
+      );
       setDeck(chosen);
       setIdx(0);
       setEarnedStars(0);
@@ -324,44 +370,50 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
     setIsRefreshingWord(true);
 
     try {
-      let nextEntry: AlifWordEntry | undefined;
+      const staticBaseline = resolveStaticBaseline(manifest, config);
+      const randomLetter =
+        config.letters[Math.floor(Math.random() * config.letters.length)] || config.letters[0];
+      const letterStaticBaseline = staticBaseline?.filter((entry) =>
+        wordContainsTargetUnit(entry.arabicWord, randomLetter.letter)
+      );
 
-      if (config.allowedLexicalIds !== null) {
-        const candidates = createWordDeck(manifest, 'mp3', config, extractBaseUnits);
-        nextEntry =
-          candidates.find((c) => c.entry.arabicWord !== currentWord.entry.arabicWord)?.entry ??
-          candidates[0]?.entry;
-      } else {
-        const randomLetter =
-          config.letters[Math.floor(Math.random() * config.letters.length)] || config.letters[0];
+      const { word } = await fetchNextPedagogicalWord({
+        scope: 'word-builder',
+        letter: randomLetter,
+        manifest,
+        currentArabicWord: currentWord.entry.arabicWord,
+        purpose: 'builder',
+        minBaseLetters: config.minWordLetters,
+        maxBaseLetters: config.maxWordLetters,
+        staticPoolOverride:
+          letterStaticBaseline && letterStaticBaseline.length > 0
+            ? letterStaticBaseline
+            : staticBaseline,
+        allowedLetterIds: config.allowedLetterIds,
+        consumeDynamicCache: config.consumesDynamicCache,
+        enableEnrichment: config.usesDynamicEnrichment,
+        curriculumContext: enrichmentContext,
+        mode: effectiveAudioMode,
+        signal: controller.signal,
+      });
 
-        const { word } = await fetchNextPedagogicalWord({
-          scope: 'word-builder',
-          letter: randomLetter,
-          manifest,
-          currentArabicWord: currentWord.entry.arabicWord,
-          purpose: 'builder',
-          maxBaseLetters: config.maxWordLetters,
-          mode: effectiveAudioMode,
-          signal: controller.signal,
-        });
+      if (controller.signal.aborted || selectionSeqRef.current !== requestSeq) return;
 
-        if (controller.signal.aborted || selectionSeqRef.current !== requestSeq) return;
-
-        nextEntry =
-          word &&
-          extractBaseUnits(word.arabicWord).length >= config.minWordLetters &&
-          extractBaseUnits(word.arabicWord).length <= config.maxWordLetters
-            ? word
-            : buildSessionWordDeck({
-                scope: 'word-builder',
-                count: 1,
-                manifest,
-                mode: 'mp3',
-                minLetters: config.minWordLetters,
-                maxLetters: config.maxWordLetters,
-              })[0];
-      }
+      const nextEntry =
+        word &&
+        extractBaseUnits(word.arabicWord).length >= config.minWordLetters &&
+        extractBaseUnits(word.arabicWord).length <= config.maxWordLetters
+          ? word
+          : buildSessionWordDeck({
+              scope: 'word-builder',
+              count: 1,
+              manifest,
+              mode: 'mp3',
+              minLetters: config.minWordLetters,
+              maxLetters: config.maxWordLetters,
+              staticPoolOverride: staticBaseline,
+              consumeDynamicCache: false,
+            })[0];
 
       if (controller.signal.aborted || selectionSeqRef.current !== requestSeq) return;
 
@@ -384,9 +436,11 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
     config,
     currentWord,
     effectiveAudioMode,
+    enrichmentContext,
     extractBaseUnits,
     idx,
     manifest,
+    wordContainsTargetUnit,
     startRound,
     status,
   ]);

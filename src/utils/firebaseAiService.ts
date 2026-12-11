@@ -96,6 +96,14 @@ ensureAbortSignalAnySupport();
 
 export type FirebaseLiveWordPurpose = 'vocabulary' | 'drawing' | 'slate' | 'builder';
 
+export interface CurriculumEnrichmentContext {
+  readonly levelCode?: string;
+  readonly ageRangeFr?: string;
+  readonly themeHints?: readonly string[];
+  readonly minWordLetters?: number;
+  readonly maxWordLetters?: number;
+}
+
 export type FirebaseErrorCategory =
   | 'auth'
   | 'quota-daily'
@@ -1427,11 +1435,57 @@ function withAbortSignal<T>(promise: Promise<T>, signal?: AbortSignal): Promise<
  * - Propagates `signal` directly into the SDK `SingleRequestOptions` so client cancellation
  *   aborts the underlying HTTP `fetch()`.
  */
+export function buildDynamicWordBatchPrompt(params: {
+  letter: ArabicLetter;
+  count: number;
+  excludeWords: string[];
+  curriculumContext?: CurriculumEnrichmentContext;
+}): string {
+  const { letter, count, excludeWords, curriculumContext } = params;
+  const avoidSample = excludeWords.slice(-60).join('، ');
+  const audienceLabel = curriculumContext?.ageRangeFr?.trim()
+    ? `pour enfants de ${curriculumContext.ageRangeFr.trim()}`
+    : 'pour enfants de 5 ans';
+  const levelLine = curriculumContext?.levelCode?.trim()
+    ? `Programme scolaire actif : ${curriculumContext.levelCode.trim()}.`
+    : '';
+  const cleanThemes = (curriculumContext?.themeHints ?? [])
+    .map((hint) => hint.trim())
+    .filter((hint) => hint.length > 0);
+  const themeLine =
+    cleanThemes.length > 0
+      ? `- Privilégie si possible des mots concrets liés aux thèmes actifs du programme : ${cleanThemes.join(', ')}.`
+      : '';
+  const hasLengthHint =
+    typeof curriculumContext?.minWordLetters === 'number' ||
+    typeof curriculumContext?.maxWordLetters === 'number';
+  const lengthLine = hasLengthHint
+    ? `- Longueur souhaitée : entre ${curriculumContext?.minWordLetters ?? 3} et ${curriculumContext?.maxWordLetters ?? 6} lettres de base arabes.`
+    : '';
+
+  return [
+    `Tu es un enseignant d'arabe littéraire (الفصحى) ${audienceLabel}.`,
+    levelLine,
+    `Propose exactement ${count} noms communs arabes différents, concrets, familiers et positifs contenant obligatoirement la lettre "${letter.letter}" (${letter.nameFr}) au début, au milieu ou à la fin du mot.`,
+    `Contraintes strictes pour CHAQUE mot :`,
+    `- Un seul mot simple en arabe standard moderne (sans article ال, sans espace, sans ponctuation, sans chiffres).`,
+    `- Entièrement vocalisé avec les voyelles courtes (harakat : فَتْحَة، كَسْرَة، ضَمَّة، سُكُون، شَدَّة).`,
+    `- Objet concret facile à comprendre et à dessiner (fruits, légumes, animaux, nature, maison, jouets, école, vêtements, véhicules, ciel...).`,
+    themeLine,
+    lengthLine,
+    `- Traduction française courte (1 à 2 mots).`,
+    avoidSample ? `- N'inclus AUCUN de ces mots déjà existants : ${avoidSample}.` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
 export async function generateDynamicWordBatchViaFirebaseAi(params: {
   letter: ArabicLetter;
   count?: number;
   excludeWords: string[];
   excludeNormalized: Set<string>;
+  curriculumContext?: CurriculumEnrichmentContext;
   signal?: AbortSignal;
   timeoutMs?: number;
 }): Promise<FirebaseBatchWordResult> {
@@ -1440,6 +1494,7 @@ export async function generateDynamicWordBatchViaFirebaseAi(params: {
     count = DEFAULT_WORD_BATCH_SIZE,
     excludeWords,
     excludeNormalized,
+    curriculumContext,
     signal,
     timeoutMs = 22_000,
   } = params;
@@ -1455,19 +1510,12 @@ export async function generateDynamicWordBatchViaFirebaseAi(params: {
     throw new Error(tokenCheck.reason || 'App Check token unavailable');
   }
 
-  const avoidSample = excludeWords.slice(-60).join('، ');
-  const prompt = [
-    `Tu es un enseignant d'arabe littéraire (الفصحى) pour enfants de 5 ans.`,
-    `Propose exactement ${count} noms communs arabes différents, concrets, familiers et positifs contenant obligatoirement la lettre "${letter.letter}" (${letter.nameFr}) au début, au milieu ou à la fin du mot.`,
-    `Contraintes strictes pour CHAQUE mot :`,
-    `- Un seul mot simple en arabe standard moderne (sans article ال, sans espace, sans ponctuation, sans chiffres).`,
-    `- Entièrement vocalisé avec les voyelles courtes (harakat : فَتْحَة، كَسْرَة، ضَمَّة، سُكُون، شَدَّة).`,
-    `- Objet concret facile à comprendre et à dessiner (fruits, légumes, animaux, nature, maison, jouets, école, vêtements, véhicules, ciel...).`,
-    `- Traduction française courte (1 à 2 mots).`,
-    avoidSample ? `- N'inclus AUCUN de ces mots déjà existants : ${avoidSample}.` : '',
-  ]
-    .filter(Boolean)
-    .join('\n');
+  const prompt = buildDynamicWordBatchPrompt({
+    letter,
+    count,
+    excludeWords,
+    curriculumContext,
+  });
 
   let lastErr: unknown = new Error('Réponse vide');
 

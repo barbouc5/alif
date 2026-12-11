@@ -18,6 +18,7 @@ import {
   MissingResourceReason,
   RequiredResourceKind,
   getMissingReasonForRequirements,
+  hydrateAllDynamicWords,
   hydrateDynamicWordsForLetter,
   lookupDynamicOrStaticAudioForWord,
   meetsActivityRequirements,
@@ -25,6 +26,7 @@ import {
 } from './dynamicCacheService';
 import { requestLetterEnrichment } from './dynamicEnrichmentService';
 import {
+  CurriculumEnrichmentContext,
   EffectiveContentSource,
   logContentResolution,
   logOfflineFallback,
@@ -230,13 +232,19 @@ export function useLiveWordAudioActivation(
 function filterPoolForPurpose(
   pool: AlifWordEntry[],
   purpose: PedagogicalPurpose,
-  maxBaseLetters?: number
+  maxBaseLetters?: number,
+  minBaseLetters?: number
 ): AlifWordEntry[] {
-  if (purpose === 'builder' || typeof maxBaseLetters === 'number') {
-    const maxLen = maxBaseLetters ?? 5;
+  if (
+    purpose === 'builder' ||
+    typeof maxBaseLetters === 'number' ||
+    typeof minBaseLetters === 'number'
+  ) {
+    const minLen = minBaseLetters ?? 3;
+    const maxLen = maxBaseLetters ?? (purpose === 'builder' ? 5 : 10);
     const filtered = pool.filter((w) => {
       const letters = extractBaseArabicLetters(w.arabicWord);
-      return letters.length >= 3 && letters.length <= maxLen;
+      return letters.length >= minLen && letters.length <= maxLen;
     });
     if (filtered.length > 0) return filtered;
   }
@@ -246,12 +254,18 @@ function filterPoolForPurpose(
 function matchesPurposeLength(
   arabicWord: string,
   purpose: PedagogicalPurpose,
-  maxBaseLetters?: number
+  maxBaseLetters?: number,
+  minBaseLetters?: number
 ): boolean {
-  if (purpose === 'builder' || typeof maxBaseLetters === 'number') {
-    const maxLen = maxBaseLetters ?? 5;
+  if (
+    purpose === 'builder' ||
+    typeof maxBaseLetters === 'number' ||
+    typeof minBaseLetters === 'number'
+  ) {
+    const minLen = minBaseLetters ?? 3;
+    const maxLen = maxBaseLetters ?? (purpose === 'builder' ? 5 : 10);
     const len = extractBaseArabicLetters(arabicWord).length;
-    return len >= 3 && len <= maxLen;
+    return len >= minLen && len <= maxLen;
   }
   return true;
 }
@@ -300,7 +314,22 @@ export interface FetchNextWordOptions {
   manifest: AudioManifest | null;
   currentArabicWord: string | null;
   purpose?: PedagogicalPurpose;
+  minBaseLetters?: number;
   maxBaseLetters?: number;
+  /**
+   * Optional curriculum-curated static baseline pool for this letter (e.g. from `allowedLexicalIds`
+   * or `allowedSlateIds`). Defines the static baseline WITHOUT excluding pedagogically compatible
+   * complete dynamic cached entries in Online mode.
+   */
+  staticPoolOverride?: readonly AlifWordEntry[];
+  /** Optional allowed letter IDs constraint enforced on dynamic candidates and enrichment. */
+  allowedLetterIds?: readonly string[] | null;
+  /** Whether to read complete entries from the shared persistent dynamic cache (default `true`). */
+  consumeDynamicCache?: boolean;
+  /** Whether to trigger non-blocking background enrichment for this letter (default `true`). */
+  enableEnrichment?: boolean;
+  /** Optional active curriculum guidance passed to background AI generation requests. */
+  curriculumContext?: CurriculumEnrichmentContext;
   /** Optional explicit override of visual requirement (otherwise derived from `purpose`). */
   requireVisual?: boolean;
   /** Optional explicit override of audio requirement (otherwise derived from `purpose`). */
@@ -376,7 +405,13 @@ export async function fetchNextPedagogicalWord(
     manifest,
     currentArabicWord,
     purpose = 'vocabulary',
+    minBaseLetters,
     maxBaseLetters,
+    staticPoolOverride,
+    allowedLetterIds = null,
+    consumeDynamicCache = true,
+    enableEnrichment = true,
+    curriculumContext,
     requireVisual,
     requireAudio,
     mode = getAudioMode(),
@@ -399,10 +434,16 @@ export async function fetchNextPedagogicalWord(
     seen.add(currentKey);
   }
 
+  const baseStaticCandidates =
+    staticPoolOverride && staticPoolOverride.length > 0
+      ? [...staticPoolOverride]
+      : getStaticWordsForLetter(letter, manifest);
+
   const rawStaticPool = filterPoolForPurpose(
-    getStaticWordsForLetter(letter, manifest),
+    baseStaticCandidates,
     purpose,
-    maxBaseLetters
+    maxBaseLetters,
+    minBaseLetters
   );
 
   // Deduplicate static entries by vocalization-preserving key
@@ -515,19 +556,23 @@ export async function fetchNextPedagogicalWord(
     });
   }
 
+  const letterAllowed = !allowedLetterIds || allowedLetterIds.includes(letter.id);
+
   // Online mode: read hydrated dynamic cache locally (0 network calls, instant)
   let dynamicItems: DynamicWordResourceState[] = [];
-  try {
-    dynamicItems = await hydrateDynamicWordsForLetter(letter, manifest);
-  } catch {
-    dynamicItems = [];
+  if (consumeDynamicCache && letterAllowed) {
+    try {
+      dynamicItems = await hydrateDynamicWordsForLetter(letter, manifest);
+    } catch {
+      dynamicItems = [];
+    }
   }
 
   if (signal?.aborted) {
     return { word: null, content: null, usedFallback: false };
   }
 
-  // Filter cached dynamic items strictly by letter belonging, purpose length, and activity resource requirements
+  // Filter cached dynamic items strictly by letter belonging, pedagogical bounds, and activity resource requirements
   const eligibleComplete: DynamicWordResourceState[] = [];
   const completeDynamicKeys = new Set<string>();
   const skippedPartials: Array<{ arabicWord: string; reason: MissingResourceReason }> = [];
@@ -535,7 +580,9 @@ export async function fetchNextPedagogicalWord(
   for (const item of dynamicItems) {
     if (item.record.letterId !== letter.id) continue;
     if (!wordBelongsToLetter(item.entry.arabicWord, letter)) continue;
-    if (!matchesPurposeLength(item.entry.arabicWord, purpose, maxBaseLetters)) continue;
+    if (!matchesPurposeLength(item.entry.arabicWord, purpose, maxBaseLetters, minBaseLetters)) {
+      continue;
+    }
 
     if (meetsActivityRequirements(item, requiredResources)) {
       const key = buildCycleWordKey(item.entry.arabicWord);
@@ -564,14 +611,17 @@ export async function fetchNextPedagogicalWord(
 
   // Fire-and-forget background enrichment ONLY for the active letter (never awaited, never cancels active tasks).
   // Prioritize completing partial entries BEFORE requesting an extra batch of new words!
-  const allExistingDynamicCompleteAndSeen =
-    dynamicItems.length > 0 &&
-    skippedPartials.length === 0 &&
-    dynamicItems.every((item) => item.isComplete && seen.has(buildCycleWordKey(item.entry.arabicWord)));
+  if (enableEnrichment && letterAllowed) {
+    const allExistingDynamicCompleteAndSeen =
+      dynamicItems.length > 0 &&
+      skippedPartials.length === 0 &&
+      dynamicItems.every((item) => item.isComplete && seen.has(buildCycleWordKey(item.entry.arabicWord)));
 
-  requestLetterEnrichment(letter, manifest, {
-    forceBatch: allExistingDynamicCompleteAndSeen && dynamicItems.length < 12,
-  });
+    requestLetterEnrichment(letter, manifest, {
+      forceBatch: allExistingDynamicCompleteAndSeen && dynamicItems.length < 12,
+      curriculumContext,
+    });
+  }
 
   const makeDiag = (cycleReset: boolean): SelectionDiagContext => {
     const seenCount = combinedKeys.filter((k) => seen.has(k)).length;
@@ -758,11 +808,46 @@ function shuffleArray<T>(items: T[]): T[] {
   return copy;
 }
 
-/**
- * Picks a diverse, non-repeating deck of complete words for WordBuilder or MemoryPairs
- * using verified static MP3 words (and strictly complete in-memory Live words in Live mode).
- */
-export function buildSessionWordDeck(params: {
+const ARABIC_LETTER_BY_ID: ReadonlyMap<string, ArabicLetter> = new Map(
+  ARABIC_LETTERS.map((l) => [l.id, l])
+);
+
+function resolveEntryLetterId(entry: AlifWordEntry): string | null {
+  if (entry.id.startsWith('dyn:')) {
+    const parts = entry.id.split(':');
+    if (parts.length >= 3 && parts[1]) {
+      return parts[1];
+    }
+  }
+  return null;
+}
+
+function isDynamicEntryCompatibleWithLetters(
+  entry: AlifWordEntry,
+  allowedLetterSet: ReadonlySet<string> | null
+): boolean {
+  const entryLetterId = resolveEntryLetterId(entry);
+  if (entryLetterId) {
+    if (allowedLetterSet && !allowedLetterSet.has(entryLetterId)) {
+      return false;
+    }
+    const letterObj = ARABIC_LETTER_BY_ID.get(entryLetterId);
+    if (letterObj && !wordBelongsToLetter(entry.arabicWord, letterObj)) {
+      return false;
+    }
+    return true;
+  }
+  if (!allowedLetterSet) return true;
+  for (const letterId of allowedLetterSet) {
+    const letterObj = ARABIC_LETTER_BY_ID.get(letterId);
+    if (letterObj && wordBelongsToLetter(entry.arabicWord, letterObj)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export interface BuildSessionWordDeckParams {
   scope: string;
   count: number;
   manifest: AudioManifest | null;
@@ -770,7 +855,25 @@ export function buildSessionWordDeck(params: {
   minLetters?: number;
   maxLetters?: number;
   uniqueVisuals?: boolean;
-}): AlifWordEntry[] {
+  /**
+   * Optional curriculum-curated static baseline pool (e.g. from `allowedLexicalIds`).
+   * Defines the static baseline WITHOUT excluding pedagogically compatible complete dynamic
+   * entries in Online mode.
+   */
+  staticPoolOverride?: readonly AlifWordEntry[];
+  /** Optional allowed letter IDs constraint enforced on dynamic entries. */
+  allowedLetterIds?: readonly string[] | null;
+  /** Whether to include complete dynamic entries in Online mode (default `true`). */
+  consumeDynamicCache?: boolean;
+  /** Optional pre-hydrated complete dynamic entries from `alif_dynamic_cache_v1`. */
+  dynamicEntries?: readonly AlifWordEntry[];
+}
+
+/**
+ * Picks a diverse, non-repeating deck of complete words for WordBuilder, MemoryPairs, or TreasureChest
+ * using verified static MP3 words (and strictly complete compatible dynamic entries in Online mode).
+ */
+export function buildSessionWordDeck(params: BuildSessionWordDeckParams): AlifWordEntry[] {
   const {
     scope,
     count,
@@ -779,46 +882,90 @@ export function buildSessionWordDeck(params: {
     minLetters = 2,
     maxLetters = 10,
     uniqueVisuals = false,
+    staticPoolOverride,
+    allowedLetterIds = null,
+    consumeDynamicCache = true,
+    dynamicEntries,
   } = params;
 
   const seen = getSessionSeenWords(scope);
-  const localWords = getAllStaticWords(manifest);
+  const localWords =
+    staticPoolOverride && staticPoolOverride.length > 0
+      ? [...staticPoolOverride]
+      : getAllStaticWords(manifest);
 
-  const combined: AlifWordEntry[] = [...localWords];
-  if (mode === 'gemini-live') {
-    const existingKeys = new Set(localWords.map((w) => buildCycleWordKey(w.arabicWord)));
+  const allowedLetterSet = allowedLetterIds ? new Set(allowedLetterIds) : null;
+  const dynamicCandidates: AlifWordEntry[] = [];
+  const dynamicKeys = new Set<string>();
+
+  if (mode === 'gemini-live' && consumeDynamicCache) {
+    const staticKeys = new Set(localWords.map((w) => buildCycleWordKey(w.arabicWord)));
+    const pushIfEligibleDynamic = (liveWord: AlifWordEntry) => {
+      // Strict atomic completeness guard: NEVER include partial dynamic words lacking exact visual or audio
+      if (liveWord.hasExactVisual === false || !entryHasAudio(liveWord)) return;
+      if (!isDynamicEntryCompatibleWithLetters(liveWord, allowedLetterSet)) return;
+      const len = extractBaseArabicLetters(liveWord.arabicWord).length;
+      if (len < minLetters || len > maxLetters) return;
+      const key = buildCycleWordKey(liveWord.arabicWord);
+      if (key && !staticKeys.has(key) && !dynamicKeys.has(key)) {
+        dynamicKeys.add(key);
+        dynamicCandidates.push(liveWord);
+      }
+    };
+
+    if (dynamicEntries) {
+      for (const entry of dynamicEntries) {
+        pushIfEligibleDynamic(entry);
+      }
+    }
     for (const letter of ARABIC_LETTERS) {
+      if (allowedLetterSet && !allowedLetterSet.has(letter.id)) continue;
       for (const liveWord of getCachedLiveWordsForLetter(letter.id)) {
-        // Strict atomic completeness guard: NEVER include partial live words lacking exact visual or audio
-        if (liveWord.hasExactVisual === false || !entryHasAudio(liveWord)) continue;
-        const key = buildCycleWordKey(liveWord.arabicWord);
-        if (key && !existingKeys.has(key)) {
-          existingKeys.add(key);
-          combined.push(liveWord);
-        }
+        pushIfEligibleDynamic(liveWord);
       }
     }
   }
 
-  const eligible = combined.filter((w) => {
+  const eligibleStatic = localWords.filter((w) => {
     const len = extractBaseArabicLetters(w.arabicWord).length;
     return len >= minLetters && len <= maxLetters;
   });
 
-  let unseen = shuffleArray(
-    eligible.filter((w) => !seen.has(buildCycleWordKey(w.arabicWord)))
+  const eligibleAll = [...dynamicCandidates, ...eligibleStatic];
+  if (eligibleAll.length === 0) return [];
+
+  let unseenDynamic = shuffleArray(
+    dynamicCandidates.filter((w) => !seen.has(buildCycleWordKey(w.arabicWord)))
   );
-  if (unseen.length === 0 && eligible.length > 0) {
-    for (const w of eligible) {
-      seen.delete(buildCycleWordKey(w.arabicWord));
-    }
-    unseen = shuffleArray(eligible);
-  }
-  const seenFallback = shuffleArray(
-    eligible.filter((w) => seen.has(buildCycleWordKey(w.arabicWord)))
+  let unseenStatic = shuffleArray(
+    eligibleStatic.filter((w) => !seen.has(buildCycleWordKey(w.arabicWord)))
   );
 
-  const orderedCandidates = [...unseen, ...seenFallback];
+  if (unseenDynamic.length === 0 && unseenStatic.length === 0) {
+    for (const w of eligibleAll) {
+      seen.delete(buildCycleWordKey(w.arabicWord));
+    }
+    unseenDynamic = shuffleArray(dynamicCandidates);
+    unseenStatic = shuffleArray(eligibleStatic);
+  }
+
+  const seenFallback = shuffleArray(
+    eligibleAll.filter((w) => seen.has(buildCycleWordKey(w.arabicWord)))
+  );
+
+  // Mix unseen complete dynamic entries (up to half the deck) with unseen static baseline entries
+  // so newly generated compatible words surface promptly while respecting anti-repetition across rounds.
+  const maxDynamicSlots =
+    unseenDynamic.length > 0 ? Math.min(unseenDynamic.length, Math.max(1, Math.floor(count / 2))) : 0;
+  const prioritizedDynamic = unseenDynamic.slice(0, maxDynamicSlots);
+  const remainingDynamic = unseenDynamic.slice(maxDynamicSlots);
+
+  const orderedCandidates = [
+    ...prioritizedDynamic,
+    ...unseenStatic,
+    ...remainingDynamic,
+    ...seenFallback,
+  ];
   const picked: AlifWordEntry[] = [];
   const usedVisualKeys = new Set<string>();
   const usedWordKeys = new Set<string>();
@@ -844,5 +991,59 @@ export function buildSessionWordDeck(params: {
     seen.add(buildCycleWordKey(w.arabicWord));
   }
 
-  return picked;
+  return shuffleArray(picked);
 }
+
+/**
+ * Async wrapper around `buildSessionWordDeck` that hydrates strictly complete, pedagogically
+ * compatible entries from the single persistent `alif_dynamic_cache_v1` store in Online mode
+ * (0 network calls). In Local (`mp3`) mode or when `consumeDynamicCache` is false, performs
+ * zero dynamic cache reads and returns strictly from the static baseline.
+ */
+export async function buildSessionWordDeckWithCache(
+  params: Omit<BuildSessionWordDeckParams, 'dynamicEntries'> & { signal?: AbortSignal }
+): Promise<AlifWordEntry[]> {
+  const {
+    manifest,
+    mode = getAudioMode(),
+    consumeDynamicCache = true,
+    allowedLetterIds = null,
+    signal,
+  } = params;
+
+  if (mode === 'mp3' || !consumeDynamicCache) {
+    return buildSessionWordDeck({
+      ...params,
+      mode: 'mp3',
+      consumeDynamicCache: false,
+    });
+  }
+
+  let dynamicEntries: AlifWordEntry[] = [];
+  try {
+    const allowedLetterSet = allowedLetterIds ? new Set(allowedLetterIds) : null;
+    const hydrated = await hydrateAllDynamicWords(manifest);
+    if (signal?.aborted) return [];
+    dynamicEntries = hydrated
+      .filter((item) => {
+        if (!item.isComplete) return false;
+        if (allowedLetterSet && !allowedLetterSet.has(item.record.letterId)) return false;
+        const letterObj = ARABIC_LETTER_BY_ID.get(item.record.letterId);
+        if (!letterObj || !wordBelongsToLetter(item.entry.arabicWord, letterObj)) return false;
+        return true;
+      })
+      .map((item) => item.entry);
+  } catch {
+    dynamicEntries = [];
+  }
+
+  if (signal?.aborted) return [];
+
+  return buildSessionWordDeck({
+    ...params,
+    mode,
+    consumeDynamicCache,
+    dynamicEntries,
+  });
+}
+

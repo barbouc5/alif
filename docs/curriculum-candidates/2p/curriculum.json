@@ -1,0 +1,731 @@
+{
+  "schemaVersion": 1,
+  "metadata": {
+    "id": "2P",
+    "programId": "alif-2p-per-candidate",
+    "version": "1.0.0-candidate",
+    "languageId": "ar",
+    "cycleId": "cycle-1",
+    "defaultDisciplineId": "arabic-language",
+    "code": "2P",
+    "labelFr": "Primaire 2P — Candidat PER",
+    "labelAr": "السنة الثانية ابتدائي",
+    "ageRangeFr": "5 – 6 ans",
+    "descriptionFr": "Programme candidat arabe 2P conçu indépendamment à partir du PER Cycle 1 et des orientations genevoises (adaptation arabe Alif) : formes contextuelles et familles de lettres, syllabes courtes, décodage de mots du quotidien, vocabulaire thématique, écriture en position médiane et finale, et nombres familiers 0 à 20.",
+    "status": "active"
+  },
+  "objectives": [
+    {
+      "id": "obj-2p-contextual-code",
+      "titleFr": "S'approprier les formes contextuelles et familles de lettres arabes",
+      "descriptionFr": "Reconnaître les quatre positions d'écriture (isolée, initiale, médiane, finale), distinguer les 6 lettres non-liantes et discriminer les familles à points diacritiques proches.",
+      "perReference": "PER Cycle 1 · L1 11-12 (adaptation arabe Alif)"
+    },
+    {
+      "id": "obj-2p-phonology-syllables",
+      "titleFr": "Renforcer la conscience phonologique et les syllabes à voyelles courtes",
+      "descriptionFr": "Identifier à l'écoute les syllabes vocalisées (fatha, kasra, damma) et discriminer des phonèmes proches dans un contexte ludique.",
+      "perReference": "PER Cycle 1 · L1 11-12, L1 13-14 (adaptation arabe Alif)"
+    },
+    {
+      "id": "obj-2p-word-decoding",
+      "titleFr": "Décoder et assembler des mots vocalisés courts à moyens du quotidien",
+      "descriptionFr": "Passer de la lettre isolée au décodage et à la construction de mots vocalisés de 2 à 5 lettres en gérant progressivement des distracteurs.",
+      "perReference": "PER Cycle 1 · L1 11-12 (adaptation arabe Alif)"
+    },
+    {
+      "id": "obj-2p-thematic-lexicon",
+      "titleFr": "Enrichir le vocabulaire thématique de l'environnement immédiat",
+      "descriptionFr": "Mobiliser un lexique concret lié à l'école, à la maison, à la nature, à l'alimentation et au vivant, complété en ligne par l'enrichissement IA.",
+      "perReference": "PER Cycle 1 · L1 16, L1 17 (adaptation arabe Alif)"
+    },
+    {
+      "id": "obj-2p-writing-gesture",
+      "titleFr": "Consolider le geste graphique et écrire une lettre en position médiane ou finale",
+      "descriptionFr": "Maîtriser le tracé des lettres arabes et compléter un mot en écrivant la lettre manquante dans sa forme contextuelle médiane ou finale.",
+      "perReference": "PER Cycle 1 · L1 18 (adaptation arabe Alif)"
+    },
+    {
+      "id": "obj-2p-oral-expression",
+      "titleFr": "Développer l'écoute active et la prononciation en arabe",
+      "descriptionFr": "Associer des mots parlés à leur sens visuel et s'exercer à la prononciation des lettres arabes, en préparant la prononciation de syllabes et de mots.",
+      "perReference": "PER Cycle 1 · L1 13-14 (adaptation arabe Alif)"
+    },
+    {
+      "id": "obj-2p-numbers-msn12",
+      "titleFr": "Construire les nombres familiers (0–12) et consolider la bande 0–20",
+      "descriptionFr": "Dénombrer, reconnaître et associer les nombres naturels familiers de 0 à 12 selon le PER 2P, puis consolider la zone étendue 0 à 20 en arabe.",
+      "perReference": "PER Cycle 1 · MSN 12 (adaptation arabe Alif)"
+    },
+    {
+      "id": "obj-2p-stories-comprehension",
+      "titleFr": "Préparer l'entrée dans la phrase simple, les histoires courtes et la compréhension",
+      "descriptionFr": "Objectif cible 2P regroupant les compétences de lecture de phrases simples, d'écoute d'albums courts et de jeux de compréhension sémantique (non encore outillées par les moteurs actuels).",
+      "perReference": "PER Cycle 1 · L1 11-12, L1 15 (adaptation arabe Alif — compétences reportées)"
+    }
+  ],
+  "competencies": [
+    {
+      "id": "comp-2p-contextual-forms",
+      "labelFr": "Reconnaître les formes isolée, initiale, médiane et finale des 28 lettres arabes",
+      "objectiveId": "obj-2p-contextual-code",
+      "activityIds": ["alphabet", "letter-hunt"],
+      "implemented": true
+    },
+    {
+      "id": "comp-2p-non-connecting-and-dot-families",
+      "labelFr": "Ordonner les 6 lettres non-liantes (أ د ذ ر ز و) et les familles de lettres à points diacritiques proches",
+      "objectiveId": "obj-2p-contextual-code",
+      "activityIds": ["alphabet-order", "alphabet"],
+      "implemented": true
+    },
+    {
+      "id": "comp-2p-short-vowel-syllables",
+      "labelFr": "Discriminer à l'écoute des syllabes à voyelles courtes et des lettres visuellement proches",
+      "objectiveId": "obj-2p-phonology-syllables",
+      "activityIds": ["letter-hunt"],
+      "implemented": true
+    },
+    {
+      "id": "comp-2p-long-vowels-and-sukun-drills",
+      "labelFr": "S'exercer spécifiquement sur les voyelles longues (مدود), le soukoun et le tanwin dans un atelier dédié aux syllabes",
+      "objectiveId": "obj-2p-phonology-syllables",
+      "activityIds": ["letter-hunt"],
+      "implemented": false
+    },
+    {
+      "id": "comp-2p-decode-everyday-words",
+      "labelFr": "Décoder et construire des mots vocalisés de 2 à 5 lettres issus du quotidien avec distracteurs progressifs",
+      "objectiveId": "obj-2p-word-decoding",
+      "activityIds": ["word-builder"],
+      "implemented": true
+    },
+    {
+      "id": "comp-2p-lexicon-school-home-nature-food",
+      "labelFr": "Associer son, image et mot écrit pour les thèmes école, maison, nature et aliments",
+      "objectiveId": "obj-2p-thematic-lexicon",
+      "activityIds": ["treasure-chest", "memory"],
+      "implemented": true
+    },
+    {
+      "id": "comp-2p-lexicon-living-world",
+      "labelFr": "Nommer et dessiner les animaux familiers et du monde vivant en arabe",
+      "objectiveId": "obj-2p-thematic-lexicon",
+      "activityIds": ["draw-animals"],
+      "implemented": true
+    },
+    {
+      "id": "comp-2p-lexicon-family-colors-body-offline",
+      "labelFr": "Maîtriser un socle statique hors ligne dédié à la famille, aux couleurs et au corps humain",
+      "objectiveId": "obj-2p-thematic-lexicon",
+      "activityIds": ["treasure-chest", "memory"],
+      "implemented": false
+    },
+    {
+      "id": "comp-2p-calligraphy-consolidation",
+      "labelFr": "Tracer les 28 lettres arabes avec précision dans le sens du geste graphique",
+      "objectiveId": "obj-2p-writing-gesture",
+      "activityIds": ["calligraphy"],
+      "implemented": true
+    },
+    {
+      "id": "comp-2p-write-medial-final-gap",
+      "labelFr": "Tracer la lettre manquante en position médiane ou finale dans un mot vocalisé",
+      "objectiveId": "obj-2p-writing-gesture",
+      "activityIds": ["draw-missing-letter"],
+      "implemented": true
+    },
+    {
+      "id": "comp-2p-full-word-cursive-writing",
+      "labelFr": "Écrire sur ardoise un mot arabe complet en liant plusieurs lettres cursives",
+      "objectiveId": "obj-2p-writing-gesture",
+      "activityIds": ["draw-missing-letter", "calligraphy"],
+      "implemented": false
+    },
+    {
+      "id": "comp-2p-oral-word-recognition",
+      "labelFr": "Comprendre à l'oral un mot arabe isolé et sélectionner sa représentation visuelle",
+      "objectiveId": "obj-2p-oral-expression",
+      "activityIds": ["treasure-chest", "memory", "letter-hunt"],
+      "implemented": true
+    },
+    {
+      "id": "comp-2p-letter-pronunciation",
+      "labelFr": "Prononcer distinctement les 28 lettres arabes avec retour vocal",
+      "objectiveId": "obj-2p-oral-expression",
+      "activityIds": ["vocal"],
+      "implemented": true
+    },
+    {
+      "id": "comp-2p-oral-instructions-and-scenes",
+      "labelFr": "Comprendre des consignes scolaires et de courts énoncés oraux en arabe",
+      "objectiveId": "obj-2p-oral-expression",
+      "activityIds": [],
+      "implemented": false
+    },
+    {
+      "id": "comp-2p-syllable-and-word-pronunciation",
+      "labelFr": "Prononcer des syllabes vocalisées et des mots arabes complets avec reconnaissance vocale",
+      "objectiveId": "obj-2p-oral-expression",
+      "activityIds": ["vocal"],
+      "implemented": false
+    },
+    {
+      "id": "comp-2p-numbers-familiar-0-12",
+      "labelFr": "Reconnaître, associer et dénombrer les nombres familiers de 0 à 12 en arabe (cœur PER 2P)",
+      "objectiveId": "obj-2p-numbers-msn12",
+      "activityIds": ["numbers"],
+      "implemented": true
+    },
+    {
+      "id": "comp-2p-numbers-extended-0-20",
+      "labelFr": "Consolider la reconnaissance des nombres de 0 à 20 et de la dizaine 10 à 20",
+      "objectiveId": "obj-2p-numbers-msn12",
+      "activityIds": ["numbers"],
+      "implemented": true
+    },
+    {
+      "id": "comp-2p-numbers-familiarization-21-30",
+      "labelFr": "Fréquenter la comptine numérique et reconnaître les nombres de 21 à 30",
+      "objectiveId": "obj-2p-numbers-msn12",
+      "activityIds": ["numbers"],
+      "implemented": false
+    },
+    {
+      "id": "comp-2p-quantity-comparison",
+      "labelFr": "Comparer deux collections (plus, moins, autant) et décomposer de petites quantités",
+      "objectiveId": "obj-2p-numbers-msn12",
+      "activityIds": ["numbers"],
+      "implemented": false
+    },
+    {
+      "id": "comp-2p-simple-sentences",
+      "labelFr": "Lire, comprendre et remettre en ordre des phrases simples de 2 à 4 mots vocalisés",
+      "objectiveId": "obj-2p-stories-comprehension",
+      "activityIds": [],
+      "implemented": false
+    },
+    {
+      "id": "comp-2p-short-illustrated-stories",
+      "labelFr": "Écouter et lire de courtes histoires illustrées audio-synchronisées en arabe",
+      "objectiveId": "obj-2p-stories-comprehension",
+      "activityIds": [],
+      "implemented": false
+    },
+    {
+      "id": "comp-2p-semantic-comprehension-games",
+      "labelFr": "Résoudre des jeux de compréhension sémantique (intrus thématique, catégorisation, image–phrase)",
+      "objectiveId": "obj-2p-stories-comprehension",
+      "activityIds": [],
+      "implemented": false
+    }
+  ],
+  "homePresentation": {
+    "heroTitleFr": "Cap sur la lecture arabe en 2P !",
+    "heroSubtitleFr": "Formes des lettres, syllabes courtes, mots du quotidien, écriture en contexte et nombres de 0 à 20.",
+    "primaryCtaLabelFr": "Construire des mots",
+    "primaryCtaTarget": {
+      "kind": "game",
+      "gameId": "word-builder"
+    },
+    "secondaryCtaLabelFr": "Ateliers 2P",
+    "secondaryCtaTarget": {
+      "kind": "section",
+      "section": "games"
+    }
+  },
+  "themes": [
+    {
+      "id": "theme-2p-home",
+      "titleFr": "Accueil",
+      "dockLabelFr": "Accueil",
+      "shortLabelFr": "Accueil",
+      "descriptionFr": "Tableau de bord du parcours 2P",
+      "icon": "home",
+      "tone": "slate",
+      "order": 0,
+      "activityIds": [],
+      "enabled": true,
+      "showOnHome": false,
+      "showInNav": true,
+      "target": {
+        "kind": "section",
+        "section": "home"
+      }
+    },
+    {
+      "id": "theme-2p-forms-syllables",
+      "titleFr": "Formes & Syllabes",
+      "dockLabelFr": "Syllabes",
+      "shortLabelFr": "Syllabes",
+      "descriptionFr": "Positions des lettres et voyelles courtes",
+      "icon": "sparkles",
+      "tone": "sky",
+      "order": 1,
+      "activityIds": ["letter-hunt", "alphabet", "alphabet-order"],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "game",
+        "gameId": "letter-hunt",
+        "chapter": "all"
+      }
+    },
+    {
+      "id": "theme-2p-everyday-words",
+      "titleFr": "Mots du quotidien",
+      "dockLabelFr": "Mots",
+      "shortLabelFr": "Mots",
+      "descriptionFr": "École, maison, nature et aliments (2 à 5 lettres)",
+      "icon": "puzzle",
+      "tone": "amber",
+      "order": 2,
+      "activityIds": ["word-builder", "memory", "treasure-chest"],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "game",
+        "gameId": "word-builder"
+      }
+    },
+    {
+      "id": "theme-2p-writing-context",
+      "titleFr": "Écriture en contexte",
+      "dockLabelFr": "Écriture",
+      "shortLabelFr": "Écrire",
+      "descriptionFr": "Tracer la lettre médiane ou finale dans un mot",
+      "icon": "pen-tool",
+      "tone": "rose",
+      "order": 3,
+      "activityIds": ["draw-missing-letter", "calligraphy"],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "game",
+        "gameId": "draw-word"
+      }
+    },
+    {
+      "id": "theme-2p-thematic-vocab",
+      "titleFr": "Vocabulaire thématique",
+      "dockLabelFr": "Vocabulaire",
+      "shortLabelFr": "Vocab.",
+      "descriptionFr": "Classe, maison, nature, fruits et animaux",
+      "icon": "gem",
+      "tone": "violet",
+      "order": 4,
+      "activityIds": ["treasure-chest", "memory", "draw-animals"],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": false,
+      "target": {
+        "kind": "game",
+        "gameId": "treasure-chest"
+      }
+    },
+    {
+      "id": "theme-2p-numbers-20",
+      "titleFr": "Nombres 0 à 20",
+      "dockLabelFr": "Nombres",
+      "shortLabelFr": "0–20",
+      "descriptionFr": "Nombres familiers 0–12 puis consolidation jusqu'à 20",
+      "icon": "numbers-blocks",
+      "tone": "emerald",
+      "order": 5,
+      "activityIds": ["numbers"],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "section",
+        "section": "numbers"
+      }
+    },
+    {
+      "id": "theme-2p-alphabet-families",
+      "titleFr": "Référence des {{alphabetCount}} lettres",
+      "dockLabelFr": "Alphabet",
+      "shortLabelFr": "Lettres",
+      "descriptionFr": "Observer les 4 formes contextuelles et écouter les syllabes",
+      "icon": "book-open",
+      "tone": "sky",
+      "order": 6,
+      "activityIds": ["alphabet"],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": false,
+      "target": {
+        "kind": "section",
+        "section": "alphabet"
+      }
+    },
+    {
+      "id": "theme-2p-workshops",
+      "titleFr": "Ateliers 2P",
+      "dockLabelFr": "Ateliers",
+      "shortLabelFr": "Ateliers",
+      "descriptionFr": "Familles de lettres, mémoire, dessin vivant et prononciation",
+      "icon": "gamepad",
+      "tone": "indigo",
+      "order": 7,
+      "activityIds": [
+        "letter-hunt",
+        "word-builder",
+        "draw-missing-letter",
+        "alphabet-order",
+        "calligraphy",
+        "memory",
+        "treasure-chest",
+        "draw-animals",
+        "vocal"
+      ],
+      "enabled": true,
+      "showOnHome": false,
+      "showInNav": true,
+      "target": {
+        "kind": "section",
+        "section": "games"
+      }
+    }
+  ],
+  "resourceRefs": {
+    "alphabetRef": "src/curriculum/resources/ar/alphabet.json",
+    "numbersRef": "src/curriculum/resources/ar/numbers.json",
+    "animalDrawingRef": "src/curriculum/resources/ar/animal-drawing-bank.json",
+    "wordSlateRef": "src/curriculum/resources/ar/word-slate-bank.json",
+    "wordChallengesRef": "src/curriculum/resources/ar/word-challenges.json",
+    "treasureStickersRef": "src/curriculum/resources/ar/treasure-stickers.json",
+    "animalShapesRef": "src/curriculum/resources/shared/animal-shapes.json",
+    "audioPhrasesRef": "src/curriculum/resources/instructions/fr/audio-phrases.json",
+    "audioManifestRef": "public/audio/manifest.json"
+  },
+  "disciplines": [
+    {
+      "id": "arabic-language",
+      "labelFr": "Langue arabe — Parcours 2P",
+      "kind": "language",
+      "languageId": "ar",
+      "enabled": true,
+      "activityIds": [
+        "alphabet",
+        "letter-hunt",
+        "alphabet-order",
+        "word-builder",
+        "draw-missing-letter",
+        "calligraphy",
+        "memory",
+        "treasure-chest",
+        "draw-animals",
+        "vocal",
+        "numbers"
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "alphabet",
+      "disciplineId": "arabic-language",
+      "enabled": true,
+      "labelFr": "Formes & Syllabes des 28 lettres",
+      "labelAr": "أشكال الحروف والمقاطع",
+      "difficulties": [],
+      "params": {
+        "shortTagFr": "4 positions · 3 voyelles"
+      },
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true
+    },
+    {
+      "id": "letter-hunt",
+      "disciplineId": "arabic-language",
+      "enabled": true,
+      "labelFr": "Défi Syllabes & Lettres proches",
+      "labelAr": "تحدي المقاطع والحروف المتشابهة",
+      "difficulties": [],
+      "questionsPerSession": 10,
+      "rewardStars": 2,
+      "params": {
+        "choicesCount": 4,
+        "retryRewardStars": 1,
+        "highScoreThreshold": 8,
+        "highScoreBonusStars": 4,
+        "standardBonusStars": 2,
+        "supportsChapterFilter": true,
+        "focusMode": "syllables-and-forms",
+        "preferConfusableDistractors": true,
+        "shortTagFr": "Voyelles courtes & formes"
+      },
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true
+    },
+    {
+      "id": "alphabet-order",
+      "disciplineId": "arabic-language",
+      "enabled": true,
+      "labelFr": "Familles de lettres & Ordre",
+      "labelAr": "عائلات الحروف والترتيب",
+      "defaultDifficultyId": "non-connecting",
+      "difficulties": [
+        {
+          "id": "non-connecting",
+          "labelFr": "6 lettres non-liantes (أ د ذ ر ز و)",
+          "shortLabel": "Non-liantes",
+          "params": {
+            "letterIds": "alif,dal,dhal,ra,zay,waw",
+            "rewardStars": 4
+          }
+        },
+        {
+          "id": "dot-families-1",
+          "labelFr": "Familles à points (ب ت ث · ج ح خ · د ذ · ر ز)",
+          "shortLabel": "Points 1",
+          "params": {
+            "letterIds": "ba,ta,tha,jim,ha,kha,dal,dhal,ra,zay",
+            "rewardStars": 5
+          }
+        },
+        {
+          "id": "dot-families-2",
+          "labelFr": "Familles proches (س ش · ص ض · ط ظ · ع غ · ف ق)",
+          "shortLabel": "Points 2",
+          "params": {
+            "letterIds": "sin,shin,sad,dad,ta_emph,dha_emph,ayn,ghayn,fa,qaf",
+            "rewardStars": 6
+          }
+        },
+        {
+          "id": "full-alphabet",
+          "labelFr": "Les 28 lettres dans l'ordre",
+          "shortLabel": "28 lettres",
+          "params": {
+            "startOrder": 1,
+            "endOrder": 28,
+            "rewardStars": 8
+          }
+        }
+      ],
+      "params": {
+        "shortTagFr": "Non-liantes & familles"
+      }
+    },
+    {
+      "id": "word-builder",
+      "disciplineId": "arabic-language",
+      "enabled": true,
+      "labelFr": "Atelier des mots du quotidien",
+      "labelAr": "ورشة الكلمات اليومية",
+      "defaultDifficultyId": "guided",
+      "questionsPerSession": 6,
+      "rewardStars": 2,
+      "difficulties": [
+        {
+          "id": "guided",
+          "labelFr": "Découverte (lettres exactes)",
+          "shortLabel": "Guidé",
+          "params": {
+            "includeDistractors": false,
+            "distractorCount": 0
+          }
+        },
+        {
+          "id": "consolidation",
+          "labelFr": "Consolidation (+2 intrus)",
+          "shortLabel": "+2 intrus",
+          "params": {
+            "includeDistractors": true,
+            "distractorCount": 2
+          }
+        },
+        {
+          "id": "challenge",
+          "labelFr": "Défi lecture (+3 intrus)",
+          "shortLabel": "+3 intrus",
+          "params": {
+            "includeDistractors": true,
+            "distractorCount": 3
+          }
+        }
+      ],
+      "params": {
+        "minWordLetters": 2,
+        "maxWordLetters": 5,
+        "completionBonusStars": 4,
+        "allowedLexicalIds": "lex_ktab_6c9a7a89,lex_qlm_152888e2,lex_dftr_79b8c4ca,lex_krsy_23f7e9d3,lex_saat_76b16d19,lex_zrf_4e617eef,lex_nzart_4c9d821b,lex_labt_ba3779b8,lex_byt_9ca5748b,lex_bab_12a1ced4,lex_fanws_c4fd8af1,lex_sabwn_787d3574,lex_sndwq_6c71115d,lex_hdyt_f0c5277d,lex_thwb_221f5876,lex_khymt_f79ca689,lex_tbl_c8e7f996,lex_shms_eff9c16d,lex_qmr_dfcb5445,lex_njm_653b4e4a,lex_hlal_2b87c017,lex_shab_36481da0,lex_ghymt_3602c57d,lex_mtr_1a0c1d6e,lex_thlj_6210f5b6,lex_shjrt_10a36395,lex_zhrt_092cce7a,lex_wrd_8a8d1c31,lex_ghabt_c88ff1d3,lex_jbl_8bf3a91f,lex_bhr_af335dd3,lex_ard_0b9e9333,lex_tfah_d2440848,lex_mwz_d778c4ea,lex_anb_47254588,lex_lymwn_90eb66e5,lex_rman_b23ccc38,lex_tmr_f44dc109,lex_jzr_4b30379e,lex_tmatm_514dd84a,lex_dhrt_1e6225fa,lex_khbz_f2c4147a,lex_hlyb_04926b64,lex_byd_a8a5876f,lex_asl_6a798afd,lex_wld_6ed9e882,lex_yd_1f118af2,lex_adhn_20c41718",
+        "shortTagFr": "École, maison, nature, aliments"
+      },
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true
+    },
+    {
+      "id": "draw-missing-letter",
+      "disciplineId": "arabic-language",
+      "enabled": true,
+      "labelFr": "Écriture en position médiane & finale",
+      "labelAr": "كتابة الحرف في وسط وآخر الكلمة",
+      "difficulties": [],
+      "rewardStars": 2,
+      "params": {
+        "allowedSlateIds": "sw_ba_2,sw_ta_2,sw_jim_2,sw_ha_3,sw_kha_2,sw_dhal_4,sw_ra_5,sw_sin_2,sw_shin_3,sw_shin_4,sw_sad_2,sw_ta_e_2,sw_dha_e_4,sw_ayn_2,sw_fa_2,sw_qaf_2,sw_mim_2,sw_mim_3,sw_nun_2,sw_ha_r_2,sw_ha_r_3,sw_waw_2,sw_waw_3,sw_ya_2,sw_ya_3,sw_ba_3,sw_ta_3,sw_jim_3,sw_ha_2,sw_dal_2,sw_dal_3,sw_ra_2,sw_ra_3,sw_zay_2,sw_sin_3,sw_dad_2,sw_dad_4,sw_kaf_2,sw_kaf_3,sw_lam_2,sw_lam_3,sw_nun_3",
+        "shortTagFr": "42 mots · médiane & finale"
+      },
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true
+    },
+    {
+      "id": "calligraphy",
+      "disciplineId": "arabic-language",
+      "enabled": true,
+      "labelFr": "Geste graphique des 28 lettres",
+      "labelAr": "إتقان خط الحروف",
+      "difficulties": [],
+      "rewardStars": 2,
+      "params": {
+        "shortTagFr": "Tracé guidé des 28 lettres"
+      }
+    },
+    {
+      "id": "memory",
+      "disciplineId": "arabic-language",
+      "enabled": true,
+      "labelFr": "Mémoire lexicale thématique",
+      "labelAr": "ذاكرة المفردات اليومية",
+      "difficulties": [],
+      "params": {
+        "pairsCount": 6,
+        "fastMovesThreshold": 12,
+        "fastRewardStars": 5,
+        "standardRewardStars": 3,
+        "allowedLexicalIds": "lex_ktab_6c9a7a89,lex_qlm_152888e2,lex_dftr_79b8c4ca,lex_krsy_23f7e9d3,lex_saat_76b16d19,lex_zrf_4e617eef,lex_nzart_4c9d821b,lex_labt_ba3779b8,lex_byt_9ca5748b,lex_bab_12a1ced4,lex_fanws_c4fd8af1,lex_sabwn_787d3574,lex_sndwq_6c71115d,lex_hdyt_f0c5277d,lex_thwb_221f5876,lex_khymt_f79ca689,lex_tbl_c8e7f996,lex_shms_eff9c16d,lex_qmr_dfcb5445,lex_njm_653b4e4a,lex_hlal_2b87c017,lex_shab_36481da0,lex_ghymt_3602c57d,lex_mtr_1a0c1d6e,lex_thlj_6210f5b6,lex_shjrt_10a36395,lex_zhrt_092cce7a,lex_wrd_8a8d1c31,lex_ghabt_c88ff1d3,lex_jbl_8bf3a91f,lex_bhr_af335dd3,lex_ard_0b9e9333,lex_tfah_d2440848,lex_mwz_d778c4ea,lex_anb_47254588,lex_lymwn_90eb66e5,lex_rman_b23ccc38,lex_tmr_f44dc109,lex_jzr_4b30379e,lex_tmatm_514dd84a,lex_dhrt_1e6225fa,lex_khbz_f2c4147a,lex_hlyb_04926b64,lex_byd_a8a5876f,lex_asl_6a798afd,lex_wld_6ed9e882,lex_yd_1f118af2,lex_adhn_20c41718",
+        "shortTagFr": "6 paires · mots du quotidien"
+      },
+      "usesDynamicEnrichment": false,
+      "consumesDynamicCache": true
+    },
+    {
+      "id": "treasure-chest",
+      "disciplineId": "arabic-language",
+      "enabled": true,
+      "labelFr": "Coffre du vocabulaire 2P",
+      "labelAr": "كنز المفردات اليومية",
+      "defaultDifficultyId": "thematic",
+      "difficulties": [
+        {
+          "id": "discovery",
+          "labelFr": "4 mots du quotidien",
+          "shortLabel": "4 mots",
+          "params": {
+            "pairsCount": 4
+          }
+        },
+        {
+          "id": "thematic",
+          "labelFr": "6 mots thématiques",
+          "shortLabel": "6 mots",
+          "params": {
+            "pairsCount": 6
+          }
+        },
+        {
+          "id": "mastery",
+          "labelFr": "8 mots à relier",
+          "shortLabel": "8 mots",
+          "params": {
+            "pairsCount": 8
+          }
+        }
+      ],
+      "params": {
+        "rewardStarsMin": 3,
+        "rewardStarsMax": 8,
+        "allowedLexicalIds": "lex_ktab_6c9a7a89,lex_qlm_152888e2,lex_dftr_79b8c4ca,lex_krsy_23f7e9d3,lex_saat_76b16d19,lex_zrf_4e617eef,lex_nzart_4c9d821b,lex_labt_ba3779b8,lex_byt_9ca5748b,lex_bab_12a1ced4,lex_fanws_c4fd8af1,lex_sabwn_787d3574,lex_sndwq_6c71115d,lex_hdyt_f0c5277d,lex_thwb_221f5876,lex_khymt_f79ca689,lex_tbl_c8e7f996,lex_shms_eff9c16d,lex_qmr_dfcb5445,lex_njm_653b4e4a,lex_hlal_2b87c017,lex_shab_36481da0,lex_ghymt_3602c57d,lex_mtr_1a0c1d6e,lex_thlj_6210f5b6,lex_shjrt_10a36395,lex_zhrt_092cce7a,lex_wrd_8a8d1c31,lex_ghabt_c88ff1d3,lex_jbl_8bf3a91f,lex_bhr_af335dd3,lex_ard_0b9e9333,lex_tfah_d2440848,lex_mwz_d778c4ea,lex_anb_47254588,lex_lymwn_90eb66e5,lex_rman_b23ccc38,lex_tmr_f44dc109,lex_jzr_4b30379e,lex_tmatm_514dd84a,lex_dhrt_1e6225fa,lex_khbz_f2c4147a,lex_hlyb_04926b64,lex_byd_a8a5876f,lex_asl_6a798afd,lex_wld_6ed9e882,lex_yd_1f118af2,lex_adhn_20c41718",
+        "shortTagFr": "Associer son, image et mot"
+      },
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true
+    },
+    {
+      "id": "draw-animals",
+      "disciplineId": "arabic-language",
+      "enabled": true,
+      "labelFr": "Atelier du vivant (Animaux)",
+      "labelAr": "رسم الحيوانات",
+      "difficulties": [],
+      "rewardStars": 2,
+      "params": {
+        "shortTagFr": "Vocabulaire du vivant & dessin"
+      },
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true
+    },
+    {
+      "id": "vocal",
+      "disciplineId": "arabic-language",
+      "enabled": true,
+      "labelFr": "Prononciation des lettres",
+      "labelAr": "نطق الحروف العربية",
+      "difficulties": [],
+      "rewardStars": 2,
+      "params": {
+        "targetType": "letter",
+        "shortTagFr": "Élocution des 28 lettres"
+      }
+    },
+    {
+      "id": "numbers",
+      "disciplineId": "arabic-language",
+      "enabled": true,
+      "labelFr": "Nombres arabes 0 à 20",
+      "labelAr": "الأعداد من ٠ إلى ٢٠",
+      "defaultDifficultyId": "familiers-0-12",
+      "difficulties": [
+        {
+          "id": "familiers-0-12",
+          "labelFr": "Nombres familiers 0 à 12",
+          "shortLabel": "0 – 12",
+          "params": {
+            "min": 0,
+            "max": 12,
+            "choicesCount": 3,
+            "rewardStars": 1,
+            "titleFr": "Nombres familiers 0 à 12 (PER 2P)",
+            "rangeLabelFr": "0 à 12"
+          }
+        },
+        {
+          "id": "consolidation-0-20",
+          "labelFr": "Consolidation 0 à 20",
+          "shortLabel": "0 – 20",
+          "params": {
+            "min": 0,
+            "max": 20,
+            "choicesCount": 4,
+            "rewardStars": 2,
+            "titleFr": "Consolidation 0 à 20",
+            "rangeLabelFr": "0 à 20"
+          }
+        },
+        {
+          "id": "dizaine-10-20",
+          "labelFr": "Passage de la dizaine 10 à 20",
+          "shortLabel": "10 – 20",
+          "params": {
+            "min": 10,
+            "max": 20,
+            "choicesCount": 4,
+            "rewardStars": 2,
+            "titleFr": "Passage de la dizaine 10 à 20",
+            "rangeLabelFr": "10 à 20"
+          }
+        }
+      ],
+      "params": {
+        "continuousCycles": true,
+        "choicesCount": 4,
+        "shortTagFr": "0–12 familiers · 0–20 étendu"
+      }
+    }
+  ]
+}

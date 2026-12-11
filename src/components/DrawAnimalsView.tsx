@@ -20,6 +20,7 @@ import { ArabicLetter } from '../data/arabicCurriculum';
 import { useProgress } from '../context/ProgressContext';
 import { useCurriculum } from '../curriculum/CurriculumContext';
 import {
+  buildCurriculumEnrichmentContext,
   getCurriculumAnimalOccurrencesForLetter,
   resolveDrawAnimalsConfig,
 } from '../curriculum/activityConfig';
@@ -132,43 +133,57 @@ export const DrawAnimalsView: React.FC = () => {
     () => resolveDrawAnimalsConfig(activeCurriculum),
     [activeCurriculum]
   );
+  const enrichmentContext = useMemo(
+    () => buildCurriculumEnrichmentContext(activeCurriculum),
+    [activeCurriculum]
+  );
   const letters = config.letters;
-  const effectiveAudioMode = config.usesDynamicEnrichment ? audioConfig.mode : 'mp3';
+  const effectiveAudioMode =
+    config.usesDynamicEnrichment || config.consumesDynamicCache
+      ? audioConfig.mode
+      : 'mp3';
 
   const [manifest, setManifest] = useState<AudioManifest | null>(null);
   const [letterIdx, setLetterIdx] = useState(0);
 
+  const resolveCurriculumAnimalBaseline = useCallback(
+    (letter: ArabicLetter, currentManifest: AudioManifest | null): AlifWordEntry[] | undefined => {
+      if (!config.allowedAnimalIds) return undefined;
+      const catalog = getUnifiedLexicalCatalog(currentManifest);
+      const occs = getCurriculumAnimalOccurrencesForLetter(
+        letter.id,
+        config.allowedAnimalIds,
+        catalog
+      );
+      if (occs.length === 0) return undefined;
+      const allLocal = getLocalMp3WordsForLetter(letter, currentManifest);
+      return occs.map((occ) => {
+        const existing = allLocal.find((w) => w.arabicWord === occ.arabicText);
+        if (existing) return existing;
+        return {
+          id: occ.id,
+          arabicWord: occ.arabicText,
+          french: occ.translationFr ?? occ.arabicText,
+          translit: occ.translit,
+          visual: occ.visualRef?.visual ?? { type: 'story', id: letter.illustrationId },
+          letterId: letter.id,
+          startsWithLetter: occ.startsWithLetter ?? true,
+          source: 'mp3',
+        };
+      });
+    },
+    [config.allowedAnimalIds]
+  );
+
   const pickCurriculumLocalSuggestion = useCallback(
     (letter: ArabicLetter, currentManifest: AudioManifest | null, excludeArabic?: string): AlifWordEntry => {
-      if (config.allowedAnimalIds) {
-        const catalog = getUnifiedLexicalCatalog(currentManifest);
-        const occs = getCurriculumAnimalOccurrencesForLetter(
-          letter.id,
-          config.allowedAnimalIds,
-          catalog
-        );
-        if (occs.length > 0) {
-          const allLocal = getLocalMp3WordsForLetter(letter, currentManifest);
-          const matchingEntries: AlifWordEntry[] = occs.map((occ) => {
-            const existing = allLocal.find((w) => w.arabicWord === occ.arabicText);
-            if (existing) return existing;
-            return {
-              id: occ.id,
-              arabicWord: occ.arabicText,
-              french: occ.translationFr ?? occ.arabicText,
-              translit: occ.translit,
-              visual: occ.visualRef?.visual ?? { type: 'story', id: letter.illustrationId },
-              letterId: letter.id,
-              startsWithLetter: occ.startsWithLetter ?? true,
-              source: 'mp3',
-            };
-          });
-          const filtered = excludeArabic
-            ? matchingEntries.filter((e) => e.arabicWord !== excludeArabic)
-            : matchingEntries;
-          const pool = filtered.length > 0 ? filtered : matchingEntries;
-          return pool[0];
-        }
+      const baseline = resolveCurriculumAnimalBaseline(letter, currentManifest);
+      if (baseline && baseline.length > 0) {
+        const filtered = excludeArabic
+          ? baseline.filter((e) => e.arabicWord !== excludeArabic)
+          : baseline;
+        const pool = filtered.length > 0 ? filtered : baseline;
+        return pool[Math.floor(Math.random() * pool.length)];
       }
       return pickInitialLocalWordForLetter({
         scope: `draw:${letter.id}`,
@@ -178,7 +193,7 @@ export const DrawAnimalsView: React.FC = () => {
         preferAnimalShape: true,
       });
     },
-    [config.allowedAnimalIds]
+    [resolveCurriculumAnimalBaseline]
   );
 
   const [currentSuggestion, setCurrentSuggestion] = useState<AlifWordEntry>(() =>
@@ -348,10 +363,12 @@ export const DrawAnimalsView: React.FC = () => {
   // Background arrivals ONLY enrich the cache for upcoming selections; they NEVER mutate
   // the currently displayed suggestion or clear the child's ongoing drawing.
   useEffect(() => {
-    if (effectiveAudioMode === 'gemini-live' && !config.allowedAnimalIds) {
-      requestLetterEnrichment(selectedLetter, manifest);
+    if (effectiveAudioMode === 'gemini-live' && config.usesDynamicEnrichment) {
+      requestLetterEnrichment(selectedLetter, manifest, {
+        curriculumContext: enrichmentContext,
+      });
     }
-  }, [effectiveAudioMode, config.allowedAnimalIds, selectedLetter, manifest]);
+  }, [effectiveAudioMode, config.usesDynamicEnrichment, selectedLetter, manifest, enrichmentContext]);
 
   const playSuggestionAudio = useCallback(
     (entry: AlifWordEntry, onEnd?: () => void) => {
@@ -425,20 +442,20 @@ export const DrawAnimalsView: React.FC = () => {
     setIsRefreshingSuggestion(true);
 
     try {
-      const nextWord: AlifWordEntry | null = config.allowedAnimalIds
-        ? pickCurriculumLocalSuggestion(selectedLetter, manifest, currentSuggestion.arabicWord)
-        : (
-            await fetchNextPedagogicalWord({
-              scope: `draw:${selectedLetter.id}`,
-              letter: selectedLetter,
-              manifest,
-              currentArabicWord: currentSuggestion.arabicWord,
-              purpose: 'drawing',
-              mode: effectiveAudioMode,
-              signal: controller.signal,
-            })
-          ).word;
-      const word = nextWord;
+      const { word } = await fetchNextPedagogicalWord({
+        scope: `draw:${selectedLetter.id}`,
+        letter: selectedLetter,
+        manifest,
+        currentArabicWord: currentSuggestion.arabicWord,
+        purpose: 'drawing',
+        staticPoolOverride: resolveCurriculumAnimalBaseline(selectedLetter, manifest),
+        allowedLetterIds: config.allowedLetterIds,
+        consumeDynamicCache: config.consumesDynamicCache,
+        enableEnrichment: config.usesDynamicEnrichment,
+        curriculumContext: enrichmentContext,
+        mode: effectiveAudioMode,
+        signal: controller.signal,
+      });
 
       if (
         controller.signal.aborted ||
@@ -482,8 +499,11 @@ export const DrawAnimalsView: React.FC = () => {
     manifest,
     currentSuggestion,
     effectiveAudioMode,
-    config.allowedAnimalIds,
-    pickCurriculumLocalSuggestion,
+    config.allowedLetterIds,
+    config.consumesDynamicCache,
+    config.usesDynamicEnrichment,
+    enrichmentContext,
+    resolveCurriculumAnimalBaseline,
     progress.soundEnabled,
     localWordsForLetter,
     playSuggestionAudio,

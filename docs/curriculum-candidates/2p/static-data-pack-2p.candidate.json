@@ -1,0 +1,248 @@
+{
+  "schemaNote": "Fichier d'étude candidat (ALIF-CURRICULUM-10) — NON consommé par le runtime actuel. Chaque ressource candidate porte un identifiant stable indépendant du niveau scolaire (réutilisable en 2P, 3P, 4P...) et distingue explicitement les médias existants mutualisés ('existing-shared') des médias restant à produire ('to-produce'). Aucun média n'est déclaré disponible s'il n'existe pas sur disque.",
+  "targetLevel": "2P",
+  "languageId": "ar",
+  "version": "1.0.0-candidate",
+  "reusedSharedLexicalBaseline": {
+    "descriptionFr": "48 mots existants dans LexicalCatalog (catégorie B mutualisée, MP3 + illustrations déjà vérifiés sur disque) sélectionnés comme socle commun pour les thèmes 2P École, Maison, Nature, Aliments et Corps.",
+    "mediaStatus": "existing-shared",
+    "byTheme": {
+      "school": [
+        "lex_ktab_6c9a7a89",
+        "lex_qlm_152888e2",
+        "lex_dftr_79b8c4ca",
+        "lex_krsy_23f7e9d3",
+        "lex_saat_76b16d19",
+        "lex_zrf_4e617eef",
+        "lex_nzart_4c9d821b",
+        "lex_labt_ba3779b8"
+      ],
+      "home": [
+        "lex_byt_9ca5748b",
+        "lex_bab_12a1ced4",
+        "lex_fanws_c4fd8af1",
+        "lex_sabwn_787d3574",
+        "lex_sndwq_6c71115d",
+        "lex_hdyt_f0c5277d",
+        "lex_thwb_221f5876",
+        "lex_khymt_f79ca689",
+        "lex_tbl_c8e7f996"
+      ],
+      "natureWeather": [
+        "lex_shms_eff9c16d",
+        "lex_qmr_dfcb5445",
+        "lex_njm_653b4e4a",
+        "lex_hlal_2b87c017",
+        "lex_shab_36481da0",
+        "lex_ghymt_3602c57d",
+        "lex_mtr_1a0c1d6e",
+        "lex_thlj_6210f5b6",
+        "lex_shjrt_10a36395",
+        "lex_zhrt_092cce7a",
+        "lex_wrd_8a8d1c31",
+        "lex_ghabt_c88ff1d3",
+        "lex_jbl_8bf3a91f",
+        "lex_bhr_af335dd3",
+        "lex_ard_0b9e9333"
+      ],
+      "foodFruits": [
+        "lex_tfah_d2440848",
+        "lex_mwz_d778c4ea",
+        "lex_anb_47254588",
+        "lex_lymwn_90eb66e5",
+        "lex_rman_b23ccc38",
+        "lex_tmr_f44dc109",
+        "lex_jzr_4b30379e",
+        "lex_tmatm_514dd84a",
+        "lex_dhrt_1e6225fa",
+        "lex_khbz_f2c4147a",
+        "lex_hlyb_04926b64",
+        "lex_byd_a8a5876f",
+        "lex_asl_6a798afd"
+      ],
+      "bodyAndPeople": [
+        "lex_wld_6ed9e882",
+        "lex_yd_1f118af2",
+        "lex_adhn_20c41718"
+      ]
+    }
+  },
+  "candidateNewLexicalEntries": [
+    { "resourceId": "lex_cand_umm", "arabic": "أُمّ", "translit": "Umm", "french": "Maman", "theme": "family", "baseLetterCount": 2, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_ab", "arabic": "أَب", "translit": "Ab", "french": "Papa", "theme": "family", "baseLetterCount": 2, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_akh", "arabic": "أَخ", "translit": "Akh", "french": "Frère", "theme": "family", "baseLetterCount": 2, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_ukht", "arabic": "أُخْت", "translit": "Ukht", "french": "Sœur", "theme": "family", "baseLetterCount": 3, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_jadd", "arabic": "جَدّ", "translit": "Jadd", "french": "Grand-père", "theme": "family", "baseLetterCount": 2, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_jadda", "arabic": "جَدَّة", "translit": "Jadda", "french": "Grand-mère", "theme": "family", "baseLetterCount": 3, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_tifl", "arabic": "طِفْل", "translit": "Tifl", "french": "Enfant", "theme": "family", "baseLetterCount": 3, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_bint", "arabic": "بِنْت", "translit": "Bint", "french": "Fille", "theme": "family", "baseLetterCount": 3, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+
+    { "resourceId": "lex_cand_ahmar", "arabic": "أَحْمَر", "translit": "Ahmar", "french": "Rouge", "theme": "colors", "baseLetterCount": 4, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_azraq", "arabic": "أَزْرَق", "translit": "Azraq", "french": "Bleu", "theme": "colors", "baseLetterCount": 4, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_akhdar", "arabic": "أَخْضَر", "translit": "Akhdar", "french": "Vert", "theme": "colors", "baseLetterCount": 4, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_asfar", "arabic": "أَصْفَر", "translit": "Asfar", "french": "Jaune", "theme": "colors", "baseLetterCount": 4, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_abyad", "arabic": "أَبْيَض", "translit": "Abyad", "french": "Blanc", "theme": "colors", "baseLetterCount": 4, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_aswad", "arabic": "أَسْوَد", "translit": "Aswad", "french": "Noir", "theme": "colors", "baseLetterCount": 4, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_burtuqali", "arabic": "بُرْتُقَالِي", "translit": "Burtuqali", "french": "Orange", "theme": "colors", "baseLetterCount": 7, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_wardi", "arabic": "وَرْدِي", "translit": "Wardi", "french": "Rose (couleur)", "theme": "colors", "baseLetterCount": 4, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+
+    { "resourceId": "lex_cand_ras", "arabic": "رَأْس", "translit": "Ra's", "french": "Tête", "theme": "body", "baseLetterCount": 3, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_ayn_body", "arabic": "عَيْن", "translit": "Ayn", "french": "Œil", "theme": "body", "baseLetterCount": 3, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_anf", "arabic": "أَنْف", "translit": "Anf", "french": "Nez", "theme": "body", "baseLetterCount": 3, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_fam", "arabic": "فَم", "translit": "Fam", "french": "Bouche", "theme": "body", "baseLetterCount": 2, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_qadam", "arabic": "قَدَم", "translit": "Qadam", "french": "Pied", "theme": "body", "baseLetterCount": 3, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_shar", "arabic": "شَعْر", "translit": "Sha'r", "french": "Cheveux", "theme": "body", "baseLetterCount": 3, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_wajh", "arabic": "وَجْه", "translit": "Wajh", "french": "Visage", "theme": "body", "baseLetterCount": 3, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_sinn", "arabic": "سِنّ", "translit": "Sinn", "french": "Dent", "theme": "body", "baseLetterCount": 2, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+
+    { "resourceId": "lex_cand_madrasa", "arabic": "مَدْرَسَة", "translit": "Madrasa", "french": "École", "theme": "school", "baseLetterCount": 5, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_muallim", "arabic": "مُعَلِّم", "translit": "Mu'allim", "french": "Enseignant", "theme": "school", "baseLetterCount": 4, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_tawila", "arabic": "طَاوِلَة", "translit": "Tawila", "french": "Table", "theme": "school", "baseLetterCount": 5, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_miqlama", "arabic": "مِقْلَمَة", "translit": "Miqlama", "french": "Trousse", "theme": "school", "baseLetterCount": 5, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_haqiba", "arabic": "حَقِيبَة", "translit": "Haqiba", "french": "Cartable", "theme": "school", "baseLetterCount": 5, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_sabbura", "arabic": "سَبُّورَة", "translit": "Sabbura", "french": "Tableau de classe", "theme": "school", "baseLetterCount": 5, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+
+    { "resourceId": "lex_cand_ma", "arabic": "مَاء", "translit": "Ma'", "french": "Eau", "theme": "dailyLife", "baseLetterCount": 3, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_nafidha", "arabic": "نَافِذَة", "translit": "Nafidha", "french": "Fenêtre", "theme": "dailyLife", "baseLetterCount": 5, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_sarir", "arabic": "سَرِير", "translit": "Sarir", "french": "Lit", "theme": "dailyLife", "baseLetterCount": 4, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_sabah", "arabic": "صَبَاح", "translit": "Sabah", "french": "Matin", "theme": "time", "baseLetterCount": 4, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_layl", "arabic": "لَيْل", "translit": "Layl", "french": "Nuit", "theme": "time", "baseLetterCount": 3, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" },
+    { "resourceId": "lex_cand_matbakh", "arabic": "مَطْبَخ", "translit": "Matbakh", "french": "Cuisine", "theme": "dailyLife", "baseLetterCount": 4, "eligibleLevels": ["2P", "3P"], "audioStatus": "to-produce", "visualStatus": "to-produce" }
+  ],
+  "candidateNewContextualSlateWords": {
+    "descriptionFr": "14 nouveaux mots à trou ciblant les lettres et positions médianes/finales absentes de word-slate-bank.json (qui couvre déjà 42 positions médianes/finales mais laisse 8 lettres sans aucun exercice médian/final).",
+    "items": [
+      { "id": "sw_cand_alif_med", "letterId": "alif", "position": "medial", "arabicWord": "بَاب", "beforeGap": "بَ", "afterGap": "ب", "french": "Porte", "lexicalRef": "lex_bab_12a1ced4", "audioStatus": "existing-shared", "visualStatus": "existing-shared" },
+      { "id": "sw_cand_tha_med", "letterId": "tha", "position": "medial", "arabicWord": "مُثَلَّث", "beforeGap": "مُ", "afterGap": "لَّث", "french": "Triangle", "audioStatus": "to-produce", "visualStatus": "to-produce" },
+      { "id": "sw_cand_zay_med", "letterId": "zay", "position": "medial", "arabicWord": "جَزَر", "beforeGap": "جَ", "afterGap": "ر", "french": "Carotte", "lexicalRef": "lex_jzr_4b30379e", "audioStatus": "existing-shared", "visualStatus": "existing-shared" },
+      { "id": "sw_cand_ghayn_med", "letterId": "ghayn", "position": "medial", "arabicWord": "صَغِير", "beforeGap": "صَ", "afterGap": "ير", "french": "Petit", "audioStatus": "to-produce", "visualStatus": "to-produce" },
+      { "id": "sw_cand_ayn_fin", "letterId": "ayn", "position": "final", "arabicWord": "ضِفْدَع", "beforeGap": "ضِفْدَ", "afterGap": "", "french": "Grenouille", "lexicalRef": "lex_dfda_7a1fa5ec", "audioStatus": "existing-shared", "visualStatus": "existing-shared" },
+      { "id": "sw_cand_fa_fin", "letterId": "fa", "position": "final", "arabicWord": "خَرُوف", "beforeGap": "خَرُو", "afterGap": "", "french": "Mouton", "lexicalRef": "lex_khrwf_7de1105e", "audioStatus": "existing-shared", "visualStatus": "existing-shared" },
+      { "id": "sw_cand_qaf_fin", "letterId": "qaf", "position": "final", "arabicWord": "أَزْرَق", "beforeGap": "أَزْرَ", "afterGap": "", "french": "Bleu", "lexicalRef": "lex_cand_azraq", "audioStatus": "to-produce", "visualStatus": "to-produce" },
+      { "id": "sw_cand_ta_emph_fin", "letterId": "ta_emph", "position": "final", "arabicWord": "قِطّ", "beforeGap": "قِ", "afterGap": "", "french": "Chat", "lexicalRef": "lex_qt_594c533b", "audioStatus": "existing-shared", "visualStatus": "existing-shared" },
+      { "id": "sw_cand_dha_emph_med", "letterId": "dha_emph", "position": "medial", "arabicWord": "مِظَلَّة", "beforeGap": "مِ", "afterGap": "لَّة", "french": "Parapluie", "audioStatus": "to-produce", "visualStatus": "to-produce" },
+      { "id": "sw_cand_dhal_fin", "letterId": "dhal", "position": "final", "arabicWord": "قُنْفُذ", "beforeGap": "قُنْفُ", "afterGap": "", "french": "Hérisson", "lexicalRef": "lex_qnfdh_38e20a12", "audioStatus": "existing-shared", "visualStatus": "existing-shared" },
+      { "id": "sw_cand_sad_fin", "letterId": "sad", "position": "final", "arabicWord": "مِقَصّ", "beforeGap": "مِقَ", "afterGap": "", "french": "Ciseaux", "audioStatus": "to-produce", "visualStatus": "to-produce" },
+      { "id": "sw_cand_ha_round_fin", "letterId": "ha_round", "position": "final", "arabicWord": "وَجْه", "beforeGap": "وَجْ", "afterGap": "", "french": "Visage", "lexicalRef": "lex_cand_wajh", "audioStatus": "to-produce", "visualStatus": "to-produce" },
+      { "id": "sw_cand_waw_fin", "letterId": "waw", "position": "final", "arabicWord": "دَلْو", "beforeGap": "دَلْ", "afterGap": "", "french": "Seau", "audioStatus": "to-produce", "visualStatus": "to-produce" },
+      { "id": "sw_cand_ya_fin", "letterId": "ya", "position": "final", "arabicWord": "كُرْسِي", "beforeGap": "كُرْسِ", "afterGap": "", "french": "Chaise", "lexicalRef": "lex_krsy_23f7e9d3", "audioStatus": "existing-shared", "visualStatus": "existing-shared" }
+    ]
+  },
+  "candidateSyllablesLongVowels": {
+    "descriptionFr": "Échantillon de 18 syllabes à voyelles longues (مدود : ا، و، ي) contrastées avec les voyelles courtes déjà présentes (84 MP3 existants). Nécessite une adaptation mineure de letter-hunt + 84 nouveaux MP3 pour couvrir les 28 lettres.",
+    "requiresEngineEvolution": "minor-adaptation-letter-hunt",
+    "audioStatus": "to-produce",
+    "items": [
+      { "id": "syl_ba_aa", "letterId": "ba", "shortRef": "ar:vowel:ba:fatha", "longArabic": "بَا", "kind": "madd-alif" },
+      { "id": "syl_ba_ii", "letterId": "ba", "shortRef": "ar:vowel:ba:kasra", "longArabic": "بِي", "kind": "madd-ya" },
+      { "id": "syl_ba_uu", "letterId": "ba", "shortRef": "ar:vowel:ba:damma", "longArabic": "بُو", "kind": "madd-waw" },
+      { "id": "syl_ta_aa", "letterId": "ta", "shortRef": "ar:vowel:ta:fatha", "longArabic": "تَا", "kind": "madd-alif" },
+      { "id": "syl_ta_ii", "letterId": "ta", "shortRef": "ar:vowel:ta:kasra", "longArabic": "تِي", "kind": "madd-ya" },
+      { "id": "syl_ta_uu", "letterId": "ta", "shortRef": "ar:vowel:ta:damma", "longArabic": "تُو", "kind": "madd-waw" },
+      { "id": "syl_sin_aa", "letterId": "sin", "shortRef": "ar:vowel:sin:fatha", "longArabic": "سَا", "kind": "madd-alif" },
+      { "id": "syl_sin_ii", "letterId": "sin", "shortRef": "ar:vowel:sin:kasra", "longArabic": "سِي", "kind": "madd-ya" },
+      { "id": "syl_sin_uu", "letterId": "sin", "shortRef": "ar:vowel:sin:damma", "longArabic": "سُو", "kind": "madd-waw" },
+      { "id": "syl_mim_aa", "letterId": "mim", "shortRef": "ar:vowel:mim:fatha", "longArabic": "مَا", "kind": "madd-alif" },
+      { "id": "syl_mim_ii", "letterId": "mim", "shortRef": "ar:vowel:mim:kasra", "longArabic": "مِي", "kind": "madd-ya" },
+      { "id": "syl_mim_uu", "letterId": "mim", "shortRef": "ar:vowel:mim:damma", "longArabic": "مُو", "kind": "madd-waw" },
+      { "id": "syl_lam_aa", "letterId": "lam", "shortRef": "ar:vowel:lam:fatha", "longArabic": "لَا", "kind": "madd-alif" },
+      { "id": "syl_lam_ii", "letterId": "lam", "shortRef": "ar:vowel:lam:kasra", "longArabic": "لِي", "kind": "madd-ya" },
+      { "id": "syl_lam_uu", "letterId": "lam", "shortRef": "ar:vowel:lam:damma", "longArabic": "لُو", "kind": "madd-waw" },
+      { "id": "syl_nun_aa", "letterId": "nun", "shortRef": "ar:vowel:nun:fatha", "longArabic": "نَا", "kind": "madd-alif" },
+      { "id": "syl_nun_ii", "letterId": "nun", "shortRef": "ar:vowel:nun:kasra", "longArabic": "نِي", "kind": "madd-ya" },
+      { "id": "syl_nun_uu", "letterId": "nun", "shortRef": "ar:vowel:nun:damma", "longArabic": "نُو", "kind": "madd-waw" }
+    ]
+  },
+  "candidateSimpleSentences": {
+    "descriptionFr": "12 phrases simples vocalisées de 2 à 4 mots pour le futur moteur phrases / compréhension 2P (PER L1 11-12).",
+    "requiresEngineEvolution": "new-engine-sentence-builder-and-comprehension",
+    "audioStatus": "to-produce",
+    "visualStatus": "to-produce",
+    "items": [
+      { "id": "sent_2p_01", "arabic": "هَذَا بَيْتٌ كَبِيرٌ.", "french": "C'est une grande maison.", "wordCount": 3, "theme": "home" },
+      { "id": "sent_2p_02", "arabic": "الوَلَدُ يَقْرَأُ كِتَابًا.", "french": "L'enfant lit un livre.", "wordCount": 3, "theme": "school" },
+      { "id": "sent_2p_03", "arabic": "القَلَمُ عَلَى الدَّفْتَرِ.", "french": "Le crayon est sur le cahier.", "wordCount": 4, "theme": "school" },
+      { "id": "sent_2p_04", "arabic": "الشَّمْسُ فِي السَّمَاءِ.", "french": "Le soleil est dans le ciel.", "wordCount": 3, "theme": "nature" },
+      { "id": "sent_2p_05", "arabic": "القِطُّ يَشْرَبُ الحَلِيبَ.", "french": "Le chat boit du lait.", "wordCount": 3, "theme": "animals" },
+      { "id": "sent_2p_06", "arabic": "البِنْتُ تَأْكُلُ تُفَّاحًا.", "french": "La fille mange une pomme.", "wordCount": 3, "theme": "food" },
+      { "id": "sent_2p_07", "arabic": "هَذِهِ زَهْرَةٌ جَمِيلَةٌ.", "french": "C'est une belle fleur.", "wordCount": 3, "theme": "nature" },
+      { "id": "sent_2p_08", "arabic": "الطَّيْرُ فَوْقَ الشَّجَرَةِ.", "french": "L'oiseau est sur l'arbre.", "wordCount": 3, "theme": "nature" },
+      { "id": "sent_2p_09", "arabic": "أُحِبُّ أُمِّي وَأَبِي.", "french": "J'aime ma maman et mon papa.", "wordCount": 3, "theme": "family" },
+      { "id": "sent_2p_10", "arabic": "المَطَرُ يَنْزِلُ اليَوْمَ.", "french": "La pluie tombe aujourd'hui.", "wordCount": 3, "theme": "nature" },
+      { "id": "sent_2p_11", "arabic": "الكَلْبُ يَلْعَبُ فِي الحَدِيقَةِ.", "french": "Le chien joue dans le jardin.", "wordCount": 4, "theme": "animals" },
+      { "id": "sent_2p_12", "arabic": "السَّمَكَةُ تَسْبَحُ فِي البَحْرِ.", "french": "Le poisson nage dans la mer.", "wordCount": 4, "theme": "animals" }
+    ]
+  },
+  "candidateNumbers21To30": {
+    "descriptionFr": "Extension MSN 12 (fréquentation jusqu'à 30 en 2P). Nécessite 10 nouveaux MP3 + relèvement de NUMBERS_ENGINE_MAX_VALUE de 20 à 30.",
+    "requiresEngineEvolution": "minor-adaptation-numbers-engine",
+    "audioStatus": "to-produce",
+    "items": [
+      { "value": 21, "arabicDigit": "٢١", "arabicWord": "وَاحِدٌ وَعِشْرُونَ" },
+      { "value": 22, "arabicDigit": "٢٢", "arabicWord": "اِثْنَانِ وَعِشْرُونَ" },
+      { "value": 23, "arabicDigit": "٢٣", "arabicWord": "ثَلَاثَةٌ وَعِشْرُونَ" },
+      { "value": 24, "arabicDigit": "٢٤", "arabicWord": "أَرْبَعَةٌ وَعِشْرُونَ" },
+      { "value": 25, "arabicDigit": "٢٥", "arabicWord": "خَمْسَةٌ وَعِشْرُونَ" },
+      { "value": 26, "arabicDigit": "٢٦", "arabicWord": "سِتَّةٌ وَعِشْرُونَ" },
+      { "value": 27, "arabicDigit": "٢٧", "arabicWord": "سَبْعَةٌ وَعِشْرُونَ" },
+      { "value": 28, "arabicDigit": "٢٨", "arabicWord": "ثَمَانِيَةٌ وَعِشْرُونَ" },
+      { "value": 29, "arabicDigit": "٢٩", "arabicWord": "تِسْعَةٌ وَعِشْرُونَ" },
+      { "value": 30, "arabicDigit": "٣٠", "arabicWord": "ثَلَاثُونَ" }
+    ]
+  },
+  "candidateShortStories": {
+    "descriptionFr": "2 mini-histoires illustrées de 4 planches (PER L1 15) pour un futur moteur lecteur d'histoires audio-synchronisé.",
+    "requiresEngineEvolution": "new-engine-story-reader",
+    "audioStatus": "to-produce",
+    "visualStatus": "to-produce",
+    "stories": [
+      {
+        "id": "story_2p_school_day",
+        "titleAr": "يَوْمٌ فِي المَدْرَسَةِ",
+        "titleFr": "Une journée à l'école",
+        "pages": [
+          { "page": 1, "arabic": "فِي الصَّبَاحِ، يَأْخُذُ الوَلَدُ كِتَابًا وَدَفْتَرًا.", "french": "Le matin, l'enfant prend un livre et un cahier." },
+          { "page": 2, "arabic": "يَجْلِسُ عَلَى الكُرْسِيِّ وَيَكْتُبُ بِالقَلَمِ.", "french": "Il s'assoit sur la chaise et écrit avec le crayon." },
+          { "page": 3, "arabic": "يَأْكُلُ تُفَّاحًا حُلْوًا فِي الِاسْتِرَاحَةِ.", "french": "Il mange une pomme sucrée à la récréation." },
+          { "page": 4, "arabic": "يَعُودُ إِلَى البَيْتِ سَعِيدًا.", "french": "Il rentre à la maison tout joyeux." }
+        ],
+        "comprehensionQuestion": {
+          "questionFr": "Que mange l'enfant à la récréation ?",
+          "correctLexicalRef": "lex_tfah_d2440848",
+          "distractorLexicalRefs": ["lex_qlm_152888e2", "lex_krsy_23f7e9d3"]
+        }
+      },
+      {
+        "id": "story_2p_cat_and_milk",
+        "titleAr": "القِطُّ وَالحَلِيبُ",
+        "titleFr": "Le chat et le lait",
+        "pages": [
+          { "page": 1, "arabic": "قِطٌّ صَغِيرٌ يَمْشِي قُرْبَ البَابِ.", "french": "Un petit chat marche près de la porte." },
+          { "page": 2, "arabic": "الشَّمْسُ دَافِئَةٌ وَالعُصْفُورُ يَغَنِّي.", "french": "Le soleil est chaud et le moineau chante." },
+          { "page": 3, "arabic": "يَجِدُ القِطُّ حَلِيبًا وَخُبْزًا.", "french": "Le chat trouve du lait et du pain." },
+          { "page": 4, "arabic": "يَشْرَبُ الحَلِيبَ وَيَنَامُ قُرْبَ الشَّجَرَةِ.", "french": "Il boit le lait et s'endort près de l'arbre." }
+        ],
+        "comprehensionQuestion": {
+          "questionFr": "Où s'endort le petit chat ?",
+          "correctLexicalRef": "lex_shjrt_10a36395",
+          "distractorLexicalRefs": ["lex_bhr_af335dd3", "lex_jbl_8bf3a91f"]
+        }
+      }
+    ]
+  },
+  "candidateSemanticComprehensionGrids": {
+    "descriptionFr": "8 exercices d'intrus sémantique / catégorisation (futur moteur de compréhension) réutilisant 100 % des mots et médias existants du socle commun (0 nouveau média requis pour ce lot !).",
+    "requiresEngineEvolution": "new-engine-semantic-sorting",
+    "mediaStatus": "existing-shared",
+    "items": [
+      { "id": "sem_odd_01", "categoryFr": "Objets de l'école", "groupLexicalIds": ["lex_ktab_6c9a7a89", "lex_qlm_152888e2", "lex_dftr_79b8c4ca"], "intruderLexicalId": "lex_tfah_d2440848" },
+      { "id": "sem_odd_02", "categoryFr": "Fruits et aliments", "groupLexicalIds": ["lex_tfah_d2440848", "lex_mwz_d778c4ea", "lex_anb_47254588"], "intruderLexicalId": "lex_krsy_23f7e9d3" },
+      { "id": "sem_odd_03", "categoryFr": "Ciel et météo", "groupLexicalIds": ["lex_shms_eff9c16d", "lex_qmr_dfcb5445", "lex_njm_653b4e4a"], "intruderLexicalId": "lex_bab_12a1ced4" },
+      { "id": "sem_odd_04", "categoryFr": "Animaux marins", "groupLexicalIds": ["lex_smkt_f1a91cdd", "lex_dlfyn_66972144", "lex_hwt_961d8bf7"], "intruderLexicalId": "lex_jml_1c41d92c" },
+      { "id": "sem_odd_05", "categoryFr": "Maison et objets", "groupLexicalIds": ["lex_byt_9ca5748b", "lex_bab_12a1ced4", "lex_fanws_c4fd8af1"], "intruderLexicalId": "lex_mtr_1a0c1d6e" },
+      { "id": "sem_odd_06", "categoryFr": "Oiseaux", "groupLexicalIds": ["lex_asfwr_818a5fa5", "lex_hmamt_439b52e8", "lex_bwmt_0d5f15de"], "intruderLexicalId": "lex_arnb_4500b68d" },
+      { "id": "sem_odd_07", "categoryFr": "Nature et plantes", "groupLexicalIds": ["lex_shjrt_10a36395", "lex_zhrt_092cce7a", "lex_nkhlt_b46a4896"], "intruderLexicalId": "lex_khbz_f2c4147a" },
+      { "id": "sem_odd_08", "categoryFr": "Petit-déjeuner", "groupLexicalIds": ["lex_khbz_f2c4147a", "lex_hlyb_04926b64", "lex_asl_6a798afd"], "intruderLexicalId": "lex_jbl_8bf3a91f" }
+    ]
+  }
+}

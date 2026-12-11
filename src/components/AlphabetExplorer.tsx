@@ -15,7 +15,10 @@ import {
 import { ArabicLetter } from '../data/arabicCurriculum';
 import { useProgress } from '../context/ProgressContext';
 import { useCurriculum } from '../curriculum/CurriculumContext';
-import { resolveAlphabetConfig } from '../curriculum/activityConfig';
+import {
+  buildCurriculumEnrichmentContext,
+  resolveAlphabetConfig,
+} from '../curriculum/activityConfig';
 import { AudioManifest } from '../utils/audioInventory';
 import {
   AlifWordEntry,
@@ -65,8 +68,15 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
     () => resolveAlphabetConfig(activeCurriculum),
     [activeCurriculum]
   );
+  const enrichmentContext = useMemo(
+    () => buildCurriculumEnrichmentContext(activeCurriculum),
+    [activeCurriculum]
+  );
   const letters = config.letters;
-  const effectiveAudioMode = config.usesDynamicEnrichment ? audioConfig.mode : 'mp3';
+  const effectiveAudioMode =
+    config.usesDynamicEnrichment || config.consumesDynamicCache
+      ? audioConfig.mode
+      : 'mp3';
 
   const [selectedId, setSelectedId] = useState<string>(letters[0].id);
   const [isChaptersOpen, setIsChaptersOpen] = useState(false);
@@ -184,10 +194,12 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
   // Trigger non-blocking background enrichment for ONLY the active letter when online.
   // Late background arrivals enrich the cache ONLY and never mutate currently displayed content.
   useEffect(() => {
-    if (effectiveAudioMode === 'gemini-live') {
-      requestLetterEnrichment(selectedLetter, manifest);
+    if (effectiveAudioMode === 'gemini-live' && config.usesDynamicEnrichment) {
+      requestLetterEnrichment(selectedLetter, manifest, {
+        curriculumContext: enrichmentContext,
+      });
     }
-  }, [effectiveAudioMode, selectedLetter, manifest]);
+  }, [effectiveAudioMode, config.usesDynamicEnrichment, selectedLetter, manifest, enrichmentContext]);
 
   useEffect(() => {
     void preloadArabicSpeech(selectedLetter.arabicName, 'letter');
@@ -238,6 +250,10 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
         manifest,
         currentArabicWord: activeWord.arabicWord,
         purpose: 'vocabulary',
+        allowedLetterIds: config.allowedLetterIds,
+        consumeDynamicCache: config.consumesDynamicCache,
+        enableEnrichment: config.usesDynamicEnrichment,
+        curriculumContext: enrichmentContext,
         mode: effectiveAudioMode,
         signal: controller.signal,
       });
@@ -267,7 +283,11 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
     }
   }, [
     activeWord,
+    config.allowedLetterIds,
+    config.consumesDynamicCache,
+    config.usesDynamicEnrichment,
     effectiveAudioMode,
+    enrichmentContext,
     manifest,
     playWordEntry,
     selectedLetter,

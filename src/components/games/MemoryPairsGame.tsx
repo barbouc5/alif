@@ -12,6 +12,10 @@ import { AudioManifest } from '../../utils/audioInventory';
 import { AudioMode, useAudioConfig } from '../../utils/audioModeConfig';
 import { AlifWordEntry, getAllVerifiedLocalWords } from '../../utils/alifWordBank';
 import {
+  hydrateAllDynamicWords,
+  subscribeDynamicCache,
+} from '../../utils/dynamicCacheService';
+import {
   buildSessionWordDeck,
   playPedagogicalWord,
 } from '../../utils/pedagogicalContentService';
@@ -48,48 +52,36 @@ function shuffle<T>(arr: readonly T[]): T[] {
   return copy;
 }
 
+function resolveStaticMemoryBaseline(
+  manifest: AudioManifest | null,
+  config: ResolvedMemoryConfig
+): AlifWordEntry[] | undefined {
+  if (config.allowedLexicalIds === null) return undefined;
+  const catalog = getUnifiedLexicalCatalog(manifest);
+  const eligible = filterWordEntriesByAllowedLexicalIds(
+    getAllVerifiedLocalWords(manifest),
+    config.allowedLexicalIds,
+    catalog
+  );
+  return eligible.length >= 2 ? eligible : undefined;
+}
+
 function createDeck(
   manifest: AudioManifest | null,
   mode: AudioMode,
-  config: ResolvedMemoryConfig
+  config: ResolvedMemoryConfig,
+  dynamicEntries?: readonly AlifWordEntry[]
 ): MemoryCard[] {
-  let chosen: AlifWordEntry[];
-
-  if (config.allowedLexicalIds !== null) {
-    const catalog = getUnifiedLexicalCatalog(manifest);
-    const eligible = filterWordEntriesByAllowedLexicalIds(
-      getAllVerifiedLocalWords(manifest),
-      config.allowedLexicalIds,
-      catalog
-    );
-    const seenVisuals = new Set<string>();
-    const uniqueVisualEntries: AlifWordEntry[] = [];
-    for (const entry of shuffle(eligible)) {
-      const token = `${entry.visual.type}:${entry.visual.id}`;
-      if (seenVisuals.has(token)) continue;
-      seenVisuals.add(token);
-      uniqueVisualEntries.push(entry);
-      if (uniqueVisualEntries.length >= config.pairsCount) break;
-    }
-    chosen =
-      uniqueVisualEntries.length >= 2
-        ? uniqueVisualEntries
-        : buildSessionWordDeck({
-            scope: 'memory',
-            count: config.pairsCount,
-            manifest,
-            mode: 'mp3',
-            uniqueVisuals: true,
-          });
-  } else {
-    chosen = buildSessionWordDeck({
-      scope: 'memory',
-      count: config.pairsCount,
-      manifest,
-      mode,
-      uniqueVisuals: true,
-    });
-  }
+  const chosen = buildSessionWordDeck({
+    scope: 'memory',
+    count: config.pairsCount,
+    manifest,
+    mode,
+    uniqueVisuals: true,
+    staticPoolOverride: resolveStaticMemoryBaseline(manifest, config),
+    consumeDynamicCache: config.consumesDynamicCache,
+    dynamicEntries,
+  });
 
   const cards: MemoryCard[] = [];
   chosen.forEach((entry, idx) => {
@@ -121,12 +113,12 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
     () => resolveMemoryConfig(activeCurriculum),
     [activeCurriculum]
   );
-  const effectiveAudioMode: AudioMode =
-    config.consumesDynamicCache && config.allowedLexicalIds === null
-      ? audioConfig.mode
-      : 'mp3';
+  const effectiveAudioMode: AudioMode = config.consumesDynamicCache
+    ? audioConfig.mode
+    : 'mp3';
 
   const [manifest, setManifest] = useState<AudioManifest | null>(null);
+  const cachedDynamicRef = useRef<AlifWordEntry[]>([]);
   const [phase, setPhase] = useState<GamePhase>('PLAYING');
   const [cards, setCards] = useState<MemoryCard[]>(() =>
     createDeck(null, effectiveAudioMode, config)
@@ -158,6 +150,30 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
     };
   }, []);
 
+  // Hydrate strictly complete entries from the shared persistent dynamic cache ONLY in Online mode
+  // (MemoryPairs never triggers new AI generation calls: usesDynamicEnrichment=false).
+  useEffect(() => {
+    if (effectiveAudioMode !== 'gemini-live' || !config.consumesDynamicCache) {
+      cachedDynamicRef.current = [];
+      return;
+    }
+    let active = true;
+    const refreshCacheSnapshot = () => {
+      void hydrateAllDynamicWords(manifest)
+        .then((items) => {
+          if (!active) return;
+          cachedDynamicRef.current = items.filter((i) => i.isComplete).map((i) => i.entry);
+        })
+        .catch(() => {});
+    };
+    refreshCacheSnapshot();
+    const unsub = subscribeDynamicCache(refreshCacheSnapshot);
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [effectiveAudioMode, config.consumesDynamicCache, manifest]);
+
   // Clean reset whenever active curriculum configuration changes
   useEffect(() => {
     if (prevConfigSignatureRef.current === config.configSignature) return;
@@ -169,7 +185,14 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
     }
     stopSpeech();
     lockRef.current = false;
-    setCards(createDeck(manifest, effectiveAudioMode, config));
+    setCards(
+      createDeck(
+        manifest,
+        effectiveAudioMode,
+        config,
+        effectiveAudioMode === 'gemini-live' ? cachedDynamicRef.current : undefined
+      )
+    );
     setFlippedUids([]);
     setMatchedPairIds([]);
     setMoves(0);
@@ -185,7 +208,14 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
     }
     stopSpeech();
     lockRef.current = false;
-    setCards(createDeck(manifest, effectiveAudioMode, config));
+    setCards(
+      createDeck(
+        manifest,
+        effectiveAudioMode,
+        config,
+        effectiveAudioMode === 'gemini-live' ? cachedDynamicRef.current : undefined
+      )
+    );
     setFlippedUids([]);
     setMatchedPairIds([]);
     setMoves(0);

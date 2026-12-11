@@ -28,6 +28,7 @@ import {
   subscribeDynamicCache,
 } from './dynamicCacheService';
 import {
+  CurriculumEnrichmentContext,
   DEFAULT_WORD_BATCH_SIZE,
   FirebaseBatchWordResult,
   FirebaseGeneratedAudio,
@@ -43,6 +44,8 @@ import {
   logFirebaseDiag,
   subscribeFirebaseDiagnostics,
 } from './firebaseAiService';
+
+export type { CurriculumEnrichmentContext };
 import {
   findStaticAudioForWord,
   findStaticVisualForWord,
@@ -121,6 +124,7 @@ interface WordBatchTask {
   key: string;
   letter: ArabicLetter;
   manifest: AudioManifest | null;
+  curriculumContext?: CurriculumEnrichmentContext;
   enqueuedAt: number;
 }
 
@@ -152,6 +156,7 @@ export interface DynamicEnrichmentTestHooks {
     letter: ArabicLetter;
     excludeArabicWords: string[];
     batchSize: number;
+    curriculumContext?: CurriculumEnrichmentContext;
     signal: AbortSignal;
   }) => Promise<FirebaseBatchWordResult>;
   generateSvg?: (params: {
@@ -671,6 +676,7 @@ async function runWordBatchTask(
         letter,
         excludeArabicWords,
         batchSize: targetBatchSize,
+        curriculumContext: task.curriculumContext,
         signal,
       })
     : await generateDynamicWordBatchViaFirebaseAi({
@@ -678,6 +684,7 @@ async function runWordBatchTask(
         count: targetBatchSize,
         excludeWords: excludeArabicWords,
         excludeNormalized,
+        curriculumContext: task.curriculumContext,
         signal,
         timeoutMs: enrichmentConfig.wordBatchTimeoutMs,
       });
@@ -863,7 +870,7 @@ async function runAudioTask(
 export function requestLetterEnrichment(
   letter: ArabicLetter,
   manifest: AudioManifest | null,
-  options?: { forceBatch?: boolean }
+  options?: { forceBatch?: boolean; curriculumContext?: CurriculumEnrichmentContext }
 ): void {
   ensureLifecycleListeners();
 
@@ -934,6 +941,7 @@ export function requestLetterEnrichment(
           key: `words:${letter.id}`,
           letter,
           manifest,
+          curriculumContext: options?.curriculumContext,
           enqueuedAt: now,
         });
       }

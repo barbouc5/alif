@@ -13,6 +13,7 @@ import { ArabicLetter, CHAPTERS } from '../../data/arabicCurriculum';
 import { useProgress } from '../../context/ProgressContext';
 import { useCurriculum } from '../../curriculum/CurriculumContext';
 import {
+  buildCurriculumEnrichmentContext,
   resolveLetterHuntConfig,
   type ResolvedLetterHuntConfig,
 } from '../../curriculum/activityConfig';
@@ -497,7 +498,14 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
     () => resolveLetterHuntConfig(activeCurriculum),
     [activeCurriculum]
   );
-  const effectiveAudioMode = config.usesDynamicEnrichment ? audioConfig.mode : 'mp3';
+  const enrichmentContext = useMemo(
+    () => buildCurriculumEnrichmentContext(activeCurriculum),
+    [activeCurriculum]
+  );
+  const effectiveAudioMode =
+    config.usesDynamicEnrichment || config.consumesDynamicCache
+      ? audioConfig.mode
+      : 'mp3';
 
   const availableChapters = useMemo(
     () =>
@@ -661,10 +669,22 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   const currentQuestion = questions[roundIdx];
 
   useEffect(() => {
-    if (effectiveAudioMode === 'gemini-live' && currentQuestion?.target) {
-      requestLetterEnrichment(currentQuestion.target, manifest);
+    if (
+      effectiveAudioMode === 'gemini-live' &&
+      config.usesDynamicEnrichment &&
+      currentQuestion?.target
+    ) {
+      requestLetterEnrichment(currentQuestion.target, manifest, {
+        curriculumContext: enrichmentContext,
+      });
     }
-  }, [effectiveAudioMode, currentQuestion?.target, manifest]);
+  }, [
+    effectiveAudioMode,
+    config.usesDynamicEnrichment,
+    currentQuestion?.target,
+    manifest,
+    enrichmentContext,
+  ]);
 
   const handleRefreshWordStage = useCallback(async () => {
     if (
@@ -691,6 +711,10 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
         manifest,
         currentArabicWord: currentQuestion.spokenText,
         purpose: 'audio-only', // Word stage displays text + audio (no SVG needed), requires exact audio
+        allowedLetterIds: config.allowedLetterIds,
+        consumeDynamicCache: config.consumesDynamicCache,
+        enableEnrichment: config.usesDynamicEnrichment,
+        curriculumContext: enrichmentContext,
         mode: effectiveAudioMode,
         signal: controller.signal,
       });
@@ -723,11 +747,16 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       }
     }
   }, [
+    config.allowedLetterIds,
     config.choicesCount,
+    config.consumesDynamicCache,
     config.letters,
+    config.usesDynamicEnrichment,
     currentQuestion,
     effectiveAudioMode,
+    enrichmentContext,
     manifest,
+    normalizeSearchKey,
     roundIdx,
     roundStatus,
     speakQuestion,

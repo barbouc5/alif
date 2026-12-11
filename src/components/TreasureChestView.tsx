@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useCurriculum } from '../curriculum/CurriculumContext';
 import {
+  buildCurriculumEnrichmentContext,
   filterWordEntriesByAllowedLexicalIds,
   resolveActiveDifficultyById,
   resolveTreasureChestConfig,
@@ -78,6 +79,10 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
 
   const config = useMemo(
     () => resolveTreasureChestConfig(activeCurriculum),
+    [activeCurriculum]
+  );
+  const enrichmentContext = useMemo(
+    () => buildCurriculumEnrichmentContext(activeCurriculum),
     [activeCurriculum]
   );
 
@@ -233,6 +238,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
           allowedEntries,
           enableEnrichment: config.usesDynamicEnrichment,
           consumeDynamicCache: config.consumesDynamicCache,
+          curriculumContext: enrichmentContext,
         });
         if (controller.signal.aborted) return;
 
@@ -278,6 +284,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
       config.defaultDifficultyId,
       config.difficulties,
       config.usesDynamicEnrichment,
+      enrichmentContext,
       resolveAllowedEntries,
       rewardRange,
     ]

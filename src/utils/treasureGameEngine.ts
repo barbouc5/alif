@@ -1,11 +1,19 @@
 import { ARABIC_LETTERS } from '../data/arabicCurriculum';
 import { AudioManifest } from './audioInventory';
-import { AlifWordEntry, normalizeArabicKey } from './alifWordBank';
+import {
+  AlifWordEntry,
+  normalizeArabicKey,
+  splitArabicWordForHighlight,
+} from './alifWordBank';
 import { AudioMode } from './audioModeConfig';
 import { hydrateAllDynamicWords } from './dynamicCacheService';
-import { requestLetterEnrichment } from './dynamicEnrichmentService';
+import {
+  CurriculumEnrichmentContext,
+  requestLetterEnrichment,
+} from './dynamicEnrichmentService';
 import {
   buildSessionWordDeck,
+  getSessionSeenWords,
   markSessionWordSeen,
 } from './pedagogicalContentService';
 import { ResourceOrigin } from './resourceResolverService';
@@ -234,32 +242,14 @@ export function buildStaticTreasureDeck(params: {
   const { difficulty, manifest, count: explicitCount, allowedEntries } = params;
   const count = resolveTargetCount(difficulty, explicitCount);
 
-  if (allowedEntries && allowedEntries.length > 0) {
-    const picked: TreasureDeckCandidate[] = [];
-    const usedWords = new Set<string>();
-    const usedVisuals = new Set<string>();
-    for (const entry of shuffleItems([...allowedEntries])) {
-      if (picked.length >= count) break;
-      const wKey = normalizeArabicKey(entry.arabicWord);
-      const vKey = visualIdentityKey(entry);
-      if (!wKey || usedWords.has(wKey) || usedVisuals.has(vKey)) continue;
-      usedWords.add(wKey);
-      usedVisuals.add(vKey);
-      picked.push({
-        entry,
-        visualOrigin: 'static',
-        audioOrigin: 'static',
-      });
-    }
-    return picked;
-  }
-
   const words = buildSessionWordDeck({
     scope: 'treasure-chest',
     count,
     manifest,
     mode: 'mp3',
     uniqueVisuals: true,
+    staticPoolOverride: allowedEntries,
+    consumeDynamicCache: false,
   });
 
   return words.map((entry) => ({
@@ -269,12 +259,16 @@ export function buildStaticTreasureDeck(params: {
   }));
 }
 
+const ARABIC_LETTER_BY_ID = new Map(ARABIC_LETTERS.map((l) => [l.id, l]));
+
 /**
- * Builds a validated Treasure Chest deck respecting ALIF-DYNAMIC-03 priorities:
- * - In MP3 (offline) mode: 100% static words, static SVGs, static MP3s (0 network calls).
- * - In Gemini Live (online) mode: reuses persistent cached dynamic words + discovers up to 2 fresh
- *   words via `fetchNextPedagogicalWord` (which strictly resolves Static -> Cache -> Gemini Kore/SVG),
- *   filling remaining slots with non-repeating static words so every card has valid coherent resources.
+ * Builds a validated Treasure Chest deck respecting ALIF-DYNAMIC-03 & curriculum constraints:
+ * - In MP3 (offline) mode: 100% static words (from curated `allowedEntries` baseline when provided,
+ *   or full static bank), static SVGs, static MP3s (0 network calls, 0 dynamic cache reads).
+ * - In Gemini Live (online) mode: reuses strictly complete, pedagogically compatible persistent
+ *   cached dynamic words (even when `allowedEntries` defines the static baseline), triggers
+ *   non-blocking enrichment for one letter with optional active curriculum context, and fills
+ *   remaining slots with non-repeating static baseline words.
  */
 export async function buildTreasureDeck(params: {
   difficulty: TreasureDifficultyId;
@@ -283,8 +277,10 @@ export async function buildTreasureDeck(params: {
   signal?: AbortSignal;
   count?: number;
   allowedEntries?: readonly AlifWordEntry[];
+  allowedLetterIds?: readonly string[] | null;
   enableEnrichment?: boolean;
   consumeDynamicCache?: boolean;
+  curriculumContext?: CurriculumEnrichmentContext;
 }): Promise<TreasureDeckCandidate[]> {
   const {
     difficulty,
@@ -293,19 +289,22 @@ export async function buildTreasureDeck(params: {
     signal,
     count: explicitCount,
     allowedEntries,
+    allowedLetterIds = null,
     enableEnrichment = true,
     consumeDynamicCache = true,
+    curriculumContext,
   } = params;
   const count = resolveTargetCount(difficulty, explicitCount);
 
-  // Strict offline MP3 mode OR curriculum-restricted lexical pool: zero network calls
-  if (mode === 'mp3' || (allowedEntries && allowedEntries.length > 0)) {
+  // Strict offline MP3 mode: 100% static baseline, zero dynamic cache reads, zero network calls
+  if (mode === 'mp3') {
     return buildStaticTreasureDeck({ difficulty, manifest, count, allowedEntries });
   }
 
   const chosen: TreasureDeckCandidate[] = [];
   const usedWords = new Set<string>();
   const usedVisuals = new Set<string>();
+  const allowedLetterSet = allowedLetterIds ? new Set(allowedLetterIds) : null;
 
   const tryAdd = (candidate: TreasureDeckCandidate): boolean => {
     if (chosen.length >= count) return false;
@@ -318,14 +317,30 @@ export async function buildTreasureDeck(params: {
     return true;
   };
 
-  // 1. Mix in ONLY complete cached dynamic words (word + exact visual/SVG + exact audio; 0 network wait)
+  // 1. Mix in ONLY complete, pedagogically compatible cached dynamic words (word + exact visual + exact audio; 0 network wait)
   if (consumeDynamicCache) {
     try {
-      const hydrated = shuffleItems(await hydrateAllDynamicWords(manifest)).filter(
-        (item) => item.isComplete
+      const seen = getSessionSeenWords('treasure-chest');
+      const compatibleComplete = (await hydrateAllDynamicWords(manifest)).filter((item) => {
+        if (!item.isComplete) return false;
+        if (allowedLetterSet && !allowedLetterSet.has(item.record.letterId)) return false;
+        const letterObj = ARABIC_LETTER_BY_ID.get(item.record.letterId);
+        if (!letterObj) return false;
+        return splitArabicWordForHighlight(item.entry.arabicWord, letterObj.letter).some(
+          (part) => part.isTarget
+        );
+      });
+
+      const unseenDynamic = shuffleItems(
+        compatibleComplete.filter((item) => !seen.has(normalizeArabicKey(item.entry.arabicWord)))
       );
-      const maxDynamicSlots = Math.min(hydrated.length, Math.max(2, Math.floor(count / 2)));
-      for (const item of hydrated) {
+      const seenDynamic = shuffleItems(
+        compatibleComplete.filter((item) => seen.has(normalizeArabicKey(item.entry.arabicWord)))
+      );
+      const orderedDynamic = [...unseenDynamic, ...seenDynamic];
+
+      const maxDynamicSlots = Math.min(orderedDynamic.length, Math.max(2, Math.floor(count / 2)));
+      for (const item of orderedDynamic) {
         if (chosen.length >= maxDynamicSlots || signal?.aborted) break;
         const added = tryAdd({
           entry: item.entry,
@@ -341,13 +356,17 @@ export async function buildTreasureDeck(params: {
     }
   }
 
-  // 2. Trigger fire-and-forget enrichment for ONE letter only (never blocks the game, never all 28 letters)
+  // 2. Trigger fire-and-forget enrichment for ONE allowed letter only (never blocks the game, never all 28 letters)
   if (enableEnrichment && !signal?.aborted) {
-    const singleLetter = ARABIC_LETTERS[Math.floor(Math.random() * ARABIC_LETTERS.length)];
-    requestLetterEnrichment(singleLetter, manifest);
+    const candidateLetters = allowedLetterSet
+      ? ARABIC_LETTERS.filter((l) => allowedLetterSet.has(l.id))
+      : ARABIC_LETTERS;
+    const pool = candidateLetters.length > 0 ? candidateLetters : ARABIC_LETTERS;
+    const singleLetter = pool[Math.floor(Math.random() * pool.length)];
+    requestLetterEnrichment(singleLetter, manifest, { curriculumContext });
   }
 
-  // 3. Complete remaining slots with verified non-repeating static entries (guarantees full valid round immediately)
+  // 3. Complete remaining slots with verified non-repeating static baseline entries (guarantees full valid round immediately)
   if (chosen.length < count) {
     const staticFill = buildSessionWordDeck({
       scope: 'treasure-chest',
@@ -355,6 +374,8 @@ export async function buildTreasureDeck(params: {
       manifest,
       mode: 'mp3',
       uniqueVisuals: true,
+      staticPoolOverride: allowedEntries,
+      consumeDynamicCache: false,
     });
     for (const entry of staticFill) {
       if (chosen.length >= count) break;
@@ -366,5 +387,5 @@ export async function buildTreasureDeck(params: {
     }
   }
 
-  return chosen;
+  return shuffleItems(chosen);
 }

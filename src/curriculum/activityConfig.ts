@@ -11,6 +11,7 @@ import {
   type LexicalEntry,
   type LexicalOccurrence,
 } from '../utils/lexicalCatalog';
+import { type CurriculumEnrichmentContext } from '../utils/firebaseAiService';
 import {
   KNOWN_ACTIVITY_IDS,
   type ActivityConfig,
@@ -1533,3 +1534,49 @@ export function getCurriculumSlateOccurrencesForLetter(
     (occ) => occ.letterId === letterId && (!allowedSet || allowedSet.has(occ.id))
   );
 }
+
+/**
+ * Builds an optional data-driven pedagogical hint context from the active curriculum JSON
+ * (level code, age range, enabled theme hints, and optional activity length bounds) so
+ * dynamic Gemini word batches reflect the active curriculum without branching on level IDs.
+ */
+export function buildCurriculumEnrichmentContext(
+  curriculum: ValidatedCurriculum,
+  constraints?: {
+    readonly minWordLetters?: number;
+    readonly maxWordLetters?: number;
+  }
+): CurriculumEnrichmentContext {
+  const themeHints: string[] = [];
+  const seenHints = new Set<string>();
+
+  for (const theme of curriculum.themes ?? []) {
+    if (!theme.enabled || theme.activityIds.length === 0) continue;
+    // Skip generic hub themes that list almost all activities
+    if (theme.target.kind === 'section' && theme.target.section === 'games') continue;
+    const hint = theme.titleFr.trim();
+    if (hint && !seenHints.has(hint)) {
+      seenHints.add(hint);
+      themeHints.push(hint);
+    }
+    const desc = theme.descriptionFr.trim();
+    // Include concrete lexical domain hints (e.g. "École, maison, nature") without template placeholders
+    if (desc && !desc.includes('{{') && !seenHints.has(desc)) {
+      seenHints.add(desc);
+      themeHints.push(desc);
+    }
+  }
+
+  return {
+    levelCode: curriculum.metadata.code,
+    ageRangeFr: curriculum.metadata.ageRangeFr,
+    ...(themeHints.length > 0 ? { themeHints: themeHints.slice(0, 6) } : {}),
+    ...(typeof constraints?.minWordLetters === 'number'
+      ? { minWordLetters: constraints.minWordLetters }
+      : {}),
+    ...(typeof constraints?.maxWordLetters === 'number'
+      ? { maxWordLetters: constraints.maxWordLetters }
+      : {}),
+  };
+}
+
