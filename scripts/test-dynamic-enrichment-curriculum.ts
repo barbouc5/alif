@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 
 // Guarantee 100% offline execution (0 real network calls)
 let unexpectedFetchCalls = 0;
@@ -9,6 +11,8 @@ globalThis.fetch = (async () => {
 
 import { ARABIC_LETTERS } from '../src/data/arabicCurriculum';
 import { curriculumManager } from '../src/curriculum/curriculumRegistry';
+import { resolveCurriculumResources } from '../src/curriculum/curriculumResourceLoader';
+import { mergeAudioManifests } from '../src/utils/audioCatalog';
 import {
   buildCurriculumEnrichmentContext,
   filterWordEntriesByAllowedLexicalIds,
@@ -127,10 +131,16 @@ async function main(): Promise<void> {
   const c2p = curricula.find((c) => c.metadata.id === '2P');
   assert.ok(c1p && c2p, 'Both 1P and 2P curricula must be registered');
 
-  const wb2p = resolveWordBuilderConfig(c2p);
-  const mem2p = resolveMemoryConfig(c2p);
-  const tr2p = resolveTreasureChestConfig(c2p);
-  const slate2p = resolveDrawMissingLetterConfig(c2p);
+  const ROOT_DIR = path.resolve(process.cwd());
+  const baseManifest = JSON.parse(fs.readFileSync(path.resolve(ROOT_DIR, 'public/audio/manifest.json'), 'utf8'));
+  const p1Manifest = JSON.parse(fs.readFileSync(path.resolve(ROOT_DIR, 'public/audio/p1-manifest.json'), 'utf8'));
+  const mergedManifest = mergeAudioManifests(baseManifest, [p1Manifest]);
+  const res2p = resolveCurriculumResources(c2p, mergedManifest);
+
+  const wb2p = resolveWordBuilderConfig(c2p, res2p);
+  const mem2p = resolveMemoryConfig(c2p, res2p);
+  const tr2p = resolveTreasureChestConfig(c2p, res2p);
+  const slate2p = resolveDrawMissingLetterConfig(c2p, res2p);
   const catalog = getUnifiedLexicalCatalog(null);
   const allStatic = getAllVerifiedLocalWords(null);
 
@@ -604,7 +614,7 @@ async function main(): Promise<void> {
         excludeWords: ['بَيْتٌ'],
         curriculumContext: ctx2p,
       });
-      assert.ok(prompt2p.includes('Programme scolaire actif : 2P'));
+      assert.ok(prompt2p.includes('Contexte pédagogique actif : 2P'));
       assert.ok(prompt2p.includes('6 – 7 ans'));
       assert.ok(prompt2p.includes('entre 3 et 6 lettres de base arabes'));
 
