@@ -74,91 +74,124 @@
       "id": "comp-2p-contextual-forms",
       "labelFr": "Reconnaître les formes isolée, initiale, médiane et finale des 28 lettres arabes",
       "objectiveId": "obj-2p-contextual-code",
-      "activityIds": ["alphabet", "letter-hunt"],
+      "activityIds": [
+        "alphabet",
+        "letter-hunt"
+      ],
       "implemented": true
     },
     {
       "id": "comp-2p-non-connecting-and-dot-families",
       "labelFr": "Ordonner les 6 lettres non-liantes (أ د ذ ر ز و) et les familles de lettres à points diacritiques proches",
       "objectiveId": "obj-2p-contextual-code",
-      "activityIds": ["alphabet-order", "alphabet"],
+      "activityIds": [
+        "alphabet-order",
+        "alphabet"
+      ],
       "implemented": true
     },
     {
       "id": "comp-2p-short-vowel-syllables",
       "labelFr": "Discriminer à l'écoute des syllabes à voyelles courtes et des lettres visuellement proches",
       "objectiveId": "obj-2p-phonology-syllables",
-      "activityIds": ["letter-hunt"],
+      "activityIds": [
+        "letter-hunt"
+      ],
       "implemented": true
     },
     {
       "id": "comp-2p-long-vowels-and-sukun-drills",
       "labelFr": "S'exercer spécifiquement sur les voyelles longues (مدود), le soukoun et le tanwin dans un atelier dédié aux syllabes",
       "objectiveId": "obj-2p-phonology-syllables",
-      "activityIds": ["letter-hunt"],
+      "activityIds": [
+        "letter-hunt"
+      ],
       "implemented": false
     },
     {
       "id": "comp-2p-decode-everyday-words",
       "labelFr": "Décoder et construire des mots vocalisés de 2 à 5 lettres issus du quotidien avec distracteurs progressifs",
       "objectiveId": "obj-2p-word-decoding",
-      "activityIds": ["word-builder"],
+      "activityIds": [
+        "word-builder"
+      ],
       "implemented": true
     },
     {
       "id": "comp-2p-lexicon-school-home-nature-food",
       "labelFr": "Associer son, image et mot écrit pour les thèmes école, maison, nature et aliments",
       "objectiveId": "obj-2p-thematic-lexicon",
-      "activityIds": ["treasure-chest", "memory"],
+      "activityIds": [
+        "treasure-chest",
+        "memory"
+      ],
       "implemented": true
     },
     {
       "id": "comp-2p-lexicon-living-world",
       "labelFr": "Nommer et dessiner les animaux familiers et du monde vivant en arabe",
       "objectiveId": "obj-2p-thematic-lexicon",
-      "activityIds": ["draw-animals"],
+      "activityIds": [
+        "draw-animals"
+      ],
       "implemented": true
     },
     {
       "id": "comp-2p-lexicon-family-colors-body-offline",
       "labelFr": "Maîtriser un socle statique hors ligne dédié à la famille, aux couleurs et au corps humain",
       "objectiveId": "obj-2p-thematic-lexicon",
-      "activityIds": ["treasure-chest", "memory"],
-      "implemented": false
+      "activityIds": [
+        "treasure-chest",
+        "memory"
+      ],
+      "implemented": true
     },
     {
       "id": "comp-2p-calligraphy-consolidation",
       "labelFr": "Tracer les 28 lettres arabes avec précision dans le sens du geste graphique",
       "objectiveId": "obj-2p-writing-gesture",
-      "activityIds": ["calligraphy"],
+      "activityIds": [
+        "calligraphy"
+      ],
       "implemented": true
     },
     {
       "id": "comp-2p-write-medial-final-gap",
       "labelFr": "Tracer la lettre manquante en position médiane ou finale dans un mot vocalisé",
       "objectiveId": "obj-2p-writing-gesture",
-      "activityIds": ["draw-missing-letter"],
+      "activityIds": [
+        "draw-missing-letter"
+      ],
       "implemented": true
     },
     {
       "id": "comp-2p-full-word-cursive-writing",
       "labelFr": "Écrire sur ardoise un mot arabe complet en liant plusieurs lettres cursives",
       "objectiveId": "obj-2p-writing-gesture",
-      "activityIds": ["draw-missing-letter", "calligraphy"],
+      "activityIds": [
+        "draw-missing-letter",
+        "calligraphy"
+      ],
       "implemented": false
     },
     {
       "id": "comp-2p-oral-word-recognition",
       "labelFr": "Comprendre à l'oral un mot arabe isolé et sélectionner sa représentation visuelle",
       "objectiveId": "obj-2p-oral-expression",
-      "activityIds": ["treasure-chest", "memory", "letter-hunt"],
+      "activityIds": [
+        "treasure-chest",
+        "memory",
+        "letter-hunt"
+      ],
       "implemented": true
     },
     {
       "id": "comp-2p-letter-pronunciation",
       "labelFr": "Prononcer distinctement les 28 lettres arabes avec retour vocal",
       "objectiveId": "obj-2p-oral-expression",
-      "activityIds": ["vocal"],
+      "activityIds": [
+        "vocal"
+      ],
       "implemented": true
     },
     {
@@ -172,35 +205,45 @@
       "id": "comp-2p-syllable-and-word-pronunciation",
       "labelFr": "Prononcer des syllabes vocalisées et des mots arabes complets avec reconnaissance vocale",
       "objectiveId": "obj-2p-oral-expression",
-      "activityIds": ["vocal"],
+      "activityIds": [
+        "vocal"
+      ],
       "implemented": false
     },
     {
       "id": "comp-2p-numbers-familiar-0-12",
       "labelFr": "Reconnaître, associer et dénombrer les nombres familiers de 0 à 12 en arabe (cœur PER 2P)",
       "objectiveId": "obj-2p-numbers-msn12",
-      "activityIds": ["numbers"],
+      "activityIds": [
+        "numbers"
+      ],
       "implemented": true
     },
     {
       "id": "comp-2p-numbers-extended-0-20",
       "labelFr": "Consolider la reconnaissance des nombres de 0 à 20 et de la dizaine 10 à 20",
       "objectiveId": "obj-2p-numbers-msn12",
-      "activityIds": ["numbers"],
+      "activityIds": [
+        "numbers"
+      ],
       "implemented": true
     },
     {
       "id": "comp-2p-numbers-familiarization-21-30",
       "labelFr": "Fréquenter la comptine numérique et reconnaître les nombres de 21 à 30",
       "objectiveId": "obj-2p-numbers-msn12",
-      "activityIds": ["numbers"],
+      "activityIds": [
+        "numbers"
+      ],
       "implemented": false
     },
     {
       "id": "comp-2p-quantity-comparison",
       "labelFr": "Comparer deux collections (plus, moins, autant) et décomposer de petites quantités",
       "objectiveId": "obj-2p-numbers-msn12",
-      "activityIds": ["numbers"],
+      "activityIds": [
+        "numbers"
+      ],
       "implemented": false
     },
     {
@@ -267,7 +310,11 @@
       "icon": "sparkles",
       "tone": "sky",
       "order": 1,
-      "activityIds": ["letter-hunt", "alphabet", "alphabet-order"],
+      "activityIds": [
+        "letter-hunt",
+        "alphabet",
+        "alphabet-order"
+      ],
       "enabled": true,
       "showOnHome": true,
       "showInNav": true,
@@ -286,7 +333,11 @@
       "icon": "puzzle",
       "tone": "amber",
       "order": 2,
-      "activityIds": ["word-builder", "memory", "treasure-chest"],
+      "activityIds": [
+        "word-builder",
+        "memory",
+        "treasure-chest"
+      ],
       "enabled": true,
       "showOnHome": true,
       "showInNav": true,
@@ -304,7 +355,10 @@
       "icon": "pen-tool",
       "tone": "rose",
       "order": 3,
-      "activityIds": ["draw-missing-letter", "calligraphy"],
+      "activityIds": [
+        "draw-missing-letter",
+        "calligraphy"
+      ],
       "enabled": true,
       "showOnHome": true,
       "showInNav": true,
@@ -322,7 +376,11 @@
       "icon": "gem",
       "tone": "violet",
       "order": 4,
-      "activityIds": ["treasure-chest", "memory", "draw-animals"],
+      "activityIds": [
+        "treasure-chest",
+        "memory",
+        "draw-animals"
+      ],
       "enabled": true,
       "showOnHome": true,
       "showInNav": false,
@@ -340,7 +398,9 @@
       "icon": "numbers-blocks",
       "tone": "emerald",
       "order": 5,
-      "activityIds": ["numbers"],
+      "activityIds": [
+        "numbers"
+      ],
       "enabled": true,
       "showOnHome": true,
       "showInNav": true,
@@ -358,7 +418,9 @@
       "icon": "book-open",
       "tone": "sky",
       "order": 6,
-      "activityIds": ["alphabet"],
+      "activityIds": [
+        "alphabet"
+      ],
       "enabled": true,
       "showOnHome": true,
       "showInNav": false,
@@ -570,7 +632,7 @@
         "minWordLetters": 3,
         "maxWordLetters": 6,
         "completionBonusStars": 4,
-        "allowedLexicalIds": "lex_ktab_6c9a7a89,lex_qlm_152888e2,lex_dftr_79b8c4ca,lex_krsy_23f7e9d3,lex_saat_76b16d19,lex_zrf_4e617eef,lex_nzart_4c9d821b,lex_labt_ba3779b8,lex_byt_9ca5748b,lex_bab_12a1ced4,lex_fanws_c4fd8af1,lex_sabwn_787d3574,lex_sndwq_6c71115d,lex_hdyt_f0c5277d,lex_thwb_221f5876,lex_khymt_f79ca689,lex_tbl_c8e7f996,lex_shms_eff9c16d,lex_qmr_dfcb5445,lex_njm_653b4e4a,lex_hlal_2b87c017,lex_shab_36481da0,lex_ghymt_3602c57d,lex_mtr_1a0c1d6e,lex_thlj_6210f5b6,lex_shjrt_10a36395,lex_zhrt_092cce7a,lex_wrd_8a8d1c31,lex_ghabt_c88ff1d3,lex_jbl_8bf3a91f,lex_bhr_af335dd3,lex_ard_0b9e9333,lex_tfah_d2440848,lex_mwz_d778c4ea,lex_anb_47254588,lex_lymwn_90eb66e5,lex_rman_b23ccc38,lex_tmr_f44dc109,lex_jzr_4b30379e,lex_tmatm_514dd84a,lex_dhrt_1e6225fa,lex_khbz_f2c4147a,lex_hlyb_04926b64,lex_byd_a8a5876f,lex_asl_6a798afd,lex_wld_6ed9e882,lex_yd_1f118af2,lex_adhn_20c41718",
+        "allowedLexicalIds": "lex_ktab_6c9a7a89,lex_qlm_152888e2,lex_dftr_79b8c4ca,lex_krsy_23f7e9d3,lex_saat_76b16d19,lex_zrf_4e617eef,lex_nzart_4c9d821b,lex_labt_ba3779b8,lex_byt_9ca5748b,lex_bab_12a1ced4,lex_fanws_c4fd8af1,lex_sabwn_787d3574,lex_sndwq_6c71115d,lex_hdyt_f0c5277d,lex_thwb_221f5876,lex_khymt_f79ca689,lex_tbl_c8e7f996,lex_shms_eff9c16d,lex_qmr_dfcb5445,lex_njm_653b4e4a,lex_hlal_2b87c017,lex_shab_36481da0,lex_ghymt_3602c57d,lex_mtr_1a0c1d6e,lex_thlj_6210f5b6,lex_shjrt_10a36395,lex_zhrt_092cce7a,lex_wrd_8a8d1c31,lex_ghabt_c88ff1d3,lex_jbl_8bf3a91f,lex_bhr_af335dd3,lex_ard_0b9e9333,lex_tfah_d2440848,lex_mwz_d778c4ea,lex_anb_47254588,lex_lymwn_90eb66e5,lex_rman_b23ccc38,lex_tmr_f44dc109,lex_jzr_4b30379e,lex_tmatm_514dd84a,lex_dhrt_1e6225fa,lex_khbz_f2c4147a,lex_hlyb_04926b64,lex_byd_a8a5876f,lex_asl_6a798afd,lex_wld_6ed9e882,lex_yd_1f118af2,lex_adhn_20c41718,lex_am_a5002e75,lex_ab_c2aa7fb4,lex_akh_c0aa7c8e,lex_akht_184cd2c3,lex_jd_d0334993,lex_jdt_79ff8188,lex_tfl_d02c8d3f,lex_bnt_921f0841,lex_ahmr_cb83d547,lex_azrq_0408588f,lex_akhdr_4da4a60b,lex_asfr_5fb590db,lex_abyd_260cdfcc,lex_aswd_3f70556c,lex_brtqaly_9738472d,lex_wrdy_f32b07fb,lex_ras_aa32dcdc,lex_ayn_94bd1174,lex_anf_67c83af7,lex_fm_d3d4dd59,lex_qdm_85f26f7b,lex_shar_008af21b,lex_wjh_7e27d746,lex_sn_842c31b3,lex_mdrst_cb50e288,lex_malm_3174a704,lex_tawlt_984d84e2,lex_mqlmt_82c27568,lex_hqybt_275fe2c7,lex_sbwrt_2716e3a2,lex_maa_af0e4782,lex_nafdht_3b290ba0,lex_sryr_a353145c,lex_sbah_f87362b0,lex_lyl_99637181,lex_mtbkh_64e8edcd,lex_mthlth_861a047e,lex_sghyr_a6a172ed,lex_mzlt_91af12c2,lex_mqs_a90f0602,lex_dlw_f85b9126",
         "shortTagFr": "École, maison, nature, aliments"
       },
       "usesDynamicEnrichment": true,
@@ -615,7 +677,7 @@
         "fastMovesThreshold": 12,
         "fastRewardStars": 5,
         "standardRewardStars": 3,
-        "allowedLexicalIds": "lex_ktab_6c9a7a89,lex_qlm_152888e2,lex_dftr_79b8c4ca,lex_krsy_23f7e9d3,lex_saat_76b16d19,lex_zrf_4e617eef,lex_nzart_4c9d821b,lex_labt_ba3779b8,lex_byt_9ca5748b,lex_bab_12a1ced4,lex_fanws_c4fd8af1,lex_sabwn_787d3574,lex_sndwq_6c71115d,lex_hdyt_f0c5277d,lex_thwb_221f5876,lex_khymt_f79ca689,lex_tbl_c8e7f996,lex_shms_eff9c16d,lex_qmr_dfcb5445,lex_njm_653b4e4a,lex_hlal_2b87c017,lex_shab_36481da0,lex_ghymt_3602c57d,lex_mtr_1a0c1d6e,lex_thlj_6210f5b6,lex_shjrt_10a36395,lex_zhrt_092cce7a,lex_wrd_8a8d1c31,lex_ghabt_c88ff1d3,lex_jbl_8bf3a91f,lex_bhr_af335dd3,lex_ard_0b9e9333,lex_tfah_d2440848,lex_mwz_d778c4ea,lex_anb_47254588,lex_lymwn_90eb66e5,lex_rman_b23ccc38,lex_tmr_f44dc109,lex_jzr_4b30379e,lex_tmatm_514dd84a,lex_dhrt_1e6225fa,lex_khbz_f2c4147a,lex_hlyb_04926b64,lex_byd_a8a5876f,lex_asl_6a798afd,lex_wld_6ed9e882,lex_yd_1f118af2,lex_adhn_20c41718",
+        "allowedLexicalIds": "lex_ktab_6c9a7a89,lex_qlm_152888e2,lex_dftr_79b8c4ca,lex_krsy_23f7e9d3,lex_saat_76b16d19,lex_zrf_4e617eef,lex_nzart_4c9d821b,lex_labt_ba3779b8,lex_byt_9ca5748b,lex_bab_12a1ced4,lex_fanws_c4fd8af1,lex_sabwn_787d3574,lex_sndwq_6c71115d,lex_hdyt_f0c5277d,lex_thwb_221f5876,lex_khymt_f79ca689,lex_tbl_c8e7f996,lex_shms_eff9c16d,lex_qmr_dfcb5445,lex_njm_653b4e4a,lex_hlal_2b87c017,lex_shab_36481da0,lex_ghymt_3602c57d,lex_mtr_1a0c1d6e,lex_thlj_6210f5b6,lex_shjrt_10a36395,lex_zhrt_092cce7a,lex_wrd_8a8d1c31,lex_ghabt_c88ff1d3,lex_jbl_8bf3a91f,lex_bhr_af335dd3,lex_ard_0b9e9333,lex_tfah_d2440848,lex_mwz_d778c4ea,lex_anb_47254588,lex_lymwn_90eb66e5,lex_rman_b23ccc38,lex_tmr_f44dc109,lex_jzr_4b30379e,lex_tmatm_514dd84a,lex_dhrt_1e6225fa,lex_khbz_f2c4147a,lex_hlyb_04926b64,lex_byd_a8a5876f,lex_asl_6a798afd,lex_wld_6ed9e882,lex_yd_1f118af2,lex_adhn_20c41718,lex_am_a5002e75,lex_ab_c2aa7fb4,lex_akh_c0aa7c8e,lex_akht_184cd2c3,lex_jd_d0334993,lex_jdt_79ff8188,lex_tfl_d02c8d3f,lex_bnt_921f0841,lex_ahmr_cb83d547,lex_azrq_0408588f,lex_akhdr_4da4a60b,lex_asfr_5fb590db,lex_abyd_260cdfcc,lex_aswd_3f70556c,lex_brtqaly_9738472d,lex_wrdy_f32b07fb,lex_ras_aa32dcdc,lex_ayn_94bd1174,lex_anf_67c83af7,lex_fm_d3d4dd59,lex_qdm_85f26f7b,lex_shar_008af21b,lex_wjh_7e27d746,lex_sn_842c31b3,lex_mdrst_cb50e288,lex_malm_3174a704,lex_tawlt_984d84e2,lex_mqlmt_82c27568,lex_hqybt_275fe2c7,lex_sbwrt_2716e3a2,lex_maa_af0e4782,lex_nafdht_3b290ba0,lex_sryr_a353145c,lex_sbah_f87362b0,lex_lyl_99637181,lex_mtbkh_64e8edcd,lex_mthlth_861a047e,lex_sghyr_a6a172ed,lex_mzlt_91af12c2,lex_mqs_a90f0602,lex_dlw_f85b9126",
         "shortTagFr": "6 paires · mots du quotidien"
       },
       "usesDynamicEnrichment": false,
@@ -657,7 +719,7 @@
       "params": {
         "rewardStarsMin": 3,
         "rewardStarsMax": 8,
-        "allowedLexicalIds": "lex_ktab_6c9a7a89,lex_qlm_152888e2,lex_dftr_79b8c4ca,lex_krsy_23f7e9d3,lex_saat_76b16d19,lex_zrf_4e617eef,lex_nzart_4c9d821b,lex_labt_ba3779b8,lex_byt_9ca5748b,lex_bab_12a1ced4,lex_fanws_c4fd8af1,lex_sabwn_787d3574,lex_sndwq_6c71115d,lex_hdyt_f0c5277d,lex_thwb_221f5876,lex_khymt_f79ca689,lex_tbl_c8e7f996,lex_shms_eff9c16d,lex_qmr_dfcb5445,lex_njm_653b4e4a,lex_hlal_2b87c017,lex_shab_36481da0,lex_ghymt_3602c57d,lex_mtr_1a0c1d6e,lex_thlj_6210f5b6,lex_shjrt_10a36395,lex_zhrt_092cce7a,lex_wrd_8a8d1c31,lex_ghabt_c88ff1d3,lex_jbl_8bf3a91f,lex_bhr_af335dd3,lex_ard_0b9e9333,lex_tfah_d2440848,lex_mwz_d778c4ea,lex_anb_47254588,lex_lymwn_90eb66e5,lex_rman_b23ccc38,lex_tmr_f44dc109,lex_jzr_4b30379e,lex_tmatm_514dd84a,lex_dhrt_1e6225fa,lex_khbz_f2c4147a,lex_hlyb_04926b64,lex_byd_a8a5876f,lex_asl_6a798afd,lex_wld_6ed9e882,lex_yd_1f118af2,lex_adhn_20c41718",
+        "allowedLexicalIds": "lex_ktab_6c9a7a89,lex_qlm_152888e2,lex_dftr_79b8c4ca,lex_krsy_23f7e9d3,lex_saat_76b16d19,lex_zrf_4e617eef,lex_nzart_4c9d821b,lex_labt_ba3779b8,lex_byt_9ca5748b,lex_bab_12a1ced4,lex_fanws_c4fd8af1,lex_sabwn_787d3574,lex_sndwq_6c71115d,lex_hdyt_f0c5277d,lex_thwb_221f5876,lex_khymt_f79ca689,lex_tbl_c8e7f996,lex_shms_eff9c16d,lex_qmr_dfcb5445,lex_njm_653b4e4a,lex_hlal_2b87c017,lex_shab_36481da0,lex_ghymt_3602c57d,lex_mtr_1a0c1d6e,lex_thlj_6210f5b6,lex_shjrt_10a36395,lex_zhrt_092cce7a,lex_wrd_8a8d1c31,lex_ghabt_c88ff1d3,lex_jbl_8bf3a91f,lex_bhr_af335dd3,lex_ard_0b9e9333,lex_tfah_d2440848,lex_mwz_d778c4ea,lex_anb_47254588,lex_lymwn_90eb66e5,lex_rman_b23ccc38,lex_tmr_f44dc109,lex_jzr_4b30379e,lex_tmatm_514dd84a,lex_dhrt_1e6225fa,lex_khbz_f2c4147a,lex_hlyb_04926b64,lex_byd_a8a5876f,lex_asl_6a798afd,lex_wld_6ed9e882,lex_yd_1f118af2,lex_adhn_20c41718,lex_am_a5002e75,lex_ab_c2aa7fb4,lex_akh_c0aa7c8e,lex_akht_184cd2c3,lex_jd_d0334993,lex_jdt_79ff8188,lex_tfl_d02c8d3f,lex_bnt_921f0841,lex_ahmr_cb83d547,lex_azrq_0408588f,lex_akhdr_4da4a60b,lex_asfr_5fb590db,lex_abyd_260cdfcc,lex_aswd_3f70556c,lex_brtqaly_9738472d,lex_wrdy_f32b07fb,lex_ras_aa32dcdc,lex_ayn_94bd1174,lex_anf_67c83af7,lex_fm_d3d4dd59,lex_qdm_85f26f7b,lex_shar_008af21b,lex_wjh_7e27d746,lex_sn_842c31b3,lex_mdrst_cb50e288,lex_malm_3174a704,lex_tawlt_984d84e2,lex_mqlmt_82c27568,lex_hqybt_275fe2c7,lex_sbwrt_2716e3a2,lex_maa_af0e4782,lex_nafdht_3b290ba0,lex_sryr_a353145c,lex_sbah_f87362b0,lex_lyl_99637181,lex_mtbkh_64e8edcd,lex_mthlth_861a047e,lex_sghyr_a6a172ed,lex_mzlt_91af12c2,lex_mqs_a90f0602,lex_dlw_f85b9126",
         "shortTagFr": "Associer son, image et mot"
       },
       "usesDynamicEnrichment": true,

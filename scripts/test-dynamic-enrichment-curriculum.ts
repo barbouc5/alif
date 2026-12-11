@@ -627,7 +627,7 @@ async function main(): Promise<void> {
       const deferredComp = (c2p.competencies ?? []).find(
         (c) => c.id === 'comp-2p-lexicon-family-colors-body-offline'
       );
-      assert.ok(deferredComp && deferredComp.implemented === false);
+      assert.ok(deferredComp && deferredComp.implemented === true);
 
       // Verify requestLetterEnrichment actually delivers curriculumContext to the generator hook
       let capturedContext: CurriculumEnrichmentContext | undefined;
