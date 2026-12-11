@@ -119,6 +119,8 @@ export interface ResolvedDrawAnimalsConfig {
   readonly configSignature: string;
 }
 
+export type LetterHuntFocusMode = 'default' | 'syllables-and-forms';
+
 export interface ResolvedLetterHuntConfig {
   readonly schoolLevelId: SchoolLevelId;
   readonly enabled: boolean;
@@ -133,6 +135,8 @@ export interface ResolvedLetterHuntConfig {
   readonly highScoreBonusStars: number;
   readonly standardBonusStars: number;
   readonly supportsChapterFilter: boolean;
+  readonly focusMode: LetterHuntFocusMode;
+  readonly preferConfusableDistractors: boolean;
   readonly usesDynamicEnrichment: boolean;
   readonly consumesDynamicCache: boolean;
   readonly usedFallback: boolean;
@@ -650,6 +654,16 @@ export function validateActivityCurriculumConfig(
           message: `highScoreThreshold (${String(highScoreThreshold)}) doit être compris entre 1 et questionsPerSession (${String(questionsPerSession)}).`,
         });
       }
+      const focusMode = readStringParam(params, 'focusMode') ?? 'default';
+      if (focusMode !== 'default' && focusMode !== 'syllables-and-forms') {
+        issues.push({
+          activityId: id,
+          scope: 'engine',
+          code: 'ENGINE_UNSUPPORTED_TARGET_TYPE',
+          path: `$.activities[${id}].params.focusMode`,
+          message: `focusMode "${focusMode}" non supporté par letter-hunt (attendu "default" ou "syllables-and-forms").`,
+        });
+      }
       return buildValidationResult(id, issues);
     }
 
@@ -1145,6 +1159,11 @@ export function resolveLetterHuntConfig(
   const highScoreBonusStars = (useAct ? readIntParam(useAct.params, 'highScoreBonusStars') : undefined) ?? 3;
   const standardBonusStars = (useAct ? readIntParam(useAct.params, 'standardBonusStars') : undefined) ?? 1;
   const supportsChapterFilter = (useAct ? readBoolParam(useAct.params, 'supportsChapterFilter') : undefined) ?? true;
+  const rawFocusMode = useAct ? readStringParam(useAct.params, 'focusMode') : undefined;
+  const focusMode: LetterHuntFocusMode =
+    rawFocusMode === 'syllables-and-forms' ? 'syllables-and-forms' : 'default';
+  const preferConfusableDistractors =
+    (useAct ? readBoolParam(useAct.params, 'preferConfusableDistractors') : undefined) ?? false;
   const usesDynamicEnrichment = useAct?.usesDynamicEnrichment ?? true;
   const consumesDynamicCache = useAct?.consumesDynamicCache ?? true;
 
@@ -1162,10 +1181,12 @@ export function resolveLetterHuntConfig(
     highScoreBonusStars,
     standardBonusStars,
     supportsChapterFilter,
+    focusMode,
+    preferConfusableDistractors,
     usesDynamicEnrichment,
     consumesDynamicCache,
     usedFallback: !useAct,
-    configSignature: `${curriculum.metadata.id}|letter-hunt|${safeLetters.map((l) => l.id).join(',')}|q=${questionsPerSession}|c=${choicesCount}|r=${rewardStars}/${retryRewardStars}|b=${highScoreThreshold}:${highScoreBonusStars}/${standardBonusStars}|f=${supportsChapterFilter}`,
+    configSignature: `${curriculum.metadata.id}|letter-hunt|${safeLetters.map((l) => l.id).join(',')}|q=${questionsPerSession}|c=${choicesCount}|r=${rewardStars}/${retryRewardStars}|b=${highScoreThreshold}:${highScoreBonusStars}/${standardBonusStars}|f=${supportsChapterFilter}|m=${focusMode}|cf=${preferConfusableDistractors}`,
   };
 }
 

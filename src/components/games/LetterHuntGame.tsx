@@ -128,6 +128,57 @@ function buildWordStageQuestion(
   };
 }
 
+/**
+ * Visually similar Arabic letter families used when a curriculum enables
+ * `preferConfusableDistractors: true` (e.g. consolidation of dotted pairs).
+ */
+const CONFUSABLE_LETTER_FAMILIES: Readonly<Record<string, readonly string[]>> = {
+  alif: ['lam', 'dal', 'ra'],
+  ba: ['ta', 'tha', 'nun', 'ya'],
+  ta: ['ba', 'tha', 'nun', 'ya'],
+  tha: ['ba', 'ta', 'nun', 'shin'],
+  jim: ['ha', 'kha', 'ayn'],
+  ha: ['jim', 'kha', 'ayn'],
+  kha: ['jim', 'ha', 'ghayn'],
+  dal: ['dhal', 'ra', 'zay'],
+  dhal: ['dal', 'ra', 'zay'],
+  ra: ['zay', 'dal', 'dhal', 'waw'],
+  zay: ['ra', 'dal', 'dhal', 'waw'],
+  sin: ['shin', 'sad', 'dad'],
+  shin: ['sin', 'sad', 'dad', 'tha'],
+  sad: ['dad', 'sin', 'shin', 'ta_emph'],
+  dad: ['sad', 'sin', 'shin', 'dha_emph'],
+  ta_emph: ['dha_emph', 'sad', 'dad'],
+  dha_emph: ['ta_emph', 'sad', 'dad', 'dhal'],
+  ayn: ['ghayn', 'ha', 'kha'],
+  ghayn: ['ayn', 'ha', 'kha', 'fa'],
+  fa: ['qaf', 'ghayn', 'waw'],
+  qaf: ['fa', 'kaf', 'ghayn'],
+  kaf: ['lam', 'qaf', 'dal'],
+  lam: ['alif', 'kaf', 'nun'],
+  mim: ['nun', 'ha_round', 'waw'],
+  nun: ['ba', 'ta', 'tha', 'ya'],
+  ha_round: ['ta', 'mim', 'waw'],
+  waw: ['ra', 'zay', 'fa', 'qaf'],
+  ya: ['ba', 'ta', 'tha', 'nun'],
+};
+
+function selectLetterDistractors(
+  target: ArabicLetter,
+  allowedLetters: readonly ArabicLetter[],
+  count: number,
+  preferConfusable: boolean
+): ArabicLetter[] {
+  const others = allowedLetters.filter((l) => l.id !== target.id);
+  if (!preferConfusable) {
+    return shuffleArray(others).slice(0, count);
+  }
+  const confusableIds = new Set(CONFUSABLE_LETTER_FAMILIES[target.id] ?? []);
+  const confusables = shuffleArray(others.filter((l) => confusableIds.has(l.id)));
+  const rest = shuffleArray(others.filter((l) => !confusableIds.has(l.id)));
+  return [...confusables, ...rest].slice(0, count);
+}
+
 function buildQuestions(
   chapterFilter: number | 'all',
   manifest: AudioManifest | null,
@@ -142,9 +193,14 @@ function buildQuestions(
   if (chapterFilter !== 'all' && config.supportsChapterFilter) {
     const target =
       allowedLetters.find((l) => l.chapter === chapterFilter) || allowedLetters[0];
-    const distractors = shuffleArray(allowedLetters.filter((l) => l.id !== target.id));
+    const distractors = config.preferConfusableDistractors
+      ? selectLetterDistractors(target, allowedLetters, allowedLetters.length - 1, true)
+      : shuffleArray(allowedLetters.filter((l) => l.id !== target.id));
 
     const pickDistractors = (offset: number): ArabicLetter[] => {
+      if (config.preferConfusableDistractors) {
+        return selectLetterDistractors(target, allowedLetters, distractorCount, true);
+      }
       const picked: ArabicLetter[] = [];
       const seen = new Set<string>();
       for (let k = 0; k < distractors.length && picked.length < distractorCount; k++) {
@@ -287,10 +343,112 @@ function buildQuestions(
     }
   }
 
+  // Data-driven syllables, contextual forms & vocalized word recognition mode
+  if (config.focusMode === 'syllables-and-forms') {
+    const roundKinds: Array<
+      'fatha' | 'kasra' | 'damma' | 'initial' | 'medial' | 'final' | 'word'
+    > = [
+      ...(capabilities.shortVowelDiacritics ? (['fatha', 'kasra', 'damma'] as const) : []),
+      ...(capabilities.contextualForms ? (['initial', 'medial', 'final'] as const) : []),
+      'word',
+    ];
+
+    return selectedTargets.map((target, idx) => {
+      const kind = roundKinds[idx % roundKinds.length];
+      if (kind === 'word') {
+        const wordEntry = pickInitialLocalWordForLetter({
+          scope: `letter-hunt-word:${target.id}`,
+          letter: target,
+          manifest,
+          purpose: 'vocabulary',
+        });
+        return buildWordStageQuestion(
+          target,
+          wordEntry,
+          manifest,
+          allowedLetters,
+          config.choicesCount,
+          normalizeKey
+        );
+      }
+
+      const others = selectLetterDistractors(
+        target,
+        allowedLetters,
+        distractorCount,
+        config.preferConfusableDistractors
+      );
+
+      if (kind === 'fatha' || kind === 'kasra' || kind === 'damma') {
+        const vowelMeta =
+          kind === 'fatha'
+            ? { label: 'Fatha [a]', detail: 'Écoute la syllabe avec voyelle courte [a]' }
+            : kind === 'kasra'
+              ? { label: 'Kasra [i]', detail: 'Écoute la syllabe avec voyelle courte [i]' }
+              : { label: 'Damma [ou]', detail: 'Écoute la syllabe avec voyelle courte [ou]' };
+        const options: OptionTile[] = shuffleArray([
+          {
+            id: `${target.id}_${kind}_${idx}`,
+            displayGlyph: target.vowels[kind],
+            nameFr: `${target.nameFr} · ${vowelMeta.label}`,
+            isCorrect: true,
+          },
+          ...others.map((o) => ({
+            id: `${o.id}_${kind}_${idx}`,
+            displayGlyph: o.vowels[kind],
+            nameFr: o.nameFr,
+            isCorrect: false,
+          })),
+        ]);
+        return {
+          target,
+          promptHeading: `Syllabe : « ${target.nameFr} » + ${vowelMeta.label}`,
+          promptDetail: vowelMeta.detail,
+          spokenText: target.vowels[kind],
+          speechStyle: 'vowel',
+          options,
+        };
+      }
+
+      const formMeta =
+        kind === 'initial'
+          ? { label: 'au début du mot', detail: 'Reconnais la forme initiale parmi des lettres proches' }
+          : kind === 'medial'
+            ? { label: 'au milieu du mot', detail: 'Reconnais la forme médiane parmi des lettres proches' }
+            : { label: 'à la fin du mot', detail: 'Reconnais la forme finale parmi des lettres proches' };
+
+      const options: OptionTile[] = shuffleArray([
+        {
+          id: `${target.id}_${kind}_${idx}`,
+          displayGlyph: target.forms[kind],
+          nameFr: target.nameFr,
+          isCorrect: true,
+        },
+        ...others.map((o) => ({
+          id: `${o.id}_${kind}_${idx}`,
+          displayGlyph: o.forms[kind],
+          nameFr: o.nameFr,
+          isCorrect: false,
+        })),
+      ]);
+
+      return {
+        target,
+        promptHeading: `« ${target.nameFr} » ${formMeta.label}`,
+        promptDetail: formMeta.detail,
+        spokenText: target.arabicName,
+        speechStyle: 'letter',
+        options,
+      };
+    });
+  }
+
   return selectedTargets.map((target, idx) => {
-    const others = shuffleArray(allowedLetters.filter((l) => l.id !== target.id)).slice(
-      0,
-      distractorCount
+    const others = selectLetterDistractors(
+      target,
+      allowedLetters,
+      distractorCount,
+      config.preferConfusableDistractors
     );
     const hintWord = pickInitialLocalWordForLetter({
       scope: `letter-hunt-hint:${target.id}`,

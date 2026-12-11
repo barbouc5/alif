@@ -208,14 +208,15 @@ function test(name: string, fn: () => void): void {
 
 console.log('\n=== ALIF-CURRICULUM-IMPORT-01 Qualification Suite ===\n');
 
-test('1. Registry uses automatic discovery (zero manual 1p/curriculum.json import) and discovers ONLY 1P in production', () => {
+test('1. Registry uses automatic discovery (zero manual JSON imports) and discovers 1P & 2P in production', () => {
   const registrySource = fs.readFileSync(
     path.resolve(ROOT_DIR, 'src/curriculum/curriculumRegistry.ts'),
     'utf8'
   );
   assert(
-    !registrySource.includes('./levels/1p/curriculum.json'),
-    'curriculumRegistry.ts must NOT manually import ./levels/1p/curriculum.json'
+    !registrySource.includes('./levels/1p/curriculum.json') &&
+      !registrySource.includes('./levels/2p/curriculum.json'),
+    'curriculumRegistry.ts must NOT manually import ./levels/*/curriculum.json'
   );
   assert(
     registrySource.includes('discoverDefaultCurricula'),
@@ -223,23 +224,32 @@ test('1. Registry uses automatic discovery (zero manual 1p/curriculum.json impor
   );
 
   assertEqual(DEFAULT_CURRICULUM_DISCOVERY.issues.length, 0, '0 discovery issues in production');
-  assertEqual(Object.keys(DEFAULT_CURRICULUM_SOURCES), ['1P'], 'Only 1P discovered in production');
-  assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records.length, 1, '1 discovered record');
+  assertEqual(Object.keys(DEFAULT_CURRICULUM_SOURCES), ['1P', '2P'], '1P and 2P discovered in production');
+  assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records.length, 2, '2 discovered records');
   assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records[0].levelId, '1P', 'discovered levelId=1P');
-  assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records[0].programId, 'alif-1p', 'discovered programId');
-  assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records[0].version, '1.0.0', 'discovered version');
+  assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records[0].programId, 'alif-1p', 'discovered programId 1P');
+  assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records[0].version, '1.0.0', 'discovered version 1P');
+  assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records[1].levelId, '2P', 'discovered levelId=2P');
+  assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records[1].programId, 'alif-2p', 'discovered programId 2P');
+  assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records[1].version, '1.0.0', 'discovered version 2P');
 
-  // Verify no fake 2P..8P directory exists in production src/curriculum/levels
+  // Verify no fake 3P..8P directory exists in production src/curriculum/levels
   const prodDirs = fs
     .readdirSync(path.resolve(ROOT_DIR, 'src/curriculum/levels'), { withFileTypes: true })
     .filter((d) => d.isDirectory())
-    .map((d) => d.name);
-  assertEqual(prodDirs, ['1p'], 'Production src/curriculum/levels contains ONLY 1p');
+    .map((d) => d.name)
+    .sort();
+  assertEqual(prodDirs, ['1p', '2p'], 'Production src/curriculum/levels contains ONLY 1p and 2p');
 
   const active1p = curriculumManager.getActiveCurriculum();
-  assertEqual(active1p.metadata.id, '1P', 'Active curriculum is 1P');
+  assertEqual(active1p.metadata.id, '1P', 'Active default curriculum is 1P');
   assertEqual(active1p.metadata.languageId, 'ar', '1P languageId is ar');
   assertEqual(active1p.activities.length, 11, '1P keeps all 11 activities');
+
+  const active2p = curriculumManager.resolveCurriculum('2P').curriculum;
+  assertEqual(active2p.metadata.id, '2P', 'Resolved 2P curriculum is 2P');
+  assertEqual(active2p.metadata.languageId, 'ar', '2P languageId is ar');
+  assertEqual(active2p.activities.length, 11, '2P declares all 11 activities');
 });
 
 test('2. Auto-discovery of a temporary 2P program works without touching TypeScript (Windows & Linux paths)', () => {

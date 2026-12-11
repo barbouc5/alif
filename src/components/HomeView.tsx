@@ -12,6 +12,8 @@ import { getExplorerRank, TREASURE_STICKERS } from '../data/arabicCurriculum';
 import { useProgress } from '../context/ProgressContext';
 import { useCurriculum } from '../curriculum/CurriculumContext';
 import { resolveAlphabetConfig } from '../curriculum/activityConfig';
+import { resolveHomePresentation } from '../curriculum/navigationConfig';
+import type { CurriculumThemeTarget } from '../curriculum/types';
 import {
   checkLiveAvailability,
   getEffectiveAudioMode,
@@ -34,7 +36,10 @@ export type AppSection = 'home' | 'games' | 'alphabet' | 'numbers' | 'draw' | 'v
 
 interface HomeViewProps {
   onNavigate: (section: AppSection) => void;
-  onStartGame: (game: GameId) => void;
+  onStartGame: (
+    game: GameId,
+    options?: { letterId?: string; chapter?: number | 'all' }
+  ) => void;
   onOpenSettings: () => void;
 }
 
@@ -53,6 +58,21 @@ export const HomeView: React.FC<HomeViewProps> = ({
     () => resolveAlphabetConfig(activeCurriculum).letters.length,
     [activeCurriculum]
   );
+  const homePresentation = useMemo(
+    () => resolveHomePresentation(activeCurriculum),
+    [activeCurriculum]
+  );
+
+  const handleTriggerTarget = (target: CurriculumThemeTarget) => {
+    if (target.kind === 'game') {
+      onStartGame(
+        target.gameId,
+        target.chapter !== undefined ? { chapter: target.chapter } : undefined
+      );
+    } else {
+      onNavigate(target.section);
+    }
+  };
 
   useEffect(() => {
     if (audioConfig.mode === 'gemini-live') {
@@ -114,22 +134,29 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </div>
             </div>
 
-            <h1 className="relative z-10 text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F172A] tracking-tight leading-[1.12] max-w-lg [text-shadow:0_2px_10px_rgba(255,255,255,0.95),0_0_3px_rgba(255,255,255,0.95)]">
-              Apprends l’arabe en t’amusant !
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 180 12"
-                className="pointer-events-none select-none absolute left-10 -bottom-2 w-28 sm:w-36 h-2.5 drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]"
-              >
-                <path
-                  d="M4,8 Q90,1 176,8"
-                  fill="none"
-                  stroke="#F59E0B"
-                  strokeWidth="4.5"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </h1>
+            <div className="relative z-10 flex flex-col gap-1.5">
+              <h1 className="relative text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F172A] tracking-tight leading-[1.12] max-w-lg [text-shadow:0_2px_10px_rgba(255,255,255,0.95),0_0_3px_rgba(255,255,255,0.95)]">
+                {homePresentation.heroTitleFr}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 180 12"
+                  className="pointer-events-none select-none absolute left-10 -bottom-2 w-28 sm:w-36 h-2.5 drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]"
+                >
+                  <path
+                    d="M4,8 Q90,1 176,8"
+                    fill="none"
+                    stroke="#F59E0B"
+                    strokeWidth="4.5"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </h1>
+              {homePresentation.heroSubtitleFr && (
+                <p className="text-xs sm:text-sm font-semibold text-[#334155] max-w-lg pt-1 [text-shadow:0_1px_6px_rgba(255,255,255,0.96),0_0_2px_rgba(255,255,255,0.96)]">
+                  {homePresentation.heroSubtitleFr}
+                </p>
+              )}
+            </div>
 
             {/* Unboxed inline progress counters */}
             <div className="relative z-10 flex flex-wrap items-center gap-4 sm:gap-6 text-xs sm:text-sm font-semibold text-[#334155] [text-shadow:0_1px_6px_rgba(255,255,255,0.98),0_0_2px_rgba(255,255,255,0.98)]">
@@ -147,25 +174,29 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </span>
             </div>
 
-            {/* Big Primary Action Buttons for 5-year-old */}
+            {/* Big Primary Action Buttons for children */}
             <div className="relative z-10 flex flex-wrap items-center gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={() => onStartGame('letter-hunt')}
-                className="min-h-[54px] px-5 sm:px-6 py-3 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2.5 shadow-sm transition-transform active:scale-[0.98] whitespace-nowrap"
-              >
-                <Play className="w-5 h-5 fill-white shrink-0" />
-                <span>Jouer maintenant</span>
-              </button>
+              {homePresentation.primaryCtaAvailable && (
+                <button
+                  type="button"
+                  onClick={() => handleTriggerTarget(homePresentation.primaryCtaTarget)}
+                  className="min-h-[54px] px-5 sm:px-6 py-3 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2.5 shadow-sm transition-transform active:scale-[0.98] whitespace-nowrap"
+                >
+                  <Play className="w-5 h-5 fill-white shrink-0" />
+                  <span>{homePresentation.primaryCtaLabelFr}</span>
+                </button>
+              )}
 
-              <button
-                type="button"
-                onClick={() => onNavigate('games')}
-                className="min-h-[54px] px-4 sm:px-5 py-3 rounded-2xl bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] whitespace-nowrap"
-              >
-                <Sparkles className="w-5 h-5 text-[#0284C7] shrink-0" />
-                <span>Tous les jeux</span>
-              </button>
+              {homePresentation.secondaryCtaAvailable && (
+                <button
+                  type="button"
+                  onClick={() => handleTriggerTarget(homePresentation.secondaryCtaTarget)}
+                  className="min-h-[54px] px-4 sm:px-5 py-3 rounded-2xl bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] whitespace-nowrap"
+                >
+                  <Sparkles className="w-5 h-5 text-[#0284C7] shrink-0" />
+                  <span>{homePresentation.secondaryCtaLabelFr}</span>
+                </button>
+              )}
 
               <button
                 type="button"

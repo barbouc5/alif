@@ -4,9 +4,14 @@ import {
   ActivityDifficultyParamValue,
   ActivityId,
   CURRICULUM_SCHEMA_VERSION,
+  CurriculumCompetencyConfig,
+  CurriculumHomePresentation,
   CurriculumMetadata,
+  CurriculumObjectiveConfig,
   CurriculumResourceRefs,
   CurriculumStatus,
+  CurriculumThemeConfig,
+  CurriculumThemeTarget,
   CurriculumValidationIssue,
   CurriculumValidationResult,
   DisciplineConfig,
@@ -14,8 +19,16 @@ import {
   KNOWN_ACTIVITY_IDS,
   KNOWN_CURRICULUM_STATUSES,
   KNOWN_DISCIPLINE_KINDS,
+  KNOWN_NAV_GAME_IDS,
+  KNOWN_NAV_SECTION_IDS,
   KNOWN_SCHOOL_LEVEL_IDS,
+  KNOWN_THEME_ICON_IDS,
+  KNOWN_THEME_TONES,
+  NavGameId,
+  NavSectionId,
   SchoolLevelId,
+  ThemeIconId,
+  ThemeTone,
   ValidatedCurriculum,
 } from './types';
 
@@ -23,6 +36,10 @@ const SCHOOL_LEVEL_SET = new Set<string>(KNOWN_SCHOOL_LEVEL_IDS);
 const STATUS_SET = new Set<string>(KNOWN_CURRICULUM_STATUSES);
 const ACTIVITY_ID_SET = new Set<string>(KNOWN_ACTIVITY_IDS);
 const DISCIPLINE_KIND_SET = new Set<string>(KNOWN_DISCIPLINE_KINDS);
+const THEME_ICON_SET = new Set<string>(KNOWN_THEME_ICON_IDS);
+const THEME_TONE_SET = new Set<string>(KNOWN_THEME_TONES);
+const NAV_SECTION_SET = new Set<string>(KNOWN_NAV_SECTION_IDS);
+const NAV_GAME_SET = new Set<string>(KNOWN_NAV_GAME_IDS);
 const SAFE_IDENTIFIER_RE = /^[a-z0-9][a-z0-9._:-]{0,63}$/i;
 const SAFE_VERSION_RE = /^[0-9A-Za-z][0-9A-Za-z._-]{0,31}$/;
 const SAFE_REL_PATH_RE = /^[a-zA-Z0-9][a-zA-Z0-9._/-]*$/;
@@ -168,6 +185,550 @@ function validateResourceRefs(
   }
 
   return hasError ? undefined : (out as CurriculumResourceRefs);
+}
+
+function validateThemeTarget(
+  raw: unknown,
+  path: string,
+  issueCode: 'INVALID_THEMES' | 'INVALID_HOME_PRESENTATION',
+  issues: CurriculumValidationIssue[]
+): CurriculumThemeTarget | null {
+  if (!isPlainObject(raw)) {
+    issues.push({
+      code: issueCode,
+      path,
+      message: `${path} must be an object with kind "section" or "game".`,
+    });
+    return null;
+  }
+
+  if (raw.kind === 'section') {
+    if (typeof raw.section !== 'string' || !NAV_SECTION_SET.has(raw.section)) {
+      issues.push({
+        code: issueCode,
+        path: `${path}.section`,
+        message: `Unknown navigation section "${String(raw.section ?? '')}".`,
+      });
+      return null;
+    }
+    return { kind: 'section', section: raw.section as NavSectionId };
+  }
+
+  if (raw.kind === 'game') {
+    if (typeof raw.gameId !== 'string' || !NAV_GAME_SET.has(raw.gameId)) {
+      issues.push({
+        code: issueCode,
+        path: `${path}.gameId`,
+        message: `Unknown navigation gameId "${String(raw.gameId ?? '')}".`,
+      });
+      return null;
+    }
+    if (
+      raw.chapter !== undefined &&
+      raw.chapter !== 'all' &&
+      !isPositiveInteger(raw.chapter)
+    ) {
+      issues.push({
+        code: issueCode,
+        path: `${path}.chapter`,
+        message: `Game target chapter must be "all" or a positive integer when provided.`,
+      });
+      return null;
+    }
+    return {
+      kind: 'game',
+      gameId: raw.gameId as NavGameId,
+      ...(raw.chapter !== undefined ? { chapter: raw.chapter as number | 'all' } : {}),
+    };
+  }
+
+  issues.push({
+    code: issueCode,
+    path: `${path}.kind`,
+    message: `Target kind "${String(raw.kind ?? '')}" must be "section" or "game".`,
+  });
+  return null;
+}
+
+function validateThemes(
+  raw: unknown,
+  issues: CurriculumValidationIssue[]
+): readonly CurriculumThemeConfig[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) {
+    issues.push({
+      code: 'INVALID_THEMES',
+      path: '$.themes',
+      message: 'Curriculum themes must be an array when provided.',
+    });
+    return undefined;
+  }
+
+  const out: CurriculumThemeConfig[] = [];
+  const seenIds = new Set<string>();
+
+  raw.forEach((entry, idx) => {
+    const entryPath = `$.themes[${idx}]`;
+    if (!isPlainObject(entry)) {
+      issues.push({
+        code: 'INVALID_THEMES',
+        path: entryPath,
+        message: 'Theme entry must be an object.',
+      });
+      return;
+    }
+
+    let entryError = false;
+
+    if (!isValidIdentifier(entry.id)) {
+      issues.push({
+        code: 'INVALID_THEMES',
+        path: `${entryPath}.id`,
+        message: `Theme id "${String(entry.id ?? '')}" must be a valid non-empty identifier.`,
+      });
+      entryError = true;
+    } else if (seenIds.has(entry.id)) {
+      issues.push({
+        code: 'DUPLICATE_THEME_ID',
+        path: `${entryPath}.id`,
+        message: `Duplicate theme id "${entry.id}" in curriculum.`,
+      });
+      entryError = true;
+    } else {
+      seenIds.add(entry.id);
+    }
+
+    if (!isNonEmptyString(entry.titleFr)) {
+      issues.push({
+        code: 'INVALID_THEMES',
+        path: `${entryPath}.titleFr`,
+        message: 'Theme titleFr must be a non-empty string.',
+      });
+      entryError = true;
+    }
+
+    if (entry.dockLabelFr !== undefined && !isNonEmptyString(entry.dockLabelFr)) {
+      issues.push({
+        code: 'INVALID_THEMES',
+        path: `${entryPath}.dockLabelFr`,
+        message: 'Theme dockLabelFr must be a non-empty string when provided.',
+      });
+      entryError = true;
+    }
+
+    if (entry.shortLabelFr !== undefined && !isNonEmptyString(entry.shortLabelFr)) {
+      issues.push({
+        code: 'INVALID_THEMES',
+        path: `${entryPath}.shortLabelFr`,
+        message: 'Theme shortLabelFr must be a non-empty string when provided.',
+      });
+      entryError = true;
+    }
+
+    if (!isNonEmptyString(entry.descriptionFr)) {
+      issues.push({
+        code: 'INVALID_THEMES',
+        path: `${entryPath}.descriptionFr`,
+        message: 'Theme descriptionFr must be a non-empty string.',
+      });
+      entryError = true;
+    }
+
+    if (typeof entry.icon !== 'string' || !THEME_ICON_SET.has(entry.icon)) {
+      issues.push({
+        code: 'INVALID_THEMES',
+        path: `${entryPath}.icon`,
+        message: `Unknown theme icon "${String(entry.icon ?? '')}".`,
+      });
+      entryError = true;
+    }
+
+    if (typeof entry.tone !== 'string' || !THEME_TONE_SET.has(entry.tone)) {
+      issues.push({
+        code: 'INVALID_THEMES',
+        path: `${entryPath}.tone`,
+        message: `Unknown theme tone "${String(entry.tone ?? '')}".`,
+      });
+      entryError = true;
+    }
+
+    if (!isNonNegativeInteger(entry.order)) {
+      issues.push({
+        code: 'INVALID_THEMES',
+        path: `${entryPath}.order`,
+        message: 'Theme order must be a non-negative integer.',
+      });
+      entryError = true;
+    }
+
+    if (typeof entry.enabled !== 'boolean') {
+      issues.push({
+        code: 'INVALID_THEMES',
+        path: `${entryPath}.enabled`,
+        message: 'Theme enabled must be a boolean.',
+      });
+      entryError = true;
+    }
+
+    if (typeof entry.showOnHome !== 'boolean') {
+      issues.push({
+        code: 'INVALID_THEMES',
+        path: `${entryPath}.showOnHome`,
+        message: 'Theme showOnHome must be a boolean.',
+      });
+      entryError = true;
+    }
+
+    if (typeof entry.showInNav !== 'boolean') {
+      issues.push({
+        code: 'INVALID_THEMES',
+        path: `${entryPath}.showInNav`,
+        message: 'Theme showInNav must be a boolean.',
+      });
+      entryError = true;
+    }
+
+    const validActivityIds: ActivityId[] = [];
+    const seenActIds = new Set<ActivityId>();
+    if (!Array.isArray(entry.activityIds)) {
+      issues.push({
+        code: 'INVALID_THEMES',
+        path: `${entryPath}.activityIds`,
+        message: 'Theme activityIds must be an array.',
+      });
+      entryError = true;
+    } else {
+      entry.activityIds.forEach((actId, actIdx) => {
+        if (!isActivityId(actId)) {
+          issues.push({
+            code: 'INVALID_ACTIVITY_ID',
+            path: `${entryPath}.activityIds[${actIdx}]`,
+            message: `Unknown activity id "${String(actId ?? '')}" in theme "${String(entry.id ?? '')}".`,
+          });
+          entryError = true;
+          return;
+        }
+        if (seenActIds.has(actId)) {
+          issues.push({
+            code: 'DUPLICATE_ACTIVITY_ID',
+            path: `${entryPath}.activityIds[${actIdx}]`,
+            message: `Duplicate activity id "${actId}" in theme "${String(entry.id ?? '')}".`,
+          });
+          entryError = true;
+          return;
+        }
+        seenActIds.add(actId);
+        validActivityIds.push(actId);
+      });
+    }
+
+    const target = validateThemeTarget(entry.target, `${entryPath}.target`, 'INVALID_THEMES', issues);
+    if (!target) {
+      entryError = true;
+    }
+
+    if (!entryError && target) {
+      out.push({
+        id: entry.id as string,
+        titleFr: (entry.titleFr as string).trim(),
+        ...(entry.dockLabelFr !== undefined ? { dockLabelFr: (entry.dockLabelFr as string).trim() } : {}),
+        ...(entry.shortLabelFr !== undefined ? { shortLabelFr: (entry.shortLabelFr as string).trim() } : {}),
+        descriptionFr: (entry.descriptionFr as string).trim(),
+        icon: entry.icon as ThemeIconId,
+        tone: entry.tone as ThemeTone,
+        order: entry.order as number,
+        activityIds: validActivityIds,
+        enabled: entry.enabled as boolean,
+        showOnHome: entry.showOnHome as boolean,
+        showInNav: entry.showInNav as boolean,
+        target,
+      });
+    }
+  });
+
+  return out;
+}
+
+function validateObjectives(
+  raw: unknown,
+  issues: CurriculumValidationIssue[]
+): readonly CurriculumObjectiveConfig[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) {
+    issues.push({
+      code: 'INVALID_OBJECTIVES',
+      path: '$.objectives',
+      message: 'Curriculum objectives must be an array when provided.',
+    });
+    return undefined;
+  }
+
+  const out: CurriculumObjectiveConfig[] = [];
+  const seenIds = new Set<string>();
+
+  raw.forEach((entry, idx) => {
+    const entryPath = `$.objectives[${idx}]`;
+    if (!isPlainObject(entry)) {
+      issues.push({
+        code: 'INVALID_OBJECTIVES',
+        path: entryPath,
+        message: 'Objective entry must be an object.',
+      });
+      return;
+    }
+
+    let entryError = false;
+    if (!isValidIdentifier(entry.id)) {
+      issues.push({
+        code: 'INVALID_OBJECTIVES',
+        path: `${entryPath}.id`,
+        message: `Objective id "${String(entry.id ?? '')}" must be a valid identifier.`,
+      });
+      entryError = true;
+    } else if (seenIds.has(entry.id)) {
+      issues.push({
+        code: 'INVALID_OBJECTIVES',
+        path: `${entryPath}.id`,
+        message: `Duplicate objective id "${entry.id}".`,
+      });
+      entryError = true;
+    } else {
+      seenIds.add(entry.id);
+    }
+
+    if (!isNonEmptyString(entry.titleFr)) {
+      issues.push({
+        code: 'INVALID_OBJECTIVES',
+        path: `${entryPath}.titleFr`,
+        message: 'Objective titleFr must be a non-empty string.',
+      });
+      entryError = true;
+    }
+
+    if (entry.descriptionFr !== undefined && !isNonEmptyString(entry.descriptionFr)) {
+      issues.push({
+        code: 'INVALID_OBJECTIVES',
+        path: `${entryPath}.descriptionFr`,
+        message: 'Objective descriptionFr must be a non-empty string when provided.',
+      });
+      entryError = true;
+    }
+
+    if (entry.perReference !== undefined && !isNonEmptyString(entry.perReference)) {
+      issues.push({
+        code: 'INVALID_OBJECTIVES',
+        path: `${entryPath}.perReference`,
+        message: 'Objective perReference must be a non-empty string when provided.',
+      });
+      entryError = true;
+    }
+
+    if (!entryError) {
+      out.push({
+        id: entry.id as string,
+        titleFr: (entry.titleFr as string).trim(),
+        ...(entry.descriptionFr !== undefined ? { descriptionFr: (entry.descriptionFr as string).trim() } : {}),
+        ...(entry.perReference !== undefined ? { perReference: (entry.perReference as string).trim() } : {}),
+      });
+    }
+  });
+
+  return out;
+}
+
+function validateCompetencies(
+  raw: unknown,
+  issues: CurriculumValidationIssue[]
+): readonly CurriculumCompetencyConfig[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) {
+    issues.push({
+      code: 'INVALID_COMPETENCIES',
+      path: '$.competencies',
+      message: 'Curriculum competencies must be an array when provided.',
+    });
+    return undefined;
+  }
+
+  const out: CurriculumCompetencyConfig[] = [];
+  const seenIds = new Set<string>();
+
+  raw.forEach((entry, idx) => {
+    const entryPath = `$.competencies[${idx}]`;
+    if (!isPlainObject(entry)) {
+      issues.push({
+        code: 'INVALID_COMPETENCIES',
+        path: entryPath,
+        message: 'Competency entry must be an object.',
+      });
+      return;
+    }
+
+    let entryError = false;
+    if (!isValidIdentifier(entry.id)) {
+      issues.push({
+        code: 'INVALID_COMPETENCIES',
+        path: `${entryPath}.id`,
+        message: `Competency id "${String(entry.id ?? '')}" must be a valid identifier.`,
+      });
+      entryError = true;
+    } else if (seenIds.has(entry.id)) {
+      issues.push({
+        code: 'INVALID_COMPETENCIES',
+        path: `${entryPath}.id`,
+        message: `Duplicate competency id "${entry.id}".`,
+      });
+      entryError = true;
+    } else {
+      seenIds.add(entry.id);
+    }
+
+    if (!isNonEmptyString(entry.labelFr)) {
+      issues.push({
+        code: 'INVALID_COMPETENCIES',
+        path: `${entryPath}.labelFr`,
+        message: 'Competency labelFr must be a non-empty string.',
+      });
+      entryError = true;
+    }
+
+    if (entry.objectiveId !== undefined && !isValidIdentifier(entry.objectiveId)) {
+      issues.push({
+        code: 'INVALID_COMPETENCIES',
+        path: `${entryPath}.objectiveId`,
+        message: 'Competency objectiveId must be a valid identifier when provided.',
+      });
+      entryError = true;
+    }
+
+    if (typeof entry.implemented !== 'boolean') {
+      issues.push({
+        code: 'INVALID_COMPETENCIES',
+        path: `${entryPath}.implemented`,
+        message: 'Competency implemented flag must be a boolean.',
+      });
+      entryError = true;
+    }
+
+    const validActivityIds: ActivityId[] = [];
+    const seenActIds = new Set<ActivityId>();
+    if (!Array.isArray(entry.activityIds)) {
+      issues.push({
+        code: 'INVALID_COMPETENCIES',
+        path: `${entryPath}.activityIds`,
+        message: 'Competency activityIds must be an array.',
+      });
+      entryError = true;
+    } else {
+      entry.activityIds.forEach((actId, actIdx) => {
+        if (!isActivityId(actId)) {
+          issues.push({
+            code: 'INVALID_ACTIVITY_ID',
+            path: `${entryPath}.activityIds[${actIdx}]`,
+            message: `Unknown activity id "${String(actId ?? '')}" in competency "${String(entry.id ?? '')}".`,
+          });
+          entryError = true;
+          return;
+        }
+        if (!seenActIds.has(actId)) {
+          seenActIds.add(actId);
+          validActivityIds.push(actId);
+        }
+      });
+    }
+
+    if (!entryError) {
+      out.push({
+        id: entry.id as string,
+        labelFr: (entry.labelFr as string).trim(),
+        ...(entry.objectiveId !== undefined ? { objectiveId: entry.objectiveId as string } : {}),
+        activityIds: validActivityIds,
+        implemented: entry.implemented as boolean,
+      });
+    }
+  });
+
+  return out;
+}
+
+function validateHomePresentation(
+  raw: unknown,
+  issues: CurriculumValidationIssue[]
+): CurriculumHomePresentation | undefined {
+  if (raw === undefined) return undefined;
+  if (!isPlainObject(raw)) {
+    issues.push({
+      code: 'INVALID_HOME_PRESENTATION',
+      path: '$.homePresentation',
+      message: 'Curriculum homePresentation must be an object when provided.',
+    });
+    return undefined;
+  }
+
+  let hasError = false;
+  if (!isNonEmptyString(raw.heroTitleFr)) {
+    issues.push({
+      code: 'INVALID_HOME_PRESENTATION',
+      path: '$.homePresentation.heroTitleFr',
+      message: 'homePresentation.heroTitleFr must be a non-empty string.',
+    });
+    hasError = true;
+  }
+
+  if (raw.heroSubtitleFr !== undefined && !isNonEmptyString(raw.heroSubtitleFr)) {
+    issues.push({
+      code: 'INVALID_HOME_PRESENTATION',
+      path: '$.homePresentation.heroSubtitleFr',
+      message: 'homePresentation.heroSubtitleFr must be a non-empty string when provided.',
+    });
+    hasError = true;
+  }
+
+  if (!isNonEmptyString(raw.primaryCtaLabelFr)) {
+    issues.push({
+      code: 'INVALID_HOME_PRESENTATION',
+      path: '$.homePresentation.primaryCtaLabelFr',
+      message: 'homePresentation.primaryCtaLabelFr must be a non-empty string.',
+    });
+    hasError = true;
+  }
+
+  if (!isNonEmptyString(raw.secondaryCtaLabelFr)) {
+    issues.push({
+      code: 'INVALID_HOME_PRESENTATION',
+      path: '$.homePresentation.secondaryCtaLabelFr',
+      message: 'homePresentation.secondaryCtaLabelFr must be a non-empty string.',
+    });
+    hasError = true;
+  }
+
+  const primaryCtaTarget = validateThemeTarget(
+    raw.primaryCtaTarget,
+    '$.homePresentation.primaryCtaTarget',
+    'INVALID_HOME_PRESENTATION',
+    issues
+  );
+  const secondaryCtaTarget = validateThemeTarget(
+    raw.secondaryCtaTarget,
+    '$.homePresentation.secondaryCtaTarget',
+    'INVALID_HOME_PRESENTATION',
+    issues
+  );
+
+  if (hasError || !primaryCtaTarget || !secondaryCtaTarget) {
+    return undefined;
+  }
+
+  return {
+    heroTitleFr: (raw.heroTitleFr as string).trim(),
+    ...(raw.heroSubtitleFr !== undefined
+      ? { heroSubtitleFr: (raw.heroSubtitleFr as string).trim() }
+      : {}),
+    primaryCtaLabelFr: (raw.primaryCtaLabelFr as string).trim(),
+    primaryCtaTarget,
+    secondaryCtaLabelFr: (raw.secondaryCtaLabelFr as string).trim(),
+    secondaryCtaTarget,
+  };
 }
 
 function validateDisciplines(
@@ -732,6 +1293,10 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
     '$.competencyIds',
     issues
   );
+  const validatedThemes = validateThemes(raw.themes, issues);
+  const validatedObjectives = validateObjectives(raw.objectives, issues);
+  const validatedCompetencies = validateCompetencies(raw.competencies, issues);
+  const validatedHomePresentation = validateHomePresentation(raw.homePresentation, issues);
   const validatedResourceRefs = validateResourceRefs(raw.resourceRefs, issues);
 
   const validatedActivities: ActivityConfig[] = [];
@@ -818,6 +1383,48 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
     });
   }
 
+  // Cross-check themes <-> declared activities
+  if (validatedThemes !== undefined) {
+    validatedThemes.forEach((theme, idx) => {
+      theme.activityIds.forEach((actId, actIdx) => {
+        if (!seenActivityIds.has(actId)) {
+          issues.push({
+            code: 'THEME_ACTIVITY_MISMATCH',
+            path: `$.themes[${idx}].activityIds[${actIdx}]`,
+            message: `Theme "${theme.id}" references undeclared activity "${actId}".`,
+          });
+        }
+      });
+    });
+  }
+
+  // Cross-check competencies <-> objectives & activities
+  if (validatedCompetencies !== undefined) {
+    const objectiveIdSet = new Set((validatedObjectives ?? []).map((o) => o.id));
+    validatedCompetencies.forEach((comp, idx) => {
+      if (
+        comp.objectiveId !== undefined &&
+        validatedObjectives !== undefined &&
+        !objectiveIdSet.has(comp.objectiveId)
+      ) {
+        issues.push({
+          code: 'INVALID_COMPETENCIES',
+          path: `$.competencies[${idx}].objectiveId`,
+          message: `Competency "${comp.id}" references unknown objectiveId "${comp.objectiveId}".`,
+        });
+      }
+      comp.activityIds.forEach((actId, actIdx) => {
+        if (!seenActivityIds.has(actId)) {
+          issues.push({
+            code: 'INVALID_COMPETENCIES',
+            path: `$.competencies[${idx}].activityIds[${actIdx}]`,
+            message: `Competency "${comp.id}" references undeclared activity "${actId}".`,
+          });
+        }
+      });
+    });
+  }
+
   if (issues.length > 0 || !validatedMetadata) {
     return { valid: false, curriculum: null, issues };
   }
@@ -829,6 +1436,12 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
     ...(validatedThemeIds !== undefined ? { themeIds: validatedThemeIds } : {}),
     ...(validatedObjectiveIds !== undefined ? { objectiveIds: validatedObjectiveIds } : {}),
     ...(validatedCompetencyIds !== undefined ? { competencyIds: validatedCompetencyIds } : {}),
+    ...(validatedThemes !== undefined ? { themes: validatedThemes } : {}),
+    ...(validatedObjectives !== undefined ? { objectives: validatedObjectives } : {}),
+    ...(validatedCompetencies !== undefined ? { competencies: validatedCompetencies } : {}),
+    ...(validatedHomePresentation !== undefined
+      ? { homePresentation: validatedHomePresentation }
+      : {}),
     ...(validatedResourceRefs !== undefined ? { resourceRefs: validatedResourceRefs } : {}),
     activities: validatedActivities,
   };

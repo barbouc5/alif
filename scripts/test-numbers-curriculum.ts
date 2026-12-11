@@ -733,13 +733,13 @@ async function main(): Promise<void> {
     // =========================================================================
     // 18E — Preuve de généricité avec configuration de test non publiée
     // =========================================================================
-    await runTest('18E.1 Production registry stays strictly 1P-only (test-only fixture never published)', () => {
+    await runTest('18E.1 Production registry publishes 1P and 2P only (test-only fixture never published)', () => {
       assertDeepEqual(
         Object.keys(DEFAULT_CURRICULUM_SOURCES),
-        ['1P'],
-        'Production DEFAULT_CURRICULUM_SOURCES must contain ONLY 1P'
+        ['1P', '2P'],
+        'Production DEFAULT_CURRICULUM_SOURCES must contain 1P and 2P'
       );
-      assertEqual(curriculumManager.hasCurriculum('2P'), false, '2P must NOT be active in prod');
+      assertEqual(curriculumManager.hasCurriculum('3P'), false, '3P must NOT be active in prod');
     });
 
     await runTest('18E.2 Test-only custom curriculum (0..5 c2 r2 + 5..15 c4 r3) validates & resolves purely from config', () => {

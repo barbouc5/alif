@@ -1,0 +1,622 @@
+{
+  "schemaVersion": 1,
+  "metadata": {
+    "id": "2P",
+    "programId": "alif-2p",
+    "version": "1.0.0",
+    "languageId": "ar",
+    "cycleId": "cycle-1",
+    "defaultDisciplineId": "arabic-language",
+    "code": "2P",
+    "labelFr": "Primaire 2P",
+    "labelAr": "السنة الثانية ابتدائي",
+    "ageRangeFr": "6 – 7 ans",
+    "descriptionFr": "Consolidation de l'arabe en 2P (adaptation Alif inspirée du Cycle 1 du PER) : syllabes à voyelles courtes, formes contextuelles, lettres visuellement proches, premiers mots thématiques, écriture et nombres de 0 à 20.",
+    "status": "active"
+  },
+  "objectives": [
+    {
+      "id": "obj-2p-forms-confusables",
+      "titleFr": "Consolider les 28 lettres, leurs formes contextuelles et distinguer les lettres proches",
+      "descriptionFr": "Reconnaître une lettre en position initiale, médiane ou finale et différencier les familles à points diacritiques proches (ب/ت/ث, ج/ح/خ, د/ذ, ر/ز, س/ش, ص/ض).",
+      "perReference": "PER Cycle 1 · L1 11-12 (adaptation arabe Alif)"
+    },
+    {
+      "id": "obj-2p-syllables-phonology",
+      "titleFr": "Renforcer la conscience phonologique et les syllabes à voyelles courtes",
+      "descriptionFr": "Identifier à l'écoute des syllabes avec fatha, kasra et damma ainsi que des mots vocalisés complets parmi 5 propositions.",
+      "perReference": "PER Cycle 1 · L1 13-14 (adaptation arabe Alif)"
+    },
+    {
+      "id": "obj-2p-first-words-reading",
+      "titleFr": "Lire et assembler des premiers mots arabes de 3 à 6 lettres",
+      "descriptionFr": "Recomposer des mots vocalisés avec lettres intruses à partir de thèmes familiers (école, maison, aliments, nature).",
+      "perReference": "PER Cycle 1 · L1 11-14 (adaptation arabe Alif)"
+    },
+    {
+      "id": "obj-2p-writing-contextual",
+      "titleFr": "Écrire et compléter des mots illustrés sur l'ardoise",
+      "descriptionFr": "Identifier et tracer une lettre manquante en début, milieu ou fin de mot et consolider le geste graphique des 28 lettres.",
+      "perReference": "PER Cycle 1 · L1 15-16 (adaptation arabe Alif)"
+    },
+    {
+      "id": "obj-2p-vocabulary-themes",
+      "titleFr": "Enrichir le vocabulaire thématique et la mémorisation visuelle et sonore",
+      "descriptionFr": "Associer des mots arabes des thèmes école, maison, fruits et nature dans des activités de mémoire (8 paires) et de mise en correspondance (6 à 10 mots).",
+      "perReference": "PER Cycle 1 · L1 11-12 (adaptation arabe Alif)"
+    },
+    {
+      "id": "obj-2p-numbers-20",
+      "titleFr": "Consolider les nombres de 0 à 20 et maîtriser la dizaine 10 à 20",
+      "descriptionFr": "Dénombrer rapidement des collections jusqu'à 20 et discriminer les nombres de 10 à 20 parmi 4 choix en arabe.",
+      "perReference": "PER Cycle 1 · MSN 12 (adaptation arabe Alif)"
+    }
+  ],
+  "competencies": [
+    {
+      "id": "comp-2p-contextual-forms",
+      "labelFr": "Reconnaître les formes isolée, initiale, médiane et finale des 28 lettres",
+      "objectiveId": "obj-2p-forms-confusables",
+      "activityIds": ["alphabet", "letter-hunt"],
+      "implemented": true
+    },
+    {
+      "id": "comp-2p-confusable-letters",
+      "labelFr": "Distinguer et ordonner les lettres arabes visuellement proches",
+      "objectiveId": "obj-2p-forms-confusables",
+      "activityIds": ["alphabet-order", "letter-hunt"],
+      "implemented": true
+    },
+    {
+      "id": "comp-2p-short-vowel-syllables",
+      "labelFr": "Identifier des syllabes à voyelles courtes (fatha, kasra, damma) parmi 5 choix",
+      "objectiveId": "obj-2p-syllables-phonology",
+      "activityIds": ["letter-hunt", "vocal"],
+      "implemented": true
+    },
+    {
+      "id": "comp-2p-word-assembly",
+      "labelFr": "Assembler des mots arabes de 3 à 6 lettres avec lettres intruses",
+      "objectiveId": "obj-2p-first-words-reading",
+      "activityIds": ["word-builder"],
+      "implemented": true
+    },
+    {
+      "id": "comp-2p-complete-word-writing",
+      "labelFr": "Tracer une lettre manquante dans un mot et consolider la calligraphie",
+      "objectiveId": "obj-2p-writing-contextual",
+      "activityIds": ["draw-missing-letter", "calligraphy"],
+      "implemented": true
+    },
+    {
+      "id": "comp-2p-thematic-vocab",
+      "labelFr": "Mémoriser et associer le vocabulaire thématique (école, maison, nature, aliments, animaux)",
+      "objectiveId": "obj-2p-vocabulary-themes",
+      "activityIds": ["memory", "treasure-chest", "draw-animals"],
+      "implemented": true
+    },
+    {
+      "id": "comp-2p-numbers-0-20",
+      "labelFr": "Compter et associer les quantités de 0 à 20 et de 10 à 20 parmi 4 choix",
+      "objectiveId": "obj-2p-numbers-20",
+      "activityIds": ["numbers"],
+      "implemented": true
+    },
+    {
+      "id": "comp-2p-deferred-numbers-21-50",
+      "labelFr": "Extension numérique 21 à 50 (reportée : moteur visuel et audio bornés à 0–20)",
+      "objectiveId": "obj-2p-numbers-20",
+      "activityIds": ["numbers"],
+      "implemented": false
+    },
+    {
+      "id": "comp-2p-deferred-family-colors-audio",
+      "labelFr": "Thèmes famille, couleurs et corps complet (reportés : ressources audio MP3 à enregistrer)",
+      "objectiveId": "obj-2p-vocabulary-themes",
+      "activityIds": ["treasure-chest", "memory"],
+      "implemented": false
+    },
+    {
+      "id": "comp-2p-deferred-word-pronunciation",
+      "labelFr": "Évaluation vocale de mots complets et dictée multi-traits (reportées : moteur ASR lettre seule)",
+      "objectiveId": "obj-2p-syllables-phonology",
+      "activityIds": ["vocal", "calligraphy"],
+      "implemented": false
+    }
+  ],
+  "homePresentation": {
+    "heroTitleFr": "Consolide ton arabe en 2P !",
+    "heroSubtitleFr": "Syllabes, formes des lettres, premiers mots et nombres de 0 à 20.",
+    "primaryCtaLabelFr": "Défi Syllabes",
+    "primaryCtaTarget": {
+      "kind": "game",
+      "gameId": "letter-hunt",
+      "chapter": "all"
+    },
+    "secondaryCtaLabelFr": "Atelier 2P",
+    "secondaryCtaTarget": {
+      "kind": "section",
+      "section": "games"
+    }
+  },
+  "themes": [
+    {
+      "id": "theme-2p-home",
+      "titleFr": "Accueil 2P",
+      "dockLabelFr": "Accueil",
+      "shortLabelFr": "Accueil",
+      "descriptionFr": "Parcours 2P",
+      "icon": "home",
+      "tone": "slate",
+      "order": 0,
+      "activityIds": [],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "section",
+        "section": "home"
+      }
+    },
+    {
+      "id": "theme-2p-alphabet",
+      "titleFr": "Lettres & Formes",
+      "dockLabelFr": "Formes",
+      "shortLabelFr": "Formes",
+      "descriptionFr": "{{alphabetCount}} lettres & positions",
+      "icon": "book-open",
+      "tone": "sky",
+      "order": 1,
+      "activityIds": ["alphabet"],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "section",
+        "section": "alphabet"
+      }
+    },
+    {
+      "id": "theme-2p-syllables",
+      "titleFr": "Sons & Syllabes",
+      "dockLabelFr": "Syllabes",
+      "shortLabelFr": "Syllabes",
+      "descriptionFr": "Voyelles & lettres proches",
+      "icon": "gamepad",
+      "tone": "indigo",
+      "order": 2,
+      "activityIds": ["letter-hunt"],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "game",
+        "gameId": "letter-hunt",
+        "chapter": "all"
+      }
+    },
+    {
+      "id": "theme-2p-first-words",
+      "titleFr": "Premiers Mots",
+      "dockLabelFr": "Mots",
+      "shortLabelFr": "Mots",
+      "descriptionFr": "Assembler des mots",
+      "icon": "puzzle",
+      "tone": "violet",
+      "order": 3,
+      "activityIds": ["word-builder"],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "game",
+        "gameId": "word-builder"
+      }
+    },
+    {
+      "id": "theme-2p-writing",
+      "titleFr": "Écriture Mots",
+      "dockLabelFr": "Écriture",
+      "shortLabelFr": "Écrire",
+      "descriptionFr": "Compléter un mot",
+      "icon": "pen-tool",
+      "tone": "amber",
+      "order": 4,
+      "activityIds": ["draw-missing-letter"],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "game",
+        "gameId": "draw-word"
+      }
+    },
+    {
+      "id": "theme-2p-vocabulary",
+      "titleFr": "Vocabulaire",
+      "dockLabelFr": "Trésors",
+      "shortLabelFr": "Vocab.",
+      "descriptionFr": "École, maison, nature",
+      "icon": "gem",
+      "tone": "emerald",
+      "order": 5,
+      "activityIds": ["treasure-chest"],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "game",
+        "gameId": "treasure-chest"
+      }
+    },
+    {
+      "id": "theme-2p-numbers",
+      "titleFr": "Nombres 0–20",
+      "dockLabelFr": "Nombres",
+      "shortLabelFr": "0–20",
+      "descriptionFr": "Compter jusqu’à 20",
+      "icon": "numbers-blocks",
+      "tone": "rose",
+      "order": 6,
+      "activityIds": ["numbers"],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "section",
+        "section": "numbers"
+      }
+    },
+    {
+      "id": "theme-2p-games",
+      "titleFr": "Atelier 2P",
+      "dockLabelFr": "Atelier",
+      "shortLabelFr": "Atelier",
+      "descriptionFr": "Tous les jeux 2P",
+      "icon": "sparkles",
+      "tone": "violet",
+      "order": 7,
+      "activityIds": [
+        "letter-hunt",
+        "word-builder",
+        "calligraphy",
+        "draw-missing-letter",
+        "memory",
+        "alphabet-order",
+        "treasure-chest",
+        "draw-animals",
+        "vocal"
+      ],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "section",
+        "section": "games"
+      }
+    }
+  ],
+  "resourceRefs": {
+    "alphabetRef": "src/curriculum/resources/ar/alphabet.json",
+    "numbersRef": "src/curriculum/resources/ar/numbers.json",
+    "animalDrawingRef": "src/curriculum/resources/ar/animal-drawing-bank.json",
+    "wordSlateRef": "src/curriculum/resources/ar/word-slate-bank.json",
+    "wordChallengesRef": "src/curriculum/resources/ar/word-challenges.json",
+    "treasureStickersRef": "src/curriculum/resources/ar/treasure-stickers.json",
+    "animalShapesRef": "src/curriculum/resources/shared/animal-shapes.json",
+    "audioPhrasesRef": "src/curriculum/resources/instructions/fr/audio-phrases.json",
+    "audioManifestRef": "public/audio/manifest.json"
+  },
+  "disciplines": [
+    {
+      "id": "arabic-language",
+      "labelFr": "Langue arabe",
+      "kind": "language",
+      "languageId": "ar",
+      "enabled": true,
+      "activityIds": [
+        "alphabet",
+        "numbers",
+        "draw-animals",
+        "vocal",
+        "letter-hunt",
+        "word-builder",
+        "calligraphy",
+        "draw-missing-letter",
+        "memory",
+        "alphabet-order",
+        "treasure-chest"
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "alphabet",
+      "enabled": true,
+      "labelFr": "Lettres & Formes",
+      "labelAr": "الحُرُوف وَأَشْكَالُهَا",
+      "disciplineId": "arabic-language",
+      "difficulties": [],
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true
+    },
+    {
+      "id": "numbers",
+      "enabled": true,
+      "labelFr": "Nombres 0–20",
+      "labelAr": "الأَعْدَاد ٢٠–٠",
+      "disciplineId": "arabic-language",
+      "defaultDifficultyId": "level-20-2p",
+      "rewardStars": 1,
+      "params": {
+        "continuousCycles": true
+      },
+      "usesDynamicEnrichment": false,
+      "consumesDynamicCache": false,
+      "difficulties": [
+        {
+          "id": "level-20-2p",
+          "labelFr": "Consolidation de 0 à 20",
+          "shortLabel": "0–20",
+          "params": {
+            "min": 0,
+            "max": 20,
+            "choicesCount": 4,
+            "rewardStars": 1,
+            "titleFr": "Consolidation 2P · 0 à 20",
+            "rangeLabelFr": "0 à 20"
+          }
+        },
+        {
+          "id": "level-10-20-2p",
+          "labelFr": "Maîtrise de 10 à 20",
+          "shortLabel": "10–20",
+          "params": {
+            "min": 10,
+            "max": 20,
+            "choicesCount": 4,
+            "rewardStars": 2,
+            "titleFr": "Défi 2P · Dizaines 10 à 20",
+            "rangeLabelFr": "10 à 20"
+          }
+        }
+      ]
+    },
+    {
+      "id": "draw-animals",
+      "enabled": true,
+      "labelFr": "Atelier Animaux",
+      "labelAr": "رَسْمُ الحَيَوَانَات",
+      "disciplineId": "arabic-language",
+      "rewardStars": 2,
+      "params": {
+        "shortTagFr": "Dessiner & nommer en arabe"
+      },
+      "difficulties": [],
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true
+    },
+    {
+      "id": "vocal",
+      "enabled": true,
+      "labelFr": "Prononciation",
+      "labelAr": "تَدْرِيبُ النُّطْق",
+      "disciplineId": "arabic-language",
+      "rewardStars": 2,
+      "params": {
+        "targetType": "letter",
+        "shortTagFr": "Prononcer les 28 lettres"
+      },
+      "difficulties": [],
+      "usesDynamicEnrichment": false,
+      "consumesDynamicCache": false
+    },
+    {
+      "id": "letter-hunt",
+      "enabled": true,
+      "labelFr": "Sons & Syllabes",
+      "disciplineId": "arabic-language",
+      "questionsPerSession": 10,
+      "rewardStars": 2,
+      "params": {
+        "choicesCount": 5,
+        "retryRewardStars": 1,
+        "highScoreThreshold": 8,
+        "highScoreBonusStars": 4,
+        "standardBonusStars": 2,
+        "supportsChapterFilter": true,
+        "focusMode": "syllables-and-forms",
+        "preferConfusableDistractors": true,
+        "shortTagFr": "Syllabes, formes & lettres proches"
+      },
+      "difficulties": [],
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true
+    },
+    {
+      "id": "word-builder",
+      "enabled": true,
+      "labelFr": "Premiers Mots",
+      "disciplineId": "arabic-language",
+      "defaultDifficultyId": "explorer",
+      "questionsPerSession": 8,
+      "rewardStars": 3,
+      "params": {
+        "minWordLetters": 3,
+        "maxWordLetters": 6,
+        "completionBonusStars": 3,
+        "allowedLexicalIds": "lex_ktab_6c9a7a89,lex_qlm_152888e2,lex_dftr_79b8c4ca,lex_krsy_23f7e9d3,lex_saat_76b16d19,lex_zrf_4e617eef,lex_labt_ba3779b8,lex_nzart_4c9d821b,lex_byt_9ca5748b,lex_bab_12a1ced4,lex_fanws_c4fd8af1,lex_sabwn_787d3574,lex_sndwq_6c71115d,lex_tbl_c8e7f996,lex_khymt_f79ca689,lex_hdyt_f0c5277d,lex_thwb_221f5876,lex_tfah_d2440848,lex_rman_b23ccc38,lex_lymwn_90eb66e5,lex_asl_6a798afd,lex_ananas_d71bd267,lex_tmr_f44dc109,lex_jzr_4b30379e,lex_hlyb_04926b64,lex_khbz_f2c4147a,lex_dhrt_1e6225fa,lex_zytwn_c1dc0438,lex_byd_a8a5876f,lex_tmatm_514dd84a,lex_anb_47254588,lex_mwz_d778c4ea,lex_zhrt_092cce7a,lex_shms_eff9c16d,lex_ghabt_c88ff1d3,lex_qmr_dfcb5445,lex_njm_653b4e4a,lex_hlal_2b87c017,lex_wrd_8a8d1c31,lex_yasmyn_a584a872,lex_jbl_8bf3a91f,lex_bhr_af335dd3,lex_shjrt_10a36395,lex_wld_6ed9e882",
+        "shortTagFr": "Mots 2P (3 à 6 lettres)"
+      },
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true,
+      "difficulties": [
+        {
+          "id": "discovery",
+          "labelFr": "Mode Guidé (sans intrus)",
+          "shortLabel": "Guidé",
+          "params": {
+            "includeDistractors": false,
+            "distractorCount": 0
+          }
+        },
+        {
+          "id": "explorer",
+          "labelFr": "Mode 2P (2 lettres intruses)",
+          "shortLabel": "2P · 2 intrus",
+          "params": {
+            "includeDistractors": true,
+            "distractorCount": 2
+          }
+        },
+        {
+          "id": "master",
+          "labelFr": "Défi 2P (3 lettres intruses)",
+          "shortLabel": "Défi · 3 intrus",
+          "params": {
+            "includeDistractors": true,
+            "distractorCount": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "calligraphy",
+      "enabled": true,
+      "labelFr": "Écriture & Tracé",
+      "disciplineId": "arabic-language",
+      "rewardStars": 3,
+      "params": {
+        "shortTagFr": "Consolider le tracé des lettres"
+      },
+      "difficulties": [],
+      "usesDynamicEnrichment": false,
+      "consumesDynamicCache": false
+    },
+    {
+      "id": "draw-missing-letter",
+      "enabled": true,
+      "labelFr": "Écriture Mots",
+      "disciplineId": "arabic-language",
+      "rewardStars": 3,
+      "params": {
+        "allowedSlateIds": "sw_alif_2,sw_alif_4,sw_ba_2,sw_ba_3,sw_ba_4,sw_ta_2,sw_ta_3,sw_ta_4,sw_tha_2,sw_tha_3,sw_tha_4,sw_jim_2,sw_jim_3,sw_jim_5,sw_ha_3,sw_ha_4,sw_ha_5,sw_kha_2,sw_kha_3,sw_kha_4,sw_dal_3,sw_dal_4,sw_dhal_3,sw_dhal_4,sw_ra_2,sw_ra_4,sw_zay_2,sw_zay_4,sw_sin_4,sw_sin_5,sw_shin_2,sw_shin_3,sw_sad_2,sw_sad_3,sw_sad_4,sw_dad_2,sw_dad_4,sw_ta_e_2,sw_ta_e_3,sw_ta_e_4,sw_dha_e_2,sw_dha_e_4,sw_ayn_2,sw_ayn_3,sw_ghayn_3,sw_ghayn_4,sw_fa_2,sw_fa_4,sw_qaf_2,sw_qaf_3,sw_kaf_1,sw_kaf_2,sw_kaf_4,sw_lam_2,sw_lam_4,sw_mim_2,sw_mim_4,sw_nun_2,sw_nun_4,sw_ha_r_2,sw_ha_r_4,sw_waw_2,sw_waw_4,sw_ya_2,sw_ya_4",
+        "shortTagFr": "Compléter la lettre manquante"
+      },
+      "difficulties": [],
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true
+    },
+    {
+      "id": "memory",
+      "enabled": true,
+      "labelFr": "Mémo Vocabulaire",
+      "disciplineId": "arabic-language",
+      "params": {
+        "pairsCount": 8,
+        "fastMovesThreshold": 14,
+        "fastRewardStars": 8,
+        "standardRewardStars": 5,
+        "allowedLexicalIds": "lex_ktab_6c9a7a89,lex_qlm_152888e2,lex_dftr_79b8c4ca,lex_krsy_23f7e9d3,lex_saat_76b16d19,lex_nzart_4c9d821b,lex_byt_9ca5748b,lex_bab_12a1ced4,lex_fanws_c4fd8af1,lex_sabwn_787d3574,lex_sndwq_6c71115d,lex_hdyt_f0c5277d,lex_tfah_d2440848,lex_rman_b23ccc38,lex_lymwn_90eb66e5,lex_asl_6a798afd,lex_ananas_d71bd267,lex_jzr_4b30379e,lex_hlyb_04926b64,lex_khbz_f2c4147a,lex_zytwn_c1dc0438,lex_tmatm_514dd84a,lex_mwz_d778c4ea,lex_zhrt_092cce7a,lex_shms_eff9c16d,lex_qmr_dfcb5445,lex_njm_653b4e4a,lex_shjrt_10a36395",
+        "shortTagFr": "8 paires thématiques 2P"
+      },
+      "difficulties": [],
+      "usesDynamicEnrichment": false,
+      "consumesDynamicCache": true
+    },
+    {
+      "id": "alphabet-order",
+      "enabled": true,
+      "labelFr": "Ordre & Lettres Proches",
+      "disciplineId": "arabic-language",
+      "defaultDifficultyId": "confusables",
+      "params": {
+        "shortTagFr": "Lettres proches & ordre complet"
+      },
+      "usesDynamicEnrichment": false,
+      "consumesDynamicCache": false,
+      "difficulties": [
+        {
+          "id": "confusables",
+          "labelFr": "Lettres proches (ب ت ث ج ح خ د ذ ر ز س ش ص ض)",
+          "shortLabel": "Proches (14)",
+          "params": {
+            "letterIds": "ba,ta,tha,jim,ha,kha,dal,dhal,ra,zay,sin,shin,sad,dad",
+            "rewardStars": 8
+          }
+        },
+        {
+          "id": "half-1",
+          "labelFr": "1re moitié : 1 à 14 (أ – ص)",
+          "shortLabel": "1–14",
+          "params": {
+            "startOrder": 1,
+            "endOrder": 14,
+            "rewardStars": 8
+          }
+        },
+        {
+          "id": "half-2",
+          "labelFr": "2e moitié : 15 à 28 (ض – ي)",
+          "shortLabel": "15–28",
+          "params": {
+            "startOrder": 15,
+            "endOrder": 28,
+            "rewardStars": 8
+          }
+        },
+        {
+          "id": "all",
+          "labelFr": "Alphabet complet (28)",
+          "shortLabel": "1–28",
+          "params": {
+            "startOrder": 1,
+            "endOrder": 28,
+            "rewardStars": 14
+          }
+        }
+      ]
+    },
+    {
+      "id": "treasure-chest",
+      "enabled": true,
+      "labelFr": "Vocabulaire & Trésors",
+      "disciplineId": "arabic-language",
+      "defaultDifficultyId": "challenge",
+      "params": {
+        "rewardStarsMin": 2,
+        "rewardStarsMax": 12,
+        "allowedLexicalIds": "lex_ktab_6c9a7a89,lex_qlm_152888e2,lex_dftr_79b8c4ca,lex_krsy_23f7e9d3,lex_saat_76b16d19,lex_zrf_4e617eef,lex_labt_ba3779b8,lex_nzart_4c9d821b,lex_byt_9ca5748b,lex_bab_12a1ced4,lex_fanws_c4fd8af1,lex_sabwn_787d3574,lex_sndwq_6c71115d,lex_tbl_c8e7f996,lex_khymt_f79ca689,lex_hdyt_f0c5277d,lex_tfah_d2440848,lex_rman_b23ccc38,lex_lymwn_90eb66e5,lex_asl_6a798afd,lex_ananas_d71bd267,lex_jzr_4b30379e,lex_hlyb_04926b64,lex_khbz_f2c4147a,lex_zytwn_c1dc0438,lex_tmatm_514dd84a,lex_anb_47254588,lex_mwz_d778c4ea,lex_zhrt_092cce7a,lex_shms_eff9c16d,lex_ghabt_c88ff1d3,lex_qmr_dfcb5445,lex_njm_653b4e4a,lex_shjrt_10a36395",
+        "shortTagFr": "Thèmes école, maison, nature"
+      },
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true,
+      "difficulties": [
+        {
+          "id": "consolidation",
+          "labelFr": "6 mots",
+          "shortLabel": "Consolidation",
+          "params": {
+            "pairsCount": 6
+          }
+        },
+        {
+          "id": "challenge",
+          "labelFr": "8 mots",
+          "shortLabel": "Défi 2P",
+          "params": {
+            "pairsCount": 8
+          }
+        },
+        {
+          "id": "expert",
+          "labelFr": "10 mots",
+          "shortLabel": "Expert",
+          "params": {
+            "pairsCount": 10
+          }
+        }
+      ]
+    }
+  ]
+}

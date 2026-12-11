@@ -224,10 +224,126 @@ export interface CurriculumMetadata {
   readonly status: CurriculumStatus;
 }
 
+export const KNOWN_THEME_ICON_IDS = [
+  'home',
+  'book-open',
+  'numbers-blocks',
+  'palette',
+  'mic',
+  'sparkles',
+  'gamepad',
+  'pen-tool',
+  'puzzle',
+  'shuffle',
+  'gem',
+] as const;
+export type ThemeIconId = (typeof KNOWN_THEME_ICON_IDS)[number];
+
+export const KNOWN_THEME_TONES = [
+  'slate',
+  'sky',
+  'amber',
+  'emerald',
+  'rose',
+  'violet',
+  'indigo',
+] as const;
+export type ThemeTone = (typeof KNOWN_THEME_TONES)[number];
+
+export const KNOWN_NAV_SECTION_IDS = [
+  'home',
+  'games',
+  'alphabet',
+  'numbers',
+  'draw',
+  'vocal',
+] as const;
+export type NavSectionId = (typeof KNOWN_NAV_SECTION_IDS)[number];
+
+export const KNOWN_NAV_GAME_IDS = [
+  'letter-hunt',
+  'word-builder',
+  'calligraphy',
+  'memory',
+  'alphabet-order',
+  'draw-word',
+  'treasure-chest',
+] as const;
+export type NavGameId = (typeof KNOWN_NAV_GAME_IDS)[number];
+
+/**
+ * Navigation destination bound to a pedagogical theme or home CTA.
+ * Multiple themes may target the same technical engine with different parameters.
+ */
+export type CurriculumThemeTarget =
+  | {
+      readonly kind: 'section';
+      readonly section: NavSectionId;
+    }
+  | {
+      readonly kind: 'game';
+      readonly gameId: NavGameId;
+      readonly chapter?: number | 'all';
+    };
+
+/**
+ * Pedagogical theme declared inside a school-level curriculum JSON.
+ * Drives both HomeView cards (`showOnHome`) and BottomPedagogicalNav dock (`showInNav`)
+ * without any level-specific branching in UI components.
+ */
+export interface CurriculumThemeConfig {
+  readonly id: string;
+  readonly titleFr: string;
+  readonly dockLabelFr?: string;
+  readonly shortLabelFr?: string;
+  readonly descriptionFr: string;
+  readonly icon: ThemeIconId;
+  readonly tone: ThemeTone;
+  readonly order: number;
+  readonly activityIds: readonly ActivityId[];
+  readonly enabled: boolean;
+  readonly showOnHome: boolean;
+  readonly showInNav: boolean;
+  readonly target: CurriculumThemeTarget;
+}
+
+/**
+ * Declarative pedagogical objective anchored in a school-level curriculum JSON.
+ */
+export interface CurriculumObjectiveConfig {
+  readonly id: string;
+  readonly titleFr: string;
+  readonly descriptionFr?: string;
+  readonly perReference?: string;
+}
+
+/**
+ * Declarative child competency linked to real activities (or explicitly marked deferred).
+ */
+export interface CurriculumCompetencyConfig {
+  readonly id: string;
+  readonly labelFr: string;
+  readonly objectiveId?: string;
+  readonly activityIds: readonly ActivityId[];
+  readonly implemented: boolean;
+}
+
+/**
+ * Declarative presentation settings for HomeView hero & CTAs.
+ * Keeps the single shared HomeView visually consistent across all school levels.
+ */
+export interface CurriculumHomePresentation {
+  readonly heroTitleFr: string;
+  readonly heroSubtitleFr?: string;
+  readonly primaryCtaLabelFr: string;
+  readonly primaryCtaTarget: CurriculumThemeTarget;
+  readonly secondaryCtaLabelFr: string;
+  readonly secondaryCtaTarget: CurriculumThemeTarget;
+}
+
 /**
  * Raw shape of a versioned curriculum JSON document.
- * Optional `disciplines`, `themeIds`, `objectiveIds`, `competencyIds`, and `resourceRefs`
- * are additive non-freezing anchors reserved for multi-level growth without breaking 1P parity.
+ * Strict unified contract shared across 1P, 2P, and future 3P–8P programs.
  */
 export interface CurriculumDefinition {
   readonly schemaVersion: number;
@@ -236,6 +352,10 @@ export interface CurriculumDefinition {
   readonly themeIds?: readonly string[];
   readonly objectiveIds?: readonly string[];
   readonly competencyIds?: readonly string[];
+  readonly themes?: readonly CurriculumThemeConfig[];
+  readonly objectives?: readonly CurriculumObjectiveConfig[];
+  readonly competencies?: readonly CurriculumCompetencyConfig[];
+  readonly homePresentation?: CurriculumHomePresentation;
   readonly resourceRefs?: CurriculumResourceRefs;
   readonly activities: readonly ActivityConfig[];
 }
@@ -262,7 +382,13 @@ export type CurriculumValidationIssueCode =
   | 'DUPLICATE_DIFFICULTY_ID'
   | 'UNKNOWN_DEFAULT_DIFFICULTY'
   | 'DISCIPLINE_ACTIVITY_MISMATCH'
-  | 'INVALID_RESOURCE_REFS';
+  | 'INVALID_RESOURCE_REFS'
+  | 'INVALID_THEMES'
+  | 'DUPLICATE_THEME_ID'
+  | 'THEME_ACTIVITY_MISMATCH'
+  | 'INVALID_OBJECTIVES'
+  | 'INVALID_COMPETENCIES'
+  | 'INVALID_HOME_PRESENTATION';
 
 export interface CurriculumValidationIssue {
   readonly code: CurriculumValidationIssueCode;

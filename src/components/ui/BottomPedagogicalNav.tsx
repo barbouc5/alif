@@ -2,15 +2,27 @@ import React, { useMemo } from 'react';
 import {
   BookOpen,
   Gamepad2,
+  Gem,
   Home,
   Mic,
   Palette,
   PenTool,
+  Puzzle,
+  Shuffle,
   Sparkles,
 } from 'lucide-react';
 import type { AppSection, GameId } from '../HomeView';
 import { useCurriculum } from '../../curriculum/CurriculumContext';
 import { resolveAlphabetConfig } from '../../curriculum/activityConfig';
+import {
+  resolveCurriculumNavEntries,
+  type ResolvedNavThemeEntry,
+} from '../../curriculum/navigationConfig';
+import type {
+  ThemeIconId,
+  ThemeTone,
+  ValidatedCurriculum,
+} from '../../curriculum/types';
 
 export const NumbersBlocksIcon: React.FC<{ className?: string }> = ({
   className = 'w-7 h-7',
@@ -58,21 +70,98 @@ export const NumbersBlocksIcon: React.FC<{ className?: string }> = ({
   </svg>
 );
 
-export type PedagogicalNavEntryId =
-  | 'home'
-  | 'alphabet'
-  | 'numbers'
-  | 'draw'
-  | 'vocal'
-  | 'games'
-  | 'letter-hunt'
-  | 'calligraphy';
+const THEME_ICON_MAP: Readonly<
+  Record<ThemeIconId, React.ComponentType<{ className?: string }>>
+> = {
+  home: Home,
+  'book-open': BookOpen,
+  'numbers-blocks': NumbersBlocksIcon,
+  palette: Palette,
+  mic: Mic,
+  sparkles: Sparkles,
+  gamepad: Gamepad2,
+  'pen-tool': PenTool,
+  puzzle: Puzzle,
+  shuffle: Shuffle,
+  gem: Gem,
+};
+
+interface ToneClasses {
+  readonly tintBg: string;
+  readonly tintBorder: string;
+  readonly activeBg: string;
+  readonly activeBorder: string;
+  readonly activeText: string;
+  readonly iconColor: string;
+}
+
+const THEME_TONE_CLASSES: Readonly<Record<ThemeTone, ToneClasses>> = {
+  slate: {
+    tintBg: 'bg-white/80 hover:bg-white',
+    tintBorder: 'border-[#CBD5E1]',
+    activeBg: 'bg-[#E0F2FE]',
+    activeBorder: 'border-[#0284C7]',
+    activeText: 'text-[#0369A1]',
+    iconColor: 'text-[#0284C7]',
+  },
+  sky: {
+    tintBg: 'bg-[#E0F2FE]/65 hover:bg-[#E0F2FE]',
+    tintBorder: 'border-[#BAE6FD]',
+    activeBg: 'bg-[#E0F2FE]',
+    activeBorder: 'border-[#0284C7]',
+    activeText: 'text-[#0369A1]',
+    iconColor: 'text-[#0284C7]',
+  },
+  amber: {
+    tintBg: 'bg-[#FFFBEB]/85 hover:bg-[#FEF3C7]/80',
+    tintBorder: 'border-[#FDE68A]',
+    activeBg: 'bg-[#FEF3C7]',
+    activeBorder: 'border-[#D97706]',
+    activeText: 'text-[#B45309]',
+    iconColor: 'text-[#D97706]',
+  },
+  emerald: {
+    tintBg: 'bg-[#ECFDF5]/75 hover:bg-[#ECFDF5]',
+    tintBorder: 'border-[#A7F3D0]',
+    activeBg: 'bg-[#D1FAE5]',
+    activeBorder: 'border-[#059669]',
+    activeText: 'text-[#047857]',
+    iconColor: 'text-[#059669]',
+  },
+  rose: {
+    tintBg: 'bg-[#FEF2F2]/75 hover:bg-[#FEF2F2]',
+    tintBorder: 'border-[#FECACA]',
+    activeBg: 'bg-[#FEE2E2]',
+    activeBorder: 'border-[#DC2626]',
+    activeText: 'text-[#B91C1C]',
+    iconColor: 'text-[#DC2626]',
+  },
+  violet: {
+    tintBg: 'bg-[#F5F3FF]/80 hover:bg-[#EDE9FE]',
+    tintBorder: 'border-[#DDD6FE]',
+    activeBg: 'bg-[#EDE9FE]',
+    activeBorder: 'border-[#7C3AED]',
+    activeText: 'text-[#6D28D9]',
+    iconColor: 'text-[#7C3AED]',
+  },
+  indigo: {
+    tintBg: 'bg-[#EEF2FF]/75 hover:bg-[#EEF2FF]',
+    tintBorder: 'border-[#C7D2FE]',
+    activeBg: 'bg-[#E0E7FF]',
+    activeBorder: 'border-[#4F46E5]',
+    activeText: 'text-[#4338CA]',
+    iconColor: 'text-[#4F46E5]',
+  },
+};
+
+export type PedagogicalNavEntryId = string;
 
 export interface PedagogicalNavItem {
   key: PedagogicalNavEntryId;
   kind: 'section' | 'game';
   targetSection?: AppSection;
   targetGame?: GameId;
+  targetChapter?: number | 'all';
   label: string;
   dockLabel: string;
   shortLabel: string;
@@ -86,157 +175,80 @@ export interface PedagogicalNavItem {
   iconColor: string;
 }
 
+function toNavItem(entry: ResolvedNavThemeEntry): PedagogicalNavItem {
+  const tone = THEME_TONE_CLASSES[entry.tone] ?? THEME_TONE_CLASSES.sky;
+  const icon = THEME_ICON_MAP[entry.iconId] ?? BookOpen;
+  return {
+    key: entry.key,
+    kind: entry.kind,
+    targetSection: entry.targetSection,
+    targetGame: entry.targetGame,
+    targetChapter: entry.targetChapter,
+    label: entry.label,
+    dockLabel: entry.dockLabel,
+    shortLabel: entry.shortLabel,
+    sublabel: entry.sublabel,
+    icon,
+    tintBg: tone.tintBg,
+    tintBorder: tone.tintBorder,
+    activeBg: tone.activeBg,
+    activeBorder: tone.activeBorder,
+    activeText: tone.activeText,
+    iconColor: tone.iconColor,
+  };
+}
+
+/**
+ * Builds the ordered child-visible pedagogical navigation entries from the active
+ * curriculum JSON. Falls back to the default neutral entries when called without
+ * a curriculum (backwards-compatible signature).
+ */
 export function buildPedagogicalNavItems(
-  activeAlphabetCount: number
+  activeAlphabetCount: number,
+  curriculum?: ValidatedCurriculum | null,
+  placement: 'home' | 'dock' = 'home'
 ): PedagogicalNavItem[] {
-  return [
-    {
-      key: 'home',
-      kind: 'section',
-      targetSection: 'home',
-      label: 'Accueil',
-      dockLabel: 'Accueil',
-      shortLabel: 'Accueil',
-      sublabel: 'Page principale',
-      icon: Home,
-      tintBg: 'bg-white/80 hover:bg-white',
-      tintBorder: 'border-[#CBD5E1]',
-      activeBg: 'bg-[#E0F2FE]',
-      activeBorder: 'border-[#0284C7]',
-      activeText: 'text-[#0369A1]',
-      iconColor: 'text-[#0284C7]',
-    },
-    {
-      key: 'alphabet',
-      kind: 'section',
-      targetSection: 'alphabet',
-      label: 'Abécédaire',
-      dockLabel: 'Abécédaire',
-      shortLabel: 'Lettres',
-      sublabel: `${activeAlphabetCount} lettres`,
-      icon: BookOpen,
-      tintBg: 'bg-[#E0F2FE]/65 hover:bg-[#E0F2FE]',
-      tintBorder: 'border-[#BAE6FD]',
-      activeBg: 'bg-[#E0F2FE]',
-      activeBorder: 'border-[#0284C7]',
-      activeText: 'text-[#0369A1]',
-      iconColor: 'text-[#0284C7]',
-    },
-    {
-      key: 'numbers',
-      kind: 'section',
-      targetSection: 'numbers',
-      label: 'Les chiffres',
-      dockLabel: 'Chiffres',
-      shortLabel: 'Chiffres',
-      sublabel: 'Compter en arabe',
-      icon: NumbersBlocksIcon,
-      tintBg: 'bg-[#FFFBEB]/85 hover:bg-[#FEF3C7]/80',
-      tintBorder: 'border-[#FDE68A]',
-      activeBg: 'bg-[#FEF3C7]',
-      activeBorder: 'border-[#D97706]',
-      activeText: 'text-[#B45309]',
-      iconColor: 'text-[#D97706]',
-    },
-    {
-      key: 'draw',
-      kind: 'section',
-      targetSection: 'draw',
-      label: 'Dessiner',
-      dockLabel: 'Dessiner',
-      shortLabel: 'Dessin',
-      sublabel: 'Ardoise libre',
-      icon: Palette,
-      tintBg: 'bg-[#ECFDF5]/75 hover:bg-[#ECFDF5]',
-      tintBorder: 'border-[#A7F3D0]',
-      activeBg: 'bg-[#D1FAE5]',
-      activeBorder: 'border-[#059669]',
-      activeText: 'text-[#047857]',
-      iconColor: 'text-[#059669]',
-    },
-    {
-      key: 'vocal',
-      kind: 'section',
-      targetSection: 'vocal',
-      label: 'Test Vocal',
-      dockLabel: 'Test Vocal',
-      shortLabel: 'Micro',
-      sublabel: 'Parler au micro',
-      icon: Mic,
-      tintBg: 'bg-[#FEF2F2]/75 hover:bg-[#FEF2F2]',
-      tintBorder: 'border-[#FECACA]',
-      activeBg: 'bg-[#FEE2E2]',
-      activeBorder: 'border-[#DC2626]',
-      activeText: 'text-[#B91C1C]',
-      iconColor: 'text-[#DC2626]',
-    },
-    {
-      key: 'games',
-      kind: 'section',
-      targetSection: 'games',
-      label: 'Mini-jeux',
-      dockLabel: 'Mini-jeux',
-      shortLabel: 'Jeux',
-      sublabel: 'Tous les jeux',
-      icon: Sparkles,
-      tintBg: 'bg-[#F5F3FF]/80 hover:bg-[#EDE9FE]',
-      tintBorder: 'border-[#DDD6FE]',
-      activeBg: 'bg-[#EDE9FE]',
-      activeBorder: 'border-[#7C3AED]',
-      activeText: 'text-[#6D28D9]',
-      iconColor: 'text-[#7C3AED]',
-    },
-    {
-      key: 'letter-hunt',
-      kind: 'game',
-      targetGame: 'letter-hunt',
-      label: 'Chasse Lettres',
-      dockLabel: 'Chasse',
-      shortLabel: 'Chasse',
-      sublabel: 'Écouter & trouver',
-      icon: Gamepad2,
-      tintBg: 'bg-[#EEF2FF]/75 hover:bg-[#EEF2FF]',
-      tintBorder: 'border-[#C7D2FE]',
-      activeBg: 'bg-[#E0E7FF]',
-      activeBorder: 'border-[#4F46E5]',
-      activeText: 'text-[#4338CA]',
-      iconColor: 'text-[#4F46E5]',
-    },
-    {
-      key: 'calligraphy',
-      kind: 'game',
-      targetGame: 'calligraphy',
-      label: 'Tracer',
-      dockLabel: 'Tracer',
-      shortLabel: 'Tracer',
-      sublabel: 'Calligraphie',
-      icon: PenTool,
-      tintBg: 'bg-[#FFFBEB]/80 hover:bg-[#FEF3C7]/70',
-      tintBorder: 'border-[#FDE68A]',
-      activeBg: 'bg-[#FEF3C7]',
-      activeBorder: 'border-[#D97706]',
-      activeText: 'text-[#B45309]',
-      iconColor: 'text-[#D97706]',
-    },
-  ];
+  return resolveCurriculumNavEntries(curriculum, activeAlphabetCount, placement).map(toNavItem);
 }
 
 export function isPedagogicalNavItemActive(
   item: PedagogicalNavItem,
   activeSection: AppSection,
-  activeGame: GameId | null
+  activeGame: GameId | null,
+  allItems?: readonly PedagogicalNavItem[]
 ): boolean {
   if (item.kind === 'game') {
     return activeGame === item.targetGame;
   }
   if (item.targetSection === 'games') {
-    return (
-      activeSection === 'games' &&
-      activeGame !== 'letter-hunt' &&
-      activeGame !== 'calligraphy'
-    );
+    if (activeSection !== 'games') return false;
+    if (activeGame === null) return true;
+    const pinnedGames = allItems
+      ? new Set(
+          allItems
+            .filter((entry) => entry.kind === 'game' && entry.targetGame)
+            .map((entry) => entry.targetGame!)
+        )
+      : new Set<GameId>(['letter-hunt', 'calligraphy']);
+    return !pinnedGames.has(activeGame);
   }
   return activeGame === null && activeSection === item.targetSection;
+}
+
+function getCardGridClass(count: number): string {
+  if (count <= 4) {
+    return 'grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5';
+  }
+  if (count === 5) {
+    return 'grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-2.5';
+  }
+  if (count === 6) {
+    return 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-2.5';
+  }
+  if (count === 7) {
+    return 'grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 sm:gap-2.5';
+  }
+  return 'grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-2.5';
 }
 
 interface BottomPedagogicalNavProps {
@@ -244,7 +256,10 @@ interface BottomPedagogicalNavProps {
   activeSection: AppSection;
   activeGame: GameId | null;
   onNavigate: (section: AppSection) => void;
-  onStartGame: (game: GameId) => void;
+  onStartGame: (
+    game: GameId,
+    options?: { letterId?: string; chapter?: number | 'all' }
+  ) => void;
 }
 
 export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
@@ -260,14 +275,18 @@ export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
     [activeCurriculum]
   );
 
+  const placement = variant === 'cards' ? 'home' : 'dock';
   const items = useMemo(
-    () => buildPedagogicalNavItems(activeAlphabetCount),
-    [activeAlphabetCount]
+    () => buildPedagogicalNavItems(activeAlphabetCount, activeCurriculum, placement),
+    [activeAlphabetCount, activeCurriculum, placement]
   );
 
   const handleSelect = (item: PedagogicalNavItem) => {
     if (item.kind === 'game' && item.targetGame) {
-      onStartGame(item.targetGame);
+      onStartGame(
+        item.targetGame,
+        item.targetChapter !== undefined ? { chapter: item.targetChapter } : undefined
+      );
     } else if (item.targetSection) {
       onNavigate(item.targetSection);
     }
@@ -276,13 +295,14 @@ export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
   if (variant === 'cards') {
     return (
       <nav aria-label="Navigation pédagogique" className="shrink-0">
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-2.5">
+        <div className={getCardGridClass(items.length)}>
           {items.map((item) => {
             const Icon = item.icon;
             const isActive = isPedagogicalNavItemActive(
               item,
               activeSection,
-              activeGame
+              activeGame,
+              items
             );
             return (
               <button
@@ -323,7 +343,8 @@ export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
           const isActive = isPedagogicalNavItemActive(
             item,
             activeSection,
-            activeGame
+            activeGame,
+            items
           );
           return (
             <button

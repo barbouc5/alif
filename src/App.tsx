@@ -278,11 +278,14 @@ const AppShell: React.FC = () => {
         ) : section === 'home' ? (
           <HomeView
             onNavigate={handleNavigate}
-            onStartGame={(g) => handleStartGame(g)}
+            onStartGame={handleStartGame}
             onOpenSettings={() => setIsSettingsOpen(true)}
           />
         ) : section === 'games' ? (
-          <MiniGamesHub onStartGame={handleStartGame} />
+          <MiniGamesHub
+            onStartGame={handleStartGame}
+            onNavigate={handleNavigate}
+          />
         ) : section === 'alphabet' ? (
           <AlphabetExplorer
             onPracticeTrace={(letterId) => handleStartGame('calligraphy', { letterId })}
@@ -304,7 +307,7 @@ const AppShell: React.FC = () => {
           activeSection={section}
           activeGame={activeGame}
           onNavigate={handleNavigate}
-          onStartGame={(g) => handleStartGame(g)}
+          onStartGame={handleStartGame}
         />
       )}
 

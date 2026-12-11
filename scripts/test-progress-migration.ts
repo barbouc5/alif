@@ -624,21 +624,22 @@ runTest('12B.9 Privacy: [AlifProgress] logs never contain user mastered letters 
 // ---------------------------------------------------------------------------
 // 12C — Multi-level isolation (1P -> 2P -> 1P) using test-only 2P fixture
 // ---------------------------------------------------------------------------
-runTest('12C.1 Production registry has ONLY 1P active (no fake 2P–8P curricula in prod)', () => {
+runTest('12C.1 Production registry has 1P and 2P active (no fake 3P–8P curricula in prod)', () => {
   const keys = Object.keys(DEFAULT_CURRICULUM_SOURCES);
-  assertDeepEqual(keys, ['1P'], 'Production registry must only declare 1P');
+  assertDeepEqual(keys, ['1P', '2P'], 'Production registry must declare 1P and 2P');
   assert(curriculumManager.hasCurriculum('1P') === true, '1P active in prod');
-  assert(curriculumManager.hasCurriculum('2P') === false, '2P must NOT be active in prod');
+  assert(curriculumManager.hasCurriculum('2P') === true, '2P active in prod');
+  assert(curriculumManager.hasCurriculum('3P') === false, '3P must NOT be active in prod');
 });
 
-runTest('12C.2 Switching to unavailable 2P in prod manager is rejected cleanly without mutating state', () => {
+runTest('12C.2 Switching to unavailable 3P in prod manager is rejected cleanly without mutating state', () => {
   const storage = createMemoryStorage();
   const initial = loadOrMigrateProgress(storage, curriculumManager).stored;
 
   const { result, warns } = captureConsoleLogs(() =>
-    applySetSchoolLevel(initial, '2P', curriculumManager)
+    applySetSchoolLevel(initial, '3P', curriculumManager)
   );
-  assert(result.accepted === false, 'Switch to inactive 2P must be rejected');
+  assert(result.accepted === false, 'Switch to inactive 3P must be rejected');
   assert(result.next === initial, 'State reference must remain unchanged');
   assert(
     warns.some((w) => w.includes('[AlifProgress]') && w.includes('REJECTED_LEVEL_SWITCH')),
@@ -646,10 +647,10 @@ runTest('12C.2 Switching to unavailable 2P in prod manager is rejected cleanly w
   );
 });
 
-runTest('12C.3 Stored v2 with schoolLevelId="2P" falls back safely to 1P in prod WITHOUT mutating stored preference', () => {
-  const v2With2p: StoredProgressV2 = {
+runTest('12C.3 Stored v2 with schoolLevelId="3P" falls back safely to 1P in prod WITHOUT mutating stored preference', () => {
+  const v2With3p: StoredProgressV2 = {
     schemaVersion: 2,
-    schoolLevelId: '2P',
+    schoolLevelId: '3P',
     stars: 40,
     totalEarnedStars: 40,
     streak: 3,
@@ -659,11 +660,11 @@ runTest('12C.3 Stored v2 with schoolLevelId="2P" falls back safely to 1P in prod
     soundEnabled: true,
     byLevel: {
       '1P': { masteredLetterIds: ['alif', 'ba'], numbersLevel: 'level-20' },
-      '2P': { masteredLetterIds: ['jim'], numbersLevel: 'level-10' },
+      '3P': { masteredLetterIds: ['jim'], numbersLevel: 'level-10' },
     },
   };
   const storage = createMemoryStorage({
-    [PROGRESS_STORAGE_KEY_V2]: JSON.stringify(v2With2p),
+    [PROGRESS_STORAGE_KEY_V2]: JSON.stringify(v2With3p),
   });
 
   const { result, warns } = captureConsoleLogs(() =>
@@ -673,11 +674,11 @@ runTest('12C.3 Stored v2 with schoolLevelId="2P" falls back safely to 1P in prod
   assert(result.status === 'loaded-v2', `Expected loaded-v2, got ${result.status}`);
   assert(result.activeSchoolLevelId === '1P', 'Active level must fall back to 1P');
   assert(result.usedLevelFallback === true, 'usedLevelFallback must be true');
-  assert(result.stored.schoolLevelId === '2P', 'Stored preference "2P" MUST NOT be overwritten');
+  assert(result.stored.schoolLevelId === '3P', 'Stored preference "3P" MUST NOT be overwritten');
   assertDeepEqual(
-    result.stored.byLevel['2P']?.masteredLetterIds,
+    result.stored.byLevel['3P']?.masteredLetterIds,
     ['jim'],
-    'Stored 2P progress preserved untouched'
+    'Stored 3P progress preserved untouched'
   );
   assert(
     warns.some((w) => w.includes('[AlifProgress]') && w.includes('LEVEL_FALLBACK')),
@@ -892,15 +893,23 @@ runTest('12D.1 React provider integration: ProgressProvider -> CurriculumProvide
   assert(caseB.observed.letters === 'qaf,kaf', 'Projected letters come from 2P bucket');
   assert(caseB.observed.numbersLevel === 'level-20', 'Projected numbersLevel comes from 2P bucket');
 
-  // Case C: v2 on 2P with production 1P-only manager -> both fallback consistently to 1P, stored preference kept
-  const storageC = createMemoryStorage({ [PROGRESS_STORAGE_KEY_V2]: JSON.stringify(v2On2p) });
+  // Case C: v2 on unavailable 3P with production manager -> both fallback consistently to 1P, stored preference kept
+  const v2On3p: StoredProgressV2 = {
+    ...v2On2p,
+    schoolLevelId: '3P',
+    byLevel: {
+      '1P': { masteredLetterIds: ['alif'], numbersLevel: 'level-10' },
+      '3P': { masteredLetterIds: ['qaf', 'kaf'], numbersLevel: 'level-20' },
+    },
+  };
+  const storageC = createMemoryStorage({ [PROGRESS_STORAGE_KEY_V2]: JSON.stringify(v2On3p) });
   const { result: caseC } = captureConsoleLogs(() => renderCase(storageC, curriculumManager));
   assert(caseC.html.includes('1P|1P'), `Expected fallback 1P|1P, got ${caseC.html}`);
   assert(
     caseC.observed.progressLevel === '1P' && caseC.observed.curriculumLevel === '1P',
     'Both fell back to 1P'
   );
-  assert(caseC.observed.storedLevel === '2P', 'Stored preference 2P preserved');
+  assert(caseC.observed.storedLevel === '3P', 'Stored preference 3P preserved');
   assert(caseC.observed.letters === 'alif', 'Fallback displays 1P bucket safely');
 });
 

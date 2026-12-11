@@ -257,9 +257,9 @@ console.log('\n=== ALIF-CURRICULUM-08 — Suite de qualification du paramétrage
 // ---------------------------------------------------------------------------
 // A. Paramètres (Scénarios 1 à 7)
 // ---------------------------------------------------------------------------
-test('A.1-4 Production registry exposes 1P active and 2P..8P disabled ("À venir") with zero fake JSONs', () => {
+test('A.1-4 Production registry exposes 1P & 2P active and 3P..8P disabled ("À venir") with zero fake JSONs', () => {
   const publishedKeys = Object.keys(DEFAULT_CURRICULUM_SOURCES);
-  assertEqual(publishedKeys.length, 1, 'Production registry must only publish 1P');
+  assertEqual(publishedKeys.join(','), '1P,2P', 'Production registry must publish 1P and 2P');
   assertEqual(publishedKeys[0], '1P', 'Published default level must be 1P');
 
   const options = buildSchoolLevelOptions(curriculumManager.listCurricula());
@@ -267,8 +267,11 @@ test('A.1-4 Production registry exposes 1P active and 2P..8P disabled ("À venir
   assertEqual(options[0].levelId, '1P', 'First level must be 1P');
   assertEqual(options[0].selectable, true, '1P must be selectable');
   assertEqual(options[0].status, 'active', '1P must have status active');
+  assertEqual(options[1].levelId, '2P', 'Second level must be 2P');
+  assertEqual(options[1].selectable, true, '2P must be selectable');
+  assertEqual(options[1].status, 'active', '2P must have status active');
 
-  for (const opt of options.slice(1)) {
+  for (const opt of options.slice(2)) {
     assertEqual(opt.selectable, false, `${opt.levelId} must NOT be selectable in production`);
     assertEqual(opt.status, 'coming-soon', `${opt.levelId} must have status coming-soon`);
   }
@@ -286,21 +289,21 @@ test('A.1-4 Production registry exposes 1P active and 2P..8P disabled ("À venir
   assert(homeHtml.includes('bottom-dunes.webp'), 'HomeView must preserve the dunes backdrop');
   assert(homeHtml.includes('hero-backdrop.webp'), 'HomeView must preserve the hero palms backdrop');
 
-  // SettingsPanel renders Niveau scolaire section with 1P active & 2P..8P disabled "À venir"
+  // SettingsPanel renders Niveau scolaire section with 1P & 2P active and 3P..8P disabled "À venir"
   assert(settingsHtml.includes('Niveau scolaire'), 'SettingsPanel must display "Niveau scolaire" section');
   assert(settingsHtml.includes('1P · Primaire 1P'), 'SettingsPanel must show active 1P badge');
   assert(settingsHtml.includes('aria-pressed="true"'), 'Active 1P button must have aria-pressed="true"');
   const comingSoonButtons = settingsHtml.match(/>À venir</g) ?? [];
-  assertEqual(comingSoonButtons.length, 7, 'SettingsPanel must show exactly 7 "À venir" levels (2P..8P)');
+  assertEqual(comingSoonButtons.length, 6, 'SettingsPanel must show exactly 6 "À venir" levels (3P..8P)');
   const disabledButtons = settingsHtml.match(/disabled=""/g) ?? [];
-  assert(disabledButtons.length >= 7, 'All 7 unavailable school levels must be disabled');
+  assert(disabledButtons.length >= 6, 'All 6 unavailable school levels must be disabled');
 });
 
 test('A.5-6 Unavailable level selection is rejected and selecting already-active level is a strict no-op', () => {
   const initial = createDefaultStoredProgressV2('1P');
-  const rejected2P = applySetSchoolLevel(initial, '2P', curriculumManager);
-  assertEqual(rejected2P.accepted, false, 'Selecting unavailable 2P must be rejected');
-  assert(rejected2P.next === initial, 'Rejected switch must not mutate state');
+  const rejected3P = applySetSchoolLevel(initial, '3P', curriculumManager);
+  assertEqual(rejected3P.accepted, false, 'Selecting unavailable 3P must be rejected');
+  assert(rejected3P.next === initial, 'Rejected switch must not mutate state');
 
   const rejectedUnknown = applySetSchoolLevel(initial, '9P', curriculumManager);
   assertEqual(rejectedUnknown.accepted, false, 'Selecting unknown 9P must be rejected');

@@ -5,6 +5,7 @@
     "programId": "alif-1p",
     "version": "1.0.0",
     "languageId": "ar",
+    "cycleId": "cycle-1",
     "defaultDisciplineId": "arabic-language",
     "code": "1P",
     "labelFr": "Primaire 1P",
@@ -13,6 +14,242 @@
     "descriptionFr": "Découverte de l'alphabet arabe, des voyelles courtes, des premiers mots, des chiffres de 0 à 20 et de la prononciation.",
     "status": "active"
   },
+  "objectives": [
+    {
+      "id": "obj-1p-alphabet",
+      "titleFr": "Découvrir les 28 lettres de l'alphabet arabe",
+      "descriptionFr": "Reconnaître le nom, la forme isolée et le son de chaque lettre arabe.",
+      "perReference": "PER Cycle 1 · L1 11-12 (adaptation arabe Alif)"
+    },
+    {
+      "id": "obj-1p-phonology",
+      "titleFr": "Associer sons, voyelles courtes et lettres",
+      "descriptionFr": "Écouter une lettre ou une syllabe simple et l'identifier parmi plusieurs choix.",
+      "perReference": "PER Cycle 1 · L1 13-14 (adaptation arabe Alif)"
+    },
+    {
+      "id": "obj-1p-first-words",
+      "titleFr": "Découvrir un premier vocabulaire illustré et sonorisé",
+      "descriptionFr": "Associer des mots arabes du quotidien à leur image et assembler des mots simples.",
+      "perReference": "PER Cycle 1 · L1 11-14 (adaptation arabe Alif)"
+    },
+    {
+      "id": "obj-1p-writing",
+      "titleFr": "S'initier au tracé des lettres arabes",
+      "descriptionFr": "Tracer une lettre guidée sur l'ardoise et compléter un mot illustré.",
+      "perReference": "PER Cycle 1 · L1 15-16 (adaptation arabe Alif)"
+    },
+    {
+      "id": "obj-1p-numbers",
+      "titleFr": "Découvrir les chiffres arabes de 0 à 10 puis jusqu'à 20",
+      "descriptionFr": "Associer une quantité illustrée à son écriture chiffrée et à son nom en arabe.",
+      "perReference": "PER Cycle 1 · MSN 12 (adaptation arabe Alif)"
+    }
+  ],
+  "competencies": [
+    {
+      "id": "comp-1p-letters-discovery",
+      "labelFr": "Identifier et écouter les 28 lettres arabes dans l'abécédaire",
+      "objectiveId": "obj-1p-alphabet",
+      "activityIds": ["alphabet", "alphabet-order"],
+      "implemented": true
+    },
+    {
+      "id": "comp-1p-letter-sound-match",
+      "labelFr": "Reconnaître une lettre ou une voyelle courte à l'écoute",
+      "objectiveId": "obj-1p-phonology",
+      "activityIds": ["letter-hunt", "vocal"],
+      "implemented": true
+    },
+    {
+      "id": "comp-1p-vocab-discovery",
+      "labelFr": "Associer des mots arabes simples à leurs illustrations et sons",
+      "objectiveId": "obj-1p-first-words",
+      "activityIds": ["word-builder", "memory", "treasure-chest", "draw-animals"],
+      "implemented": true
+    },
+    {
+      "id": "comp-1p-letter-tracing",
+      "labelFr": "Reproduire le tracé d'une lettre et compléter un mot sur l'ardoise",
+      "objectiveId": "obj-1p-writing",
+      "activityIds": ["calligraphy", "draw-missing-letter"],
+      "implemented": true
+    },
+    {
+      "id": "comp-1p-counting-0-20",
+      "labelFr": "Dénombrer une collection de 0 à 10 puis jusqu'à 20 en arabe",
+      "objectiveId": "obj-1p-numbers",
+      "activityIds": ["numbers"],
+      "implemented": true
+    }
+  ],
+  "homePresentation": {
+    "heroTitleFr": "Apprends l’arabe en t’amusant !",
+    "primaryCtaLabelFr": "Jouer maintenant",
+    "primaryCtaTarget": {
+      "kind": "game",
+      "gameId": "letter-hunt"
+    },
+    "secondaryCtaLabelFr": "Tous les jeux",
+    "secondaryCtaTarget": {
+      "kind": "section",
+      "section": "games"
+    }
+  },
+  "themes": [
+    {
+      "id": "home",
+      "titleFr": "Accueil",
+      "dockLabelFr": "Accueil",
+      "shortLabelFr": "Accueil",
+      "descriptionFr": "Page principale",
+      "icon": "home",
+      "tone": "slate",
+      "order": 0,
+      "activityIds": [],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "section",
+        "section": "home"
+      }
+    },
+    {
+      "id": "alphabet",
+      "titleFr": "Abécédaire",
+      "dockLabelFr": "Abécédaire",
+      "shortLabelFr": "Lettres",
+      "descriptionFr": "{{alphabetCount}} lettres",
+      "icon": "book-open",
+      "tone": "sky",
+      "order": 1,
+      "activityIds": ["alphabet"],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "section",
+        "section": "alphabet"
+      }
+    },
+    {
+      "id": "numbers",
+      "titleFr": "Les chiffres",
+      "dockLabelFr": "Chiffres",
+      "shortLabelFr": "Chiffres",
+      "descriptionFr": "Compter en arabe",
+      "icon": "numbers-blocks",
+      "tone": "amber",
+      "order": 2,
+      "activityIds": ["numbers"],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "section",
+        "section": "numbers"
+      }
+    },
+    {
+      "id": "draw",
+      "titleFr": "Dessiner",
+      "dockLabelFr": "Dessiner",
+      "shortLabelFr": "Dessin",
+      "descriptionFr": "Ardoise libre",
+      "icon": "palette",
+      "tone": "emerald",
+      "order": 3,
+      "activityIds": ["draw-animals"],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "section",
+        "section": "draw"
+      }
+    },
+    {
+      "id": "vocal",
+      "titleFr": "Test Vocal",
+      "dockLabelFr": "Test Vocal",
+      "shortLabelFr": "Micro",
+      "descriptionFr": "Parler au micro",
+      "icon": "mic",
+      "tone": "rose",
+      "order": 4,
+      "activityIds": ["vocal"],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "section",
+        "section": "vocal"
+      }
+    },
+    {
+      "id": "games",
+      "titleFr": "Mini-jeux",
+      "dockLabelFr": "Mini-jeux",
+      "shortLabelFr": "Jeux",
+      "descriptionFr": "Tous les jeux",
+      "icon": "sparkles",
+      "tone": "violet",
+      "order": 5,
+      "activityIds": [
+        "letter-hunt",
+        "word-builder",
+        "calligraphy",
+        "draw-missing-letter",
+        "memory",
+        "alphabet-order",
+        "treasure-chest"
+      ],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "section",
+        "section": "games"
+      }
+    },
+    {
+      "id": "letter-hunt",
+      "titleFr": "Chasse Lettres",
+      "dockLabelFr": "Chasse",
+      "shortLabelFr": "Chasse",
+      "descriptionFr": "Écouter & trouver",
+      "icon": "gamepad",
+      "tone": "indigo",
+      "order": 6,
+      "activityIds": ["letter-hunt"],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "game",
+        "gameId": "letter-hunt"
+      }
+    },
+    {
+      "id": "calligraphy",
+      "titleFr": "Tracer",
+      "dockLabelFr": "Tracer",
+      "shortLabelFr": "Tracer",
+      "descriptionFr": "Calligraphie",
+      "icon": "pen-tool",
+      "tone": "amber",
+      "order": 7,
+      "activityIds": ["calligraphy"],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "game",
+        "gameId": "calligraphy"
+      }
+    }
+  ],
   "resourceRefs": {
     "alphabetRef": "src/curriculum/resources/ar/alphabet.json",
     "numbersRef": "src/curriculum/resources/ar/numbers.json",

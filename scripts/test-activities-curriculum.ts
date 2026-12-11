@@ -210,8 +210,8 @@ test('1. 1P curriculum passes structural, pedagogical, and engine validation (11
     `1P compatibility failed: ${compat.issues.map((i) => `${i.activityId}:${i.code}:${i.message}`).join('; ')}`
   );
   const publishedKeys = Object.keys(DEFAULT_CURRICULUM_SOURCES);
-  assertEqual(publishedKeys.length, 1, 'Only 1P may be published in DEFAULT_CURRICULUM_SOURCES');
-  assertEqual(publishedKeys[0], '1P', 'Published curriculum must strictly be 1P');
+  assertEqual(publishedKeys.join(','), '1P,2P', 'Published curricula in DEFAULT_CURRICULUM_SOURCES must be 1P and 2P');
+  assertEqual(publishedKeys[0], '1P', 'Default published curriculum must be 1P');
 });
 
 test('2. Exact 404 vs 408 letter-word association reconciliation (خُرُوف vs خَرُوف delta = 4 pairs)', () => {
