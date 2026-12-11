@@ -29,7 +29,9 @@ import {
   CurriculumProvider,
   DEFAULT_ACTIVE_LANGUAGE,
   DEFAULT_APPLICATION_CONFIG,
+  useCurriculum,
 } from '../src/curriculum/CurriculumContext.tsx';
+import { arabicLanguageAdapter } from '../src/curriculum/languages/ar/arabicLanguageAdapter.ts';
 import {
   DEFAULT_CURRICULUM_SOURCES,
   createCurriculumManager,
@@ -637,19 +639,22 @@ test('6. All 11 activities render cleanly under Arabic 1P with zero network & ze
 
   assertEqual(storageTracker.writes, 0, 'zero storage mutations during SSR rendering of all 11 activities');
 
-  // Verify linguisticAdapter consumption in refactored pedagogical components
+  // Verify direct non-null linguisticAdapter consumption in refactored pedagogical components
   const adapterConsumers: Array<[string, string]> = [
     ['src/components/AlphabetExplorer.tsx', 'linguisticAdapter.segmentWord'],
     ['src/components/DrawAnimalsView.tsx', 'linguisticAdapter.segmentWord'],
-    ['src/components/games/LetterHuntGame.tsx', 'linguisticAdapter?.normalizeSearchKey'],
-    ['src/components/games/WordBuilderGame.tsx', 'linguisticAdapter?.extractBaseUnits'],
-    ['src/components/games/DrawMissingLetterGame.tsx', 'linguisticAdapter?.buildMissingUnitGap'],
+    ['src/components/games/LetterHuntGame.tsx', 'const { normalizeSearchKey } = linguisticAdapter'],
+    ['src/components/games/WordBuilderGame.tsx', 'const { extractBaseUnits } = linguisticAdapter'],
+    [
+      'src/components/games/DrawMissingLetterGame.tsx',
+      'const { normalizeSearchKey, buildMissingUnitGap } = linguisticAdapter',
+    ],
   ];
   for (const [relPath, expectedToken] of adapterConsumers) {
     const content = fs.readFileSync(path.resolve(process.cwd(), relPath), 'utf8');
     assert(
       content.includes(expectedToken),
-      `${relPath} consumes ${expectedToken} from CurriculumContext`
+      `${relPath} consumes ${expectedToken} directly from CurriculumContext`
     );
   }
 });
@@ -702,8 +707,216 @@ test('7. Zero stray hardcoded Arabic UI constants, .font-arabic CSS preserved, h
   assertEqual(lexicalCatalog.stats.totalLetterAssociations, 408, '408 letter associations preserved');
 });
 
+// ---------------------------------------------------------------------------
+// 8. Centralized CurriculumProvider guard blocks incompatible/unsupported languages
+// ---------------------------------------------------------------------------
+test('8. CurriculumProvider blocks unsupported language & incompatible script with explicit diagnostic, zero activities rendered, zero fallback, zero storage writes', () => {
+  const UNSUPPORTED_LANG_FIXTURE: ValidatedLanguageConfig = {
+    ...DEFAULT_ACTIVE_LANGUAGE,
+    id: 'en',
+    nativeName: 'English',
+    script: 'Latn',
+    readingDirection: 'ltr',
+    writingDirection: 'ltr',
+  };
+
+  const INCOMPATIBLE_AR_SCRIPT_FIXTURE: ValidatedLanguageConfig = {
+    ...DEFAULT_ACTIVE_LANGUAGE,
+    id: 'ar',
+    script: 'Latn',
+  };
+
+  const capturedErrors: string[] = [];
+  const origError = console.error;
+  console.error = (...args: unknown[]) => {
+    capturedErrors.push(args.map(String).join(' '));
+  };
+
+  const storageTracker = createInMemoryStorage();
+  let childRenderCount = 0;
+
+  const GuardedChildProbe: React.FC<{ label: string }> = ({ label }) => {
+    childRenderCount += 1;
+    const ctx = useCurriculum();
+    // If CurriculumProvider ever leaked through on an incompatible config, this would run
+    const probeUnits = ctx.linguisticAdapter.extractBaseUnits('أَسَد');
+    return React.createElement('div', { 'data-probe': label }, probeUnits.join(','));
+  };
+
+  try {
+    // (a) Unsupported language ("en" / Latn) -> ZERO activities rendered
+    const enHtml = renderToStaticMarkup(
+      React.createElement(ProgressProvider, {
+        storage: storageTracker.adapter,
+        children: React.createElement(CurriculumProvider, {
+          levelId: '1P',
+          languageConfig: UNSUPPORTED_LANG_FIXTURE,
+          children: React.createElement(
+            React.Fragment,
+            null,
+            React.createElement(GuardedChildProbe, { label: 'en-probe' }),
+            React.createElement(AlphabetExplorer, { onPracticeTrace: noop }),
+            React.createElement(WordBuilderGame, { onBack: noop }),
+            React.createElement(DrawMissingLetterGame, { onBack: noop }),
+            React.createElement(LetterHuntGame, { initialChapter: 1, onBack: noop }),
+            React.createElement(DrawAnimalsView)
+          ),
+        }),
+      })
+    );
+
+    assertEqual(childRenderCount, 0, 'unsupported language MUST NOT render any child or activity');
+    assert(
+      enHtml.includes('role="alert"') && enHtml.includes('data-testid="unsupported-language-guard"'),
+      'unsupported language renders centralized alert guard'
+    );
+    assert(
+      enHtml.includes('Langue non prise en charge'),
+      'unsupported language displays clear user-facing error heading'
+    );
+    assert(
+      !enHtml.includes('data-probe="en-probe"') && !enHtml.includes('Voyelles (touche pour écouter)'),
+      'unsupported language HTML contains zero activity content'
+    );
+
+    // (b) Arabic with incompatible script ("ar" / Latn) -> ZERO activities rendered
+    const badScriptHtml = renderToStaticMarkup(
+      React.createElement(ProgressProvider, {
+        storage: storageTracker.adapter,
+        children: React.createElement(CurriculumProvider, {
+          levelId: '1P',
+          languageConfig: INCOMPATIBLE_AR_SCRIPT_FIXTURE,
+          children: React.createElement(
+            React.Fragment,
+            null,
+            React.createElement(GuardedChildProbe, { label: 'ar-latn-probe' }),
+            React.createElement(AlphabetExplorer, { onPracticeTrace: noop }),
+            React.createElement(WordBuilderGame, { onBack: noop })
+          ),
+        }),
+      })
+    );
+
+    assertEqual(childRenderCount, 0, 'incompatible script MUST NOT render any child or activity');
+    assert(
+      badScriptHtml.includes('role="alert"') &&
+        badScriptHtml.includes('data-testid="unsupported-language-guard"'),
+      'incompatible script renders centralized alert guard'
+    );
+    assert(
+      badScriptHtml.includes('Latn') && !badScriptHtml.includes('data-probe="ar-latn-probe"'),
+      'incompatible script shows script diagnostic and renders zero activity content'
+    );
+
+    // (c) Compatible Arabic config renders children normally with non-null adapter
+    const okHtml = renderToStaticMarkup(
+      React.createElement(ProgressProvider, {
+        storage: storageTracker.adapter,
+        children: React.createElement(CurriculumProvider, {
+          levelId: '1P',
+          children: React.createElement(GuardedChildProbe, { label: 'ar-ok-probe' }),
+        }),
+      })
+    );
+    assertEqual(childRenderCount, 1, 'compatible Arabic config renders child normally');
+    assert(okHtml.includes('data-probe="ar-ok-probe"'), 'compatible Arabic probe rendered');
+    assert(okHtml.includes('أ,س,د'), 'compatible Arabic adapter executed cleanly');
+  } finally {
+    console.error = origError;
+  }
+
+  assertEqual(
+    capturedErrors.length,
+    2,
+    'both incompatible renders emitted explicit diagnostics via console.error'
+  );
+  assert(
+    capturedErrors[0].includes('[AlifLanguage]') && capturedErrors[0].includes('en'),
+    'unsupported language diagnostic preserved'
+  );
+  assert(
+    capturedErrors[1].includes('[AlifLanguage]') && capturedErrors[1].includes('Latn'),
+    'incompatible script diagnostic preserved'
+  );
+  assertEqual(storageTracker.writes, 0, 'incompatible renders perform zero storage writes');
+});
+
+// ---------------------------------------------------------------------------
+// 9. Guaranteed non-null LinguisticAdapter contract & zero redundant component fallbacks
+// ---------------------------------------------------------------------------
+test('9. Consumers always receive non-null LinguisticAdapter & zero redundant Arabic fallbacks remain in src/components', () => {
+  // Check both provided context and default context (outside provider) expose guaranteed non-null adapter
+  const observed: {
+    inside: ReturnType<typeof useCurriculum> | null;
+    outside: ReturnType<typeof useCurriculum> | null;
+  } = { inside: null, outside: null };
+
+  const InsideProbe: React.FC = () => {
+    observed.inside = useCurriculum();
+    return React.createElement('span', null, observed.inside.linguisticAdapter.id);
+  };
+  const OutsideProbe: React.FC = () => {
+    observed.outside = useCurriculum();
+    return React.createElement('span', null, observed.outside.linguisticAdapter.id);
+  };
+
+  renderToStaticMarkup(
+    React.createElement(CurriculumProvider, {
+      levelId: '1P',
+      children: React.createElement(InsideProbe),
+    })
+  );
+  renderToStaticMarkup(React.createElement(OutsideProbe));
+
+  assert(observed.inside !== null && observed.outside !== null, 'both context probes executed');
+  assert(
+    observed.inside.linguisticAdapter === arabicLanguageAdapter &&
+      observed.inside.languageResolution.supported === true,
+    'inside CurriculumProvider guarantees non-null arabicLanguageAdapter'
+  );
+  assert(
+    observed.outside.linguisticAdapter === arabicLanguageAdapter &&
+      observed.outside.languageResolution.supported === true,
+    'default CurriculumContext also guarantees non-null arabicLanguageAdapter'
+  );
+
+  // Static audit: ZERO redundant linguisticAdapter?. / ternary fallbacks or direct Arabic helper imports in src/components
+  const root = process.cwd();
+  const componentFiles = collectFilesRecursive(path.join(root, 'src/components'), ['.ts', '.tsx']);
+  const forbiddenFallbackPatterns: Array<[string, RegExp]> = [
+    ['optional-chained linguisticAdapter?.', /linguisticAdapter\?\./],
+    ['conditional linguisticAdapter ? fallback', /linguisticAdapter\s*\?/],
+    ['direct splitArabicWordForHighlight in component', /\bsplitArabicWordForHighlight\b/],
+    ['direct extractBaseArabicLetters in component', /\bextractBaseArabicLetters\b/],
+    ['direct normalizeArabicKey in component', /\bnormalizeArabicKey\b/],
+    ['direct buildMissingLetterGap in component', /\bbuildMissingLetterGap\b/],
+  ];
+
+  for (const filePath of componentFiles) {
+    const content = fs.readFileSync(filePath, 'utf8');
+    const rel = path.relative(root, filePath);
+    for (const [label, regex] of forbiddenFallbackPatterns) {
+      assert(!regex.test(content), `No ${label} allowed in ${rel}`);
+    }
+  }
+
+  // Verify historical re-exports in alifWordBank.ts are strictly preserved for other services
+  const wordBankSrc = fs.readFileSync(path.join(root, 'src/utils/alifWordBank.ts'), 'utf8');
+  for (const sym of [
+    'splitArabicWordForHighlight',
+    'extractBaseArabicLetters',
+    'normalizeArabicKey',
+    'buildMissingLetterGap',
+  ]) {
+    assert(
+      wordBankSrc.includes(sym),
+      `alifWordBank.ts preserves historical re-export "${sym}" for non-UI services`
+    );
+  }
+});
+
 // Restore fetch & guarantee zero network calls
 globalThis.fetch = originalFetch;
 assertEqual(fetchCalls, 0, 'zero network calls throughout entire LANGUAGE-02 test suite');
 
-console.log(`\nALL ${passed}/${passed} LANGUAGE-02 CONFIG CONSUMPTION TESTS PASSED.`);
+console.log(`\nALL ${passed}/${passed} LANGUAGE-02 & LANGUAGE-02-FIX TESTS PASSED.`);

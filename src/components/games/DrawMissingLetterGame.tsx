@@ -26,10 +26,8 @@ import { AudioManifest } from '../../utils/audioInventory';
 import { AudioMode, useAudioConfig } from '../../utils/audioModeConfig';
 import {
   AlifWordEntry,
-  buildMissingLetterGap,
   entryHasAudio,
   getLocalMp3WordsForLetter,
-  normalizeArabicKey,
 } from '../../utils/alifWordBank';
 import { requestLetterEnrichment } from '../../utils/dynamicEnrichmentService';
 import {
@@ -69,8 +67,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
   const { activeCurriculum, activeLanguage, linguisticAdapter } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
   const writingDir = activeLanguage.writingDirection;
-  const normalizeSearchKey = linguisticAdapter?.normalizeSearchKey ?? normalizeArabicKey;
-  const buildMissingUnitGap = linguisticAdapter?.buildMissingUnitGap ?? buildMissingLetterGap;
+  const { normalizeSearchKey, buildMissingUnitGap } = linguisticAdapter;
   const audioConfig = useAudioConfig();
 
   const config = useMemo(

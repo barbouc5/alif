@@ -21,7 +21,6 @@ import {
   AlifWordEntry,
   entryHasAudio,
   getLocalMp3WordsForLetter,
-  splitArabicWordForHighlight,
 } from '../utils/alifWordBank';
 import {
   requestCloseLiveSession,
@@ -295,10 +294,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
   };
 
   const wordParts = useMemo(
-    () =>
-      linguisticAdapter
-        ? linguisticAdapter.segmentWord(activeWord.arabicWord, selectedLetter.letter)
-        : splitArabicWordForHighlight(activeWord.arabicWord, selectedLetter.letter),
+    () => linguisticAdapter.segmentWord(activeWord.arabicWord, selectedLetter.letter),
     [linguisticAdapter, activeWord.arabicWord, selectedLetter.letter]
   );
 

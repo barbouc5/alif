@@ -30,7 +30,6 @@ import {
   AlifWordEntry,
   entryHasAudio,
   getLocalMp3WordsForLetter,
-  splitArabicWordForHighlight,
 } from '../utils/alifWordBank';
 import { getLocalDottedOutlineForVisual } from '../utils/drawingOutlineShapes';
 import { requestLetterEnrichment } from '../utils/dynamicEnrichmentService';
@@ -247,10 +246,7 @@ export const DrawAnimalsView: React.FC = () => {
   const prevDrawingKeyRef = useRef<string>(drawingIdentityKey);
 
   const highlightedClusters = useMemo(
-    () =>
-      linguisticAdapter
-        ? linguisticAdapter.segmentWord(currentSuggestion.arabicWord, selectedLetter.letter)
-        : splitArabicWordForHighlight(currentSuggestion.arabicWord, selectedLetter.letter),
+    () => linguisticAdapter.segmentWord(currentSuggestion.arabicWord, selectedLetter.letter),
     [linguisticAdapter, currentSuggestion.arabicWord, selectedLetter.letter]
   );
 

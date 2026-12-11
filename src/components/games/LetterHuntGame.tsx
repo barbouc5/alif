@@ -21,7 +21,6 @@ import { useAudioConfig } from '../../utils/audioModeConfig';
 import {
   AlifWordEntry,
   getLocalMp3WordsForLetter,
-  normalizeArabicKey,
 } from '../../utils/alifWordBank';
 import type { LanguageCapabilities } from '../../curriculum/types';
 import { requestLetterEnrichment } from '../../utils/dynamicEnrichmentService';
@@ -83,7 +82,7 @@ function buildWordStageQuestion(
   manifest: AudioManifest | null,
   allowedLetters: readonly ArabicLetter[],
   choicesCount: number,
-  normalizeKey: (input: string) => string = normalizeArabicKey
+  normalizeKey: (input: string) => string
 ): RoundQuestion {
   const targetNorm = normalizeKey(wordEntry.arabicWord);
   const distractorLimit = Math.max(1, choicesCount - 1);
@@ -134,7 +133,7 @@ function buildQuestions(
   manifest: AudioManifest | null,
   config: ResolvedLetterHuntConfig,
   capabilities: Pick<LanguageCapabilities, 'shortVowelDiacritics' | 'contextualForms'>,
-  normalizeKey: (input: string) => string = normalizeArabicKey
+  normalizeKey: (input: string) => string
 ): RoundQuestion[] {
   const allowedLetters = config.letters;
   const totalRounds = config.questionsPerSession;
@@ -333,7 +332,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   const { activeCurriculum, activeLanguage, linguisticAdapter } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
-  const normalizeSearchKey = linguisticAdapter?.normalizeSearchKey ?? normalizeArabicKey;
+  const { normalizeSearchKey } = linguisticAdapter;
   const audioConfig = useAudioConfig();
 
   const config = useMemo(

@@ -27,7 +27,6 @@ import { AudioMode, useAudioConfig } from '../../utils/audioModeConfig';
 import {
   AlifWordEntry,
   entryHasAudio,
-  extractBaseArabicLetters,
   getAllVerifiedLocalWords,
 } from '../../utils/alifWordBank';
 import {
@@ -75,7 +74,7 @@ function shuffle<T>(arr: readonly T[]): T[] {
 
 function toBuilderItem(
   entry: AlifWordEntry,
-  extractBaseUnits: (word: string) => string[] = extractBaseArabicLetters
+  extractBaseUnits: (word: string) => string[]
 ): BuilderWordItem {
   return {
     entry,
@@ -87,7 +86,7 @@ function createWordDeck(
   manifest: AudioManifest | null,
   mode: AudioMode,
   config: ResolvedWordBuilderConfig,
-  extractBaseUnits: (word: string) => string[] = extractBaseArabicLetters
+  extractBaseUnits: (word: string) => string[]
 ): BuilderWordItem[] {
   if (config.allowedLexicalIds !== null) {
     const catalog = getUnifiedLexicalCatalog(manifest);
@@ -145,7 +144,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
   const writingDir = activeLanguage.writingDirection;
-  const extractBaseUnits = linguisticAdapter?.extractBaseUnits ?? extractBaseArabicLetters;
+  const { extractBaseUnits } = linguisticAdapter;
   const audioConfig = useAudioConfig();
 
   const config = useMemo(
