@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 1,
+  "packId": "shared-p1-visuals",
+  "lot": "P1",
+  "viewBox": "0 0 64 64",
+  "descriptionFr": "Catalogue partagé des 40 illustrations vectorielles SVG (64x64, fort contraste lisible sur tablette Fire 7 Kids) produites pour le lot P1, complété par la réutilisation explicite du pictogramme existant 'water' pour مَاء (zéro duplication visuelle).",
+  "reusedExistingPictograms": [
+    {
+      "lexicalId": "lex_maa_af0e4782",
+      "arabicText": "مَاء",
+      "translationFr": "Eau",
+      "existingPictogramId": "water",
+      "componentSource": "src/components/WordVisual.tsx"
+    }
+  ],
+  "visuals": [
+    {
+      "id": "vis_p1_umm",
+      "lexicalId": "lex_am_a5002e75",
+      "labelFr": "Maman",
+      "svgPath": "visuals/shared/vis_p1_umm.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#FCE7F3\"/><circle cx=\"32\" cy=\"15\" r=\"8\" fill=\"#7C2D12\"/><circle cx=\"32\" cy=\"27\" r=\"13\" fill=\"#7C2D12\"/><circle cx=\"32\" cy=\"29\" r=\"10.5\" fill=\"#FDBA74\" stroke=\"#9A3412\" stroke-width=\"2\"/><path d=\"M16 54 C16 42 48 42 48 54\" fill=\"#DB2777\" stroke=\"#9D174D\" stroke-width=\"2\"/><circle cx=\"28\" cy=\"28\" r=\"1.6\" fill=\"#0F172A\"/><circle cx=\"36\" cy=\"28\" r=\"1.6\" fill=\"#0F172A\"/><circle cx=\"25\" cy=\"31.5\" r=\"2\" fill=\"#F472B6\" opacity=\"0.65\"/><circle cx=\"39\" cy=\"31.5\" r=\"2\" fill=\"#F472B6\" opacity=\"0.65\"/><path d=\"M28 33 Q32 36.5 36 33\" fill=\"none\" stroke=\"#9A3412\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M50 18 C50 15.5 47 14.5 46 16.5 C45 14.5 42 15.5 42 18 C42 21 46 23.5 46 23.5 C46 23.5 50 21 50 18 Z\" fill=\"#EC4899\"/></svg>"
+    },
+    {
+      "id": "vis_p1_ab",
+      "lexicalId": "lex_ab_c2aa7fb4",
+      "labelFr": "Papa",
+      "svgPath": "visuals/shared/vis_p1_ab.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#E0F2FE\"/><path d=\"M20 26 C20 14 44 14 44 26\" fill=\"#334155\"/><circle cx=\"32\" cy=\"28\" r=\"11\" fill=\"#FDBA74\" stroke=\"#9A3412\" stroke-width=\"2\"/><path d=\"M22 21 C26 16 38 16 42 21 Z\" fill=\"#334155\"/><path d=\"M15 54 C15 41 49 41 49 54\" fill=\"#0369A1\" stroke=\"#0C4A6E\" stroke-width=\"2\"/><polygon points=\"32,42 28,48 36,48\" fill=\"#E0F2FE\"/><circle cx=\"28\" cy=\"27\" r=\"1.7\" fill=\"#0F172A\"/><circle cx=\"36\" cy=\"27\" r=\"1.7\" fill=\"#0F172A\"/><path d=\"M26 32 Q32 29.5 38 32\" fill=\"none\" stroke=\"#334155\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><path d=\"M28.5 34.5 Q32 37 35.5 34.5\" fill=\"none\" stroke=\"#9A3412\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "id": "vis_p1_akh",
+      "lexicalId": "lex_akh_c0aa7c8e",
+      "labelFr": "Frère",
+      "svgPath": "visuals/shared/vis_p1_akh.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#DCFCE7\"/><circle cx=\"32\" cy=\"29\" r=\"11\" fill=\"#FDBA74\" stroke=\"#9A3412\" stroke-width=\"2\"/><path d=\"M20 23 C22 14 42 14 44 23 Z\" fill=\"#EF4444\" stroke=\"#B91C1C\" stroke-width=\"2\"/><path d=\"M20 23 H48\" stroke=\"#B91C1C\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><path d=\"M16 54 C16 42 48 42 48 54\" fill=\"#16A34A\" stroke=\"#15803D\" stroke-width=\"2\"/><circle cx=\"28\" cy=\"29\" r=\"1.6\" fill=\"#0F172A\"/><circle cx=\"36\" cy=\"29\" r=\"1.6\" fill=\"#0F172A\"/><path d=\"M28 34 Q32 37.5 36 34\" fill=\"none\" stroke=\"#9A3412\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "id": "vis_p1_ukht",
+      "lexicalId": "lex_akht_184cd2c3",
+      "labelFr": "Sœur",
+      "svgPath": "visuals/shared/vis_p1_ukht.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#F3E8FF\"/><circle cx=\"17\" cy=\"27\" r=\"6\" fill=\"#78350F\"/><circle cx=\"47\" cy=\"27\" r=\"6\" fill=\"#78350F\"/><circle cx=\"21\" cy=\"24\" r=\"2.5\" fill=\"#EC4899\"/><circle cx=\"43\" cy=\"24\" r=\"2.5\" fill=\"#EC4899\"/><circle cx=\"32\" cy=\"28\" r=\"11\" fill=\"#FDBA74\" stroke=\"#9A3412\" stroke-width=\"2\"/><path d=\"M21 24 C23 15 41 15 43 24 C37 21 27 21 21 24 Z\" fill=\"#78350F\"/><path d=\"M16 54 C16 42 48 42 48 54\" fill=\"#9333EA\" stroke=\"#6B21A8\" stroke-width=\"2\"/><circle cx=\"28\" cy=\"28\" r=\"1.6\" fill=\"#0F172A\"/><circle cx=\"36\" cy=\"28\" r=\"1.6\" fill=\"#0F172A\"/><path d=\"M28 33 Q32 36.5 36 33\" fill=\"none\" stroke=\"#9A3412\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "id": "vis_p1_jadd",
+      "lexicalId": "lex_jd_d0334993",
+      "labelFr": "Grand-père",
+      "svgPath": "visuals/shared/vis_p1_jadd.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#FEF3C7\"/><circle cx=\"21\" cy=\"24\" r=\"4.5\" fill=\"#CBD5E1\"/><circle cx=\"43\" cy=\"24\" r=\"4.5\" fill=\"#CBD5E1\"/><circle cx=\"32\" cy=\"27\" r=\"11\" fill=\"#FDBA74\" stroke=\"#9A3412\" stroke-width=\"2\"/><path d=\"M16 54 C16 42 48 42 48 54\" fill=\"#B45309\" stroke=\"#78350F\" stroke-width=\"2\"/><circle cx=\"27.5\" cy=\"27\" r=\"3.5\" fill=\"#FFFFFF\" stroke=\"#334155\" stroke-width=\"1.8\"/><circle cx=\"36.5\" cy=\"27\" r=\"3.5\" fill=\"#FFFFFF\" stroke=\"#334155\" stroke-width=\"1.8\"/><path d=\"M31 27 H33\" stroke=\"#334155\" stroke-width=\"1.8\"/><circle cx=\"27.5\" cy=\"27\" r=\"1.2\" fill=\"#0F172A\"/><circle cx=\"36.5\" cy=\"27\" r=\"1.2\" fill=\"#0F172A\"/><path d=\"M25 33 C25 39 39 39 39 33 Z\" fill=\"#F1F5F9\" stroke=\"#94A3B8\" stroke-width=\"1.5\"/><path d=\"M29 34 Q32 36 35 34\" fill=\"none\" stroke=\"#9A3412\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "id": "vis_p1_jadda",
+      "lexicalId": "lex_jdt_79ff8188",
+      "labelFr": "Grand-mère",
+      "svgPath": "visuals/shared/vis_p1_jadda.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#FFEDD5\"/><circle cx=\"32\" cy=\"14\" r=\"7\" fill=\"#E2E8F0\" stroke=\"#94A3B8\" stroke-width=\"1.8\"/><circle cx=\"32\" cy=\"26\" r=\"12.5\" fill=\"#E2E8F0\" stroke=\"#94A3B8\" stroke-width=\"1.6\"/><circle cx=\"32\" cy=\"28\" r=\"10.5\" fill=\"#FDBA74\" stroke=\"#9A3412\" stroke-width=\"2\"/><path d=\"M16 54 C16 42 48 42 48 54\" fill=\"#0D9488\" stroke=\"#115E59\" stroke-width=\"2\"/><circle cx=\"27.5\" cy=\"28\" r=\"3.3\" fill=\"#FFFFFF\" stroke=\"#475569\" stroke-width=\"1.6\"/><circle cx=\"36.5\" cy=\"28\" r=\"3.3\" fill=\"#FFFFFF\" stroke=\"#475569\" stroke-width=\"1.6\"/><path d=\"M30.8 28 H33.2\" stroke=\"#475569\" stroke-width=\"1.6\"/><circle cx=\"27.5\" cy=\"28\" r=\"1.2\" fill=\"#0F172A\"/><circle cx=\"36.5\" cy=\"28\" r=\"1.2\" fill=\"#0F172A\"/><path d=\"M28.5 33.5 Q32 36.5 35.5 33.5\" fill=\"none\" stroke=\"#9A3412\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><circle cx=\"26\" cy=\"45\" r=\"2\" fill=\"#FFFFFF\"/><circle cx=\"32\" cy=\"46.5\" r=\"2\" fill=\"#FFFFFF\"/><circle cx=\"38\" cy=\"45\" r=\"2\" fill=\"#FFFFFF\"/></svg>"
+    },
+    {
+      "id": "vis_p1_tifl",
+      "lexicalId": "lex_tfl_d02c8d3f",
+      "labelFr": "Enfant",
+      "svgPath": "visuals/shared/vis_p1_tifl.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#FEF9C3\"/><circle cx=\"32\" cy=\"29\" r=\"11.5\" fill=\"#FDBA74\" stroke=\"#9A3412\" stroke-width=\"2\"/><path d=\"M30 17 C28 12 36 11 35 17\" fill=\"none\" stroke=\"#78350F\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M18 54 C18 43 46 43 46 54\" fill=\"#F97316\" stroke=\"#C2410C\" stroke-width=\"2\"/><path d=\"M22 49 H42\" stroke=\"#FEF08A\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"27.5\" cy=\"28.5\" r=\"1.7\" fill=\"#0F172A\"/><circle cx=\"36.5\" cy=\"28.5\" r=\"1.7\" fill=\"#0F172A\"/><circle cx=\"24.5\" cy=\"32\" r=\"2\" fill=\"#FB7185\" opacity=\"0.6\"/><circle cx=\"39.5\" cy=\"32\" r=\"2\" fill=\"#FB7185\" opacity=\"0.6\"/><path d=\"M28 33.5 Q32 37.5 36 33.5\" fill=\"none\" stroke=\"#9A3412\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "id": "vis_p1_bint",
+      "lexicalId": "lex_bnt_921f0841",
+      "labelFr": "Fille",
+      "svgPath": "visuals/shared/vis_p1_bint.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#FFE4E6\"/><path d=\"M19 36 C17 20 24 14 32 14 C40 14 47 20 45 36 Z\" fill=\"#92400E\"/><circle cx=\"32\" cy=\"28\" r=\"10.5\" fill=\"#FDBA74\" stroke=\"#9A3412\" stroke-width=\"2\"/><path d=\"M16 54 C16 42 48 42 48 54\" fill=\"#F43F5E\" stroke=\"#BE123C\" stroke-width=\"2\"/><circle cx=\"41\" cy=\"19\" r=\"3.5\" fill=\"#FACC15\" stroke=\"#CA8A04\" stroke-width=\"1.5\"/><circle cx=\"28\" cy=\"28\" r=\"1.6\" fill=\"#0F172A\"/><circle cx=\"36\" cy=\"28\" r=\"1.6\" fill=\"#0F172A\"/><path d=\"M28 33 Q32 36.5 36 33\" fill=\"none\" stroke=\"#9A3412\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "id": "vis_p1_ahmar",
+      "lexicalId": "lex_ahmr_cb83d547",
+      "labelFr": "Rouge",
+      "svgPath": "visuals/shared/vis_p1_ahmar.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#FEE2E2\"/><circle cx=\"32\" cy=\"32\" r=\"20\" fill=\"#DC2626\" stroke=\"#991B1B\" stroke-width=\"3\"/><path d=\"M22 25 A12 12 0 0 1 32 18\" fill=\"none\" stroke=\"#FCA5A5\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><circle cx=\"46\" cy=\"18\" r=\"3.5\" fill=\"#EF4444\"/></svg>"
+    },
+    {
+      "id": "vis_p1_azraq",
+      "lexicalId": "lex_azrq_0408588f",
+      "labelFr": "Bleu",
+      "svgPath": "visuals/shared/vis_p1_azraq.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#DBEAFE\"/><circle cx=\"32\" cy=\"32\" r=\"20\" fill=\"#2563EB\" stroke=\"#1E40AF\" stroke-width=\"3\"/><path d=\"M22 25 A12 12 0 0 1 32 18\" fill=\"none\" stroke=\"#93C5FD\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><circle cx=\"46\" cy=\"18\" r=\"3.5\" fill=\"#3B82F6\"/></svg>"
+    },
+    {
+      "id": "vis_p1_akhdar",
+      "lexicalId": "lex_akhdr_4da4a60b",
+      "labelFr": "Vert",
+      "svgPath": "visuals/shared/vis_p1_akhdar.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#DCFCE7\"/><circle cx=\"32\" cy=\"32\" r=\"20\" fill=\"#16A34A\" stroke=\"#166534\" stroke-width=\"3\"/><path d=\"M22 25 A12 12 0 0 1 32 18\" fill=\"none\" stroke=\"#86EFAC\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><circle cx=\"46\" cy=\"18\" r=\"3.5\" fill=\"#22C55E\"/></svg>"
+    },
+    {
+      "id": "vis_p1_asfar",
+      "lexicalId": "lex_asfr_5fb590db",
+      "labelFr": "Jaune",
+      "svgPath": "visuals/shared/vis_p1_asfar.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#FEF3C7\"/><circle cx=\"32\" cy=\"32\" r=\"20\" fill=\"#FACC15\" stroke=\"#CA8A04\" stroke-width=\"3\"/><path d=\"M22 25 A12 12 0 0 1 32 18\" fill=\"none\" stroke=\"#FEF9C3\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><circle cx=\"46\" cy=\"18\" r=\"3.5\" fill=\"#EAB308\"/></svg>"
+    },
+    {
+      "id": "vis_p1_abyad",
+      "lexicalId": "lex_abyd_260cdfcc",
+      "labelFr": "Blanc",
+      "svgPath": "visuals/shared/vis_p1_abyad.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#CBD5E1\"/><circle cx=\"32\" cy=\"32\" r=\"20\" fill=\"#FFFFFF\" stroke=\"#475569\" stroke-width=\"3\"/><path d=\"M22 25 A12 12 0 0 1 32 18\" fill=\"none\" stroke=\"#E2E8F0\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><path d=\"M46 14 V22 M42 18 H50\" stroke=\"#FFFFFF\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "id": "vis_p1_aswad",
+      "lexicalId": "lex_aswd_3f70556c",
+      "labelFr": "Noir",
+      "svgPath": "visuals/shared/vis_p1_aswad.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#E2E8F0\"/><circle cx=\"32\" cy=\"32\" r=\"20\" fill=\"#0F172A\" stroke=\"#020617\" stroke-width=\"3\"/><path d=\"M22 25 A12 12 0 0 1 32 18\" fill=\"none\" stroke=\"#64748B\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><circle cx=\"46\" cy=\"18\" r=\"3.5\" fill=\"#334155\"/></svg>"
+    },
+    {
+      "id": "vis_p1_burtuqali",
+      "lexicalId": "lex_brtqaly_9738472d",
+      "labelFr": "Orange",
+      "svgPath": "visuals/shared/vis_p1_burtuqali.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#FFEDD5\"/><circle cx=\"32\" cy=\"32\" r=\"20\" fill=\"#F97316\" stroke=\"#C2410C\" stroke-width=\"3\"/><path d=\"M22 25 A12 12 0 0 1 32 18\" fill=\"none\" stroke=\"#FDBA74\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><circle cx=\"46\" cy=\"18\" r=\"3.5\" fill=\"#FB923C\"/></svg>"
+    },
+    {
+      "id": "vis_p1_wardi",
+      "lexicalId": "lex_wrdy_f32b07fb",
+      "labelFr": "Rose (couleur)",
+      "svgPath": "visuals/shared/vis_p1_wardi.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#FCE7F3\"/><circle cx=\"32\" cy=\"32\" r=\"20\" fill=\"#EC4899\" stroke=\"#BE185D\" stroke-width=\"3\"/><path d=\"M22 25 A12 12 0 0 1 32 18\" fill=\"none\" stroke=\"#F9A8D4\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><circle cx=\"46\" cy=\"18\" r=\"3.5\" fill=\"#F472B6\"/></svg>"
+    },
+    {
+      "id": "vis_p1_ras",
+      "lexicalId": "lex_ras_aa32dcdc",
+      "labelFr": "Tête",
+      "svgPath": "visuals/shared/vis_p1_ras.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#CCFBF1\"/><rect x=\"27\" y=\"44\" width=\"10\" height=\"10\" rx=\"3\" fill=\"#FDBA74\" stroke=\"#9A3412\" stroke-width=\"2\"/><circle cx=\"17\" cy=\"31\" r=\"4\" fill=\"#FDBA74\" stroke=\"#9A3412\" stroke-width=\"2\"/><circle cx=\"47\" cy=\"31\" r=\"4\" fill=\"#FDBA74\" stroke=\"#9A3412\" stroke-width=\"2\"/><ellipse cx=\"32\" cy=\"30\" rx=\"14\" ry=\"16\" fill=\"#FDBA74\" stroke=\"#9A3412\" stroke-width=\"2.5\"/><path d=\"M19 25 C21 13 43 13 45 25 C39 20 25 20 19 25 Z\" fill=\"#78350F\"/><path d=\"M16 14 L22 10 M48 14 L42 10\" stroke=\"#0D9488\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "id": "vis_p1_ayn_oeil",
+      "lexicalId": "lex_ayn_94bd1174",
+      "labelFr": "Œil",
+      "svgPath": "visuals/shared/vis_p1_ayn_oeil.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#E0F2FE\"/><path d=\"M10 32 Q32 14 54 32 Q32 50 10 32 Z\" fill=\"#FFFFFF\" stroke=\"#0F172A\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"32\" cy=\"32\" r=\"10\" fill=\"#0284C7\"/><circle cx=\"32\" cy=\"32\" r=\"5\" fill=\"#0F172A\"/><circle cx=\"35\" cy=\"29\" r=\"2.3\" fill=\"#FFFFFF\"/><path d=\"M18 22 L15 17 M32 18 V12 M46 22 L49 17\" stroke=\"#0F172A\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "id": "vis_p1_anf",
+      "lexicalId": "lex_anf_67c83af7",
+      "labelFr": "Nez",
+      "svgPath": "visuals/shared/vis_p1_anf.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#FFEDD5\"/><path d=\"M32 14 L26 38 C22 41 23 48 32 48 C41 48 42 41 38 38 L35 20\" fill=\"#FDBA74\" stroke=\"#9A3412\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"28.5\" cy=\"43\" r=\"2\" fill=\"#9A3412\"/><circle cx=\"35.5\" cy=\"43\" r=\"2\" fill=\"#9A3412\"/></svg>"
+    },
+    {
+      "id": "vis_p1_fam",
+      "lexicalId": "lex_fm_d3d4dd59",
+      "labelFr": "Bouche",
+      "svgPath": "visuals/shared/vis_p1_fam.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#FFE4E6\"/><path d=\"M12 28 Q32 22 52 28 Q48 48 32 48 Q16 48 12 28 Z\" fill=\"#DC2626\" stroke=\"#991B1B\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M18 29 Q32 26 46 29 L44 35 Q32 34 20 35 Z\" fill=\"#FFFFFF\"/><ellipse cx=\"32\" cy=\"43\" rx=\"9\" ry=\"4\" fill=\"#FB7185\"/></svg>"
+    },
+    {
+      "id": "vis_p1_qadam",
+      "lexicalId": "lex_qdm_85f26f7b",
+      "labelFr": "Pied",
+      "svgPath": "visuals/shared/vis_p1_qadam.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#FEF3C7\"/><path d=\"M24 26 C20 26 19 36 23 44 C26 51 36 53 40 48 C44 43 41 34 40 28 C39 23 29 22 24 26 Z\" fill=\"#FDBA74\" stroke=\"#9A3412\" stroke-width=\"2.5\"/><circle cx=\"22\" cy=\"17\" r=\"4.2\" fill=\"#FDBA74\" stroke=\"#9A3412\" stroke-width=\"2\"/><circle cx=\"30\" cy=\"15\" r=\"3.2\" fill=\"#FDBA74\" stroke=\"#9A3412\" stroke-width=\"2\"/><circle cx=\"36.5\" cy=\"16.5\" r=\"2.7\" fill=\"#FDBA74\" stroke=\"#9A3412\" stroke-width=\"2\"/><circle cx=\"42\" cy=\"19.5\" r=\"2.4\" fill=\"#FDBA74\" stroke=\"#9A3412\" stroke-width=\"2\"/><circle cx=\"46\" cy=\"24\" r=\"2.1\" fill=\"#FDBA74\" stroke=\"#9A3412\" stroke-width=\"2\"/></svg>"
+    },
+    {
+      "id": "vis_p1_shar",
+      "lexicalId": "lex_shar_008af21b",
+      "labelFr": "Cheveux",
+      "svgPath": "visuals/shared/vis_p1_shar.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#F3E8FF\"/><path d=\"M16 48 C12 34 16 14 32 14 C48 14 52 34 48 48 C44 44 42 36 40 30 C36 26 28 26 24 30 C22 36 20 44 16 48 Z\" fill=\"#78350F\" stroke=\"#451A03\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M23 23 Q32 18 41 23\" fill=\"none\" stroke=\"#F59E0B\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><path d=\"M19 34 Q21 30 22 27 M45 34 Q43 30 42 27\" fill=\"none\" stroke=\"#D97706\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "id": "vis_p1_wajh",
+      "lexicalId": "lex_wjh_7e27d746",
+      "labelFr": "Visage",
+      "svgPath": "visuals/shared/vis_p1_wajh.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#FEF9C3\"/><circle cx=\"32\" cy=\"32\" r=\"19\" fill=\"#FDBA74\" stroke=\"#9A3412\" stroke-width=\"2.5\"/><circle cx=\"25\" cy=\"28\" r=\"2.4\" fill=\"#0F172A\"/><circle cx=\"39\" cy=\"28\" r=\"2.4\" fill=\"#0F172A\"/><circle cx=\"21\" cy=\"34\" r=\"3\" fill=\"#FB7185\" opacity=\"0.55\"/><circle cx=\"43\" cy=\"34\" r=\"3\" fill=\"#FB7185\" opacity=\"0.55\"/><path d=\"M32 30 V35\" stroke=\"#9A3412\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M24 39 Q32 45 40 39\" fill=\"none\" stroke=\"#9A3412\" stroke-width=\"2.8\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "id": "vis_p1_sinn",
+      "lexicalId": "lex_sn_842c31b3",
+      "labelFr": "Dent",
+      "svgPath": "visuals/shared/vis_p1_sinn.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#E0F2FE\"/><path d=\"M22 16 C16 16 15 25 18 33 L21 49 C22 53 27 52 28 47 L30 39 H34 L36 47 C37 52 42 53 43 49 L46 33 C49 25 48 16 42 16 C38 16 35 19 32 19 C29 19 26 16 22 16 Z\" fill=\"#FFFFFF\" stroke=\"#0284C7\" stroke-width=\"2.8\" stroke-linejoin=\"round\"/><path d=\"M48 12 V18 M45 15 H51\" stroke=\"#FACC15\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "id": "vis_p1_madrasa",
+      "lexicalId": "lex_mdrst_cb50e288",
+      "labelFr": "École",
+      "svgPath": "visuals/shared/vis_p1_madrasa.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#E0F2FE\"/><path d=\"M32 10 V19\" stroke=\"#475569\" stroke-width=\"2.5\"/><polygon points=\"32,10 43,13.5 32,17\" fill=\"#EF4444\"/><polygon points=\"10,30 32,17 54,30\" fill=\"#DC2626\" stroke=\"#991B1B\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><rect x=\"14\" y=\"30\" width=\"36\" height=\"22\" rx=\"2\" fill=\"#FEF08A\" stroke=\"#CA8A04\" stroke-width=\"2.2\"/><rect x=\"27\" y=\"38\" width=\"10\" height=\"14\" rx=\"2\" fill=\"#92400E\"/><rect x=\"18\" y=\"35\" width=\"6\" height=\"6\" rx=\"1\" fill=\"#38BDF8\" stroke=\"#0369A1\" stroke-width=\"1.5\"/><rect x=\"40\" y=\"35\" width=\"6\" height=\"6\" rx=\"1\" fill=\"#38BDF8\" stroke=\"#0369A1\" stroke-width=\"1.5\"/></svg>"
+    },
+    {
+      "id": "vis_p1_muallim",
+      "lexicalId": "lex_malm_3174a704",
+      "labelFr": "Enseignant",
+      "svgPath": "visuals/shared/vis_p1_muallim.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#E0E7FF\"/><rect x=\"26\" y=\"14\" width=\"28\" height=\"22\" rx=\"3\" fill=\"#15803D\" stroke=\"#92400E\" stroke-width=\"2.5\"/><path d=\"M32 22 H48 M32 28 H43\" stroke=\"#FFFFFF\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><circle cx=\"20\" cy=\"26\" r=\"7.5\" fill=\"#FDBA74\" stroke=\"#9A3412\" stroke-width=\"2\"/><path d=\"M13 24 C15 17 25 17 27 24\" fill=\"#334155\"/><path d=\"M10 52 C10 40 30 40 30 52\" fill=\"#4F46E5\" stroke=\"#3730A3\" stroke-width=\"2\"/><path d=\"M26 42 L39 27\" stroke=\"#92400E\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "id": "vis_p1_tawila",
+      "lexicalId": "lex_tawlt_984d84e2",
+      "labelFr": "Table",
+      "svgPath": "visuals/shared/vis_p1_tawila.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#FEF3C7\"/><polygon points=\"14,22 50,22 54,30 10,30\" fill=\"#D97706\" stroke=\"#92400E\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><rect x=\"10\" y=\"30\" width=\"44\" height=\"4.5\" rx=\"1.5\" fill=\"#B45309\"/><path d=\"M16 34.5 V52 M48 34.5 V52 M22 34.5 V46 M42 34.5 V46\" stroke=\"#78350F\" stroke-width=\"3.5\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "id": "vis_p1_miqlama",
+      "lexicalId": "lex_mqlmt_82c27568",
+      "labelFr": "Trousse",
+      "svgPath": "visuals/shared/vis_p1_miqlama.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#DCFCE7\"/><path d=\"M42 26 L50 15 L54 18 L46 29 Z\" fill=\"#FACC15\" stroke=\"#A16207\" stroke-width=\"2\"/><rect x=\"10\" y=\"25\" width=\"42\" height=\"22\" rx=\"9\" fill=\"#0EA5E9\" stroke=\"#0369A1\" stroke-width=\"2.5\"/><path d=\"M14 33 H48\" stroke=\"#F8FAFC\" stroke-width=\"2.5\" stroke-dasharray=\"3 3\"/><circle cx=\"48\" cy=\"33\" r=\"3\" fill=\"#FACC15\" stroke=\"#A16207\" stroke-width=\"1.5\"/></svg>"
+    },
+    {
+      "id": "vis_p1_haqiba",
+      "lexicalId": "lex_hqybt_275fe2c7",
+      "labelFr": "Cartable",
+      "svgPath": "visuals/shared/vis_p1_haqiba.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#FFEDD5\"/><path d=\"M24 20 C24 12 40 12 40 20\" fill=\"none\" stroke=\"#9A3412\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><rect x=\"14\" y=\"20\" width=\"36\" height=\"32\" rx=\"7\" fill=\"#EA580C\" stroke=\"#9A3412\" stroke-width=\"2.5\"/><path d=\"M14 28 C14 36 50 36 50 28 V24 C50 21 47 20 44 20 H20 C17 20 14 21 14 24 Z\" fill=\"#F97316\" stroke=\"#9A3412\" stroke-width=\"2\"/><rect x=\"21\" y=\"31\" width=\"5\" height=\"7\" rx=\"1.5\" fill=\"#FACC15\" stroke=\"#9A3412\" stroke-width=\"1.5\"/><rect x=\"38\" y=\"31\" width=\"5\" height=\"7\" rx=\"1.5\" fill=\"#FACC15\" stroke=\"#9A3412\" stroke-width=\"1.5\"/></svg>"
+    },
+    {
+      "id": "vis_p1_sabbura",
+      "lexicalId": "lex_sbwrt_2716e3a2",
+      "labelFr": "Tableau de classe",
+      "svgPath": "visuals/shared/vis_p1_sabbura.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#ECFCCB\"/><rect x=\"10\" y=\"14\" width=\"44\" height=\"32\" rx=\"4\" fill=\"#166534\" stroke=\"#92400E\" stroke-width=\"3.5\"/><path d=\"M18 24 H36 M18 32 H44\" stroke=\"#FFFFFF\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><rect x=\"8\" y=\"46\" width=\"48\" height=\"5\" rx=\"2\" fill=\"#B45309\"/><rect x=\"36\" y=\"42\" width=\"10\" height=\"4\" rx=\"1\" fill=\"#FACC15\"/><rect x=\"18\" y=\"43.5\" width=\"8\" height=\"2.5\" rx=\"1\" fill=\"#FFFFFF\"/></svg>"
+    },
+    {
+      "id": "vis_p1_nafidha",
+      "lexicalId": "lex_nafdht_3b290ba0",
+      "labelFr": "Fenêtre",
+      "svgPath": "visuals/shared/vis_p1_nafidha.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#E0F2FE\"/><rect x=\"12\" y=\"12\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#7DD3FC\" stroke=\"#92400E\" stroke-width=\"4\"/><circle cx=\"42\" cy=\"22\" r=\"4.5\" fill=\"#FACC15\"/><path d=\"M32 12 V52 M12 32 H52\" stroke=\"#92400E\" stroke-width=\"3.5\"/><rect x=\"9\" y=\"50\" width=\"46\" height=\"5\" rx=\"2\" fill=\"#B45309\"/></svg>"
+    },
+    {
+      "id": "vis_p1_sarir",
+      "lexicalId": "lex_sryr_a353145c",
+      "labelFr": "Lit",
+      "svgPath": "visuals/shared/vis_p1_sarir.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#E0E7FF\"/><path d=\"M12 20 V50 M52 30 V50\" stroke=\"#78350F\" stroke-width=\"4\" stroke-linecap=\"round\"/><rect x=\"15\" y=\"27\" width=\"13\" height=\"8\" rx=\"4\" fill=\"#FFFFFF\" stroke=\"#94A3B8\" stroke-width=\"2\"/><path d=\"M12 35 H52 V44 H12 Z\" fill=\"#3B82F6\" stroke=\"#1D4ED8\" stroke-width=\"2\"/><path d=\"M28 35 H52 V44 H28 Z\" fill=\"#60A5FA\" stroke=\"#1D4ED8\" stroke-width=\"2\"/><path d=\"M12 44 H52\" stroke=\"#78350F\" stroke-width=\"3.5\"/></svg>"
+    },
+    {
+      "id": "vis_p1_sabah",
+      "lexicalId": "lex_sbah_f87362b0",
+      "labelFr": "Matin",
+      "svgPath": "visuals/shared/vis_p1_sabah.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#FEF3C7\"/><circle cx=\"32\" cy=\"36\" r=\"12\" fill=\"#F59E0B\" stroke=\"#D97706\" stroke-width=\"2\"/><path d=\"M32 14 V20 M16 24 L20 28 M48 24 L44 28 M12 36 H17 M47 36 H52\" stroke=\"#F59E0B\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M8 46 Q22 36 36 44 Q48 38 56 46 V54 H8 Z\" fill=\"#22C55E\" stroke=\"#15803D\" stroke-width=\"2\"/></svg>"
+    },
+    {
+      "id": "vis_p1_layl",
+      "lexicalId": "lex_lyl_99637181",
+      "labelFr": "Nuit",
+      "svgPath": "visuals/shared/vis_p1_layl.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#1E293B\"/><path d=\"M36 16 A16 16 0 1 0 46 42 A13 13 0 1 1 36 16 Z\" fill=\"#FDE047\" stroke=\"#EAB308\" stroke-width=\"1.8\"/><circle cx=\"46\" cy=\"20\" r=\"2.5\" fill=\"#FEF08A\"/><circle cx=\"50\" cy=\"31\" r=\"1.8\" fill=\"#FEF08A\"/><circle cx=\"18\" cy=\"18\" r=\"2\" fill=\"#FEF08A\"/><path d=\"M44 46 H50 M47 43 V49\" stroke=\"#FEF08A\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "id": "vis_p1_matbakh",
+      "lexicalId": "lex_mtbkh_64e8edcd",
+      "labelFr": "Cuisine",
+      "svgPath": "visuals/shared/vis_p1_matbakh.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#FFEDD5\"/><path d=\"M24 14 Q22 18 24 22 M32 12 Q30 17 32 21 M40 14 Q38 18 40 22\" fill=\"none\" stroke=\"#94A3B8\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><rect x=\"16\" y=\"28\" width=\"32\" height=\"22\" rx=\"5\" fill=\"#EF4444\" stroke=\"#991B1B\" stroke-width=\"2.5\"/><path d=\"M10 33 H16 M48 33 H54\" stroke=\"#475569\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><rect x=\"14\" y=\"24\" width=\"36\" height=\"5\" rx=\"2.5\" fill=\"#CBD5E1\" stroke=\"#475569\" stroke-width=\"2\"/><rect x=\"28\" y=\"20\" width=\"8\" height=\"4\" rx=\"2\" fill=\"#475569\"/></svg>"
+    },
+    {
+      "id": "vis_p1_muthallath",
+      "lexicalId": "lex_mthlth_861a047e",
+      "labelFr": "Triangle",
+      "svgPath": "visuals/shared/vis_p1_muthallath.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#CCFBF1\"/><polygon points=\"32,12 52,48 12,48\" fill=\"#14B8A6\" stroke=\"#0F766E\" stroke-width=\"3.5\" stroke-linejoin=\"round\"/><circle cx=\"32\" cy=\"12\" r=\"3.5\" fill=\"#FACC15\" stroke=\"#0F766E\" stroke-width=\"1.8\"/><circle cx=\"52\" cy=\"48\" r=\"3.5\" fill=\"#FACC15\" stroke=\"#0F766E\" stroke-width=\"1.8\"/><circle cx=\"12\" cy=\"48\" r=\"3.5\" fill=\"#FACC15\" stroke=\"#0F766E\" stroke-width=\"1.8\"/></svg>"
+    },
+    {
+      "id": "vis_p1_saghir",
+      "lexicalId": "lex_sghyr_a6a172ed",
+      "labelFr": "Petit",
+      "svgPath": "visuals/shared/vis_p1_saghir.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#EDE9FE\"/><circle cx=\"23\" cy=\"32\" r=\"14\" fill=\"#DDD6FE\" stroke=\"#94A3B8\" stroke-width=\"2.5\" stroke-dasharray=\"4 3\"/><circle cx=\"46\" cy=\"40\" r=\"7\" fill=\"#7C3AED\" stroke=\"#4C1D95\" stroke-width=\"2.5\"/><path d=\"M46 18 V29 M42 25 L46 29 L50 25\" fill=\"none\" stroke=\"#6D28D9\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    },
+    {
+      "id": "vis_p1_midhalla",
+      "lexicalId": "lex_mzlt_91af12c2",
+      "labelFr": "Parapluie",
+      "svgPath": "visuals/shared/vis_p1_midhalla.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#E0F2FE\"/><path d=\"M12 34 A20 20 0 0 1 52 34 Z\" fill=\"#EF4444\" stroke=\"#991B1B\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M24 34 A12 18 0 0 1 40 34 Z\" fill=\"#FACC15\"/><path d=\"M32 12 V48 C32 52 26 52 26 48\" fill=\"none\" stroke=\"#475569\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M16 16 L14 21 M49 16 L47 21\" stroke=\"#0284C7\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "id": "vis_p1_miqass",
+      "lexicalId": "lex_mqs_a90f0602",
+      "labelFr": "Ciseaux",
+      "svgPath": "visuals/shared/vis_p1_miqass.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#FFE4E6\"/><path d=\"M24 38 L48 16 M24 26 L48 48\" stroke=\"#64748B\" stroke-width=\"4.5\" stroke-linecap=\"round\"/><circle cx=\"33\" cy=\"32\" r=\"2.8\" fill=\"#0F172A\"/><circle cx=\"19\" cy=\"22\" r=\"6.5\" fill=\"none\" stroke=\"#E11D48\" stroke-width=\"3.5\"/><circle cx=\"19\" cy=\"42\" r=\"6.5\" fill=\"none\" stroke=\"#E11D48\" stroke-width=\"3.5\"/></svg>"
+    },
+    {
+      "id": "vis_p1_dalw",
+      "lexicalId": "lex_dlw_f85b9126",
+      "labelFr": "Seau",
+      "svgPath": "visuals/shared/vis_p1_dalw.svg",
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#CFFAFE\"/><path d=\"M18 24 C18 11 46 11 46 24\" fill=\"none\" stroke=\"#475569\" stroke-width=\"3\" stroke-linecap=\"round\"/><polygon points=\"16,24 48,24 43,52 21,52\" fill=\"#0284C7\" stroke=\"#075985\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><ellipse cx=\"32\" cy=\"24\" rx=\"16\" ry=\"4\" fill=\"#38BDF8\" stroke=\"#075985\" stroke-width=\"2.5\"/><path d=\"M23 36 Q32 39 41 36\" fill=\"none\" stroke=\"#BAE6FD\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></svg>"
+    }
+  ]
+}

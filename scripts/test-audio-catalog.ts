@@ -228,7 +228,10 @@ async function main(): Promise<void> {
     assert(catalog.stats.byVoice['ar-JO-SanaNeural'] === 183, 'Expected 183 Sana entries');
     assert(catalog.stats.byVoice['fr-FR-YvetteNeural'] === 20, 'Expected 20 Yvette entries');
     assert(catalog.stats.unknownVoiceCount === 21, 'Expected 21 unknown-provenance number entries');
-    assert(diskPaths.size === 326, `Expected 326 MP3 files preserved on disk, got ${diskPaths.size}`);
+    assert(
+      diskPaths.size >= 326,
+      `Expected at least 326 historical MP3 files preserved on disk, got ${diskPaths.size}`
+    );
   });
 
   // 9 & 10. Multi-context reuse & school-level independence

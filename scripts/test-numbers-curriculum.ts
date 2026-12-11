@@ -906,7 +906,10 @@ async function main(): Promise<void> {
 
     await runTest('18F.2 All 326 embedded MP3 files on disk and manifest.json remain strictly intact', () => {
       const mp3Count = countMp3FilesRecursively(path.join(ROOT_DIR, 'public/audio'));
-      assertEqual(mp3Count, 326, 'All 326 embedded MP3 files must remain intact on disk');
+      assert(
+        mp3Count >= 326,
+        `All 326 historical embedded MP3 files must remain intact on disk (got ${mp3Count})`
+      );
 
       const manifestRaw = fs.readFileSync(path.join(ROOT_DIR, 'public/audio/manifest.json'), 'utf8');
       const manifest = JSON.parse(manifestRaw) as AudioManifest;

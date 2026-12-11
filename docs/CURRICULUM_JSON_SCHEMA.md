@@ -201,7 +201,7 @@ Champs communs d'une activité :
 ## 4. Liste des identifiants de lettres (`ARABIC_LETTERS`)
 
 Ordre canonique `1..28` :
-`alif`, `ba`, `ta`, `tha`, `jim`, `ha`, `kha`, `dal`, `dhal`, `ra`, `zay`, `sin`, `shin`, `sad`, `dad`, `ta_emphatic`, `dha_emphatic`, `ayn`, `ghayn`, `fa`, `qaf`, `kaf`, `lam`, `mim`, `nun`, `ha_round`, `waw`, `ya`.
+`alif`, `ba`, `ta`, `tha`, `jim`, `ha`, `kha`, `dal`, `dhal`, `ra`, `zay`, `sin`, `shin`, `sad`, `dad`, `ta_emph`, `dha_emph`, `ayn`, `ghayn`, `fa`, `qaf`, `kaf`, `lam`, `mim`, `nun`, `ha_round`, `waw`, `ya`.
 
 ---
 
