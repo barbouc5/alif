@@ -1,6 +1,6 @@
 /**
- * Typed compatibility facade for the Arabic numbers curriculum (0..20)
- * (ALIF-CURRICULUM-RESOURCES-01).
+ * Typed compatibility facade for the Arabic numbers curriculum (0..20 and dynamic ranges up to 100)
+ * (ALIF-CURRICULUM-RESOURCES-01 / ALIF-CURRICULUM-13).
  *
  * Single source of truth:
  * - `src/curriculum/resources/ar/numbers.json`
@@ -29,7 +29,7 @@ export interface NumberLevelDefinition {
 export interface ArabicNumberItem {
   id: string;
   value: number;
-  /** Western Arabic numeral string (always rendered LTR: "0".."20", never "٠".."٢٠"). */
+  /** Western Arabic numeral string (always rendered LTR: "0".."100", never "٠".."١٠٠"). */
   display: string;
   /** Standard vocalized Modern Standard Arabic name. */
   arabicName: string;
@@ -73,13 +73,72 @@ export const ARABIC_NUMBER_BY_VALUE: ReadonlyMap<number, ArabicNumberItem> = new
   ARABIC_NUMBERS_CATALOG.map((item) => [item.value, item])
 );
 
+const ONES = [
+  'صِفْر', 'وَاحِد', 'اِثْنَان', 'ثَلَاثَة', 'أَرْبَعَة', 'خَمْسَة', 'سِتَّة', 'سَبْعَة', 'ثَمَانِيَة', 'تِسْعَة', 'عَشَرَة'
+];
+
+const TENS = [
+  '', '', 'عِشْرُونَ', 'ثَلَاثُونَ', 'أَرْبَعُونَ', 'خَمْسُونَ', 'سِتُّونَ', 'سَبْعُونَ', 'ثَمَانُونَ', 'تِسْعُونَ'
+];
+
+export function getArabicNumberName(value: number): string {
+  if (value < 0) return `سَالِب ${getArabicNumberName(-value)}`;
+  if (value <= 10) return ONES[value];
+  if (value >= 11 && value <= 19) {
+    const teens: Record<number, string> = {
+      11: 'أَحَدَ عَشَرَ',
+      12: 'اِثْنَا عَشَرَ',
+      13: 'ثَلَاثَةَ عَشَرَ',
+      14: 'أَرْبَعَةَ عَشَرَ',
+      15: 'خَمْسَةَ عَشَرَ',
+      16: 'سِتَّةَ عَشَرَ',
+      17: 'سَبْعَةَ عَشَرَ',
+      18: 'ثَمَانِيَةَ عَشَرَ',
+      19: 'تِسْعَةَ عَشَرَ',
+    };
+    return teens[value] || String(value);
+  }
+  if (value === 100) return 'مِئَة';
+  if (value > 100) return String(value);
+
+  const t = Math.floor(value / 10);
+  const u = value % 10;
+  if (u === 0) {
+    return TENS[t] || String(value);
+  }
+  const uName = ONES[u] || String(u);
+  const tName = TENS[t] || '';
+  return `${uName} وَ${tName}`;
+}
+
+export function getArabicNumberItem(value: number): ArabicNumberItem {
+  const existing = ARABIC_NUMBER_BY_VALUE.get(value);
+  if (existing) return existing;
+  const arabicName = getArabicNumberName(value);
+  return {
+    id: `num_${value}`,
+    value,
+    display: String(value),
+    arabicName,
+    slug: `num_${value}`,
+    audioFile: `audio/ar/numbers/ar_number_${value}.mp3`,
+    quantity: value,
+    tens: Math.floor(value / 10),
+    units: value % 10,
+  };
+}
+
 export function getNumberLevelDefinition(levelId: NumberLevelId): NumberLevelDefinition {
   return NUMBER_LEVELS.find((lvl) => lvl.id === levelId) || NUMBER_LEVELS[0];
 }
 
 export function getNumbersForLevel(levelId: NumberLevelId): ArabicNumberItem[] {
   const def = getNumberLevelDefinition(levelId);
-  return ARABIC_NUMBERS_CATALOG.filter((n) => n.value >= def.min && n.value <= def.max);
+  const items: ArabicNumberItem[] = [];
+  for (let v = def.min; v <= def.max; v += 1) {
+    items.push(getArabicNumberItem(v));
+  }
+  return items;
 }
 
 export function isValidNumberLevelId(value: unknown): value is NumberLevelId {

@@ -774,16 +774,16 @@
           }
         },
         {
-          "id": "consolidation-0-20",
-          "labelFr": "Consolidation 0 à 20",
-          "shortLabel": "0 – 20",
+          "id": "consolidation-0-50",
+          "labelFr": "Consolidation 0 à 50",
+          "shortLabel": "0 – 50",
           "params": {
             "min": 0,
-            "max": 20,
+            "max": 50,
             "choicesCount": 4,
             "rewardStars": 2,
-            "titleFr": "Consolidation 0 à 20",
-            "rangeLabelFr": "0 à 20"
+            "titleFr": "Consolidation 0 à 50",
+            "rangeLabelFr": "0 à 50"
           }
         },
         {

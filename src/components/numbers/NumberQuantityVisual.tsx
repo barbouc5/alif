@@ -242,7 +242,7 @@ export const NumberQuantityVisual: React.FC<NumberQuantityVisualProps> = ({
   compact = false,
   showCountHints = true,
 }) => {
-  const safeQuantity = Math.max(0, Math.min(20, Math.floor(quantity)));
+  const safeQuantity = Math.max(0, Math.min(100, Math.floor(quantity)));
   const themeDef = getCountingTheme(theme);
 
   const tokenSizeClass = compact
@@ -303,52 +303,105 @@ export const NumberQuantityVisual: React.FC<NumberQuantityVisualProps> = ({
   }
 
   // Quantities 11..20: 1 clear group of 10 (5 + 5) + remaining units (1..10 in rows of 5)
-  const remaining = safeQuantity - 10;
-  const remRow1 = Math.min(5, remaining);
-  const remRow2 = Math.max(0, remaining - 5);
+  if (safeQuantity <= 20) {
+    const remaining = safeQuantity - 10;
+    const remRow1 = Math.min(5, remaining);
+    const remRow2 = Math.max(0, remaining - 5);
+
+    return (
+      <div
+        className="flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-4 w-full"
+        aria-label={showCountHints ? `${safeQuantity} ${themeDef.labelPluralFr}` : 'Collection à compter'}
+      >
+        {/* Group of 10 (2 rows of 5) */}
+        <div
+          className={`flex flex-col items-center justify-center gap-1.5 sm:gap-2 rounded-2xl border-2 ${themeDef.tenGroupBorder} ${themeDef.tenGroupBg} ${
+            compact ? 'px-3 py-2' : 'px-3.5 py-3 sm:px-4 sm:py-3.5'
+          }`}
+        >
+          {showCountHints && (
+            <span
+              dir="ltr"
+              className={`text-[11px] font-extrabold tracking-tight ${themeDef.tenGroupLabelColor} tabular-nums`}
+            >
+              1 dizaine (10)
+            </span>
+          )}
+          {renderRowOfFive(5, 'ten_r1')}
+          {renderRowOfFive(5, 'ten_r2')}
+        </div>
+
+        {/* Remaining units (1..10) */}
+        <div
+          className={`flex flex-col items-center justify-center gap-1.5 sm:gap-2 rounded-2xl border ${themeDef.accentBorder} ${themeDef.accentBg} ${
+            compact ? 'px-3 py-2' : 'px-3.5 py-3 sm:px-4 sm:py-3.5'
+          }`}
+        >
+          {showCountHints && (
+            <span
+              dir="ltr"
+              className="text-[11px] font-bold text-[#475569] tabular-nums"
+            >
+              {remaining === 10
+                ? '+ 1 dizaine (10)'
+                : `+ ${remaining} ${remaining > 1 ? 'unités' : 'unité'}`}
+            </span>
+          )}
+          {renderRowOfFive(remRow1, 'unit_r1')}
+          {remRow2 > 0 && renderRowOfFive(remRow2, 'unit_r2')}
+        </div>
+      </div>
+    );
+  }
+
+  // Quantities 21..100: Groups of tens + remaining units
+  const tensCount = Math.floor(safeQuantity / 10);
+  const unitsCount = safeQuantity % 10;
 
   return (
     <div
-      className="flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-4 w-full"
+      className="flex flex-col items-center justify-center gap-3 w-full"
       aria-label={showCountHints ? `${safeQuantity} ${themeDef.labelPluralFr}` : 'Collection à compter'}
     >
-      {/* Group of 10 (2 rows of 5) */}
-      <div
-        className={`flex flex-col items-center justify-center gap-1.5 sm:gap-2 rounded-2xl border-2 ${themeDef.tenGroupBorder} ${themeDef.tenGroupBg} ${
-          compact ? 'px-3 py-2' : 'px-3.5 py-3 sm:px-4 sm:py-3.5'
-        }`}
-      >
-        {showCountHints && (
-          <span
-            dir="ltr"
-            className={`text-[11px] font-extrabold tracking-tight ${themeDef.tenGroupLabelColor} tabular-nums`}
+      <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+        {Array.from({ length: tensCount }).map((_, tIdx) => (
+          <div
+            key={`ten_group_${tIdx}`}
+            className={`flex flex-col items-center justify-center gap-1 rounded-xl border-2 ${themeDef.tenGroupBorder} ${themeDef.tenGroupBg} ${
+              compact ? 'px-2 py-1.5' : 'px-3 py-2.5'
+            }`}
           >
-            1 dizaine (10)
-          </span>
-        )}
-        {renderRowOfFive(5, 'ten_r1')}
-        {renderRowOfFive(5, 'ten_r2')}
+            {showCountHints && (
+              <span
+                dir="ltr"
+                className={`text-[10px] font-extrabold tracking-tight ${themeDef.tenGroupLabelColor} tabular-nums`}
+              >
+                10
+              </span>
+            )}
+            {renderRowOfFive(5, `t${tIdx}_r1`)}
+            {renderRowOfFive(5, `t${tIdx}_r2`)}
+          </div>
+        ))}
       </div>
-
-      {/* Remaining units (1..10) */}
-      <div
-        className={`flex flex-col items-center justify-center gap-1.5 sm:gap-2 rounded-2xl border ${themeDef.accentBorder} ${themeDef.accentBg} ${
-          compact ? 'px-3 py-2' : 'px-3.5 py-3 sm:px-4 sm:py-3.5'
-        }`}
-      >
-        {showCountHints && (
-          <span
-            dir="ltr"
-            className="text-[11px] font-bold text-[#475569] tabular-nums"
-          >
-            {remaining === 10
-              ? '+ 1 dizaine (10)'
-              : `+ ${remaining} ${remaining > 1 ? 'unités' : 'unité'}`}
-          </span>
-        )}
-        {renderRowOfFive(remRow1, 'unit_r1')}
-        {remRow2 > 0 && renderRowOfFive(remRow2, 'unit_r2')}
-      </div>
+      {unitsCount > 0 && (
+        <div
+          className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border ${themeDef.accentBorder} ${themeDef.accentBg} ${
+            compact ? 'px-3 py-2' : 'px-4 py-3'
+          }`}
+        >
+          {showCountHints && (
+            <span
+              dir="ltr"
+              className="text-[10px] sm:text-[11px] font-bold text-[#475569] tabular-nums"
+            >
+              + {unitsCount} {unitsCount > 1 ? 'unités' : 'unité'}
+            </span>
+          )}
+          {renderRowOfFive(Math.min(5, unitsCount), 'units_r1')}
+          {unitsCount > 5 && renderRowOfFive(unitsCount - 5, 'units_r2')}
+        </div>
+      )}
     </div>
   );
 };

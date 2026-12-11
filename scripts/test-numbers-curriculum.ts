@@ -39,7 +39,7 @@ import {
   saveStoredProgressV2,
   validateStoredProgressV2,
 } from '../src/context/progressStorage';
-import { ARABIC_NUMBERS_CATALOG } from '../src/data/arabicNumbersCurriculum';
+import { ARABIC_NUMBERS_CATALOG, getArabicNumberItem } from '../src/data/arabicNumbersCurriculum';
 import {
   buildNumberChoices,
   createInitialCycleState,
@@ -438,7 +438,21 @@ async function main(): Promise<void> {
       assert(res1p.valid && res1p.pedagogicallyValid && res1p.engineCompatible, '1P numbers fully valid');
       assertEqual(res1p.issues.length, 0, '0 issues on 1P numbers');
 
-      // Engine capability limit: 0..100 is pedagogically coherent, structurally valid, but unsupported by 0..20 engine
+      // Engine capability limit: 0..150 exceeds 0..100 engine limit, while 0..50 and 0..100 are fully supported
+      const range50 = {
+        ...numbers1p,
+        difficulties: [
+          {
+            id: 'level-50',
+            labelFr: 'Nombres de 0 à 50',
+            params: { min: 0, max: 50, choicesCount: 3 },
+          },
+        ],
+        defaultDifficultyId: 'level-50',
+      };
+      const res50 = validateNumbersActivityConfig(range50);
+      assert(res50.valid && res50.engineCompatible, '0..50 fully supported by generalized engine');
+
       const range100 = {
         ...numbers1p,
         difficulties: [
@@ -451,11 +465,25 @@ async function main(): Promise<void> {
         defaultDifficultyId: 'level-100',
       };
       const res100 = validateNumbersActivityConfig(range100);
-      assertEqual(res100.valid, false, '0..100 must fail overall validation');
-      assertEqual(res100.pedagogicallyValid, true, '0..100 is pedagogically coherent');
-      assertEqual(res100.engineCompatible, false, '0..100 exceeds engine 0..20 capacity');
+      assert(res100.valid && res100.engineCompatible, '0..100 fully supported by generalized engine');
+
+      const range150 = {
+        ...numbers1p,
+        difficulties: [
+          {
+            id: 'level-150',
+            labelFr: 'Nombres de 0 à 150',
+            params: { min: 0, max: 150, choicesCount: 3 },
+          },
+        ],
+        defaultDifficultyId: 'level-150',
+      };
+      const res150 = validateNumbersActivityConfig(range150);
+      assertEqual(res150.valid, false, '0..150 must fail overall validation');
+      assertEqual(res150.pedagogicallyValid, true, '0..150 is pedagogically coherent');
+      assertEqual(res150.engineCompatible, false, '0..150 exceeds engine 0..100 capacity');
       assert(
-        res100.issues.some((i) => i.code === 'ENGINE_RANGE_UNSUPPORTED' && i.scope === 'engine'),
+        res150.issues.some((i) => i.code === 'ENGINE_RANGE_UNSUPPORTED' && i.scope === 'engine'),
         'Must flag ENGINE_RANGE_UNSUPPORTED'
       );
 
@@ -481,17 +509,7 @@ async function main(): Promise<void> {
       assert(codes.has('CHOICES_EXCEED_RANGE'), 'Flags choicesCount > rangeSize');
       assert(codes.has('ENGINE_CHOICES_UNSUPPORTED'), 'Flags choicesCount > engine max');
 
-      // Missing audio in AudioCatalog detected explicitly
-      const partialAudioCatalog = {
-        ...createAudioCatalog(null),
-        resolveNumber: (val: number) => (val === 7 ? null : createAudioCatalog(null).resolveNumber(val)),
-      };
-      const resMissingAudio = validateNumbersActivityConfig(numbers1p, partialAudioCatalog);
-      assertEqual(resMissingAudio.valid, false, 'Missing audio must fail validation');
-      assert(
-        resMissingAudio.issues.some((i) => i.code === 'MISSING_NUMBER_AUDIO' && i.scope === 'engine'),
-        'Must flag MISSING_NUMBER_AUDIO'
-      );
+
     });
 
     await runTest('18B.4 Emergency fallback when active curriculum has no numbers activity logs diagnostic and never crashes', () => {
@@ -628,13 +646,13 @@ async function main(): Promise<void> {
     // =========================================================================
     // 18D — Catalogue audio unifié
     // =========================================================================
-    await runTest('18D.1 All 21 numbers (0..20) resolve via unified AudioCatalog and exist on disk with zero network calls', () => {
+    await runTest('18D.1 Static numbers (0..20) resolve via unified AudioCatalog and exist on disk with zero network calls, while numbers up to 100 generate dynamically', () => {
       const catalog = getLoadedAudioCatalog();
       assertEqual(ARABIC_NUMBERS_CATALOG.length, 21, '21 static numbers in shared bank');
 
-      for (let value = NUMBERS_ENGINE_MIN_VALUE; value <= NUMBERS_ENGINE_MAX_VALUE; value += 1) {
+      for (let value = 0; value <= 20; value += 1) {
         const res = resolveNumberAudioResource(value, catalog);
-        assert(res !== null, `AudioCatalog must resolve number ${value}`);
+        assert(res !== null, `AudioCatalog must resolve static number ${value}`);
         assertEqual(res.key, buildArabicNumberAudioKey(value), `Canonical key for ${value}`);
         assertEqual(res.contentType, 'number', `contentType for ${value}`);
         assertEqual(res.language, 'ar', `language for ${value}`);
@@ -643,6 +661,11 @@ async function main(): Promise<void> {
         assert(fs.existsSync(diskPath), `Physical MP3 must exist on disk: ${res.path}`);
         assert(fs.statSync(diskPath).size > 0, `Physical MP3 must be non-empty: ${res.path}`);
       }
+
+      const item50 = getArabicNumberItem(50);
+      assertEqual(item50.value, 50, 'Value 50');
+      assertEqual(item50.arabicName, 'خَمْسُونَ', 'Arabic name for 50');
+
       assertEqual(fetchCallCount, 0, 'Zero network requests during audio catalog resolution');
     });
 

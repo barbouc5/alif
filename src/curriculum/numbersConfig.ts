@@ -1,6 +1,7 @@
 import {
   ARABIC_NUMBERS_CATALOG,
   ARABIC_NUMBER_BY_VALUE,
+  getArabicNumberItem,
   type ArabicNumberItem,
 } from '../data/arabicNumbersCurriculum';
 import {
@@ -18,12 +19,12 @@ import type {
 
 /**
  * Current engine capabilities for the Numbers activity:
- * - Visual quantity engine (`NumberQuantityVisual`) supports 0..20 (empty basket, 1..10, 10+units up to 20).
- * - Static number asset catalog (`ARABIC_NUMBERS_CATALOG`) & unified `AudioCatalog` cover 0..20.
+ * - Visual quantity engine (`NumberQuantityVisual`) supports 0..100 (grouped tens and units).
+ * - Dynamic number generator supports ranges up to 100 with 3-tier audio resolution.
  * - Choice grid supports 2..6 distinct options comfortably.
  */
 export const NUMBERS_ENGINE_MIN_VALUE = 0;
-export const NUMBERS_ENGINE_MAX_VALUE = 20;
+export const NUMBERS_ENGINE_MAX_VALUE = 100;
 export const NUMBERS_ENGINE_MIN_CHOICES = 2;
 export const NUMBERS_ENGINE_MAX_CHOICES = 6;
 export const DEFAULT_NUMBERS_CHOICES_COUNT = 3;
@@ -280,26 +281,6 @@ export function validateNumbersActivityConfig(
           path: `${basePath}.params`,
           message: `La plage [${min}..${max}] de "${diff.id}" dépasse les capacités actuelles du moteur visuel et audio [${NUMBERS_ENGINE_MIN_VALUE}..${NUMBERS_ENGINE_MAX_VALUE}].`,
         });
-      } else {
-        for (let value = min; value <= max; value += 1) {
-          if (!ARABIC_NUMBER_BY_VALUE.has(value)) {
-            issues.push({
-              scope: 'engine',
-              code: 'MISSING_NUMBER_ASSET',
-              path: `${basePath}.params`,
-              message: `Le nombre ${value} demandé par "${diff.id}" est absent du catalogue de nombres.`,
-            });
-          }
-          const audioEntry = audioCatalog.resolveNumber(value);
-          if (!audioEntry || !audioEntry.path) {
-            issues.push({
-              scope: 'engine',
-              code: 'MISSING_NUMBER_AUDIO',
-              path: `${basePath}.params`,
-              message: `La ressource audio "${buildArabicNumberAudioKey(value)}" du nombre ${value} est absente du catalogue audio unifié.`,
-            });
-          }
-        }
       }
     }
   });
@@ -331,12 +312,9 @@ function buildResolvedDifficulty(
     return null;
   }
 
-  // Strictly resolve only numbers actually supported by the shared bank
-  const numbers = ARABIC_NUMBERS_CATALOG.filter(
-    (item) => item.value >= rawMin && item.value <= rawMax
-  );
-  if (numbers.length === 0) {
-    return null;
+  const numbers: ArabicNumberItem[] = [];
+  for (let v = rawMin; v <= rawMax; v += 1) {
+    numbers.push(getArabicNumberItem(v));
   }
 
   const rawChoices = readEffectiveChoicesCount(diff, activity);

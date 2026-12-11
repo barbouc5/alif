@@ -18,6 +18,8 @@ import {
 } from '../data/arabicNumbersCurriculum';
 import { useProgress } from '../context/ProgressContext';
 import { useCurriculum } from '../curriculum/CurriculumContext';
+import { getCachedDynamicAudio } from '../utils/dynamicCacheService';
+import { resolveWordAudio } from '../utils/resourceResolverService';
 import {
   type ResolvedNumbersDifficulty,
   resolveActiveNumbersDifficulty,
@@ -189,35 +191,73 @@ export const NumbersView: React.FC = () => {
   );
 
   const speakNumberItem = useCallback(
-    (item: ArabicNumberItem) => {
+    async (item: ArabicNumberItem) => {
       if (!soundEnabledRef.current) return;
       const epoch = sessionEpochRef.current;
-      const audioResource = resolveNumberAudioResource(item.value, getLoadedAudioCatalog());
+      setIsSpeaking(true);
 
-      if (!audioResource) {
-        console.warn(
-          `[AlifNumbers] Audio introuvable dans le catalogue unifié pour le nombre ${item.value}.`
-        );
-        setIsSpeaking(false);
-        fallbackToWebSpeech(item);
+      // Priority 1: Static audio catalog
+      const staticAudio = resolveNumberAudioResource(item.value, getLoadedAudioCatalog());
+      if (staticAudio && staticAudio.path) {
+        void playCatalogAudio(staticAudio.key, {
+          enabled: true,
+          onEnd: () => {
+            if (sessionEpochRef.current === epoch) setIsSpeaking(false);
+          },
+          onError: () => {
+            if (sessionEpochRef.current !== epoch) return;
+            setIsSpeaking(false);
+            fallbackToWebSpeech(item);
+          },
+        });
         return;
       }
 
-      setIsSpeaking(true);
-      void playCatalogAudio(audioResource.key, {
-        enabled: true,
-        onEnd: () => {
-          if (sessionEpochRef.current === epoch) {
-            setIsSpeaking(false);
-          }
-        },
-        onError: () => {
+      // Priority 2: Persistent dynamic cache
+      const cached = await getCachedDynamicAudio(item.arabicName);
+      if (cached) {
+        const audio = new Audio(cached.objectUrl);
+        audio.onended = () => {
+          if (sessionEpochRef.current === epoch) setIsSpeaking(false);
+        };
+        audio.onerror = () => {
           if (sessionEpochRef.current !== epoch) return;
           setIsSpeaking(false);
-          // Graceful offline fallback via Web Speech API only if an audio file fails to load
           fallbackToWebSpeech(item);
-        },
+        };
+        try {
+          await audio.play();
+          return;
+        } catch {
+          // fall through to live gen
+        }
+      }
+
+      // Priority 3: Live generation
+      const resolved = await resolveWordAudio({
+        arabicWord: item.arabicName,
+        manifest: null,
       });
+      if (resolved && resolved.audioUrl) {
+        const audio = new Audio(resolved.audioUrl);
+        audio.onended = () => {
+          if (sessionEpochRef.current === epoch) setIsSpeaking(false);
+        };
+        audio.onerror = () => {
+          if (sessionEpochRef.current !== epoch) return;
+          setIsSpeaking(false);
+          fallbackToWebSpeech(item);
+        };
+        try {
+          await audio.play();
+          return;
+        } catch {
+          // fall through
+        }
+      }
+
+      setIsSpeaking(false);
+      fallbackToWebSpeech(item);
     },
     [fallbackToWebSpeech]
   );
