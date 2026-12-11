@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "languageId": "ar",
+  "defaultLevelId": "level-10",
+  "levels": [
+    {
+      "id": "level-10",
+      "min": 0,
+      "max": 10,
+      "label": "0 à 10",
+      "shortLabel": "0–10",
+      "titleFr": "Niveau 1 · Découverte",
+      "descriptionFr": "Les chiffres et nombres de 0 à 10"
+    },
+    {
+      "id": "level-20",
+      "min": 0,
+      "max": 20,
+      "label": "0 à 20",
+      "shortLabel": "0–20",
+      "titleFr": "Niveau 2 · Progression",
+      "descriptionFr": "Les nombres de 0 à 20 (dizaine et unités)"
+    }
+  ],
+  "numbers": [
+    {
+      "id": "num_00",
+      "value": 0,
+      "display": "0",
+      "arabicName": "صِفْر",
+      "slug": "sifr",
+      "audioFile": "audio/ar/numbers/ar_number_00_sifr.mp3"
+    },
+    {
+      "id": "num_01",
+      "value": 1,
+      "display": "1",
+      "arabicName": "وَاحِد",
+      "slug": "wahid",
+      "audioFile": "audio/ar/numbers/ar_number_01_wahid.mp3"
+    },
+    {
+      "id": "num_02",
+      "value": 2,
+      "display": "2",
+      "arabicName": "اِثْنَان",
+      "slug": "ithnan",
+      "audioFile": "audio/ar/numbers/ar_number_02_ithnan.mp3"
+    },
+    {
+      "id": "num_03",
+      "value": 3,
+      "display": "3",
+      "arabicName": "ثَلَاثَة",
+      "slug": "thalatha",
+      "audioFile": "audio/ar/numbers/ar_number_03_thalatha.mp3"
+    },
+    {
+      "id": "num_04",
+      "value": 4,
+      "display": "4",
+      "arabicName": "أَرْبَعَة",
+      "slug": "arbaa",
+      "audioFile": "audio/ar/numbers/ar_number_04_arbaa.mp3"
+    },
+    {
+      "id": "num_05",
+      "value": 5,
+      "display": "5",
+      "arabicName": "خَمْسَة",
+      "slug": "khamsa",
+      "audioFile": "audio/ar/numbers/ar_number_05_khamsa.mp3"
+    },
+    {
+      "id": "num_06",
+      "value": 6,
+      "display": "6",
+      "arabicName": "سِتَّة",
+      "slug": "sitta",
+      "audioFile": "audio/ar/numbers/ar_number_06_sitta.mp3"
+    },
+    {
+      "id": "num_07",
+      "value": 7,
+      "display": "7",
+      "arabicName": "سَبْعَة",
+      "slug": "saba",
+      "audioFile": "audio/ar/numbers/ar_number_07_saba.mp3"
+    },
+    {
+      "id": "num_08",
+      "value": 8,
+      "display": "8",
+      "arabicName": "ثَمَانِيَة",
+      "slug": "thamaniya",
+      "audioFile": "audio/ar/numbers/ar_number_08_thamaniya.mp3"
+    },
+    {
+      "id": "num_09",
+      "value": 9,
+      "display": "9",
+      "arabicName": "تِسْعَة",
+      "slug": "tisa",
+      "audioFile": "audio/ar/numbers/ar_number_09_tisa.mp3"
+    },
+    {
+      "id": "num_10",
+      "value": 10,
+      "display": "10",
+      "arabicName": "عَشَرَة",
+      "slug": "ashara",
+      "audioFile": "audio/ar/numbers/ar_number_10_ashara.mp3"
+    },
+    {
+      "id": "num_11",
+      "value": 11,
+      "display": "11",
+      "arabicName": "أَحَدَ عَشَرَ",
+      "slug": "ahada_ashar",
+      "audioFile": "audio/ar/numbers/ar_number_11_ahada_ashar.mp3"
+    },
+    {
+      "id": "num_12",
+      "value": 12,
+      "display": "12",
+      "arabicName": "اِثْنَا عَشَرَ",
+      "slug": "ithna_ashar",
+      "audioFile": "audio/ar/numbers/ar_number_12_ithna_ashar.mp3"
+    },
+    {
+      "id": "num_13",
+      "value": 13,
+      "display": "13",
+      "arabicName": "ثَلَاثَةَ عَشَرَ",
+      "slug": "thalathata_ashar",
+      "audioFile": "audio/ar/numbers/ar_number_13_thalathata_ashar.mp3"
+    },
+    {
+      "id": "num_14",
+      "value": 14,
+      "display": "14",
+      "arabicName": "أَرْبَعَةَ عَشَرَ",
+      "slug": "arbaata_ashar",
+      "audioFile": "audio/ar/numbers/ar_number_14_arbaata_ashar.mp3"
+    },
+    {
+      "id": "num_15",
+      "value": 15,
+      "display": "15",
+      "arabicName": "خَمْسَةَ عَشَرَ",
+      "slug": "khamsata_ashar",
+      "audioFile": "audio/ar/numbers/ar_number_15_khamsata_ashar.mp3"
+    },
+    {
+      "id": "num_16",
+      "value": 16,
+      "display": "16",
+      "arabicName": "سِتَّةَ عَشَرَ",
+      "slug": "sittata_ashar",
+      "audioFile": "audio/ar/numbers/ar_number_16_sittata_ashar.mp3"
+    },
+    {
+      "id": "num_17",
+      "value": 17,
+      "display": "17",
+      "arabicName": "سَبْعَةَ عَشَرَ",
+      "slug": "sabata_ashar",
+      "audioFile": "audio/ar/numbers/ar_number_17_sabata_ashar.mp3"
+    },
+    {
+      "id": "num_18",
+      "value": 18,
+      "display": "18",
+      "arabicName": "ثَمَانِيَةَ عَشَرَ",
+      "slug": "thamaniyata_ashar",
+      "audioFile": "audio/ar/numbers/ar_number_18_thamaniyata_ashar.mp3"
+    },
+    {
+      "id": "num_19",
+      "value": 19,
+      "display": "19",
+      "arabicName": "تِسْعَةَ عَشَرَ",
+      "slug": "tisata_ashar",
+      "audioFile": "audio/ar/numbers/ar_number_19_tisata_ashar.mp3"
+    },
+    {
+      "id": "num_20",
+      "value": 20,
+      "display": "20",
+      "arabicName": "عِشْرُونَ",
+      "slug": "ishrun",
+      "audioFile": "audio/ar/numbers/ar_number_20_ishrun.mp3"
+    }
+  ]
+}

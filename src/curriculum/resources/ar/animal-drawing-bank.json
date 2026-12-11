@@ -1,0 +1,756 @@
+{
+  "schemaVersion": 1,
+  "languageId": "ar",
+  "items": [
+    {
+      "id": "an_alif_1",
+      "letterId": "alif",
+      "targetChar": "أ",
+      "startsWithLetter": true,
+      "arabicWord": "أَسَد",
+      "translit": "Asad",
+      "french": "Lion",
+      "shape": "lion"
+    },
+    {
+      "id": "an_alif_2",
+      "letterId": "alif",
+      "targetChar": "أ",
+      "startsWithLetter": true,
+      "arabicWord": "أَرْنَب",
+      "translit": "Arnab",
+      "french": "Lapin",
+      "shape": "rabbit"
+    },
+    {
+      "id": "an_alif_3",
+      "letterId": "alif",
+      "targetChar": "أ",
+      "startsWithLetter": true,
+      "arabicWord": "أَخْطَبُوط",
+      "translit": "Akhtabût",
+      "french": "Pieuvre",
+      "shape": "octopus"
+    },
+    {
+      "id": "an_ba_1",
+      "letterId": "ba",
+      "targetChar": "ب",
+      "startsWithLetter": true,
+      "arabicWord": "بَقَرَة",
+      "translit": "Baqara",
+      "french": "Vache",
+      "shape": "cow"
+    },
+    {
+      "id": "an_ba_2",
+      "letterId": "ba",
+      "targetChar": "ب",
+      "startsWithLetter": true,
+      "arabicWord": "بَطَّة",
+      "translit": "Batta",
+      "french": "Canard",
+      "shape": "duck"
+    },
+    {
+      "id": "an_ba_3",
+      "letterId": "ba",
+      "targetChar": "ب",
+      "startsWithLetter": true,
+      "arabicWord": "بُومَة",
+      "translit": "Bûma",
+      "french": "Hibou",
+      "shape": "owl"
+    },
+    {
+      "id": "an_ta_1",
+      "letterId": "ta",
+      "targetChar": "ت",
+      "startsWithLetter": true,
+      "arabicWord": "تِمْسَاح",
+      "translit": "Timsâh",
+      "french": "Crocodile",
+      "shape": "crocodile"
+    },
+    {
+      "id": "an_ta_2",
+      "letterId": "ta",
+      "targetChar": "ت",
+      "startsWithLetter": false,
+      "arabicWord": "حُوت",
+      "translit": "Hût",
+      "french": "Baleine",
+      "shape": "whale"
+    },
+    {
+      "id": "an_ta_3",
+      "letterId": "ta",
+      "targetChar": "ت",
+      "startsWithLetter": false,
+      "arabicWord": "عَنْكَبُوت",
+      "translit": "‘Ankabût",
+      "french": "Araignée",
+      "shape": "spider"
+    },
+    {
+      "id": "an_tha_1",
+      "letterId": "tha",
+      "targetChar": "ث",
+      "startsWithLetter": true,
+      "arabicWord": "ثَعْلَب",
+      "translit": "Tha‘lab",
+      "french": "Renard",
+      "shape": "fox"
+    },
+    {
+      "id": "an_tha_2",
+      "letterId": "tha",
+      "targetChar": "ث",
+      "startsWithLetter": true,
+      "arabicWord": "ثُعْبَان",
+      "translit": "Thu‘bân",
+      "french": "Serpent",
+      "shape": "snake"
+    },
+    {
+      "id": "an_jim_1",
+      "letterId": "jim",
+      "targetChar": "ج",
+      "startsWithLetter": true,
+      "arabicWord": "جَمَل",
+      "translit": "Jamal",
+      "french": "Chameau",
+      "shape": "camel"
+    },
+    {
+      "id": "an_jim_2",
+      "letterId": "jim",
+      "targetChar": "ج",
+      "startsWithLetter": false,
+      "arabicWord": "دَجَاجَة",
+      "translit": "Dajâja",
+      "french": "Poule",
+      "shape": "chicken"
+    },
+    {
+      "id": "an_ha_1",
+      "letterId": "ha",
+      "targetChar": "ح",
+      "startsWithLetter": true,
+      "arabicWord": "حِصَان",
+      "translit": "Hisân",
+      "french": "Cheval",
+      "shape": "horse"
+    },
+    {
+      "id": "an_ha_2",
+      "letterId": "ha",
+      "targetChar": "ح",
+      "startsWithLetter": true,
+      "arabicWord": "حُوت",
+      "translit": "Hût",
+      "french": "Baleine",
+      "shape": "whale"
+    },
+    {
+      "id": "an_ha_3",
+      "letterId": "ha",
+      "targetChar": "ح",
+      "startsWithLetter": true,
+      "arabicWord": "حَمَامَة",
+      "translit": "Hamâma",
+      "french": "Colombe",
+      "shape": "sparrow"
+    },
+    {
+      "id": "an_kha_1",
+      "letterId": "kha",
+      "targetChar": "خ",
+      "startsWithLetter": true,
+      "arabicWord": "خَرُوف",
+      "translit": "Kharûf",
+      "french": "Mouton",
+      "shape": "sheep"
+    },
+    {
+      "id": "an_kha_2",
+      "letterId": "kha",
+      "targetChar": "خ",
+      "startsWithLetter": true,
+      "arabicWord": "خُنْفُسَاء",
+      "translit": "Khunfusâ’",
+      "french": "Coccinelle",
+      "shape": "ladybug"
+    },
+    {
+      "id": "an_dal_1",
+      "letterId": "dal",
+      "targetChar": "د",
+      "startsWithLetter": true,
+      "arabicWord": "دُبّ",
+      "translit": "Dubb",
+      "french": "Ours",
+      "shape": "bear"
+    },
+    {
+      "id": "an_dal_2",
+      "letterId": "dal",
+      "targetChar": "د",
+      "startsWithLetter": true,
+      "arabicWord": "دِيك",
+      "translit": "Dîk",
+      "french": "Coq",
+      "shape": "rooster"
+    },
+    {
+      "id": "an_dal_3",
+      "letterId": "dal",
+      "targetChar": "د",
+      "startsWithLetter": true,
+      "arabicWord": "دُلْفِين",
+      "translit": "Dulfîn",
+      "french": "Dauphin",
+      "shape": "dolphin"
+    },
+    {
+      "id": "an_dhal_1",
+      "letterId": "dhal",
+      "targetChar": "ذ",
+      "startsWithLetter": true,
+      "arabicWord": "ذِئْب",
+      "translit": "Dhi’b",
+      "french": "Loup",
+      "shape": "wolf"
+    },
+    {
+      "id": "an_dhal_2",
+      "letterId": "dhal",
+      "targetChar": "ذ",
+      "startsWithLetter": false,
+      "arabicWord": "قُنْفُذ",
+      "translit": "Qunfudh",
+      "french": "Hérisson",
+      "shape": "hedgehog"
+    },
+    {
+      "id": "an_ra_1",
+      "letterId": "ra",
+      "targetChar": "ر",
+      "startsWithLetter": true,
+      "arabicWord": "رَنَّة",
+      "translit": "Ranna",
+      "french": "Renne",
+      "shape": "reindeer"
+    },
+    {
+      "id": "an_ra_2",
+      "letterId": "ra",
+      "targetChar": "ر",
+      "startsWithLetter": false,
+      "arabicWord": "فَأْر",
+      "translit": "Fa’r",
+      "french": "Souris",
+      "shape": "mouse"
+    },
+    {
+      "id": "an_ra_3",
+      "letterId": "ra",
+      "targetChar": "ر",
+      "startsWithLetter": false,
+      "arabicWord": "نَمِر",
+      "translit": "Namir",
+      "french": "Tigre",
+      "shape": "tiger"
+    },
+    {
+      "id": "an_zay_1",
+      "letterId": "zay",
+      "targetChar": "ز",
+      "startsWithLetter": true,
+      "arabicWord": "زَرَافَة",
+      "translit": "Zarâfa",
+      "french": "Girafe",
+      "shape": "giraffe"
+    },
+    {
+      "id": "an_zay_2",
+      "letterId": "zay",
+      "targetChar": "ز",
+      "startsWithLetter": false,
+      "arabicWord": "غَزَال",
+      "translit": "Ghazâl",
+      "french": "Gazelle",
+      "shape": "gazelle"
+    },
+    {
+      "id": "an_zay_3",
+      "letterId": "zay",
+      "targetChar": "ز",
+      "startsWithLetter": false,
+      "arabicWord": "وَزَّة",
+      "translit": "Wazza",
+      "french": "Oie",
+      "shape": "goose"
+    },
+    {
+      "id": "an_sin_1",
+      "letterId": "sin",
+      "targetChar": "س",
+      "startsWithLetter": true,
+      "arabicWord": "سَمَكَة",
+      "translit": "Samaka",
+      "french": "Poisson",
+      "shape": "fish"
+    },
+    {
+      "id": "an_sin_2",
+      "letterId": "sin",
+      "targetChar": "س",
+      "startsWithLetter": true,
+      "arabicWord": "سُلَحْفَاة",
+      "translit": "Sulhafâh",
+      "french": "Tortue",
+      "shape": "turtle"
+    },
+    {
+      "id": "an_sin_3",
+      "letterId": "sin",
+      "targetChar": "س",
+      "startsWithLetter": true,
+      "arabicWord": "سِنْجَاب",
+      "translit": "Sinjâb",
+      "french": "Écureuil",
+      "shape": "squirrel"
+    },
+    {
+      "id": "an_shin_1",
+      "letterId": "shin",
+      "targetChar": "ش",
+      "startsWithLetter": true,
+      "arabicWord": "شِبْل",
+      "translit": "Shibl",
+      "french": "Lionceau",
+      "shape": "lion"
+    },
+    {
+      "id": "an_shin_2",
+      "letterId": "shin",
+      "targetChar": "ش",
+      "startsWithLetter": false,
+      "arabicWord": "فَرَاشَة",
+      "translit": "Farâsha",
+      "french": "Papillon",
+      "shape": "butterfly"
+    },
+    {
+      "id": "an_shin_3",
+      "letterId": "shin",
+      "targetChar": "ش",
+      "startsWithLetter": false,
+      "arabicWord": "قِرْش",
+      "translit": "Qirsh",
+      "french": "Requin",
+      "shape": "shark"
+    },
+    {
+      "id": "an_sad_1",
+      "letterId": "sad",
+      "targetChar": "ص",
+      "startsWithLetter": true,
+      "arabicWord": "صَقْر",
+      "translit": "Saqr",
+      "french": "Faucon",
+      "shape": "falcon"
+    },
+    {
+      "id": "an_sad_2",
+      "letterId": "sad",
+      "targetChar": "ص",
+      "startsWithLetter": false,
+      "arabicWord": "عُصْفُور",
+      "translit": "‘Usfûr",
+      "french": "Moineau",
+      "shape": "sparrow"
+    },
+    {
+      "id": "an_sad_3",
+      "letterId": "sad",
+      "targetChar": "ص",
+      "startsWithLetter": false,
+      "arabicWord": "حِصَان",
+      "translit": "Hisân",
+      "french": "Cheval",
+      "shape": "horse"
+    },
+    {
+      "id": "an_dad_1",
+      "letterId": "dad",
+      "targetChar": "ض",
+      "startsWithLetter": true,
+      "arabicWord": "ضِفْدَع",
+      "translit": "Difda‘",
+      "french": "Grenouille",
+      "shape": "frog"
+    },
+    {
+      "id": "an_dad_2",
+      "letterId": "dad",
+      "targetChar": "ض",
+      "startsWithLetter": true,
+      "arabicWord": "ضَبْع",
+      "translit": "Dab‘",
+      "french": "Hyène",
+      "shape": "wolf"
+    },
+    {
+      "id": "an_ta_e_1",
+      "letterId": "ta_emph",
+      "targetChar": "ط",
+      "startsWithLetter": true,
+      "arabicWord": "طَاوُوس",
+      "translit": "Tâwûs",
+      "french": "Paon",
+      "shape": "peacock"
+    },
+    {
+      "id": "an_ta_e_2",
+      "letterId": "ta_emph",
+      "targetChar": "ط",
+      "startsWithLetter": true,
+      "arabicWord": "طَائِر",
+      "translit": "Tâ’ir",
+      "french": "Oiseau",
+      "shape": "sparrow"
+    },
+    {
+      "id": "an_ta_e_3",
+      "letterId": "ta_emph",
+      "targetChar": "ط",
+      "startsWithLetter": false,
+      "arabicWord": "بَطَّة",
+      "translit": "Batta",
+      "french": "Canard",
+      "shape": "duck"
+    },
+    {
+      "id": "an_dha_e_1",
+      "letterId": "dha_emph",
+      "targetChar": "ظ",
+      "startsWithLetter": true,
+      "arabicWord": "ظَبْي",
+      "translit": "Zaby",
+      "french": "Gazelle",
+      "shape": "gazelle"
+    },
+    {
+      "id": "an_dha_e_2",
+      "letterId": "dha_emph",
+      "targetChar": "ظ",
+      "startsWithLetter": false,
+      "arabicWord": "عَظَايَة",
+      "translit": "‘Azâya",
+      "french": "Lézard",
+      "shape": "crocodile"
+    },
+    {
+      "id": "an_ayn_1",
+      "letterId": "ayn",
+      "targetChar": "ع",
+      "startsWithLetter": true,
+      "arabicWord": "عُصْفُور",
+      "translit": "‘Usfûr",
+      "french": "Moineau",
+      "shape": "sparrow"
+    },
+    {
+      "id": "an_ayn_2",
+      "letterId": "ayn",
+      "targetChar": "ع",
+      "startsWithLetter": true,
+      "arabicWord": "عَنْكَبُوت",
+      "translit": "‘Ankabût",
+      "french": "Araignée",
+      "shape": "spider"
+    },
+    {
+      "id": "an_ayn_3",
+      "letterId": "ayn",
+      "targetChar": "ع",
+      "startsWithLetter": false,
+      "arabicWord": "ثَعْلَب",
+      "translit": "Tha‘lab",
+      "french": "Renard",
+      "shape": "fox"
+    },
+    {
+      "id": "an_ghayn_1",
+      "letterId": "ghayn",
+      "targetChar": "غ",
+      "startsWithLetter": true,
+      "arabicWord": "غَزَال",
+      "translit": "Ghazâl",
+      "french": "Gazelle",
+      "shape": "gazelle"
+    },
+    {
+      "id": "an_ghayn_2",
+      "letterId": "ghayn",
+      "targetChar": "غ",
+      "startsWithLetter": true,
+      "arabicWord": "غُرَاب",
+      "translit": "Ghurâb",
+      "french": "Corbeau",
+      "shape": "falcon"
+    },
+    {
+      "id": "an_fa_1",
+      "letterId": "fa",
+      "targetChar": "ف",
+      "startsWithLetter": true,
+      "arabicWord": "فِيل",
+      "translit": "Fîl",
+      "french": "Éléphant",
+      "shape": "elephant"
+    },
+    {
+      "id": "an_fa_2",
+      "letterId": "fa",
+      "targetChar": "ف",
+      "startsWithLetter": true,
+      "arabicWord": "فَرَاشَة",
+      "translit": "Farâsha",
+      "french": "Papillon",
+      "shape": "butterfly"
+    },
+    {
+      "id": "an_fa_3",
+      "letterId": "fa",
+      "targetChar": "ف",
+      "startsWithLetter": true,
+      "arabicWord": "فَأْر",
+      "translit": "Fa’r",
+      "french": "Souris",
+      "shape": "mouse"
+    },
+    {
+      "id": "an_qaf_1",
+      "letterId": "qaf",
+      "targetChar": "ق",
+      "startsWithLetter": true,
+      "arabicWord": "قِطّ",
+      "translit": "Qitt",
+      "french": "Chat",
+      "shape": "cat"
+    },
+    {
+      "id": "an_qaf_2",
+      "letterId": "qaf",
+      "targetChar": "ق",
+      "startsWithLetter": true,
+      "arabicWord": "قِرْد",
+      "translit": "Qird",
+      "french": "Singe",
+      "shape": "monkey"
+    },
+    {
+      "id": "an_qaf_3",
+      "letterId": "qaf",
+      "targetChar": "ق",
+      "startsWithLetter": true,
+      "arabicWord": "قُنْفُذ",
+      "translit": "Qunfudh",
+      "french": "Hérisson",
+      "shape": "hedgehog"
+    },
+    {
+      "id": "an_kaf_1",
+      "letterId": "kaf",
+      "targetChar": "ك",
+      "startsWithLetter": true,
+      "arabicWord": "كَلْب",
+      "translit": "Kalb",
+      "french": "Chien",
+      "shape": "dog"
+    },
+    {
+      "id": "an_kaf_2",
+      "letterId": "kaf",
+      "targetChar": "ك",
+      "startsWithLetter": false,
+      "arabicWord": "سَمَكَة",
+      "translit": "Samaka",
+      "french": "Poisson",
+      "shape": "fish"
+    },
+    {
+      "id": "an_kaf_3",
+      "letterId": "kaf",
+      "targetChar": "ك",
+      "startsWithLetter": false,
+      "arabicWord": "دِيك",
+      "translit": "Dîk",
+      "french": "Coq",
+      "shape": "rooster"
+    },
+    {
+      "id": "an_lam_1",
+      "letterId": "lam",
+      "targetChar": "ل",
+      "startsWithLetter": true,
+      "arabicWord": "لَقْلَق",
+      "translit": "Laqlaq",
+      "french": "Cigogne",
+      "shape": "stork"
+    },
+    {
+      "id": "an_lam_2",
+      "letterId": "lam",
+      "targetChar": "ل",
+      "startsWithLetter": false,
+      "arabicWord": "جَمَل",
+      "translit": "Jamal",
+      "french": "Chameau",
+      "shape": "camel"
+    },
+    {
+      "id": "an_lam_3",
+      "letterId": "lam",
+      "targetChar": "ل",
+      "startsWithLetter": false,
+      "arabicWord": "فِيل",
+      "translit": "Fîl",
+      "french": "Éléphant",
+      "shape": "elephant"
+    },
+    {
+      "id": "an_mim_1",
+      "letterId": "mim",
+      "targetChar": "م",
+      "startsWithLetter": true,
+      "arabicWord": "مَاعِز",
+      "translit": "Mâ‘iz",
+      "french": "Chèvre",
+      "shape": "goat"
+    },
+    {
+      "id": "an_mim_2",
+      "letterId": "mim",
+      "targetChar": "م",
+      "startsWithLetter": false,
+      "arabicWord": "نَمِر",
+      "translit": "Namir",
+      "french": "Tigre",
+      "shape": "tiger"
+    },
+    {
+      "id": "an_mim_3",
+      "letterId": "mim",
+      "targetChar": "م",
+      "startsWithLetter": false,
+      "arabicWord": "جَمَل",
+      "translit": "Jamal",
+      "french": "Chameau",
+      "shape": "camel"
+    },
+    {
+      "id": "an_nun_1",
+      "letterId": "nun",
+      "targetChar": "ن",
+      "startsWithLetter": true,
+      "arabicWord": "نَمِر",
+      "translit": "Namir",
+      "french": "Tigre",
+      "shape": "tiger"
+    },
+    {
+      "id": "an_nun_2",
+      "letterId": "nun",
+      "targetChar": "ن",
+      "startsWithLetter": true,
+      "arabicWord": "نَحْلَة",
+      "translit": "Nahla",
+      "french": "Abeille",
+      "shape": "bee"
+    },
+    {
+      "id": "an_ha_r_1",
+      "letterId": "ha_round",
+      "targetChar": "ه",
+      "startsWithLetter": true,
+      "arabicWord": "هِرَّة",
+      "translit": "Hirra",
+      "french": "Chatte",
+      "shape": "cat"
+    },
+    {
+      "id": "an_ha_r_2",
+      "letterId": "ha_round",
+      "targetChar": "ه",
+      "startsWithLetter": true,
+      "arabicWord": "هُدْهُد",
+      "translit": "Hudhud",
+      "french": "Huppe",
+      "shape": "sparrow"
+    },
+    {
+      "id": "an_waw_1",
+      "letterId": "waw",
+      "targetChar": "و",
+      "startsWithLetter": true,
+      "arabicWord": "وَزَّة",
+      "translit": "Wazza",
+      "french": "Oie",
+      "shape": "goose"
+    },
+    {
+      "id": "an_waw_2",
+      "letterId": "waw",
+      "targetChar": "و",
+      "startsWithLetter": false,
+      "arabicWord": "طَاوُوس",
+      "translit": "Tâwûs",
+      "french": "Paon",
+      "shape": "peacock"
+    },
+    {
+      "id": "an_waw_3",
+      "letterId": "waw",
+      "targetChar": "و",
+      "startsWithLetter": false,
+      "arabicWord": "خَرُوف",
+      "translit": "Kharûf",
+      "french": "Mouton",
+      "shape": "sheep"
+    },
+    {
+      "id": "an_ya_1",
+      "letterId": "ya",
+      "targetChar": "ي",
+      "startsWithLetter": true,
+      "arabicWord": "يَمَامَة",
+      "translit": "Yamâma",
+      "french": "Tourterelle",
+      "shape": "sparrow"
+    },
+    {
+      "id": "an_ya_2",
+      "letterId": "ya",
+      "targetChar": "ي",
+      "startsWithLetter": true,
+      "arabicWord": "يَعْسُوب",
+      "translit": "Ya‘sûb",
+      "french": "Libellule",
+      "shape": "dragonfly"
+    },
+    {
+      "id": "an_ya_3",
+      "letterId": "ya",
+      "targetChar": "ي",
+      "startsWithLetter": false,
+      "arabicWord": "فِيل",
+      "translit": "Fîl",
+      "french": "Éléphant",
+      "shape": "elephant"
+    }
+  ]
+}

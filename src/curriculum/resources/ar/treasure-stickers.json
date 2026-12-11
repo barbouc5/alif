@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "languageId": "ar",
+  "items": [
+    {
+      "id": "stk_fennec",
+      "title": "Fennec Éclaireur",
+      "arabicTitle": "ثَعْلَب",
+      "description": "Ton fidèle compagnon pour découvrir les premières lettres.",
+      "costStars": 0,
+      "category": "Compagnon",
+      "illustrationId": "fox"
+    },
+    {
+      "id": "stk_star",
+      "title": "Étoile d’Alif",
+      "arabicTitle": "نَجْمَة",
+      "description": "Brille pour les explorateurs qui maîtrisent leurs premiers sons.",
+      "costStars": 5,
+      "category": "Nature",
+      "illustrationId": "star"
+    },
+    {
+      "id": "stk_moon",
+      "title": "Croissant de Qamar",
+      "arabicTitle": "قَمَر",
+      "description": "Une douce lune qui éclaire les mots du soir.",
+      "costStars": 8,
+      "category": "Nature",
+      "illustrationId": "moon"
+    },
+    {
+      "id": "stk_lion",
+      "title": "Lionceau Courageux",
+      "arabicTitle": "أَسَد",
+      "description": "Symbole de bravoure dans la chasse aux lettres.",
+      "costStars": 12,
+      "category": "Compagnon",
+      "illustrationId": "lion"
+    },
+    {
+      "id": "stk_lantern",
+      "title": "Lanterne Magique",
+      "arabicTitle": "فَانُوس",
+      "description": "Illumine ton ardoise lors des tracés de calligraphie.",
+      "costStars": 15,
+      "category": "Sagesse",
+      "illustrationId": "lantern"
+    },
+    {
+      "id": "stk_camel",
+      "title": "Caravane des Sables",
+      "arabicTitle": "جَمَل",
+      "description": "Traverse les dunes avec régularité et patience.",
+      "costStars": 18,
+      "category": "Compagnon",
+      "illustrationId": "camel"
+    },
+    {
+      "id": "stk_book",
+      "title": "Grimoire des Voyelles",
+      "arabicTitle": "كِتَاب",
+      "description": "Célèbre la lecture fluide des mots complets.",
+      "costStars": 22,
+      "category": "Sagesse",
+      "illustrationId": "book"
+    },
+    {
+      "id": "stk_crown",
+      "title": "Couronne de Calligraphe",
+      "arabicTitle": "تَاج",
+      "description": "La plus haute récompense des maîtres de l’alphabet !",
+      "costStars": 30,
+      "category": "Sagesse",
+      "illustrationId": "crown"
+    }
+  ]
+}

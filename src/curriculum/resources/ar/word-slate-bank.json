@@ -1,0 +1,1206 @@
+{
+  "schemaVersion": 1,
+  "languageId": "ar",
+  "items": [
+    {
+      "id": "sw_alif_1",
+      "letterId": "alif",
+      "arabicWord": "أَسَد",
+      "beforeGap": "",
+      "afterGap": "سَد",
+      "translit": "Asad",
+      "french": "Lion",
+      "illustrationId": "lion"
+    },
+    {
+      "id": "sw_alif_2",
+      "letterId": "alif",
+      "arabicWord": "أَمِير",
+      "beforeGap": "",
+      "afterGap": "مِير",
+      "translit": "Amîr",
+      "french": "Prince",
+      "illustrationId": "crown"
+    },
+    {
+      "id": "sw_alif_3",
+      "letterId": "alif",
+      "arabicWord": "أَرْنَب",
+      "beforeGap": "",
+      "afterGap": "رْنَب",
+      "translit": "Arnab",
+      "french": "Lapin",
+      "illustrationId": "fox"
+    },
+    {
+      "id": "sw_alif_4",
+      "letterId": "alif",
+      "arabicWord": "أَنَانَاس",
+      "beforeGap": "",
+      "afterGap": "نَانَاس",
+      "translit": "Anânâs",
+      "french": "Ananas",
+      "illustrationId": "apple"
+    },
+    {
+      "id": "sw_ba_1",
+      "letterId": "ba",
+      "arabicWord": "بَيْت",
+      "beforeGap": "",
+      "afterGap": "ـيْت",
+      "translit": "Bayt",
+      "french": "Maison",
+      "illustrationId": "house"
+    },
+    {
+      "id": "sw_ba_2",
+      "letterId": "ba",
+      "arabicWord": "جَبَل",
+      "beforeGap": "جَـ",
+      "afterGap": "ـل",
+      "translit": "Jabal",
+      "french": "Montagne",
+      "illustrationId": "mountain"
+    },
+    {
+      "id": "sw_ba_3",
+      "letterId": "ba",
+      "arabicWord": "كِتَاب",
+      "beforeGap": "كِتَا",
+      "afterGap": "",
+      "translit": "Kitâb",
+      "french": "Livre",
+      "illustrationId": "book"
+    },
+    {
+      "id": "sw_ba_4",
+      "letterId": "ba",
+      "arabicWord": "بَاب",
+      "beforeGap": "",
+      "afterGap": "ـاب",
+      "translit": "Bâb",
+      "french": "Porte",
+      "illustrationId": "house"
+    },
+    {
+      "id": "sw_ba_5",
+      "letterId": "ba",
+      "arabicWord": "بَحْر",
+      "beforeGap": "",
+      "afterGap": "ـحْر",
+      "translit": "Bahr",
+      "french": "Mer",
+      "illustrationId": "fish"
+    },
+    {
+      "id": "sw_ta_1",
+      "letterId": "ta",
+      "arabicWord": "تُفَّاح",
+      "beforeGap": "",
+      "afterGap": "ـفَّاح",
+      "translit": "Tuffâh",
+      "french": "Pomme",
+      "illustrationId": "apple"
+    },
+    {
+      "id": "sw_ta_2",
+      "letterId": "ta",
+      "arabicWord": "كِتَاب",
+      "beforeGap": "كِـ",
+      "afterGap": "ـاب",
+      "translit": "Kitâb",
+      "french": "Livre",
+      "illustrationId": "book"
+    },
+    {
+      "id": "sw_ta_3",
+      "letterId": "ta",
+      "arabicWord": "بَيْت",
+      "beforeGap": "بَيْـ",
+      "afterGap": "",
+      "translit": "Bayt",
+      "french": "Maison",
+      "illustrationId": "house"
+    },
+    {
+      "id": "sw_ta_4",
+      "letterId": "ta",
+      "arabicWord": "تَاج",
+      "beforeGap": "",
+      "afterGap": "ـاج",
+      "translit": "Tâj",
+      "french": "Couronne",
+      "illustrationId": "crown"
+    },
+    {
+      "id": "sw_ta_5",
+      "letterId": "ta",
+      "arabicWord": "تَمْر",
+      "beforeGap": "",
+      "afterGap": "ـمْر",
+      "translit": "Tamr",
+      "french": "Datte",
+      "illustrationId": "tree"
+    },
+    {
+      "id": "sw_tha_1",
+      "letterId": "tha",
+      "arabicWord": "ثَعْلَب",
+      "beforeGap": "",
+      "afterGap": "ـعْلَب",
+      "translit": "Tha‘lab",
+      "french": "Renard",
+      "illustrationId": "fox"
+    },
+    {
+      "id": "sw_tha_2",
+      "letterId": "tha",
+      "arabicWord": "ثَمَر",
+      "beforeGap": "",
+      "afterGap": "ـمَر",
+      "translit": "Thamar",
+      "french": "Fruit",
+      "illustrationId": "apple"
+    },
+    {
+      "id": "sw_tha_3",
+      "letterId": "tha",
+      "arabicWord": "ثَلْج",
+      "beforeGap": "",
+      "afterGap": "ـلْج",
+      "translit": "Thalj",
+      "french": "Neige",
+      "illustrationId": "mountain"
+    },
+    {
+      "id": "sw_tha_4",
+      "letterId": "tha",
+      "arabicWord": "ثَوْب",
+      "beforeGap": "",
+      "afterGap": "ـوْب",
+      "translit": "Thawb",
+      "french": "Tunique",
+      "illustrationId": "crown"
+    },
+    {
+      "id": "sw_jim_1",
+      "letterId": "jim",
+      "arabicWord": "جَمَل",
+      "beforeGap": "",
+      "afterGap": "ـمَل",
+      "translit": "Jamal",
+      "french": "Chameau",
+      "illustrationId": "camel"
+    },
+    {
+      "id": "sw_jim_2",
+      "letterId": "jim",
+      "arabicWord": "نَجْم",
+      "beforeGap": "نَـ",
+      "afterGap": "ـم",
+      "translit": "Najm",
+      "french": "Étoile",
+      "illustrationId": "star"
+    },
+    {
+      "id": "sw_jim_3",
+      "letterId": "jim",
+      "arabicWord": "تَاج",
+      "beforeGap": "تَا",
+      "afterGap": "",
+      "translit": "Tâj",
+      "french": "Couronne",
+      "illustrationId": "crown"
+    },
+    {
+      "id": "sw_jim_4",
+      "letterId": "jim",
+      "arabicWord": "جَبَل",
+      "beforeGap": "",
+      "afterGap": "ـبَل",
+      "translit": "Jabal",
+      "french": "Montagne",
+      "illustrationId": "mountain"
+    },
+    {
+      "id": "sw_jim_5",
+      "letterId": "jim",
+      "arabicWord": "جَزَر",
+      "beforeGap": "",
+      "afterGap": "ـزَر",
+      "translit": "Jazar",
+      "french": "Carotte",
+      "illustrationId": "tree"
+    },
+    {
+      "id": "sw_ha_1",
+      "letterId": "ha",
+      "arabicWord": "حُوت",
+      "beforeGap": "",
+      "afterGap": "ـوت",
+      "translit": "Hût",
+      "french": "Baleine",
+      "illustrationId": "fish"
+    },
+    {
+      "id": "sw_ha_2",
+      "letterId": "ha",
+      "arabicWord": "تُفَّاح",
+      "beforeGap": "تُفَّا",
+      "afterGap": "",
+      "translit": "Tuffâh",
+      "french": "Pomme",
+      "illustrationId": "apple"
+    },
+    {
+      "id": "sw_ha_3",
+      "letterId": "ha",
+      "arabicWord": "بَحْر",
+      "beforeGap": "بَـ",
+      "afterGap": "ـر",
+      "translit": "Bahr",
+      "french": "Mer",
+      "illustrationId": "fish"
+    },
+    {
+      "id": "sw_ha_4",
+      "letterId": "ha",
+      "arabicWord": "حِصَان",
+      "beforeGap": "",
+      "afterGap": "ـصَان",
+      "translit": "Hisân",
+      "french": "Cheval",
+      "illustrationId": "camel"
+    },
+    {
+      "id": "sw_ha_5",
+      "letterId": "ha",
+      "arabicWord": "حَلِيب",
+      "beforeGap": "",
+      "afterGap": "ـلِيب",
+      "translit": "Halîb",
+      "french": "Lait",
+      "illustrationId": "star"
+    },
+    {
+      "id": "sw_kha_1",
+      "letterId": "kha",
+      "arabicWord": "خُرُوف",
+      "beforeGap": "",
+      "afterGap": "ـرُوف",
+      "translit": "Kharûf",
+      "french": "Mouton",
+      "illustrationId": "mountain"
+    },
+    {
+      "id": "sw_kha_2",
+      "letterId": "kha",
+      "arabicWord": "نَخْلَة",
+      "beforeGap": "نَـ",
+      "afterGap": "ـلَة",
+      "translit": "Nakhla",
+      "french": "Palmier",
+      "illustrationId": "tree"
+    },
+    {
+      "id": "sw_kha_3",
+      "letterId": "kha",
+      "arabicWord": "خُبْز",
+      "beforeGap": "",
+      "afterGap": "ـبْز",
+      "translit": "Khubz",
+      "french": "Pain",
+      "illustrationId": "house"
+    },
+    {
+      "id": "sw_kha_4",
+      "letterId": "kha",
+      "arabicWord": "خَيْمَة",
+      "beforeGap": "",
+      "afterGap": "ـيْمَة",
+      "translit": "Khayma",
+      "french": "Tente",
+      "illustrationId": "camel"
+    },
+    {
+      "id": "sw_dal_1",
+      "letterId": "dal",
+      "arabicWord": "دِيك",
+      "beforeGap": "",
+      "afterGap": "يك",
+      "translit": "Dîk",
+      "french": "Oiseau",
+      "illustrationId": "bird"
+    },
+    {
+      "id": "sw_dal_2",
+      "letterId": "dal",
+      "arabicWord": "أَسَد",
+      "beforeGap": "أَسَـ",
+      "afterGap": "",
+      "translit": "Asad",
+      "french": "Lion",
+      "illustrationId": "lion"
+    },
+    {
+      "id": "sw_dal_3",
+      "letterId": "dal",
+      "arabicWord": "وَرْد",
+      "beforeGap": "وَرْ",
+      "afterGap": "",
+      "translit": "Ward",
+      "french": "Rose",
+      "illustrationId": "rose"
+    },
+    {
+      "id": "sw_dal_4",
+      "letterId": "dal",
+      "arabicWord": "دَفْتَر",
+      "beforeGap": "",
+      "afterGap": "فْتَر",
+      "translit": "Daftar",
+      "french": "Cahier",
+      "illustrationId": "book"
+    },
+    {
+      "id": "sw_dal_5",
+      "letterId": "dal",
+      "arabicWord": "دُبّ",
+      "beforeGap": "",
+      "afterGap": "بّ",
+      "translit": "Dubb",
+      "french": "Ours",
+      "illustrationId": "lion"
+    },
+    {
+      "id": "sw_dhal_1",
+      "letterId": "dhal",
+      "arabicWord": "ذَهَب",
+      "beforeGap": "",
+      "afterGap": "هَب",
+      "translit": "Dhahab",
+      "french": "Or",
+      "illustrationId": "crown"
+    },
+    {
+      "id": "sw_dhal_2",
+      "letterId": "dhal",
+      "arabicWord": "ذِئْب",
+      "beforeGap": "",
+      "afterGap": "ئْب",
+      "translit": "Dhi’b",
+      "french": "Loup",
+      "illustrationId": "fox"
+    },
+    {
+      "id": "sw_dhal_3",
+      "letterId": "dhal",
+      "arabicWord": "ذُرَة",
+      "beforeGap": "",
+      "afterGap": "رَة",
+      "translit": "Dhura",
+      "french": "Maïs",
+      "illustrationId": "sun"
+    },
+    {
+      "id": "sw_dhal_4",
+      "letterId": "dhal",
+      "arabicWord": "أُذُن",
+      "beforeGap": "أُ",
+      "afterGap": "ن",
+      "translit": "Udhun",
+      "french": "Oreille",
+      "illustrationId": "fox"
+    },
+    {
+      "id": "sw_ra_1",
+      "letterId": "ra",
+      "arabicWord": "رُمَّان",
+      "beforeGap": "",
+      "afterGap": "مَّان",
+      "translit": "Rummân",
+      "french": "Grenade",
+      "illustrationId": "apple"
+    },
+    {
+      "id": "sw_ra_2",
+      "letterId": "ra",
+      "arabicWord": "قَمَر",
+      "beforeGap": "قَمَـ",
+      "afterGap": "",
+      "translit": "Qamar",
+      "french": "Lune",
+      "illustrationId": "moon"
+    },
+    {
+      "id": "sw_ra_3",
+      "letterId": "ra",
+      "arabicWord": "طَيْر",
+      "beforeGap": "طَيْـ",
+      "afterGap": "",
+      "translit": "Tayr",
+      "french": "Oiseau",
+      "illustrationId": "bird"
+    },
+    {
+      "id": "sw_ra_4",
+      "letterId": "ra",
+      "arabicWord": "رِيشَة",
+      "beforeGap": "",
+      "afterGap": "يشَة",
+      "translit": "Rîsha",
+      "french": "Plume",
+      "illustrationId": "bird"
+    },
+    {
+      "id": "sw_ra_5",
+      "letterId": "ra",
+      "arabicWord": "وَرْد",
+      "beforeGap": "وَ",
+      "afterGap": "د",
+      "translit": "Ward",
+      "french": "Rose",
+      "illustrationId": "rose"
+    },
+    {
+      "id": "sw_zay_1",
+      "letterId": "zay",
+      "arabicWord": "زَهْرَة",
+      "beforeGap": "",
+      "afterGap": "هْرَة",
+      "translit": "Zahra",
+      "french": "Fleur",
+      "illustrationId": "rose"
+    },
+    {
+      "id": "sw_zay_2",
+      "letterId": "zay",
+      "arabicWord": "كَنْز",
+      "beforeGap": "كَنْـ",
+      "afterGap": "",
+      "translit": "Kanz",
+      "french": "Trésor",
+      "illustrationId": "crown"
+    },
+    {
+      "id": "sw_zay_3",
+      "letterId": "zay",
+      "arabicWord": "زَرَافَة",
+      "beforeGap": "",
+      "afterGap": "رَافَة",
+      "translit": "Zarâfa",
+      "french": "Girafe",
+      "illustrationId": "camel"
+    },
+    {
+      "id": "sw_zay_4",
+      "letterId": "zay",
+      "arabicWord": "زَيْتُون",
+      "beforeGap": "",
+      "afterGap": "يْتُون",
+      "translit": "Zaytûn",
+      "french": "Olive",
+      "illustrationId": "tree"
+    },
+    {
+      "id": "sw_sin_1",
+      "letterId": "sin",
+      "arabicWord": "سَمَك",
+      "beforeGap": "",
+      "afterGap": "ـمَك",
+      "translit": "Samak",
+      "french": "Poisson",
+      "illustrationId": "fish"
+    },
+    {
+      "id": "sw_sin_2",
+      "letterId": "sin",
+      "arabicWord": "أَسَد",
+      "beforeGap": "أَ",
+      "afterGap": "ـد",
+      "translit": "Asad",
+      "french": "Lion",
+      "illustrationId": "lion"
+    },
+    {
+      "id": "sw_sin_3",
+      "letterId": "sin",
+      "arabicWord": "شَمْس",
+      "beforeGap": "شَمْـ",
+      "afterGap": "",
+      "translit": "Shams",
+      "french": "Soleil",
+      "illustrationId": "sun"
+    },
+    {
+      "id": "sw_sin_4",
+      "letterId": "sin",
+      "arabicWord": "سَحَاب",
+      "beforeGap": "",
+      "afterGap": "ـحَاب",
+      "translit": "Sahâb",
+      "french": "Nuage",
+      "illustrationId": "sun"
+    },
+    {
+      "id": "sw_sin_5",
+      "letterId": "sin",
+      "arabicWord": "سَاعَة",
+      "beforeGap": "",
+      "afterGap": "ـاعَة",
+      "translit": "Sâ‘a",
+      "french": "Horloge",
+      "illustrationId": "lantern"
+    },
+    {
+      "id": "sw_shin_1",
+      "letterId": "shin",
+      "arabicWord": "شَمْس",
+      "beforeGap": "",
+      "afterGap": "ـمْس",
+      "translit": "Shams",
+      "french": "Soleil",
+      "illustrationId": "sun"
+    },
+    {
+      "id": "sw_shin_2",
+      "letterId": "shin",
+      "arabicWord": "شَجَرَة",
+      "beforeGap": "",
+      "afterGap": "ـجَرَة",
+      "translit": "Shajara",
+      "french": "Arbre",
+      "illustrationId": "tree"
+    },
+    {
+      "id": "sw_shin_3",
+      "letterId": "shin",
+      "arabicWord": "رِيشَة",
+      "beforeGap": "رِيـ",
+      "afterGap": "ـة",
+      "translit": "Rîsha",
+      "french": "Plume",
+      "illustrationId": "bird"
+    },
+    {
+      "id": "sw_shin_4",
+      "letterId": "shin",
+      "arabicWord": "فَرَاشَة",
+      "beforeGap": "فَرَا",
+      "afterGap": "ـة",
+      "translit": "Farâsha",
+      "french": "Papillon",
+      "illustrationId": "rose"
+    },
+    {
+      "id": "sw_sad_1",
+      "letterId": "sad",
+      "arabicWord": "صَقْر",
+      "beforeGap": "",
+      "afterGap": "ـقْر",
+      "translit": "Saqr",
+      "french": "Faucon",
+      "illustrationId": "bird"
+    },
+    {
+      "id": "sw_sad_2",
+      "letterId": "sad",
+      "arabicWord": "قَصْر",
+      "beforeGap": "قَـ",
+      "afterGap": "ـر",
+      "translit": "Qasr",
+      "french": "Palais",
+      "illustrationId": "house"
+    },
+    {
+      "id": "sw_sad_3",
+      "letterId": "sad",
+      "arabicWord": "صَابُون",
+      "beforeGap": "",
+      "afterGap": "ـابُون",
+      "translit": "Sâbûn",
+      "french": "Savon",
+      "illustrationId": "star"
+    },
+    {
+      "id": "sw_sad_4",
+      "letterId": "sad",
+      "arabicWord": "صُنْدُوق",
+      "beforeGap": "",
+      "afterGap": "ـنْدُوق",
+      "translit": "Sundûq",
+      "french": "Coffre",
+      "illustrationId": "crown"
+    },
+    {
+      "id": "sw_dad_1",
+      "letterId": "dad",
+      "arabicWord": "ضَوْء",
+      "beforeGap": "",
+      "afterGap": "ـوْء",
+      "translit": "Daw’",
+      "french": "Lumière",
+      "illustrationId": "lantern"
+    },
+    {
+      "id": "sw_dad_2",
+      "letterId": "dad",
+      "arabicWord": "أَرْض",
+      "beforeGap": "أَرْ",
+      "afterGap": "",
+      "translit": "Ard",
+      "french": "Terre",
+      "illustrationId": "mountain"
+    },
+    {
+      "id": "sw_dad_3",
+      "letterId": "dad",
+      "arabicWord": "ضِفْدَع",
+      "beforeGap": "",
+      "afterGap": "ـفْدَع",
+      "translit": "Difda‘",
+      "french": "Grenouille",
+      "illustrationId": "tree"
+    },
+    {
+      "id": "sw_dad_4",
+      "letterId": "dad",
+      "arabicWord": "بَيْض",
+      "beforeGap": "بَيْـ",
+      "afterGap": "",
+      "translit": "Bayd",
+      "french": "Œuf",
+      "illustrationId": "bird"
+    },
+    {
+      "id": "sw_ta_e_1",
+      "letterId": "ta_emph",
+      "arabicWord": "طَيْر",
+      "beforeGap": "",
+      "afterGap": "ـيْر",
+      "translit": "Tayr",
+      "french": "Oiseau",
+      "illustrationId": "bird"
+    },
+    {
+      "id": "sw_ta_e_2",
+      "letterId": "ta_emph",
+      "arabicWord": "مَطَر",
+      "beforeGap": "مَـ",
+      "afterGap": "ـر",
+      "translit": "Matar",
+      "french": "Pluie",
+      "illustrationId": "tree"
+    },
+    {
+      "id": "sw_ta_e_3",
+      "letterId": "ta_emph",
+      "arabicWord": "طَمَاطِم",
+      "beforeGap": "",
+      "afterGap": "ـمَاطِم",
+      "translit": "Tamâtim",
+      "french": "Tomate",
+      "illustrationId": "apple"
+    },
+    {
+      "id": "sw_ta_e_4",
+      "letterId": "ta_emph",
+      "arabicWord": "طَبْل",
+      "beforeGap": "",
+      "afterGap": "ـبْل",
+      "translit": "Tabl",
+      "french": "Tambour",
+      "illustrationId": "star"
+    },
+    {
+      "id": "sw_dha_e_1",
+      "letterId": "dha_emph",
+      "arabicWord": "ظَرْف",
+      "beforeGap": "",
+      "afterGap": "ـرْف",
+      "translit": "Zarf",
+      "french": "Carnet",
+      "illustrationId": "book"
+    },
+    {
+      "id": "sw_dha_e_2",
+      "letterId": "dha_emph",
+      "arabicWord": "ظِلّ",
+      "beforeGap": "",
+      "afterGap": "ـلّ",
+      "translit": "Zill",
+      "french": "Ombre",
+      "illustrationId": "tree"
+    },
+    {
+      "id": "sw_dha_e_3",
+      "letterId": "dha_emph",
+      "arabicWord": "ظَبْي",
+      "beforeGap": "",
+      "afterGap": "ـبْي",
+      "translit": "Zaby",
+      "french": "Gazelle",
+      "illustrationId": "camel"
+    },
+    {
+      "id": "sw_dha_e_4",
+      "letterId": "dha_emph",
+      "arabicWord": "نَظَّارَة",
+      "beforeGap": "نَـ",
+      "afterGap": "ـارَة",
+      "translit": "Nazzâra",
+      "french": "Lunettes",
+      "illustrationId": "lantern"
+    },
+    {
+      "id": "sw_ayn_1",
+      "letterId": "ayn",
+      "arabicWord": "عَسَل",
+      "beforeGap": "",
+      "afterGap": "ـسَل",
+      "translit": "‘Asal",
+      "french": "Miel doré",
+      "illustrationId": "star"
+    },
+    {
+      "id": "sw_ayn_2",
+      "letterId": "ayn",
+      "arabicWord": "ثَعْلَب",
+      "beforeGap": "ثَـ",
+      "afterGap": "ـلَب",
+      "translit": "Tha‘lab",
+      "french": "Renard",
+      "illustrationId": "fox"
+    },
+    {
+      "id": "sw_ayn_3",
+      "letterId": "ayn",
+      "arabicWord": "عِنَب",
+      "beforeGap": "",
+      "afterGap": "ـنَب",
+      "translit": "‘Inab",
+      "french": "Raisin",
+      "illustrationId": "apple"
+    },
+    {
+      "id": "sw_ayn_4",
+      "letterId": "ayn",
+      "arabicWord": "عُصْفُور",
+      "beforeGap": "",
+      "afterGap": "ـصْفُور",
+      "translit": "‘Usfûr",
+      "french": "Moineau",
+      "illustrationId": "bird"
+    },
+    {
+      "id": "sw_ghayn_1",
+      "letterId": "ghayn",
+      "arabicWord": "غَابَة",
+      "beforeGap": "",
+      "afterGap": "ـابَة",
+      "translit": "Ghâba",
+      "french": "Forêt",
+      "illustrationId": "tree"
+    },
+    {
+      "id": "sw_ghayn_2",
+      "letterId": "ghayn",
+      "arabicWord": "غَزَال",
+      "beforeGap": "",
+      "afterGap": "ـزَال",
+      "translit": "Ghazâl",
+      "french": "Gazelle",
+      "illustrationId": "camel"
+    },
+    {
+      "id": "sw_ghayn_3",
+      "letterId": "ghayn",
+      "arabicWord": "غَيْمَة",
+      "beforeGap": "",
+      "afterGap": "ـيْمَة",
+      "translit": "Ghayma",
+      "french": "Nuage",
+      "illustrationId": "moon"
+    },
+    {
+      "id": "sw_ghayn_4",
+      "letterId": "ghayn",
+      "arabicWord": "غُصْن",
+      "beforeGap": "",
+      "afterGap": "ـصْن",
+      "translit": "Ghusn",
+      "french": "Branche",
+      "illustrationId": "tree"
+    },
+    {
+      "id": "sw_fa_1",
+      "letterId": "fa",
+      "arabicWord": "فَانُوس",
+      "beforeGap": "",
+      "afterGap": "ـانُوس",
+      "translit": "Fânûs",
+      "french": "Lanterne",
+      "illustrationId": "lantern"
+    },
+    {
+      "id": "sw_fa_2",
+      "letterId": "fa",
+      "arabicWord": "تُفَّاح",
+      "beforeGap": "تُـ",
+      "afterGap": "ـاح",
+      "translit": "Tuffâh",
+      "french": "Pomme",
+      "illustrationId": "apple"
+    },
+    {
+      "id": "sw_fa_3",
+      "letterId": "fa",
+      "arabicWord": "فِيل",
+      "beforeGap": "",
+      "afterGap": "ـيل",
+      "translit": "Fîl",
+      "french": "Éléphant",
+      "illustrationId": "camel"
+    },
+    {
+      "id": "sw_fa_4",
+      "letterId": "fa",
+      "arabicWord": "فَرَاشَة",
+      "beforeGap": "",
+      "afterGap": "ـرَاشَة",
+      "translit": "Farâsha",
+      "french": "Papillon",
+      "illustrationId": "rose"
+    },
+    {
+      "id": "sw_qaf_1",
+      "letterId": "qaf",
+      "arabicWord": "قَمَر",
+      "beforeGap": "",
+      "afterGap": "ـمَر",
+      "translit": "Qamar",
+      "french": "Lune",
+      "illustrationId": "moon"
+    },
+    {
+      "id": "sw_qaf_2",
+      "letterId": "qaf",
+      "arabicWord": "صَقْر",
+      "beforeGap": "صَـ",
+      "afterGap": "ـر",
+      "translit": "Saqr",
+      "french": "Faucon",
+      "illustrationId": "bird"
+    },
+    {
+      "id": "sw_qaf_3",
+      "letterId": "qaf",
+      "arabicWord": "قَلَم",
+      "beforeGap": "",
+      "afterGap": "ـلَم",
+      "translit": "Qalam",
+      "french": "Crayon",
+      "illustrationId": "book"
+    },
+    {
+      "id": "sw_qaf_4",
+      "letterId": "qaf",
+      "arabicWord": "قِطّ",
+      "beforeGap": "",
+      "afterGap": "ـطّ",
+      "translit": "Qitt",
+      "french": "Chaton",
+      "illustrationId": "fox"
+    },
+    {
+      "id": "sw_kaf_1",
+      "letterId": "kaf",
+      "arabicWord": "كِتَاب",
+      "beforeGap": "",
+      "afterGap": "ـتَاب",
+      "translit": "Kitâb",
+      "french": "Livre",
+      "illustrationId": "book"
+    },
+    {
+      "id": "sw_kaf_2",
+      "letterId": "kaf",
+      "arabicWord": "مَلِك",
+      "beforeGap": "مَلِـ",
+      "afterGap": "",
+      "translit": "Malik",
+      "french": "Roi",
+      "illustrationId": "crown"
+    },
+    {
+      "id": "sw_kaf_3",
+      "letterId": "kaf",
+      "arabicWord": "سَمَك",
+      "beforeGap": "سَمَـ",
+      "afterGap": "",
+      "translit": "Samak",
+      "french": "Poisson",
+      "illustrationId": "fish"
+    },
+    {
+      "id": "sw_kaf_4",
+      "letterId": "kaf",
+      "arabicWord": "كُرْسِي",
+      "beforeGap": "",
+      "afterGap": "ـرْسِي",
+      "translit": "Kursî",
+      "french": "Chaise",
+      "illustrationId": "house"
+    },
+    {
+      "id": "sw_lam_1",
+      "letterId": "lam",
+      "arabicWord": "لَيْمُون",
+      "beforeGap": "",
+      "afterGap": "ـيْمُون",
+      "translit": "Laymûn",
+      "french": "Citron",
+      "illustrationId": "tree"
+    },
+    {
+      "id": "sw_lam_2",
+      "letterId": "lam",
+      "arabicWord": "جَمَل",
+      "beforeGap": "جَمَـ",
+      "afterGap": "",
+      "translit": "Jamal",
+      "french": "Chameau",
+      "illustrationId": "camel"
+    },
+    {
+      "id": "sw_lam_3",
+      "letterId": "lam",
+      "arabicWord": "عَسَل",
+      "beforeGap": "عَسَـ",
+      "afterGap": "",
+      "translit": "‘Asal",
+      "french": "Miel doré",
+      "illustrationId": "star"
+    },
+    {
+      "id": "sw_lam_4",
+      "letterId": "lam",
+      "arabicWord": "لُعْبَة",
+      "beforeGap": "",
+      "afterGap": "ـعْبَة",
+      "translit": "Lu‘ba",
+      "french": "Jouet",
+      "illustrationId": "star"
+    },
+    {
+      "id": "sw_mim_1",
+      "letterId": "mim",
+      "arabicWord": "مَلِك",
+      "beforeGap": "",
+      "afterGap": "ـلِك",
+      "translit": "Malik",
+      "french": "Roi",
+      "illustrationId": "crown"
+    },
+    {
+      "id": "sw_mim_2",
+      "letterId": "mim",
+      "arabicWord": "قَمَر",
+      "beforeGap": "قَـ",
+      "afterGap": "ـر",
+      "translit": "Qamar",
+      "french": "Lune",
+      "illustrationId": "moon"
+    },
+    {
+      "id": "sw_mim_3",
+      "letterId": "mim",
+      "arabicWord": "سَمَك",
+      "beforeGap": "سَـ",
+      "afterGap": "ـك",
+      "translit": "Samak",
+      "french": "Poisson",
+      "illustrationId": "fish"
+    },
+    {
+      "id": "sw_mim_4",
+      "letterId": "mim",
+      "arabicWord": "مَوْز",
+      "beforeGap": "",
+      "afterGap": "ـوْز",
+      "translit": "Mawz",
+      "french": "Banane",
+      "illustrationId": "apple"
+    },
+    {
+      "id": "sw_nun_1",
+      "letterId": "nun",
+      "arabicWord": "نَجْم",
+      "beforeGap": "",
+      "afterGap": "ـجْم",
+      "translit": "Najm",
+      "french": "Étoile",
+      "illustrationId": "star"
+    },
+    {
+      "id": "sw_nun_2",
+      "letterId": "nun",
+      "arabicWord": "فَانُوس",
+      "beforeGap": "فَا",
+      "afterGap": "ـوس",
+      "translit": "Fânûs",
+      "french": "Lanterne",
+      "illustrationId": "lantern"
+    },
+    {
+      "id": "sw_nun_3",
+      "letterId": "nun",
+      "arabicWord": "رُمَّان",
+      "beforeGap": "رُمَّا",
+      "afterGap": "",
+      "translit": "Rummân",
+      "french": "Grenade",
+      "illustrationId": "apple"
+    },
+    {
+      "id": "sw_nun_4",
+      "letterId": "nun",
+      "arabicWord": "نَحْلَة",
+      "beforeGap": "",
+      "afterGap": "ـحْلَة",
+      "translit": "Nahla",
+      "french": "Abeille",
+      "illustrationId": "rose"
+    },
+    {
+      "id": "sw_ha_r_1",
+      "letterId": "ha_round",
+      "arabicWord": "هِلَال",
+      "beforeGap": "",
+      "afterGap": "ـلَال",
+      "translit": "Hilâl",
+      "french": "Croissant",
+      "illustrationId": "moon"
+    },
+    {
+      "id": "sw_ha_r_2",
+      "letterId": "ha_round",
+      "arabicWord": "زَهْرَة",
+      "beforeGap": "زَ",
+      "afterGap": "ـرَة",
+      "translit": "Zahra",
+      "french": "Fleur",
+      "illustrationId": "rose"
+    },
+    {
+      "id": "sw_ha_r_3",
+      "letterId": "ha_round",
+      "arabicWord": "ذَهَب",
+      "beforeGap": "ذَ",
+      "afterGap": "ـب",
+      "translit": "Dhahab",
+      "french": "Or",
+      "illustrationId": "crown"
+    },
+    {
+      "id": "sw_ha_r_4",
+      "letterId": "ha_round",
+      "arabicWord": "هَدِيَّة",
+      "beforeGap": "",
+      "afterGap": "ـدِيَّة",
+      "translit": "Hadiyya",
+      "french": "Cadeau",
+      "illustrationId": "crown"
+    },
+    {
+      "id": "sw_ha_r_5",
+      "letterId": "ha_round",
+      "arabicWord": "هَرَم",
+      "beforeGap": "",
+      "afterGap": "ـرَم",
+      "translit": "Haram",
+      "french": "Pyramide",
+      "illustrationId": "mountain"
+    },
+    {
+      "id": "sw_waw_1",
+      "letterId": "waw",
+      "arabicWord": "وَرْد",
+      "beforeGap": "",
+      "afterGap": "رْد",
+      "translit": "Ward",
+      "french": "Rose",
+      "illustrationId": "rose"
+    },
+    {
+      "id": "sw_waw_2",
+      "letterId": "waw",
+      "arabicWord": "فَانُوس",
+      "beforeGap": "فَانُـ",
+      "afterGap": "س",
+      "translit": "Fânûs",
+      "french": "Lanterne",
+      "illustrationId": "lantern"
+    },
+    {
+      "id": "sw_waw_3",
+      "letterId": "waw",
+      "arabicWord": "حُوت",
+      "beforeGap": "حُـ",
+      "afterGap": "ت",
+      "translit": "Hût",
+      "french": "Baleine",
+      "illustrationId": "fish"
+    },
+    {
+      "id": "sw_waw_4",
+      "letterId": "waw",
+      "arabicWord": "وَلَد",
+      "beforeGap": "",
+      "afterGap": "لَد",
+      "translit": "Walad",
+      "french": "Enfant",
+      "illustrationId": "house"
+    },
+    {
+      "id": "sw_ya_1",
+      "letterId": "ya",
+      "arabicWord": "يَاسَمِين",
+      "beforeGap": "",
+      "afterGap": "ـاسَمِين",
+      "translit": "Yâsamîn",
+      "french": "Jasmin",
+      "illustrationId": "rose"
+    },
+    {
+      "id": "sw_ya_2",
+      "letterId": "ya",
+      "arabicWord": "بَيْت",
+      "beforeGap": "بَـ",
+      "afterGap": "ـت",
+      "translit": "Bayt",
+      "french": "Maison",
+      "illustrationId": "house"
+    },
+    {
+      "id": "sw_ya_3",
+      "letterId": "ya",
+      "arabicWord": "طَيْر",
+      "beforeGap": "طَـ",
+      "afterGap": "ـر",
+      "translit": "Tayr",
+      "french": "Oiseau",
+      "illustrationId": "bird"
+    },
+    {
+      "id": "sw_ya_4",
+      "letterId": "ya",
+      "arabicWord": "يَد",
+      "beforeGap": "",
+      "afterGap": "ـد",
+      "translit": "Yad",
+      "french": "Main",
+      "illustrationId": "star"
+    }
+  ]
+}

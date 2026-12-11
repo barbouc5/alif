@@ -1,16 +1,17 @@
 /**
- * Pre-build pedagogical & application configuration verification CLI
- * (ALIF-CURRICULUM-02-FIX + ALIF-CURRICULUM-SCHEMA-01).
+ * Pre-build pedagogical, application, language & externalized resource verification CLI
+ * (ALIF-CURRICULUM-02-FIX + ALIF-CURRICULUM-SCHEMA-01 + ALIF-CURRICULUM-RESOURCES-01).
  *
  * Reuses the exact runtime validators (`validateCurriculum`, `validateConfigurationStack`,
- * `validateNumbersActivityConfig`, `validateCurriculumActivitiesCompatibility`) and registered
- * sources with zero extra dependencies.
+ * `validateNumbersActivityConfig`, `validateCurriculumActivitiesCompatibility`,
+ * `validateAllPedagogicalResources`) and registered sources with zero extra dependencies.
  *
  * Usage:
  *   npm run verify:curriculum
  *   npx tsx scripts/verify-curriculum.ts --fixture /tmp/invalid-curriculum.json
  *   npx tsx scripts/verify-curriculum.ts --app-fixture /tmp/invalid-app.json
  *   npx tsx scripts/verify-curriculum.ts --lang-fixture /tmp/invalid-lang.json
+ *   npx tsx scripts/verify-curriculum.ts --resource-fixture alphabet=/tmp/invalid-alphabet.json
  */
 
 import fs from 'node:fs';
@@ -28,13 +29,37 @@ import {
 import { validateCurriculumActivitiesCompatibility } from '../src/curriculum/activityConfig';
 import { validateNumbersActivityConfig } from '../src/curriculum/numbersConfig';
 import {
+  PEDAGOGICAL_RESOURCE_SCHEMA_VERSION,
+  validateAllPedagogicalResources,
+  type PedagogicalResourcesBundle,
+} from '../src/curriculum/resourceValidator';
+import {
   APPLICATION_CONFIG_SCHEMA_VERSION,
   CURRICULUM_SCHEMA_VERSION,
   LANGUAGE_CONFIG_SCHEMA_VERSION,
   type ValidatedCurriculum,
 } from '../src/curriculum/types';
+import rawAlphabet from '../src/curriculum/resources/ar/alphabet.json';
+import rawWordChallenges from '../src/curriculum/resources/ar/word-challenges.json';
+import rawTreasureStickers from '../src/curriculum/resources/ar/treasure-stickers.json';
+import rawAnimalShapes from '../src/curriculum/resources/shared/animal-shapes.json';
+import rawAnimalDrawingBank from '../src/curriculum/resources/ar/animal-drawing-bank.json';
+import rawWordSlateBank from '../src/curriculum/resources/ar/word-slate-bank.json';
+import rawNumbers from '../src/curriculum/resources/ar/numbers.json';
+import rawAudioPhrases from '../src/curriculum/resources/instructions/fr/audio-phrases.json';
 
 const ROOT_DIR = path.resolve(process.cwd());
+
+const RESOURCE_FIXTURE_KEYS: Record<string, keyof PedagogicalResourcesBundle> = {
+  alphabet: 'alphabet',
+  'word-challenges': 'wordChallenges',
+  'treasure-stickers': 'treasureStickers',
+  'animal-shapes': 'animalShapes',
+  'animal-drawing-bank': 'animalDrawingBank',
+  'word-slate-bank': 'wordSlateBank',
+  numbers: 'numbers',
+  'audio-phrases': 'audioPhrases',
+};
 
 function readFlagArg(argv: string[], flag: string, envKey?: string): string | null {
   const idx = argv.indexOf(flag);
@@ -65,11 +90,33 @@ function loadJsonFixtureOrExit(filePath: string, label: string): unknown {
   }
 }
 
+function loadAudioManifestEntries(): Record<string, { file?: string }> {
+  const manifestPath = path.resolve(ROOT_DIR, 'public/audio/manifest.json');
+  try {
+    const parsed = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as {
+      entries?: Record<string, { file?: string }>;
+    };
+    return parsed.entries && typeof parsed.entries === 'object' ? parsed.entries : {};
+  } catch (err) {
+    console.error(
+      `[AlifResources][verify] Impossible de lire "public/audio/manifest.json" : ${
+        err instanceof Error ? err.message : String(err)
+      }`
+    );
+    process.exit(1);
+  }
+}
+
 function main(): void {
   const argv = process.argv.slice(2);
   const curriculumFixturePath = readFlagArg(argv, '--fixture', 'ALIF_CURRICULUM_FIXTURE');
   const appFixturePath = readFlagArg(argv, '--app-fixture', 'ALIF_APP_CONFIG_FIXTURE');
   const langFixturePath = readFlagArg(argv, '--lang-fixture', 'ALIF_LANG_CONFIG_FIXTURE');
+  const resourceFixtureSpec = readFlagArg(
+    argv,
+    '--resource-fixture',
+    'ALIF_RESOURCE_FIXTURE'
+  );
 
   const sources: Record<string, unknown> = curriculumFixturePath
     ? { [DEFAULT_SCHOOL_LEVEL_ID]: loadJsonFixtureOrExit(curriculumFixturePath, 'curriculum') }
@@ -82,6 +129,39 @@ function main(): void {
   const rawLangConfig = langFixturePath
     ? loadJsonFixtureOrExit(langFixturePath, 'language')
     : DEFAULT_ARABIC_LANGUAGE_CONFIG_SOURCE;
+
+  const resourceBundle: PedagogicalResourcesBundle = {
+    alphabet: rawAlphabet,
+    wordChallenges: rawWordChallenges,
+    treasureStickers: rawTreasureStickers,
+    animalShapes: rawAnimalShapes,
+    animalDrawingBank: rawAnimalDrawingBank,
+    wordSlateBank: rawWordSlateBank,
+    numbers: rawNumbers,
+    audioPhrases: rawAudioPhrases,
+  };
+
+  if (resourceFixtureSpec) {
+    const eqIndex = resourceFixtureSpec.indexOf('=');
+    if (eqIndex <= 0) {
+      console.error(
+        `[AlifResources][verify] Format --resource-fixture invalide "${resourceFixtureSpec}" (attendu <kind>=<path>).`
+      );
+      process.exit(1);
+    }
+    const kind = resourceFixtureSpec.slice(0, eqIndex).trim();
+    const fixtureFile = resourceFixtureSpec.slice(eqIndex + 1).trim();
+    const bundleKey = RESOURCE_FIXTURE_KEYS[kind];
+    if (!bundleKey) {
+      console.error(
+        `[AlifResources][verify] Type de ressource inconnu "${kind}". Attendus : ${Object.keys(
+          RESOURCE_FIXTURE_KEYS
+        ).join(', ')}.`
+      );
+      process.exit(1);
+    }
+    resourceBundle[bundleKey] = loadJsonFixtureOrExit(fixtureFile, `resource:${kind}`);
+  }
 
   let errorCount = 0;
   const validatedCurricula: ValidatedCurriculum[] = [];
@@ -157,13 +237,13 @@ function main(): void {
   }
 
   // Validate ApplicationConfig + LanguageConfig + cross-config coherence & real capability support
+  const fileExists = (relPath: string): boolean => fs.existsSync(path.resolve(ROOT_DIR, relPath));
+
   const stackResult = validateConfigurationStack({
     application: rawAppConfig,
     language: rawLangConfig,
     curricula: validatedCurricula,
-    options: {
-      fileExists: (relPath) => fs.existsSync(path.resolve(ROOT_DIR, relPath)),
-    },
+    options: { fileExists },
   });
 
   if (!stackResult.valid) {
@@ -175,17 +255,44 @@ function main(): void {
     }
   }
 
+  // Validate all 8 externalized pedagogical JSON resources + cross-references + audio presence
+  const manifestEntries = loadAudioManifestEntries();
+  const resourcesResult = validateAllPedagogicalResources(resourceBundle, {
+    expectedTaughtLanguageId: stackResult.valid ? stackResult.data.language.id : 'ar',
+    expectedInstructionLanguageId: stackResult.valid
+      ? stackResult.data.application.instructionLanguageId
+      : 'fr',
+    fileExists,
+    hasManifestKey: (manifestKey) => {
+      const entry = manifestEntries[manifestKey];
+      if (!entry || typeof entry.file !== 'string' || entry.file.length === 0) {
+        return false;
+      }
+      return fileExists(`public/${entry.file}`);
+    },
+  });
+
+  if (!resourcesResult.valid) {
+    errorCount += resourcesResult.issues.length;
+    for (const issue of resourcesResult.issues) {
+      console.error(
+        `[AlifResources][verify] resource="${issue.resource}" · path="${issue.path}" · ${issue.code} : ${issue.message}`
+      );
+    }
+  }
+
   if (errorCount > 0) {
     console.error(
-      `[AlifCurriculum][verify] ÉCHEC : ${errorCount} erreur(s) détectée(s) (schémas attendus app=v${APPLICATION_CONFIG_SCHEMA_VERSION}, lang=v${LANGUAGE_CONFIG_SCHEMA_VERSION}, curriculum=v${CURRICULUM_SCHEMA_VERSION}).`
+      `[AlifCurriculum][verify] ÉCHEC : ${errorCount} erreur(s) détectée(s) (schémas attendus app=v${APPLICATION_CONFIG_SCHEMA_VERSION}, lang=v${LANGUAGE_CONFIG_SCHEMA_VERSION}, curriculum=v${CURRICULUM_SCHEMA_VERSION}, resources=v${PEDAGOGICAL_RESOURCE_SCHEMA_VERSION}).`
     );
     process.exit(1);
   }
 
   const appData = stackResult.valid ? stackResult.data.application : null;
   const langData = stackResult.valid ? stackResult.data.language : null;
+  const resData = resourcesResult.valid ? resourcesResult.data : null;
   console.log(
-    `[AlifCurriculum][verify] OK : app="${appData?.appId}" (v${APPLICATION_CONFIG_SCHEMA_VERSION}), langue="${langData?.id}"/${langData?.writingDirection} (v${LANGUAGE_CONFIG_SCHEMA_VERSION}), ${validatedCurricula.length} programme(s) validé(s) (v${CURRICULUM_SCHEMA_VERSION}, défaut ${DEFAULT_SCHOOL_LEVEL_ID} actif).`
+    `[AlifCurriculum][verify] OK : app="${appData?.appId}" (v${APPLICATION_CONFIG_SCHEMA_VERSION}), langue="${langData?.id}"/${langData?.writingDirection} (v${LANGUAGE_CONFIG_SCHEMA_VERSION}), ${validatedCurricula.length} programme(s) validé(s) (v${CURRICULUM_SCHEMA_VERSION}, défaut ${DEFAULT_SCHOOL_LEVEL_ID} actif), 8 ressources pédagogiques JSON validées (v${PEDAGOGICAL_RESOURCE_SCHEMA_VERSION} : ${resData?.alphabet.letters.length} lettres, ${resData?.animalDrawingBank.items.length} animaux, ${resData?.wordSlateBank.items.length} mots d'ardoise, ${resData?.wordChallenges.items.length} défis, ${resData?.treasureStickers.items.length} autocollants, ${Object.keys(resData?.animalShapes.shapes ?? {}).length} formes SVG, ${resData?.numbers.numbers.length} nombres, ${resData?.audioPhrases.phrases.length} phrases FR).`
   );
 }
 

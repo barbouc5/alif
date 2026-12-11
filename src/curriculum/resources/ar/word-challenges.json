@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "languageId": "ar",
+  "items": [
+    {
+      "id": "w_asad",
+      "arabicWord": "أَسَد",
+      "letters": [
+        "أ",
+        "س",
+        "د"
+      ],
+      "translit": "Asad",
+      "french": "Lion",
+      "category": "Animaux",
+      "illustrationId": "lion",
+      "difficulty": 1
+    },
+    {
+      "id": "w_qamar",
+      "arabicWord": "قَمَر",
+      "letters": [
+        "ق",
+        "م",
+        "ر"
+      ],
+      "translit": "Qamar",
+      "french": "Lune",
+      "category": "Nature",
+      "illustrationId": "moon",
+      "difficulty": 1
+    },
+    {
+      "id": "w_shams",
+      "arabicWord": "شَمْس",
+      "letters": [
+        "ش",
+        "م",
+        "س"
+      ],
+      "translit": "Shams",
+      "french": "Soleil",
+      "category": "Nature",
+      "illustrationId": "sun",
+      "difficulty": 1
+    },
+    {
+      "id": "w_bayt",
+      "arabicWord": "بَيْت",
+      "letters": [
+        "ب",
+        "ي",
+        "ت"
+      ],
+      "translit": "Bayt",
+      "french": "Maison",
+      "category": "Objets",
+      "illustrationId": "house",
+      "difficulty": 1
+    },
+    {
+      "id": "w_samak",
+      "arabicWord": "سَمَك",
+      "letters": [
+        "س",
+        "م",
+        "ك"
+      ],
+      "translit": "Samak",
+      "french": "Poisson",
+      "category": "Animaux",
+      "illustrationId": "fish",
+      "difficulty": 1
+    },
+    {
+      "id": "w_jamal",
+      "arabicWord": "جَمَل",
+      "letters": [
+        "ج",
+        "م",
+        "ل"
+      ],
+      "translit": "Jamal",
+      "french": "Chameau",
+      "category": "Animaux",
+      "illustrationId": "camel",
+      "difficulty": 1
+    },
+    {
+      "id": "w_ward",
+      "arabicWord": "وَرْد",
+      "letters": [
+        "و",
+        "ر",
+        "د"
+      ],
+      "translit": "Ward",
+      "french": "Rose",
+      "category": "Nature",
+      "illustrationId": "rose",
+      "difficulty": 1
+    },
+    {
+      "id": "w_najm",
+      "arabicWord": "نَجْم",
+      "letters": [
+        "ن",
+        "ج",
+        "م"
+      ],
+      "translit": "Najm",
+      "french": "Étoile",
+      "category": "Nature",
+      "illustrationId": "star",
+      "difficulty": 1
+    },
+    {
+      "id": "w_jabal",
+      "arabicWord": "جَبَل",
+      "letters": [
+        "ج",
+        "ب",
+        "ل"
+      ],
+      "translit": "Jabal",
+      "french": "Montagne",
+      "category": "Nature",
+      "illustrationId": "mountain",
+      "difficulty": 2
+    },
+    {
+      "id": "w_kitab",
+      "arabicWord": "كِتَاب",
+      "letters": [
+        "ك",
+        "ت",
+        "ا",
+        "ب"
+      ],
+      "translit": "Kitâb",
+      "french": "Livre",
+      "category": "Objets",
+      "illustrationId": "book",
+      "difficulty": 2
+    },
+    {
+      "id": "w_tayr",
+      "arabicWord": "طَيْر",
+      "letters": [
+        "ط",
+        "ي",
+        "ر"
+      ],
+      "translit": "Tayr",
+      "french": "Oiseau",
+      "category": "Animaux",
+      "illustrationId": "bird",
+      "difficulty": 2
+    },
+    {
+      "id": "w_malik",
+      "arabicWord": "مَلِك",
+      "letters": [
+        "م",
+        "ل",
+        "ك"
+      ],
+      "translit": "Malik",
+      "french": "Roi",
+      "category": "Objets",
+      "illustrationId": "crown",
+      "difficulty": 2
+    }
+  ]
+}

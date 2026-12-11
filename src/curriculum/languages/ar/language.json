@@ -33,9 +33,9 @@
   },
   "resources": {
     "audioManifestRef": "public/audio/manifest.json",
-    "alphabetSourceRef": "src/data/arabicCurriculum.ts",
-    "numbersSourceRef": "src/data/arabicNumbersCurriculum.ts",
-    "animalDrawingSourceRef": "src/data/animalDrawingBank.ts",
-    "wordSlateSourceRef": "src/data/wordSlateBank.ts"
+    "alphabetSourceRef": "src/curriculum/resources/ar/alphabet.json",
+    "numbersSourceRef": "src/curriculum/resources/ar/numbers.json",
+    "animalDrawingSourceRef": "src/curriculum/resources/ar/animal-drawing-bank.json",
+    "wordSlateSourceRef": "src/curriculum/resources/ar/word-slate-bank.json"
   }
 }

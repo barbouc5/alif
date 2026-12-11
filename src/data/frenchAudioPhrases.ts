@@ -1,3 +1,19 @@
+/**
+ * Typed compatibility facade for French instruction and encouragement audio phrases
+ * (ALIF-CURRICULUM-RESOURCES-01).
+ *
+ * Single source of truth:
+ * - `src/curriculum/resources/instructions/fr/audio-phrases.json`
+ *
+ * `FRENCH_PHRASE_MAP` remains derived in TypeScript.
+ */
+
+import rawFrenchAudioPhrases from '../curriculum/resources/instructions/fr/audio-phrases.json';
+import {
+  assertValidResource,
+  validateAudioPhrasesResource,
+} from '../curriculum/resourceValidator.ts';
+
 export type FrenchAudioCategory = 'instruction' | 'encouragement';
 
 export type FrenchAudioKey =
@@ -28,113 +44,13 @@ export interface FrenchAudioPhrase {
   text: string;
 }
 
-export const FRENCH_AUDIO_PHRASES: FrenchAudioPhrase[] = [
-  // Instructions simples adaptées à un enfant de 5 ans
-  {
-    id: 'inst_letter_hunt',
-    category: 'instruction',
-    text: 'Écoute bien et touche la bonne lettre arabe.',
-  },
-  {
-    id: 'inst_word_builder',
-    category: 'instruction',
-    text: 'Écoute le mot et touche les lettres de droite à gauche.',
-  },
-  {
-    id: 'inst_calligraphy',
-    category: 'instruction',
-    text: 'Pars du point doré et suis les repères avec ton doigt.',
-  },
-  {
-    id: 'inst_memory',
-    category: 'instruction',
-    text: 'Retourne deux cartes pour trouver les paires qui vont ensemble.',
-  },
-  {
-    id: 'inst_alphabet_order',
-    category: 'instruction',
-    text: 'Mélange les lettres puis remets l’alphabet dans le bon ordre.',
-  },
-  {
-    id: 'inst_draw_word',
-    category: 'instruction',
-    text: 'Écoute le mot et dessine la lettre manquante sur l’ardoise.',
-  },
-  {
-    id: 'inst_draw_animals',
-    category: 'instruction',
-    text: 'Colorie et dessine l’animal avec les couleurs de ton choix.',
-  },
-  {
-    id: 'inst_alphabet_explorer',
-    category: 'instruction',
-    text: 'Touche une lettre, une voyelle ou un mot pour l’écouter.',
-  },
-  {
-    id: 'inst_vocal_test',
-    category: 'instruction',
-    text: 'Écoute d’abord la lettre, puis appuie sur le micro pour la prononcer.',
-  },
+const VALIDATED_FRENCH_PHRASES = assertValidResource(
+  validateAudioPhrasesResource(rawFrenchAudioPhrases, { expectedLanguageId: 'fr' }),
+  'src/curriculum/resources/instructions/fr/audio-phrases.json'
+);
 
-  // Encouragements et félicitations
-  {
-    id: 'enc_bravo_1',
-    category: 'encouragement',
-    text: 'Bravo ! C’est exactement ça.',
-  },
-  {
-    id: 'enc_bravo_2',
-    category: 'encouragement',
-    text: 'Super travail ! Continue comme ça.',
-  },
-  {
-    id: 'enc_bravo_3',
-    category: 'encouragement',
-    text: 'Excellent ! Tu fais de beaux progrès.',
-  },
-  {
-    id: 'enc_game_complete',
-    category: 'encouragement',
-    text: 'Félicitations ! Tu as terminé le jeu et gagné des étoiles.',
-  },
-  {
-    id: 'enc_vocal_success',
-    category: 'encouragement',
-    text: 'Bravo ! Tu as très bien prononcé la lettre.',
-  },
-  {
-    id: 'enc_draw_success',
-    category: 'encouragement',
-    text: 'Superbe dessin ! Tu gagnes des étoiles.',
-  },
-
-  // Messages d'essai doux et guidage
-  {
-    id: 'retry_1',
-    category: 'encouragement',
-    text: 'Essaie encore ! Tu vas y arriver.',
-  },
-  {
-    id: 'retry_2',
-    category: 'encouragement',
-    text: 'Presque ! Écoute bien et réessaie.',
-  },
-  {
-    id: 'retry_rtl',
-    category: 'encouragement',
-    text: 'N’oublie pas : en arabe, on commence toujours par la droite.',
-  },
-  {
-    id: 'retry_draw_first',
-    category: 'encouragement',
-    text: 'Dessine d’abord la lettre sur l’ardoise avant de valider.',
-  },
-  {
-    id: 'retry_vocal_uncertain',
-    category: 'encouragement',
-    text: 'On n’a pas bien entendu. Rapproche-toi du micro et réessaie.',
-  },
-];
+export const FRENCH_AUDIO_PHRASES: FrenchAudioPhrase[] =
+  VALIDATED_FRENCH_PHRASES.phrases as FrenchAudioPhrase[];
 
 export const FRENCH_PHRASE_MAP: Record<FrenchAudioKey, FrenchAudioPhrase> = Object.fromEntries(
   FRENCH_AUDIO_PHRASES.map((p) => [p.id, p])
