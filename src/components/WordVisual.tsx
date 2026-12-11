@@ -1,6 +1,7 @@
 import React from 'react';
 import { ANIMAL_SHAPES, AnimalShapeGeometry, AnimalShapeKey } from '../data/animalDrawingBank';
 import { AlifVisualKind, EverydayPictogramId } from '../utils/alifWordBank';
+import { resolvePublicAssetUrl } from '../utils/soundEngine';
 import { StoryIllustration } from './StoryIllustration';
 
 interface WordVisualProps {
@@ -378,6 +379,17 @@ export const WordVisual: React.FC<WordVisualProps> = ({
   }
   if (visual.type === 'animal') {
     return <AnimalBadgeSvg id={visual.id} className={className} />;
+  }
+  if (visual.type === 'shared-svg') {
+    return (
+      <img
+        src={resolvePublicAssetUrl(visual.svgPath)}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className={`${className} object-contain select-none`}
+      />
+    );
   }
   return <EverydayPictogramSvg id={visual.id} className={className} />;
 };

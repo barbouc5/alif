@@ -19,16 +19,13 @@ import { useProgress } from '../../context/ProgressContext';
 import { useCurriculum } from '../../curriculum/CurriculumContext';
 import {
   buildCurriculumEnrichmentContext,
-  getCurriculumSlateOccurrencesForLetter,
+  getCurriculumCompleteSlateItemsForLetter,
   resolveDrawMissingLetterConfig,
 } from '../../curriculum/activityConfig';
-import { getUnifiedLexicalCatalog } from '../../utils/staticResourceService';
-import { AudioManifest } from '../../utils/audioInventory';
 import { AudioMode, useAudioConfig } from '../../utils/audioModeConfig';
 import {
   AlifWordEntry,
   entryHasAudio,
-  getLocalMp3WordsForLetter,
 } from '../../utils/alifWordBank';
 import { requestLetterEnrichment } from '../../utils/dynamicEnrichmentService';
 import {
@@ -38,7 +35,6 @@ import {
   resetLiveServiceCooldown,
 } from '../../utils/pedagogicalContentService';
 import {
-  loadAudioManifest,
   playSoundEffect,
   speakArabicText,
   speakFrenchAudio,
@@ -65,18 +61,28 @@ const INK_COLORS = [
 
 export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ onBack }) => {
   const { progress, awardStars, markLetterMastered, incrementGamesPlayed } = useProgress();
-  const { activeCurriculum, activeLanguage, linguisticAdapter } = useCurriculum();
+  const {
+    activeCurriculum,
+    activeLanguage,
+    linguisticAdapter,
+    activeResources,
+    mergedManifest,
+    contextEpoch,
+  } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
   const writingDir = activeLanguage.writingDirection;
   const { normalizeSearchKey, buildMissingUnitGap } = linguisticAdapter;
   const audioConfig = useAudioConfig();
 
   const config = useMemo(
-    () => resolveDrawMissingLetterConfig(activeCurriculum),
-    [activeCurriculum]
+    () => resolveDrawMissingLetterConfig(activeCurriculum, activeResources),
+    [activeCurriculum, activeResources]
   );
   const enrichmentContext = useMemo(
-    () => buildCurriculumEnrichmentContext(activeCurriculum),
+    () =>
+      buildCurriculumEnrichmentContext(activeCurriculum, {
+        activityId: 'draw-missing-letter',
+      }),
     [activeCurriculum]
   );
   const letters = config.letters;
@@ -85,41 +91,37 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
       ? audioConfig.mode
       : 'mp3';
 
-  const [manifest, setManifest] = useState<AudioManifest | null>(null);
   const [selectedLetter, setSelectedLetter] = useState<ArabicLetter>(letters[0]);
 
   const resolveCurriculumSlateBaseline = useCallback(
-    (letter: ArabicLetter, currentManifest: AudioManifest | null): AlifWordEntry[] | undefined => {
-      if (!config.allowedSlateIds) return undefined;
-      const catalog = getUnifiedLexicalCatalog(currentManifest);
-      const occs = getCurriculumSlateOccurrencesForLetter(
+    (letter: ArabicLetter): AlifWordEntry[] | undefined => {
+      const items = getCurriculumCompleteSlateItemsForLetter(
+        activeResources,
         letter.id,
-        config.allowedSlateIds,
-        catalog
+        config.allowedSlateIds
       );
-      if (occs.length === 0) return undefined;
-      const allLocal = getLocalMp3WordsForLetter(letter, currentManifest);
-      return occs.map((occ) => {
-        const existing = allLocal.find((w) => w.arabicWord === occ.arabicText);
-        if (existing) return existing;
-        return {
-          id: occ.id,
-          arabicWord: occ.arabicText,
-          french: occ.translationFr ?? occ.arabicText,
-          translit: occ.translit,
-          visual: occ.visualRef?.visual ?? { type: 'story', id: letter.illustrationId },
-          letterId: letter.id,
-          startsWithLetter: occ.startsWithLetter ?? true,
-          source: 'mp3',
-        };
-      });
+      if (items.length > 0) {
+        return items.map((item) => ({
+          id: item.id,
+          arabicWord: item.arabicWord,
+          french: item.french,
+          translit: item.translit,
+          visual: item.visual,
+          source: 'mp3' as const,
+        }));
+      }
+      if (activeResources.hasDeclaredPacks) {
+        const packWords = activeResources.getCompleteStaticWordsForLetter(letter);
+        if (packWords.length > 0) return packWords;
+      }
+      return undefined;
     },
-    [config.allowedSlateIds]
+    [activeResources, config.allowedSlateIds]
   );
 
   const pickCurriculumSlateWord = useCallback(
-    (letter: ArabicLetter, currentManifest: AudioManifest | null, excludeArabic?: string): AlifWordEntry => {
-      const baseline = resolveCurriculumSlateBaseline(letter, currentManifest);
+    (letter: ArabicLetter, excludeArabic?: string): AlifWordEntry => {
+      const baseline = resolveCurriculumSlateBaseline(letter);
       if (baseline && baseline.length > 0) {
         const filtered = excludeArabic
           ? baseline.filter((e) => e.arabicWord !== excludeArabic)
@@ -130,15 +132,16 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
       return pickInitialLocalWordForLetter({
         scope: `slate:${letter.id}`,
         letter,
-        manifest: currentManifest,
+        manifest: mergedManifest,
         purpose: 'slate',
+        staticPoolOverride: activeResources.getCompleteStaticWordsForLetter(letter),
       });
     },
-    [resolveCurriculumSlateBaseline]
+    [activeResources, mergedManifest, resolveCurriculumSlateBaseline]
   );
 
   const [currentWord, setCurrentWord] = useState<AlifWordEntry>(() =>
-    pickCurriculumSlateWord(letters[0], null)
+    pickCurriculumSlateWord(letters[0])
   );
   const [isRefreshingWord, setIsRefreshingWord] = useState(false);
 
@@ -161,7 +164,12 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
   const completedRef = useRef(false);
   const refreshAbortRef = useRef<AbortController | null>(null);
   const selectionSeqRef = useRef(0);
+  const contextEpochRef = useRef(contextEpoch);
+  contextEpochRef.current = contextEpoch;
   const prevConfigSignatureRef = useRef<string>(config.configSignature);
+  const prevResourcesPackReadyRef = useRef<boolean>(
+    Boolean(mergedManifest) && activeResources.hasDeclaredPacks
+  );
 
   const activeLetter = useMemo(
     () => letters.find((l) => l.id === selectedLetter.id) || letters[0],
@@ -174,40 +182,34 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
   const activeLetterIdRef = useRef<string>(activeLetter.id);
   activeLetterIdRef.current = activeLetter.id;
 
-  useEffect(() => {
-    let active = true;
-    void loadAudioManifest()
-      .then((m) => {
-        if (active) setManifest(m);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const curatedSlateOccurrences = useMemo(
+  const curatedSlateItems = useMemo(
     () =>
-      getCurriculumSlateOccurrencesForLetter(
+      getCurriculumCompleteSlateItemsForLetter(
+        activeResources,
         activeLetter.id,
-        config.allowedSlateIds,
-        getUnifiedLexicalCatalog(manifest)
+        config.allowedSlateIds
       ),
-    [activeLetter.id, config.allowedSlateIds, manifest]
+    [activeResources, activeLetter.id, config.allowedSlateIds]
   );
 
   const localWordsForLetter = useMemo(() => {
-    const base = getLocalMp3WordsForLetter(activeLetter, manifest);
-    if (!config.allowedSlateIds || curatedSlateOccurrences.length === 0) return base;
-    const allowedTexts = new Set(curatedSlateOccurrences.map((o) => o.arabicText));
-    const filtered = base.filter((w) => allowedTexts.has(w.arabicWord));
-    return filtered.length > 0 ? filtered : base;
-  }, [activeLetter, manifest, config.allowedSlateIds, curatedSlateOccurrences]);
+    if (curatedSlateItems.length > 0) {
+      return curatedSlateItems.map((item) => ({
+        id: item.id,
+        arabicWord: item.arabicWord,
+        french: item.french,
+        translit: item.translit,
+        visual: item.visual,
+        source: 'mp3' as const,
+      }));
+    }
+    return activeResources.getCompleteStaticWordsForLetter(activeLetter);
+  }, [activeResources, activeLetter, curatedSlateItems]);
 
   const missingGap = useMemo(() => {
     const norm = normalizeSearchKey(currentWord.arabicWord);
-    const curated = curatedSlateOccurrences.find(
-      (item) => normalizeSearchKey(item.arabicText) === norm
+    const curated = curatedSlateItems.find(
+      (item) => normalizeSearchKey(item.arabicWord) === norm
     );
     if (curated && curated.beforeGap !== undefined && curated.afterGap !== undefined) {
       return { beforeGap: curated.beforeGap, afterGap: curated.afterGap };
@@ -221,7 +223,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
   }, [
     activeLetter.letter,
     buildMissingUnitGap,
-    curatedSlateOccurrences,
+    curatedSlateItems,
     currentWord.arabicWord,
     normalizeSearchKey,
   ]);
@@ -282,6 +284,27 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
     });
   }, [audioConfig.mode, localWordsForLetter]);
 
+  // Refresh an untouched initial slate once declared curriculum packs & manifest finish loading
+  useEffect(() => {
+    const isNowReady = Boolean(mergedManifest) && activeResources.hasDeclaredPacks;
+    if (isNowReady && !prevResourcesPackReadyRef.current) {
+      prevResourcesPackReadyRef.current = true;
+      if (strokeLength === 0 && !completed && wordsSolvedCount === 0) {
+        setCurrentWord(pickCurriculumSlateWord(activeLetter));
+      }
+    } else if (!isNowReady) {
+      prevResourcesPackReadyRef.current = false;
+    }
+  }, [
+    activeLetter,
+    activeResources.hasDeclaredPacks,
+    completed,
+    mergedManifest,
+    pickCurriculumSlateWord,
+    strokeLength,
+    wordsSolvedCount,
+  ]);
+
   // Clean reset whenever active curriculum configuration changes
   useEffect(() => {
     if (prevConfigSignatureRef.current === config.configSignature) return;
@@ -297,19 +320,25 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
     setIsRefreshingWord(false);
     stopSpeech();
     setSelectedLetter(letters[0]);
-    setCurrentWord(pickCurriculumSlateWord(letters[0], manifest));
+    setCurrentWord(pickCurriculumSlateWord(letters[0]));
     clearSlate();
-  }, [config.configSignature, letters, manifest, pickCurriculumSlateWord, clearSlate]);
+  }, [config.configSignature, letters, pickCurriculumSlateWord, clearSlate]);
 
   // Trigger non-blocking background enrichment for ONLY the active letter when online.
   // Background arrivals enrich the cache ONLY without mutating displayed content or slate strokes.
   useEffect(() => {
     if (effectiveAudioMode === 'gemini-live' && config.usesDynamicEnrichment) {
-      requestLetterEnrichment(activeLetter, manifest, {
+      requestLetterEnrichment(activeLetter, mergedManifest, {
         curriculumContext: enrichmentContext,
       });
     }
-  }, [effectiveAudioMode, config.usesDynamicEnrichment, activeLetter, manifest, enrichmentContext]);
+  }, [
+    effectiveAudioMode,
+    config.usesDynamicEnrichment,
+    activeLetter,
+    mergedManifest,
+    enrichmentContext,
+  ]);
 
   const playCurrentWordAudio = useCallback(
     (entry: AlifWordEntry, onEnd?: () => void) => {
@@ -358,7 +387,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
     setIsRefreshingWord(false);
     stopSpeech();
 
-    const chosenWord = pickCurriculumSlateWord(letter, manifest);
+    const chosenWord = pickCurriculumSlateWord(letter);
 
     setSelectedLetter(letter);
     setCurrentWord(chosenWord);
@@ -371,7 +400,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
         if (chosenWord && entryHasAudio(chosenWord)) {
           playPedagogicalWord(chosenWord, {
             enabled: progress.soundEnabled,
-            fallbackPool: getLocalMp3WordsForLetter(letter, manifest),
+            fallbackPool: activeResources.getCompleteStaticWordsForLetter(letter),
           });
         }
       },
@@ -391,16 +420,17 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
     const requestSeq = selectionSeqRef.current + 1;
     selectionSeqRef.current = requestSeq;
     const letterIdAtRequest = activeLetter.id;
+    const epochAtRequest = contextEpochRef.current;
     setIsRefreshingWord(true);
 
     try {
       const { word } = await fetchNextPedagogicalWord({
         scope: `slate:${activeLetter.id}`,
         letter: activeLetter,
-        manifest,
+        manifest: mergedManifest,
         currentArabicWord: currentWord.arabicWord,
         purpose: 'slate',
-        staticPoolOverride: resolveCurriculumSlateBaseline(activeLetter, manifest),
+        staticPoolOverride: resolveCurriculumSlateBaseline(activeLetter),
         allowedLetterIds: config.allowedLetterIds,
         consumeDynamicCache: config.consumesDynamicCache,
         enableEnrichment: config.usesDynamicEnrichment,
@@ -412,7 +442,8 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
       if (
         controller.signal.aborted ||
         selectionSeqRef.current !== requestSeq ||
-        activeLetterIdRef.current !== letterIdAtRequest
+        activeLetterIdRef.current !== letterIdAtRequest ||
+        contextEpochRef.current !== epochAtRequest
       ) {
         return;
       }
@@ -444,7 +475,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
     config.consumesDynamicCache,
     config.usesDynamicEnrichment,
     enrichmentContext,
-    manifest,
+    mergedManifest,
     currentWord,
     effectiveAudioMode,
     resolveCurriculumSlateBaseline,

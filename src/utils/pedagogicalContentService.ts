@@ -279,15 +279,88 @@ function pickRandomEntry<T>(items: T[]): T | null {
   return items[Math.floor(Math.random() * items.length)];
 }
 
+export interface DynamicEligibilityConstraints {
+  readonly allowedLetterIds?: readonly string[] | null;
+  readonly targetLetter?: ArabicLetter | null;
+  readonly minLetters?: number;
+  readonly maxLetters?: number;
+  readonly requireDiacritics?: boolean;
+  readonly requireCompleteMedia?: boolean;
+}
+
+const ARABIC_DIACRITICS_RE = /[\u064B-\u0652\u0670]/;
+
+/**
+ * Validates whether a cached/generated dynamic word is pedagogically eligible for the
+ * active curriculum and activity WITHOUT ever using static `allowedLexicalIds` or
+ * `allowedSlateIds` as a closed exclusion list.
+ */
+export function isDynamicWordEligibleForCurriculum(
+  entry: AlifWordEntry,
+  constraints: DynamicEligibilityConstraints = {}
+): boolean {
+  if (!entry || typeof entry.arabicWord !== 'string' || !entry.arabicWord.trim()) {
+    return false;
+  }
+  if (typeof entry.french !== 'string' || !entry.french.trim()) {
+    return false;
+  }
+
+  const baseLetters = extractBaseArabicLetters(entry.arabicWord);
+  if (baseLetters.length === 0) return false;
+
+  if (
+    typeof constraints.minLetters === 'number' &&
+    baseLetters.length < constraints.minLetters
+  ) {
+    return false;
+  }
+  if (
+    typeof constraints.maxLetters === 'number' &&
+    baseLetters.length > constraints.maxLetters
+  ) {
+    return false;
+  }
+  if (constraints.requireDiacritics && !ARABIC_DIACRITICS_RE.test(entry.arabicWord)) {
+    return false;
+  }
+  if (constraints.requireCompleteMedia !== false) {
+    if (entry.hasExactVisual === false || !entryHasAudio(entry)) {
+      return false;
+    }
+  }
+  if (constraints.targetLetter && !wordBelongsToLetter(entry.arabicWord, constraints.targetLetter)) {
+    return false;
+  }
+  if (constraints.allowedLetterIds && constraints.allowedLetterIds.length > 0) {
+    const allowedSet = new Set(constraints.allowedLetterIds);
+    if (!isDynamicEntryCompatibleWithLetters(entry, allowedSet)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export function pickInitialLocalWordForLetter(params: {
   scope: string;
   letter: ArabicLetter;
   manifest: AudioManifest | null;
   purpose?: PedagogicalPurpose;
   preferAnimalShape?: boolean;
+  staticPoolOverride?: readonly AlifWordEntry[];
 }): AlifWordEntry {
-  const { scope, letter, manifest, purpose = 'vocabulary', preferAnimalShape = false } = params;
-  const rawPool = getStaticWordsForLetter(letter, manifest);
+  const {
+    scope,
+    letter,
+    manifest,
+    purpose = 'vocabulary',
+    preferAnimalShape = false,
+    staticPoolOverride,
+  } = params;
+  const rawPool =
+    staticPoolOverride && staticPoolOverride.length > 0
+      ? [...staticPoolOverride]
+      : getStaticWordsForLetter(letter, manifest);
   const pool = filterPoolForPurpose(rawPool, purpose);
   const seen = getSessionSeenWords(scope);
 
@@ -577,10 +650,24 @@ export async function fetchNextPedagogicalWord(
   const completeDynamicKeys = new Set<string>();
   const skippedPartials: Array<{ arabicWord: string; reason: MissingResourceReason }> = [];
 
+  const effectiveMinDynamicLetters = minBaseLetters ?? curriculumContext?.minWordLetters;
+  const effectiveMaxDynamicLetters = maxBaseLetters ?? curriculumContext?.maxWordLetters;
+  const requireDiacritics = curriculumContext?.requireDiacritics === true;
+
   for (const item of dynamicItems) {
     if (item.record.letterId !== letter.id) continue;
     if (!wordBelongsToLetter(item.entry.arabicWord, letter)) continue;
-    if (!matchesPurposeLength(item.entry.arabicWord, purpose, maxBaseLetters, minBaseLetters)) {
+    if (
+      !matchesPurposeLength(
+        item.entry.arabicWord,
+        purpose,
+        effectiveMaxDynamicLetters,
+        effectiveMinDynamicLetters
+      )
+    ) {
+      continue;
+    }
+    if (requireDiacritics && !ARABIC_DIACRITICS_RE.test(item.entry.arabicWord)) {
       continue;
     }
 
@@ -865,6 +952,8 @@ export interface BuildSessionWordDeckParams {
   allowedLetterIds?: readonly string[] | null;
   /** Whether to include complete dynamic entries in Online mode (default `true`). */
   consumeDynamicCache?: boolean;
+  /** Whether to require short vowel diacritics on dynamic entries (from curriculum enrichmentPolicy). */
+  requireDiacritics?: boolean;
   /** Optional pre-hydrated complete dynamic entries from `alif_dynamic_cache_v1`. */
   dynamicEntries?: readonly AlifWordEntry[];
 }
@@ -885,6 +974,7 @@ export function buildSessionWordDeck(params: BuildSessionWordDeckParams): AlifWo
     staticPoolOverride,
     allowedLetterIds = null,
     consumeDynamicCache = true,
+    requireDiacritics = false,
     dynamicEntries,
   } = params;
 
@@ -901,11 +991,17 @@ export function buildSessionWordDeck(params: BuildSessionWordDeckParams): AlifWo
   if (mode === 'gemini-live' && consumeDynamicCache) {
     const staticKeys = new Set(localWords.map((w) => buildCycleWordKey(w.arabicWord)));
     const pushIfEligibleDynamic = (liveWord: AlifWordEntry) => {
-      // Strict atomic completeness guard: NEVER include partial dynamic words lacking exact visual or audio
-      if (liveWord.hasExactVisual === false || !entryHasAudio(liveWord)) return;
-      if (!isDynamicEntryCompatibleWithLetters(liveWord, allowedLetterSet)) return;
-      const len = extractBaseArabicLetters(liveWord.arabicWord).length;
-      if (len < minLetters || len > maxLetters) return;
+      if (
+        !isDynamicWordEligibleForCurriculum(liveWord, {
+          allowedLetterIds,
+          minLetters,
+          maxLetters,
+          requireDiacritics,
+          requireCompleteMedia: true,
+        })
+      ) {
+        return;
+      }
       const key = buildCycleWordKey(liveWord.arabicWord);
       if (key && !staticKeys.has(key) && !dynamicKeys.has(key)) {
         dynamicKeys.add(key);

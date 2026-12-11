@@ -73,7 +73,8 @@ export type EverydayPictogramId =
 export type AlifVisualKind =
   | { type: 'story'; id: IllustrationId }
   | { type: 'animal'; id: AnimalShapeKey }
-  | { type: 'pictogram'; id: EverydayPictogramId };
+  | { type: 'pictogram'; id: EverydayPictogramId }
+  | { type: 'shared-svg'; id: string; svgPath: string; svgMarkup?: string };
 
 export const ALLOWED_STORY_IDS: readonly IllustrationId[] = [
   'lion',

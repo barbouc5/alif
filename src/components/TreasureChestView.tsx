@@ -14,18 +14,15 @@ import {
 import { useCurriculum } from '../curriculum/CurriculumContext';
 import {
   buildCurriculumEnrichmentContext,
-  filterWordEntriesByAllowedLexicalIds,
   resolveActiveDifficultyById,
+  resolveCurriculumStaticWordEntries,
   resolveTreasureChestConfig,
 } from '../curriculum/activityConfig';
 import { useProgress } from '../context/ProgressContext';
 import { AudioManifest } from '../utils/audioInventory';
 import { useAudioConfig } from '../utils/audioModeConfig';
-import { getAllVerifiedLocalWords } from '../utils/alifWordBank';
-import { getUnifiedLexicalCatalog } from '../utils/staticResourceService';
 import { playPedagogicalWord } from '../utils/pedagogicalContentService';
 import {
-  loadAudioManifest,
   playSoundEffect,
   speakFrenchBravo,
   stopSpeech,
@@ -71,19 +68,21 @@ const ClosedChestBadge: React.FC = () => (
 );
 
 export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) => {
-  const { activeCurriculum, activeLanguage } = useCurriculum();
+  const {
+    activeCurriculum,
+    activeLanguage,
+    activeResources,
+    mergedManifest,
+    contextEpoch,
+  } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
   const { progress, awardStars, incrementGamesPlayed } = useProgress();
   const audioConfig = useAudioConfig();
 
   const config = useMemo(
-    () => resolveTreasureChestConfig(activeCurriculum),
-    [activeCurriculum]
-  );
-  const enrichmentContext = useMemo(
-    () => buildCurriculumEnrichmentContext(activeCurriculum),
-    [activeCurriculum]
+    () => resolveTreasureChestConfig(activeCurriculum, activeResources),
+    [activeCurriculum, activeResources]
   );
 
   const rewardRange = useMemo(
@@ -91,7 +90,6 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
     [config.rewardStarsMin, config.rewardStarsMax]
   );
 
-  const [manifest, setManifest] = useState<AudioManifest | null>(null);
   const [difficultyId, setDifficultyId] = useState<string>(config.defaultDifficultyId);
   const [isPreparingRound, setIsPreparingRound] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
@@ -103,17 +101,18 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
     [config.difficulties, difficultyId, config.defaultDifficultyId]
   );
 
-  const resolveAllowedEntries = useCallback(
-    (activeManifest: AudioManifest | null) => {
-      if (!config.allowedLexicalIds) return undefined;
-      return filterWordEntriesByAllowedLexicalIds(
-        getAllVerifiedLocalWords(activeManifest),
-        config.allowedLexicalIds,
-        getUnifiedLexicalCatalog(activeManifest)
-      );
-    },
-    [config.allowedLexicalIds]
+  const enrichmentContext = useMemo(
+    () =>
+      buildCurriculumEnrichmentContext(activeCurriculum, {
+        activityId: 'treasure-chest',
+        difficultyId: activeDifficulty.id,
+      }),
+    [activeCurriculum, activeDifficulty.id]
   );
+
+  const resolveAllowedEntries = useCallback(() => {
+    return resolveCurriculumStaticWordEntries(activeResources, config.allowedLexicalIds);
+  }, [activeResources, config.allowedLexicalIds]);
 
   const roundSeqRef = useRef(1);
   const [round, setRound] = useState<TreasureRoundState>(() => {
@@ -122,13 +121,10 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
       config.defaultDifficultyId,
       config.defaultDifficultyId
     ).difficulty;
-    const initialAllowed = config.allowedLexicalIds
-      ? filterWordEntriesByAllowedLexicalIds(
-          getAllVerifiedLocalWords(null),
-          config.allowedLexicalIds,
-          getUnifiedLexicalCatalog(null)
-        )
-      : undefined;
+    const initialAllowed = resolveCurriculumStaticWordEntries(
+      activeResources,
+      config.allowedLexicalIds
+    );
     return createTreasureRound({
       roundId: 1,
       difficulty: initialDiff.id,
@@ -137,7 +133,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
       candidates: buildStaticTreasureDeck({
         difficulty: initialDiff.id,
         count: initialDiff.pairsCount,
-        manifest: null,
+        manifest: mergedManifest,
         allowedEntries: initialAllowed,
       }),
     });
@@ -158,7 +154,10 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
   const victoryTimerRef = useRef<number | null>(null);
   const dragRef = useRef<ActiveDragState | null>(null);
   const roundRef = useRef<TreasureRoundState>(round);
+  const contextEpochRef = useRef(contextEpoch);
+  contextEpochRef.current = contextEpoch;
   const prevConfigSignatureRef = useRef<string>(config.configSignature);
+  const hydratedManifestRef = useRef<AudioManifest | null>(null);
 
   useEffect(() => {
     dragRef.current = dragState;
@@ -173,6 +172,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
       roundAbortRef.current?.abort();
       const controller = new AbortController();
       roundAbortRef.current = controller;
+      const epochAtRequest = contextEpochRef.current;
 
       if (feedbackTimerRef.current) {
         window.clearTimeout(feedbackTimerRef.current);
@@ -195,7 +195,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
         nextDiffId,
         config.defaultDifficultyId
       ).difficulty;
-      const allowedEntries = resolveAllowedEntries(activeManifest);
+      const allowedEntries = resolveAllowedEntries();
 
       const nextRoundId = roundSeqRef.current + 1;
       roundSeqRef.current = nextRoundId;
@@ -240,7 +240,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
           consumeDynamicCache: config.consumesDynamicCache,
           curriculumContext: enrichmentContext,
         });
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted || contextEpochRef.current !== epochAtRequest) return;
 
         awardedSlotIdsRef.current = new Set();
         roundCompletedRef.current = false;
@@ -254,7 +254,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
           })
         );
       } catch {
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted || contextEpochRef.current !== epochAtRequest) return;
         awardedSlotIdsRef.current = new Set();
         roundCompletedRef.current = false;
         const fallbackDeck = buildStaticTreasureDeck({
@@ -273,7 +273,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
           })
         );
       } finally {
-        if (!controller.signal.aborted) {
+        if (!controller.signal.aborted && contextEpochRef.current === epochAtRequest) {
           setIsPreparingRound(false);
         }
       }
@@ -295,60 +295,62 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
     if (prevConfigSignatureRef.current === config.configSignature) return;
     prevConfigSignatureRef.current = config.configSignature;
     setDifficultyId(config.defaultDifficultyId);
-    void startNewRound(config.defaultDifficultyId, manifest);
-  }, [config.configSignature, config.defaultDifficultyId, manifest, startNewRound]);
+    void startNewRound(config.defaultDifficultyId, mergedManifest);
+  }, [config.configSignature, config.defaultDifficultyId, mergedManifest, startNewRound]);
 
-  // Load static audio manifest once on mount and initialize round
+  // Once merged audio manifest finishes loading, synchronize the initial round with verified entries
   useEffect(() => {
-    let active = true;
-    void loadAudioManifest()
-      .then((loaded) => {
-        if (!active) return;
-        setManifest(loaded);
-        if (audioConfig.mode === 'gemini-live') {
-          void startNewRound(activeDifficulty.id, loaded);
-        } else {
-          // Ensure static deck strictly matches verified manifest entries
-          awardedSlotIdsRef.current = new Set();
-          roundCompletedRef.current = false;
-          const nextRoundId = roundSeqRef.current + 1;
-          roundSeqRef.current = nextRoundId;
-          setRound(
-            createTreasureRound({
-              roundId: nextRoundId,
-              difficulty: activeDifficulty.id,
-              count: activeDifficulty.pairsCount,
-              rewardRange,
-              candidates: buildStaticTreasureDeck({
-                difficulty: activeDifficulty.id,
-                count: activeDifficulty.pairsCount,
-                manifest: loaded,
-                allowedEntries: resolveAllowedEntries(loaded),
-              }),
-            })
-          );
-        }
-      })
-      .catch(() => {});
+    if (!mergedManifest || hydratedManifestRef.current === mergedManifest) return;
+    hydratedManifestRef.current = mergedManifest;
+    if (audioConfig.mode === 'gemini-live') {
+      void startNewRound(activeDifficulty.id, mergedManifest);
+    } else if (awardedSlotIdsRef.current.size === 0 && !roundCompletedRef.current) {
+      awardedSlotIdsRef.current = new Set();
+      roundCompletedRef.current = false;
+      const nextRoundId = roundSeqRef.current + 1;
+      roundSeqRef.current = nextRoundId;
+      setRound(
+        createTreasureRound({
+          roundId: nextRoundId,
+          difficulty: activeDifficulty.id,
+          count: activeDifficulty.pairsCount,
+          rewardRange,
+          candidates: buildStaticTreasureDeck({
+            difficulty: activeDifficulty.id,
+            count: activeDifficulty.pairsCount,
+            manifest: mergedManifest,
+            allowedEntries: resolveAllowedEntries(),
+          }),
+        })
+      );
+    }
+  }, [
+    activeDifficulty.id,
+    activeDifficulty.pairsCount,
+    audioConfig.mode,
+    mergedManifest,
+    resolveAllowedEntries,
+    rewardRange,
+    startNewRound,
+  ]);
 
+  useEffect(() => {
     return () => {
-      active = false;
       roundAbortRef.current?.abort();
       if (feedbackTimerRef.current) window.clearTimeout(feedbackTimerRef.current);
       if (victoryTimerRef.current) window.clearTimeout(victoryTimerRef.current);
       stopSpeech();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const speakSlotWord = useCallback(
     (slot: TreasureSlot) => {
       playPedagogicalWord(slot.entry, {
         enabled: progress.soundEnabled,
-        fallbackPool: getAllVerifiedLocalWords(manifest),
+        fallbackPool: [...activeResources.completeStaticWords],
       });
     },
-    [manifest, progress.soundEnabled]
+    [activeResources.completeStaticWords, progress.soundEnabled]
   );
 
   const handleAttemptMatch = useCallback(
@@ -519,7 +521,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
     if (nextDiffId === activeDifficulty.id && !round.completed) return;
     setDifficultyId(nextDiffId);
     playSoundEffect('pop', progress.soundEnabled);
-    void startNewRound(nextDiffId, manifest);
+    void startNewRound(nextDiffId, mergedManifest);
   };
 
   const remainingWordSlots = round.wordOrder
@@ -571,7 +573,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
             type="button"
             onClick={() => {
               playSoundEffect('pop', progress.soundEnabled);
-              void startNewRound(activeDifficulty.id, manifest);
+              void startNewRound(activeDifficulty.id, mergedManifest);
             }}
             disabled={isPreparingRound}
             aria-label="Nouvelle partie"
@@ -683,7 +685,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
                 type="button"
                 onClick={() => {
                   playSoundEffect('pop', progress.soundEnabled);
-                  void startNewRound(activeDifficulty.id, manifest);
+                  void startNewRound(activeDifficulty.id, mergedManifest);
                 }}
                 className="min-h-[50px] px-6 py-2.5 rounded-2xl bg-[#D97706] hover:bg-[#B45309] text-white text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] whitespace-nowrap"
               >

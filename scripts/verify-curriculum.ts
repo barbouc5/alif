@@ -33,7 +33,9 @@ import {
   validateConfigurationStack,
 } from '../src/curriculum/configValidator';
 import { validateCurriculumActivitiesCompatibility } from '../src/curriculum/activityConfig';
+import { resolveCurriculumResources } from '../src/curriculum/curriculumResourceLoader';
 import { validateNumbersActivityConfig } from '../src/curriculum/numbersConfig';
+import { type AudioManifest } from '../src/utils/audioInventory';
 import {
   PEDAGOGICAL_RESOURCE_SCHEMA_VERSION,
   validateAllPedagogicalResources,
@@ -96,13 +98,14 @@ function loadJsonFixtureOrExit(filePath: string, label: string): unknown {
   }
 }
 
-function loadAudioManifestEntries(): Record<string, { file?: string }> {
+function loadBaseAudioManifest(): AudioManifest {
   const manifestPath = path.resolve(ROOT_DIR, 'public/audio/manifest.json');
   try {
-    const parsed = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as {
-      entries?: Record<string, { file?: string }>;
-    };
-    return parsed.entries && typeof parsed.entries === 'object' ? parsed.entries : {};
+    const parsed = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as AudioManifest;
+    if (!parsed || typeof parsed.entries !== 'object') {
+      throw new Error('Champ "entries" manquant dans public/audio/manifest.json.');
+    }
+    return parsed;
   } catch (err) {
     console.error(
       `[AlifResources][verify] Impossible de lire "public/audio/manifest.json" : ${
@@ -237,7 +240,73 @@ function main(): void {
       }
     }
 
-    const activitiesValidation = validateCurriculumActivitiesCompatibility(result.curriculum);
+    const baseAudioManifestForCheck = loadBaseAudioManifest();
+    const resolvedResources = resolveCurriculumResources(
+      result.curriculum,
+      baseAudioManifestForCheck
+    );
+
+    if (resolvedResources.packValidationIssues.length > 0) {
+      errorCount += resolvedResources.packValidationIssues.length;
+      for (const issue of resolvedResources.packValidationIssues) {
+        console.error(
+          `[AlifCurriculum][verify] programme="${registryKey}" · pack="${issue.packRef}" · subject="${issue.subjectId}" · ${issue.code} : ${issue.message}`
+        );
+      }
+      continue;
+    }
+
+    // Verify physical existence of every SVG & extra MP3 referenced by declared curriculum packs
+    let packAssetMissing = false;
+    for (const word of resolvedResources.completePackWords) {
+      if (word.visual.type === 'shared-svg') {
+        const svgDiskPath = path.resolve(ROOT_DIR, 'public', word.visual.svgPath);
+        if (!fs.existsSync(svgDiskPath)) {
+          errorCount += 1;
+          packAssetMissing = true;
+          console.error(
+            `[AlifCurriculum][verify] programme="${registryKey}" · asset="public/${word.visual.svgPath}" · MISSING_PACK_SVG : Illustration SVG partagée introuvable sur disque.`
+          );
+        }
+      }
+    }
+    for (const extraManifestRef of resolvedResources.audioManifestPackRefs) {
+      const absManifest = path.resolve(ROOT_DIR, extraManifestRef);
+      if (fs.existsSync(absManifest)) {
+        try {
+          const parsedExtra = JSON.parse(fs.readFileSync(absManifest, 'utf8')) as {
+            entries?: Record<string, { file?: string }>;
+          };
+          for (const [k, entry] of Object.entries(parsedExtra.entries ?? {})) {
+            const relFile = entry?.file || (entry as { path?: string })?.path;
+            if (!relFile || !fs.existsSync(path.resolve(ROOT_DIR, 'public', relFile))) {
+              errorCount += 1;
+              packAssetMissing = true;
+              console.error(
+                `[AlifCurriculum][verify] programme="${registryKey}" · manifest="${extraManifestRef}" · key="${k}" · MISSING_PACK_AUDIO : Fichier MP3 introuvable sur disque ("public/${relFile ?? ''}").`
+              );
+            }
+          }
+        } catch (err) {
+          errorCount += 1;
+          packAssetMissing = true;
+          console.error(
+            `[AlifCurriculum][verify] programme="${registryKey}" · manifest="${extraManifestRef}" · INVALID_PACK_MANIFEST : ${
+              err instanceof Error ? err.message : String(err)
+            }`
+          );
+        }
+      }
+    }
+    if (packAssetMissing) {
+      continue;
+    }
+
+    const activitiesValidation = validateCurriculumActivitiesCompatibility(
+      result.curriculum,
+      resolvedResources.lexicalCatalog,
+      { resources: resolvedResources }
+    );
     if (!activitiesValidation.valid) {
       errorCount += activitiesValidation.issues.length;
       for (const issue of activitiesValidation.issues) {
@@ -284,7 +353,8 @@ function main(): void {
   }
 
   // Validate all 8 externalized pedagogical JSON resources + cross-references + audio presence
-  const manifestEntries = loadAudioManifestEntries();
+  const baseAudioManifest = loadBaseAudioManifest();
+  const manifestEntries = baseAudioManifest.entries;
   const resourcesResult = validateAllPedagogicalResources(resourceBundle, {
     expectedTaughtLanguageId: stackResult.valid ? stackResult.data.language.id : 'ar',
     expectedInstructionLanguageId: stackResult.valid

@@ -17,12 +17,10 @@ import {
   resolveLetterHuntConfig,
   type ResolvedLetterHuntConfig,
 } from '../../curriculum/activityConfig';
+import type { CurriculumResourceBundle } from '../../curriculum/curriculumResourceLoader';
 import { AudioManifest } from '../../utils/audioInventory';
 import { useAudioConfig } from '../../utils/audioModeConfig';
-import {
-  AlifWordEntry,
-  getLocalMp3WordsForLetter,
-} from '../../utils/alifWordBank';
+import { AlifWordEntry } from '../../utils/alifWordBank';
 import type { LanguageCapabilities } from '../../curriculum/types';
 import { requestLetterEnrichment } from '../../utils/dynamicEnrichmentService';
 import {
@@ -32,7 +30,6 @@ import {
   resetLiveServiceCooldown,
 } from '../../utils/pedagogicalContentService';
 import {
-  loadAudioManifest,
   playSoundEffect,
   speakArabicText,
   speakFrenchAudio,
@@ -80,7 +77,7 @@ function shuffleArray<T>(items: readonly T[]): T[] {
 function buildWordStageQuestion(
   target: ArabicLetter,
   wordEntry: AlifWordEntry,
-  manifest: AudioManifest | null,
+  resources: CurriculumResourceBundle,
   allowedLetters: readonly ArabicLetter[],
   choicesCount: number,
   normalizeKey: (input: string) => string
@@ -93,7 +90,7 @@ function buildWordStageQuestion(
 
   for (const letter of distractorLetters) {
     if (distractorTiles.length >= distractorLimit) break;
-    const pool = getLocalMp3WordsForLetter(letter, manifest);
+    const pool = resources.getCompleteStaticWordsForLetter(letter);
     const picked =
       pool.find((w) => !usedNorms.has(normalizeKey(w.arabicWord))) || pool[0];
     if (!picked) continue;
@@ -183,6 +180,7 @@ function selectLetterDistractors(
 function buildQuestions(
   chapterFilter: number | 'all',
   manifest: AudioManifest | null,
+  resources: CurriculumResourceBundle,
   config: ResolvedLetterHuntConfig,
   capabilities: Pick<LanguageCapabilities, 'shortVowelDiacritics' | 'contextualForms'>,
   normalizeKey: (input: string) => string
@@ -312,6 +310,7 @@ function buildQuestions(
       letter: target,
       manifest,
       purpose: 'vocabulary',
+      staticPoolOverride: resources.getCompleteStaticWordsForLetter(target),
     });
 
     const allChapterQuestions = [
@@ -319,7 +318,7 @@ function buildQuestions(
       buildWordStageQuestion(
         target,
         dynamicWord,
-        manifest,
+        resources,
         allowedLetters,
         config.choicesCount,
         normalizeKey
@@ -362,11 +361,12 @@ function buildQuestions(
           letter: target,
           manifest,
           purpose: 'vocabulary',
+          staticPoolOverride: resources.getCompleteStaticWordsForLetter(target),
         });
         return buildWordStageQuestion(
           target,
           wordEntry,
-          manifest,
+          resources,
           allowedLetters,
           config.choicesCount,
           normalizeKey
@@ -456,6 +456,7 @@ function buildQuestions(
       letter: target,
       manifest,
       purpose: 'vocabulary',
+      staticPoolOverride: resources.getCompleteStaticWordsForLetter(target),
     });
     const options: OptionTile[] = shuffleArray([
       {
@@ -488,7 +489,14 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   onBack,
 }) => {
   const { progress, awardStars, markLetterMastered, incrementGamesPlayed } = useProgress();
-  const { activeCurriculum, activeLanguage, linguisticAdapter } = useCurriculum();
+  const {
+    activeCurriculum,
+    activeLanguage,
+    linguisticAdapter,
+    activeResources,
+    mergedManifest,
+    contextEpoch,
+  } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
   const { normalizeSearchKey } = linguisticAdapter;
@@ -499,7 +507,10 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
     [activeCurriculum]
   );
   const enrichmentContext = useMemo(
-    () => buildCurriculumEnrichmentContext(activeCurriculum),
+    () =>
+      buildCurriculumEnrichmentContext(activeCurriculum, {
+        activityId: 'letter-hunt',
+      }),
     [activeCurriculum]
   );
   const effectiveAudioMode =
@@ -534,7 +545,6 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
     [availableChapters, config.supportsChapterFilter]
   );
 
-  const [manifest, setManifest] = useState<AudioManifest | null>(null);
   const [chapterFilter, setChapterFilter] = useState<number | 'all'>(() =>
     normalizeChapterFilter(initialChapter)
   );
@@ -542,7 +552,8 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   const [questions, setQuestions] = useState<RoundQuestion[]>(() =>
     buildQuestions(
       normalizeChapterFilter(initialChapter),
-      null,
+      mergedManifest,
+      activeResources,
       config,
       activeLanguage.capabilities,
       normalizeSearchKey
@@ -561,26 +572,16 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   const timerRef = useRef<number | null>(null);
   const refreshAbortRef = useRef<AbortController | null>(null);
   const selectionSeqRef = useRef(0);
+  const contextEpochRef = useRef(contextEpoch);
+  contextEpochRef.current = contextEpoch;
   const prevConfigSignatureRef = useRef<string>(config.configSignature);
-
-  useEffect(() => {
-    let active = true;
-    void loadAudioManifest()
-      .then((m) => {
-        if (active) setManifest(m);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const speakQuestion = useCallback(
     (q: RoundQuestion) => {
       if (q.speechStyle === 'word' && q.wordEntry) {
         playPedagogicalWord(q.wordEntry, {
           enabled: progress.soundEnabled,
-          fallbackPool: getLocalMp3WordsForLetter(q.target, manifest),
+          fallbackPool: activeResources.getCompleteStaticWordsForLetter(q.target),
         });
         return;
       }
@@ -589,7 +590,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
         style: q.speechStyle,
       });
     },
-    [manifest, progress.soundEnabled]
+    [activeResources, progress.soundEnabled]
   );
 
   const launchRoundSet = useCallback(
@@ -607,7 +608,8 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       const safeFilter = normalizeChapterFilter(targetFilter);
       const built = buildQuestions(
         safeFilter,
-        manifest,
+        mergedManifest,
+        activeResources,
         config,
         activeLanguage.capabilities,
         normalizeSearchKey
@@ -628,8 +630,9 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
     },
     [
       activeLanguage.capabilities,
+      activeResources,
       config,
-      manifest,
+      mergedManifest,
       normalizeChapterFilter,
       normalizeSearchKey,
       speakQuestion,
@@ -674,7 +677,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       config.usesDynamicEnrichment &&
       currentQuestion?.target
     ) {
-      requestLetterEnrichment(currentQuestion.target, manifest, {
+      requestLetterEnrichment(currentQuestion.target, mergedManifest, {
         curriculumContext: enrichmentContext,
       });
     }
@@ -682,7 +685,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
     effectiveAudioMode,
     config.usesDynamicEnrichment,
     currentQuestion?.target,
-    manifest,
+    mergedManifest,
     enrichmentContext,
   ]);
 
@@ -702,15 +705,17 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
     selectionSeqRef.current = requestSeq;
     const roundIdxAtRequest = roundIdx;
     const targetLetterAtRequest = currentQuestion.target;
+    const epochAtRequest = contextEpochRef.current;
     setIsRefreshingWord(true);
 
     try {
       const { word } = await fetchNextPedagogicalWord({
         scope: `letter-hunt:${targetLetterAtRequest.id}`,
         letter: targetLetterAtRequest,
-        manifest,
+        manifest: mergedManifest,
         currentArabicWord: currentQuestion.spokenText,
         purpose: 'audio-only', // Word stage displays text + audio (no SVG needed), requires exact audio
+        staticPoolOverride: activeResources.getCompleteStaticWordsForLetter(targetLetterAtRequest),
         allowedLetterIds: config.allowedLetterIds,
         consumeDynamicCache: config.consumesDynamicCache,
         enableEnrichment: config.usesDynamicEnrichment,
@@ -719,14 +724,20 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
         signal: controller.signal,
       });
 
-      if (controller.signal.aborted || selectionSeqRef.current !== requestSeq) return;
+      if (
+        controller.signal.aborted ||
+        selectionSeqRef.current !== requestSeq ||
+        contextEpochRef.current !== epochAtRequest
+      ) {
+        return;
+      }
 
       if (word) {
         stopSpeech();
         const refreshedQuestion = buildWordStageQuestion(
           targetLetterAtRequest,
           word,
-          manifest,
+          activeResources,
           config.letters,
           config.choicesCount,
           normalizeSearchKey
@@ -747,6 +758,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       }
     }
   }, [
+    activeResources,
     config.allowedLetterIds,
     config.choicesCount,
     config.consumesDynamicCache,
@@ -755,7 +767,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
     currentQuestion,
     effectiveAudioMode,
     enrichmentContext,
-    manifest,
+    mergedManifest,
     normalizeSearchKey,
     roundIdx,
     roundStatus,

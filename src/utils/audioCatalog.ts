@@ -155,6 +155,68 @@ export interface AudioCatalog {
   validate(options?: AudioCatalogValidationOptions): AudioCatalogValidationResult;
 }
 
+export interface CreateAudioCatalogOptions {
+  /** Optional additional static audio manifests declared by an active curriculum (e.g. p1-manifest.json). */
+  readonly extraManifests?: readonly AudioManifest[];
+}
+
+/**
+ * Pure non-mutating merger combining the base audio manifest with optional
+ * curriculum-declared extra audio manifests. Preserves base entries on conflict.
+ */
+export function mergeAudioManifests(
+  base: AudioManifest | null,
+  extras: readonly AudioManifest[]
+): AudioManifest | null {
+  const validExtras = extras.filter(
+    (m): m is AudioManifest => Boolean(m && typeof m.entries === 'object')
+  );
+  if (!base && validExtras.length === 0) return null;
+  if (validExtras.length === 0) return base;
+
+  const mergedEntries: Record<string, AudioManifestEntry> = {};
+  if (base && base.entries) {
+    for (const [k, v] of Object.entries(base.entries)) {
+      mergedEntries[k] = v;
+    }
+  }
+  for (const extra of validExtras) {
+    for (const [k, v] of Object.entries(extra.entries)) {
+      if (!mergedEntries[k]) {
+        mergedEntries[k] = v;
+      }
+    }
+  }
+
+  let totalBytes = 0;
+  let arabicCount = 0;
+  let frenchCount = 0;
+  for (const entry of Object.values(mergedEntries)) {
+    if (typeof entry.bytes === 'number' && Number.isFinite(entry.bytes)) {
+      totalBytes += entry.bytes;
+    }
+    if (entry.lang === 'ar') arabicCount += 1;
+    else if (entry.lang === 'fr') frenchCount += 1;
+  }
+
+  const anchor = base ?? validExtras[0];
+  return {
+    version: anchor.version,
+    generatedAt: anchor.generatedAt,
+    voices: anchor.voices,
+    stats: {
+      total: Object.keys(mergedEntries).length,
+      arLetters: 0,
+      arVowels: 0,
+      arWords: Object.keys(mergedEntries).length,
+      frInstructions: 0,
+      frEncouragements: 0,
+      totalBytes,
+    },
+    entries: mergedEntries,
+  };
+}
+
 export function buildArabicNumberAudioKey(value: number): string {
   return `ar:number:${Math.trunc(value)}`;
 }
@@ -349,7 +411,15 @@ export function validateAudioResources(
  *
  * Zero duplicate lists, zero network I/O, zero IndexedDB touch, zero generation triggers.
  */
-export function createAudioCatalog(manifest: AudioManifest | null = null): AudioCatalog {
+export function createAudioCatalog(
+  manifest: AudioManifest | null = null,
+  options: CreateAudioCatalogOptions = {}
+): AudioCatalog {
+  const effectiveManifest =
+    options.extraManifests && options.extraManifests.length > 0
+      ? mergeAudioManifests(manifest, options.extraManifests)
+      : manifest;
+
   const resources: AudioResource[] = [];
   const byId = new Map<string, AudioResource>();
   const byKey = new Map<string, AudioResource>();
@@ -383,8 +453,8 @@ export function createAudioCatalog(manifest: AudioManifest | null = null): Audio
   let manifestEntriesCount = 0;
   let manifestBytes = 0;
 
-  if (manifest && manifest.entries && typeof manifest.entries === 'object') {
-    for (const entry of Object.values(manifest.entries)) {
+  if (effectiveManifest && effectiveManifest.entries && typeof effectiveManifest.entries === 'object') {
+    for (const entry of Object.values(effectiveManifest.entries)) {
       if (!entry || typeof entry !== 'object') continue;
       const mapped = mapManifestEntryToResource(entry);
       register(mapped);
@@ -538,7 +608,7 @@ export function createAudioCatalog(manifest: AudioManifest | null = null): Audio
 
   return {
     size: resources.length,
-    manifestLoaded: manifest !== null && manifestEntriesCount > 0,
+    manifestLoaded: effectiveManifest !== null && manifestEntriesCount > 0,
     stats,
     getAll: () => resources,
     has: (idOrKey: string) => resolve(idOrKey) !== null,

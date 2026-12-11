@@ -14,6 +14,11 @@
     "descriptionFr": "Consolidation de l'arabe en 2P (adaptation Alif inspirée du Cycle 1 du PER) : syllabes à voyelles courtes, formes contextuelles, lettres visuellement proches, premiers mots thématiques, écriture et nombres de 0 à 20.",
     "status": "active"
   },
+  "enrichmentPolicy": {
+    "minWordLetters": 3,
+    "maxWordLetters": 6,
+    "requireDiacritics": true
+  },
   "objectives": [
     {
       "id": "obj-2p-forms-confusables",
@@ -305,7 +310,19 @@
     "treasureStickersRef": "src/curriculum/resources/ar/treasure-stickers.json",
     "animalShapesRef": "src/curriculum/resources/shared/animal-shapes.json",
     "audioPhrasesRef": "src/curriculum/resources/instructions/fr/audio-phrases.json",
-    "audioManifestRef": "public/audio/manifest.json"
+    "audioManifestRef": "public/audio/manifest.json",
+    "lexicalPackRefs": [
+      "src/curriculum/resources/ar/lexical-pack-p1.json"
+    ],
+    "wordSlatePackRefs": [
+      "src/curriculum/resources/ar/word-slate-pack-p1.json"
+    ],
+    "visualPackRefs": [
+      "src/curriculum/resources/shared/visual-pack-p1.json"
+    ],
+    "audioManifestPackRefs": [
+      "public/audio/p1-manifest.json"
+    ]
   },
   "disciplines": [
     {

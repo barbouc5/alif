@@ -3,14 +3,14 @@ import { CheckCircle2, HelpCircle, RotateCcw, Star, Volume2 } from 'lucide-react
 import { useProgress } from '../../context/ProgressContext';
 import { useCurriculum } from '../../curriculum/CurriculumContext';
 import {
-  filterWordEntriesByAllowedLexicalIds,
+  resolveCurriculumStaticWordEntries,
   resolveMemoryConfig,
   type ResolvedMemoryConfig,
 } from '../../curriculum/activityConfig';
-import { getUnifiedLexicalCatalog } from '../../utils/staticResourceService';
+import type { CurriculumResourceBundle } from '../../curriculum/curriculumResourceLoader';
 import { AudioManifest } from '../../utils/audioInventory';
 import { AudioMode, useAudioConfig } from '../../utils/audioModeConfig';
-import { AlifWordEntry, getAllVerifiedLocalWords } from '../../utils/alifWordBank';
+import { AlifWordEntry } from '../../utils/alifWordBank';
 import {
   hydrateAllDynamicWords,
   subscribeDynamicCache,
@@ -20,7 +20,6 @@ import {
   playPedagogicalWord,
 } from '../../utils/pedagogicalContentService';
 import {
-  loadAudioManifest,
   playSoundEffect,
   speakFrenchAudio,
   stopSpeech,
@@ -53,23 +52,19 @@ function shuffle<T>(arr: readonly T[]): T[] {
 }
 
 function resolveStaticMemoryBaseline(
-  manifest: AudioManifest | null,
+  resources: CurriculumResourceBundle,
   config: ResolvedMemoryConfig
 ): AlifWordEntry[] | undefined {
-  if (config.allowedLexicalIds === null) return undefined;
-  const catalog = getUnifiedLexicalCatalog(manifest);
-  const eligible = filterWordEntriesByAllowedLexicalIds(
-    getAllVerifiedLocalWords(manifest),
-    config.allowedLexicalIds,
-    catalog
-  );
-  return eligible.length >= 2 ? eligible : undefined;
+  const eligible = resolveCurriculumStaticWordEntries(resources, config.allowedLexicalIds);
+  return eligible && eligible.length >= 2 ? eligible : undefined;
 }
 
 function createDeck(
   manifest: AudioManifest | null,
+  resources: CurriculumResourceBundle,
   mode: AudioMode,
   config: ResolvedMemoryConfig,
+  requireDiacritics: boolean,
   dynamicEntries?: readonly AlifWordEntry[]
 ): MemoryCard[] {
   const chosen = buildSessionWordDeck({
@@ -78,7 +73,8 @@ function createDeck(
     manifest,
     mode,
     uniqueVisuals: true,
-    staticPoolOverride: resolveStaticMemoryBaseline(manifest, config),
+    staticPoolOverride: resolveStaticMemoryBaseline(resources, config),
+    requireDiacritics,
     consumeDynamicCache: config.consumesDynamicCache,
     dynamicEntries,
   });
@@ -104,24 +100,24 @@ function createDeck(
 
 export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
   const { progress, awardStars, incrementGamesPlayed } = useProgress();
-  const { activeCurriculum, activeLanguage } = useCurriculum();
+  const { activeCurriculum, activeLanguage, activeResources, mergedManifest } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
   const audioConfig = useAudioConfig();
 
   const config = useMemo(
-    () => resolveMemoryConfig(activeCurriculum),
-    [activeCurriculum]
+    () => resolveMemoryConfig(activeCurriculum, activeResources),
+    [activeCurriculum, activeResources]
   );
+  const requireDiacritics = activeCurriculum.enrichmentPolicy?.requireDiacritics === true;
   const effectiveAudioMode: AudioMode = config.consumesDynamicCache
     ? audioConfig.mode
     : 'mp3';
 
-  const [manifest, setManifest] = useState<AudioManifest | null>(null);
   const cachedDynamicRef = useRef<AlifWordEntry[]>([]);
   const [phase, setPhase] = useState<GamePhase>('PLAYING');
   const [cards, setCards] = useState<MemoryCard[]>(() =>
-    createDeck(null, effectiveAudioMode, config)
+    createDeck(mergedManifest, activeResources, effectiveAudioMode, config, requireDiacritics)
   );
   const [flippedUids, setFlippedUids] = useState<string[]>([]);
   const [matchedPairIds, setMatchedPairIds] = useState<string[]>([]);
@@ -132,18 +128,14 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
   const timeoutRef = useRef<number | null>(null);
   const sessionSeqRef = useRef(0);
   const prevConfigSignatureRef = useRef<string>(config.configSignature);
+  const prevResourcesPackReadyRef = useRef<boolean>(
+    Boolean(mergedManifest) && activeResources.hasDeclaredPacks
+  );
 
   const totalPairs = Math.max(1, Math.floor(cards.length / 2) || config.pairsCount);
 
   useEffect(() => {
-    let active = true;
-    void loadAudioManifest()
-      .then((m) => {
-        if (active) setManifest(m);
-      })
-      .catch(() => {});
     return () => {
-      active = false;
       sessionSeqRef.current += 1;
       if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
       stopSpeech();
@@ -159,7 +151,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
     }
     let active = true;
     const refreshCacheSnapshot = () => {
-      void hydrateAllDynamicWords(manifest)
+      void hydrateAllDynamicWords(mergedManifest)
         .then((items) => {
           if (!active) return;
           cachedDynamicRef.current = items.filter((i) => i.isComplete).map((i) => i.entry);
@@ -172,7 +164,38 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
       active = false;
       unsub();
     };
-  }, [effectiveAudioMode, config.consumesDynamicCache, manifest]);
+  }, [effectiveAudioMode, config.consumesDynamicCache, mergedManifest]);
+
+  // Refresh an untouched initial board once declared curriculum packs & manifest finish loading
+  useEffect(() => {
+    const isNowReady = Boolean(mergedManifest) && activeResources.hasDeclaredPacks;
+    if (isNowReady && !prevResourcesPackReadyRef.current) {
+      prevResourcesPackReadyRef.current = true;
+      if (moves === 0 && matchedPairIds.length === 0 && flippedUids.length === 0) {
+        setCards(
+          createDeck(
+            mergedManifest,
+            activeResources,
+            effectiveAudioMode,
+            config,
+            requireDiacritics,
+            effectiveAudioMode === 'gemini-live' ? cachedDynamicRef.current : undefined
+          )
+        );
+      }
+    } else if (!isNowReady) {
+      prevResourcesPackReadyRef.current = false;
+    }
+  }, [
+    activeResources,
+    config,
+    effectiveAudioMode,
+    flippedUids.length,
+    matchedPairIds.length,
+    mergedManifest,
+    moves,
+    requireDiacritics,
+  ]);
 
   // Clean reset whenever active curriculum configuration changes
   useEffect(() => {
@@ -187,9 +210,11 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
     lockRef.current = false;
     setCards(
       createDeck(
-        manifest,
+        mergedManifest,
+        activeResources,
         effectiveAudioMode,
         config,
+        requireDiacritics,
         effectiveAudioMode === 'gemini-live' ? cachedDynamicRef.current : undefined
       )
     );
@@ -198,7 +223,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
     setMoves(0);
     setEarnedStars(0);
     setPhase('PLAYING');
-  }, [config, effectiveAudioMode, manifest]);
+  }, [activeResources, config, effectiveAudioMode, mergedManifest, requireDiacritics]);
 
   const startGame = () => {
     sessionSeqRef.current += 1;
@@ -210,9 +235,11 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
     lockRef.current = false;
     setCards(
       createDeck(
-        manifest,
+        mergedManifest,
+        activeResources,
         effectiveAudioMode,
         config,
+        requireDiacritics,
         effectiveAudioMode === 'gemini-live' ? cachedDynamicRef.current : undefined
       )
     );
@@ -231,7 +258,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
     if (card.kind === 'arabic') {
       playPedagogicalWord(card.entry, {
         enabled: progress.soundEnabled,
-        fallbackPool: getAllVerifiedLocalWords(manifest),
+        fallbackPool: [...activeResources.completeStaticWords],
       });
     } else {
       playSoundEffect('pop', progress.soundEnabled);

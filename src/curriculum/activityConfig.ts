@@ -13,6 +13,11 @@ import {
 } from '../utils/lexicalCatalog';
 import { type CurriculumEnrichmentContext } from '../utils/firebaseAiService';
 import {
+  type CurriculumResourceBundle,
+  type CurriculumSlateWordItem,
+  resolveCurriculumResources,
+} from './curriculumResourceLoader';
+import {
   KNOWN_ACTIVITY_IDS,
   type ActivityConfig,
   type ActivityDifficultyConfig,
@@ -406,6 +411,37 @@ export function filterWordEntriesByAllowedLexicalIds(
   );
 }
 
+const validationResourcesCache = new WeakMap<ValidatedCurriculum, CurriculumResourceBundle>();
+
+/**
+ * Returns a memoized structural CurriculumResourceBundle for config validation & resolvers
+ * (zero overhead for curricula without declared packs).
+ */
+function getStructuralResourcesForCurriculum(
+  curriculum: ValidatedCurriculum
+): CurriculumResourceBundle {
+  const existing = validationResourcesCache.get(curriculum);
+  if (existing) return existing;
+  const resolved = resolveCurriculumResources(curriculum, null);
+  validationResourcesCache.set(curriculum, resolved);
+  return resolved;
+}
+
+/**
+ * Resolves the complete offline static word baseline for an activity given the active
+ * `CurriculumResourceBundle` and optional `allowedLexicalIds` (100% data-driven across 1P/2P/3P+).
+ */
+export function resolveCurriculumStaticWordEntries(
+  resources: CurriculumResourceBundle,
+  allowedLexicalIds: readonly string[] | null
+): AlifWordEntry[] {
+  return filterWordEntriesByAllowedLexicalIds(
+    resources.completeStaticWords,
+    allowedLexicalIds,
+    resources.lexicalCatalog
+  );
+}
+
 function countUniqueVisualEntries(entries: readonly AlifWordEntry[]): number {
   const tokens = new Set<string>();
   for (const entry of entries) {
@@ -543,7 +579,8 @@ function checkAllowedLexicalTokens(
 
 export function validateActivityCurriculumConfig(
   activity: ActivityConfig | null | undefined,
-  catalog: LexicalCatalog = getDefaultStaticLexicalCatalog()
+  catalog: LexicalCatalog = getDefaultStaticLexicalCatalog(),
+  resources?: CurriculumResourceBundle
 ): ActivityConfigValidationResult {
   if (!activity) {
     return buildValidationResult('alphabet', [
@@ -747,8 +784,9 @@ export function validateActivityCurriculumConfig(
       }
 
       if (Number.isInteger(minWordLetters) && Number.isInteger(maxWordLetters) && minWordLetters <= maxWordLetters) {
+        const staticPool = resources ? resources.completeStaticWords : getAllVerifiedLocalWords(null);
         const candidates = filterWordEntriesByAllowedLexicalIds(
-          getAllVerifiedLocalWords(null),
+          staticPool,
           allowedLexicalIds,
           catalog
         ).filter((w) => {
@@ -780,7 +818,9 @@ export function validateActivityCurriculumConfig(
       const allowedSlateIds = parseCsvParam(params, 'allowedSlateIds');
       if (allowedSlateIds !== null) {
         const historicalSlate = catalog.reconstructHistoricalSets().slateWords;
-        const knownSlateIds = new Set(historicalSlate.map((o) => o.id));
+        const knownSlateIds = resources
+          ? resources.allDeclaredSlateIds
+          : new Set(historicalSlate.map((o) => o.id));
         const validIds = allowedSlateIds.filter((sid) => knownSlateIds.has(sid));
         for (const sid of allowedSlateIds) {
           if (!knownSlateIds.has(sid)) {
@@ -839,8 +879,9 @@ export function validateActivityCurriculumConfig(
       checkNonNegativeInt(id, readIntParam(params, 'fastRewardStars') ?? 6, `$.activities[${id}].params.fastRewardStars`, 'fastRewardStars', issues);
       checkNonNegativeInt(id, readIntParam(params, 'standardRewardStars') ?? 4, `$.activities[${id}].params.standardRewardStars`, 'standardRewardStars', issues);
 
+      const staticPool = resources ? resources.completeStaticWords : getAllVerifiedLocalWords(null);
       const eligible = filterWordEntriesByAllowedLexicalIds(
-        getAllVerifiedLocalWords(null),
+        staticPool,
         allowedLexicalIds,
         catalog
       );
@@ -970,8 +1011,9 @@ export function validateActivityCurriculumConfig(
           message: `defaultDifficultyId "${activity.defaultDifficultyId}" introuvable.`,
         });
       }
+      const staticPool = resources ? resources.completeStaticWords : getAllVerifiedLocalWords(null);
       const eligible = filterWordEntriesByAllowedLexicalIds(
-        getAllVerifiedLocalWords(null),
+        staticPool,
         allowedLexicalIds,
         catalog
       );
@@ -1037,10 +1079,15 @@ export function validateActivityCurriculumConfig(
 
 export function validateCurriculumActivitiesCompatibility(
   curriculum: ValidatedCurriculum,
-  catalog: LexicalCatalog = getDefaultStaticLexicalCatalog(),
-  options?: { readonly implementedActivityIds?: ReadonlySet<string> }
+  catalog?: LexicalCatalog,
+  options?: {
+    readonly implementedActivityIds?: ReadonlySet<string>;
+    readonly resources?: CurriculumResourceBundle;
+  }
 ): { valid: boolean; issues: readonly ActivityValidationIssue[] } {
   const implemented = options?.implementedActivityIds ?? IMPLEMENTED_ACTIVITY_ENGINES;
+  const resolvedResources = options?.resources ?? getStructuralResourcesForCurriculum(curriculum);
+  const effectiveCatalog = catalog ?? resolvedResources.lexicalCatalog;
   const issues: ActivityValidationIssue[] = [];
   for (const activity of curriculum.activities) {
     if (!activity.enabled) continue;
@@ -1055,7 +1102,7 @@ export function validateCurriculumActivitiesCompatibility(
       continue;
     }
     if (activity.id === 'numbers') continue;
-    const res = validateActivityCurriculumConfig(activity, catalog);
+    const res = validateActivityCurriculumConfig(activity, effectiveCatalog, resolvedResources);
     if (!res.valid) {
       issues.push(...res.issues);
     }
@@ -1209,10 +1256,12 @@ const DEFAULT_WORD_BUILDER_DIFFICULTIES: readonly ResolvedWordBuilderDifficulty[
 ];
 
 export function resolveWordBuilderConfig(
-  curriculum: ValidatedCurriculum
+  curriculum: ValidatedCurriculum,
+  resources?: CurriculumResourceBundle
 ): ResolvedWordBuilderConfig {
   const act = findActivity(curriculum, 'word-builder');
-  const valid = act ? validateActivityCurriculumConfig(act).valid : false;
+  const resBundle = resources ?? getStructuralResourcesForCurriculum(curriculum);
+  const valid = act ? validateActivityCurriculumConfig(act, resBundle.lexicalCatalog, resBundle).valid : false;
   const useAct = act && valid ? act : null;
 
   const allowedLetterIds = useAct ? parseCsvParam(useAct.params, 'allowedLetterIds') : null;
@@ -1298,10 +1347,12 @@ export function resolveCalligraphyConfig(
 }
 
 export function resolveDrawMissingLetterConfig(
-  curriculum: ValidatedCurriculum
+  curriculum: ValidatedCurriculum,
+  resources?: CurriculumResourceBundle
 ): ResolvedDrawMissingLetterConfig {
   const act = findActivity(curriculum, 'draw-missing-letter');
-  const valid = act ? validateActivityCurriculumConfig(act).valid : false;
+  const resBundle = resources ?? getStructuralResourcesForCurriculum(curriculum);
+  const valid = act ? validateActivityCurriculumConfig(act, resBundle.lexicalCatalog, resBundle).valid : false;
   const useAct = act && valid ? act : null;
 
   const allowedLetterIds = useAct ? parseCsvParam(useAct.params, 'allowedLetterIds') : null;
@@ -1330,10 +1381,12 @@ export function resolveDrawMissingLetterConfig(
 }
 
 export function resolveMemoryConfig(
-  curriculum: ValidatedCurriculum
+  curriculum: ValidatedCurriculum,
+  resources?: CurriculumResourceBundle
 ): ResolvedMemoryConfig {
   const act = findActivity(curriculum, 'memory');
-  const valid = act ? validateActivityCurriculumConfig(act).valid : false;
+  const resBundle = resources ?? getStructuralResourcesForCurriculum(curriculum);
+  const valid = act ? validateActivityCurriculumConfig(act, resBundle.lexicalCatalog, resBundle).valid : false;
   const useAct = act && valid ? act : null;
 
   const allowedLexicalIds = useAct ? parseCsvParam(useAct.params, 'allowedLexicalIds') : null;
@@ -1425,10 +1478,12 @@ const DEFAULT_TREASURE_DIFFICULTIES: readonly ResolvedTreasureDifficulty[] = [
 ];
 
 export function resolveTreasureChestConfig(
-  curriculum: ValidatedCurriculum
+  curriculum: ValidatedCurriculum,
+  resources?: CurriculumResourceBundle
 ): ResolvedTreasureChestConfig {
   const act = findActivity(curriculum, 'treasure-chest');
-  const valid = act ? validateActivityCurriculumConfig(act).valid : false;
+  const resBundle = resources ?? getStructuralResourcesForCurriculum(curriculum);
+  const valid = act ? validateActivityCurriculumConfig(act, resBundle.lexicalCatalog, resBundle).valid : false;
   const useAct = act && valid ? act : null;
 
   const allowedLexicalIds = useAct ? parseCsvParam(useAct.params, 'allowedLexicalIds') : null;
@@ -1536,13 +1591,31 @@ export function getCurriculumSlateOccurrencesForLetter(
 }
 
 /**
- * Builds an optional data-driven pedagogical hint context from the active curriculum JSON
- * (level code, age range, enabled theme hints, and optional activity length bounds) so
- * dynamic Gemini word batches reflect the active curriculum without branching on level IDs.
+ * Returns the complete offline curated slate word items (historical + declared pack items
+ * with verified visual + static MP3) for a given letter, optionally restricted to `allowedSlateIds`.
+ */
+export function getCurriculumCompleteSlateItemsForLetter(
+  resources: CurriculumResourceBundle,
+  letterId: string,
+  allowedSlateIds: readonly string[] | null
+): readonly CurriculumSlateWordItem[] {
+  const allowedSet = allowedSlateIds ? new Set(allowedSlateIds) : null;
+  return resources.completeSlateBank.filter(
+    (item) => item.letterId === letterId && (!allowedSet || allowedSet.has(item.id))
+  );
+}
+
+/**
+ * Builds a complete, data-driven pedagogical hint context from the active curriculum JSON
+ * (language, school level, age range, active themes, declarative `enrichmentPolicy`, and
+ * active activity/difficulty bounds) so dynamic Gemini word batches reflect the active
+ * curriculum without branching on level IDs.
  */
 export function buildCurriculumEnrichmentContext(
   curriculum: ValidatedCurriculum,
   constraints?: {
+    readonly activityId?: ActivityId;
+    readonly difficultyId?: string;
     readonly minWordLetters?: number;
     readonly maxWordLetters?: number;
   }
@@ -1554,6 +1627,9 @@ export function buildCurriculumEnrichmentContext(
     if (!theme.enabled || theme.activityIds.length === 0) continue;
     // Skip generic hub themes that list almost all activities
     if (theme.target.kind === 'section' && theme.target.section === 'games') continue;
+    if (constraints?.activityId && !theme.activityIds.includes(constraints.activityId)) {
+      continue;
+    }
     const hint = theme.titleFr.trim();
     if (hint && !seenHints.has(hint)) {
       seenHints.add(hint);
@@ -1567,15 +1643,44 @@ export function buildCurriculumEnrichmentContext(
     }
   }
 
+  // Fallback to all enabled non-hub themes if the activity wasn't attached to a specific theme
+  if (themeHints.length === 0) {
+    for (const theme of curriculum.themes ?? []) {
+      if (!theme.enabled || theme.activityIds.length === 0) continue;
+      if (theme.target.kind === 'section' && theme.target.section === 'games') continue;
+      const hint = theme.titleFr.trim();
+      if (hint && !seenHints.has(hint)) {
+        seenHints.add(hint);
+        themeHints.push(hint);
+      }
+    }
+  }
+
+  const policy = curriculum.enrichmentPolicy;
+  const minWordLetters = constraints?.minWordLetters ?? policy?.minWordLetters;
+  const maxWordLetters = constraints?.maxWordLetters ?? policy?.maxWordLetters;
+
   return {
+    languageId: curriculum.metadata.languageId ?? 'ar',
+    levelId: curriculum.metadata.id,
     levelCode: curriculum.metadata.code,
     ageRangeFr: curriculum.metadata.ageRangeFr,
+    ...(constraints?.activityId ? { activityId: constraints.activityId } : {}),
+    ...(constraints?.difficultyId ? { difficultyId: constraints.difficultyId } : {}),
     ...(themeHints.length > 0 ? { themeHints: themeHints.slice(0, 6) } : {}),
-    ...(typeof constraints?.minWordLetters === 'number'
-      ? { minWordLetters: constraints.minWordLetters }
+    ...(policy?.targetThemes && policy.targetThemes.length > 0
+      ? { targetThemes: policy.targetThemes }
       : {}),
-    ...(typeof constraints?.maxWordLetters === 'number'
-      ? { maxWordLetters: constraints.maxWordLetters }
+    ...(policy?.excludedDomains && policy.excludedDomains.length > 0
+      ? { excludedDomains: policy.excludedDomains }
+      : {}),
+    ...(policy?.preferredWordClasses && policy.preferredWordClasses.length > 0
+      ? { preferredWordClasses: policy.preferredWordClasses }
+      : {}),
+    ...(typeof minWordLetters === 'number' ? { minWordLetters } : {}),
+    ...(typeof maxWordLetters === 'number' ? { maxWordLetters } : {}),
+    ...(typeof policy?.requireDiacritics === 'boolean'
+      ? { requireDiacritics: policy.requireDiacritics }
       : {}),
   };
 }

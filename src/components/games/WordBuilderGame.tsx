@@ -17,18 +17,17 @@ import { useProgress } from '../../context/ProgressContext';
 import { useCurriculum } from '../../curriculum/CurriculumContext';
 import {
   buildCurriculumEnrichmentContext,
-  filterWordEntriesByAllowedLexicalIds,
   resolveActiveDifficultyById,
+  resolveCurriculumStaticWordEntries,
   resolveWordBuilderConfig,
   type ResolvedWordBuilderConfig,
 } from '../../curriculum/activityConfig';
-import { getUnifiedLexicalCatalog } from '../../utils/staticResourceService';
+import type { CurriculumResourceBundle } from '../../curriculum/curriculumResourceLoader';
 import { AudioManifest } from '../../utils/audioInventory';
 import { AudioMode, useAudioConfig } from '../../utils/audioModeConfig';
 import {
   AlifWordEntry,
   entryHasAudio,
-  getAllVerifiedLocalWords,
 } from '../../utils/alifWordBank';
 import {
   hydrateAllDynamicWords,
@@ -41,7 +40,6 @@ import {
   resetLiveServiceCooldown,
 } from '../../utils/pedagogicalContentService';
 import {
-  loadAudioManifest,
   playSoundEffect,
   speakFrenchAudio,
   stopSpeech,
@@ -88,24 +86,19 @@ function toBuilderItem(
 }
 
 function resolveStaticBaseline(
-  manifest: AudioManifest | null,
+  resources: CurriculumResourceBundle,
   config: ResolvedWordBuilderConfig
 ): AlifWordEntry[] | undefined {
-  if (config.allowedLexicalIds === null) return undefined;
-  const catalog = getUnifiedLexicalCatalog(manifest);
-  const filtered = filterWordEntriesByAllowedLexicalIds(
-    getAllVerifiedLocalWords(manifest),
-    config.allowedLexicalIds,
-    catalog
-  );
-  return filtered.length > 0 ? filtered : undefined;
+  return resolveCurriculumStaticWordEntries(resources, config.allowedLexicalIds);
 }
 
 function createWordDeck(
   manifest: AudioManifest | null,
+  resources: CurriculumResourceBundle,
   mode: AudioMode,
   config: ResolvedWordBuilderConfig,
   extractBaseUnits: (word: string) => string[],
+  requireDiacritics: boolean,
   dynamicEntries?: readonly AlifWordEntry[]
 ): BuilderWordItem[] {
   const entries = buildSessionWordDeck({
@@ -115,8 +108,9 @@ function createWordDeck(
     mode,
     minLetters: config.minWordLetters,
     maxLetters: config.maxWordLetters,
-    staticPoolOverride: resolveStaticBaseline(manifest, config),
+    staticPoolOverride: resolveStaticBaseline(resources, config),
     allowedLetterIds: config.allowedLetterIds,
+    requireDiacritics,
     consumeDynamicCache: config.consumesDynamicCache,
     dynamicEntries,
   });
@@ -147,7 +141,14 @@ function buildBank(
 
 export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
   const { progress, awardStars, incrementGamesPlayed } = useProgress();
-  const { activeCurriculum, activeLanguage, linguisticAdapter } = useCurriculum();
+  const {
+    activeCurriculum,
+    activeLanguage,
+    linguisticAdapter,
+    activeResources,
+    mergedManifest,
+    contextEpoch,
+  } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
   const writingDir = activeLanguage.writingDirection;
@@ -156,23 +157,9 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
   const audioConfig = useAudioConfig();
 
   const config = useMemo(
-    () => resolveWordBuilderConfig(activeCurriculum),
-    [activeCurriculum]
+    () => resolveWordBuilderConfig(activeCurriculum, activeResources),
+    [activeCurriculum, activeResources]
   );
-  const enrichmentContext = useMemo(
-    () =>
-      buildCurriculumEnrichmentContext(activeCurriculum, {
-        minWordLetters: config.minWordLetters,
-        maxWordLetters: config.maxWordLetters,
-      }),
-    [activeCurriculum, config.minWordLetters, config.maxWordLetters]
-  );
-  const effectiveAudioMode: AudioMode =
-    config.usesDynamicEnrichment || config.consumesDynamicCache
-      ? audioConfig.mode
-      : 'mp3';
-
-  const [manifest, setManifest] = useState<AudioManifest | null>(null);
   const [selectedDifficultyId, setSelectedDifficultyId] = useState<string>(
     config.defaultDifficultyId
   );
@@ -187,9 +174,32 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
     [config.difficulties, selectedDifficultyId, config.defaultDifficultyId]
   );
 
+  const enrichmentContext = useMemo(
+    () =>
+      buildCurriculumEnrichmentContext(activeCurriculum, {
+        activityId: 'word-builder',
+        difficultyId: activeDifficulty.id,
+        minWordLetters: config.minWordLetters,
+        maxWordLetters: config.maxWordLetters,
+      }),
+    [activeCurriculum, activeDifficulty.id, config.minWordLetters, config.maxWordLetters]
+  );
+  const requireDiacritics = enrichmentContext.requireDiacritics === true;
+  const effectiveAudioMode: AudioMode =
+    config.usesDynamicEnrichment || config.consumesDynamicCache
+      ? audioConfig.mode
+      : 'mp3';
+
   const cachedDynamicRef = useRef<AlifWordEntry[]>([]);
   const [deck, setDeck] = useState<BuilderWordItem[]>(() =>
-    createWordDeck(null, effectiveAudioMode, config, extractBaseUnits)
+    createWordDeck(
+      mergedManifest,
+      activeResources,
+      effectiveAudioMode,
+      config,
+      extractBaseUnits,
+      requireDiacritics
+    )
   );
   const [idx, setIdx] = useState(0);
   const [bank, setBank] = useState<TileToken[]>(() =>
@@ -205,19 +215,12 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
 
   const refreshAbortRef = useRef<AbortController | null>(null);
   const selectionSeqRef = useRef(0);
+  const contextEpochRef = useRef(contextEpoch);
+  contextEpochRef.current = contextEpoch;
   const prevConfigSignatureRef = useRef<string>(config.configSignature);
-
-  useEffect(() => {
-    let active = true;
-    void loadAudioManifest()
-      .then((m) => {
-        if (active) setManifest(m);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
+  const prevResourcesPackReadyRef = useRef<boolean>(
+    Boolean(mergedManifest) && activeResources.hasDeclaredPacks
+  );
 
   // Hydrate strictly complete entries from the shared persistent dynamic cache ONLY in Online mode
   useEffect(() => {
@@ -227,7 +230,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
     }
     let active = true;
     const refreshCacheSnapshot = () => {
-      void hydrateAllDynamicWords(manifest)
+      void hydrateAllDynamicWords(mergedManifest)
         .then((items) => {
           if (!active) return;
           cachedDynamicRef.current = items.filter((i) => i.isComplete).map((i) => i.entry);
@@ -240,7 +243,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
       active = false;
       unsub();
     };
-  }, [effectiveAudioMode, config.consumesDynamicCache, manifest]);
+  }, [effectiveAudioMode, config.consumesDynamicCache, mergedManifest]);
 
   const currentWord = deck[idx];
 
@@ -249,10 +252,10 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
       if (!entryHasAudio(entry)) return;
       playPedagogicalWord(entry, {
         enabled: progress.soundEnabled,
-        fallbackPool: getAllVerifiedLocalWords(manifest),
+        fallbackPool: [...activeResources.completeStaticWords],
       });
     },
-    [manifest, progress.soundEnabled]
+    [activeResources.completeStaticWords, progress.soundEnabled]
   );
 
   const startRound = useCallback(
@@ -276,10 +279,12 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
       stopSpeech();
 
       const chosen = createWordDeck(
-        manifest,
+        mergedManifest,
+        activeResources,
         effectiveAudioMode,
         config,
         extractBaseUnits,
+        requireDiacritics,
         effectiveAudioMode === 'gemini-live' ? cachedDynamicRef.current : undefined
       );
       setDeck(chosen);
@@ -293,10 +298,12 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
     },
     [
       activeDifficulty.distractorCount,
+      activeResources,
       config,
       effectiveAudioMode,
       extractBaseUnits,
-      manifest,
+      mergedManifest,
+      requireDiacritics,
       startRound,
     ]
   );
@@ -311,6 +318,29 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Once declared curriculum packs & merged audio manifest finish loading,
+  // refresh an untouched initial round so newly verified pack words appear immediately.
+  useEffect(() => {
+    const isNowReady = Boolean(mergedManifest) && activeResources.hasDeclaredPacks;
+    if (isNowReady && !prevResourcesPackReadyRef.current) {
+      prevResourcesPackReadyRef.current = true;
+      if (idx === 0 && placed.length === 0 && solvedCount === 0 && status === 'idle') {
+        startGame(activeDifficulty.distractorCount, false);
+      }
+    } else if (!isNowReady) {
+      prevResourcesPackReadyRef.current = false;
+    }
+  }, [
+    activeDifficulty.distractorCount,
+    activeResources.hasDeclaredPacks,
+    idx,
+    mergedManifest,
+    placed.length,
+    solvedCount,
+    startGame,
+    status,
+  ]);
 
   // Clean reset whenever active curriculum configuration changes
   useEffect(() => {
@@ -338,7 +368,14 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
 
     if (currentWord && currentWord.entry.source === 'gemini-live') {
       stopSpeech();
-      const replacement = createWordDeck(manifest, 'mp3', config, extractBaseUnits)[0];
+      const replacement = createWordDeck(
+        mergedManifest,
+        activeResources,
+        'mp3',
+        config,
+        extractBaseUnits,
+        requireDiacritics
+      )[0];
       if (replacement) {
         setDeck((prev) => prev.map((item, i) => (i === idx ? replacement : item)));
         startRound(replacement, activeDifficulty.distractorCount, false);
@@ -346,12 +383,14 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
     }
   }, [
     activeDifficulty.distractorCount,
+    activeResources,
     audioConfig.mode,
     config,
     currentWord,
     extractBaseUnits,
     idx,
-    manifest,
+    mergedManifest,
+    requireDiacritics,
     startRound,
   ]);
 
@@ -367,10 +406,11 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
     const requestSeq = selectionSeqRef.current + 1;
     selectionSeqRef.current = requestSeq;
     const slotIdxAtRequest = idx;
+    const epochAtRequest = contextEpochRef.current;
     setIsRefreshingWord(true);
 
     try {
-      const staticBaseline = resolveStaticBaseline(manifest, config);
+      const staticBaseline = resolveStaticBaseline(activeResources, config);
       const randomLetter =
         config.letters[Math.floor(Math.random() * config.letters.length)] || config.letters[0];
       const letterStaticBaseline = staticBaseline?.filter((entry) =>
@@ -380,7 +420,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
       const { word } = await fetchNextPedagogicalWord({
         scope: 'word-builder',
         letter: randomLetter,
-        manifest,
+        manifest: mergedManifest,
         currentArabicWord: currentWord.entry.arabicWord,
         purpose: 'builder',
         minBaseLetters: config.minWordLetters,
@@ -397,7 +437,13 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
         signal: controller.signal,
       });
 
-      if (controller.signal.aborted || selectionSeqRef.current !== requestSeq) return;
+      if (
+        controller.signal.aborted ||
+        selectionSeqRef.current !== requestSeq ||
+        contextEpochRef.current !== epochAtRequest
+      ) {
+        return;
+      }
 
       const nextEntry =
         word &&
@@ -407,15 +453,22 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
           : buildSessionWordDeck({
               scope: 'word-builder',
               count: 1,
-              manifest,
+              manifest: mergedManifest,
               mode: 'mp3',
               minLetters: config.minWordLetters,
               maxLetters: config.maxWordLetters,
               staticPoolOverride: staticBaseline,
+              requireDiacritics,
               consumeDynamicCache: false,
             })[0];
 
-      if (controller.signal.aborted || selectionSeqRef.current !== requestSeq) return;
+      if (
+        controller.signal.aborted ||
+        selectionSeqRef.current !== requestSeq ||
+        contextEpochRef.current !== epochAtRequest
+      ) {
+        return;
+      }
 
       if (nextEntry) {
         stopSpeech();
@@ -433,13 +486,15 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
     }
   }, [
     activeDifficulty.distractorCount,
+    activeResources,
     config,
     currentWord,
     effectiveAudioMode,
     enrichmentContext,
     extractBaseUnits,
     idx,
-    manifest,
+    mergedManifest,
+    requireDiacritics,
     wordContainsTargetUnit,
     startRound,
     status,

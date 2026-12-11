@@ -248,6 +248,8 @@ export interface CustomLexicalInput {
   readonly visual?: AlifVisualKind;
   readonly letterId?: string;
   readonly activityId?: LexicalActivityId;
+  readonly beforeGap?: string;
+  readonly afterGap?: string;
 }
 
 export interface CreateLexicalCatalogOptions {
@@ -373,11 +375,22 @@ export function buildVisualToken(visual: AlifVisualKind): string {
   return `${visual.type}:${visual.id}`;
 }
 
+const SAFE_SHARED_SVG_PATH_RE = /^visuals\/shared\/[a-zA-Z0-9._/-]+\.svg$/;
+
 export function isValidStaticVisual(visual: AlifVisualKind | undefined | null): boolean {
   if (!visual || typeof visual !== 'object') return false;
   if (visual.type === 'story') return ALLOWED_STORY_SET.has(visual.id);
   if (visual.type === 'animal') return ALLOWED_ANIMAL_SET.has(visual.id);
   if (visual.type === 'pictogram') return ALLOWED_PICTOGRAM_SET.has(visual.id);
+  if (visual.type === 'shared-svg') {
+    return (
+      typeof visual.id === 'string' &&
+      visual.id.trim().length > 0 &&
+      typeof visual.svgPath === 'string' &&
+      !visual.svgPath.includes('..') &&
+      SAFE_SHARED_SVG_PATH_RE.test(visual.svgPath)
+    );
+  }
   return false;
 }
 
@@ -647,6 +660,8 @@ export function createLexicalCatalog(
       sourceBank: 'custom',
       activityId: custom.activityId,
       letterId: custom.letterId,
+      ...(custom.beforeGap !== undefined ? { beforeGap: custom.beforeGap } : {}),
+      ...(custom.afterGap !== undefined ? { afterGap: custom.afterGap } : {}),
       translationFr: custom.translationFr,
       translit: custom.translit,
       ...(custom.visual

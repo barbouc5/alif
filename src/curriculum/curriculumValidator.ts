@@ -5,6 +5,7 @@ import {
   ActivityId,
   CURRICULUM_SCHEMA_VERSION,
   CurriculumCompetencyConfig,
+  CurriculumEnrichmentPolicy,
   CurriculumHomePresentation,
   CurriculumMetadata,
   CurriculumObjectiveConfig,
@@ -56,6 +57,14 @@ const KNOWN_RESOURCE_REF_KEYS = [
   'audioManifestRef',
 ] as const;
 const KNOWN_RESOURCE_REF_KEY_SET = new Set<string>(KNOWN_RESOURCE_REF_KEYS);
+
+const KNOWN_RESOURCE_PACK_ARRAY_KEYS = [
+  'lexicalPackRefs',
+  'wordSlatePackRefs',
+  'visualPackRefs',
+  'audioManifestPackRefs',
+] as const;
+const KNOWN_RESOURCE_PACK_ARRAY_KEY_SET = new Set<string>(KNOWN_RESOURCE_PACK_ARRAY_KEYS);
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -160,9 +169,47 @@ function validateResourceRefs(
     return undefined;
   }
 
-  const out: Record<string, string> = {};
+  const out: Record<string, string | readonly string[]> = {};
   let hasError = false;
   for (const [key, val] of Object.entries(raw)) {
+    if (KNOWN_RESOURCE_PACK_ARRAY_KEY_SET.has(key)) {
+      if (!Array.isArray(val)) {
+        issues.push({
+          code: 'INVALID_RESOURCE_REFS',
+          path: `$.resourceRefs.${key}`,
+          message: `resourceRefs.${key} must be an array of safe relative paths when provided.`,
+        });
+        hasError = true;
+        continue;
+      }
+      const seen = new Set<string>();
+      const validPaths: string[] = [];
+      val.forEach((item, idx) => {
+        if (!isSafeRelativeRef(item)) {
+          issues.push({
+            code: 'INVALID_RESOURCE_REFS',
+            path: `$.resourceRefs.${key}[${idx}]`,
+            message: `resourceRefs.${key}[${idx}] must be a safe relative path (got "${String(item ?? '')}").`,
+          });
+          hasError = true;
+          return;
+        }
+        if (seen.has(item)) {
+          issues.push({
+            code: 'INVALID_RESOURCE_REFS',
+            path: `$.resourceRefs.${key}[${idx}]`,
+            message: `Duplicate resource pack reference "${item}" in resourceRefs.${key}.`,
+          });
+          hasError = true;
+          return;
+        }
+        seen.add(item);
+        validPaths.push(item);
+      });
+      out[key] = validPaths;
+      continue;
+    }
+
     if (!KNOWN_RESOURCE_REF_KEY_SET.has(key)) {
       issues.push({
         code: 'INVALID_RESOURCE_REFS',
@@ -185,6 +232,127 @@ function validateResourceRefs(
   }
 
   return hasError ? undefined : (out as CurriculumResourceRefs);
+}
+
+function validateEnrichmentPolicy(
+  raw: unknown,
+  issues: CurriculumValidationIssue[]
+): CurriculumEnrichmentPolicy | undefined {
+  if (raw === undefined) return undefined;
+  if (!isPlainObject(raw)) {
+    issues.push({
+      code: 'INVALID_ENRICHMENT_POLICY',
+      path: '$.enrichmentPolicy',
+      message: 'Curriculum enrichmentPolicy must be a plain object when provided.',
+    });
+    return undefined;
+  }
+
+  let hasError = false;
+  const validateStringArray = (field: string): readonly string[] | undefined => {
+    const value = raw[field];
+    if (value === undefined) return undefined;
+    if (!Array.isArray(value)) {
+      issues.push({
+        code: 'INVALID_ENRICHMENT_POLICY',
+        path: `$.enrichmentPolicy.${field}`,
+        message: `enrichmentPolicy.${field} must be an array of non-empty strings when provided.`,
+      });
+      hasError = true;
+      return undefined;
+    }
+    const items: string[] = [];
+    const seen = new Set<string>();
+    value.forEach((entry, idx) => {
+      if (!isNonEmptyString(entry)) {
+        issues.push({
+          code: 'INVALID_ENRICHMENT_POLICY',
+          path: `$.enrichmentPolicy.${field}[${idx}]`,
+          message: `enrichmentPolicy.${field}[${idx}] must be a non-empty string.`,
+        });
+        hasError = true;
+        return;
+      }
+      const trimmed = entry.trim();
+      if (!seen.has(trimmed)) {
+        seen.add(trimmed);
+        items.push(trimmed);
+      }
+    });
+    return items;
+  };
+
+  const targetThemes = validateStringArray('targetThemes');
+  const excludedDomains = validateStringArray('excludedDomains');
+  const preferredWordClasses = validateStringArray('preferredWordClasses');
+
+  if (raw.minWordLetters !== undefined && !isPositiveInteger(raw.minWordLetters)) {
+    issues.push({
+      code: 'INVALID_ENRICHMENT_POLICY',
+      path: '$.enrichmentPolicy.minWordLetters',
+      message: 'enrichmentPolicy.minWordLetters must be a positive integer when provided.',
+    });
+    hasError = true;
+  }
+
+  if (raw.maxWordLetters !== undefined && !isPositiveInteger(raw.maxWordLetters)) {
+    issues.push({
+      code: 'INVALID_ENRICHMENT_POLICY',
+      path: '$.enrichmentPolicy.maxWordLetters',
+      message: 'enrichmentPolicy.maxWordLetters must be a positive integer when provided.',
+    });
+    hasError = true;
+  }
+
+  if (
+    isPositiveInteger(raw.minWordLetters) &&
+    isPositiveInteger(raw.maxWordLetters) &&
+    raw.minWordLetters > raw.maxWordLetters
+  ) {
+    issues.push({
+      code: 'INVALID_ENRICHMENT_POLICY',
+      path: '$.enrichmentPolicy.maxWordLetters',
+      message: 'enrichmentPolicy.maxWordLetters must be >= minWordLetters.',
+    });
+    hasError = true;
+  }
+
+  if (raw.requireDiacritics !== undefined && typeof raw.requireDiacritics !== 'boolean') {
+    issues.push({
+      code: 'INVALID_ENRICHMENT_POLICY',
+      path: '$.enrichmentPolicy.requireDiacritics',
+      message: 'enrichmentPolicy.requireDiacritics must be a boolean when provided.',
+    });
+    hasError = true;
+  }
+
+  if (
+    raw.requireCompleteMediaForSelection !== undefined &&
+    typeof raw.requireCompleteMediaForSelection !== 'boolean'
+  ) {
+    issues.push({
+      code: 'INVALID_ENRICHMENT_POLICY',
+      path: '$.enrichmentPolicy.requireCompleteMediaForSelection',
+      message: 'enrichmentPolicy.requireCompleteMediaForSelection must be a boolean when provided.',
+    });
+    hasError = true;
+  }
+
+  if (hasError) return undefined;
+
+  return {
+    ...(targetThemes !== undefined ? { targetThemes } : {}),
+    ...(excludedDomains !== undefined ? { excludedDomains } : {}),
+    ...(preferredWordClasses !== undefined ? { preferredWordClasses } : {}),
+    ...(raw.minWordLetters !== undefined ? { minWordLetters: raw.minWordLetters as number } : {}),
+    ...(raw.maxWordLetters !== undefined ? { maxWordLetters: raw.maxWordLetters as number } : {}),
+    ...(raw.requireDiacritics !== undefined
+      ? { requireDiacritics: raw.requireDiacritics as boolean }
+      : {}),
+    ...(raw.requireCompleteMediaForSelection !== undefined
+      ? { requireCompleteMediaForSelection: raw.requireCompleteMediaForSelection as boolean }
+      : {}),
+  };
 }
 
 function validateThemeTarget(
@@ -1298,6 +1466,7 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
   const validatedCompetencies = validateCompetencies(raw.competencies, issues);
   const validatedHomePresentation = validateHomePresentation(raw.homePresentation, issues);
   const validatedResourceRefs = validateResourceRefs(raw.resourceRefs, issues);
+  const validatedEnrichmentPolicy = validateEnrichmentPolicy(raw.enrichmentPolicy, issues);
 
   const validatedActivities: ActivityConfig[] = [];
   const seenActivityIds = new Set<ActivityId>();
@@ -1443,6 +1612,9 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
       ? { homePresentation: validatedHomePresentation }
       : {}),
     ...(validatedResourceRefs !== undefined ? { resourceRefs: validatedResourceRefs } : {}),
+    ...(validatedEnrichmentPolicy !== undefined
+      ? { enrichmentPolicy: validatedEnrichmentPolicy }
+      : {}),
     activities: validatedActivities,
   };
 

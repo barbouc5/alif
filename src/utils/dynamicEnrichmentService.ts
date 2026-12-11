@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArabicLetter } from '../data/arabicCurriculum';
 import { AudioManifest } from './audioInventory';
-import { normalizeArabicKey } from './alifWordBank';
+import { type AlifWordEntry, normalizeArabicKey } from './alifWordBank';
 import {
   canAttemptOnlineRequest,
   getAudioConfigSnapshot,
@@ -190,6 +190,53 @@ let deferredRetryTimer: ReturnType<typeof setTimeout> | null = null;
 let lifecycleListenersBound = false;
 let lastObservedCacheEpoch = getCacheEpoch();
 let lastAudioServiceAvailable = true;
+let activeCurriculumContextKey: string | null = null;
+let enrichmentContextEpoch = 0;
+let activeCurriculumExtraStaticWords: readonly AlifWordEntry[] = [];
+
+/**
+ * Returns the monotonic curriculum-context epoch incremented on every school-level switch.
+ * Async callers capture this epoch before starting and discard stale results if it changes.
+ */
+export function getEnrichmentContextEpoch(): number {
+  return enrichmentContextEpoch;
+}
+
+/**
+ * Updates the active curriculum context for background enrichment:
+ * - Keeps active curriculum pack static words in the Gemini exclusion list (zero duplication of 2P/3P+ words).
+ * - When the curriculum context key changes (e.g. `1P` -> `2P`), increments `enrichmentContextEpoch` and
+ *   aborts/clears queued enrichment tasks belonging to the previous context WITHOUT touching or clearing
+ *   the persistent dynamic cache (`alif_dynamic_cache_v1`).
+ */
+export function notifyCurriculumContextChanged(
+  contextKey: string,
+  extraStaticWords: readonly AlifWordEntry[] = []
+): boolean {
+  activeCurriculumExtraStaticWords = extraStaticWords;
+  const normalizedKey = contextKey.trim();
+  if (!normalizedKey) return false;
+  if (activeCurriculumContextKey === null) {
+    activeCurriculumContextKey = normalizedKey;
+    return false;
+  }
+  if (activeCurriculumContextKey === normalizedKey) {
+    return false;
+  }
+  activeCurriculumContextKey = normalizedKey;
+  enrichmentContextEpoch += 1;
+  resetEnrichmentQueue(`curriculum-context-changed:${normalizedKey}`);
+  return true;
+}
+
+/**
+ * Updates only the extra static words excluded from Gemini word batches without resetting the queue.
+ */
+export function setActiveCurriculumExtraStaticWords(
+  extraStaticWords: readonly AlifWordEntry[]
+): void {
+  activeCurriculumExtraStaticWords = extraStaticWords;
+}
 
 export function getDynamicEnrichmentConfig(): DynamicEnrichmentConfig {
   return { ...enrichmentConfig };
@@ -573,6 +620,7 @@ async function pumpQueue(): Promise<void> {
 
 async function executeTask(task: EnrichmentTask): Promise<void> {
   const epochAtStart = getCacheEpoch();
+  const contextEpochAtStart = enrichmentContextEpoch;
   const controller = new AbortController();
   const unregisterGlobal = registerGenerationController(controller);
   activeControllers.add(controller);
@@ -590,11 +638,11 @@ async function executeTask(task: EnrichmentTask): Promise<void> {
 
   try {
     if (task.type === 'words') {
-      await runWordBatchTask(task, controller.signal, epochAtStart);
+      await runWordBatchTask(task, controller.signal, epochAtStart, contextEpochAtStart);
     } else if (task.type === 'svg') {
-      await runSvgTask(task, controller.signal, epochAtStart);
+      await runSvgTask(task, controller.signal, epochAtStart, contextEpochAtStart);
     } else {
-      await runAudioTask(task, controller.signal, epochAtStart);
+      await runAudioTask(task, controller.signal, epochAtStart, contextEpochAtStart);
     }
   } catch (err) {
     const category = classifyFirebaseError(err);
@@ -635,16 +683,22 @@ async function executeTask(task: EnrichmentTask): Promise<void> {
 async function runWordBatchTask(
   task: WordBatchTask,
   signal: AbortSignal,
-  epochAtStart: number
+  epochAtStart: number,
+  contextEpochAtStart: number
 ): Promise<void> {
   const { letter, manifest } = task;
 
-  // Build strict exclusion list: ALL static words (letter + global) + ALL cached dynamic words for this letter
+  // Build strict exclusion list: ALL static words (historical + active curriculum packs) + cached dynamic words
   const staticForLetter = getStaticWordsForLetter(letter, manifest);
-  const allStatic = getAllStaticWords(manifest);
+  const allStatic = [...getAllStaticWords(manifest), ...activeCurriculumExtraStaticWords];
   const existingDynamic = await getCachedDynamicWordsForLetter(letter.id);
 
-  if (signal.aborted || getCacheEpoch() !== epochAtStart || getAudioMode() !== 'gemini-live') {
+  if (
+    signal.aborted ||
+    getCacheEpoch() !== epochAtStart ||
+    enrichmentContextEpoch !== contextEpochAtStart ||
+    getAudioMode() !== 'gemini-live'
+  ) {
     return;
   }
 
@@ -665,6 +719,7 @@ async function runWordBatchTask(
   const excludeArabicWords = Array.from(
     new Set([
       ...staticForLetter.map((w) => w.arabicWord),
+      ...activeCurriculumExtraStaticWords.map((w) => w.arabicWord),
       ...existingDynamic.map((w) => w.arabicWord),
     ])
   );
@@ -689,7 +744,12 @@ async function runWordBatchTask(
         timeoutMs: enrichmentConfig.wordBatchTimeoutMs,
       });
 
-  if (signal.aborted || getCacheEpoch() !== epochAtStart || getAudioMode() !== 'gemini-live') {
+  if (
+    signal.aborted ||
+    getCacheEpoch() !== epochAtStart ||
+    enrichmentContextEpoch !== contextEpochAtStart ||
+    getAudioMode() !== 'gemini-live'
+  ) {
     return;
   }
 
@@ -699,7 +759,13 @@ async function runWordBatchTask(
   let skippedExisting = 0;
 
   for (const candidate of result.words) {
-    if (signal.aborted || getCacheEpoch() !== epochAtStart) break;
+    if (
+      signal.aborted ||
+      getCacheEpoch() !== epochAtStart ||
+      enrichmentContextEpoch !== contextEpochAtStart
+    ) {
+      break;
+    }
     const norm = normalizeArabicKey(candidate.arabicWord);
     if (!norm || staticNormSet.has(norm) || dynamicNormSet.has(norm)) {
       skippedExisting += 1;
@@ -766,7 +832,8 @@ async function runWordBatchTask(
 async function runSvgTask(
   task: SvgTask,
   signal: AbortSignal,
-  epochAtStart: number
+  epochAtStart: number,
+  contextEpochAtStart: number
 ): Promise<void> {
   // Re-check local static + cache before spending an API call
   if (findStaticVisualForWord(task.arabicWord)) return;
@@ -784,7 +851,12 @@ async function runSvgTask(
         signal,
       });
 
-  if (signal.aborted || getCacheEpoch() !== epochAtStart || getAudioMode() !== 'gemini-live') {
+  if (
+    signal.aborted ||
+    getCacheEpoch() !== epochAtStart ||
+    enrichmentContextEpoch !== contextEpochAtStart ||
+    getAudioMode() !== 'gemini-live'
+  ) {
     return;
   }
 
@@ -812,7 +884,8 @@ async function runSvgTask(
 async function runAudioTask(
   task: AudioTask,
   signal: AbortSignal,
-  epochAtStart: number
+  epochAtStart: number,
+  contextEpochAtStart: number
 ): Promise<void> {
   // Re-check local static + cache before spending an API call
   if (findStaticAudioForWord(task.arabicWord, task.manifest)) return;
@@ -828,7 +901,12 @@ async function runAudioTask(
         signal,
       });
 
-  if (signal.aborted || getCacheEpoch() !== epochAtStart || getAudioMode() !== 'gemini-live') {
+  if (
+    signal.aborted ||
+    getCacheEpoch() !== epochAtStart ||
+    enrichmentContextEpoch !== contextEpochAtStart ||
+    getAudioMode() !== 'gemini-live'
+  ) {
     return;
   }
 
@@ -883,11 +961,19 @@ export function requestLetterEnrichment(
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
   if (!isBackendConfigured()) return;
 
+  const inspectionContextEpoch = enrichmentContextEpoch;
   pendingInspectionCount += 1;
   void (async () => {
     try {
       const hydrated = await hydrateDynamicWordsForLetter(letter, manifest);
-      if (getAudioMode() !== 'gemini-live' || pausedByLifecycle || isDynamicCacheLimitReached()) return;
+      if (
+        enrichmentContextEpoch !== inspectionContextEpoch ||
+        getAudioMode() !== 'gemini-live' ||
+        pausedByLifecycle ||
+        isDynamicCacheLimitReached()
+      ) {
+        return;
+      }
 
       // 1. Enqueue missing SVGs & missing audios for already-cached dynamic words of this active letter
       let incompleteVisualCount = 0;

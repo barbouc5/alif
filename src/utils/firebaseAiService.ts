@@ -97,11 +97,19 @@ ensureAbortSignalAnySupport();
 export type FirebaseLiveWordPurpose = 'vocabulary' | 'drawing' | 'slate' | 'builder';
 
 export interface CurriculumEnrichmentContext {
+  readonly languageId?: string;
+  readonly levelId?: string;
   readonly levelCode?: string;
   readonly ageRangeFr?: string;
+  readonly activityId?: string;
+  readonly difficultyId?: string;
   readonly themeHints?: readonly string[];
+  readonly targetThemes?: readonly string[];
+  readonly excludedDomains?: readonly string[];
+  readonly preferredWordClasses?: readonly string[];
   readonly minWordLetters?: number;
   readonly maxWordLetters?: number;
+  readonly requireDiacritics?: boolean;
 }
 
 export type FirebaseErrorCategory =
@@ -1446,15 +1454,41 @@ export function buildDynamicWordBatchPrompt(params: {
   const audienceLabel = curriculumContext?.ageRangeFr?.trim()
     ? `pour enfants de ${curriculumContext.ageRangeFr.trim()}`
     : 'pour enfants de 5 ans';
-  const levelLine = curriculumContext?.levelCode?.trim()
-    ? `Programme scolaire actif : ${curriculumContext.levelCode.trim()}.`
-    : '';
-  const cleanThemes = (curriculumContext?.themeHints ?? [])
-    .map((hint) => hint.trim())
-    .filter((hint) => hint.length > 0);
+  const languageTag = curriculumContext?.languageId?.trim() || 'ar';
+  const levelDescriptorParts = [
+    curriculumContext?.levelCode?.trim() || curriculumContext?.levelId?.trim() || '',
+    languageTag ? `langue=${languageTag}` : '',
+    curriculumContext?.activityId?.trim() ? `activité=${curriculumContext.activityId.trim()}` : '',
+    curriculumContext?.difficultyId?.trim() ? `difficulté=${curriculumContext.difficultyId.trim()}` : '',
+  ].filter(Boolean);
+  const levelLine =
+    levelDescriptorParts.length > 0
+      ? `Contexte pédagogique actif : ${levelDescriptorParts.join(' | ')}.`
+      : '';
+  const mergedThemes = Array.from(
+    new Set(
+      [...(curriculumContext?.targetThemes ?? []), ...(curriculumContext?.themeHints ?? [])]
+        .map((hint) => hint.trim())
+        .filter((hint) => hint.length > 0)
+    )
+  );
   const themeLine =
-    cleanThemes.length > 0
-      ? `- Privilégie si possible des mots concrets liés aux thèmes actifs du programme : ${cleanThemes.join(', ')}.`
+    mergedThemes.length > 0
+      ? `- Privilégie si possible des mots concrets liés aux thèmes actifs du programme : ${mergedThemes.join(', ')}.`
+      : '';
+  const cleanExcludedDomains = (curriculumContext?.excludedDomains ?? [])
+    .map((d) => d.trim())
+    .filter((d) => d.length > 0);
+  const excludedDomainsLine =
+    cleanExcludedDomains.length > 0
+      ? `- Évite les domaines hors programme suivants : ${cleanExcludedDomains.join(', ')}.`
+      : '';
+  const cleanWordClasses = (curriculumContext?.preferredWordClasses ?? [])
+    .map((c) => c.trim())
+    .filter((c) => c.length > 0);
+  const wordClassLine =
+    cleanWordClasses.length > 0
+      ? `- Catégories lexicales privilégiées : ${cleanWordClasses.join(', ')}.`
       : '';
   const hasLengthHint =
     typeof curriculumContext?.minWordLetters === 'number' ||
@@ -1462,6 +1496,10 @@ export function buildDynamicWordBatchPrompt(params: {
   const lengthLine = hasLengthHint
     ? `- Longueur souhaitée : entre ${curriculumContext?.minWordLetters ?? 3} et ${curriculumContext?.maxWordLetters ?? 6} lettres de base arabes.`
     : '';
+  const diacriticsLine =
+    curriculumContext?.requireDiacritics === false
+      ? `- Orthographe arabe standard claire (vocalisation recommandée).`
+      : `- Entièrement vocalisé avec les voyelles courtes (harakat : فَتْحَة، كَسْرَة، ضَمَّة، سُكُون، شَدَّة).`;
 
   return [
     `Tu es un enseignant d'arabe littéraire (الفصحى) ${audienceLabel}.`,
@@ -1469,9 +1507,11 @@ export function buildDynamicWordBatchPrompt(params: {
     `Propose exactement ${count} noms communs arabes différents, concrets, familiers et positifs contenant obligatoirement la lettre "${letter.letter}" (${letter.nameFr}) au début, au milieu ou à la fin du mot.`,
     `Contraintes strictes pour CHAQUE mot :`,
     `- Un seul mot simple en arabe standard moderne (sans article ال, sans espace, sans ponctuation, sans chiffres).`,
-    `- Entièrement vocalisé avec les voyelles courtes (harakat : فَتْحَة، كَسْرَة، ضَمَّة، سُكُون، شَدَّة).`,
+    diacriticsLine,
     `- Objet concret facile à comprendre et à dessiner (fruits, légumes, animaux, nature, maison, jouets, école, vêtements, véhicules, ciel...).`,
     themeLine,
+    wordClassLine,
+    excludedDomainsLine,
     lengthLine,
     `- Traduction française courte (1 à 2 mots).`,
     avoidSample ? `- N'inclus AUCUN de ces mots déjà existants : ${avoidSample}.` : '',

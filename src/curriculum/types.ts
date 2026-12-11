@@ -199,6 +199,28 @@ export interface CurriculumResourceRefs {
   readonly animalShapesRef?: string;
   readonly audioPhrasesRef?: string;
   readonly audioManifestRef?: string;
+  /** Optional level-specific or mutualized lexical pack JSON files (e.g. "src/curriculum/resources/ar/lexical-pack-p1.json"). */
+  readonly lexicalPackRefs?: readonly string[];
+  /** Optional level-specific or mutualized word-slate pack JSON files. */
+  readonly wordSlatePackRefs?: readonly string[];
+  /** Optional shared SVG visual pack JSON files. */
+  readonly visualPackRefs?: readonly string[];
+  /** Optional additional static audio manifest JSON files (e.g. "public/audio/p1-manifest.json"). */
+  readonly audioManifestPackRefs?: readonly string[];
+}
+
+/**
+ * Optional declarative AI dynamic enrichment policy declared in a school-level curriculum JSON.
+ * Guides contextualized Gemini generation and pedagogical eligibility checks without any level-ID branching.
+ */
+export interface CurriculumEnrichmentPolicy {
+  readonly targetThemes?: readonly string[];
+  readonly excludedDomains?: readonly string[];
+  readonly preferredWordClasses?: readonly string[];
+  readonly minWordLetters?: number;
+  readonly maxWordLetters?: number;
+  readonly requireDiacritics?: boolean;
+  readonly requireCompleteMediaForSelection?: boolean;
 }
 
 /**
@@ -357,6 +379,7 @@ export interface CurriculumDefinition {
   readonly competencies?: readonly CurriculumCompetencyConfig[];
   readonly homePresentation?: CurriculumHomePresentation;
   readonly resourceRefs?: CurriculumResourceRefs;
+  readonly enrichmentPolicy?: CurriculumEnrichmentPolicy;
   readonly activities: readonly ActivityConfig[];
 }
 
@@ -388,7 +411,8 @@ export type CurriculumValidationIssueCode =
   | 'THEME_ACTIVITY_MISMATCH'
   | 'INVALID_OBJECTIVES'
   | 'INVALID_COMPETENCIES'
-  | 'INVALID_HOME_PRESENTATION';
+  | 'INVALID_HOME_PRESENTATION'
+  | 'INVALID_ENRICHMENT_POLICY';
 
 export interface CurriculumValidationIssue {
   readonly code: CurriculumValidationIssueCode;

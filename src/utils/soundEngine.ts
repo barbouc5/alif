@@ -4,7 +4,7 @@ import {
   buildFrenchAudioKey,
   resolveArabicCanonicalKey,
 } from './audioInventory';
-import { AudioCatalog, createAudioCatalog } from './audioCatalog';
+import { AudioCatalog, createAudioCatalog, mergeAudioManifests } from './audioCatalog';
 import { FrenchAudioKey } from '../data/frenchAudioPhrases';
 
 export interface SpeakOptions {
@@ -39,9 +39,14 @@ export const AUDIO_ERROR_EVENT = 'alif-audio-error';
 
 let sharedAudioCtx: AudioContext | null = null;
 let manifestCache: AudioManifest | null = null;
+let mergedManifestCache: AudioManifest | null = null;
 let catalogCache: AudioCatalog | null = null;
 let preManifestCatalog: AudioCatalog | null = null;
 let manifestPromise: Promise<AudioManifest> | null = null;
+const extraManifestCache = new Map<string, AudioManifest>();
+const extraManifestPromises = new Map<string, Promise<AudioManifest | null>>();
+let activeExtraManifestRefs: readonly string[] = [];
+let activeExtraManifestLoadPromise: Promise<AudioManifest> | null = null;
 let activeSpeechAudio: HTMLAudioElement | null = null;
 let activePlaybackToken = 0;
 
@@ -61,8 +66,16 @@ function getAudioContext(): AudioContext | null {
   return sharedAudioCtx;
 }
 
-function resolvePublicAssetUrl(relativePath: string): string {
-  const cleanRel = relativePath.replace(/^\/+/, '');
+/**
+ * Normalizes a workspace-relative public asset reference (e.g. "public/audio/p1-manifest.json"
+ * or "visuals/shared/vis_p1_umm.svg") into a clean URL path relative to `BASE_URL`.
+ */
+export function normalizePublicAssetRef(relativePath: string): string {
+  return relativePath.replace(/^\/+/, '').replace(/^public\//, '');
+}
+
+export function resolvePublicAssetUrl(relativePath: string): string {
+  const cleanRel = normalizePublicAssetRef(relativePath);
   const base =
     typeof import.meta !== 'undefined' &&
     typeof import.meta.env !== 'undefined' &&
@@ -84,8 +97,53 @@ function emitAudioError(
   }
 }
 
+function rebuildActiveManifestAndCatalog(): void {
+  const extras: AudioManifest[] = [];
+  for (const ref of activeExtraManifestRefs) {
+    const cached = extraManifestCache.get(ref);
+    if (cached) {
+      extras.push(cached);
+    }
+  }
+  mergedManifestCache =
+    extras.length > 0 ? mergeAudioManifests(manifestCache, extras) : manifestCache;
+  if (mergedManifestCache) {
+    catalogCache = createAudioCatalog(mergedManifestCache);
+  }
+}
+
+async function fetchExtraAudioManifest(ref: string): Promise<AudioManifest | null> {
+  const cleanRef = normalizePublicAssetRef(ref);
+  const cached = extraManifestCache.get(cleanRef);
+  if (cached) return cached;
+  const inflight = extraManifestPromises.get(cleanRef);
+  if (inflight) return inflight;
+
+  const url = resolvePublicAssetUrl(cleanRef);
+  const promise = fetch(url, { cache: 'default' })
+    .then(async (res) => {
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status} (${url})`);
+      }
+      const data = (await res.json()) as AudioManifest;
+      if (!data || typeof data.entries !== 'object') {
+        throw new Error(`Manifeste audio supplémentaire invalide (${cleanRef}).`);
+      }
+      extraManifestCache.set(cleanRef, data);
+      return data;
+    })
+    .catch((err) => {
+      extraManifestPromises.delete(cleanRef);
+      console.warn(`[AlifAudio] Impossible de charger le manifeste supplémentaire "${cleanRef}":`, err);
+      return null;
+    });
+
+  extraManifestPromises.set(cleanRef, promise);
+  return promise;
+}
+
 /**
- * Loads the static Edge-TTS audio manifest once per session.
+ * Loads the static base audio manifest once per session.
  * Never caches raw MP3 bytes in JS memory to preserve 1 GB RAM on Fire 7 Kids.
  */
 export async function loadAudioManifest(forceReload = false): Promise<AudioManifest> {
@@ -107,7 +165,7 @@ export async function loadAudioManifest(forceReload = false): Promise<AudioManif
         throw new Error('Manifeste audio invalide.');
       }
       manifestCache = data;
-      catalogCache = createAudioCatalog(data);
+      rebuildActiveManifestAndCatalog();
       return data;
     })
     .catch((err) => {
@@ -119,6 +177,50 @@ export async function loadAudioManifest(forceReload = false): Promise<AudioManif
 }
 
 /**
+ * Loads the base static audio manifest merged with any extra static audio manifests
+ * declared in the active curriculum JSON (`resourceRefs.audioManifestPackRefs`).
+ * Updates `getLoadedAudioCatalog()` so synchronous playback works immediately for all active words.
+ */
+export async function loadAudioManifestsWithExtras(
+  extraManifestRefs: readonly string[] = []
+): Promise<AudioManifest> {
+  const normalizedRefs = Array.from(
+    new Set(
+      extraManifestRefs
+        .map((r) => (typeof r === 'string' ? normalizePublicAssetRef(r.trim()) : ''))
+        .filter(Boolean)
+    )
+  );
+  activeExtraManifestRefs = normalizedRefs;
+
+  const task = Promise.all([
+    loadAudioManifest(),
+    ...normalizedRefs.map((ref) => fetchExtraAudioManifest(ref)),
+  ]).then(([base, ...loadedExtras]) => {
+    // Only apply if these refs are still the active selection
+    if (
+      activeExtraManifestRefs.length === normalizedRefs.length &&
+      activeExtraManifestRefs.every((r, i) => r === normalizedRefs[i])
+    ) {
+      rebuildActiveManifestAndCatalog();
+    }
+    const validExtras = loadedExtras.filter((m): m is AudioManifest => m !== null);
+    return validExtras.length > 0 ? mergeAudioManifests(base, validExtras) ?? base : base;
+  });
+
+  activeExtraManifestLoadPromise = task;
+  return task;
+}
+
+/**
+ * Returns the currently active merged static AudioManifest (base + curriculum extra manifests),
+ * or `null` if not yet loaded.
+ */
+export function getMergedAudioManifest(): AudioManifest | null {
+  return mergedManifestCache ?? manifestCache;
+}
+
+/**
  * Returns the unified static audio catalog currently loaded in memory (zero network I/O).
  * Static number recordings (0..20) are immediately available even before manifest.json loads.
  */
@@ -126,8 +228,8 @@ export function getLoadedAudioCatalog(): AudioCatalog {
   if (catalogCache) {
     return catalogCache;
   }
-  if (manifestCache) {
-    catalogCache = createAudioCatalog(manifestCache);
+  if (mergedManifestCache || manifestCache) {
+    catalogCache = createAudioCatalog(mergedManifestCache ?? manifestCache);
     return catalogCache;
   }
   if (!preManifestCatalog) {
@@ -137,13 +239,20 @@ export function getLoadedAudioCatalog(): AudioCatalog {
 }
 
 /**
- * Loads the unified static audio catalog (254 manifest entries + 21 numbers = 275 resources)
- * by reusing the existing cached `loadAudioManifest()` call (zero extra network requests).
+ * Loads the unified static audio catalog (base manifest + active curriculum extra manifests + 21 numbers)
+ * by reusing cached manifest calls.
  */
 export async function loadAudioCatalog(forceReload = false): Promise<AudioCatalog> {
+  if (activeExtraManifestRefs.length > 0 && !forceReload) {
+    await loadAudioManifestsWithExtras(activeExtraManifestRefs);
+    return getLoadedAudioCatalog();
+  }
   const manifest = await loadAudioManifest(forceReload);
   if (!catalogCache || forceReload) {
-    catalogCache = createAudioCatalog(manifest);
+    rebuildActiveManifestAndCatalog();
+    if (!catalogCache) {
+      catalogCache = createAudioCatalog(manifest);
+    }
   }
   return catalogCache;
 }
@@ -444,7 +553,11 @@ function playManifestEntry(key: string, options: AudioPlayOptions = {}): Promise
     return startAssetPlayback(immediateResource.path, key, options, token);
   }
 
-  if (manifestCache) {
+  const hasPendingExtraManifests = activeExtraManifestRefs.some(
+    (ref) => !extraManifestCache.has(ref)
+  );
+
+  if (manifestCache && !hasPendingExtraManifests) {
     emitAudioError(
       {
         code: 'ENTRY_MISSING',
@@ -456,7 +569,12 @@ function playManifestEntry(key: string, options: AudioPlayOptions = {}): Promise
     return Promise.resolve();
   }
 
-  return loadAudioCatalog()
+  const waitCatalog =
+    hasPendingExtraManifests && activeExtraManifestLoadPromise
+      ? activeExtraManifestLoadPromise.then(() => getLoadedAudioCatalog())
+      : loadAudioCatalog();
+
+  return waitCatalog
     .then((catalog) => {
       if (token !== activePlaybackToken) return;
       const resource = catalog.resolve(key);

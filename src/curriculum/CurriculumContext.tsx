@@ -1,4 +1,16 @@
-import React, { createContext, useContext, useMemo } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { type AudioManifest } from '../utils/audioInventory';
+import {
+  getEnrichmentContextEpoch,
+  notifyCurriculumContextChanged,
+  setActiveCurriculumExtraStaticWords,
+} from '../utils/dynamicEnrichmentService';
+import { clearSessionSeenWords } from '../utils/pedagogicalContentService';
+import {
+  getMergedAudioManifest,
+  loadAudioManifestsWithExtras,
+  stopSpeech,
+} from '../utils/soundEngine';
 import {
   DEFAULT_ACTIVE_LANGUAGE,
   DEFAULT_APPLICATION_CONFIG,
@@ -8,6 +20,10 @@ import {
   DEFAULT_SCHOOL_LEVEL_ID,
   curriculumManager,
 } from './curriculumRegistry';
+import {
+  type CurriculumResourceBundle,
+  resolveCurriculumResources,
+} from './curriculumResourceLoader';
 import {
   type LinguisticAdapter,
   type LinguisticAdapterResolution,
@@ -51,6 +67,14 @@ export interface CurriculumContextValue {
   readonly activeLanguage: ValidatedLanguageConfig;
   readonly linguisticAdapter: LinguisticAdapter;
   readonly languageResolution: SupportedLinguisticAdapterResolution;
+  /** Resolved static pedagogical resource bundle driven strictly by `activeCurriculum.resourceRefs`. */
+  readonly activeResources: CurriculumResourceBundle;
+  /** Merged static AudioManifest (base + any declared extra audio manifests for the active curriculum). */
+  readonly mergedManifest: AudioManifest | null;
+  /** True once base + declared curriculum audio manifests have finished loading. */
+  readonly resourcesReady: boolean;
+  /** Monotonic epoch incremented on school-level switches to discard stale async results. */
+  readonly contextEpoch: number;
   readonly getActivityConfig: (activityId: ActivityId) => ActivityConfig | null;
   readonly getEnabledActivities: () => readonly ActivityConfig[];
   readonly getActivityDifficulty: (
@@ -64,11 +88,15 @@ function buildContextValue(
   levelId: string,
   applicationConfig: ValidatedApplicationConfig,
   activeLanguage: ValidatedLanguageConfig,
-  languageResolution: SupportedLinguisticAdapterResolution
+  languageResolution: SupportedLinguisticAdapterResolution,
+  mergedManifest: AudioManifest | null,
+  resourcesReady: boolean,
+  contextEpoch: number
 ): CurriculumContextValue {
   const resolution = manager.resolveCurriculum(levelId);
   const activeCurriculum = resolution.curriculum;
   const activeLevelId = resolution.resolvedLevelId;
+  const activeResources = resolveCurriculumResources(activeCurriculum, mergedManifest);
 
   return {
     activeLevelId,
@@ -80,6 +108,10 @@ function buildContextValue(
     activeLanguage,
     linguisticAdapter: languageResolution.adapter,
     languageResolution,
+    activeResources,
+    mergedManifest,
+    resourcesReady,
+    contextEpoch,
     getActivityConfig: (activityId) => manager.getActivityConfig(activityId, activeLevelId),
     getEnabledActivities: () => manager.getEnabledActivities(activeLevelId),
     getActivityDifficulty: (activityId, difficultyId) =>
@@ -92,7 +124,10 @@ const DEFAULT_CONTEXT_VALUE: CurriculumContextValue = buildContextValue(
   DEFAULT_SCHOOL_LEVEL_ID,
   DEFAULT_APPLICATION_CONFIG,
   DEFAULT_ACTIVE_LANGUAGE,
-  DEFAULT_LANGUAGE_RESOLUTION
+  DEFAULT_LANGUAGE_RESOLUTION,
+  null,
+  false,
+  0
 );
 
 const CurriculumContext = createContext<CurriculumContextValue>(DEFAULT_CONTEXT_VALUE);
@@ -112,7 +147,7 @@ export interface CurriculumProviderProps {
 
 /**
  * Curriculum provider deriving the active curriculum, application configuration, active language,
- * and linguistic adapter locally (zero network I/O, zero storage mutation, zero duplicated state).
+ * linguistic adapter, and JSON-driven static resource bundle locally (zero duplicated state).
  *
  * Central compatibility guard: pedagogical children are ONLY rendered when the active
  * `LanguageConfig` resolves to a compatible `LinguisticAdapter`. Incompatible languages
@@ -128,6 +163,14 @@ export const CurriculumProvider: React.FC<CurriculumProviderProps> = ({
   languageConfig = DEFAULT_ACTIVE_LANGUAGE,
 }) => {
   const effectiveLevelId = levelId ?? initialLevelId;
+  const [mergedManifest, setMergedManifest] = useState<AudioManifest | null>(() =>
+    getMergedAudioManifest()
+  );
+  const [resourcesReady, setResourcesReady] = useState<boolean>(() =>
+    Boolean(getMergedAudioManifest())
+  );
+  const [contextEpoch, setContextEpoch] = useState<number>(() => getEnrichmentContextEpoch());
+  const prevLevelIdRef = useRef<string | null>(null);
 
   const languageResolution = useMemo<LinguisticAdapterResolution>(
     () =>
@@ -137,6 +180,40 @@ export const CurriculumProvider: React.FC<CurriculumProviderProps> = ({
     [languageConfig]
   );
 
+  const resolution = useMemo(
+    () => manager.resolveCurriculum(effectiveLevelId),
+    [manager, effectiveLevelId]
+  );
+
+  const activeCurriculum = resolution.curriculum;
+  const resolvedLevelId = resolution.resolvedLevelId;
+  const extraAudioManifestRefsKey = (
+    activeCurriculum.resourceRefs?.audioManifestPackRefs ?? []
+  ).join('|');
+
+  // Load base + curriculum-declared extra static audio manifests whenever the active curriculum changes
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof fetch !== 'function') return;
+    let cancelled = false;
+    const extraRefs = activeCurriculum.resourceRefs?.audioManifestPackRefs ?? [];
+
+    setResourcesReady(false);
+    void loadAudioManifestsWithExtras(extraRefs)
+      .then((manifest) => {
+        if (cancelled) return;
+        setMergedManifest(manifest);
+        setResourcesReady(true);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setResourcesReady(true);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeCurriculum, extraAudioManifestRefsKey]);
+
   const value = useMemo<CurriculumContextValue | null>(
     () =>
       languageResolution.supported
@@ -145,11 +222,47 @@ export const CurriculumProvider: React.FC<CurriculumProviderProps> = ({
             effectiveLevelId,
             applicationConfig,
             languageConfig,
-            languageResolution
+            languageResolution,
+            mergedManifest,
+            resourcesReady,
+            contextEpoch
           )
         : null,
-    [manager, effectiveLevelId, applicationConfig, languageConfig, languageResolution]
+    [
+      manager,
+      effectiveLevelId,
+      applicationConfig,
+      languageConfig,
+      languageResolution,
+      mergedManifest,
+      resourcesReady,
+      contextEpoch,
+    ]
   );
+
+  // Keep enrichment exclusion list synced with active curriculum pack words & cleanly
+  // stop audio + invalidate stale async enrichment + reset seen cycles on school-level change
+  // (NEVER clearing the persistent dynamic cache or user progress).
+  useEffect(() => {
+    if (!value) return;
+    const contextKey = `${value.activeLanguage.id}:${resolvedLevelId}`;
+    const prev = prevLevelIdRef.current;
+    prevLevelIdRef.current = contextKey;
+
+    if (prev === null) {
+      notifyCurriculumContextChanged(contextKey, value.activeResources.completePackWords);
+      return;
+    }
+
+    if (prev !== contextKey) {
+      stopSpeech();
+      clearSessionSeenWords();
+      notifyCurriculumContextChanged(contextKey, value.activeResources.completePackWords);
+      setContextEpoch(getEnrichmentContextEpoch());
+    } else {
+      setActiveCurriculumExtraStaticWords(value.activeResources.completePackWords);
+    }
+  }, [value, resolvedLevelId]);
 
   if (!languageResolution.supported || value === null) {
     const languageLabel = languageResolution.languageId || 'inconnue';

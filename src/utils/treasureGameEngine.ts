@@ -12,8 +12,10 @@ import {
   requestLetterEnrichment,
 } from './dynamicEnrichmentService';
 import {
+  buildCycleWordKey,
   buildSessionWordDeck,
   getSessionSeenWords,
+  isDynamicWordEligibleForCurriculum,
   markSessionWordSeen,
 } from './pedagogicalContentService';
 import { ResourceOrigin } from './resourceResolverService';
@@ -326,16 +328,28 @@ export async function buildTreasureDeck(params: {
         if (allowedLetterSet && !allowedLetterSet.has(item.record.letterId)) return false;
         const letterObj = ARABIC_LETTER_BY_ID.get(item.record.letterId);
         if (!letterObj) return false;
+        if (
+          !isDynamicWordEligibleForCurriculum(item.entry, {
+            allowedLetterIds,
+            targetLetter: letterObj,
+            minLetters: curriculumContext?.minWordLetters,
+            maxLetters: curriculumContext?.maxWordLetters,
+            requireDiacritics: curriculumContext?.requireDiacritics === true,
+            requireCompleteMedia: true,
+          })
+        ) {
+          return false;
+        }
         return splitArabicWordForHighlight(item.entry.arabicWord, letterObj.letter).some(
           (part) => part.isTarget
         );
       });
 
       const unseenDynamic = shuffleItems(
-        compatibleComplete.filter((item) => !seen.has(normalizeArabicKey(item.entry.arabicWord)))
+        compatibleComplete.filter((item) => !seen.has(buildCycleWordKey(item.entry.arabicWord)))
       );
       const seenDynamic = shuffleItems(
-        compatibleComplete.filter((item) => seen.has(normalizeArabicKey(item.entry.arabicWord)))
+        compatibleComplete.filter((item) => seen.has(buildCycleWordKey(item.entry.arabicWord)))
       );
       const orderedDynamic = [...unseenDynamic, ...seenDynamic];
 

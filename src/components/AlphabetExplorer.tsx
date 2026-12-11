@@ -19,11 +19,9 @@ import {
   buildCurriculumEnrichmentContext,
   resolveAlphabetConfig,
 } from '../curriculum/activityConfig';
-import { AudioManifest } from '../utils/audioInventory';
 import {
   AlifWordEntry,
   entryHasAudio,
-  getLocalMp3WordsForLetter,
 } from '../utils/alifWordBank';
 import {
   requestCloseLiveSession,
@@ -37,7 +35,6 @@ import {
   resetLiveServiceCooldown,
 } from '../utils/pedagogicalContentService';
 import {
-  loadAudioManifest,
   preloadArabicSpeech,
   speakArabicText,
   speakFrenchAudio,
@@ -59,7 +56,14 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
   onPlayChapter,
 }) => {
   const { progress, markLetterMastered } = useProgress();
-  const { activeCurriculum, activeLanguage, linguisticAdapter } = useCurriculum();
+  const {
+    activeCurriculum,
+    activeLanguage,
+    linguisticAdapter,
+    activeResources,
+    mergedManifest,
+    contextEpoch,
+  } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
   const audioConfig = useAudioConfig();
@@ -69,7 +73,10 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
     [activeCurriculum]
   );
   const enrichmentContext = useMemo(
-    () => buildCurriculumEnrichmentContext(activeCurriculum),
+    () =>
+      buildCurriculumEnrichmentContext(activeCurriculum, {
+        activityId: 'alphabet',
+      }),
     [activeCurriculum]
   );
   const letters = config.letters;
@@ -80,7 +87,6 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
 
   const [selectedId, setSelectedId] = useState<string>(letters[0].id);
   const [isChaptersOpen, setIsChaptersOpen] = useState(false);
-  const [manifest, setManifest] = useState<AudioManifest | null>(null);
   const [isRefreshingWord, setIsRefreshingWord] = useState(false);
 
   const selectedLetter: ArabicLetter =
@@ -99,34 +105,22 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
   const selectionSeqRef = useRef(0);
   const activeLetterIdRef = useRef<string>(selectedLetter.id);
   activeLetterIdRef.current = selectedLetter.id;
+  const contextEpochRef = useRef<number>(contextEpoch);
+  contextEpochRef.current = contextEpoch;
   const prevConfigSignatureRef = useRef<string>(config.configSignature);
 
-  // Load static production manifest once so local MP3 pool is 100% verified
-  useEffect(() => {
-    let active = true;
-    void loadAudioManifest()
-      .then((m) => {
-        if (active) setManifest(m);
-      })
-      .catch(() => {
-        // Fallback pool still works from built-in curriculum
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
   const localWordPool = useMemo(
-    () => getLocalMp3WordsForLetter(selectedLetter, manifest),
-    [selectedLetter, manifest]
+    () => activeResources.getCompleteStaticWordsForLetter(selectedLetter),
+    [activeResources, selectedLetter]
   );
 
   const [activeWord, setActiveWord] = useState<AlifWordEntry>(() =>
     pickInitialLocalWordForLetter({
       scope: `alif:${letters[0].id}`,
       letter: letters[0],
-      manifest: null,
+      manifest: mergedManifest,
       purpose: 'vocabulary',
+      staticPoolOverride: activeResources.getCompleteStaticWordsForLetter(letters[0]),
     })
   );
 
@@ -144,7 +138,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
     setSelectedId(letters[0].id);
   }, [config.configSignature, letters]);
 
-  // Keep activeWord aligned whenever the selected letter or manifest changes
+  // Keep activeWord aligned whenever the selected letter or curriculum resources change
   useEffect(() => {
     selectionSeqRef.current += 1;
     if (activeFetchAbortRef.current) {
@@ -156,13 +150,14 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
     const picked = pickInitialLocalWordForLetter({
       scope: `alif:${selectedLetter.id}`,
       letter: selectedLetter,
-      manifest,
+      manifest: mergedManifest,
       purpose: 'vocabulary',
+      staticPoolOverride: localWordPool,
     });
     if (picked) {
       setActiveWord(picked);
     }
-  }, [selectedLetter, manifest]);
+  }, [selectedLetter, mergedManifest, localWordPool]);
 
   // Immediate clean reversion to MP3 mode when user switches back in Settings
   useEffect(() => {
@@ -185,21 +180,28 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
       return pickInitialLocalWordForLetter({
         scope: `alif:${selectedLetter.id}`,
         letter: selectedLetter,
-        manifest,
+        manifest: mergedManifest,
         purpose: 'vocabulary',
+        staticPoolOverride: localWordPool,
       });
     });
-  }, [audioConfig.mode, selectedLetter, manifest]);
+  }, [audioConfig.mode, selectedLetter, mergedManifest, localWordPool]);
 
   // Trigger non-blocking background enrichment for ONLY the active letter when online.
   // Late background arrivals enrich the cache ONLY and never mutate currently displayed content.
   useEffect(() => {
     if (effectiveAudioMode === 'gemini-live' && config.usesDynamicEnrichment) {
-      requestLetterEnrichment(selectedLetter, manifest, {
+      requestLetterEnrichment(selectedLetter, mergedManifest, {
         curriculumContext: enrichmentContext,
       });
     }
-  }, [effectiveAudioMode, config.usesDynamicEnrichment, selectedLetter, manifest, enrichmentContext]);
+  }, [
+    effectiveAudioMode,
+    config.usesDynamicEnrichment,
+    selectedLetter,
+    mergedManifest,
+    enrichmentContext,
+  ]);
 
   useEffect(() => {
     void preloadArabicSpeech(selectedLetter.arabicName, 'letter');
@@ -241,15 +243,17 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
     const requestSeq = selectionSeqRef.current + 1;
     selectionSeqRef.current = requestSeq;
     const letterIdAtRequest = selectedLetter.id;
+    const epochAtRequest = contextEpochRef.current;
     setIsRefreshingWord(true);
 
     try {
       const { word } = await fetchNextPedagogicalWord({
         scope: `alif:${selectedLetter.id}`,
         letter: selectedLetter,
-        manifest,
+        manifest: mergedManifest,
         currentArabicWord: activeWord.arabicWord,
         purpose: 'vocabulary',
+        staticPoolOverride: localWordPool,
         allowedLetterIds: config.allowedLetterIds,
         consumeDynamicCache: config.consumesDynamicCache,
         enableEnrichment: config.usesDynamicEnrichment,
@@ -261,7 +265,8 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
       if (
         controller.signal.aborted ||
         selectionSeqRef.current !== requestSeq ||
-        activeLetterIdRef.current !== letterIdAtRequest
+        activeLetterIdRef.current !== letterIdAtRequest ||
+        contextEpochRef.current !== epochAtRequest
       ) {
         return;
       }
@@ -288,7 +293,8 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
     config.usesDynamicEnrichment,
     effectiveAudioMode,
     enrichmentContext,
-    manifest,
+    localWordPool,
+    mergedManifest,
     playWordEntry,
     selectedLetter,
   ]);

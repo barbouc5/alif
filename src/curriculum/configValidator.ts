@@ -781,6 +781,18 @@ export function validateConfigurationStack(
             path: `$.curricula[${idx}].resourceRefs.${refKey}`,
             message: `Curriculum "${curr.metadata.id}" references missing resource "${refPath}".`,
           });
+        } else if (Array.isArray(refPath)) {
+          refPath.forEach((item, itemIdx) => {
+            if (typeof item === 'string' && !options.fileExists!(item)) {
+              issues.push({
+                target: 'curriculum',
+                scope: 'coherence',
+                code: 'MISSING_REFERENCE_FILE',
+                path: `$.curricula[${idx}].resourceRefs.${refKey}[${itemIdx}]`,
+                message: `Curriculum "${curr.metadata.id}" references missing resource pack "${item}".`,
+              });
+            }
+          });
         }
       }
     }
