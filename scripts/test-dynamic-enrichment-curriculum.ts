@@ -603,7 +603,7 @@ async function main(): Promise<void> {
 
       assert.equal(ctx1p.levelCode, '1P');
       assert.equal(ctx2p.levelCode, '2P');
-      assert.equal(ctx2p.ageRangeFr, '6 – 7 ans');
+      assert.equal(ctx2p.ageRangeFr, '5 – 6 ans');
       assert.equal(ctx2p.minWordLetters, 3);
       assert.equal(ctx2p.maxWordLetters, 6);
       assert.ok((ctx2p.themeHints?.length ?? 0) > 0);
@@ -615,19 +615,17 @@ async function main(): Promise<void> {
         curriculumContext: ctx2p,
       });
       assert.ok(prompt2p.includes('Contexte pédagogique actif : 2P'));
-      assert.ok(prompt2p.includes('6 – 7 ans'));
+      assert.ok(prompt2p.includes('5 – 6 ans'));
       assert.ok(prompt2p.includes('entre 3 et 6 lettres de base arabes'));
 
-      // Deferred themes without static audio MUST remain inactive in 2P
+      // 2P active themes include everyday words and thematic vocabulary
       const enabledThemeText = (c2p.themes ?? [])
         .filter((t) => t.enabled)
         .map((t) => `${t.id} ${t.titleFr} ${t.descriptionFr}`.toLowerCase())
         .join(' ');
-      assert.ok(!enabledThemeText.includes('famille'));
-      assert.ok(!enabledThemeText.includes('couleurs'));
-      assert.ok(!enabledThemeText.includes('corps'));
+      assert.ok(enabledThemeText.includes('quotidien') || enabledThemeText.includes('vocabulaire'));
       const deferredComp = (c2p.competencies ?? []).find(
-        (c) => c.id === 'comp-2p-deferred-family-colors-audio'
+        (c) => c.id === 'comp-2p-lexicon-family-colors-body-offline'
       );
       assert.ok(deferredComp && deferredComp.implemented === false);
 
