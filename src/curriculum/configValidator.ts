@@ -739,9 +739,23 @@ export function validateConfigurationStack(
     issues.push(...langRes.issues);
   }
 
-  // Check duplicate programIds across all registered school-level curricula
+  // Check duplicate school levels and duplicate programIds across all registered curricula
+  const seenLevelIds = new Set<string>();
   const seenProgramIds = new Set<string>();
   input.curricula.forEach((curr, idx) => {
+    const lid = curr.metadata.id;
+    if (seenLevelIds.has(lid)) {
+      issues.push({
+        target: 'stack',
+        scope: 'coherence',
+        code: 'DUPLICATE_IDENTIFIER',
+        path: `$.curricula[${idx}].metadata.id`,
+        message: `Duplicate school level "${lid}" across registered curricula.`,
+      });
+    } else {
+      seenLevelIds.add(lid);
+    }
+
     const pid = curr.metadata.programId;
     if (pid) {
       if (seenProgramIds.has(pid)) {
@@ -754,6 +768,20 @@ export function validateConfigurationStack(
         });
       } else {
         seenProgramIds.add(pid);
+      }
+    }
+
+    if (options.fileExists && curr.resourceRefs) {
+      for (const [refKey, refPath] of Object.entries(curr.resourceRefs)) {
+        if (typeof refPath === 'string' && !options.fileExists(refPath)) {
+          issues.push({
+            target: 'curriculum',
+            scope: 'coherence',
+            code: 'MISSING_REFERENCE_FILE',
+            path: `$.curricula[${idx}].resourceRefs.${refKey}`,
+            message: `Curriculum "${curr.metadata.id}" references missing resource "${refPath}".`,
+          });
+        }
       }
     }
   });
@@ -784,8 +812,29 @@ export function validateConfigurationStack(
       });
     }
 
-    // Curriculum disciplines <-> Language compatibility & coherence
+    // Curriculum metadata.languageId & disciplines <-> Language compatibility & coherence
     input.curricula.forEach((curr, currIdx) => {
+      if (curr.metadata.languageId !== undefined) {
+        if (!implementedLanguages.has(curr.metadata.languageId)) {
+          issues.push({
+            target: 'curriculum',
+            scope: 'compatibility',
+            code: 'UNSUPPORTED_LANGUAGE',
+            path: `$.curricula[${currIdx}].metadata.languageId`,
+            message: `Curriculum "${curr.metadata.id}" targets unsupported language "${curr.metadata.languageId}".`,
+          });
+        }
+        if (curr.metadata.languageId !== langRes.data.id) {
+          issues.push({
+            target: 'stack',
+            scope: 'coherence',
+            code: 'CONFIG_COHERENCE_MISMATCH',
+            path: `$.curricula[${currIdx}].metadata.languageId`,
+            message: `Curriculum "${curr.metadata.id}" languageId "${curr.metadata.languageId}" does not match configured language "${langRes.data.id}".`,
+          });
+        }
+      }
+
       if (!curr.disciplines) return;
       curr.disciplines.forEach((disc, discIdx) => {
         if (!disc.enabled || disc.kind !== 'language' || !disc.languageId) return;

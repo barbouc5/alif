@@ -1,4 +1,7 @@
-import raw1pCurriculum from './levels/1p/curriculum.json';
+import {
+  discoverDefaultCurricula,
+  type CurriculumDiscoveryResult,
+} from './curriculumDiscovery';
 import { isSchoolLevelId, validateCurriculum } from './curriculumValidator';
 import {
   ActivityConfig,
@@ -68,13 +71,23 @@ export interface CurriculumManager {
 }
 
 /**
- * Local static curriculum registry sources (zero network requests, bundled directly by Vite).
- * Only 1P is registered and active in ALIF-CURRICULUM-02-FIX.
- * Exported so pre-build verification (`scripts/verify-curriculum.ts`) checks the exact same sources.
+ * Automatically discovered local curriculum JSON files under `src/curriculum/levels/*\/curriculum.json`.
+ * - Bundled eagerly by Vite (`import.meta.glob`) in browser builds (zero network requests).
+ * - Scanned synchronously from disk in Node/tsx tests and pre-build CLI verification.
+ * Adding a new valid `src/curriculum/levels/<level>/curriculum.json` requires ZERO edits to this file.
  */
-export const DEFAULT_CURRICULUM_SOURCES: CurriculumSourceMap = {
-  '1P': raw1pCurriculum,
-};
+export const DEFAULT_CURRICULUM_DISCOVERY: CurriculumDiscoveryResult = discoverDefaultCurricula();
+
+if (DEFAULT_CURRICULUM_DISCOVERY.issues.length > 0) {
+  for (const issue of DEFAULT_CURRICULUM_DISCOVERY.issues) {
+    console.error(
+      `[AlifCurriculum][discovery] ${issue.code} (${issue.sourcePath}) : ${issue.message}`
+    );
+  }
+}
+
+export const DEFAULT_CURRICULUM_SOURCES: CurriculumSourceMap =
+  DEFAULT_CURRICULUM_DISCOVERY.sources;
 
 function formatIssuesForDiagnostic(issues: readonly CurriculumValidationIssue[]): string {
   if (issues.length === 0) return 'none';

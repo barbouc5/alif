@@ -1,13 +1,15 @@
 /**
- * Pre-build pedagogical, application, language & externalized resource verification CLI
- * (ALIF-CURRICULUM-02-FIX + ALIF-CURRICULUM-SCHEMA-01 + ALIF-CURRICULUM-RESOURCES-01).
+ * Pre-build pedagogical, application, language, discovery & resource verification CLI
+ * (ALIF-CURRICULUM-02-FIX + SCHEMA-01 + RESOURCES-01 + IMPORT-01).
  *
- * Reuses the exact runtime validators (`validateCurriculum`, `validateConfigurationStack`,
+ * Reuses the exact runtime discovery & validators (`discoverDefaultCurricula`,
+ * `discoverCurriculumDirectory`, `validateCurriculum`, `validateConfigurationStack`,
  * `validateNumbersActivityConfig`, `validateCurriculumActivitiesCompatibility`,
- * `validateAllPedagogicalResources`) and registered sources with zero extra dependencies.
+ * `validateAllPedagogicalResources`) with zero extra dependencies.
  *
  * Usage:
  *   npm run verify:curriculum
+ *   npx tsx scripts/verify-curriculum.ts --levels-dir /tmp/test-levels
  *   npx tsx scripts/verify-curriculum.ts --fixture /tmp/invalid-curriculum.json
  *   npx tsx scripts/verify-curriculum.ts --app-fixture /tmp/invalid-app.json
  *   npx tsx scripts/verify-curriculum.ts --lang-fixture /tmp/invalid-lang.json
@@ -17,9 +19,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  DEFAULT_CURRICULUM_SOURCES,
+  DEFAULT_CURRICULUM_DISCOVERY,
   DEFAULT_SCHOOL_LEVEL_ID,
 } from '../src/curriculum/curriculumRegistry';
+import {
+  discoverCurriculumDirectory,
+  type CurriculumDiscoveryResult,
+} from '../src/curriculum/curriculumDiscovery';
 import { isSchoolLevelId, validateCurriculum } from '../src/curriculum/curriculumValidator';
 import {
   DEFAULT_APPLICATION_CONFIG_SOURCE,
@@ -109,6 +115,7 @@ function loadAudioManifestEntries(): Record<string, { file?: string }> {
 
 function main(): void {
   const argv = process.argv.slice(2);
+  const levelsDirOverride = readFlagArg(argv, '--levels-dir', 'ALIF_CURRICULUM_LEVELS_DIR');
   const curriculumFixturePath = readFlagArg(argv, '--fixture', 'ALIF_CURRICULUM_FIXTURE');
   const appFixturePath = readFlagArg(argv, '--app-fixture', 'ALIF_APP_CONFIG_FIXTURE');
   const langFixturePath = readFlagArg(argv, '--lang-fixture', 'ALIF_LANG_CONFIG_FIXTURE');
@@ -118,9 +125,31 @@ function main(): void {
     'ALIF_RESOURCE_FIXTURE'
   );
 
-  const sources: Record<string, unknown> = curriculumFixturePath
-    ? { [DEFAULT_SCHOOL_LEVEL_ID]: loadJsonFixtureOrExit(curriculumFixturePath, 'curriculum') }
-    : { ...DEFAULT_CURRICULUM_SOURCES };
+  let errorCount = 0;
+
+  let discoveryResult: CurriculumDiscoveryResult | null = null;
+  let sources: Record<string, unknown>;
+  if (curriculumFixturePath) {
+    sources = {
+      [DEFAULT_SCHOOL_LEVEL_ID]: loadJsonFixtureOrExit(curriculumFixturePath, 'curriculum'),
+    };
+  } else if (levelsDirOverride) {
+    discoveryResult = discoverCurriculumDirectory(path.resolve(levelsDirOverride));
+    sources = { ...discoveryResult.sources };
+  } else {
+    discoveryResult = DEFAULT_CURRICULUM_DISCOVERY;
+    sources = { ...discoveryResult.sources };
+  }
+
+  // Block build immediately on any discovery issue (duplicates, bad directory, invalid JSON, mismatch)
+  if (discoveryResult && discoveryResult.issues.length > 0) {
+    errorCount += discoveryResult.issues.length;
+    for (const issue of discoveryResult.issues) {
+      console.error(
+        `[AlifCurriculum][verify] discovery · file="${issue.sourcePath}" · ${issue.code} : ${issue.message}`
+      );
+    }
+  }
 
   const rawAppConfig = appFixturePath
     ? loadJsonFixtureOrExit(appFixturePath, 'application')
@@ -163,7 +192,6 @@ function main(): void {
     resourceBundle[bundleKey] = loadJsonFixtureOrExit(fixtureFile, `resource:${kind}`);
   }
 
-  let errorCount = 0;
   const validatedCurricula: ValidatedCurriculum[] = [];
   let default1pValidActive = false;
 
@@ -291,8 +319,9 @@ function main(): void {
   const appData = stackResult.valid ? stackResult.data.application : null;
   const langData = stackResult.valid ? stackResult.data.language : null;
   const resData = resourcesResult.valid ? resourcesResult.data : null;
+  const discoveredLevels = validatedCurricula.map((c) => c.metadata.id).join(', ');
   console.log(
-    `[AlifCurriculum][verify] OK : app="${appData?.appId}" (v${APPLICATION_CONFIG_SCHEMA_VERSION}), langue="${langData?.id}"/${langData?.writingDirection} (v${LANGUAGE_CONFIG_SCHEMA_VERSION}), ${validatedCurricula.length} programme(s) validé(s) (v${CURRICULUM_SCHEMA_VERSION}, défaut ${DEFAULT_SCHOOL_LEVEL_ID} actif), 8 ressources pédagogiques JSON validées (v${PEDAGOGICAL_RESOURCE_SCHEMA_VERSION} : ${resData?.alphabet.letters.length} lettres, ${resData?.animalDrawingBank.items.length} animaux, ${resData?.wordSlateBank.items.length} mots d'ardoise, ${resData?.wordChallenges.items.length} défis, ${resData?.treasureStickers.items.length} autocollants, ${Object.keys(resData?.animalShapes.shapes ?? {}).length} formes SVG, ${resData?.numbers.numbers.length} nombres, ${resData?.audioPhrases.phrases.length} phrases FR).`
+    `[AlifCurriculum][verify] OK : app="${appData?.appId}" (v${APPLICATION_CONFIG_SCHEMA_VERSION}), langue="${langData?.id}"/${langData?.writingDirection} (v${LANGUAGE_CONFIG_SCHEMA_VERSION}), ${validatedCurricula.length} programme(s) auto-découvert(s) [${discoveredLevels}] (v${CURRICULUM_SCHEMA_VERSION}, défaut ${DEFAULT_SCHOOL_LEVEL_ID} actif), 8 ressources pédagogiques JSON validées (v${PEDAGOGICAL_RESOURCE_SCHEMA_VERSION} : ${resData?.alphabet.letters.length} lettres, ${resData?.animalDrawingBank.items.length} animaux, ${resData?.wordSlateBank.items.length} mots d'ardoise, ${resData?.wordChallenges.items.length} défis, ${resData?.treasureStickers.items.length} autocollants, ${Object.keys(resData?.animalShapes.shapes ?? {}).length} formes SVG, ${resData?.numbers.numbers.length} nombres, ${resData?.audioPhrases.phrases.length} phrases FR).`
   );
 }
 

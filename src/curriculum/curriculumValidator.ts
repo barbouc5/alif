@@ -5,6 +5,7 @@ import {
   ActivityId,
   CURRICULUM_SCHEMA_VERSION,
   CurriculumMetadata,
+  CurriculumResourceRefs,
   CurriculumStatus,
   CurriculumValidationIssue,
   CurriculumValidationResult,
@@ -23,6 +24,21 @@ const STATUS_SET = new Set<string>(KNOWN_CURRICULUM_STATUSES);
 const ACTIVITY_ID_SET = new Set<string>(KNOWN_ACTIVITY_IDS);
 const DISCIPLINE_KIND_SET = new Set<string>(KNOWN_DISCIPLINE_KINDS);
 const SAFE_IDENTIFIER_RE = /^[a-z0-9][a-z0-9._:-]{0,63}$/i;
+const SAFE_VERSION_RE = /^[0-9A-Za-z][0-9A-Za-z._-]{0,31}$/;
+const SAFE_REL_PATH_RE = /^[a-zA-Z0-9][a-zA-Z0-9._/-]*$/;
+
+const KNOWN_RESOURCE_REF_KEYS = [
+  'alphabetRef',
+  'numbersRef',
+  'animalDrawingRef',
+  'wordSlateRef',
+  'wordChallengesRef',
+  'treasureStickersRef',
+  'animalShapesRef',
+  'audioPhrasesRef',
+  'audioManifestRef',
+] as const;
+const KNOWN_RESOURCE_REF_KEY_SET = new Set<string>(KNOWN_RESOURCE_REF_KEYS);
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -101,6 +117,57 @@ function validateOptionalIdList(
     out.push(item);
   });
   return out;
+}
+
+function isSafeRelativeRef(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    value.trim() === value &&
+    SAFE_REL_PATH_RE.test(value) &&
+    !value.includes('..') &&
+    !value.startsWith('/')
+  );
+}
+
+function validateResourceRefs(
+  raw: unknown,
+  issues: CurriculumValidationIssue[]
+): CurriculumResourceRefs | undefined {
+  if (raw === undefined) return undefined;
+  if (!isPlainObject(raw)) {
+    issues.push({
+      code: 'INVALID_RESOURCE_REFS',
+      path: '$.resourceRefs',
+      message: 'Curriculum resourceRefs must be a plain object when provided.',
+    });
+    return undefined;
+  }
+
+  const out: Record<string, string> = {};
+  let hasError = false;
+  for (const [key, val] of Object.entries(raw)) {
+    if (!KNOWN_RESOURCE_REF_KEY_SET.has(key)) {
+      issues.push({
+        code: 'INVALID_RESOURCE_REFS',
+        path: `$.resourceRefs.${key}`,
+        message: `Unknown curriculum resourceRef key "${key}".`,
+      });
+      hasError = true;
+      continue;
+    }
+    if (!isSafeRelativeRef(val)) {
+      issues.push({
+        code: 'INVALID_RESOURCE_REFS',
+        path: `$.resourceRefs.${key}`,
+        message: `resourceRefs.${key} must be a safe relative path (got "${String(val ?? '')}").`,
+      });
+      hasError = true;
+      continue;
+    }
+    out[key] = val;
+  }
+
+  return hasError ? undefined : (out as CurriculumResourceRefs);
 }
 
 function validateDisciplines(
@@ -611,7 +678,7 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
       }
     }
 
-    const optionalIdFields = ['programId', 'cycleId', 'defaultDisciplineId'] as const;
+    const optionalIdFields = ['programId', 'languageId', 'cycleId', 'defaultDisciplineId'] as const;
     for (const field of optionalIdFields) {
       if (meta[field] !== undefined && !isValidIdentifier(meta[field])) {
         issues.push({
@@ -623,10 +690,26 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
       }
     }
 
+    if (
+      meta.version !== undefined &&
+      (typeof meta.version !== 'string' ||
+        meta.version.trim() !== meta.version ||
+        !SAFE_VERSION_RE.test(meta.version))
+    ) {
+      issues.push({
+        code: 'INVALID_METADATA',
+        path: '$.metadata.version',
+        message: `Metadata field "version" must be a valid version string when provided (got "${String(meta.version ?? '')}").`,
+      });
+      metaError = true;
+    }
+
     if (!metaError) {
       validatedMetadata = {
         id: meta.id as SchoolLevelId,
         ...(meta.programId !== undefined ? { programId: meta.programId as string } : {}),
+        ...(meta.version !== undefined ? { version: meta.version as string } : {}),
+        ...(meta.languageId !== undefined ? { languageId: meta.languageId as string } : {}),
         ...(meta.cycleId !== undefined ? { cycleId: meta.cycleId as string } : {}),
         ...(meta.defaultDisciplineId !== undefined
           ? { defaultDisciplineId: meta.defaultDisciplineId as string }
@@ -649,6 +732,7 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
     '$.competencyIds',
     issues
   );
+  const validatedResourceRefs = validateResourceRefs(raw.resourceRefs, issues);
 
   const validatedActivities: ActivityConfig[] = [];
   const seenActivityIds = new Set<ActivityId>();
@@ -745,6 +829,7 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
     ...(validatedThemeIds !== undefined ? { themeIds: validatedThemeIds } : {}),
     ...(validatedObjectiveIds !== undefined ? { objectiveIds: validatedObjectiveIds } : {}),
     ...(validatedCompetencyIds !== undefined ? { competencyIds: validatedCompetencyIds } : {}),
+    ...(validatedResourceRefs !== undefined ? { resourceRefs: validatedResourceRefs } : {}),
     activities: validatedActivities,
   };
 

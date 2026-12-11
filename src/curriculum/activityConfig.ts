@@ -11,14 +11,23 @@ import {
   type LexicalEntry,
   type LexicalOccurrence,
 } from '../utils/lexicalCatalog';
-import type {
-  ActivityConfig,
-  ActivityDifficultyConfig,
-  ActivityDifficultyParamValue,
-  ActivityId,
-  SchoolLevelId,
-  ValidatedCurriculum,
+import {
+  KNOWN_ACTIVITY_IDS,
+  type ActivityConfig,
+  type ActivityDifficultyConfig,
+  type ActivityDifficultyParamValue,
+  type ActivityId,
+  type SchoolLevelId,
+  type ValidatedCurriculum,
 } from './types';
+
+/**
+ * Activity engines currently implemented and wired in Alif.
+ * Any enabled activity in a curriculum whose engine is absent is rejected at validation time.
+ */
+export const IMPLEMENTED_ACTIVITY_ENGINES: ReadonlySet<ActivityId> = new Set<ActivityId>(
+  KNOWN_ACTIVITY_IDS
+);
 
 // ============================================================================
 // Shared Validation & Difficulty Types (07-A through 07-J)
@@ -53,7 +62,8 @@ export type ActivityValidationCode =
   | 'ENGINE_RANGE_UNSUPPORTED'
   | 'INVALID_REWARD_STARS'
   | 'INVALID_THRESHOLD'
-  | 'ENGINE_UNSUPPORTED_TARGET_TYPE';
+  | 'ENGINE_UNSUPPORTED_TARGET_TYPE'
+  | 'UNSUPPORTED_ACTIVITY_ENGINE';
 
 export interface ActivityValidationIssue {
   readonly activityId: ActivityId;
@@ -1012,11 +1022,24 @@ export function validateActivityCurriculumConfig(
 
 export function validateCurriculumActivitiesCompatibility(
   curriculum: ValidatedCurriculum,
-  catalog: LexicalCatalog = getDefaultStaticLexicalCatalog()
+  catalog: LexicalCatalog = getDefaultStaticLexicalCatalog(),
+  options?: { readonly implementedActivityIds?: ReadonlySet<string> }
 ): { valid: boolean; issues: readonly ActivityValidationIssue[] } {
+  const implemented = options?.implementedActivityIds ?? IMPLEMENTED_ACTIVITY_ENGINES;
   const issues: ActivityValidationIssue[] = [];
   for (const activity of curriculum.activities) {
-    if (!activity.enabled || activity.id === 'numbers') continue;
+    if (!activity.enabled) continue;
+    if (!implemented.has(activity.id)) {
+      issues.push({
+        activityId: activity.id,
+        scope: 'engine',
+        code: 'UNSUPPORTED_ACTIVITY_ENGINE',
+        path: `$.activities[${activity.id}]`,
+        message: `L'activité activée "${activity.id}" ne dispose d'aucun moteur implémenté dans cette version d'Alif.`,
+      });
+      continue;
+    }
+    if (activity.id === 'numbers') continue;
     const res = validateActivityCurriculumConfig(activity, catalog);
     if (!res.valid) {
       issues.push(...res.issues);

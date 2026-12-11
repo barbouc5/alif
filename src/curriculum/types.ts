@@ -185,12 +185,33 @@ export interface ActivityConfig {
 }
 
 /**
+ * Optional declarative references from a school-level curriculum to shared
+ * externalized pedagogical resources (ALIF-CURRICULUM-IMPORT-01).
+ * Kept strictly optional for backward compatibility with minimal/legacy fixtures.
+ */
+export interface CurriculumResourceRefs {
+  readonly alphabetRef?: string;
+  readonly numbersRef?: string;
+  readonly animalDrawingRef?: string;
+  readonly wordSlateRef?: string;
+  readonly wordChallengesRef?: string;
+  readonly treasureStickersRef?: string;
+  readonly animalShapesRef?: string;
+  readonly audioPhrasesRef?: string;
+  readonly audioManifestRef?: string;
+}
+
+/**
  * Descriptive metadata of a school-level curriculum package.
  */
 export interface CurriculumMetadata {
   readonly id: SchoolLevelId;
   /** Stable school-level program identifier independent of any single discipline (e.g. "alif-1p"). */
   readonly programId?: string;
+  /** Optional pedagogical program version (e.g. "1.0.0"). */
+  readonly version?: string;
+  /** Optional taught language identifier for this curriculum (e.g. "ar"). */
+  readonly languageId?: string;
   /** Optional school cycle identifier (e.g. "cycle-1"), reserved for PER alignment. */
   readonly cycleId?: string;
   /** Optional default discipline identifier within this school-level program. */
@@ -205,8 +226,8 @@ export interface CurriculumMetadata {
 
 /**
  * Raw shape of a versioned curriculum JSON document.
- * Optional `disciplines`, `themeIds`, `objectiveIds`, and `competencyIds` are additive
- * non-freezing anchors reserved for future PER alignment without breaking 1P parity.
+ * Optional `disciplines`, `themeIds`, `objectiveIds`, `competencyIds`, and `resourceRefs`
+ * are additive non-freezing anchors reserved for multi-level growth without breaking 1P parity.
  */
 export interface CurriculumDefinition {
   readonly schemaVersion: number;
@@ -215,6 +236,7 @@ export interface CurriculumDefinition {
   readonly themeIds?: readonly string[];
   readonly objectiveIds?: readonly string[];
   readonly competencyIds?: readonly string[];
+  readonly resourceRefs?: CurriculumResourceRefs;
   readonly activities: readonly ActivityConfig[];
 }
 
@@ -239,7 +261,8 @@ export type CurriculumValidationIssueCode =
   | 'INVALID_DIFFICULTY'
   | 'DUPLICATE_DIFFICULTY_ID'
   | 'UNKNOWN_DEFAULT_DIFFICULTY'
-  | 'DISCIPLINE_ACTIVITY_MISMATCH';
+  | 'DISCIPLINE_ACTIVITY_MISMATCH'
+  | 'INVALID_RESOURCE_REFS';
 
 export interface CurriculumValidationIssue {
   readonly code: CurriculumValidationIssueCode;

@@ -3,6 +3,8 @@
   "metadata": {
     "id": "1P",
     "programId": "alif-1p",
+    "version": "1.0.0",
+    "languageId": "ar",
     "defaultDisciplineId": "arabic-language",
     "code": "1P",
     "labelFr": "Primaire 1P",
@@ -10,6 +12,17 @@
     "ageRangeFr": "5 – 6 ans",
     "descriptionFr": "Découverte de l'alphabet arabe, des voyelles courtes, des premiers mots, des chiffres de 0 à 20 et de la prononciation.",
     "status": "active"
+  },
+  "resourceRefs": {
+    "alphabetRef": "src/curriculum/resources/ar/alphabet.json",
+    "numbersRef": "src/curriculum/resources/ar/numbers.json",
+    "animalDrawingRef": "src/curriculum/resources/ar/animal-drawing-bank.json",
+    "wordSlateRef": "src/curriculum/resources/ar/word-slate-bank.json",
+    "wordChallengesRef": "src/curriculum/resources/ar/word-challenges.json",
+    "treasureStickersRef": "src/curriculum/resources/ar/treasure-stickers.json",
+    "animalShapesRef": "src/curriculum/resources/shared/animal-shapes.json",
+    "audioPhrasesRef": "src/curriculum/resources/instructions/fr/audio-phrases.json",
+    "audioManifestRef": "public/audio/manifest.json"
   },
   "disciplines": [
     {
