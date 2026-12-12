@@ -7,10 +7,10 @@
  * Run with: npx tsx scripts/test-curriculum-schema.ts
  */
 
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { runVerifyCurriculumCli } from './cliTestRunner';
 import raw1pCurriculum from '../src/curriculum/levels/1p/curriculum.json';
 import {
   DEFAULT_APPLICATION_CONFIG_SOURCE,
@@ -313,17 +313,9 @@ test('7. Pre-build CLI fails explicitly on temporary invalid fixture and passes 
   (invalidLangFixture.capabilities as Record<string, unknown>).multiStrokeTracing = true;
 
   fs.writeFileSync(tmpFixturePath, JSON.stringify(invalidLangFixture, null, 2), 'utf8');
-  let failedAsExpected = false;
-  let stderrOutput = '';
+  let cliRes: ReturnType<typeof runVerifyCurriculumCli>;
   try {
-    execFileSync('npx', ['tsx', 'scripts/verify-curriculum.ts', '--lang-fixture', tmpFixturePath], {
-      cwd: ROOT_DIR,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-  } catch (err) {
-    failedAsExpected = true;
-    stderrOutput = (err as { stderr?: string }).stderr ?? '';
+    cliRes = runVerifyCurriculumCli(['--lang-fixture', tmpFixturePath], ROOT_DIR);
   } finally {
     if (fs.existsSync(tmpFixturePath)) {
       fs.unlinkSync(tmpFixturePath);
@@ -331,19 +323,23 @@ test('7. Pre-build CLI fails explicitly on temporary invalid fixture and passes 
   }
 
   assert(!fs.existsSync(tmpFixturePath), 'Temporary invalid fixture must be deleted');
-  assert(failedAsExpected, 'verify-curriculum CLI MUST exit non-zero on invalid language fixture');
   assert(
-    stderrOutput.includes('UNSUPPORTED_CAPABILITY'),
-    `CLI diagnostic must mention UNSUPPORTED_CAPABILITY (got: ${stderrOutput})`
+    !cliRes.spawnFailed,
+    `verify-curriculum CLI launch failed: ${cliRes.diagnosticSummary}`
+  );
+  assert(
+    !cliRes.ok && cliRes.status !== 0,
+    `verify-curriculum CLI MUST exit non-zero on invalid language fixture: ${cliRes.diagnosticSummary}`
+  );
+  assert(
+    cliRes.stderr.includes('UNSUPPORTED_CAPABILITY'),
+    `CLI diagnostic must mention UNSUPPORTED_CAPABILITY (${cliRes.diagnosticSummary})`
   );
 
   // Normal CLI run succeeds cleanly after fixture removal
-  const okOutput = execFileSync('npx', ['tsx', 'scripts/verify-curriculum.ts'], {
-    cwd: ROOT_DIR,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  assert(okOutput.includes('[AlifCurriculum][verify] OK'), 'Normal pre-build verification must succeed');
+  const okRes = runVerifyCurriculumCli([], ROOT_DIR);
+  assert(!okRes.spawnFailed && okRes.ok, `Normal pre-build verification failed: ${okRes.diagnosticSummary}`);
+  assert(okRes.stdout.includes('[AlifCurriculum][verify] OK'), 'Normal pre-build verification must succeed');
   assertEqual(fetchCalls, 0, 'Zero network requests must occur during schema test suite');
 });
 

@@ -15,10 +15,14 @@ import type { AppSection, GameId } from '../HomeView';
 import { useCurriculum } from '../../curriculum/CurriculumContext';
 import { resolveAlphabetConfig } from '../../curriculum/activityConfig';
 import {
+  GAME_TO_ACTIVITY_ID,
+  SECTION_TO_ACTIVITY_ID,
+  inferActivityIdForLegacyView,
   resolveCurriculumNavEntries,
   type ResolvedNavThemeEntry,
 } from '../../curriculum/navigationConfig';
 import type {
+  ActivityInstanceId,
   ThemeIconId,
   ThemeTone,
   ValidatedCurriculum,
@@ -161,6 +165,8 @@ export interface PedagogicalNavItem {
   kind: 'section' | 'game' | 'activity';
   targetSection?: AppSection;
   targetGame?: GameId;
+  targetActivityId?: ActivityInstanceId;
+  targetDifficultyId?: string;
   targetChapter?: number | 'all';
   label: string;
   dockLabel: string;
@@ -183,6 +189,8 @@ function toNavItem(entry: ResolvedNavThemeEntry): PedagogicalNavItem {
     kind: entry.kind,
     targetSection: entry.targetSection,
     targetGame: entry.targetGame,
+    targetActivityId: entry.targetActivityId,
+    targetDifficultyId: entry.targetDifficultyId,
     targetChapter: entry.targetChapter,
     label: entry.label,
     dockLabel: entry.dockLabel,
@@ -215,14 +223,36 @@ export function isPedagogicalNavItemActive(
   item: PedagogicalNavItem,
   activeSection: AppSection,
   activeGame: GameId | null,
-  allItems?: readonly PedagogicalNavItem[]
+  allItems?: readonly PedagogicalNavItem[],
+  activeActivityId?: ActivityInstanceId | null
 ): boolean {
-  if (item.kind === 'game') {
-    return activeGame === item.targetGame;
+  const effectiveActivityId =
+    activeActivityId ?? inferActivityIdForLegacyView(activeSection, activeGame);
+
+  if (item.kind === 'activity') {
+    if (activeGame === null && activeSection === 'home') return false;
+    return Boolean(item.targetActivityId && effectiveActivityId === item.targetActivityId);
   }
+
+  if (item.kind === 'game') {
+    if (!item.targetGame || activeGame !== item.targetGame) return false;
+    if (activeActivityId) {
+      return activeActivityId === GAME_TO_ACTIVITY_ID[item.targetGame];
+    }
+    return true;
+  }
+
   if (item.targetSection === 'games') {
     if (activeSection !== 'games') return false;
-    if (activeGame === null) return true;
+    if (activeGame === null && !activeActivityId) return true;
+    if (activeActivityId && allItems) {
+      const pinnedActivities = new Set(
+        allItems
+          .filter((entry) => entry.kind === 'activity' && entry.targetActivityId)
+          .map((entry) => entry.targetActivityId!)
+      );
+      if (pinnedActivities.has(activeActivityId)) return false;
+    }
     const pinnedGames = allItems
       ? new Set(
           allItems
@@ -230,9 +260,22 @@ export function isPedagogicalNavItemActive(
             .map((entry) => entry.targetGame!)
         )
       : new Set<GameId>(['letter-hunt', 'calligraphy']);
-    return !pinnedGames.has(activeGame);
+    return activeGame !== null ? !pinnedGames.has(activeGame) : false;
   }
-  return activeGame === null && activeSection === item.targetSection;
+
+  if (activeGame !== null || activeSection !== item.targetSection) {
+    return false;
+  }
+  if (activeActivityId && item.targetSection) {
+    const legacyActId = SECTION_TO_ACTIVITY_ID[item.targetSection];
+    if (legacyActId && activeActivityId !== legacyActId) {
+      return false;
+    }
+    if (!legacyActId) {
+      return false;
+    }
+  }
+  return true;
 }
 
 function getCardGridClass(count: number): string {
@@ -255,10 +298,15 @@ interface BottomPedagogicalNavProps {
   variant: 'cards' | 'dock';
   activeSection: AppSection;
   activeGame: GameId | null;
+  activeActivityId?: ActivityInstanceId | null;
   onNavigate: (section: AppSection) => void;
   onStartGame: (
     game: GameId,
     options?: { letterId?: string; chapter?: number | 'all' }
+  ) => void;
+  onStartActivity?: (
+    activityId: ActivityInstanceId,
+    options?: { difficultyId?: string; chapter?: number | 'all'; letterId?: string }
   ) => void;
 }
 
@@ -266,8 +314,10 @@ export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
   variant,
   activeSection,
   activeGame,
+  activeActivityId = null,
   onNavigate,
   onStartGame,
+  onStartActivity,
 }) => {
   const { activeCurriculum } = useCurriculum();
   const activeAlphabetCount = useMemo(
@@ -282,6 +332,15 @@ export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
   );
 
   const handleSelect = (item: PedagogicalNavItem) => {
+    if (item.kind === 'activity' && item.targetActivityId) {
+      if (onStartActivity) {
+        onStartActivity(item.targetActivityId, {
+          ...(item.targetDifficultyId !== undefined ? { difficultyId: item.targetDifficultyId } : {}),
+          ...(item.targetChapter !== undefined ? { chapter: item.targetChapter } : {}),
+        });
+      }
+      return;
+    }
     if (item.kind === 'game' && item.targetGame) {
       onStartGame(
         item.targetGame,
@@ -302,7 +361,8 @@ export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
               item,
               activeSection,
               activeGame,
-              items
+              items,
+              activeActivityId
             );
             return (
               <button
@@ -344,7 +404,8 @@ export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
             item,
             activeSection,
             activeGame,
-            items
+            items,
+            activeActivityId
           );
           return (
             <button

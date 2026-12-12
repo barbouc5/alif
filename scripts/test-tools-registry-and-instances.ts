@@ -14,10 +14,10 @@
  * Run with: npx tsx scripts/test-tools-registry-and-instances.ts
  */
 
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { runVerifyCurriculumCli, type TsxCliRunResult } from './cliTestRunner';
 import raw1pCurriculum from '../src/curriculum/levels/1p/curriculum.json';
 import raw2pCurriculum from '../src/curriculum/levels/2p/curriculum.json';
 import multiInstanceFixture from './fixtures/multi-instance-curriculum.fixture.json';
@@ -121,22 +121,8 @@ function cloneJson<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
-function runVerifyCli(args: string[]): { ok: boolean; stdout: string; stderr: string } {
-  try {
-    const stdout = execFileSync(
-      'npx',
-      ['tsx', path.join(ROOT_DIR, 'scripts/verify-curriculum.ts'), ...args],
-      { cwd: ROOT_DIR, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
-    );
-    return { ok: true, stdout, stderr: '' };
-  } catch (err: unknown) {
-    const e = err as { stdout?: Buffer | string; stderr?: Buffer | string };
-    return {
-      ok: false,
-      stdout: e.stdout ? String(e.stdout) : '',
-      stderr: e.stderr ? String(e.stderr) : '',
-    };
-  }
+function runVerifyCli(args: string[]): TsxCliRunResult {
+  return runVerifyCurriculumCli(args, ROOT_DIR);
 }
 
 function withTempLevelsDir(fn: (tmpDir: string) => void): void {
@@ -626,7 +612,14 @@ test('19. Pre-build verify-curriculum CLI passes on valid multi-instance dir & b
     writeLevelFile(tmpDir, '3p', multiInstanceFixture);
 
     const okCli = runVerifyCli(['--levels-dir', tmpDir]);
-    assert(okCli.ok, `Expected CLI PASS on multi-instance fixture, got stderr:\n${okCli.stderr}`);
+    assert(
+      !okCli.spawnFailed,
+      `CLI process launch failure on valid multi-instance fixture: ${okCli.diagnosticSummary}`
+    );
+    assert(
+      okCli.ok,
+      `Expected CLI PASS on multi-instance fixture, got: ${okCli.diagnosticSummary}`
+    );
     assert(okCli.stdout.includes('[1P, 3P]'), `Expected [1P, 3P] in CLI output: ${okCli.stdout}`);
 
     // Now break bounds on numbers-advanced (max: 150 > 100)
@@ -636,11 +629,18 @@ test('19. Pre-build verify-curriculum CLI passes on valid multi-instance dir & b
     writeLevelFile(tmpDir, '3p', badNum);
 
     const failBounds = runVerifyCli(['--levels-dir', tmpDir]);
-    assert(!failBounds.ok, 'CLI must block invalid bounds on custom number-explorer instance');
+    assert(
+      !failBounds.spawnFailed,
+      `CLI process launch failure on invalid bounds test: ${failBounds.diagnosticSummary}`
+    );
+    assert(
+      !failBounds.ok && failBounds.status !== 0,
+      `CLI must block invalid bounds on custom number-explorer instance: ${failBounds.diagnosticSummary}`
+    );
     assert(
       failBounds.stderr.includes('ENGINE_RANGE_UNSUPPORTED') &&
         failBounds.stderr.includes('numbers-advanced'),
-      `Expected ENGINE_RANGE_UNSUPPORTED for numbers-advanced in stderr:\n${failBounds.stderr}`
+      `Expected ENGINE_RANGE_UNSUPPORTED for numbers-advanced in diagnostic: ${failBounds.diagnosticSummary}`
     );
   });
 });

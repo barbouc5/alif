@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import {
+  Calculator,
   Gamepad2,
   Gem,
   Mic,
@@ -31,6 +32,9 @@ import {
   getEnabledImplementedActivityIds,
   resolveCurriculumNavEntries,
 } from '../curriculum/navigationConfig';
+import { resolveNumbersInstanceConfig } from '../curriculum/numbersConfig';
+import { normalizeActivityToolBinding } from '../curriculum/toolRegistry';
+import type { ActivityInstanceId } from '../curriculum/types';
 
 interface MiniGamesHubProps {
   onStartGame: (
@@ -38,15 +42,22 @@ interface MiniGamesHubProps {
     options?: { letterId?: string; chapter?: number | 'all' }
   ) => void;
   onNavigate?: (section: AppSection) => void;
+  onStartActivity?: (
+    activityId: ActivityInstanceId,
+    options?: { difficultyId?: string; chapter?: number | 'all'; letterId?: string }
+  ) => void;
 }
 
 interface HubCard {
   key: string;
-  kind: 'game' | 'section';
+  kind: 'game' | 'section' | 'activity';
   gameId?: GameId;
   sectionId?: AppSection;
+  activityId?: ActivityInstanceId;
   title: string;
   shortTag: string;
+  rangeBadge?: string;
+  arabicBadge?: string;
   imageSrc?: string;
   buttonLabel?: string;
   options?: { letterId?: string; chapter?: number | 'all' };
@@ -55,8 +66,9 @@ interface HubCard {
 export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
   onStartGame,
   onNavigate,
+  onStartActivity,
 }) => {
-  const { activeCurriculum, activeLanguage } = useCurriculum();
+  const { activeCurriculum, activeLanguage, activeResources } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
   const writingDir = activeLanguage.writingDirection;
@@ -65,12 +77,12 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
     const enabledIds = getEnabledImplementedActivityIds(activeCurriculum);
     const alphabetConfig = resolveAlphabetConfig(activeCurriculum);
     const letterHuntConfig = resolveLetterHuntConfig(activeCurriculum);
-    const wordBuilderConfig = resolveWordBuilderConfig(activeCurriculum);
+    const wordBuilderConfig = resolveWordBuilderConfig(activeCurriculum, activeResources);
     const calligraphyConfig = resolveCalligraphyConfig(activeCurriculum);
-    const memoryConfig = resolveMemoryConfig(activeCurriculum);
+    const memoryConfig = resolveMemoryConfig(activeCurriculum, activeResources);
     const alphabetOrderConfig = resolveAlphabetOrderConfig(activeCurriculum);
-    const drawMissingConfig = resolveDrawMissingLetterConfig(activeCurriculum);
-    const treasureConfig = resolveTreasureChestConfig(activeCurriculum);
+    const drawMissingConfig = resolveDrawMissingLetterConfig(activeCurriculum, activeResources);
+    const treasureConfig = resolveTreasureChestConfig(activeCurriculum, activeResources);
     const drawAnimalsConfig = resolveDrawAnimalsConfig(activeCurriculum);
     const vocalConfig = resolveVocalConfig(activeCurriculum);
 
@@ -177,20 +189,67 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
       });
     }
 
+    const dockEntries = resolveCurriculumNavEntries(
+      activeCurriculum,
+      alphabetConfig.letters.length,
+      'dock'
+    );
+    const dockSections = new Set(
+      dockEntries
+        .filter((entry) => entry.kind === 'section' && entry.targetSection)
+        .map((entry) => entry.targetSection!)
+    );
+    const dockActivityIds = new Set<string>(
+      dockEntries
+        .filter((entry) => entry.kind === 'activity' && entry.targetActivityId)
+        .map((entry) => entry.targetActivityId!)
+    );
+    if (dockSections.has('draw')) dockActivityIds.add('draw-animals');
+    if (dockSections.has('vocal')) dockActivityIds.add('vocal');
+    if (dockSections.has('numbers')) dockActivityIds.add('numbers');
+
+    const enabledNumberInstances = activeCurriculum.activities.filter((act) => {
+      if (!act.enabled) return false;
+      const binding = normalizeActivityToolBinding(act);
+      return binding.valid && binding.toolId === 'number-explorer';
+    });
+
+    if (
+      enabledNumberInstances.length > 1 ||
+      (enabledNumberInstances.length === 1 &&
+        !dockActivityIds.has(enabledNumberInstances[0].id) &&
+        (onStartActivity || onNavigate))
+    ) {
+      for (const numAct of enabledNumberInstances) {
+        const resolvedNum = resolveNumbersInstanceConfig(activeCurriculum, numAct.id);
+        if (!resolvedNum.ok) continue;
+        const primaryDiff =
+          resolvedNum.config.difficulties.find(
+            (d) => d.id === resolvedNum.config.defaultDifficultyId
+          ) ?? resolvedNum.config.difficulties[0];
+        const rangeSummary = primaryDiff
+          ? `${primaryDiff.min}–${primaryDiff.max}`
+          : '';
+        const defaultTag = primaryDiff
+          ? `${primaryDiff.rangeLabelFr} · ${primaryDiff.choicesCount} choix`
+          : 'Explorer les nombres';
+        result.push({
+          key: `activity:${numAct.id}`,
+          kind: 'activity',
+          activityId: numAct.id,
+          title: resolvedNum.config.labelFr,
+          shortTag: readTag(numAct.id, defaultTag),
+          rangeBadge: rangeSummary,
+          arabicBadge: resolvedNum.config.labelAr || 'الأَرْقَام',
+          buttonLabel: 'Explorer',
+        });
+      }
+    }
+
     // Surface any enabled workshop sections (e.g. draw-animals, vocal) that are not pinned
     // directly in the active curriculum's bottom dock so every enabled activity remains reachable.
-    if (onNavigate) {
-      const dockSections = new Set(
-        resolveCurriculumNavEntries(
-          activeCurriculum,
-          alphabetConfig.letters.length,
-          'dock'
-        )
-          .filter((entry) => entry.kind === 'section' && entry.targetSection)
-          .map((entry) => entry.targetSection!)
-      );
-
-      if (enabledIds.has('draw-animals') && !dockSections.has('draw')) {
+    if (onNavigate || onStartActivity) {
+      if (enabledIds.has('draw-animals') && !dockActivityIds.has('draw-animals')) {
         result.push({
           key: 'section-draw',
           kind: 'section',
@@ -201,7 +260,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
         });
       }
 
-      if (enabledIds.has('vocal') && !dockSections.has('vocal')) {
+      if (enabledIds.has('vocal') && !dockActivityIds.has('vocal')) {
         result.push({
           key: 'section-vocal',
           kind: 'section',
@@ -214,9 +273,17 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
     }
 
     return result;
-  }, [activeCurriculum, onNavigate]);
+  }, [activeCurriculum, activeResources, onNavigate, onStartActivity]);
 
   const handleOpenCard = (card: HubCard) => {
+    if (card.kind === 'activity' && card.activityId) {
+      if (onStartActivity) {
+        onStartActivity(card.activityId);
+      } else if (card.sectionId && onNavigate) {
+        onNavigate(card.sectionId);
+      }
+      return;
+    }
     if (card.kind === 'section' && card.sectionId && onNavigate) {
       onNavigate(card.sectionId);
       return;
@@ -283,6 +350,22 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
                       </div>
                       <span className="text-[11px] font-bold text-[#B91C1C]">Écoute & voix</span>
                     </div>
+                  ) : game.kind === 'activity' && game.activityId ? (
+                    <div className="flex flex-col items-center gap-1.5 text-[#B45309]">
+                      <div className="px-3.5 py-1.5 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] flex items-center gap-2">
+                        <Calculator className="w-5 h-5 text-[#D97706]" />
+                        {game.rangeBadge && (
+                          <span dir="ltr" className="text-base font-extrabold text-[#92400E] tabular-nums">
+                            {game.rangeBadge}
+                          </span>
+                        )}
+                      </div>
+                      {game.arabicBadge && (
+                        <span dir={readingDir} className={`${fontClass} text-lg font-bold text-[#0F172A]`}>
+                          {game.arabicBadge}
+                        </span>
+                      )}
+                    </div>
                   ) : (
                     <div className="flex items-center gap-3">
                       <div
@@ -327,6 +410,8 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
                     <Palette className="w-4 h-4 shrink-0" />
                   ) : game.sectionId === 'vocal' ? (
                     <Mic className="w-4 h-4 shrink-0" />
+                  ) : game.kind === 'activity' ? (
+                    <Calculator className="w-4 h-4 shrink-0" />
                   ) : (
                     <Play className="w-4 h-4 shrink-0" />
                   )}

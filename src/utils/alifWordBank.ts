@@ -11,7 +11,11 @@ import {
   type AnimalShapeKey,
 } from '../data/animalDrawingBank.ts';
 import { SLATE_WORDS_BANK } from '../data/wordSlateBank.ts';
-import { type AudioManifest, resolveArabicCanonicalKey } from './audioInventory.ts';
+import {
+  type AudioManifest,
+  resolveArabicCanonicalKey,
+  resolveManifestEntryPath,
+} from './audioInventory.ts';
 import {
   type ArabicGraphemePart,
   buildMissingLetterGap,
@@ -338,7 +342,7 @@ export function getLocalMp3WordsForLetter(
     if (manifest) {
       const audioKey = resolveArabicCanonicalKey(item.arabicWord, 'word');
       const entry = manifest.entries[audioKey];
-      if (!entry || !entry.file) {
+      if (!resolveManifestEntryPath(entry)) {
         continue;
       }
     }
@@ -393,7 +397,7 @@ export function getAllVerifiedLocalWords(manifest: AudioManifest | null): AlifWo
     if (manifest) {
       const audioKey = resolveArabicCanonicalKey(item.arabicWord, 'word');
       const mEntry = manifest.entries[audioKey];
-      if (!mEntry || !mEntry.file) continue;
+      if (!resolveManifestEntryPath(mEntry)) continue;
     }
     entries.push({
       id: `mp3:all:${stripArabicDiacritics(item.arabicWord)}`,

@@ -84,6 +84,7 @@ export interface ResolvedNumbersActivityConfig {
   readonly enabled: boolean;
   readonly labelFr: string;
   readonly labelAr: string;
+  readonly descriptionFr?: string;
   readonly title: string;
   readonly continuousCycles: boolean;
   readonly defaultDifficultyId: string;
@@ -482,6 +483,7 @@ function buildResolvedNumbersConfigFromActivity(
 
   const labelFr = activity.labelFr;
   const labelAr = activity.labelAr ?? '';
+  const descriptionFr = readNonEmptyStringParam(activity.params, 'descriptionFr');
   const title = labelAr ? `${labelFr} — ${labelAr}` : labelFr;
   const continuousCycles =
     typeof activity.params?.continuousCycles === 'boolean'
@@ -507,6 +509,7 @@ function buildResolvedNumbersConfigFromActivity(
     enabled: activity.enabled,
     labelFr,
     labelAr,
+    ...(descriptionFr ? { descriptionFr } : {}),
     title,
     continuousCycles,
     defaultDifficultyId,

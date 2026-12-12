@@ -80,7 +80,9 @@ async function runSuite() {
     const resources2p = resolveCurriculumResources(res2p.curriculum!, mergedManifest);
 
     assert.strictEqual(resources2p.hasDeclaredPacks, true);
-    assert.strictEqual(resources2p.completeStaticWords.length, 121);
+    assert.strictEqual(resources2p.completePackWords.length, 21);
+    assert.strictEqual(resources2p.incompletePackWords.length, 20);
+    assert.strictEqual(resources2p.completeStaticWords.length, 142);
   });
 
   // Scenario 3: Visible & measurable differences between 1P and 2P across activities
@@ -101,11 +103,22 @@ async function runSuite() {
     assert.strictEqual(pack.reusedSharedEntries.ids.length, 48);
   });
 
-  // Scenario 5: Incomplete P1 items strictly rejected offline
+  // Scenario 5: Incomplete P1 items strictly rejected offline & historical baseline preserved when baseManifest=null
   await test('5. Incomplete P1 items lacking audio/visual are strictly rejected from audio-mandatory offline pools', () => {
     const res2p = validateCurriculum(raw2p);
-    const resources2p = resolveCurriculumResources(res2p.curriculum!, null);
-    assert.strictEqual(resources2p.incompletePackWords.length, 41);
+    const resources2pPartial = resolveCurriculumResources(res2p.curriculum!, null);
+    assert.strictEqual(resources2pPartial.completePackWords.length, 21);
+    assert.strictEqual(resources2pPartial.incompletePackWords.length, 20);
+    assert.strictEqual(resources2pPartial.completeStaticWords.length, 142);
+
+    const resources2pNoExtraAudio = resolveCurriculumResources(res2p.curriculum!, null, {
+      packDataOverrides: {
+        'public/audio/p1-manifest.json': { version: 1, entries: {} },
+      },
+    });
+    assert.strictEqual(resources2pNoExtraAudio.completePackWords.length, 0);
+    assert.strictEqual(resources2pNoExtraAudio.incompletePackWords.length, 41);
+    assert.strictEqual(resources2pNoExtraAudio.completeStaticWords.length, 121);
   });
 
   // Scenario 6: Complete baseline items immediately selected & playable offline

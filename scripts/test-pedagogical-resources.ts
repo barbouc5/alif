@@ -19,9 +19,9 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { runVerifyCurriculumCli } from './cliTestRunner.ts';
 
 // Block any accidental network access during offline test execution
 let fetchCallCount = 0;
@@ -428,24 +428,12 @@ test('7. Real pre-build CLI rejects invalid externalized resource fixture with n
     'utf8'
   );
   try {
-    let failedAsExpected = false;
-    let stderrOutput = '';
-    try {
-      execFileSync(
-        'npx',
-        ['tsx', 'scripts/verify-curriculum.ts', '--resource-fixture', `alphabet=${tmpFile}`],
-        { cwd: ROOT_DIR, stdio: 'pipe', encoding: 'utf8' }
-      );
-    } catch (err) {
-      failedAsExpected = true;
-      const execErr = err as { stderr?: string; status?: number };
-      stderrOutput = execErr.stderr || '';
-      assert(execErr.status !== 0, 'CLI must exit with non-zero status');
-    }
-    assert(failedAsExpected, 'verify-curriculum CLI must fail on invalid resource fixture');
+    const cliRes = runVerifyCurriculumCli(['--resource-fixture', `alphabet=${tmpFile}`], ROOT_DIR);
+    assert(!cliRes.spawnFailed, `CLI process launch failed: ${cliRes.diagnosticSummary}`);
+    assert(!cliRes.ok && cliRes.status !== 0, `CLI must exit with non-zero status: ${cliRes.diagnosticSummary}`);
     assert(
-      stderrOutput.includes('[AlifResources][verify]'),
-      `CLI stderr must report [AlifResources][verify], got: ${stderrOutput}`
+      cliRes.stderr.includes('[AlifResources][verify]'),
+      `CLI stderr must report [AlifResources][verify], got: ${cliRes.diagnosticSummary}`
     );
   } finally {
     if (fs.existsSync(tmpFile)) {

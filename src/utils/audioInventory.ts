@@ -25,9 +25,23 @@ export interface AudioManifestEntry {
   type: AudioItemType;
   text: string;
   voice: string;
-  file: string;
-  hash: string;
-  bytes: number;
+  file?: string;
+  path?: string;
+  hash?: string;
+  bytes?: number;
+}
+
+export function resolveManifestEntryPath(
+  entry: Pick<AudioManifestEntry, 'file' | 'path'> | null | undefined
+): string | null {
+  if (!entry || typeof entry !== 'object') return null;
+  const raw =
+    typeof entry.file === 'string' && entry.file.trim().length > 0
+      ? entry.file.trim()
+      : typeof entry.path === 'string' && entry.path.trim().length > 0
+        ? entry.path.trim()
+        : '';
+  return raw.length > 0 ? raw : null;
 }
 
 export interface AudioManifest {

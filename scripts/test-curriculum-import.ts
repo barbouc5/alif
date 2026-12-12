@@ -10,12 +10,12 @@
  * Run with: npx tsx scripts/test-curriculum-import.ts
  */
 
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { runVerifyCurriculumCli, type TsxCliRunResult } from './cliTestRunner.ts';
 
 // Block any accidental network call during offline qualification
 let fetchCallCount = 0;
@@ -66,8 +66,6 @@ import { ARABIC_NUMBERS_CATALOG } from '../src/data/arabicNumbersCurriculum.ts';
 import raw1pCurriculum from '../src/curriculum/levels/1p/curriculum.json';
 
 const ROOT_DIR = path.resolve(process.cwd());
-const TSX_CLI = path.resolve(ROOT_DIR, 'node_modules', 'tsx', 'dist', 'cli.mjs');
-const VERIFY_SCRIPT = path.resolve(ROOT_DIR, 'scripts', 'verify-curriculum.ts');
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) {
@@ -108,23 +106,8 @@ function writeLevelFile(levelsDir: string, dirName: string, payload: unknown): s
   return filePath;
 }
 
-function runVerifyCli(args: string[]): { ok: boolean; stdout: string; stderr: string; status: number } {
-  try {
-    const stdout = execFileSync(process.execPath, [TSX_CLI, VERIFY_SCRIPT, ...args], {
-      cwd: ROOT_DIR,
-      stdio: 'pipe',
-      encoding: 'utf8',
-    });
-    return { ok: true, stdout, stderr: '', status: 0 };
-  } catch (err) {
-    const e = err as { stdout?: string; stderr?: string; status?: number };
-    return {
-      ok: false,
-      stdout: e.stdout ?? '',
-      stderr: e.stderr ?? '',
-      status: e.status ?? 1,
-    };
-  }
+function runVerifyCli(args: string[]): TsxCliRunResult {
+  return runVerifyCurriculumCli(args, ROOT_DIR);
 }
 
 function buildValidTemp2pFixture(): Record<string, unknown> {
@@ -223,33 +206,55 @@ test('1. Registry uses automatic discovery (zero manual JSON imports) and discov
     'curriculumRegistry.ts must use discoverDefaultCurricula()'
   );
 
+  const raw1pMeta = (raw1pCurriculum as { metadata: Record<string, unknown> }).metadata;
+  const raw2pDisk = JSON.parse(
+    fs.readFileSync(path.resolve(ROOT_DIR, 'src/curriculum/levels/2p/curriculum.json'), 'utf8')
+  ) as { metadata: Record<string, unknown>; activities: unknown[] };
+  const raw2pMeta = raw2pDisk.metadata;
+
   assertEqual(DEFAULT_CURRICULUM_DISCOVERY.issues.length, 0, '0 discovery issues in production');
   assertEqual(Object.keys(DEFAULT_CURRICULUM_SOURCES), ['1P', '2P'], '1P and 2P discovered in production');
   assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records.length, 2, '2 discovered records');
-  assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records[0].levelId, '1P', 'discovered levelId=1P');
-  assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records[0].programId, 'alif-1p', 'discovered programId 1P');
-  assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records[0].version, '1.0.0', 'discovered version 1P');
-  assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records[1].levelId, '2P', 'discovered levelId=2P');
-  assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records[1].programId, 'alif-2p', 'discovered programId 2P');
-  assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records[1].version, '1.0.0', 'discovered version 2P');
 
-  // Verify no fake 3P..8P directory exists in production src/curriculum/levels
+  // Verify discovered records faithfully reflect declared JSON metadata & uniqueness
+  assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records[0].levelId, raw1pMeta.id, 'discovered levelId=1P');
+  assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records[0].programId, raw1pMeta.programId, 'discovered programId 1P matches JSON');
+  assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records[0].version, raw1pMeta.version, 'discovered version 1P matches JSON');
+  assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records[1].levelId, raw2pMeta.id, 'discovered levelId=2P');
+  assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records[1].programId, raw2pMeta.programId, 'discovered programId 2P matches JSON');
+  assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records[1].version, raw2pMeta.version, 'discovered version 2P matches JSON');
+  assert(
+    new Set(DEFAULT_CURRICULUM_DISCOVERY.records.map((r) => r.levelId)).size ===
+      DEFAULT_CURRICULUM_DISCOVERY.records.length,
+    'Discovered levelIds must be unique'
+  );
+  assert(
+    new Set(DEFAULT_CURRICULUM_DISCOVERY.records.map((r) => r.programId)).size ===
+      DEFAULT_CURRICULUM_DISCOVERY.records.length,
+    'Discovered programIds must be unique'
+  );
+
+  // Verify no fake 3P..8P directory exists in production src/curriculum/levels and folder names match metadata.id
   const prodDirs = fs
     .readdirSync(path.resolve(ROOT_DIR, 'src/curriculum/levels'), { withFileTypes: true })
     .filter((d) => d.isDirectory())
     .map((d) => d.name)
     .sort();
   assertEqual(prodDirs, ['1p', '2p'], 'Production src/curriculum/levels contains ONLY 1p and 2p');
+  assertEqual('1p'.toUpperCase(), raw1pMeta.id, '1p directory matches metadata.id');
+  assertEqual('2p'.toUpperCase(), raw2pMeta.id, '2p directory matches metadata.id');
 
   const active1p = curriculumManager.getActiveCurriculum();
   assertEqual(active1p.metadata.id, '1P', 'Active default curriculum is 1P');
-  assertEqual(active1p.metadata.languageId, 'ar', '1P languageId is ar');
+  assertEqual(active1p.metadata.programId, raw1pMeta.programId, 'Resolved 1P programId matches JSON');
+  assertEqual(active1p.metadata.languageId, raw1pMeta.languageId, '1P languageId matches JSON');
   assertEqual(active1p.activities.length, 11, '1P keeps all 11 activities');
 
   const active2p = curriculumManager.resolveCurriculum('2P').curriculum;
   assertEqual(active2p.metadata.id, '2P', 'Resolved 2P curriculum is 2P');
-  assertEqual(active2p.metadata.languageId, 'ar', '2P languageId is ar');
-  assertEqual(active2p.activities.length, 11, '2P declares all 11 activities');
+  assertEqual(active2p.metadata.programId, raw2pMeta.programId, 'Resolved 2P programId matches JSON');
+  assertEqual(active2p.metadata.languageId, raw2pMeta.languageId, '2P languageId matches JSON');
+  assertEqual(active2p.activities.length, raw2pDisk.activities.length, '2P activity count matches JSON');
 });
 
 test('2. Auto-discovery of a temporary 2P program works without touching TypeScript (Windows & Linux paths)', () => {
@@ -434,14 +439,17 @@ test('6. Rejects unsupported active activities, unavailable engines, and uncover
     'Must reject enabled activity whose engine is unavailable'
   );
 
-  // 6c. Uncovered numeric range (e.g. 0..30) rejected by validator & pre-build CLI
+  // 6c. Dynamic numbers engine capability [0..100]: accepts 0..30 and 0..100,
+  // rejects 0..101 (ENGINE_RANGE_UNSUPPORTED) and incoherent bounds (min > max -> INVALID_BOUNDS)
   withTempLevelsDir((tmpDir) => {
     writeLevelFile(tmpDir, '1p', raw1pCurriculum);
-    const badNum2p = buildValidTemp2pFixture();
-    const numAct = (badNum2p.activities as Array<Record<string, unknown>>).find(
+
+    // 6c.1 Accepts 0..30 (supported since ALIF-CURRICULUM-13)
+    const num30 = buildValidTemp2pFixture();
+    const numAct30 = (num30.activities as Array<Record<string, unknown>>).find(
       (a) => a.id === 'numbers'
     )!;
-    numAct.difficulties = [
+    numAct30.difficulties = [
       {
         id: 'level-30',
         labelFr: 'Nombres de 0 à 30',
@@ -449,24 +457,107 @@ test('6. Rejects unsupported active activities, unavailable engines, and uncover
         params: { min: 0, max: 30, choicesCount: 3 },
       },
     ];
-    numAct.defaultDifficultyId = 'level-30';
-    writeLevelFile(tmpDir, '2p', badNum2p);
+    numAct30.defaultDifficultyId = 'level-30';
+    writeLevelFile(tmpDir, '2p', num30);
 
-    const parsed2p = validateCurriculum(badNum2p);
-    assert(parsed2p.valid, 'Schema valid before engine range check');
-    const numCheck = validateNumbersActivityConfig(
-      parsed2p.curriculum.activities.find((a) => a.id === 'numbers')
+    const parsed30 = validateCurriculum(num30);
+    assert(parsed30.valid, '0..30 schema valid');
+    const check30 = validateNumbersActivityConfig(
+      parsed30.curriculum.activities.find((a) => a.id === 'numbers')
+    );
+    assert(check30.valid, `Range 0..30 must be accepted: ${JSON.stringify(check30.issues)}`);
+    const cli30 = runVerifyCli(['--levels-dir', tmpDir]);
+    assert(!cli30.spawnFailed && cli30.ok, `CLI must accept 0..30: ${cli30.diagnosticSummary}`);
+
+    // 6c.2 Accepts upper engine boundary 0..100
+    const num100 = buildValidTemp2pFixture();
+    const numAct100 = (num100.activities as Array<Record<string, unknown>>).find(
+      (a) => a.id === 'numbers'
+    )!;
+    numAct100.difficulties = [
+      {
+        id: 'level-100',
+        labelFr: 'Nombres de 0 à 100',
+        shortLabel: '0–100',
+        params: { min: 0, max: 100, choicesCount: 4 },
+      },
+    ];
+    numAct100.defaultDifficultyId = 'level-100';
+    writeLevelFile(tmpDir, '2p', num100);
+
+    const parsed100 = validateCurriculum(num100);
+    assert(parsed100.valid, '0..100 schema valid');
+    const check100 = validateNumbersActivityConfig(
+      parsed100.curriculum.activities.find((a) => a.id === 'numbers')
+    );
+    assert(check100.valid, `Range 0..100 must be accepted: ${JSON.stringify(check100.issues)}`);
+    const cli100 = runVerifyCli(['--levels-dir', tmpDir]);
+    assert(!cli100.spawnFailed && cli100.ok, `CLI must accept 0..100: ${cli100.diagnosticSummary}`);
+
+    // 6c.3 Rejects 0..101 (exceeds real engine max=100)
+    const badNum101 = buildValidTemp2pFixture();
+    const numAct101 = (badNum101.activities as Array<Record<string, unknown>>).find(
+      (a) => a.id === 'numbers'
+    )!;
+    numAct101.difficulties = [
+      {
+        id: 'level-101',
+        labelFr: 'Nombres de 0 à 101',
+        shortLabel: '0–101',
+        params: { min: 0, max: 101, choicesCount: 3 },
+      },
+    ];
+    numAct101.defaultDifficultyId = 'level-101';
+    writeLevelFile(tmpDir, '2p', badNum101);
+
+    const parsed101 = validateCurriculum(badNum101);
+    assert(parsed101.valid, 'Schema valid before engine range check for 0..101');
+    const numCheck101 = validateNumbersActivityConfig(
+      parsed101.curriculum.activities.find((a) => a.id === 'numbers')
     );
     assert(
-      !numCheck.valid && numCheck.issues.some((i) => i.code === 'ENGINE_RANGE_UNSUPPORTED'),
-      'Must reject uncovered numeric range 0..30'
+      !numCheck101.valid && numCheck101.issues.some((i) => i.code === 'ENGINE_RANGE_UNSUPPORTED'),
+      'Must reject uncovered numeric range 0..101'
+    );
+    const cli101 = runVerifyCli(['--levels-dir', tmpDir]);
+    assert(!cli101.spawnFailed, `CLI spawn failed: ${cli101.diagnosticSummary}`);
+    assert(!cli101.ok && cli101.status !== 0, 'CLI must block build on uncovered numeric range 0..101');
+    assert(
+      cli101.stderr.includes('ENGINE_RANGE_UNSUPPORTED'),
+      `Expected ENGINE_RANGE_UNSUPPORTED in stderr: ${cli101.diagnosticSummary}`
     );
 
-    const cliRes = runVerifyCli(['--levels-dir', tmpDir]);
-    assert(!cliRes.ok, 'CLI must block build on uncovered numeric range 0..30');
+    // 6c.4 Rejects incoherent bounds (min > max)
+    const badIncoherent = buildValidTemp2pFixture();
+    const numActBadBounds = (badIncoherent.activities as Array<Record<string, unknown>>).find(
+      (a) => a.id === 'numbers'
+    )!;
+    numActBadBounds.difficulties = [
+      {
+        id: 'inverted-range',
+        labelFr: 'Bornes inversées',
+        shortLabel: '20–10',
+        params: { min: 20, max: 10, choicesCount: 3 },
+      },
+    ];
+    numActBadBounds.defaultDifficultyId = 'inverted-range';
+    writeLevelFile(tmpDir, '2p', badIncoherent);
+
+    const parsedIncoherent = validateCurriculum(badIncoherent);
+    assert(parsedIncoherent.valid, 'Schema valid before bounds coherence check');
+    const numCheckIncoherent = validateNumbersActivityConfig(
+      parsedIncoherent.curriculum.activities.find((a) => a.id === 'numbers')
+    );
     assert(
-      cliRes.stderr.includes('ENGINE_RANGE_UNSUPPORTED'),
-      `Expected ENGINE_RANGE_UNSUPPORTED in stderr: ${cliRes.stderr}`
+      !numCheckIncoherent.valid && numCheckIncoherent.issues.some((i) => i.code === 'INVALID_BOUNDS'),
+      'Must reject incoherent bounds min=20 > max=10'
+    );
+    const cliIncoherent = runVerifyCli(['--levels-dir', tmpDir]);
+    assert(!cliIncoherent.spawnFailed, `CLI spawn failed: ${cliIncoherent.diagnosticSummary}`);
+    assert(!cliIncoherent.ok && cliIncoherent.status !== 0, 'CLI must reject incoherent bounds');
+    assert(
+      cliIncoherent.stderr.includes('INVALID_BOUNDS'),
+      `Expected INVALID_BOUNDS in stderr: ${cliIncoherent.diagnosticSummary}`
     );
   });
 

@@ -4,6 +4,7 @@ import {
   AudioManifestEntry,
   normalizeAudioText,
   resolveArabicCanonicalKey,
+  resolveManifestEntryPath,
 } from './audioInventory';
 import {
   AudioCatalog,
@@ -213,7 +214,7 @@ export function findStaticAudioForWord(
   // 1. Exact canonical key
   const exactKey = resolveArabicCanonicalKey(cleanText, 'word');
   const exactEntry = manifest.entries[exactKey];
-  if (exactEntry && exactEntry.file) {
+  if (resolveManifestEntryPath(exactEntry)) {
     return {
       entry: exactEntry,
       canonicalWordText: exactEntry.text,
@@ -226,7 +227,7 @@ export function findStaticAudioForWord(
   if (withoutTrailingCase && withoutTrailingCase !== cleanText) {
     const trimmedKey = resolveArabicCanonicalKey(withoutTrailingCase, 'word');
     const trimmedEntry = manifest.entries[trimmedKey];
-    if (trimmedEntry && trimmedEntry.file) {
+    if (resolveManifestEntryPath(trimmedEntry)) {
       return {
         entry: trimmedEntry,
         canonicalWordText: trimmedEntry.text,
@@ -239,7 +240,7 @@ export function findStaticAudioForWord(
   const targetNoTail = withoutTrailingCase || cleanText;
 
   for (const [key, entry] of Object.entries(manifest.entries)) {
-    if (!key.startsWith('ar:word:') || !entry || !entry.file) continue;
+    if (!key.startsWith('ar:word:') || !resolveManifestEntryPath(entry)) continue;
     const entryNorm = normalizeAudioText(entry.text);
     const entryNoTail = entryNorm.replace(TRAILING_CASE_DIACRITIC_RE, '');
     if (entryNoTail === targetNoTail) {
@@ -256,7 +257,7 @@ export function findStaticAudioForWord(
     const targetStrippedBase = stripArabicDiacritics(cleanText);
     const baseMatches: Array<{ key: string; entry: AudioManifestEntry }> = [];
     for (const [key, entry] of Object.entries(manifest.entries)) {
-      if (!key.startsWith('ar:word:') || !entry || !entry.file) continue;
+      if (!key.startsWith('ar:word:') || !resolveManifestEntryPath(entry)) continue;
       if (stripArabicDiacritics(entry.text) === targetStrippedBase) {
         baseMatches.push({ key, entry });
       }

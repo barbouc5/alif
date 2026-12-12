@@ -11,6 +11,7 @@ import {
   buildFrenchAudioKey,
   normalizeAudioText,
   resolveArabicCanonicalKey,
+  resolveManifestEntryPath,
 } from './audioInventory';
 import { computeArabicConsonantSkeleton } from '../curriculum/languages/ar/arabicLanguageAdapter';
 
@@ -264,7 +265,7 @@ function mapManifestEntryToResource(entry: AudioManifestEntry): AudioResource {
     text: normalizeAudioText(entry.text),
     voiceId: hasKnownVoice ? rawVoice : UNKNOWN_VOICE_ID,
     voiceProvenance: hasKnownVoice ? 'known' : 'unknown',
-    path: entry.file,
+    path: resolveManifestEntryPath(entry) ?? '',
     sourceKind: 'static-manifest',
     bytes: typeof entry.bytes === 'number' && Number.isFinite(entry.bytes) ? entry.bytes : undefined,
   };

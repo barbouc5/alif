@@ -21,11 +21,14 @@ import { useCurriculum } from '../curriculum/CurriculumContext';
 import { getCachedDynamicAudio } from '../utils/dynamicCacheService';
 import { resolveWordAudio } from '../utils/resourceResolverService';
 import {
+  type ResolvedNumbersActivityConfig,
   type ResolvedNumbersDifficulty,
   resolveActiveNumbersDifficulty,
   resolveNumberAudioResource,
   resolveNumbersActivityConfig,
+  resolveNumbersInstanceConfig,
 } from '../curriculum/numbersConfig';
+import type { ActivityInstanceId } from '../curriculum/types';
 import {
   type NumberCycleState,
   buildNumberChoices,
@@ -83,21 +86,72 @@ function getChoiceGridClassName(optionCount: number): string {
   return 'w-full max-w-2xl grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4';
 }
 
-export const NumbersView: React.FC = () => {
+export interface NumbersViewProps {
+  activityId?: ActivityInstanceId;
+  initialDifficultyId?: string;
+  onBack?: () => void;
+}
+
+export const NumbersView: React.FC<NumbersViewProps> = ({
+  activityId,
+  initialDifficultyId,
+  onBack,
+}) => {
   const { progress, awardStars, incrementGamesPlayed, setNumbersLevel } = useProgress();
   const { activeCurriculum, activeLanguage } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
   const ttsLocale = activeLanguage.audio.ttsLocale;
 
-  const numbersConfig = useMemo(
-    () => resolveNumbersActivityConfig(activeCurriculum, getLoadedAudioCatalog()),
-    [activeCurriculum]
+  const instanceResolution = useMemo(
+    () =>
+      activityId
+        ? resolveNumbersInstanceConfig(activeCurriculum, activityId, getLoadedAudioCatalog())
+        : null,
+    [activeCurriculum, activityId]
   );
 
+  const fallbackNumbersConfig = useMemo(
+    () =>
+      activityId
+        ? null
+        : resolveNumbersActivityConfig(activeCurriculum, getLoadedAudioCatalog()),
+    [activeCurriculum, activityId]
+  );
+
+  const isInstanceUnavailable =
+    Boolean(activityId) &&
+    (!instanceResolution || !instanceResolution.ok || !instanceResolution.config.enabled);
+
+  const numbersConfig: ResolvedNumbersActivityConfig = useMemo(() => {
+    if (instanceResolution?.ok) {
+      return instanceResolution.config;
+    }
+    if (fallbackNumbersConfig) {
+      return fallbackNumbersConfig;
+    }
+    return resolveNumbersActivityConfig(activeCurriculum, getLoadedAudioCatalog());
+  }, [instanceResolution, fallbackNumbersConfig, activeCurriculum]);
+
+  const isLegacyNumbersInstance = numbersConfig.activityId === 'numbers';
+
+  const [localDifficultyId, setLocalDifficultyId] = useState<string | null>(() => {
+    if (
+      initialDifficultyId &&
+      numbersConfig.difficulties.some((d) => d.id === initialDifficultyId)
+    ) {
+      return initialDifficultyId;
+    }
+    return isLegacyNumbersInstance ? null : numbersConfig.defaultDifficultyId;
+  });
+
+  const requestedDifficultyId =
+    localDifficultyId ??
+    (isLegacyNumbersInstance ? progress.numbersLevel : numbersConfig.defaultDifficultyId);
+
   const difficultyResolution = useMemo(
-    () => resolveActiveNumbersDifficulty(numbersConfig, progress.numbersLevel),
-    [numbersConfig, progress.numbersLevel]
+    () => resolveActiveNumbersDifficulty(numbersConfig, requestedDifficultyId),
+    [numbersConfig, requestedDifficultyId]
   );
 
   const activeDifficulty: ResolvedNumbersDifficulty = difficultyResolution.difficulty;
@@ -215,6 +269,7 @@ export const NumbersView: React.FC = () => {
 
       // Priority 2: Persistent dynamic cache
       const cached = await getCachedDynamicAudio(item.arabicName);
+      if (sessionEpochRef.current !== epoch) return;
       if (cached) {
         const audio = new Audio(cached.objectUrl);
         audio.onended = () => {
@@ -238,6 +293,7 @@ export const NumbersView: React.FC = () => {
         arabicWord: item.arabicName,
         manifest: null,
       });
+      if (sessionEpochRef.current !== epoch) return;
       if (resolved && resolved.audioUrl) {
         const audio = new Audio(resolved.audioUrl);
         audio.onended = () => {
@@ -256,8 +312,10 @@ export const NumbersView: React.FC = () => {
         }
       }
 
-      setIsSpeaking(false);
-      fallbackToWebSpeech(item);
+      if (sessionEpochRef.current === epoch) {
+        setIsSpeaking(false);
+        fallbackToWebSpeech(item);
+      }
     },
     [fallbackToWebSpeech]
   );
@@ -352,11 +410,53 @@ export const NumbersView: React.FC = () => {
     [stopAllAudio]
   );
 
-  // Reset cycles, pending timers, and active questions whenever the active curriculum or difficulty changes
+  const prevActivityScopeRef = useRef<string>(
+    `${numbersConfig.schoolLevelId}|${numbersConfig.activityId}`
+  );
+  const prevInitialDifficultyRef = useRef<string | undefined>(initialDifficultyId);
+
+  // Sync local difficulty override & mode if the target instance or explicit difficultyId changes in place
+  useEffect(() => {
+    const scope = `${numbersConfig.schoolLevelId}|${numbersConfig.activityId}`;
+    const scopeChanged = prevActivityScopeRef.current !== scope;
+    const initDiffChanged = prevInitialDifficultyRef.current !== initialDifficultyId;
+
+    if (scopeChanged || initDiffChanged) {
+      prevActivityScopeRef.current = scope;
+      prevInitialDifficultyRef.current = initialDifficultyId;
+
+      if (scopeChanged) {
+        setMode('learn');
+      }
+
+      if (
+        initialDifficultyId &&
+        numbersConfig.difficulties.some((d) => d.id === initialDifficultyId)
+      ) {
+        setLocalDifficultyId(initialDifficultyId);
+      } else {
+        setLocalDifficultyId(isLegacyNumbersInstance ? null : numbersConfig.defaultDifficultyId);
+      }
+    }
+  }, [
+    numbersConfig.schoolLevelId,
+    numbersConfig.activityId,
+    numbersConfig.defaultDifficultyId,
+    numbersConfig.difficulties,
+    initialDifficultyId,
+    isLegacyNumbersInstance,
+  ]);
+
+  // Reset cycles, pending timers, and active questions whenever the active curriculum, instance, or difficulty changes
   useEffect(() => {
     sessionEpochRef.current += 1;
     stopAllAudio();
     setIsPickerOpen(false);
+    setRecognizeRevealed(false);
+
+    if (isInstanceUnavailable) {
+      return;
+    }
 
     const nextSelected = activeDifficulty.values.includes(selectedValue)
       ? selectedValue
@@ -372,7 +472,7 @@ export const NumbersView: React.FC = () => {
     startNextListen(activeDifficulty, mode === 'listen', true);
     startNextCount(activeDifficulty, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeDifficultyKey]);
+  }, [activeDifficultyKey, isInstanceUnavailable]);
 
   // Stop speech and pending timers cleanly on unmount
   useEffect(() => {
@@ -388,7 +488,12 @@ export const NumbersView: React.FC = () => {
     sessionEpochRef.current += 1;
     stopAllAudio();
     setIsPickerOpen(false);
-    setNumbersLevel(nextDifficultyId);
+    if (isLegacyNumbersInstance) {
+      setLocalDifficultyId(null);
+      setNumbersLevel(nextDifficultyId);
+    } else {
+      setLocalDifficultyId(nextDifficultyId);
+    }
   };
 
   const handleSelectMode = (nextMode: NumbersActivityMode) => {
@@ -535,10 +640,34 @@ export const NumbersView: React.FC = () => {
     }
   };
 
-  const stageSubtitle =
+  if (isInstanceUnavailable) {
+    const errorMessage =
+      instanceResolution && !instanceResolution.ok
+        ? instanceResolution.message
+        : `L'instance « ${activityId} » est désactivée ou indisponible dans ce programme.`;
+    return (
+      <ActivityStage
+        title="Activité indisponible"
+        subtitle={errorMessage}
+        onBack={onBack}
+      >
+        <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
+          <p className="text-base sm:text-lg font-bold text-[#0F172A]">
+            Cette activité des nombres n’est pas disponible actuellement.
+          </p>
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{errorMessage}</p>
+        </div>
+      </ActivityStage>
+    );
+  }
+
+  const difficultySubtitle =
     activeDifficulty.titleFr === activeDifficulty.rangeLabelFr
       ? activeDifficulty.titleFr
       : `${activeDifficulty.titleFr} · ${activeDifficulty.rangeLabelFr}`;
+  const stageSubtitle = numbersConfig.descriptionFr
+    ? `${numbersConfig.descriptionFr} · ${difficultySubtitle}`
+    : difficultySubtitle;
 
   const listenGridClass = getChoiceGridClassName(listenQuestion?.options.length ?? choicesCount);
   const countGridClass = getChoiceGridClassName(countQuestion?.options.length ?? choicesCount);
@@ -547,6 +676,7 @@ export const NumbersView: React.FC = () => {
     <ActivityStage
       title={numbersConfig.title}
       subtitle={stageSubtitle}
+      onBack={onBack}
       actions={
         <>
           {/* Compact Curriculum Difficulty Selector */}

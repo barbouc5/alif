@@ -37,6 +37,7 @@ import {
   type AudioManifest,
   buildArabicAudioKey,
   normalizeAudioText,
+  resolveManifestEntryPath,
 } from '../utils/audioInventory';
 import {
   buildLexicalId,
@@ -399,11 +400,17 @@ function inferSlatePosition(beforeGap: string, afterGap: string): 'initial' | 'm
   return 'medial';
 }
 
-function hasManifestWordAudio(manifest: AudioManifest | null, arabicText: string): boolean {
+function hasManifestWordAudio(
+  manifest: AudioManifest | null,
+  arabicText: string,
+  verifyDiskFile?: (relativePath: string) => boolean
+): boolean {
   if (!manifest || !manifest.entries) return false;
   const key = buildArabicAudioKey('word', normalizeAudioText(arabicText));
   const entry = manifest.entries[key];
-  return Boolean(entry && typeof entry.file === 'string' && entry.file.trim().length > 0);
+  const resolvedPath = resolveManifestEntryPath(entry);
+  if (!resolvedPath) return false;
+  return verifyDiskFile ? verifyDiskFile(resolvedPath) : true;
 }
 
 // ============================================================================
@@ -461,8 +468,23 @@ export function resolveCurriculumResources(
       : baseManifest;
   const audioCatalog = createAudioCatalog(effectiveManifest);
 
-  const historicalStaticWords = getAllVerifiedLocalWords(effectiveManifest);
+  // Never treat a partial manifest (extraManifests alone without baseManifest) as a complete
+  // base manifest covering the historical static words: preserve the verified baseline until
+  // `baseManifest` has finished loading.
+  const historicalManifestForBaseline = baseManifest ? effectiveManifest : null;
+  const historicalStaticWords = getAllVerifiedLocalWords(historicalManifestForBaseline);
   const historicalSlateItems = toHistoricalSlateItems();
+
+  const diskBuiltins =
+    !options.packDataOverrides && !options.extraAudioManifests ? getNodeBuiltins() : null;
+  const diskRoot = diskBuiltins ? getWorkspaceRootNode() : null;
+  const verifyDiskAudioFile =
+    diskBuiltins && diskRoot
+      ? (relativePath: string) => {
+          const clean = relativePath.replace(/^\/+/, '').replace(/^public\//, '');
+          return diskBuiltins.fs.existsSync(diskBuiltins.path.resolve(diskRoot, 'public', clean));
+        }
+      : undefined;
 
   // Fast exact passthrough when a curriculum declares no extra packs (e.g. 1P: 100% parity!)
   if (!hasDeclaredPacks) {
@@ -510,7 +532,7 @@ export function resolveCurriculumResources(
       completeStaticWordByLexicalId,
       packValidationIssues,
       getCompleteStaticWordsForLetter: (letter: ArabicLetter) =>
-        getLocalMp3WordsForLetter(letter, effectiveManifest),
+        getLocalMp3WordsForLetter(letter, historicalManifestForBaseline),
     };
   }
 
@@ -660,7 +682,11 @@ export function resolveCurriculumResources(
       }
 
       const audioKey = buildArabicAudioKey('word', canonicalArabic);
-      const hasStaticAudio = hasManifestWordAudio(effectiveManifest, canonicalArabic);
+      const hasStaticAudio = hasManifestWordAudio(
+        effectiveManifest,
+        canonicalArabic,
+        verifyDiskAudioFile
+      );
       const missingReasons: ('visual' | 'audio')[] = [];
       if (!hasValidVisual) missingReasons.push('visual');
       if (!hasStaticAudio) missingReasons.push('audio');
@@ -845,7 +871,11 @@ export function resolveCurriculumResources(
       }
 
       const hasValidVisual = visual !== null && isValidStaticVisual(visual);
-      const hasStaticAudio = hasManifestWordAudio(effectiveManifest, canonicalWord);
+      const hasStaticAudio = hasManifestWordAudio(
+        effectiveManifest,
+        canonicalWord,
+        verifyDiskAudioFile
+      );
 
       if (hasValidVisual && hasStaticAudio && visual) {
         const translit =
@@ -878,7 +908,7 @@ export function resolveCurriculumResources(
 
   // 7. Letter-level complete static words lookup combining historical + complete pack words
   const getCompleteStaticWordsForLetter = (letter: ArabicLetter): AlifWordEntry[] => {
-    const base = getLocalMp3WordsForLetter(letter, effectiveManifest);
+    const base = getLocalMp3WordsForLetter(letter, historicalManifestForBaseline);
     if (completePackWords.length === 0) return base;
 
     const result: AlifWordEntry[] = [...base];

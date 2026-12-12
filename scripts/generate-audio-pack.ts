@@ -8,6 +8,7 @@ import {
   AudioManifest,
   AudioManifestEntry,
   buildPedagogicalAudioInventory,
+  resolveManifestEntryPath,
 } from '../src/utils/audioInventory';
 import {
   ArabicPromptCategory,
@@ -317,7 +318,7 @@ function writeManifestAtomic(
   }
 
   const values = Object.values(orderedEntries);
-  const totalBytes = values.reduce((sum, e) => sum + e.bytes, 0);
+  const totalBytes = values.reduce((sum, e) => sum + (e.bytes ?? 0), 0);
 
   const manifest: AudioManifest = {
     version: 1,
@@ -369,7 +370,14 @@ function printCheckReport(
       continue;
     }
 
-    const absFile = path.resolve(publicRootAbs, entry.file);
+    const entryPath = resolveManifestEntryPath(entry);
+    if (!entryPath) {
+      invalid++;
+      console.error(`[INVALIDE] ${item.key} : chemin audio manquant`);
+      continue;
+    }
+
+    const absFile = path.resolve(publicRootAbs, entryPath);
     expectedFiles.add(absFile);
 
     if (!isCompatibleAudioEntry(item, voiceCfg, entry)) {
@@ -383,7 +391,7 @@ function printCheckReport(
     const check = isValidMp3File(absFile, config.generation.minValidBytes);
     if (!check.ok) {
       invalid++;
-      console.error(`[INVALIDE] ${entry.file} : ${check.reason}`);
+      console.error(`[INVALIDE] ${entryPath} : ${check.reason}`);
     } else {
       totalBytes += check.bytes;
       if (item.lang === 'ar') validArKore++;
@@ -465,10 +473,13 @@ async function main() {
 
     // Keep previous valid entry intact in case item is skipped by --only or fails during generation
     if (prev) {
-      const prevAbs = path.resolve(publicRootAbs, prev.file);
-      const prevCheck = isValidMp3File(prevAbs, config.generation.minValidBytes);
-      if (prevCheck.ok) {
-        nextEntries[item.key] = { ...prev, bytes: prevCheck.bytes };
+      const prevRelPath = resolveManifestEntryPath(prev);
+      if (prevRelPath) {
+        const prevAbs = path.resolve(publicRootAbs, prevRelPath);
+        const prevCheck = isValidMp3File(prevAbs, config.generation.minValidBytes);
+        if (prevCheck.ok) {
+          nextEntries[item.key] = { ...prev, bytes: prevCheck.bytes };
+        }
       }
     }
 
@@ -637,7 +648,10 @@ async function main() {
 
   // Clean orphaned old MP3s only when pack is complete (failedCount === 0 and no --only filter)
   const referencedAbsFiles = new Set(
-    Object.values(nextEntries).map((e) => path.resolve(publicRootAbs, e.file))
+    Object.values(nextEntries)
+      .map((e) => resolveManifestEntryPath(e))
+      .filter((p): p is string => Boolean(p))
+      .map((p) => path.resolve(publicRootAbs, p))
   );
   const allDiskMp3s = walkMp3Files(outputAbsDir);
   const orphanFiles = allDiskMp3s.filter((f) => !referencedAbsFiles.has(f));

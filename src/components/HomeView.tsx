@@ -13,7 +13,7 @@ import { useProgress } from '../context/ProgressContext';
 import { useCurriculum } from '../curriculum/CurriculumContext';
 import { resolveAlphabetConfig } from '../curriculum/activityConfig';
 import { resolveHomePresentation } from '../curriculum/navigationConfig';
-import type { CurriculumThemeTarget } from '../curriculum/types';
+import type { ActivityInstanceId, CurriculumThemeTarget } from '../curriculum/types';
 import {
   checkLiveAvailability,
   getEffectiveAudioMode,
@@ -40,12 +40,17 @@ interface HomeViewProps {
     game: GameId,
     options?: { letterId?: string; chapter?: number | 'all' }
   ) => void;
+  onStartActivity?: (
+    activityId: ActivityInstanceId,
+    options?: { difficultyId?: string; chapter?: number | 'all'; letterId?: string }
+  ) => void;
   onOpenSettings: () => void;
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({
   onNavigate,
   onStartGame,
+  onStartActivity,
   onOpenSettings,
 }) => {
   const { progress } = useProgress();
@@ -64,6 +69,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
   );
 
   const handleTriggerTarget = (target: CurriculumThemeTarget) => {
+    if (target.kind === 'activity') {
+      if (onStartActivity) {
+        onStartActivity(target.activityId, {
+          ...(target.difficultyId !== undefined ? { difficultyId: target.difficultyId } : {}),
+          ...(target.chapter !== undefined ? { chapter: target.chapter } : {}),
+        });
+      }
+      return;
+    }
     if (target.kind === 'game') {
       onStartGame(
         target.gameId,
@@ -234,8 +248,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
           variant="cards"
           activeSection="home"
           activeGame={null}
+          activeActivityId={null}
           onNavigate={onNavigate}
           onStartGame={onStartGame}
+          onStartActivity={onStartActivity}
         />
       </div>
     </div>
