@@ -1,5 +1,12 @@
 import { normalizeActivityToolBinding } from './toolRegistry';
 import {
+  getTargetRequiredActivityId,
+  getThemeActivityIds,
+  isHomeTarget,
+  isVisibleCategory,
+  MAX_MAIN_PEDAGOGICAL_CATEGORIES,
+} from './navigationConfig';
+import {
   ActivityConfig,
   ActivityDifficultyConfig,
   ActivityDifficultyParamValue,
@@ -391,9 +398,13 @@ function validateThemeTarget(
     issues.push({
       code: issueCode,
       path,
-      message: `${path} must be an object with kind "section", "game", or "activity".`,
+      message: `${path} must be a navigation target object.`,
     });
     return null;
+  }
+
+  if (raw.kind === 'category' && issueCode === 'INVALID_HOME_PRESENTATION' && isValidIdentifier(raw.categoryId)) {
+    return { kind: 'category', categoryId: raw.categoryId };
   }
 
   if (raw.kind === 'section') {
@@ -478,7 +489,7 @@ function validateThemeTarget(
   issues.push({
     code: issueCode,
     path: `${path}.kind`,
-    message: `Target kind "${String(raw.kind ?? '')}" must be "section", "game", or "activity".`,
+    message: `Target kind "${String(raw.kind ?? '')}" or its identifier is invalid here.`,
   });
   return null;
 }
@@ -655,12 +666,12 @@ function validateThemes(
       });
     }
 
-    const target = validateThemeTarget(entry.target, `${entryPath}.target`, 'INVALID_THEMES', issues);
-    if (!target) {
-      entryError = true;
-    }
+    const target = entry.target === undefined
+      ? undefined
+      : validateThemeTarget(entry.target, `${entryPath}.target`, 'INVALID_THEMES', issues);
+    if (target === null) entryError = true;
 
-    if (!entryError && target) {
+    if (!entryError && target?.kind !== 'category') {
       out.push({
         id: entry.id as string,
         titleFr: (entry.titleFr as string).trim(),
@@ -674,11 +685,19 @@ function validateThemes(
         enabled: entry.enabled as boolean,
         showOnHome: entry.showOnHome as boolean,
         showInNav: entry.showInNav as boolean,
-        target,
+        ...(target ? { target } : {}),
       });
     }
   });
 
+  const categoryCount = out.filter(isVisibleCategory).length;
+  if (categoryCount > MAX_MAIN_PEDAGOGICAL_CATEGORIES) {
+    issues.push({
+      code: 'TOO_MANY_MAIN_CATEGORIES',
+      path: '$.themes',
+      message: `Le programme déclare ${categoryCount} catégories pédagogiques visibles. Maximum autorisé : ${MAX_MAIN_PEDAGOGICAL_CATEGORIES}.`,
+    });
+  }
   return out;
 }
 
@@ -2202,17 +2221,28 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
     target: CurriculumThemeTarget,
     targetPath: string
   ): void => {
-    if (target.kind !== 'activity') return;
-    if (!seenActivityIds.has(target.activityId)) {
+    if (target.kind === 'category') {
+      if (!validatedThemes?.some((theme) => theme.id === target.categoryId && !isHomeTarget(theme.target))) {
+        issues.push({
+          code: 'UNKNOWN_TARGET_CATEGORY',
+          path: `${targetPath}.categoryId`,
+          message: `Catégorie de navigation introuvable : ${target.categoryId}.`,
+        });
+      }
+      return;
+    }
+    const targetId = getTargetRequiredActivityId(target);
+    if (!targetId) return;
+    if (!seenActivityIds.has(targetId)) {
       issues.push({
         code: 'UNKNOWN_TARGET_ACTIVITY',
         path: `${targetPath}.activityId`,
-        message: `Target references undeclared activity instance "${target.activityId}".`,
+        message: `Target references undeclared activity instance "${targetId}".`,
       });
       return;
     }
-    if (target.difficultyId !== undefined) {
-      const targetAct = activityById.get(target.activityId);
+    if (target.kind === 'activity' && target.difficultyId !== undefined) {
+      const targetAct = activityById.get(targetId);
       if (targetAct && !targetAct.difficulties.some((d) => d.id === target.difficultyId)) {
         issues.push({
           code: 'UNKNOWN_DEFAULT_DIFFICULTY',
@@ -2225,6 +2255,8 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
 
   // Cross-check themes <-> declared activities & kind:'activity' targets
   if (validatedThemes !== undefined) {
+    const visibleActivityParents = new Map<ActivityInstanceId, string>();
+    let homeCount = 0;
     validatedThemes.forEach((theme, idx) => {
       theme.activityIds.forEach((actId, actIdx) => {
         if (!seenActivityIds.has(actId)) {
@@ -2235,7 +2267,35 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
           });
         }
       });
-      checkActivityTargetReference(theme.target, `$.themes[${idx}].target`);
+      const themePath = `$.themes[${idx}]`;
+      if (theme.target) checkActivityTargetReference(theme.target, `${themePath}.target`);
+      if (isHomeTarget(theme.target)) {
+        homeCount += 1;
+        if (homeCount > 1 || theme.activityIds.length > 0) {
+          issues.push({ code: 'INVALID_THEMES', path: themePath,
+            message: 'Prévoir un seul bouton Accueil, sans activité pédagogique.' });
+        }
+      }
+      const targetId = getTargetRequiredActivityId(theme.target);
+      if (targetId && theme.activityIds.length > 0 && !theme.activityIds.includes(targetId)) {
+        issues.push({ code: 'THEME_ACTIVITY_MISMATCH', path: `${themePath}.target`,
+          message: `La cible ${targetId} doit appartenir à la catégorie.` });
+      }
+      if (!isVisibleCategory(theme)) return;
+      const members = getThemeActivityIds(theme);
+      if (members.length === 0) {
+        issues.push({ code: 'INVALID_THEMES', path: `${themePath}.activityIds`,
+          message: 'Une catégorie visible doit référencer au moins une activité.' });
+      }
+      for (const id of members) {
+        const parent = visibleActivityParents.get(id);
+        if (parent) {
+          issues.push({ code: 'THEME_ACTIVITY_MISMATCH', path: `${themePath}.activityIds`,
+            message: `L’activité ${id} appartient déjà à la catégorie ${parent}.` });
+        } else {
+          visibleActivityParents.set(id, theme.id);
+        }
+      }
     });
   }
 

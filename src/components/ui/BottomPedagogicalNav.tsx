@@ -15,8 +15,6 @@ import type { AppSection, GameId } from '../HomeView';
 import { useCurriculum } from '../../curriculum/CurriculumContext';
 import { resolveAlphabetConfig } from '../../curriculum/activityConfig';
 import {
-  GAME_TO_ACTIVITY_ID,
-  SECTION_TO_ACTIVITY_ID,
   inferActivityIdForLegacyView,
   resolveCurriculumNavEntries,
   type ResolvedNavThemeEntry,
@@ -162,7 +160,8 @@ export type PedagogicalNavEntryId = string;
 
 export interface PedagogicalNavItem {
   key: PedagogicalNavEntryId;
-  kind: 'section' | 'game' | 'activity';
+  kind: ResolvedNavThemeEntry['kind'];
+  activityIds: readonly ActivityInstanceId[];
   targetSection?: AppSection;
   targetGame?: GameId;
   targetActivityId?: ActivityInstanceId;
@@ -187,6 +186,7 @@ function toNavItem(entry: ResolvedNavThemeEntry): PedagogicalNavItem {
   return {
     key: entry.key,
     kind: entry.kind,
+    activityIds: entry.activityIds,
     targetSection: entry.targetSection,
     targetGame: entry.targetGame,
     targetActivityId: entry.targetActivityId,
@@ -208,8 +208,7 @@ function toNavItem(entry: ResolvedNavThemeEntry): PedagogicalNavItem {
 
 /**
  * Builds the ordered child-visible pedagogical navigation entries from the active
- * curriculum JSON. Falls back to the default neutral entries when called without
- * a curriculum (backwards-compatible signature).
+ * curriculum JSON. The Home utility is available independently of categories.
  */
 export function buildPedagogicalNavItems(
   activeAlphabetCount: number,
@@ -223,59 +222,13 @@ export function isPedagogicalNavItemActive(
   item: PedagogicalNavItem,
   activeSection: AppSection,
   activeGame: GameId | null,
-  allItems?: readonly PedagogicalNavItem[],
-  activeActivityId?: ActivityInstanceId | null
+  activeActivityId?: ActivityInstanceId | null,
+  activeCategoryId?: string | null
 ): boolean {
-  const effectiveActivityId =
-    activeActivityId ?? inferActivityIdForLegacyView(activeSection, activeGame);
-
-  if (item.kind === 'activity') {
-    if (activeGame === null && activeSection === 'home') return false;
-    return Boolean(item.targetActivityId && effectiveActivityId === item.targetActivityId);
-  }
-
-  if (item.kind === 'game') {
-    if (!item.targetGame || activeGame !== item.targetGame) return false;
-    if (activeActivityId) {
-      return activeActivityId === GAME_TO_ACTIVITY_ID[item.targetGame];
-    }
-    return true;
-  }
-
-  if (item.targetSection === 'games') {
-    if (activeSection !== 'games') return false;
-    if (activeGame === null && !activeActivityId) return true;
-    if (activeActivityId && allItems) {
-      const pinnedActivities = new Set(
-        allItems
-          .filter((entry) => entry.kind === 'activity' && entry.targetActivityId)
-          .map((entry) => entry.targetActivityId!)
-      );
-      if (pinnedActivities.has(activeActivityId)) return false;
-    }
-    const pinnedGames = allItems
-      ? new Set(
-          allItems
-            .filter((entry) => entry.kind === 'game' && entry.targetGame)
-            .map((entry) => entry.targetGame!)
-        )
-      : new Set<GameId>(['letter-hunt', 'calligraphy']);
-    return activeGame !== null ? !pinnedGames.has(activeGame) : false;
-  }
-
-  if (activeGame !== null || activeSection !== item.targetSection) {
-    return false;
-  }
-  if (activeActivityId && item.targetSection) {
-    const legacyActId = SECTION_TO_ACTIVITY_ID[item.targetSection];
-    if (legacyActId && activeActivityId !== legacyActId) {
-      return false;
-    }
-    if (!legacyActId) {
-      return false;
-    }
-  }
-  return true;
+  if (activeCategoryId) return item.key === activeCategoryId;
+  const activityId = activeActivityId ?? inferActivityIdForLegacyView(activeSection, activeGame);
+  if (activityId) return item.activityIds.includes(activityId);
+  return item.targetSection === 'home' && activeSection === 'home' && !activeGame;
 }
 
 function getCardGridClass(count: number): string {
@@ -299,6 +252,8 @@ interface BottomPedagogicalNavProps {
   activeSection: AppSection;
   activeGame: GameId | null;
   activeActivityId?: ActivityInstanceId | null;
+  activeCategoryId?: string | null;
+  onOpenCategory?: (categoryId: string) => void;
   onNavigate: (section: AppSection) => void;
   onStartGame: (
     game: GameId,
@@ -315,6 +270,8 @@ export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
   activeSection,
   activeGame,
   activeActivityId = null,
+  activeCategoryId,
+  onOpenCategory,
   onNavigate,
   onStartGame,
   onStartActivity,
@@ -332,21 +289,17 @@ export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
   );
 
   const handleSelect = (item: PedagogicalNavItem) => {
-    if (item.kind === 'activity' && item.targetActivityId) {
-      if (onStartActivity) {
-        onStartActivity(item.targetActivityId, {
-          ...(item.targetDifficultyId !== undefined ? { difficultyId: item.targetDifficultyId } : {}),
-          ...(item.targetChapter !== undefined ? { chapter: item.targetChapter } : {}),
-        });
-      }
+    if (item.targetSection === 'home') {
+      onNavigate('home');
       return;
     }
-    if (item.kind === 'game' && item.targetGame) {
-      onStartGame(
-        item.targetGame,
-        item.targetChapter !== undefined ? { chapter: item.targetChapter } : undefined
-      );
-    } else if (item.kind === 'section' && item.targetSection) {
+    if (onOpenCategory) {
+      onOpenCategory(item.key);
+    } else if (item.kind === 'activity' && item.targetActivityId && onStartActivity) {
+      onStartActivity(item.targetActivityId, { difficultyId: item.targetDifficultyId, chapter: item.targetChapter });
+    } else if (item.targetGame) {
+      onStartGame(item.targetGame, { chapter: item.targetChapter });
+    } else if (item.targetSection) {
       onNavigate(item.targetSection);
     }
   };
@@ -361,8 +314,8 @@ export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
               item,
               activeSection,
               activeGame,
-              items,
-              activeActivityId
+              activeActivityId,
+              activeCategoryId
             );
             return (
               <button
@@ -397,15 +350,15 @@ export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
       aria-label="Navigation pédagogique"
       className="shrink-0 bg-white border-t border-[#E2E8F0]"
     >
-      <div className="max-w-6xl mx-auto px-1.5 sm:px-3 py-1 flex items-center gap-1 sm:gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="max-w-6xl mx-auto sm:px-3 py-1 flex items-center sm:gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {items.map((item) => {
           const Icon = item.icon;
           const isActive = isPedagogicalNavItemActive(
             item,
             activeSection,
             activeGame,
-            items,
-            activeActivityId
+            activeActivityId,
+            activeCategoryId
           );
           return (
             <button
@@ -415,7 +368,7 @@ export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
               aria-current={isActive ? 'page' : undefined}
               aria-label={item.label}
               title={item.label}
-              className={`flex-1 min-w-[64px] sm:min-w-0 min-h-[46px] sm:min-h-[48px] px-1.5 sm:px-2 py-1 rounded-xl border flex flex-col lg:flex-row items-center justify-center gap-0.5 lg:gap-1.5 shrink-0 transition-colors active:scale-[0.97] ${
+              className={`flex-1 min-w-[44px] sm:min-w-0 min-h-[46px] sm:min-h-[48px] px-1.5 sm:px-2 py-1 rounded-xl border flex flex-col lg:flex-row items-center justify-center gap-0.5 lg:gap-1.5 shrink-0 transition-colors active:scale-[0.97] ${
                 isActive
                   ? `${item.activeBg} ${item.activeBorder} ${item.activeText}`
                   : 'bg-[#F8FAFC]/80 border-transparent text-[#334155] hover:bg-[#F1F5F9]'
@@ -424,10 +377,10 @@ export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
               <Icon
                 className={`w-[18px] h-[18px] lg:w-4 lg:h-4 shrink-0 ${item.iconColor}`}
               />
-              <span className="lg:hidden text-[10px] sm:text-[11px] font-bold leading-none whitespace-nowrap">
+              <span className="lg:hidden max-w-full truncate text-[10px] sm:text-[11px] font-bold leading-tight">
                 {item.shortLabel}
               </span>
-              <span className="hidden lg:inline text-xs font-bold leading-none whitespace-nowrap">
+              <span className="hidden lg:inline min-w-0 truncate text-xs font-bold leading-tight">
                 {item.dockLabel}
               </span>
             </button>

@@ -45,6 +45,7 @@ interface HomeViewProps {
     options?: { difficultyId?: string; chapter?: number | 'all'; letterId?: string }
   ) => void;
   onOpenSettings: () => void;
+  onOpenCategory?: (categoryId: string) => void;
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({
@@ -52,6 +53,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onStartGame,
   onStartActivity,
   onOpenSettings,
+  onOpenCategory,
 }) => {
   const { progress } = useProgress();
   const { activeCurriculum, applicationConfig } = useCurriculum();
@@ -69,6 +71,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
   );
 
   const handleTriggerTarget = (target: CurriculumThemeTarget) => {
+    if (target.kind === 'category') {
+      onOpenCategory?.(target.categoryId);
+      return;
+    }
     if (target.kind === 'activity') {
       if (onStartActivity) {
         onStartActivity(target.activityId, {
@@ -252,6 +258,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           onNavigate={onNavigate}
           onStartGame={onStartGame}
           onStartActivity={onStartActivity}
+          onOpenCategory={onOpenCategory}
         />
       </div>
     </div>

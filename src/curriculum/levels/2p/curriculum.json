@@ -276,10 +276,10 @@
       "kind": "game",
       "gameId": "word-builder"
     },
-    "secondaryCtaLabelFr": "Ateliers 2P",
+    "secondaryCtaLabelFr": "Ateliers d’écriture",
     "secondaryCtaTarget": {
-      "kind": "section",
-      "section": "games"
+      "kind": "category",
+      "categoryId": "theme-2p-writing-context"
     }
   },
   "themes": [
@@ -311,8 +311,8 @@
       "tone": "sky",
       "order": 1,
       "activityIds": [
-        "letter-hunt",
         "alphabet",
+        "letter-hunt",
         "alphabet-order"
       ],
       "enabled": true,
@@ -335,8 +335,7 @@
       "order": 2,
       "activityIds": [
         "word-builder",
-        "memory",
-        "treasure-chest"
+        "memory"
       ],
       "enabled": true,
       "showOnHome": true,
@@ -378,12 +377,11 @@
       "order": 4,
       "activityIds": [
         "treasure-chest",
-        "memory",
         "draw-animals"
       ],
       "enabled": true,
       "showOnHome": true,
-      "showInNav": false,
+      "showInNav": true,
       "target": {
         "kind": "game",
         "gameId": "treasure-chest"
@@ -410,52 +408,20 @@
       }
     },
     {
-      "id": "theme-2p-alphabet-families",
-      "titleFr": "Référence des {{alphabetCount}} lettres",
-      "dockLabelFr": "Alphabet",
-      "shortLabelFr": "Lettres",
-      "descriptionFr": "Observer les 4 formes contextuelles et écouter les syllabes",
-      "icon": "book-open",
-      "tone": "sky",
-      "order": 6,
-      "activityIds": [
-        "alphabet"
-      ],
-      "enabled": true,
-      "showOnHome": true,
-      "showInNav": false,
-      "target": {
-        "kind": "section",
-        "section": "alphabet"
-      }
-    },
-    {
       "id": "theme-2p-workshops",
-      "titleFr": "Ateliers 2P",
-      "dockLabelFr": "Ateliers",
-      "shortLabelFr": "Ateliers",
-      "descriptionFr": "Familles de lettres, mémoire, dessin vivant et prononciation",
-      "icon": "gamepad",
-      "tone": "indigo",
+      "titleFr": "Test Vocal",
+      "dockLabelFr": "Test Vocal",
+      "shortLabelFr": "Micro",
+      "descriptionFr": "Écoute et prononciation",
+      "icon": "mic",
+      "tone": "rose",
       "order": 7,
       "activityIds": [
-        "letter-hunt",
-        "word-builder",
-        "draw-missing-letter",
-        "alphabet-order",
-        "calligraphy",
-        "memory",
-        "treasure-chest",
-        "draw-animals",
         "vocal"
       ],
       "enabled": true,
-      "showOnHome": false,
-      "showInNav": true,
-      "target": {
-        "kind": "section",
-        "section": "games"
-      }
+      "showOnHome": true,
+      "showInNav": true
     }
   ],
   "resourceRefs": {

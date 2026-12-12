@@ -395,6 +395,7 @@ export type NavGameId = (typeof KNOWN_NAV_GAME_IDS)[number];
  * Multiple themes may target the same technical engine with different parameters.
  */
 export type CurriculumThemeTarget =
+  | { readonly kind: 'category'; readonly categoryId: string }
   | {
       readonly kind: 'section';
       readonly section: NavSectionId;
@@ -413,8 +414,8 @@ export type CurriculumThemeTarget =
 
 /**
  * Pedagogical theme declared inside a school-level curriculum JSON.
- * Drives both HomeView cards (`showOnHome`) and BottomPedagogicalNav dock (`showInNav`)
- * without any level-specific branching in UI components.
+ * Categories share a single list on both surfaces. Either visibility flag makes a category visible.
+ * The Home utility keeps its own visibility per surface.
  */
 export interface CurriculumThemeConfig {
   readonly id: string;
@@ -429,7 +430,8 @@ export interface CurriculumThemeConfig {
   readonly enabled: boolean;
   readonly showOnHome: boolean;
   readonly showInNav: boolean;
-  readonly target: CurriculumThemeTarget;
+  /** Optional historical shortcut or preset for one member of the category. */
+  readonly target?: Exclude<CurriculumThemeTarget, { kind: 'category' }>;
 }
 
 /**
@@ -517,6 +519,8 @@ export type CurriculumValidationIssueCode =
   | 'DISCIPLINE_ACTIVITY_MISMATCH'
   | 'INVALID_RESOURCE_REFS'
   | 'INVALID_THEMES'
+  | 'TOO_MANY_MAIN_CATEGORIES'
+  | 'UNKNOWN_TARGET_CATEGORY'
   | 'DUPLICATE_THEME_ID'
   | 'THEME_ACTIVITY_MISMATCH'
   | 'INVALID_OBJECTIVES'

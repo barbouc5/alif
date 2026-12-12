@@ -435,7 +435,6 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
         title="Activité indisponible"
         subtitle={errorMessage}
         onBack={onBack}
-        backLabel="Jeux"
       >
         <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
           <p className="text-base sm:text-lg font-bold text-[#0F172A]">
@@ -457,7 +456,6 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
       title={config.labelFr}
       subtitle={stageSubtitle}
       onBack={onBack}
-      backLabel="Jeux"
       actions={
         <>
           <button
@@ -519,7 +517,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
                 onClick={onBack}
                 className="min-h-[48px] px-5 py-2.5 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-sm font-bold rounded-xl transition-colors whitespace-nowrap"
               >
-                Mini-jeux
+                Retour au menu
               </button>
             </div>
           </div>

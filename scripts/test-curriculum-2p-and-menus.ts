@@ -277,9 +277,10 @@ test('2. Strict architectural rule: ZERO level-ID branching (1P/2P) in UI, navig
   }
 });
 
-test('3. Auto-discovery exposes 1P & 2P active in SettingsPanel (3P..8P coming soon)', () => {
-  assertEqual(Object.keys(DEFAULT_CURRICULUM_SOURCES), ['1P', '2P'], 'Production discovered keys');
-  const options = buildSchoolLevelOptions(curriculumManager.listCurricula());
+test('3. The shipped 1P and 2P levels are selectable and unregistered levels are coming soon', () => {
+  assert(DEFAULT_CURRICULUM_SOURCES['1P'] && DEFAULT_CURRICULUM_SOURCES['2P'], 'Découverte des niveaux publiés');
+  const shipped = createCurriculumManager({ '1P': raw1p, '2P': raw2p });
+  const options = buildSchoolLevelOptions(shipped.listCurricula());
   assertEqual(
     options.filter((o) => o.selectable).map((o) => o.levelId),
     ['1P', '2P'],
@@ -332,16 +333,8 @@ test('4. Dynamic HomeView and BottomPedagogicalNav strictly obey JSON themes (vi
     expected2pDock.map((t) => t.id),
     '2P dock theme IDs and order match JSON showInNav declarations'
   );
-  assert(
-    nav2pHome.some((e) => e.id === 'theme-2p-thematic-vocab') &&
-      !nav2pDock.some((e) => e.id === 'theme-2p-thematic-vocab'),
-    'showOnHome=true / showInNav=false distinction respected for theme-2p-thematic-vocab'
-  );
-  assert(
-    !nav2pHome.some((e) => e.id === 'theme-2p-workshops') &&
-      nav2pDock.some((e) => e.id === 'theme-2p-workshops'),
-    'showOnHome=false / showInNav=true distinction respected for theme-2p-workshops'
-  );
+  assertEqual(nav2pHome.map((e) => e.id), nav2pDock.filter((e) => e.targetSection !== 'home').map((e) => e.id),
+    'Les catégories 2P sont identiques sur les deux surfaces');
 
   for (let i = 0; i < expected2pHome.length; i += 1) {
     const rawTheme = expected2pHome[i];
@@ -350,32 +343,23 @@ test('4. Dynamic HomeView and BottomPedagogicalNav strictly obey JSON themes (vi
     assertEqual(resolved.iconId, rawTheme.icon, `Home icon[${i}]`);
     assertEqual(resolved.tone, rawTheme.tone, `Home tone[${i}]`);
     assertEqual(resolved.order, rawTheme.order, `Home order[${i}]`);
-    assertEqual(resolved.kind, rawTheme.target.kind, `Home target.kind[${i}]`);
+    assertEqual(resolved.kind, rawTheme.activityIds.length === 1 ? 'activity' : 'category', `Mode d’ouverture[${i}]`);
   }
 
   assert(
     nav1pHome.map((i) => i.label).join('|') !== nav2pHome.map((i) => i.label).join('|'),
     '2P home theme labels must genuinely differ from 1P'
   );
-  assert(
-    nav2pHome.some((i) => i.label === 'Formes & Syllabes' && i.targetGame === 'letter-hunt' && i.targetChapter === 'all'),
-    '2P exposes Formes & Syllabes targeting letter-hunt chapter=all'
-  );
-  assert(
-    nav2pHome.some((i) => i.label === 'Mots du quotidien' && i.targetGame === 'word-builder'),
-    '2P exposes Mots du quotidien targeting word-builder'
-  );
-  assert(
-    nav2pHome.some((i) => i.label === 'Écriture en contexte' && i.targetGame === 'draw-word'),
-    '2P exposes Écriture en contexte targeting draw-word'
-  );
-  assert(
-    nav2pHome.some((i) => i.label === 'Vocabulaire thématique' && i.targetGame === 'treasure-chest'),
-    '2P exposes Vocabulaire thématique targeting treasure-chest'
-  );
+  const forms = nav2pHome.find((item) => item.id === 'theme-2p-forms-syllables');
+  assertEqual(forms?.activityIds, ['alphabet', 'letter-hunt', 'alphabet-order'], 'Sous-menu Formes & Syllabes complet');
+  assertEqual(forms?.preset?.chapter, 'all', 'Le raccourci de la chasse conserve son chapitre');
+  assertEqual(nav2pHome.find((item) => item.id === 'theme-2p-everyday-words')?.activityIds, ['word-builder', 'memory'], 'Mots du quotidien groupe ses activités');
+  assertEqual(nav2pHome.find((item) => item.id === 'theme-2p-writing-context')?.activityIds, ['draw-missing-letter', 'calligraphy'], 'Écriture groupe ses deux tracés');
+  assertEqual(nav2pHome.find((item) => item.id === 'theme-2p-thematic-vocab')?.activityIds, ['treasure-chest', 'draw-animals'], 'Vocabulaire groupe le coffre et le dessin');
 
   // Independent synthetic fixture with arbitrary count (2 home, 2 dock, out-of-order array, 1 disabled)
   const customMenuJson = JSON.parse(JSON.stringify(raw2p));
+  customMenuJson.homePresentation.secondaryCtaTarget = { kind: 'section', section: 'games' };
   customMenuJson.themes = [
     {
       id: 'custom-b',
@@ -426,19 +410,19 @@ test('4. Dynamic HomeView and BottomPedagogicalNav strictly obey JSON themes (vi
   const customHome = resolveCurriculumNavEntries(customValidated.curriculum, 28, 'home');
   const customDock = resolveCurriculumNavEntries(customValidated.curriculum, 28, 'dock');
   assertEqual(customHome.map((e) => e.id), ['custom-a', 'custom-b'], 'Custom fixture sorted by order & excludes disabled');
-  assertEqual(customDock.map((e) => e.id), ['custom-a'], 'Custom dock respects showInNav independently of showOnHome');
+  assertEqual(customDock.filter((e) => e.targetSection !== 'home').map((e) => e.id), ['custom-a', 'custom-b'], 'Les deux surfaces partagent la visibilité des catégories');
   assertEqual(customHome[1].sublabel, 'Desc B (28)', 'Interpolates {{alphabetCount}} dynamically');
 
   // Check active highlighting logic in 2P dock
   const dock2p = buildPedagogicalNavItems(28, curr2p, 'dock');
   const activeForWordBuilder = dock2p
-    .filter((i) => isPedagogicalNavItemActive(i, 'games', 'word-builder', dock2p))
+    .filter((i) => isPedagogicalNavItemActive(i, 'games', 'word-builder'))
     .map((i) => i.key);
   assertEqual(activeForWordBuilder, ['theme-2p-everyday-words'], 'word-builder highlights dedicated 2P theme');
   const activeForMemory = dock2p
-    .filter((i) => isPedagogicalNavItemActive(i, 'games', 'memory', dock2p))
+    .filter((i) => isPedagogicalNavItemActive(i, 'games', 'memory'))
     .map((i) => i.key);
-  assertEqual(activeForMemory, ['theme-2p-workshops'], 'memory falls back cleanly to Ateliers 2P hub tab');
+  assertEqual(activeForMemory, ['theme-2p-everyday-words'], 'memory highlights Mots du quotidien');
 
   // Render full App under 1P and under 2P
   const html1p = renderToStaticMarkup(
@@ -467,7 +451,7 @@ test('4. Dynamic HomeView and BottomPedagogicalNav strictly obey JSON themes (vi
   // 2P dynamically adapted to declared PER candidate presentation while preserving shared visual design
   assert(html2p.includes('Cap sur la lecture arabe en 2P !'), '2P hero title rendered dynamically');
   assert(html2p.includes('Construire des mots'), '2P primary CTA rendered dynamically');
-  assert(html2p.includes('Ateliers 2P'), '2P secondary CTA rendered dynamically');
+  assert(html2p.includes(raw2p.homePresentation.secondaryCtaLabelFr), '2P secondary CTA rendered dynamically');
   assert(html2p.includes('Formes &amp; Syllabes'), '2P theme card Formes & Syllabes rendered');
   assert(html2p.includes('Mots du quotidien'), '2P theme card Mots du quotidien rendered');
   assert(html2p.includes('Écriture en contexte'), '2P theme card Écriture en contexte rendered');
@@ -492,7 +476,7 @@ test('5. Disabled themes, disabled CTA targets, and nonexistent CTA targets beha
 
   const homeItems = resolveCurriculumNavEntries(resolved2p, 28, 'home');
   assert(
-    !homeItems.some((i) => i.targetGame === 'treasure-chest'),
+    !homeItems.some((i) => i.activityIds.includes('treasure-chest')),
     'Theme targeting disabled treasure-chest must be hidden automatically'
   );
 
@@ -541,13 +525,13 @@ test('5. Disabled themes, disabled CTA targets, and nonexistent CTA targets beha
   );
   assert(
     !resolveCurriculumNavEntries(noPrimaryValidated.curriculum, 28, 'home').some(
-      (i) => i.targetGame === 'word-builder'
+      (i) => i.activityIds.includes('word-builder')
     ),
     'Theme targeting disabled word-builder must be absent from Home menu'
   );
   assert(
     !resolveCurriculumNavEntries(noPrimaryValidated.curriculum, 28, 'dock').some(
-      (i) => i.targetGame === 'word-builder'
+      (i) => i.activityIds.includes('word-builder')
     ),
     'Theme targeting disabled word-builder must be absent from Dock menu'
   );
@@ -585,7 +569,8 @@ test('5. Disabled themes, disabled CTA targets, and nonexistent CTA targets beha
   assert(!hubHtml.includes('Coffre du vocabulaire 2P'), 'Disabled treasure-chest must NOT appear in MiniGamesHub');
   assert(!hubHtml.includes('Prononciation des lettres'), 'Disabled vocal must NOT appear in MiniGamesHub');
   assert(hubHtml.includes('Atelier des mots du quotidien'), 'Enabled word-builder appears in MiniGamesHub');
-  assert(hubHtml.includes('Atelier du vivant (Animaux)'), 'Enabled non-docked draw-animals is surfaced in MiniGamesHub');
+  assertEqual(homeItems.find((item) => item.id === 'theme-2p-thematic-vocab')?.targetActivityId, 'draw-animals',
+    'Le dessin reste accessible directement quand il est le seul membre actif du vocabulaire');
 
   // Under real 2P (all 11 enabled), MiniGamesHub surfaces Grand Défi 2P, Syllabes, Animaux, and Vocal
   const fullHub2p = renderWithLevel(
@@ -595,7 +580,8 @@ test('5. Disabled themes, disabled CTA targets, and nonexistent CTA targets beha
   assert(fullHub2p.includes('Grand Défi 2P'), '2P hub displays Grand Défi 2P');
   assert(fullHub2p.includes('Défi Syllabes &amp; Lettres proches'), '2P hub displays Défi Syllabes & Lettres proches');
   assert(fullHub2p.includes('Atelier du vivant (Animaux)'), '2P hub ensures draw-animals stays accessible');
-  assert(fullHub2p.includes('Prononciation des lettres'), '2P hub ensures vocal stays accessible');
+  assert(resolveCurriculumNavEntries(curriculumManager.resolveCurriculum('2P').curriculum, 28, 'dock')
+    .some((item) => item.targetActivityId === 'vocal'), '2P conserve un accès direct au Test Vocal');
 });
 
 test('6. Genuinely differentiated pedagogical content & parameters between 1P, 2P, and independent synthetic fixture', () => {

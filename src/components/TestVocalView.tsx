@@ -1464,7 +1464,6 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
         title="Activité indisponible"
         subtitle={errorMessage}
         onBack={onBack}
-        backLabel="Jeux"
       >
         <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
           <p className="text-base sm:text-lg font-bold text-[#0F172A]">
@@ -1486,7 +1485,6 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
       title={config.labelFr}
       subtitle={stageSubtitle}
       onBack={onBack}
-      backLabel={onBack ? 'Jeux' : undefined}
       actions={
         <>
           <div className="inline-flex items-center gap-1.5 bg-white border border-[#E2E8F0] rounded-xl px-2.5 min-h-[44px] text-xs font-bold tabular-nums">

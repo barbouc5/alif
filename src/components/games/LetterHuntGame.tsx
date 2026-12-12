@@ -1020,7 +1020,6 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
         title="Activité indisponible"
         subtitle={errorMessage}
         onBack={onBack}
-        backLabel="Jeux"
       >
         <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
           <p className="text-base sm:text-lg font-bold text-[#0F172A]">
@@ -1045,7 +1044,6 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       title={config.labelFr}
       subtitle={stageSubtitle}
       onBack={onBack}
-      backLabel="Jeux"
       actions={
         <>
           <span className="min-h-[44px] px-2.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] inline-flex items-center gap-1 text-xs font-bold text-[#D97706] tabular-nums">
@@ -1129,7 +1127,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                 onClick={onBack}
                 className="min-h-[48px] px-5 py-2.5 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-sm font-bold rounded-xl transition-colors whitespace-nowrap"
               >
-                Mini-jeux
+                Retour au menu
               </button>
             </div>
           </div>

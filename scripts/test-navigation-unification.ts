@@ -140,9 +140,9 @@ test('1-2. Top bar has ZERO pedagogical navigation and preserves all 7 utility i
   );
 });
 
-test('3-4. Single bottom pedagogical navigation covers all 8 required entries and reaches all 11 activities', () => {
-  const items = buildPedagogicalNavItems(28);
-  assertEqual(items.length, 8, 'Unified bottom nav must contain exactly 8 entries');
+test('3-4. Single bottom pedagogical navigation covers five categories plus Accueil and reaches all 11 activities', () => {
+  const items = buildPedagogicalNavItems(28, curriculumManager.resolveCurriculum('1P').curriculum, 'dock');
+  assertEqual(items.length, 6, '1P has five categories and the Home utility');
 
   const keys = items.map((i) => i.key);
   for (const required of [
@@ -152,8 +152,6 @@ test('3-4. Single bottom pedagogical navigation covers all 8 required entries an
     'draw',
     'vocal',
     'games',
-    'letter-hunt',
-    'calligraphy',
   ] as const) {
     assert(keys.includes(required), `Bottom nav must include "${required}"`);
   }
@@ -209,7 +207,7 @@ test('5-6. Activity dock renders cleanly for every activity with Accueil return,
     );
 
   // Check active-state logic across every activity & game
-  const items = buildPedagogicalNavItems(28);
+  const items = buildPedagogicalNavItems(28, curriculumManager.resolveCurriculum('1P').curriculum, 'dock');
   const activeKeyFor = (
     sec: 'home' | 'games' | 'alphabet' | 'numbers' | 'draw' | 'vocal',
     game:
@@ -221,7 +219,7 @@ test('5-6. Activity dock renders cleanly for every activity with Accueil return,
       | 'draw-word'
       | 'treasure-chest'
       | null
-  ) => items.filter((i) => isPedagogicalNavItemActive(i, sec, game)).map((i) => i.key);
+  ) => items.filter((i) => isPedagogicalNavItemActive(i, sec, game, undefined, sec === 'games' && !game ? 'games' : undefined)).map((i) => i.key);
 
   assertEqual(activeKeyFor('home', null).join(','), 'home', 'Home highlights Accueil');
   assertEqual(activeKeyFor('alphabet', null).join(','), 'alphabet', 'Alphabet highlights Abécédaire');
@@ -229,8 +227,8 @@ test('5-6. Activity dock renders cleanly for every activity with Accueil return,
   assertEqual(activeKeyFor('draw', null).join(','), 'draw', 'Draw highlights Dessiner');
   assertEqual(activeKeyFor('vocal', null).join(','), 'vocal', 'Vocal highlights Test Vocal');
   assertEqual(activeKeyFor('games', null).join(','), 'games', 'Hub highlights Mini-jeux');
-  assertEqual(activeKeyFor('games', 'letter-hunt').join(','), 'letter-hunt', 'LetterHunt highlights Chasse Lettres');
-  assertEqual(activeKeyFor('games', 'calligraphy').join(','), 'calligraphy', 'Calligraphy highlights Tracer');
+  assertEqual(activeKeyFor('games', 'letter-hunt').join(','), 'games', 'LetterHunt highlights Mini-jeux');
+  assertEqual(activeKeyFor('games', 'calligraphy').join(','), 'games', 'Calligraphy highlights Mini-jeux');
   assertEqual(activeKeyFor('games', 'word-builder').join(','), 'games', 'WordBuilder highlights Mini-jeux');
   assertEqual(activeKeyFor('games', 'memory').join(','), 'games', 'Memory highlights Mini-jeux');
   assertEqual(activeKeyFor('games', 'alphabet-order').join(','), 'games', 'AlphabetOrder highlights Mini-jeux');

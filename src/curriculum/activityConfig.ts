@@ -2449,7 +2449,7 @@ export function buildCurriculumEnrichmentContext(
   for (const theme of curriculum.themes ?? []) {
     if (!theme.enabled || theme.activityIds.length === 0) continue;
     // Skip generic hub themes that list almost all activities
-    if (theme.target.kind === 'section' && theme.target.section === 'games') continue;
+    if (theme.target?.kind === 'section' && theme.target.section === 'games') continue;
     if (constraints?.activityId && !theme.activityIds.includes(constraints.activityId)) {
       continue;
     }
@@ -2470,7 +2470,7 @@ export function buildCurriculumEnrichmentContext(
   if (themeHints.length === 0) {
     for (const theme of curriculum.themes ?? []) {
       if (!theme.enabled || theme.activityIds.length === 0) continue;
-      if (theme.target.kind === 'section' && theme.target.section === 'games') continue;
+      if (theme.target?.kind === 'section' && theme.target.section === 'games') continue;
       const hint = theme.titleFr.trim();
       if (hint && !seenHints.has(hint)) {
         seenHints.add(hint);

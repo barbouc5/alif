@@ -17,10 +17,11 @@ import { ProgressProvider, StorageAdapter, useProgress } from './context/Progres
 import { CurriculumProvider, useCurriculum } from './curriculum/CurriculumContext';
 import { CurriculumManager, curriculumManager } from './curriculum/curriculumRegistry';
 import { resolveLearningPathStepById } from './curriculum/learningPaths';
-import { resolveActivityLaunchTarget } from './curriculum/navigationConfig';
+import { resolveAlphabetConfig } from './curriculum/activityConfig';
+import { GAME_TO_ACTIVITY_ID, SECTION_TO_ACTIVITY_ID, resolveActivityLaunchTarget, resolveCurriculumNavEntries } from './curriculum/navigationConfig';
 import type { ActivityInstanceId } from './curriculum/types';
 import { AppSection, GameId, HomeView } from './components/HomeView';
-import { MiniGamesHub } from './components/MiniGamesHub';
+import { MiniGamesHub, PedagogicalCategoryView } from './components/MiniGamesHub';
 import { AlphabetExplorer } from './components/AlphabetExplorer';
 import { NumbersView } from './components/NumbersView';
 import { DrawAnimalsView } from './components/DrawAnimalsView';
@@ -61,6 +62,7 @@ const AppShell: React.FC = () => {
   const audioConfig = useAudioConfig();
   const enrichmentStatus = useEnrichmentStatus();
   const [section, setSection] = useState<AppSection>('home');
+  const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
   const [activeGame, setActiveGame] = useState<GameId | null>(null);
   const [activeActivityId, setActiveActivityId] = useState<ActivityInstanceId | null>(null);
   const [activityDifficultyId, setActivityDifficultyId] = useState<string | undefined>(undefined);
@@ -71,6 +73,11 @@ const AppShell: React.FC = () => {
   const [isLearningPathsOpen, setIsLearningPathsOpen] = useState(false);
   const [isProgressionOpen, setIsProgressionOpen] = useState(false);
   const [exitModalMode, setExitModalMode] = useState<'confirm' | 'closed' | null>(null);
+
+  const categories = useMemo(() => resolveCurriculumNavEntries(
+    activeCurriculum, resolveAlphabetConfig(activeCurriculum).letters.length, 'dock'
+  ), [activeCurriculum]);
+  const activeCategory = categories.find((item) => item.id === activeCategoryId);
 
   const isOnlinePref = audioConfig.mode === 'gemini-live';
   const isEnrichmentUnavailable =
@@ -91,32 +98,18 @@ const AppShell: React.FC = () => {
 
   useEffect(() => {
     warmAudioManifest();
+    return stopSpeech;
   }, []);
 
-  const handleNavigate = (next: AppSection) => {
+  const resetNavigation = (next: AppSection, categoryId: string | null = null) => {
     stopSpeech();
     setActivePathContext(null);
+    setActiveCategoryId(categoryId);
     setActiveGame(null);
     setActiveActivityId(null);
     setActivityDifficultyId(undefined);
     setTraceLetterId(undefined);
     setSection(next);
-  };
-
-  const handleStartGame = (
-    game: GameId,
-    options?: { letterId?: string; chapter?: number | 'all' }
-  ) => {
-    stopSpeech();
-    setActivePathContext(null);
-    setActiveActivityId(null);
-    setActivityDifficultyId(undefined);
-    setTraceLetterId(options?.letterId);
-    if (options?.chapter !== undefined) {
-      setHuntChapter(options.chapter);
-    }
-    setSection('games');
-    setActiveGame(game);
   };
 
   const handleStartActivity = (
@@ -137,15 +130,15 @@ const AppShell: React.FC = () => {
     }
 
     stopSpeech();
+    const parent = categories.find((category) => category.activityIds.includes(launch.activityId));
+    setActiveCategoryId(parent?.id ?? null);
     if (!options?.preservePathContext) {
       setActivePathContext(null);
     }
 
     if (launch.routeKind === 'game') {
       setTraceLetterId(launch.letterId);
-      if (launch.chapter !== undefined) {
-        setHuntChapter(launch.chapter);
-      }
+      setHuntChapter(launch.chapter ?? 1);
       setActiveActivityId(launch.activityId);
       setActivityDifficultyId(launch.difficultyId);
       setSection('games');
@@ -159,6 +152,27 @@ const AppShell: React.FC = () => {
     setActivityDifficultyId(launch.difficultyId);
     setSection(launch.routeTargetId as AppSection);
     return true;
+  };
+
+  const handleNavigate = (next: AppSection) => {
+    const activityId = SECTION_TO_ACTIVITY_ID[next];
+    if (activityId) handleStartActivity(activityId);
+    else resetNavigation(next);
+  };
+
+  const handleStartGame = (game: GameId, options?: { letterId?: string; chapter?: number | 'all' }) => {
+    handleStartActivity(GAME_TO_ACTIVITY_ID[game], options);
+  };
+
+  const handleOpenCategory = (categoryId: string) => {
+    const category = categories.find((item) => item.id === categoryId);
+    if (!category) return;
+    if (category.kind === 'category') resetNavigation('home', category.id);
+    else if (category.targetActivityId) {
+      handleStartActivity(category.targetActivityId, {
+        difficultyId: category.targetDifficultyId, chapter: category.targetChapter,
+      });
+    }
   };
 
   const handleLaunchPathStep = (
@@ -191,31 +205,13 @@ const AppShell: React.FC = () => {
     }
   };
 
-  const handleCloseActiveGame = () => {
-    stopSpeech();
-    setActivePathContext(null);
-    setActiveGame(null);
-    setActiveActivityId(null);
-    setActivityDifficultyId(undefined);
-  };
-
-  const handleBackToGames = () => {
-    stopSpeech();
-    setActivePathContext(null);
-    setActiveGame(null);
-    setActiveActivityId(null);
-    setActivityDifficultyId(undefined);
-    setSection('games');
+  const handleBackFromActivity = () => {
+    if (activeCategory?.kind === 'category') resetNavigation('home', activeCategory.id);
+    else resetNavigation(activeCategory ? 'home' : 'games');
   };
 
   const handleSchoolLevelChanged = () => {
-    stopSpeech();
-    setActivePathContext(null);
-    setActiveGame(null);
-    setActiveActivityId(null);
-    setActivityDifficultyId(undefined);
-    setTraceLetterId(undefined);
-    setSection('home');
+    resetNavigation('home');
     setIsSettingsOpen(false);
   };
 
@@ -237,7 +233,7 @@ const AppShell: React.FC = () => {
     );
   }, [resolvedActivePathStep]);
 
-  const isHomeView = section === 'home' && activeGame === null;
+  const isHomeView = section === 'home' && !activeCategory && activeGame === null;
 
   return (
     <div className="h-[100dvh] flex flex-col bg-[#F7F9FC] text-[#0F172A] overflow-hidden">
@@ -462,56 +458,65 @@ const AppShell: React.FC = () => {
 
       {/* Main Content Stage (flex-1 min-h-0 maximizes child activity viewport; keyed on active school level for clean unmount/remount on level switch) */}
       <main key={schoolLevelId} className="flex-1 min-h-0 flex flex-col overflow-hidden">
-        {activeGame === 'letter-hunt' ? (
+        {activeCategory?.kind === 'category' && !activeActivityId && !activeGame ? (
+          <PedagogicalCategoryView
+            key={activeCategory.id}
+            category={activeCategory}
+            onBack={() => handleNavigate('home')}
+            onStartGame={handleStartGame}
+            onStartActivity={handleStartActivity}
+            onOpenLearningPaths={() => setIsLearningPathsOpen(true)}
+          />
+        ) : activeGame === 'letter-hunt' ? (
           <LetterHuntGame
             key={`${schoolLevelId}:${activeActivityId ?? 'default-letter-hunt'}`}
             activityId={activeActivityId ?? undefined}
             initialChapter={huntChapter}
-            onBack={handleCloseActiveGame}
+            onBack={handleBackFromActivity}
           />
         ) : activeGame === 'word-builder' ? (
           <WordBuilderGame
             key={`${schoolLevelId}:${activeActivityId ?? 'default-word-builder'}`}
             activityId={activeActivityId ?? undefined}
             initialDifficultyId={activityDifficultyId}
-            onBack={handleCloseActiveGame}
+            onBack={handleBackFromActivity}
           />
         ) : activeGame === 'calligraphy' && activeActivityId &&
           getActivityToolBinding(activeActivityId)?.mode === 'practice' ? (
           <WritingSlateGame key={activeActivityId + ':' + (activityDifficultyId ?? '')} activityId={activeActivityId}
-            initialDifficultyId={activityDifficultyId} onBack={handleCloseActiveGame} />
+            initialDifficultyId={activityDifficultyId} onBack={handleBackFromActivity} />
         ) : activeGame === 'calligraphy' ? (
           <CalligraphyTraceGame
             key={`${schoolLevelId}:${activeActivityId ?? 'default-calligraphy'}`}
             activityId={activeActivityId ?? undefined}
             initialLetterId={traceLetterId}
-            onBack={handleCloseActiveGame}
+            onBack={handleBackFromActivity}
           />
         ) : activeGame === 'memory' ? (
           <MemoryPairsGame
             key={`${schoolLevelId}:${activeActivityId ?? 'default-memory'}`}
             activityId={activeActivityId ?? undefined}
-            onBack={handleCloseActiveGame}
+            onBack={handleBackFromActivity}
           />
         ) : activeGame === 'alphabet-order' ? (
           <AlphabetOrderGame
             key={`${schoolLevelId}:${activeActivityId ?? 'default-alphabet-order'}`}
             activityId={activeActivityId ?? undefined}
             initialDifficultyId={activityDifficultyId}
-            onBack={handleCloseActiveGame}
+            onBack={handleBackFromActivity}
           />
         ) : activeGame === 'draw-word' ? (
           <DrawMissingLetterGame
             key={`${schoolLevelId}:${activeActivityId ?? 'default-draw-word'}`}
             activityId={activeActivityId ?? undefined}
-            onBack={handleCloseActiveGame}
+            onBack={handleBackFromActivity}
           />
         ) : activeGame === 'treasure-chest' ? (
           <TreasureChestView
             key={`${schoolLevelId}:${activeActivityId ?? 'default-treasure-chest'}`}
             activityId={activeActivityId ?? undefined}
             initialDifficultyId={activityDifficultyId}
-            onBack={handleCloseActiveGame}
+            onBack={handleBackFromActivity}
           />
         ) : section === 'home' ? (
           <HomeView
@@ -519,6 +524,7 @@ const AppShell: React.FC = () => {
             onStartGame={handleStartGame}
             onStartActivity={handleStartActivity}
             onOpenSettings={() => setIsSettingsOpen(true)}
+            onOpenCategory={handleOpenCategory}
           />
         ) : section === 'games' ? (
           <MiniGamesHub
@@ -533,38 +539,27 @@ const AppShell: React.FC = () => {
             activityId={activeActivityId ?? undefined}
             onPracticeTrace={(letterId) => handleStartGame('calligraphy', { letterId })}
             onPlayChapter={(chapter) => handleStartGame('letter-hunt', { chapter })}
-            onBack={
-              activeActivityId && activeActivityId !== 'alphabet'
-                ? handleBackToGames
-                : undefined
-            }
+            onBack={handleBackFromActivity}
           />
         ) : section === 'numbers' ? (
           <NumbersView
             key={`${schoolLevelId}:${activeActivityId ?? 'default-numbers'}`}
             activityId={activeActivityId ?? undefined}
             initialDifficultyId={activityDifficultyId}
+            onBack={handleBackFromActivity}
           />
         ) : section === 'draw' ? (
           <DrawAnimalsView
             key={`${schoolLevelId}:${activeActivityId ?? 'default-draw'}`}
             activityId={activeActivityId ?? undefined}
-            onBack={
-              activeActivityId && activeActivityId !== 'draw-animals'
-                ? handleBackToGames
-                : undefined
-            }
+            onBack={handleBackFromActivity}
           />
         ) : (
           <TestVocalView
             key={`${schoolLevelId}:${activeActivityId ?? 'default-vocal'}`}
             activityId={activeActivityId ?? undefined}
             initialDifficultyId={activityDifficultyId}
-            onBack={
-              activeActivityId && activeActivityId !== 'vocal'
-                ? handleBackToGames
-                : undefined
-            }
+            onBack={handleBackFromActivity}
           />
         )}
       </main>
@@ -576,6 +571,8 @@ const AppShell: React.FC = () => {
           activeSection={section}
           activeGame={activeGame}
           activeActivityId={activeActivityId}
+          activeCategoryId={activeCategoryId}
+          onOpenCategory={handleOpenCategory}
           onNavigate={handleNavigate}
           onStartGame={handleStartGame}
           onStartActivity={handleStartActivity}
@@ -629,7 +626,7 @@ const ProgressConnectedCurriculumProvider: React.FC<{
   const { schoolLevelId } = useProgress();
   return (
     <CurriculumProvider manager={manager} levelId={schoolLevelId}>
-      {children}
+      <React.Fragment key={schoolLevelId}>{children}</React.Fragment>
     </CurriculumProvider>
   );
 };

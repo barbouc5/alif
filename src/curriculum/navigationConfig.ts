@@ -208,141 +208,21 @@ export function inferActivityIdForLegacyView(
   return null;
 }
 
-/**
- * Default fallback themes used ONLY when a legacy/minimal curriculum fixture
- * omits `themes` (e.g. historical unit-test fixtures). Real curricula declare
- * their own `themes` array explicitly in JSON.
- */
-export const DEFAULT_FALLBACK_THEMES: readonly CurriculumThemeConfig[] = [
-  {
-    id: 'home',
-    titleFr: 'Accueil',
-    dockLabelFr: 'Accueil',
-    shortLabelFr: 'Accueil',
-    descriptionFr: 'Page principale',
-    icon: 'home',
-    tone: 'slate',
-    order: 0,
-    activityIds: [],
-    enabled: true,
-    showOnHome: true,
-    showInNav: true,
-    target: { kind: 'section', section: 'home' },
-  },
-  {
-    id: 'alphabet',
-    titleFr: 'Abécédaire',
-    dockLabelFr: 'Abécédaire',
-    shortLabelFr: 'Lettres',
-    descriptionFr: '{{alphabetCount}} lettres',
-    icon: 'book-open',
-    tone: 'sky',
-    order: 1,
-    activityIds: ['alphabet'],
-    enabled: true,
-    showOnHome: true,
-    showInNav: true,
-    target: { kind: 'section', section: 'alphabet' },
-  },
-  {
-    id: 'numbers',
-    titleFr: 'Les chiffres',
-    dockLabelFr: 'Chiffres',
-    shortLabelFr: 'Chiffres',
-    descriptionFr: 'Compter en arabe',
-    icon: 'numbers-blocks',
-    tone: 'amber',
-    order: 2,
-    activityIds: ['numbers'],
-    enabled: true,
-    showOnHome: true,
-    showInNav: true,
-    target: { kind: 'section', section: 'numbers' },
-  },
-  {
-    id: 'draw',
-    titleFr: 'Dessiner',
-    dockLabelFr: 'Dessiner',
-    shortLabelFr: 'Dessin',
-    descriptionFr: 'Ardoise libre',
-    icon: 'palette',
-    tone: 'emerald',
-    order: 3,
-    activityIds: ['draw-animals'],
-    enabled: true,
-    showOnHome: true,
-    showInNav: true,
-    target: { kind: 'section', section: 'draw' },
-  },
-  {
-    id: 'vocal',
-    titleFr: 'Test Vocal',
-    dockLabelFr: 'Test Vocal',
-    shortLabelFr: 'Micro',
-    descriptionFr: 'Parler au micro',
-    icon: 'mic',
-    tone: 'rose',
-    order: 4,
-    activityIds: ['vocal'],
-    enabled: true,
-    showOnHome: true,
-    showInNav: true,
-    target: { kind: 'section', section: 'vocal' },
-  },
-  {
-    id: 'games',
-    titleFr: 'Mini-jeux',
-    dockLabelFr: 'Mini-jeux',
-    shortLabelFr: 'Jeux',
-    descriptionFr: 'Tous les jeux',
-    icon: 'sparkles',
-    tone: 'violet',
-    order: 5,
-    activityIds: [
-      'letter-hunt',
-      'word-builder',
-      'calligraphy',
-      'draw-missing-letter',
-      'memory',
-      'alphabet-order',
-      'treasure-chest',
-    ],
-    enabled: true,
-    showOnHome: true,
-    showInNav: true,
-    target: { kind: 'section', section: 'games' },
-  },
-  {
-    id: 'letter-hunt',
-    titleFr: 'Chasse Lettres',
-    dockLabelFr: 'Chasse',
-    shortLabelFr: 'Chasse',
-    descriptionFr: 'Écouter & trouver',
-    icon: 'gamepad',
-    tone: 'indigo',
-    order: 6,
-    activityIds: ['letter-hunt'],
-    enabled: true,
-    showOnHome: true,
-    showInNav: true,
-    target: { kind: 'game', gameId: 'letter-hunt' },
-  },
-  {
-    id: 'calligraphy',
-    titleFr: 'Tracer',
-    dockLabelFr: 'Tracer',
-    shortLabelFr: 'Tracer',
-    descriptionFr: 'Calligraphie',
-    icon: 'pen-tool',
-    tone: 'amber',
-    order: 7,
-    activityIds: ['calligraphy'],
-    enabled: true,
-    showOnHome: true,
-    showInNav: true,
-    target: { kind: 'game', gameId: 'calligraphy' },
-  },
-];
+export const MAX_MAIN_PEDAGOGICAL_CATEGORIES = 6;
+
+export function isHomeTarget(target?: CurriculumThemeTarget): boolean {
+  return target?.kind === 'section' && target.section === 'home';
+}
+
+export function isVisibleCategory(theme: CurriculumThemeConfig): boolean {
+  return theme.enabled && (theme.showOnHome || theme.showInNav) && !isHomeTarget(theme.target);
+}
+
+const HOME_UTILITY: CurriculumThemeConfig = {
+  id: 'home', titleFr: 'Accueil', descriptionFr: 'Page principale', icon: 'home', tone: 'slate',
+  order: 0, activityIds: [], enabled: true, showOnHome: false, showInNav: true,
+  target: { kind: 'section', section: 'home' },
+};
 
 export const DEFAULT_HOME_PRESENTATION: CurriculumHomePresentation = {
   heroTitleFr: 'Apprends l’arabe en t’amusant !',
@@ -355,7 +235,8 @@ export const DEFAULT_HOME_PRESENTATION: CurriculumHomePresentation = {
 export interface ResolvedNavThemeEntry {
   readonly id: string;
   readonly key: string;
-  readonly kind: 'section' | 'game' | 'activity';
+  readonly kind: 'section' | 'game' | 'activity' | 'category';
+  readonly preset?: ActivityLaunchOptions & { activityId: ActivityInstanceId };
   readonly targetSection?: NavSectionId;
   readonly targetGame?: NavGameId;
   readonly targetActivityId?: ActivityInstanceId;
@@ -372,8 +253,9 @@ export interface ResolvedNavThemeEntry {
 }
 
 export function getTargetRequiredActivityId(
-  target: CurriculumThemeTarget
+  target?: CurriculumThemeTarget
 ): ActivityInstanceId | null {
+  if (!target || target.kind === 'category') return null;
   if (target.kind === 'activity') {
     return target.activityId;
   }
@@ -395,7 +277,7 @@ export function getEnabledImplementedActivityIds(
   for (const act of curriculum.activities) {
     if (!act.enabled) continue;
     const binding = normalizeActivityToolBinding(act);
-    if (!binding.valid || !IMPLEMENTED_TOOL_IDS.has(binding.toolId)) continue;
+    if (!binding.valid || !IMPLEMENTED_TOOL_IDS.has(binding.toolId) || !getToolUiBinding(binding.toolId, binding.mode)) continue;
     if (
       usingDefaultImplementedSet ||
       implementedEngines.has(act.id) ||
@@ -414,6 +296,10 @@ export function isThemeTargetAvailable(
 ): boolean {
   if (target.kind === 'activity') {
     return enabledActivities.has(target.activityId);
+  }
+  if (target.kind === 'category') {
+    const theme = curriculum?.themes?.find((entry) => entry.id === target.categoryId);
+    return Boolean(theme && isVisibleCategory(theme) && getThemeActivityIds(theme).some((id) => enabledActivities.has(id)));
   }
   if (target.kind === 'section') {
     if (target.section === 'home') return true;
@@ -449,8 +335,8 @@ function interpolateTemplate(template: string, activeAlphabetCount: number): str
  *
  * Guarantees:
  * - Disabled themes are excluded.
- * - Themes targeting disabled or unimplemented activities are excluded.
- * - Themes with associated `activityIds` require at least one enabled & implemented activity.
+ * - The same ordered categories appear on both surfaces; the Home utility has its own visibility.
+ * - Categories open their only eligible activity or a submenu with all eligible members.
  * - Order is strictly driven by `theme.order` (stable tie-break by declaration index).
  */
 export function resolveCurriculumNavEntries(
@@ -460,68 +346,47 @@ export function resolveCurriculumNavEntries(
   implementedEngines: ReadonlySet<string> = IMPLEMENTED_ACTIVITY_ENGINES
 ): ResolvedNavThemeEntry[] {
   const enabledActivities = getEnabledImplementedActivityIds(curriculum, implementedEngines);
-  const rawThemes =
-    curriculum?.themes && curriculum.themes.length > 0
-      ? curriculum.themes
-      : DEFAULT_FALLBACK_THEMES;
+  const themes = curriculum?.themes ?? [];
+  const rawThemes = themes.some((theme) => isHomeTarget(theme.target)) ? themes : [HOME_UTILITY, ...themes];
+  return rawThemes.flatMap((theme): ResolvedNavThemeEntry[] => {
+    const utility = isHomeTarget(theme.target);
+    const showUtility = theme.enabled && (placement === 'home' ? theme.showOnHome : theme.showInNav);
+    if (utility ? !showUtility : !isVisibleCategory(theme)) return [];
+    const activityIds = getThemeActivityIds(theme).filter((id) => enabledActivities.has(id));
+    if (!utility && activityIds.length === 0) return [];
 
-  const indexed = rawThemes
-    .map((theme, declarationIndex) => ({ theme, declarationIndex }))
-    .filter(({ theme }) => {
-      if (!theme.enabled) return false;
-      if (placement === 'home' && !theme.showOnHome) return false;
-      if (placement === 'dock' && !theme.showInNav) return false;
-      if (!isThemeTargetAvailable(theme.target, enabledActivities, curriculum)) return false;
-      if (
-        theme.activityIds.length > 0 &&
-        !theme.activityIds.some((actId) => enabledActivities.has(actId))
-      ) {
-        return false;
-      }
-      return true;
-    })
-    .sort((a, b) => a.theme.order - b.theme.order || a.declarationIndex - b.declarationIndex);
-
-  return indexed.map(({ theme }) => {
-    const label = interpolateTemplate(theme.titleFr, activeAlphabetCount);
-    const dockLabel = interpolateTemplate(
-      theme.dockLabelFr ?? theme.titleFr,
-      activeAlphabetCount
-    );
-    const shortLabel = interpolateTemplate(
-      theme.shortLabelFr ?? theme.dockLabelFr ?? theme.titleFr,
-      activeAlphabetCount
-    );
-    const sublabel = interpolateTemplate(theme.descriptionFr, activeAlphabetCount);
-
-    return {
+    const target = theme.target;
+    const activityId = getTargetRequiredActivityId(target);
+    const chapter = target?.kind === 'game' || target?.kind === 'activity' ? target.chapter : undefined;
+    const difficultyId = target?.kind === 'activity' ? target.difficultyId : undefined;
+    const preset = activityId && activityIds.includes(activityId) ? { activityId, chapter, difficultyId } : undefined;
+    const interpolate = (label: string) => interpolateTemplate(label, activeAlphabetCount);
+    return [{
       id: theme.id,
       key: theme.id,
-      kind: theme.target.kind,
-      ...(theme.target.kind === 'section'
-        ? { targetSection: theme.target.section }
-        : theme.target.kind === 'game'
-          ? {
-              targetGame: theme.target.gameId,
-              ...(theme.target.chapter !== undefined ? { targetChapter: theme.target.chapter } : {}),
-            }
-          : {
-              targetActivityId: theme.target.activityId,
-              ...(theme.target.difficultyId !== undefined
-                ? { targetDifficultyId: theme.target.difficultyId }
-                : {}),
-              ...(theme.target.chapter !== undefined ? { targetChapter: theme.target.chapter } : {}),
-            }),
-      label,
-      dockLabel,
-      shortLabel,
-      sublabel,
+      kind: utility ? 'section' : activityIds.length === 1 ? 'activity' : 'category',
+      targetSection: utility ? 'home' : activityIds.length === 1 && preset && target?.kind === 'section' ? target.section : undefined,
+      targetGame: activityIds.length === 1 && preset && target?.kind === 'game' ? target.gameId : undefined,
+      targetActivityId: activityIds.length === 1 ? activityIds[0] : undefined,
+      targetDifficultyId: activityIds.length === 1 ? preset?.difficultyId : undefined,
+      targetChapter: activityIds.length === 1 ? preset?.chapter : undefined,
+      preset,
+      label: interpolate(theme.titleFr),
+      dockLabel: interpolate(theme.dockLabelFr ?? theme.titleFr),
+      shortLabel: interpolate(theme.shortLabelFr ?? theme.dockLabelFr ?? theme.titleFr),
+      sublabel: interpolate(theme.descriptionFr),
       iconId: theme.icon,
       tone: theme.tone,
       order: theme.order,
-      activityIds: theme.activityIds,
-    };
-  });
+      activityIds,
+    }];
+  }).sort((a, b) => a.order - b.order);
+}
+
+export function getThemeActivityIds(theme: CurriculumThemeConfig): readonly ActivityInstanceId[] {
+  if (theme.activityIds.length > 0) return theme.activityIds;
+  const targetId = getTargetRequiredActivityId(theme.target);
+  return targetId ? [targetId] : [];
 }
 
 /**

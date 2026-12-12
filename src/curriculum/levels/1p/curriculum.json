@@ -92,8 +92,8 @@
     },
     "secondaryCtaLabelFr": "Tous les jeux",
     "secondaryCtaTarget": {
-      "kind": "section",
-      "section": "games"
+      "kind": "category",
+      "categoryId": "games"
     }
   },
   "themes": [
@@ -211,42 +211,6 @@
       "target": {
         "kind": "section",
         "section": "games"
-      }
-    },
-    {
-      "id": "letter-hunt",
-      "titleFr": "Chasse Lettres",
-      "dockLabelFr": "Chasse",
-      "shortLabelFr": "Chasse",
-      "descriptionFr": "Écouter & trouver",
-      "icon": "gamepad",
-      "tone": "indigo",
-      "order": 6,
-      "activityIds": ["letter-hunt"],
-      "enabled": true,
-      "showOnHome": true,
-      "showInNav": true,
-      "target": {
-        "kind": "game",
-        "gameId": "letter-hunt"
-      }
-    },
-    {
-      "id": "calligraphy",
-      "titleFr": "Tracer",
-      "dockLabelFr": "Tracer",
-      "shortLabelFr": "Tracer",
-      "descriptionFr": "Calligraphie",
-      "icon": "pen-tool",
-      "tone": "amber",
-      "order": 7,
-      "activityIds": ["calligraphy"],
-      "enabled": true,
-      "showOnHome": true,
-      "showInNav": true,
-      "target": {
-        "kind": "game",
-        "gameId": "calligraphy"
       }
     }
   ],

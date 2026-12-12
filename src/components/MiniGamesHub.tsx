@@ -32,9 +32,12 @@ import {
   resolveWordBuilderConfig,
 } from '../curriculum/activityConfig';
 import {
+  GAME_TO_ACTIVITY_ID,
+  SECTION_TO_ACTIVITY_ID,
   getEnabledImplementedActivityIds,
   getToolUiBinding,
   resolveCurriculumNavEntries,
+  type ResolvedNavThemeEntry,
 } from '../curriculum/navigationConfig';
 import { resolveNumbersInstanceConfig } from '../curriculum/numbersConfig';
 import { normalizeActivityToolBinding } from '../curriculum/toolRegistry';
@@ -52,6 +55,8 @@ interface MiniGamesHubProps {
     options?: { difficultyId?: string; chapter?: number | 'all'; letterId?: string }
   ) => void;
   onOpenLearningPaths?: () => void;
+  category?: ResolvedNavThemeEntry;
+  onBack?: () => void;
 }
 
 interface HubCard {
@@ -76,11 +81,18 @@ const GAME_DEFAULT_PREVIEW_IMAGE: Readonly<Partial<Record<GameId, string>>> = {
   'treasure-chest': '/src/assets/images/reward_treasure_chest_1796453063653.jpg',
 };
 
-export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
+function getCardActivityId(card: HubCard): ActivityInstanceId | undefined {
+  return card.activityId ?? (card.gameId ? GAME_TO_ACTIVITY_ID[card.gameId] :
+    card.sectionId ? SECTION_TO_ACTIVITY_ID[card.sectionId] : undefined);
+}
+
+export const PedagogicalCategoryView: React.FC<MiniGamesHubProps> = ({
   onStartGame,
   onNavigate,
   onStartActivity,
   onOpenLearningPaths,
+  category,
+  onBack,
 }) => {
   const { activeCurriculum, activeLanguage, activeResources } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
@@ -92,7 +104,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
   );
 
   const cards = useMemo<HubCard[]>(() => {
-    const enabledIds = getEnabledImplementedActivityIds(activeCurriculum);
+    const enabledIds = category ? new Set(category.activityIds) : getEnabledImplementedActivityIds(activeCurriculum);
     const alphabetConfig = resolveAlphabetConfig(activeCurriculum, undefined, activeResources);
     const letterHuntConfig = resolveLetterHuntConfig(activeCurriculum, undefined, activeResources);
     const wordBuilderConfig = resolveWordBuilderConfig(activeCurriculum, activeResources);
@@ -138,6 +150,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
         title: letterHuntConfig.labelFr,
         shortTag: readTag('letter-hunt', 'Écoute & trouve'),
         imageSrc: '/src/assets/images/game_letter_hunt_1796453062443.jpg',
+        ...(category?.preset?.chapter === 'all' && { options: { chapter: 1 } }),
       });
     }
 
@@ -247,11 +260,11 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
 
       if (binding.toolId === 'number-explorer') {
         const shouldShowNumbers =
-          groupCount > 1 ||
+          Boolean(category) || groupCount > 1 ||
           (!dockActivityIds.has(act.id) && Boolean(onStartActivity || onNavigate));
         if (!shouldShowNumbers) continue;
 
-        const resolvedNum = resolveNumbersInstanceConfig(activeCurriculum, act.id);
+        const resolvedNum = resolveNumbersInstanceConfig(activeCurriculum, act.id, undefined, activeResources);
         if (!resolvedNum.ok) continue;
         const primaryDiff =
           resolvedNum.config.difficulties.find(
@@ -323,7 +336,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
       const isSingleLegacySection =
         groupCount === 1 && act.id === uiBinding.legacyActivityId;
 
-      if (isSingleLegacySection && dockActivityIds.has(act.id)) {
+      if (!category && isSingleLegacySection && dockActivityIds.has(act.id)) {
         continue;
       }
 
@@ -381,10 +394,21 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
       });
     }
 
+    if (category) {
+      const order = new Map(category.activityIds.map((id, index) => [id, index]));
+      result.sort((a, b) => (order.get(getCardActivityId(a) ?? '') ?? 0) - (order.get(getCardActivityId(b) ?? '') ?? 0));
+    }
     return result;
-  }, [activeCurriculum, activeResources, onNavigate, onStartActivity]);
+  }, [activeCurriculum, activeResources, onNavigate, onStartActivity, category]);
 
   const handleOpenCard = (card: HubCard) => {
+    if (category && onStartActivity) {
+      const id = getCardActivityId(card);
+      if (!id) return;
+      const preset = category.preset?.activityId === id ? category.preset : undefined;
+      onStartActivity(id, { difficultyId: preset?.difficultyId, chapter: card.options?.chapter ?? preset?.chapter });
+      return;
+    }
     if (card.kind === 'activity' && card.activityId) {
       if (onStartActivity) {
         onStartActivity(card.activityId);
@@ -406,8 +430,9 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
 
   return (
     <ActivityStage
-      title="Salle de jeux"
-      subtitle={`Choisis une activité (${activeCurriculum.metadata.labelFr}) pour gagner des étoiles`}
+      title={category?.label ?? 'Salle de jeux'}
+      onBack={onBack}
+      subtitle={category?.sublabel ?? `Choisis une activité (${activeCurriculum.metadata.labelFr}) pour gagner des étoiles`}
       actions={
         hasLearningPaths && onOpenLearningPaths ? (
           <button
@@ -518,7 +543,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
 
                 <div className="p-3 sm:p-3.5">
                   <p className="text-[11px] font-medium text-[#64748B] truncate">{game.shortTag}</p>
-                  <h2 className="text-base font-bold text-[#0F172A] truncate">{game.title}</h2>
+                  <h2 className="text-base font-bold text-[#0F172A] line-clamp-2">{game.title}</h2>
                 </div>
               </div>
 
@@ -526,6 +551,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
                 <button
                   type="button"
                   onClick={() => handleOpenCard(game)}
+                  aria-label={game.title}
                   className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 py-2 px-3 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-bold rounded-xl transition-transform active:scale-[0.98] whitespace-nowrap"
                 >
                   {game.key === 'challenge-all' ? (
@@ -561,3 +587,5 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
     </ActivityStage>
   );
 };
+
+export const MiniGamesHub = PedagogicalCategoryView;

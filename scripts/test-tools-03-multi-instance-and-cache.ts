@@ -647,6 +647,11 @@ function buildAllToolsMultiInstanceCurriculumJson() {
   ];
   base.competencies = [];
   base.activities = activities;
+  base.homePresentation = {
+    heroTitleFr: 'Ateliers multi-instances',
+    primaryCtaLabelFr: 'Écouter les lettres', primaryCtaTarget: { kind: 'activity', activityId: 'qcm-letters' },
+    secondaryCtaLabelFr: 'Jeux', secondaryCtaTarget: { kind: 'category', categoryId: 'theme-games' },
+  };
   base.themes = [
     {
       id: 'theme-home',

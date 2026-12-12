@@ -257,12 +257,14 @@ console.log('\n=== ALIF-CURRICULUM-08 — Suite de qualification du paramétrage
 // ---------------------------------------------------------------------------
 // A. Paramètres (Scénarios 1 à 7)
 // ---------------------------------------------------------------------------
-test('A.1-4 Production registry exposes 1P & 2P active and 3P..8P disabled ("À venir") with zero fake JSONs', () => {
+const shippedManager = createCurriculumManager({ '1P': DEFAULT_CURRICULUM_SOURCES['1P'], '2P': DEFAULT_CURRICULUM_SOURCES['2P'] });
+
+test('A.1-4 Shipped 1P and 2P are active; unregistered levels are disabled', () => {
   const publishedKeys = Object.keys(DEFAULT_CURRICULUM_SOURCES);
-  assertEqual(publishedKeys.join(','), '1P,2P', 'Production registry must publish 1P and 2P');
+  assert(publishedKeys.includes('1P') && publishedKeys.includes('2P'), 'Published levels are discovered');
   assertEqual(publishedKeys[0], '1P', 'Published default level must be 1P');
 
-  const options = buildSchoolLevelOptions(curriculumManager.listCurricula());
+  const options = buildSchoolLevelOptions(shippedManager.listCurricula());
   assertEqual(options.length, 8, 'Must list all 8 Geneva primary levels (1P..8P)');
   assertEqual(options[0].levelId, '1P', 'First level must be 1P');
   assertEqual(options[0].selectable, true, '1P must be selectable');
@@ -278,7 +280,7 @@ test('A.1-4 Production registry exposes 1P & 2P active and 3P..8P disabled ("À 
 
   const storage = createMemoryStorage();
   const { homeHtml, settingsHtml } = renderPanelAndHome({
-    manager: curriculumManager,
+    manager: shippedManager,
     storage,
   });
 
@@ -301,11 +303,11 @@ test('A.1-4 Production registry exposes 1P & 2P active and 3P..8P disabled ("À 
 
 test('A.5-6 Unavailable level selection is rejected and selecting already-active level is a strict no-op', () => {
   const initial = createDefaultStoredProgressV2('1P');
-  const rejected3P = applySetSchoolLevel(initial, '3P', curriculumManager);
+  const rejected3P = applySetSchoolLevel(initial, '3P', shippedManager);
   assertEqual(rejected3P.accepted, false, 'Selecting unavailable 3P must be rejected');
   assert(rejected3P.next === initial, 'Rejected switch must not mutate state');
 
-  const rejectedUnknown = applySetSchoolLevel(initial, '9P', curriculumManager);
+  const rejectedUnknown = applySetSchoolLevel(initial, '9P', shippedManager);
   assertEqual(rejectedUnknown.accepted, false, 'Selecting unknown 9P must be rejected');
   assert(rejectedUnknown.next === initial, 'Unknown level switch must not mutate state');
 

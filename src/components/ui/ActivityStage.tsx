@@ -31,6 +31,7 @@ export const ActivityStage: React.FC<ActivityStageProps> = ({
             <button
               type="button"
               onClick={onBack}
+              aria-label={backLabel}
               className="min-h-[44px] min-w-[44px] px-3 rounded-xl bg-white border border-[#CBD5E1] hover:bg-[#F1F5F9] text-[#0F172A] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0 active:scale-[0.98]"
             >
               <ArrowLeft className="w-4 h-4 shrink-0" />

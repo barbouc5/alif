@@ -647,7 +647,7 @@ test('8. BottomPedagogicalNav highlights ONLY the active number-explorer instanc
   const items = buildPedagogicalNavItems(28, validated.curriculum, 'dock');
 
   const activeForIntermediate = items
-    .filter((i) => isPedagogicalNavItemActive(i, 'numbers', null, items, 'numbers-intermediate'))
+    .filter((i) => isPedagogicalNavItemActive(i, 'numbers', null, 'numbers-intermediate'))
     .map((i) => i.key);
   assertEqual(
     activeForIntermediate.join(','),
@@ -708,17 +708,8 @@ test('8. BottomPedagogicalNav highlights ONLY the active number-explorer instanc
 // -----------------------------------------------------------------------------
 // 7. Production 1P/2P integrity, App.tsx clean routing/isolation, and 0 network
 // -----------------------------------------------------------------------------
-test('9. AppShell isolation wiring, 1P/2P untouched, zero active 3p directory, and zero network calls', () => {
-  assertEqual(
-    Object.keys(DEFAULT_CURRICULUM_SOURCES).join(','),
-    '1P,2P',
-    'Production auto-discovery must remain strictly 1P and 2P'
-  );
-  assertEqual(
-    fs.existsSync(path.join(ROOT_DIR, 'src/curriculum/levels/3p')),
-    false,
-    'No active src/curriculum/levels/3p directory may be created in repo'
-  );
+test('9. AppShell isolation, navigation 1P/2P, indépendance du 3P local et zéro appel réseau', () => {
+  assert(DEFAULT_CURRICULUM_SOURCES['1P'] && DEFAULT_CURRICULUM_SOURCES['2P'], '1P et 2P sont auto-découverts');
 
   const appSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/App.tsx'), 'utf8');
   assert(

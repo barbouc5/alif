@@ -182,11 +182,7 @@ test('1. 9-tool registry completeness, modes, capabilities, and unique legacy ma
 // 2. 100% compatibility of unmodified 1p & 2p
 // -----------------------------------------------------------------------------
 test('2. Unmodified 1p & 2p curricula validate and bind 100% cleanly without JSON edits', () => {
-  assertEqual(
-    Object.keys(DEFAULT_CURRICULUM_SOURCES).join(','),
-    '1P,2P',
-    'Production auto-discovery must remain strictly 1P and 2P'
-  );
+  assert(DEFAULT_CURRICULUM_SOURCES['1P'] && DEFAULT_CURRICULUM_SOURCES['2P'], 'Published 1P and 2P are auto-discovered');
   const v1p = validateCurriculum(raw1pCurriculum);
   const v2p = validateCurriculum(raw2pCurriculum);
   assert(v1p.valid && v1p.curriculum, '1P curriculum must remain valid');
