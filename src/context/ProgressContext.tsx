@@ -1,7 +1,14 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ARABIC_LETTERS, TREASURE_STICKERS } from '../data/arabicCurriculum';
 import { CurriculumManager, curriculumManager } from '../curriculum/curriculumRegistry';
-import { SchoolLevelId } from '../curriculum/types';
+import {
+  computeCompetencyProgressReport,
+  createEmptyLevelPedagogicalProgress,
+  type CompetencyProgressReport,
+  type LevelPedagogicalProgress,
+  type PedagogicalEvent,
+} from '../curriculum/progressionService';
+import { SchoolLevelId, ValidatedCurriculum } from '../curriculum/types';
 import { playSoundEffect, stopSpeech } from '../utils/soundEngine';
 import { resetEnrichmentQueue } from '../utils/dynamicEnrichmentService';
 import { clearSessionSeenWords } from '../utils/pedagogicalContentService';
@@ -14,8 +21,11 @@ import {
   StorageAdapter,
   StoredProgressV2,
   applyAwardStars,
+  applyCompletePathStep,
   applyIncrementGamesPlayed,
   applyMarkLetterMastered,
+  applyRecordPedagogicalEvent,
+  applyResetPathProgress,
   applySetActiveCompanion,
   applySetNumbersLevel,
   applySetSchoolLevel,
@@ -46,15 +56,25 @@ interface RewardToast {
   starsDelta?: number;
 }
 
+export interface ActiveLearningPathContext {
+  readonly pathId: string;
+  readonly stepId: string;
+  readonly activityId: string;
+  readonly requiredStepIds: readonly string[];
+}
+
 export interface ProgressContextValue {
   progress: PlayerProgress;
   schoolLevelId: SchoolLevelId;
   storedSchoolLevelId: SchoolLevelId;
   levelProgress: LevelProgress;
+  pedagogicalProgress: LevelPedagogicalProgress;
   byLevel: Readonly<Partial<Record<SchoolLevelId, LevelProgress>>>;
   storageStatus: ProgressLoadStatus;
   usedLevelFallback: boolean;
   rewardToast: RewardToast | null;
+  activePathContext: ActiveLearningPathContext | null;
+  setActivePathContext: (ctx: ActiveLearningPathContext | null) => void;
   awardStars: (amount: number, reason?: string) => void;
   markLetterMastered: (letterId: string, targetLevelId?: SchoolLevelId) => void;
   unlockSticker: (stickerId: string) => boolean;
@@ -63,6 +83,23 @@ export interface ProgressContextValue {
   toggleSound: () => void;
   setNumbersLevel: (level: NumbersDifficultyId, targetLevelId?: SchoolLevelId) => void;
   setSchoolLevelId: (levelId: SchoolLevelId) => boolean;
+  recordPedagogicalEvent: (
+    event: PedagogicalEvent,
+    targetLevelId?: SchoolLevelId,
+    options?: { readonly pathRequiredStepIds?: readonly string[] }
+  ) => void;
+  completePathStep: (
+    pathId: string,
+    stepId: string,
+    activityId: string,
+    targetLevelId?: SchoolLevelId,
+    pathRequiredStepIds?: readonly string[]
+  ) => void;
+  resetPathProgress: (pathId: string, targetLevelId?: SchoolLevelId) => void;
+  getCompetencyProgress: (
+    curriculum: ValidatedCurriculum,
+    targetLevelId?: SchoolLevelId
+  ) => readonly CompetencyProgressReport[];
   resetProgress: () => void;
   dismissToast: () => void;
 }
@@ -94,6 +131,8 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
   const [storedProgress, setStoredProgress] = useState<StoredProgressV2>(initialLoad.stored);
   const [storageStatus, setStorageStatus] = useState<ProgressLoadStatus>(initialLoad.status);
   const [rewardToast, setRewardToast] = useState<RewardToast | null>(null);
+  const [activePathContext, setActivePathContextState] =
+    useState<ActiveLearningPathContext | null>(null);
 
   // Prevents overwriting corrupt or unsupported stored payloads automatically on mount.
   const canPersistRef = useRef<boolean>(!initialLoad.preserveStorageOnMount);
@@ -101,6 +140,13 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
   const shouldWriteOnNextEffectRef = useRef<boolean>(initialLoad.status === 'fresh-install');
   const storedRef = useRef<StoredProgressV2>(storedProgress);
   storedRef.current = storedProgress;
+  const activePathContextRef = useRef<ActiveLearningPathContext | null>(activePathContext);
+  activePathContextRef.current = activePathContext;
+
+  const setActivePathContext = (ctx: ActiveLearningPathContext | null) => {
+    activePathContextRef.current = ctx;
+    setActivePathContextState(ctx);
+  };
 
   const levelResolution = useMemo(
     () => resolveActiveSchoolLevel(storedProgress.schoolLevelId, manager),
@@ -111,6 +157,10 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
   const activeLevelProgress = useMemo(
     () => getLevelProgress(storedProgress, activeSchoolLevelId),
     [storedProgress, activeSchoolLevelId]
+  );
+  const pedagogicalProgress = useMemo(
+    () => activeLevelProgress.pedagogical ?? createEmptyLevelPedagogicalProgress(),
+    [activeLevelProgress]
   );
 
   const progress = useMemo<PlayerProgress>(
@@ -219,9 +269,72 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
     resetEnrichmentQueue('school-level-switch');
     clearSessionSeenWords();
     setRewardToast(null);
+    setActivePathContext(null);
 
     mutateStored((prev) => applySetSchoolLevel(prev, nextLevelId, manager).next);
     return true;
+  };
+
+  const recordPedagogicalEvent = (
+    event: PedagogicalEvent,
+    targetLevelId?: SchoolLevelId,
+    options?: { readonly pathRequiredStepIds?: readonly string[] }
+  ) => {
+    const effectiveLevel = targetLevelId ?? event.schoolLevelId ?? activeSchoolLevelId;
+    const currentPathCtx = activePathContextRef.current;
+    const shouldAutoCompleteStep =
+      currentPathCtx !== null &&
+      currentPathCtx.activityId === event.activityId &&
+      (event.type === 'session_completed' ||
+        (event.type === 'exercise_completed' &&
+          (event.toolId === 'creative-canvas' || event.toolId === 'lexical-explorer')));
+
+    mutateStored((prev) => {
+      let next = applyRecordPedagogicalEvent(
+        prev,
+        { ...event, schoolLevelId: effectiveLevel },
+        effectiveLevel,
+        options
+      );
+      if (shouldAutoCompleteStep && currentPathCtx) {
+        next = applyCompletePathStep(
+          next,
+          currentPathCtx.pathId,
+          currentPathCtx.stepId,
+          currentPathCtx.activityId,
+          effectiveLevel,
+          currentPathCtx.requiredStepIds
+        );
+      }
+      return next;
+    });
+  };
+
+  const completePathStep = (
+    pathId: string,
+    stepId: string,
+    activityId: string,
+    targetLevelId?: SchoolLevelId,
+    pathRequiredStepIds?: readonly string[]
+  ) => {
+    const effectiveLevel = targetLevelId ?? activeSchoolLevelId;
+    mutateStored((prev) =>
+      applyCompletePathStep(prev, pathId, stepId, activityId, effectiveLevel, pathRequiredStepIds)
+    );
+  };
+
+  const resetPathProgress = (pathId: string, targetLevelId?: SchoolLevelId) => {
+    const effectiveLevel = targetLevelId ?? activeSchoolLevelId;
+    mutateStored((prev) => applyResetPathProgress(prev, pathId, effectiveLevel));
+  };
+
+  const getCompetencyProgress = (
+    curriculum: ValidatedCurriculum,
+    targetLevelId?: SchoolLevelId
+  ): readonly CompetencyProgressReport[] => {
+    const lvl = targetLevelId ?? curriculum.metadata.id ?? activeSchoolLevelId;
+    const lvlProgress = getLevelProgress(storedRef.current, lvl);
+    return computeCompetencyProgressReport(curriculum, lvlProgress.pedagogical);
   };
 
   const resetProgress = () => {
@@ -247,10 +360,13 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
         schoolLevelId: activeSchoolLevelId,
         storedSchoolLevelId: storedProgress.schoolLevelId,
         levelProgress: activeLevelProgress,
+        pedagogicalProgress,
         byLevel: storedProgress.byLevel,
         storageStatus,
         usedLevelFallback: levelResolution.usedFallback,
         rewardToast,
+        activePathContext,
+        setActivePathContext,
         awardStars,
         markLetterMastered,
         unlockSticker,
@@ -259,6 +375,10 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
         toggleSound,
         setNumbersLevel,
         setSchoolLevelId,
+        recordPedagogicalEvent,
+        completePathStep,
+        resetPathProgress,
+        getCompetencyProgress,
         resetProgress,
         dismissToast,
       }}

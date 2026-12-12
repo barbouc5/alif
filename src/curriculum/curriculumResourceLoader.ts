@@ -13,7 +13,14 @@
  *   merged AudioManifest. Incomplete entries are cleanly tracked in diagnostics and never exposed.
  */
 
-import { ARABIC_LETTERS, type ArabicLetter, type IllustrationId } from '../data/arabicCurriculum';
+import {
+  ARABIC_LETTERS,
+  TREASURE_STICKERS,
+  WORD_CHALLENGES,
+  type ArabicLetter,
+  type IllustrationId,
+} from '../data/arabicCurriculum';
+import { ANIMAL_DRAWING_BANK } from '../data/animalDrawingBank';
 import { SLATE_WORDS_BANK, type SlateWordItem } from '../data/wordSlateBank';
 import {
   ALLOWED_ANIMAL_SHAPES,
@@ -116,6 +123,36 @@ export interface WordSlatePackPayload {
   readonly items: readonly WordSlatePackItem[];
 }
 
+export interface SentencePackItem {
+  readonly id: string;
+  readonly arabicText: string;
+  readonly translationFr: string;
+  readonly translit?: string;
+  readonly semanticDomain?: string;
+  readonly categories?: readonly string[];
+  readonly letterIds?: readonly string[];
+  readonly visualRef?: LexicalPackVisualRef;
+}
+
+export interface SentencePackPayload {
+  readonly schemaVersion: number;
+  readonly packId: string;
+  readonly languageId: string;
+  readonly items: readonly SentencePackItem[];
+}
+
+export interface CurriculumSentenceItem {
+  readonly id: string;
+  readonly arabicText: string;
+  readonly translationFr: string;
+  readonly translit: string;
+  readonly categories: readonly string[];
+  readonly letterIds: readonly string[];
+  readonly audioKey: string;
+  readonly hasStaticAudio: boolean;
+  readonly visual?: AlifVisualKind;
+}
+
 // ============================================================================
 // Resolved Curriculum Resource Bundle
 // ============================================================================
@@ -197,6 +234,11 @@ export interface CurriculumResourceBundle {
   readonly visualByArabicKey: ReadonlyMap<string, AlifVisualKind>;
   /** Lookup of complete offline static words by exact vocalized LexicalCatalog ID. */
   readonly completeStaticWordByLexicalId: ReadonlyMap<string, AlifWordEntry>;
+  /** Semantic domains / categories indexed by exact vocalized LexicalCatalog ID (zero duplication). */
+  readonly semanticDomainsByLexicalId: ReadonlyMap<string, readonly string[]>;
+  /** Optional sentence pack items declared via `sentencePackRefs`. */
+  readonly sentencePackRefs: readonly string[];
+  readonly sentenceItems: readonly CurriculumSentenceItem[];
   /** Validation issues detected while loading/resolving declared packs. */
   readonly packValidationIssues: readonly CurriculumPackValidationIssue[];
   /** Returns complete offline static words containing `letter` (1P bit-for-bit identical when no extra packs). */
@@ -434,12 +476,51 @@ export function resolveCurriculumResources(
   const wordSlatePackRefs = refs?.wordSlatePackRefs ?? [];
   const visualPackRefs = refs?.visualPackRefs ?? [];
   const audioManifestPackRefs = refs?.audioManifestPackRefs ?? [];
+  const sentencePackRefs = refs?.sentencePackRefs ?? [];
 
   const hasDeclaredPacks =
     lexicalPackRefs.length > 0 ||
     wordSlatePackRefs.length > 0 ||
     visualPackRefs.length > 0 ||
-    audioManifestPackRefs.length > 0;
+    audioManifestPackRefs.length > 0 ||
+    sentencePackRefs.length > 0;
+
+  const semanticDomainSets = new Map<string, Set<string>>();
+  const addSemanticDomain = (lexicalId: string, domain?: string) => {
+    if (!domain || !domain.trim()) return;
+    let set = semanticDomainSets.get(lexicalId);
+    if (!set) {
+      set = new Set<string>();
+      semanticDomainSets.set(lexicalId, set);
+    }
+    set.add(domain.trim());
+  };
+
+  for (const ch of WORD_CHALLENGES) {
+    if (ch.arabicWord) {
+      addSemanticDomain(buildLexicalId(normalizeAudioText(ch.arabicWord)), ch.category);
+    }
+  }
+  for (const stk of TREASURE_STICKERS) {
+    if (stk.arabicTitle) {
+      addSemanticDomain(buildLexicalId(normalizeAudioText(stk.arabicTitle)), stk.category);
+    }
+  }
+  for (const ani of ANIMAL_DRAWING_BANK) {
+    if (ani.arabicWord) {
+      const lexId = buildLexicalId(normalizeAudioText(ani.arabicWord));
+      addSemanticDomain(lexId, 'animals');
+      addSemanticDomain(lexId, 'livingWorld');
+    }
+  }
+
+  const finalizeSemanticDomainsMap = (): ReadonlyMap<string, readonly string[]> => {
+    const out = new Map<string, readonly string[]>();
+    for (const [k, s] of semanticDomainSets.entries()) {
+      out.set(k, Array.from(s));
+    }
+    return out;
+  };
 
   const packValidationIssues: CurriculumPackValidationIssue[] = [];
 
@@ -530,6 +611,9 @@ export function resolveCurriculumResources(
       allDeclaredSlateIds,
       visualByArabicKey,
       completeStaticWordByLexicalId,
+      semanticDomainsByLexicalId: finalizeSemanticDomainsMap(),
+      sentencePackRefs,
+      sentenceItems: [],
       packValidationIssues,
       getCompleteStaticWordsForLetter: (letter: ArabicLetter) =>
         getLocalMp3WordsForLetter(letter, historicalManifestForBaseline),
@@ -705,6 +789,7 @@ export function resolveCurriculumResources(
       };
       packWordDiagnostics.push(diag);
       packWordByLexicalId.set(item.id, { entry: item, visual: resolvedVisual });
+      addSemanticDomain(item.id, item.semanticDomain);
 
       // Always register in the unified LexicalCatalog so IDs & validation resolve cleanly
       customLexicalInputs.push({
@@ -906,7 +991,94 @@ export function resolveCurriculumResources(
     }
   }
 
-  // 7. Letter-level complete static words lookup combining historical + complete pack words
+  // 7. Load optional declared sentence packs (`sentencePackRefs`)
+  const sentenceItems: CurriculumSentenceItem[] = [];
+  const seenSentenceIds = new Set<string>();
+  for (const packRef of sentencePackRefs) {
+    const loaded = loadWorkspaceJsonPack(packRef, options.packDataOverrides);
+    if (!loaded.found) {
+      packValidationIssues.push({
+        code: 'PACK_FILE_NOT_FOUND',
+        packRef,
+        subjectId: packRef,
+        message: `Pack de phrases déclaré introuvable : "${packRef}".`,
+      });
+      continue;
+    }
+    const raw = loaded.data;
+    if (!isPlainObject(raw) || !Array.isArray(raw.items)) {
+      packValidationIssues.push({
+        code: 'INVALID_PACK_SCHEMA',
+        packRef,
+        subjectId: packRef,
+        message: `Format de pack de phrases invalide dans "${packRef}" (tableau "items" requis).`,
+      });
+      continue;
+    }
+    for (const rawItem of raw.items) {
+      if (
+        !isPlainObject(rawItem) ||
+        typeof rawItem.id !== 'string' ||
+        typeof rawItem.arabicText !== 'string' ||
+        typeof rawItem.translationFr !== 'string'
+      ) {
+        packValidationIssues.push({
+          code: 'INVALID_PACK_SCHEMA',
+          packRef,
+          subjectId: String((rawItem as { id?: unknown })?.id ?? '<unknown>'),
+          message: `Entrée de phrase invalide dans "${packRef}".`,
+        });
+        continue;
+      }
+      const sentId = rawItem.id.trim();
+      if (!sentId || seenSentenceIds.has(sentId)) {
+        packValidationIssues.push({
+          code: 'DUPLICATE_PACK_ENTRY_ID',
+          packRef,
+          subjectId: sentId || '<empty>',
+          message: `Identifiant de phrase dupliqué ou vide "${sentId}" dans "${packRef}".`,
+        });
+        continue;
+      }
+      seenSentenceIds.add(sentId);
+      const canonicalSentence = normalizeAudioText(rawItem.arabicText);
+      const audioKey = `ar:phrase:${canonicalSentence}`;
+      const entry = effectiveManifest?.entries?.[audioKey];
+      const resolvedPath = resolveManifestEntryPath(entry);
+      const hasStaticAudio = Boolean(
+        resolvedPath && (verifyDiskAudioFile ? verifyDiskAudioFile(resolvedPath) : true)
+      );
+      const categories = new Set<string>();
+      if (typeof rawItem.semanticDomain === 'string' && rawItem.semanticDomain.trim()) {
+        categories.add(rawItem.semanticDomain.trim());
+      }
+      if (Array.isArray(rawItem.categories)) {
+        for (const cat of rawItem.categories) {
+          if (typeof cat === 'string' && cat.trim()) categories.add(cat.trim());
+        }
+      }
+      const letterIds = Array.isArray(rawItem.letterIds)
+        ? rawItem.letterIds.filter((l): l is string => typeof l === 'string' && VALID_LETTER_IDS.has(l))
+        : [];
+      const visual = resolveVisualFromPackRef(
+        rawItem.visualRef as LexicalPackVisualRef | undefined,
+        sharedVisualMap
+      );
+      sentenceItems.push({
+        id: sentId,
+        arabicText: canonicalSentence,
+        translationFr: rawItem.translationFr.trim(),
+        translit: typeof rawItem.translit === 'string' ? rawItem.translit.trim() : '',
+        categories: Array.from(categories),
+        letterIds,
+        audioKey,
+        hasStaticAudio,
+        ...(visual ? { visual } : {}),
+      });
+    }
+  }
+
+  // 8. Letter-level complete static words lookup combining historical + complete pack words
   const getCompleteStaticWordsForLetter = (letter: ArabicLetter): AlifWordEntry[] => {
     const base = getLocalMp3WordsForLetter(letter, historicalManifestForBaseline);
     if (completePackWords.length === 0) return base;
@@ -946,6 +1118,9 @@ export function resolveCurriculumResources(
     allDeclaredSlateIds,
     visualByArabicKey,
     completeStaticWordByLexicalId,
+    semanticDomainsByLexicalId: finalizeSemanticDomainsMap(),
+    sentencePackRefs,
+    sentenceItems,
     packValidationIssues,
     getCompleteStaticWordsForLetter,
   };

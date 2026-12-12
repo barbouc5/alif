@@ -25,7 +25,8 @@ import {
 } from '../../curriculum/activityConfig';
 import type { CurriculumResourceBundle } from '../../curriculum/curriculumResourceLoader';
 import type { ActivityInstanceId } from '../../curriculum/types';
-import { AudioManifest } from '../../utils/audioInventory';
+import { AudioManifest, normalizeAudioText } from '../../utils/audioInventory';
+import { buildLexicalId } from '../../utils/lexicalCatalog';
 import { AudioMode, useAudioConfig } from '../../utils/audioModeConfig';
 import {
   AlifWordEntry,
@@ -148,7 +149,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
   initialDifficultyId,
   onBack,
 }) => {
-  const { progress, awardStars, incrementGamesPlayed } = useProgress();
+  const { progress, awardStars, incrementGamesPlayed, recordPedagogicalEvent } = useProgress();
   const {
     activeCurriculum,
     activeLanguage,
@@ -250,6 +251,9 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
   const prevResourcesPackReadyRef = useRef<boolean>(
     Boolean(mergedManifest) && activeResources.hasDeclaredPacks
   );
+  const wbRunIdRef = useRef(1);
+  const wbHadWrongRef = useRef(false);
+  const wbPresentedKeyRef = useRef<string | null>(null);
 
   // Hydrate strictly complete entries from the shared persistent dynamic cache ONLY in Online mode
   useEffect(() => {
@@ -289,6 +293,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
 
   const startRound = useCallback(
     (word: BuilderWordItem, distractorCount: number, speak = true) => {
+      wbHadWrongRef.current = false;
       setBank(buildBank(word, distractorCount, config.letters));
       setPlaced([]);
       setStatus('idle');
@@ -302,6 +307,8 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
   const startGame = useCallback(
     (distractorCount = activeDifficulty.distractorCount, speakFirst = true) => {
       selectionSeqRef.current += 1;
+      wbRunIdRef.current += 1;
+      wbPresentedKeyRef.current = null;
       refreshAbortRef.current?.abort();
       refreshAbortRef.current = null;
       setIsRefreshingWord(false);
@@ -321,17 +328,30 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
       setEarnedStars(0);
       setSolvedCount(0);
       setPhase('PLAYING');
+      if (!isInstanceUnavailable) {
+        recordPedagogicalEvent({
+          type: 'activity_started',
+          activityId: config.activityId,
+          toolId: 'tile-assembly',
+          mode: 'default',
+          difficultyId: activeDifficulty.id,
+          measurable: true,
+        });
+      }
       if (chosen[0]) {
         startRound(chosen[0], distractorCount, speakFirst);
       }
     },
     [
       activeDifficulty.distractorCount,
+      activeDifficulty.id,
       activeResources,
       config,
       effectiveAudioMode,
       extractBaseUnits,
+      isInstanceUnavailable,
       mergedManifest,
+      recordPedagogicalEvent,
       requireDiacritics,
       startRound,
     ]
@@ -341,12 +361,47 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
     if (deck[0]) {
       setBank(buildBank(deck[0], activeDifficulty.distractorCount, config.letters));
     }
+    if (!isInstanceUnavailable) {
+      recordPedagogicalEvent({
+        type: 'activity_started',
+        activityId: config.activityId,
+        toolId: 'tile-assembly',
+        mode: 'default',
+        difficultyId: activeDifficulty.id,
+        measurable: true,
+      });
+    }
     return () => {
       refreshAbortRef.current?.abort();
       stopSpeech();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (isInstanceUnavailable || phase !== 'PLAYING' || !currentWord) return;
+    const key = `${wbRunIdRef.current}:${idx}:${currentWord.entry.arabicWord}`;
+    if (wbPresentedKeyRef.current === key) return;
+    wbPresentedKeyRef.current = key;
+    recordPedagogicalEvent({
+      type: 'question_presented',
+      activityId: config.activityId,
+      toolId: 'tile-assembly',
+      mode: 'default',
+      difficultyId: activeDifficulty.id,
+      resourceId: buildLexicalId(normalizeAudioText(currentWord.entry.arabicWord)),
+      contentType: 'word',
+      measurable: true,
+    });
+  }, [
+    activeDifficulty.id,
+    config.activityId,
+    currentWord,
+    idx,
+    isInstanceUnavailable,
+    phase,
+    recordPedagogicalEvent,
+  ]);
 
   // Once declared curriculum packs & merged audio manifest finish loading,
   // refresh an untouched initial round so newly verified pack words appear immediately.
@@ -549,16 +604,50 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
   const verifyAttempt = (nextPlaced: TileToken[], word: BuilderWordItem) => {
     if (nextPlaced.length < word.letters.length) return;
     const isMatch = nextPlaced.every((tile, pos) => tile.letter === word.letters[pos]);
+    const resourceId = buildLexicalId(normalizeAudioText(word.entry.arabicWord));
     if (isMatch) {
       playSoundEffect('success', progress.soundEnabled);
       playWordEntry(word.entry);
       setStatus('correct');
       setEarnedStars((s) => s + config.rewardStars);
       setSolvedCount((c) => c + 1);
+      recordPedagogicalEvent({
+        type: 'answer_correct',
+        activityId: config.activityId,
+        toolId: 'tile-assembly',
+        mode: 'default',
+        difficultyId: activeDifficulty.id,
+        resourceId,
+        contentType: 'word',
+        firstTry: !wbHadWrongRef.current,
+        measurable: true,
+      });
+      recordPedagogicalEvent({
+        type: 'exercise_completed',
+        activityId: config.activityId,
+        toolId: 'tile-assembly',
+        mode: 'default',
+        difficultyId: activeDifficulty.id,
+        resourceId,
+        contentType: 'word',
+        measurable: true,
+        dedupeKey: `wb_ex_${config.activityId}_${wbRunIdRef.current}_${idx}`,
+      });
     } else {
+      wbHadWrongRef.current = true;
       playSoundEffect('tryAgain', progress.soundEnabled);
       speakFrenchAudio('retry_rtl', { enabled: progress.soundEnabled });
       setStatus('wrong');
+      recordPedagogicalEvent({
+        type: 'answer_incorrect',
+        activityId: config.activityId,
+        toolId: 'tile-assembly',
+        mode: 'default',
+        difficultyId: activeDifficulty.id,
+        resourceId,
+        contentType: 'word',
+        measurable: true,
+      });
     }
   };
 
@@ -587,6 +676,16 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
     const expectedLetter = currentWord.letters[nextPos];
     const matchToken = bank.find((t) => t.letter === expectedLetter && !usedUids.has(t.uid));
     if (matchToken) {
+      recordPedagogicalEvent({
+        type: 'hint_used',
+        activityId: config.activityId,
+        toolId: 'tile-assembly',
+        mode: 'default',
+        difficultyId: activeDifficulty.id,
+        resourceId: buildLexicalId(normalizeAudioText(currentWord.entry.arabicWord)),
+        contentType: 'word',
+        measurable: true,
+      });
       handleSelectTile(matchToken);
     }
   };
@@ -597,6 +696,17 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
       setEarnedStars(total);
       awardStars(total, `Atelier des Mots terminé (${solvedCount}/${deck.length}) !`);
       incrementGamesPlayed();
+      recordPedagogicalEvent({
+        type: 'session_completed',
+        activityId: config.activityId,
+        toolId: 'tile-assembly',
+        mode: 'default',
+        difficultyId: activeDifficulty.id,
+        score: solvedCount,
+        total: deck.length,
+        measurable: true,
+        dedupeKey: `wb_sess_${config.activityId}_${wbRunIdRef.current}`,
+      });
       playSoundEffect('fanfare', progress.soundEnabled);
       speakFrenchAudio('enc_game_complete', { enabled: progress.soundEnabled });
       setPhase('ROUND_SUMMARY');

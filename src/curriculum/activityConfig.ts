@@ -28,6 +28,12 @@ import {
   type ResolvedNumbersActivityConfig,
 } from './numbersConfig';
 import {
+  intersectOptionalIdLists,
+  resolveActivityResourceSetId,
+  validateActivityResourceCompatibility,
+  type ResolvedResourceSet,
+} from './pedagogicalResources';
+import {
   KNOWN_ACTIVITY_IDS,
   type ActivityConfig,
   type ActivityDifficultyConfig,
@@ -91,7 +97,12 @@ export type ActivityValidationCode =
   | 'MISSING_NUMBER_ASSET'
   | 'MISSING_NUMBER_AUDIO'
   | 'ENGINE_UNSUPPORTED_TARGET_TYPE'
-  | 'UNSUPPORTED_ACTIVITY_ENGINE';
+  | 'UNSUPPORTED_ACTIVITY_ENGINE'
+  | 'UNKNOWN_RESOURCE_SET_ID'
+  | 'INCOMPATIBLE_RESOURCE_CONTENT_TYPE'
+  | 'UNSUPPORTED_RESOURCE_FILTER'
+  | 'EMPTY_RESOURCE_SET'
+  | 'UNSUPPORTED_EXERCISE_TYPE';
 
 export interface ActivityValidationIssue {
   readonly activityId: ActivityInstanceId;
@@ -128,8 +139,10 @@ export interface ResolvedAlphabetConfig {
   readonly labelFr: string;
   readonly labelAr: string;
   readonly descriptionFr?: string;
+  readonly resourceSetId?: string;
   readonly letters: readonly ArabicLetter[];
   readonly allowedLetterIds: readonly string[] | null;
+  readonly allowedLexicalIds: readonly string[] | null;
   readonly usesDynamicEnrichment: boolean;
   readonly consumesDynamicCache: boolean;
   readonly usedFallback: boolean;
@@ -143,9 +156,11 @@ export interface ResolvedDrawAnimalsConfig {
   readonly labelFr: string;
   readonly labelAr: string;
   readonly descriptionFr?: string;
+  readonly resourceSetId?: string;
   readonly letters: readonly ArabicLetter[];
   readonly allowedLetterIds: readonly string[] | null;
   readonly allowedAnimalIds: readonly string[] | null;
+  readonly allowedLexicalIds: readonly string[] | null;
   readonly rewardStars: number;
   readonly usesDynamicEnrichment: boolean;
   readonly consumesDynamicCache: boolean;
@@ -161,8 +176,10 @@ export interface ResolvedLetterHuntConfig {
   readonly enabled: boolean;
   readonly labelFr: string;
   readonly descriptionFr?: string;
+  readonly resourceSetId?: string;
   readonly letters: readonly ArabicLetter[];
   readonly allowedLetterIds: readonly string[] | null;
+  readonly allowedLexicalIds: readonly string[] | null;
   readonly questionsPerSession: number;
   readonly choicesCount: number;
   readonly rewardStars: number;
@@ -193,6 +210,7 @@ export interface ResolvedWordBuilderConfig {
   readonly enabled: boolean;
   readonly labelFr: string;
   readonly descriptionFr?: string;
+  readonly resourceSetId?: string;
   readonly letters: readonly ArabicLetter[];
   readonly allowedLetterIds: readonly string[] | null;
   readonly allowedLexicalIds: readonly string[] | null;
@@ -215,6 +233,7 @@ export interface ResolvedCalligraphyConfig {
   readonly enabled: boolean;
   readonly labelFr: string;
   readonly descriptionFr?: string;
+  readonly resourceSetId?: string;
   readonly letters: readonly ArabicLetter[];
   readonly allowedLetterIds: readonly string[] | null;
   readonly rewardStars: number;
@@ -228,6 +247,7 @@ export interface ResolvedDrawMissingLetterConfig {
   readonly enabled: boolean;
   readonly labelFr: string;
   readonly descriptionFr?: string;
+  readonly resourceSetId?: string;
   readonly letters: readonly ArabicLetter[];
   readonly allowedLetterIds: readonly string[] | null;
   readonly allowedSlateIds: readonly string[] | null;
@@ -244,6 +264,7 @@ export interface ResolvedMemoryConfig {
   readonly enabled: boolean;
   readonly labelFr: string;
   readonly descriptionFr?: string;
+  readonly resourceSetId?: string;
   readonly pairsCount: number;
   readonly fastMovesThreshold: number;
   readonly fastRewardStars: number;
@@ -271,6 +292,7 @@ export interface ResolvedAlphabetOrderConfig {
   readonly enabled: boolean;
   readonly labelFr: string;
   readonly descriptionFr?: string;
+  readonly resourceSetId?: string;
   readonly defaultDifficultyId: string;
   readonly difficulties: readonly ResolvedAlphabetOrderDifficulty[];
   readonly usedFallback: boolean;
@@ -290,6 +312,7 @@ export interface ResolvedTreasureChestConfig {
   readonly enabled: boolean;
   readonly labelFr: string;
   readonly descriptionFr?: string;
+  readonly resourceSetId?: string;
   readonly defaultDifficultyId: string;
   readonly difficulties: readonly ResolvedTreasureDifficulty[];
   readonly rewardStarsMin: number;
@@ -308,6 +331,7 @@ export interface ResolvedVocalConfig {
   readonly labelFr: string;
   readonly labelAr: string;
   readonly descriptionFr?: string;
+  readonly resourceSetId?: string;
   readonly letters: readonly ArabicLetter[];
   readonly allowedLetterIds: readonly string[] | null;
   readonly rewardStars: number;
@@ -650,10 +674,55 @@ function checkAllowedLexicalTokens(
 // Per-Activity / Tool Instance Validation (Pedagogical vs Engine Compatibility)
 // ============================================================================
 
+function resolveActivityResourceSetContext(
+  activity: ActivityConfig,
+  curriculum: ValidatedCurriculum | undefined,
+  resources: CurriculumResourceBundle | undefined,
+  issues?: ActivityValidationIssue[]
+): {
+  readonly resourceSetId?: string;
+  readonly resolvedSet: ResolvedResourceSet | null;
+} {
+  const rsId = resolveActivityResourceSetId(activity);
+  if (!rsId && activity.exerciseType === undefined) {
+    return { resolvedSet: null };
+  }
+  if (!curriculum || !resources) {
+    if (rsId && issues) {
+      issues.push({
+        activityId: activity.id,
+        scope: 'pedagogical',
+        code: 'UNKNOWN_RESOURCE_SET_ID',
+        path: `$.activities[${activity.id}].resourceSetId`,
+        message: `Le lot de ressources "${rsId}" nécessite le contexte du curriculum.`,
+      });
+    }
+    return { ...(rsId ? { resourceSetId: rsId } : {}), resolvedSet: null };
+  }
+
+  const compat = validateActivityResourceCompatibility(activity, curriculum, resources);
+  if (issues) {
+    for (const issue of compat.issues) {
+      issues.push({
+        activityId: activity.id,
+        scope: issue.code === 'EMPTY_RESOURCE_SET' ? 'pedagogical' : 'engine',
+        code: issue.code,
+        path: issue.path,
+        message: issue.message,
+      });
+    }
+  }
+  return {
+    ...(rsId ? { resourceSetId: rsId } : {}),
+    resolvedSet: compat.resolvedSet,
+  };
+}
+
 export function validateActivityCurriculumConfig(
   activity: ActivityConfig | null | undefined,
   catalog: LexicalCatalog = getDefaultStaticLexicalCatalog(),
-  resources?: CurriculumResourceBundle
+  resources?: CurriculumResourceBundle,
+  curriculum?: ValidatedCurriculum
 ): ActivityConfigValidationResult {
   if (!activity) {
     return buildValidationResult('alphabet', [
@@ -686,17 +755,52 @@ export function validateActivityCurriculumConfig(
   }
 
   const { toolId, mode } = binding;
+  const effectiveResources =
+    resources ?? (curriculum ? getStructuralResourcesForCurriculum(curriculum) : undefined);
+
+  // Number explorer handles its own resourceSet validation cleanly inside numbersConfig.ts
+  const { resolvedSet } =
+    toolId === 'number-explorer'
+      ? { resolvedSet: null }
+      : resolveActivityResourceSetContext(activity, curriculum, effectiveResources, issues);
+
+  const rsLetterIds =
+    resolvedSet && resolvedSet.letterIds.length > 0 ? resolvedSet.letterIds : null;
+  const rsLexicalIds =
+    resolvedSet && resolvedSet.lexicalIds.length > 0 ? resolvedSet.lexicalIds : null;
+  const rsSlateIds =
+    resolvedSet && resolvedSet.slateIds.length > 0 ? resolvedSet.slateIds : null;
+  const rsAnimalIds =
+    resolvedSet && resolvedSet.animalModelIds.length > 0 ? resolvedSet.animalModelIds : null;
+
+  const checkEffectiveAllowedLetters = (minCount: number): readonly ArabicLetter[] => {
+    const paramLetters = checkAllowedLetters(id, params, minCount, issues);
+    if (!rsLetterIds) return paramLetters;
+    const paramAllowedIds = parseCsvParam(params, 'allowedLetterIds');
+    const mergedIds = intersectOptionalIdLists(paramAllowedIds, rsLetterIds);
+    const { letters } = resolveLettersFromIds(mergedIds);
+    if (letters.length < minCount) {
+      issues.push({
+        activityId: id,
+        scope: 'pedagogical',
+        code: 'EMPTY_LETTERS',
+        path: `$.activities[${id}].resourceSetId`,
+        message: `Le lot de ressources ne laisse que ${letters.length} lettre(s) éligible(s) pour "${id}" (minimum ${minCount}).`,
+      });
+    }
+    return letters;
+  };
 
   switch (toolId) {
     case 'lexical-explorer': {
-      checkAllowedLetters(id, params, 1, issues);
+      checkEffectiveAllowedLetters(1);
       return buildValidationResult(id, issues, binding);
     }
 
     case 'creative-canvas': {
       const rewardStars = activity.rewardStars ?? 2;
       checkNonNegativeInt(id, rewardStars, `$.activities[${id}].rewardStars`, 'rewardStars', issues);
-      checkAllowedLetters(id, params, 1, issues);
+      checkEffectiveAllowedLetters(1);
       const allowedAnimalIds = parseCsvParam(params, 'allowedAnimalIds');
       if (allowedAnimalIds !== null) {
         const historicalAnimals = catalog.reconstructHistoricalSets().animalDrawingModels;
@@ -713,13 +817,14 @@ export function validateActivityCurriculumConfig(
             });
           }
         }
-        if (validIds.length === 0) {
+        const mergedAnimalIds = intersectOptionalIdLists(validIds, rsAnimalIds);
+        if (!mergedAnimalIds || mergedAnimalIds.length === 0) {
           issues.push({
             activityId: id,
             scope: 'pedagogical',
             code: 'EMPTY_ANIMAL_MODELS',
             path: `$.activities[${id}].params.allowedAnimalIds`,
-            message: 'allowedAnimalIds doit contenir au moins un modèle animalier valide.',
+            message: 'allowedAnimalIds doit contenir au moins un modèle animalier valide compatible avec le lot.',
           });
         }
       }
@@ -727,7 +832,7 @@ export function validateActivityCurriculumConfig(
     }
 
     case 'qcm-recognition': {
-      const letters = checkAllowedLetters(id, params, 2, issues);
+      const letters = checkEffectiveAllowedLetters(2);
       const questionsPerSession = activity.questionsPerSession ?? 8;
       if (!Number.isInteger(questionsPerSession) || questionsPerSession < 1) {
         issues.push({
@@ -795,8 +900,9 @@ export function validateActivityCurriculumConfig(
     }
 
     case 'tile-assembly': {
-      checkAllowedLetters(id, params, 1, issues);
-      const allowedLexicalIds = checkAllowedLexicalTokens(id, params, catalog, issues);
+      checkEffectiveAllowedLetters(1);
+      const paramLexicalIds = checkAllowedLexicalTokens(id, params, catalog, issues);
+      const allowedLexicalIds = intersectOptionalIdLists(paramLexicalIds, rsLexicalIds);
       const questionsPerSession = activity.questionsPerSession ?? 6;
       if (!Number.isInteger(questionsPerSession) || questionsPerSession < 1) {
         issues.push({
@@ -807,8 +913,14 @@ export function validateActivityCurriculumConfig(
           message: `questionsPerSession doit être >= 1 (reçu ${String(questionsPerSession)}).`,
         });
       }
-      const minWordLetters = readIntParam(params, 'minWordLetters') ?? 3;
-      const maxWordLetters = readIntParam(params, 'maxWordLetters') ?? 5;
+      const minWordLetters = Math.max(
+        readIntParam(params, 'minWordLetters') ?? 3,
+        resolvedSet?.definition.minWordLetters ?? 2
+      );
+      const maxWordLetters = Math.min(
+        readIntParam(params, 'maxWordLetters') ?? 5,
+        resolvedSet?.definition.maxWordLetters ?? MAX_WORD_BUILDER_LENGTH
+      );
       if (!Number.isInteger(minWordLetters) || !Number.isInteger(maxWordLetters) || minWordLetters < 2 || minWordLetters > maxWordLetters) {
         issues.push({
           activityId: id,
@@ -873,7 +985,7 @@ export function validateActivityCurriculumConfig(
       }
 
       if (Number.isInteger(minWordLetters) && Number.isInteger(maxWordLetters) && minWordLetters <= maxWordLetters) {
-        const staticPool = resources ? resources.completeStaticWords : getAllVerifiedLocalWords(null);
+        const staticPool = effectiveResources ? effectiveResources.completeStaticWords : getAllVerifiedLocalWords(null);
         const candidates = filterWordEntriesByAllowedLexicalIds(
           staticPool,
           allowedLexicalIds,
@@ -896,7 +1008,7 @@ export function validateActivityCurriculumConfig(
     }
 
     case 'writing-slate': {
-      checkAllowedLetters(id, params, 1, issues);
+      checkEffectiveAllowedLetters(1);
       checkNonNegativeInt(id, activity.rewardStars ?? 3, `$.activities[${id}].rewardStars`, 'rewardStars', issues);
       const allowedSlateIds = parseCsvParam(params, 'allowedSlateIds');
       if (mode === 'isolated-trace') {
@@ -913,13 +1025,14 @@ export function validateActivityCurriculumConfig(
         return buildValidationResult(id, issues, binding);
       }
 
-      if (allowedSlateIds !== null) {
+      const mergedSlateIds = intersectOptionalIdLists(allowedSlateIds, rsSlateIds);
+      if (mergedSlateIds !== null) {
         const historicalSlate = catalog.reconstructHistoricalSets().slateWords;
-        const knownSlateIds = resources
-          ? resources.allDeclaredSlateIds
+        const knownSlateIds = effectiveResources
+          ? effectiveResources.allDeclaredSlateIds
           : new Set(historicalSlate.map((o) => o.id));
-        const validIds = allowedSlateIds.filter((sid) => knownSlateIds.has(sid));
-        for (const sid of allowedSlateIds) {
+        const validIds = mergedSlateIds.filter((sid) => knownSlateIds.has(sid));
+        for (const sid of allowedSlateIds ?? []) {
           if (!knownSlateIds.has(sid)) {
             issues.push({
               activityId: id,
@@ -936,7 +1049,7 @@ export function validateActivityCurriculumConfig(
             scope: 'pedagogical',
             code: 'EMPTY_SLATE_WORDS',
             path: `$.activities[${id}].params.allowedSlateIds`,
-            message: 'allowedSlateIds doit contenir au moins un mot d’ardoise valide.',
+            message: 'Le lot de mots d’ardoise doit contenir au moins un mot valide.',
           });
         }
       }
@@ -944,7 +1057,8 @@ export function validateActivityCurriculumConfig(
     }
 
     case 'pair-matching': {
-      const allowedLexicalIds = checkAllowedLexicalTokens(id, params, catalog, issues);
+      const paramLexicalIds = checkAllowedLexicalTokens(id, params, catalog, issues);
+      const allowedLexicalIds = intersectOptionalIdLists(paramLexicalIds, rsLexicalIds);
       if (mode === 'memory-flip') {
         const pairsCount = readIntParam(params, 'pairsCount') ?? 6;
         if (!Number.isInteger(pairsCount) || pairsCount < 2) {
@@ -977,7 +1091,7 @@ export function validateActivityCurriculumConfig(
         checkNonNegativeInt(id, readIntParam(params, 'fastRewardStars') ?? 6, `$.activities[${id}].params.fastRewardStars`, 'fastRewardStars', issues);
         checkNonNegativeInt(id, readIntParam(params, 'standardRewardStars') ?? 4, `$.activities[${id}].params.standardRewardStars`, 'standardRewardStars', issues);
 
-        const staticPool = resources ? resources.completeStaticWords : getAllVerifiedLocalWords(null);
+        const staticPool = effectiveResources ? effectiveResources.completeStaticWords : getAllVerifiedLocalWords(null);
         const eligible = filterWordEntriesByAllowedLexicalIds(
           staticPool,
           allowedLexicalIds,
@@ -1030,7 +1144,7 @@ export function validateActivityCurriculumConfig(
           message: `defaultDifficultyId "${activity.defaultDifficultyId}" introuvable.`,
         });
       }
-      const staticPool = resources ? resources.completeStaticWords : getAllVerifiedLocalWords(null);
+      const staticPool = effectiveResources ? effectiveResources.completeStaticWords : getAllVerifiedLocalWords(null);
       const eligible = filterWordEntriesByAllowedLexicalIds(
         staticPool,
         allowedLexicalIds,
@@ -1153,7 +1267,7 @@ export function validateActivityCurriculumConfig(
     }
 
     case 'pronunciation-studio': {
-      checkAllowedLetters(id, params, 1, issues);
+      checkEffectiveAllowedLetters(1);
       checkNonNegativeInt(id, activity.rewardStars ?? 2, `$.activities[${id}].rewardStars`, 'rewardStars', issues);
       const targetType = readStringParam(params, 'targetType') ?? 'letter';
       if (targetType !== 'letter') {
@@ -1169,7 +1283,12 @@ export function validateActivityCurriculumConfig(
     }
 
     case 'number-explorer': {
-      const numbersRes = validateNumbersActivityConfig(activity);
+      const numbersRes = validateNumbersActivityConfig(
+        activity,
+        undefined,
+        curriculum,
+        effectiveResources
+      );
       for (const issue of numbersRes.issues) {
         issues.push({
           activityId: id,
@@ -1203,7 +1322,12 @@ export function validateCurriculumActivitiesCompatibility(
     if (!activity.enabled) continue;
     const binding = normalizeActivityToolBinding(activity);
     if (!binding.valid) {
-      const res = validateActivityCurriculumConfig(activity, effectiveCatalog, resolvedResources);
+      const res = validateActivityCurriculumConfig(
+        activity,
+        effectiveCatalog,
+        resolvedResources,
+        curriculum
+      );
       issues.push(...res.issues);
       continue;
     }
@@ -1234,7 +1358,12 @@ export function validateCurriculumActivitiesCompatibility(
       continue;
     }
 
-    const res = validateActivityCurriculumConfig(activity, effectiveCatalog, resolvedResources);
+    const res = validateActivityCurriculumConfig(
+      activity,
+      effectiveCatalog,
+      resolvedResources,
+      curriculum
+    );
     if (!res.valid) {
       issues.push(...res.issues);
     }
@@ -1249,7 +1378,8 @@ export function validateCurriculumActivitiesCompatibility(
 
 export function resolveAlphabetConfig(
   curriculum: ValidatedCurriculum,
-  activityId?: ActivityInstanceId
+  activityId?: ActivityInstanceId,
+  resources?: CurriculumResourceBundle
 ): ResolvedAlphabetConfig {
   const act = findActivityForToolInstance(
     curriculum,
@@ -1258,10 +1388,20 @@ export function resolveAlphabetConfig(
     activityId,
     'alphabet'
   );
-  const valid = act ? validateActivityCurriculumConfig(act).valid : false;
+  const resBundle = resources ?? getStructuralResourcesForCurriculum(curriculum);
+  const valid = act
+    ? validateActivityCurriculumConfig(act, resBundle.lexicalCatalog, resBundle, curriculum).valid
+    : false;
   const useAct = act && valid ? act : null;
+  const rsCtx = useAct ? resolveActivityResourceSetContext(useAct, curriculum, resBundle) : { resolvedSet: null };
+  const resolvedSet = rsCtx.resolvedSet;
 
-  const allowedLetterIds = useAct ? parseCsvParam(useAct.params, 'allowedLetterIds') : null;
+  const allowedLetterIds = intersectOptionalIdLists(
+    useAct ? parseCsvParam(useAct.params, 'allowedLetterIds') : null,
+    resolvedSet && resolvedSet.letterIds.length > 0 ? resolvedSet.letterIds : null
+  );
+  const allowedLexicalIds =
+    resolvedSet && resolvedSet.lexicalIds.length > 0 ? resolvedSet.lexicalIds : null;
   const letters = allowedLetterIds
     ? resolveLettersFromIds(allowedLetterIds).letters
     : ARABIC_LETTERS;
@@ -1270,8 +1410,10 @@ export function resolveAlphabetConfig(
   const labelFr = useAct?.labelFr ?? 'Abécédaire';
   const labelAr = useAct?.labelAr ?? 'الحُرُوف';
   const descriptionFr = readStringParam(useAct?.params, 'descriptionFr');
-  const usesDynamicEnrichment = useAct?.usesDynamicEnrichment ?? true;
-  const consumesDynamicCache = useAct?.consumesDynamicCache ?? true;
+  const usesDynamicEnrichment =
+    (useAct?.usesDynamicEnrichment ?? true) && (resolvedSet?.includeDynamic ?? true);
+  const consumesDynamicCache =
+    (useAct?.consumesDynamicCache ?? true) && (resolvedSet?.consumesDynamicCache ?? true);
   const sigPrefix = useAct?.id && useAct.id !== 'alphabet' ? useAct.id : 'alphabet';
 
   return {
@@ -1281,18 +1423,21 @@ export function resolveAlphabetConfig(
     labelFr,
     labelAr,
     ...(descriptionFr ? { descriptionFr } : {}),
+    ...(rsCtx.resourceSetId ? { resourceSetId: rsCtx.resourceSetId } : {}),
     letters: safeLetters,
     allowedLetterIds,
+    allowedLexicalIds,
     usesDynamicEnrichment,
     consumesDynamicCache,
     usedFallback: !useAct,
-    configSignature: `${curriculum.metadata.id}|${sigPrefix}|${safeLetters.map((l) => l.id).join(',')}|${usesDynamicEnrichment}|${consumesDynamicCache}`,
+    configSignature: `${curriculum.metadata.id}|${sigPrefix}|${safeLetters.map((l) => l.id).join(',')}|lex=${allowedLexicalIds?.join(',') ?? '*'}|${usesDynamicEnrichment}|${consumesDynamicCache}`,
   };
 }
 
 export function resolveDrawAnimalsConfig(
   curriculum: ValidatedCurriculum,
-  activityId?: ActivityInstanceId
+  activityId?: ActivityInstanceId,
+  resources?: CurriculumResourceBundle
 ): ResolvedDrawAnimalsConfig {
   const act = findActivityForToolInstance(
     curriculum,
@@ -1301,11 +1446,24 @@ export function resolveDrawAnimalsConfig(
     activityId,
     'draw-animals'
   );
-  const valid = act ? validateActivityCurriculumConfig(act).valid : false;
+  const resBundle = resources ?? getStructuralResourcesForCurriculum(curriculum);
+  const valid = act
+    ? validateActivityCurriculumConfig(act, resBundle.lexicalCatalog, resBundle, curriculum).valid
+    : false;
   const useAct = act && valid ? act : null;
+  const rsCtx = useAct ? resolveActivityResourceSetContext(useAct, curriculum, resBundle) : { resolvedSet: null };
+  const resolvedSet = rsCtx.resolvedSet;
 
-  const allowedLetterIds = useAct ? parseCsvParam(useAct.params, 'allowedLetterIds') : null;
-  const allowedAnimalIds = useAct ? parseCsvParam(useAct.params, 'allowedAnimalIds') : null;
+  const allowedLetterIds = intersectOptionalIdLists(
+    useAct ? parseCsvParam(useAct.params, 'allowedLetterIds') : null,
+    resolvedSet && resolvedSet.letterIds.length > 0 ? resolvedSet.letterIds : null
+  );
+  const allowedAnimalIds = intersectOptionalIdLists(
+    useAct ? parseCsvParam(useAct.params, 'allowedAnimalIds') : null,
+    resolvedSet && resolvedSet.animalModelIds.length > 0 ? resolvedSet.animalModelIds : null
+  );
+  const allowedLexicalIds =
+    resolvedSet && resolvedSet.lexicalIds.length > 0 ? resolvedSet.lexicalIds : null;
   const letters = allowedLetterIds
     ? resolveLettersFromIds(allowedLetterIds).letters
     : ARABIC_LETTERS;
@@ -1315,8 +1473,10 @@ export function resolveDrawAnimalsConfig(
   const labelAr = useAct?.labelAr ?? 'الرَّسْم';
   const descriptionFr = readStringParam(useAct?.params, 'descriptionFr');
   const rewardStars = useAct?.rewardStars ?? 2;
-  const usesDynamicEnrichment = useAct?.usesDynamicEnrichment ?? true;
-  const consumesDynamicCache = useAct?.consumesDynamicCache ?? true;
+  const usesDynamicEnrichment =
+    (useAct?.usesDynamicEnrichment ?? true) && (resolvedSet?.includeDynamic ?? true);
+  const consumesDynamicCache =
+    (useAct?.consumesDynamicCache ?? true) && (resolvedSet?.consumesDynamicCache ?? true);
   const sigPrefix = useAct?.id && useAct.id !== 'draw-animals' ? useAct.id : 'draw-animals';
 
   return {
@@ -1326,20 +1486,23 @@ export function resolveDrawAnimalsConfig(
     labelFr,
     labelAr,
     ...(descriptionFr ? { descriptionFr } : {}),
+    ...(rsCtx.resourceSetId ? { resourceSetId: rsCtx.resourceSetId } : {}),
     letters: safeLetters,
     allowedLetterIds,
     allowedAnimalIds,
+    allowedLexicalIds,
     rewardStars,
     usesDynamicEnrichment,
     consumesDynamicCache,
     usedFallback: !useAct,
-    configSignature: `${curriculum.metadata.id}|${sigPrefix}|${safeLetters.map((l) => l.id).join(',')}|${allowedAnimalIds?.join(',') ?? '*'}|${rewardStars}|${usesDynamicEnrichment}`,
+    configSignature: `${curriculum.metadata.id}|${sigPrefix}|${safeLetters.map((l) => l.id).join(',')}|${allowedAnimalIds?.join(',') ?? '*'}|lex=${allowedLexicalIds?.join(',') ?? '*'}|${rewardStars}|${usesDynamicEnrichment}`,
   };
 }
 
 export function resolveLetterHuntConfig(
   curriculum: ValidatedCurriculum,
-  activityId?: ActivityInstanceId
+  activityId?: ActivityInstanceId,
+  resources?: CurriculumResourceBundle
 ): ResolvedLetterHuntConfig {
   const act = findActivityForToolInstance(
     curriculum,
@@ -1348,11 +1511,21 @@ export function resolveLetterHuntConfig(
     activityId,
     'letter-hunt'
   );
-  const valid = act ? validateActivityCurriculumConfig(act).valid : false;
+  const resBundle = resources ?? getStructuralResourcesForCurriculum(curriculum);
+  const valid = act
+    ? validateActivityCurriculumConfig(act, resBundle.lexicalCatalog, resBundle, curriculum).valid
+    : false;
   const useAct = act && valid ? act : null;
   const binding = useAct ? normalizeActivityToolBinding(useAct) : null;
+  const rsCtx = useAct ? resolveActivityResourceSetContext(useAct, curriculum, resBundle) : { resolvedSet: null };
+  const resolvedSet = rsCtx.resolvedSet;
 
-  const allowedLetterIds = useAct ? parseCsvParam(useAct.params, 'allowedLetterIds') : null;
+  const allowedLetterIds = intersectOptionalIdLists(
+    useAct ? parseCsvParam(useAct.params, 'allowedLetterIds') : null,
+    resolvedSet && resolvedSet.letterIds.length > 0 ? resolvedSet.letterIds : null
+  );
+  const allowedLexicalIds =
+    resolvedSet && resolvedSet.lexicalIds.length > 0 ? resolvedSet.lexicalIds : null;
   const letters = allowedLetterIds
     ? resolveLettersFromIds(allowedLetterIds).letters
     : ARABIC_LETTERS;
@@ -1378,8 +1551,10 @@ export function resolveLetterHuntConfig(
       : 'default';
   const preferConfusableDistractors =
     (useAct ? readBoolParam(useAct.params, 'preferConfusableDistractors') : undefined) ?? false;
-  const usesDynamicEnrichment = useAct?.usesDynamicEnrichment ?? true;
-  const consumesDynamicCache = useAct?.consumesDynamicCache ?? true;
+  const usesDynamicEnrichment =
+    (useAct?.usesDynamicEnrichment ?? true) && (resolvedSet?.includeDynamic ?? true);
+  const consumesDynamicCache =
+    (useAct?.consumesDynamicCache ?? true) && (resolvedSet?.consumesDynamicCache ?? true);
   const descriptionFr = readStringParam(useAct?.params, 'descriptionFr');
   const sigPrefix = useAct?.id && useAct.id !== 'letter-hunt' ? useAct.id : 'letter-hunt';
 
@@ -1389,8 +1564,10 @@ export function resolveLetterHuntConfig(
     enabled: act?.enabled ?? true,
     labelFr: useAct?.labelFr ?? 'Chasse aux Lettres',
     ...(descriptionFr ? { descriptionFr } : {}),
+    ...(rsCtx.resourceSetId ? { resourceSetId: rsCtx.resourceSetId } : {}),
     letters: safeLetters,
     allowedLetterIds,
+    allowedLexicalIds,
     questionsPerSession,
     choicesCount,
     rewardStars,
@@ -1404,7 +1581,7 @@ export function resolveLetterHuntConfig(
     usesDynamicEnrichment,
     consumesDynamicCache,
     usedFallback: !useAct,
-    configSignature: `${curriculum.metadata.id}|${sigPrefix}|${safeLetters.map((l) => l.id).join(',')}|q=${questionsPerSession}|c=${choicesCount}|r=${rewardStars}/${retryRewardStars}|b=${highScoreThreshold}:${highScoreBonusStars}/${standardBonusStars}|f=${supportsChapterFilter}|m=${focusMode}|cf=${preferConfusableDistractors}`,
+    configSignature: `${curriculum.metadata.id}|${sigPrefix}|${safeLetters.map((l) => l.id).join(',')}|lex=${allowedLexicalIds?.join(',') ?? '*'}|q=${questionsPerSession}|c=${choicesCount}|r=${rewardStars}/${retryRewardStars}|b=${highScoreThreshold}:${highScoreBonusStars}/${standardBonusStars}|f=${supportsChapterFilter}|m=${focusMode}|cf=${preferConfusableDistractors}`,
   };
 }
 
@@ -1438,11 +1615,21 @@ export function resolveWordBuilderConfig(
     'word-builder'
   );
   const resBundle = resources ?? getStructuralResourcesForCurriculum(curriculum);
-  const valid = act ? validateActivityCurriculumConfig(act, resBundle.lexicalCatalog, resBundle).valid : false;
+  const valid = act
+    ? validateActivityCurriculumConfig(act, resBundle.lexicalCatalog, resBundle, curriculum).valid
+    : false;
   const useAct = act && valid ? act : null;
+  const rsCtx = useAct ? resolveActivityResourceSetContext(useAct, curriculum, resBundle) : { resolvedSet: null };
+  const resolvedSet = rsCtx.resolvedSet;
 
-  const allowedLetterIds = useAct ? parseCsvParam(useAct.params, 'allowedLetterIds') : null;
-  const allowedLexicalIds = useAct ? parseCsvParam(useAct.params, 'allowedLexicalIds') : null;
+  const allowedLetterIds = intersectOptionalIdLists(
+    useAct ? parseCsvParam(useAct.params, 'allowedLetterIds') : null,
+    resolvedSet && resolvedSet.letterIds.length > 0 ? resolvedSet.letterIds : null
+  );
+  const allowedLexicalIds = intersectOptionalIdLists(
+    useAct ? parseCsvParam(useAct.params, 'allowedLexicalIds') : null,
+    resolvedSet && resolvedSet.lexicalIds.length > 0 ? resolvedSet.lexicalIds : null
+  );
   const letters = allowedLetterIds
     ? resolveLettersFromIds(allowedLetterIds).letters
     : ARABIC_LETTERS;
@@ -1469,12 +1656,20 @@ export function resolveWordBuilderConfig(
       : difficulties[0].id;
 
   const questionsPerSession = useAct?.questionsPerSession ?? 6;
-  const minWordLetters = (useAct ? readIntParam(useAct.params, 'minWordLetters') : undefined) ?? 3;
-  const maxWordLetters = (useAct ? readIntParam(useAct.params, 'maxWordLetters') : undefined) ?? 5;
+  const minWordLetters = Math.max(
+    (useAct ? readIntParam(useAct.params, 'minWordLetters') : undefined) ?? 3,
+    resolvedSet?.definition.minWordLetters ?? 2
+  );
+  const maxWordLetters = Math.min(
+    (useAct ? readIntParam(useAct.params, 'maxWordLetters') : undefined) ?? 5,
+    resolvedSet?.definition.maxWordLetters ?? MAX_WORD_BUILDER_LENGTH
+  );
   const rewardStars = useAct?.rewardStars ?? 3;
   const completionBonusStars = (useAct ? readIntParam(useAct.params, 'completionBonusStars') : undefined) ?? 2;
-  const usesDynamicEnrichment = useAct?.usesDynamicEnrichment ?? true;
-  const consumesDynamicCache = useAct?.consumesDynamicCache ?? true;
+  const usesDynamicEnrichment =
+    (useAct?.usesDynamicEnrichment ?? true) && (resolvedSet?.includeDynamic ?? true);
+  const consumesDynamicCache =
+    (useAct?.consumesDynamicCache ?? true) && (resolvedSet?.consumesDynamicCache ?? true);
   const descriptionFr = readStringParam(useAct?.params, 'descriptionFr');
   const sigPrefix = useAct?.id && useAct.id !== 'word-builder' ? useAct.id : 'word-builder';
 
@@ -1484,6 +1679,7 @@ export function resolveWordBuilderConfig(
     enabled: act?.enabled ?? true,
     labelFr: useAct?.labelFr ?? 'Mots Mêlés',
     ...(descriptionFr ? { descriptionFr } : {}),
+    ...(rsCtx.resourceSetId ? { resourceSetId: rsCtx.resourceSetId } : {}),
     letters: safeLetters,
     allowedLetterIds,
     allowedLexicalIds,
@@ -1503,7 +1699,8 @@ export function resolveWordBuilderConfig(
 
 export function resolveCalligraphyConfig(
   curriculum: ValidatedCurriculum,
-  activityId?: ActivityInstanceId
+  activityId?: ActivityInstanceId,
+  resources?: CurriculumResourceBundle
 ): ResolvedCalligraphyConfig {
   const act = findActivityForToolInstance(
     curriculum,
@@ -1512,10 +1709,18 @@ export function resolveCalligraphyConfig(
     activityId,
     'calligraphy'
   );
-  const valid = act ? validateActivityCurriculumConfig(act).valid : false;
+  const resBundle = resources ?? getStructuralResourcesForCurriculum(curriculum);
+  const valid = act
+    ? validateActivityCurriculumConfig(act, resBundle.lexicalCatalog, resBundle, curriculum).valid
+    : false;
   const useAct = act && valid ? act : null;
+  const rsCtx = useAct ? resolveActivityResourceSetContext(useAct, curriculum, resBundle) : { resolvedSet: null };
+  const resolvedSet = rsCtx.resolvedSet;
 
-  const allowedLetterIds = useAct ? parseCsvParam(useAct.params, 'allowedLetterIds') : null;
+  const allowedLetterIds = intersectOptionalIdLists(
+    useAct ? parseCsvParam(useAct.params, 'allowedLetterIds') : null,
+    resolvedSet && resolvedSet.letterIds.length > 0 ? resolvedSet.letterIds : null
+  );
   const letters = allowedLetterIds
     ? resolveLettersFromIds(allowedLetterIds).letters
     : ARABIC_LETTERS;
@@ -1530,6 +1735,7 @@ export function resolveCalligraphyConfig(
     enabled: act?.enabled ?? true,
     labelFr: useAct?.labelFr ?? 'Ardoise Magique',
     ...(descriptionFr ? { descriptionFr } : {}),
+    ...(rsCtx.resourceSetId ? { resourceSetId: rsCtx.resourceSetId } : {}),
     letters: safeLetters,
     allowedLetterIds,
     rewardStars,
@@ -1551,18 +1757,30 @@ export function resolveDrawMissingLetterConfig(
     'draw-missing-letter'
   );
   const resBundle = resources ?? getStructuralResourcesForCurriculum(curriculum);
-  const valid = act ? validateActivityCurriculumConfig(act, resBundle.lexicalCatalog, resBundle).valid : false;
+  const valid = act
+    ? validateActivityCurriculumConfig(act, resBundle.lexicalCatalog, resBundle, curriculum).valid
+    : false;
   const useAct = act && valid ? act : null;
+  const rsCtx = useAct ? resolveActivityResourceSetContext(useAct, curriculum, resBundle) : { resolvedSet: null };
+  const resolvedSet = rsCtx.resolvedSet;
 
-  const allowedLetterIds = useAct ? parseCsvParam(useAct.params, 'allowedLetterIds') : null;
-  const allowedSlateIds = useAct ? parseCsvParam(useAct.params, 'allowedSlateIds') : null;
+  const allowedLetterIds = intersectOptionalIdLists(
+    useAct ? parseCsvParam(useAct.params, 'allowedLetterIds') : null,
+    resolvedSet && resolvedSet.letterIds.length > 0 ? resolvedSet.letterIds : null
+  );
+  const allowedSlateIds = intersectOptionalIdLists(
+    useAct ? parseCsvParam(useAct.params, 'allowedSlateIds') : null,
+    resolvedSet && resolvedSet.slateIds.length > 0 ? resolvedSet.slateIds : null
+  );
   const letters = allowedLetterIds
     ? resolveLettersFromIds(allowedLetterIds).letters
     : ARABIC_LETTERS;
   const safeLetters = letters.length > 0 ? letters : ARABIC_LETTERS;
   const rewardStars = useAct?.rewardStars ?? 3;
-  const usesDynamicEnrichment = useAct?.usesDynamicEnrichment ?? true;
-  const consumesDynamicCache = useAct?.consumesDynamicCache ?? true;
+  const usesDynamicEnrichment =
+    (useAct?.usesDynamicEnrichment ?? true) && (resolvedSet?.includeDynamic ?? true);
+  const consumesDynamicCache =
+    (useAct?.consumesDynamicCache ?? true) && (resolvedSet?.consumesDynamicCache ?? true);
   const descriptionFr = readStringParam(useAct?.params, 'descriptionFr');
   const sigPrefix = useAct?.id && useAct.id !== 'draw-missing-letter' ? useAct.id : 'draw-missing-letter';
 
@@ -1572,6 +1790,7 @@ export function resolveDrawMissingLetterConfig(
     enabled: act?.enabled ?? true,
     labelFr: useAct?.labelFr ?? 'Ardoise des Mots',
     ...(descriptionFr ? { descriptionFr } : {}),
+    ...(rsCtx.resourceSetId ? { resourceSetId: rsCtx.resourceSetId } : {}),
     letters: safeLetters,
     allowedLetterIds,
     allowedSlateIds,
@@ -1596,16 +1815,25 @@ export function resolveMemoryConfig(
     'memory'
   );
   const resBundle = resources ?? getStructuralResourcesForCurriculum(curriculum);
-  const valid = act ? validateActivityCurriculumConfig(act, resBundle.lexicalCatalog, resBundle).valid : false;
+  const valid = act
+    ? validateActivityCurriculumConfig(act, resBundle.lexicalCatalog, resBundle, curriculum).valid
+    : false;
   const useAct = act && valid ? act : null;
+  const rsCtx = useAct ? resolveActivityResourceSetContext(useAct, curriculum, resBundle) : { resolvedSet: null };
+  const resolvedSet = rsCtx.resolvedSet;
 
-  const allowedLexicalIds = useAct ? parseCsvParam(useAct.params, 'allowedLexicalIds') : null;
+  const allowedLexicalIds = intersectOptionalIdLists(
+    useAct ? parseCsvParam(useAct.params, 'allowedLexicalIds') : null,
+    resolvedSet && resolvedSet.lexicalIds.length > 0 ? resolvedSet.lexicalIds : null
+  );
   const pairsCount = (useAct ? readIntParam(useAct.params, 'pairsCount') : undefined) ?? 6;
   const fastMovesThreshold = (useAct ? readIntParam(useAct.params, 'fastMovesThreshold') : undefined) ?? 10;
   const fastRewardStars = (useAct ? readIntParam(useAct.params, 'fastRewardStars') : undefined) ?? 6;
   const standardRewardStars = (useAct ? readIntParam(useAct.params, 'standardRewardStars') : undefined) ?? 4;
-  const usesDynamicEnrichment = useAct?.usesDynamicEnrichment ?? false;
-  const consumesDynamicCache = useAct?.consumesDynamicCache ?? true;
+  const usesDynamicEnrichment =
+    (useAct?.usesDynamicEnrichment ?? false) && (resolvedSet?.includeDynamic ?? true);
+  const consumesDynamicCache =
+    (useAct?.consumesDynamicCache ?? true) && (resolvedSet?.consumesDynamicCache ?? true);
   const descriptionFr = readStringParam(useAct?.params, 'descriptionFr');
   const sigPrefix = useAct?.id && useAct.id !== 'memory' ? useAct.id : 'memory';
 
@@ -1615,6 +1843,7 @@ export function resolveMemoryConfig(
     enabled: act?.enabled ?? true,
     labelFr: useAct?.labelFr ?? 'Mémo Images',
     ...(descriptionFr ? { descriptionFr } : {}),
+    ...(rsCtx.resourceSetId ? { resourceSetId: rsCtx.resourceSetId } : {}),
     pairsCount,
     fastMovesThreshold,
     fastRewardStars,
@@ -1637,7 +1866,8 @@ const DEFAULT_ALPHABET_ORDER_DIFFICULTIES: readonly ResolvedAlphabetOrderDifficu
 
 export function resolveAlphabetOrderConfig(
   curriculum: ValidatedCurriculum,
-  activityId?: ActivityInstanceId
+  activityId?: ActivityInstanceId,
+  resources?: CurriculumResourceBundle
 ): ResolvedAlphabetOrderConfig {
   const act = findActivityForToolInstance(
     curriculum,
@@ -1646,8 +1876,16 @@ export function resolveAlphabetOrderConfig(
     activityId,
     'alphabet-order'
   );
-  const valid = act ? validateActivityCurriculumConfig(act).valid : false;
+  const resBundle = resources ?? getStructuralResourcesForCurriculum(curriculum);
+  const valid = act
+    ? validateActivityCurriculumConfig(act, resBundle.lexicalCatalog, resBundle, curriculum).valid
+    : false;
   const useAct = act && valid ? act : null;
+  const rsCtx = useAct ? resolveActivityResourceSetContext(useAct, curriculum, resBundle) : { resolvedSet: null };
+  const rsLetterIdSet =
+    rsCtx.resolvedSet && rsCtx.resolvedSet.letterIds.length > 0
+      ? new Set(rsCtx.resolvedSet.letterIds)
+      : null;
 
   const difficulties: readonly ResolvedAlphabetOrderDifficulty[] = useAct
     ? useAct.difficulties.map((d) => {
@@ -1657,13 +1895,19 @@ export function resolveAlphabetOrderConfig(
         let endOrder: number;
         if (explicitLetterIds) {
           letters = resolveLettersFromIds(explicitLetterIds).letters;
-          startOrder = letters[0]?.order ?? 1;
-          endOrder = letters[letters.length - 1]?.order ?? letters.length;
         } else {
           startOrder = readIntParam(d.params, 'startOrder') ?? 1;
           endOrder = readIntParam(d.params, 'endOrder') ?? 28;
           letters = ARABIC_LETTERS.filter((l) => l.order >= startOrder && l.order <= endOrder);
         }
+        if (rsLetterIdSet) {
+          const narrowed = letters.filter((l) => rsLetterIdSet.has(l.id));
+          if (narrowed.length >= 2) {
+            letters = narrowed;
+          }
+        }
+        startOrder = letters[0]?.order ?? 1;
+        endOrder = letters[letters.length - 1]?.order ?? letters.length;
         return {
           id: d.id,
           labelFr: d.labelFr,
@@ -1689,6 +1933,7 @@ export function resolveAlphabetOrderConfig(
     enabled: act?.enabled ?? true,
     labelFr: useAct?.labelFr ?? 'Tableau Alphabet',
     ...(descriptionFr ? { descriptionFr } : {}),
+    ...(rsCtx.resourceSetId ? { resourceSetId: rsCtx.resourceSetId } : {}),
     defaultDifficultyId,
     difficulties,
     usedFallback: !useAct,
@@ -1715,10 +1960,17 @@ export function resolveTreasureChestConfig(
     'treasure-chest'
   );
   const resBundle = resources ?? getStructuralResourcesForCurriculum(curriculum);
-  const valid = act ? validateActivityCurriculumConfig(act, resBundle.lexicalCatalog, resBundle).valid : false;
+  const valid = act
+    ? validateActivityCurriculumConfig(act, resBundle.lexicalCatalog, resBundle, curriculum).valid
+    : false;
   const useAct = act && valid ? act : null;
+  const rsCtx = useAct ? resolveActivityResourceSetContext(useAct, curriculum, resBundle) : { resolvedSet: null };
+  const resolvedSet = rsCtx.resolvedSet;
 
-  const allowedLexicalIds = useAct ? parseCsvParam(useAct.params, 'allowedLexicalIds') : null;
+  const allowedLexicalIds = intersectOptionalIdLists(
+    useAct ? parseCsvParam(useAct.params, 'allowedLexicalIds') : null,
+    resolvedSet && resolvedSet.lexicalIds.length > 0 ? resolvedSet.lexicalIds : null
+  );
   const difficulties: readonly ResolvedTreasureDifficulty[] = useAct
     ? useAct.difficulties.map((d) => ({
         id: d.id,
@@ -1738,8 +1990,10 @@ export function resolveTreasureChestConfig(
 
   const rewardStarsMin = (useAct ? readIntParam(useAct.params, 'rewardStarsMin') : undefined) ?? 1;
   const rewardStarsMax = (useAct ? readIntParam(useAct.params, 'rewardStarsMax') : undefined) ?? 10;
-  const usesDynamicEnrichment = useAct?.usesDynamicEnrichment ?? true;
-  const consumesDynamicCache = useAct?.consumesDynamicCache ?? true;
+  const usesDynamicEnrichment =
+    (useAct?.usesDynamicEnrichment ?? true) && (resolvedSet?.includeDynamic ?? true);
+  const consumesDynamicCache =
+    (useAct?.consumesDynamicCache ?? true) && (resolvedSet?.consumesDynamicCache ?? true);
   const descriptionFr = readStringParam(useAct?.params, 'descriptionFr');
   const sigPrefix = useAct?.id && useAct.id !== 'treasure-chest' ? useAct.id : 'treasure-chest';
 
@@ -1749,6 +2003,7 @@ export function resolveTreasureChestConfig(
     enabled: act?.enabled ?? true,
     labelFr: useAct?.labelFr ?? 'Coffre aux Trésors',
     ...(descriptionFr ? { descriptionFr } : {}),
+    ...(rsCtx.resourceSetId ? { resourceSetId: rsCtx.resourceSetId } : {}),
     defaultDifficultyId,
     difficulties,
     rewardStarsMin,
@@ -1763,7 +2018,8 @@ export function resolveTreasureChestConfig(
 
 export function resolveVocalConfig(
   curriculum: ValidatedCurriculum,
-  activityId?: ActivityInstanceId
+  activityId?: ActivityInstanceId,
+  resources?: CurriculumResourceBundle
 ): ResolvedVocalConfig {
   const act = findActivityForToolInstance(
     curriculum,
@@ -1772,10 +2028,18 @@ export function resolveVocalConfig(
     activityId,
     'vocal'
   );
-  const valid = act ? validateActivityCurriculumConfig(act).valid : false;
+  const resBundle = resources ?? getStructuralResourcesForCurriculum(curriculum);
+  const valid = act
+    ? validateActivityCurriculumConfig(act, resBundle.lexicalCatalog, resBundle, curriculum).valid
+    : false;
   const useAct = act && valid ? act : null;
+  const rsCtx = useAct ? resolveActivityResourceSetContext(useAct, curriculum, resBundle) : { resolvedSet: null };
+  const resolvedSet = rsCtx.resolvedSet;
 
-  const allowedLetterIds = useAct ? parseCsvParam(useAct.params, 'allowedLetterIds') : null;
+  const allowedLetterIds = intersectOptionalIdLists(
+    useAct ? parseCsvParam(useAct.params, 'allowedLetterIds') : null,
+    resolvedSet && resolvedSet.letterIds.length > 0 ? resolvedSet.letterIds : null
+  );
   const letters = allowedLetterIds
     ? resolveLettersFromIds(allowedLetterIds).letters
     : ARABIC_LETTERS;
@@ -1791,6 +2055,7 @@ export function resolveVocalConfig(
     labelFr: useAct?.labelFr ?? 'Test Vocal',
     labelAr: useAct?.labelAr ?? 'النُّطْق',
     ...(descriptionFr ? { descriptionFr } : {}),
+    ...(rsCtx.resourceSetId ? { resourceSetId: rsCtx.resourceSetId } : {}),
     letters: safeLetters,
     allowedLetterIds,
     rewardStars,
@@ -1903,7 +2168,8 @@ export function resolveToolInstanceConfig(
   const validation = validateActivityCurriculumConfig(
     activity,
     resBundle.lexicalCatalog,
-    resBundle
+    resBundle,
+    curriculum
   );
   if (!validation.valid) {
     return {
@@ -1926,7 +2192,7 @@ export function resolveToolInstanceConfig(
         activityId,
         toolId: binding.toolId,
         mode: binding.mode,
-        config: resolveAlphabetConfig(curriculum, activityId),
+        config: resolveAlphabetConfig(curriculum, activityId, resBundle),
         validation,
       };
     case 'qcm-recognition':
@@ -1935,7 +2201,7 @@ export function resolveToolInstanceConfig(
         activityId,
         toolId: binding.toolId,
         mode: binding.mode,
-        config: resolveLetterHuntConfig(curriculum, activityId),
+        config: resolveLetterHuntConfig(curriculum, activityId, resBundle),
         validation,
       };
     case 'tile-assembly':
@@ -1965,7 +2231,7 @@ export function resolveToolInstanceConfig(
         activityId,
         toolId: binding.toolId,
         mode: binding.mode,
-        config: resolveAlphabetOrderConfig(curriculum, activityId),
+        config: resolveAlphabetOrderConfig(curriculum, activityId, resBundle),
         validation,
       };
     case 'writing-slate':
@@ -1977,7 +2243,7 @@ export function resolveToolInstanceConfig(
         config:
           binding.mode === 'word-gap-trace'
             ? resolveDrawMissingLetterConfig(curriculum, resBundle, activityId)
-            : resolveCalligraphyConfig(curriculum, activityId),
+            : resolveCalligraphyConfig(curriculum, activityId, resBundle),
         validation,
       };
     case 'creative-canvas':
@@ -1986,11 +2252,11 @@ export function resolveToolInstanceConfig(
         activityId,
         toolId: binding.toolId,
         mode: binding.mode,
-        config: resolveDrawAnimalsConfig(curriculum, activityId),
+        config: resolveDrawAnimalsConfig(curriculum, activityId, resBundle),
         validation,
       };
     case 'number-explorer': {
-      const numRes = resolveNumbersInstanceConfig(curriculum, activityId);
+      const numRes = resolveNumbersInstanceConfig(curriculum, activityId, undefined, resBundle);
       if (!numRes.ok) {
         return {
           ok: false,
@@ -2022,7 +2288,7 @@ export function resolveToolInstanceConfig(
         activityId,
         toolId: binding.toolId,
         mode: binding.mode,
-        config: resolveVocalConfig(curriculum, activityId),
+        config: resolveVocalConfig(curriculum, activityId, resBundle),
         validation,
       };
   }

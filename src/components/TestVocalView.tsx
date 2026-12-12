@@ -110,22 +110,23 @@ interface TestVocalViewProps {
 }
 
 export const TestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack }) => {
-  const { activeCurriculum, activeLanguage } = useCurriculum();
+  const { activeCurriculum, activeLanguage, activeResources } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
   const speechRecognitionLocale = activeLanguage.audio.speechRecognitionLocale;
-  const { progress, awardStars, markLetterMastered } = useProgress();
+  const { progress, awardStars, markLetterMastered, recordPedagogicalEvent } = useProgress();
   const audioConfig = useAudioConfig();
 
   const instanceResolution = useMemo(
     () =>
       activityId
         ? resolveToolInstanceConfig(activeCurriculum, activityId, {
+            resources: activeResources,
             expectedToolId: 'pronunciation-studio',
             expectedMode: 'letter',
           })
         : null,
-    [activeCurriculum, activityId]
+    [activeCurriculum, activeResources, activityId]
   );
 
   const isInstanceUnavailable =
@@ -136,8 +137,8 @@ export const TestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack
     if (instanceResolution?.ok) {
       return instanceResolution.config as ResolvedVocalConfig;
     }
-    return resolveVocalConfig(activeCurriculum);
-  }, [instanceResolution, activeCurriculum]);
+    return resolveVocalConfig(activeCurriculum, undefined, activeResources);
+  }, [instanceResolution, activeCurriculum, activeResources]);
   const letters = config.letters;
 
   const isOnlineMode = audioConfig.mode === 'gemini-live';
@@ -183,6 +184,7 @@ export const TestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack
   const isStoppingRef = useRef<boolean>(false);
   const mountedRef = useRef<boolean>(true);
   const attemptSeqRef = useRef<number>(0);
+  const vocalRunIdRef = useRef<number>(1);
   const activeLetterRef = useRef<ArabicLetter>(activeLetter);
   const sessionSolvedIdsRef = useRef<Set<string>>(new Set());
   const isOnlineModeRef = useRef<boolean>(isOnlineMode);
@@ -298,6 +300,18 @@ export const TestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack
   }, []);
 
   useEffect(() => {
+    if (isInstanceUnavailable) return;
+    recordPedagogicalEvent({
+      type: 'activity_started',
+      activityId: config.activityId,
+      toolId: 'pronunciation-studio',
+      mode: 'letter',
+      measurable: true,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [config.configSignature, isInstanceUnavailable]);
+
+  useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
@@ -341,6 +355,26 @@ export const TestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack
         speakFrenchAudio('enc_vocal_success', { enabled: progress.soundEnabled });
         setCorrectCount((prev) => prev + 1);
         setAttemptsCount((prev) => prev + 1);
+        recordPedagogicalEvent({
+          type: 'answer_correct',
+          activityId: config.activityId,
+          toolId: 'pronunciation-studio',
+          mode: 'letter',
+          resourceId: targetLetter.id,
+          contentType: 'letter',
+          firstTry: true,
+          measurable: true,
+        });
+        recordPedagogicalEvent({
+          type: 'exercise_completed',
+          activityId: config.activityId,
+          toolId: 'pronunciation-studio',
+          mode: 'letter',
+          resourceId: targetLetter.id,
+          contentType: 'letter',
+          measurable: true,
+          dedupeKey: `voc_ex_${config.activityId}_${targetLetter.id}_${vocalRunIdRef.current}_${attemptSeq}`,
+        });
         if (!sessionSolvedIdsRef.current.has(targetLetter.id)) {
           sessionSolvedIdsRef.current.add(targetLetter.id);
           setSessionSolvedIds((prev) =>
@@ -353,14 +387,32 @@ export const TestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack
         playSoundEffect('tryAgain', progress.soundEnabled);
         speakFrenchRetry({ enabled: progress.soundEnabled });
         setAttemptsCount((prev) => prev + 1);
+        recordPedagogicalEvent({
+          type: 'answer_incorrect',
+          activityId: config.activityId,
+          toolId: 'pronunciation-studio',
+          mode: 'letter',
+          resourceId: targetLetter.id,
+          contentType: 'letter',
+          measurable: true,
+          technical: false,
+        });
       } else {
+        // Technical / VAD / offline / quota / local-practice results are NEVER counted as errors.
         playSoundEffect('pop', progress.soundEnabled);
         if (result.source === 'vad') {
           speakFrenchAudio('retry_vocal_uncertain', { enabled: progress.soundEnabled });
         }
       }
     },
-    [awardStars, config.rewardStars, markLetterMastered, progress.soundEnabled]
+    [
+      awardStars,
+      config.activityId,
+      config.rewardStars,
+      markLetterMastered,
+      progress.soundEnabled,
+      recordPedagogicalEvent,
+    ]
   );
 
   const finalizeAndEvaluate = useCallback(
@@ -1350,6 +1402,7 @@ export const TestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack
     if (prevConfigSignatureRef.current === config.configSignature) return;
     prevConfigSignatureRef.current = config.configSignature;
     attemptSeqRef.current += 1;
+    vocalRunIdRef.current += 1;
     cleanupRecordingResources();
     stopSpeech();
     setSelectedIndex(0);
@@ -1380,6 +1433,7 @@ export const TestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack
 
   const handleResetScore = () => {
     attemptSeqRef.current += 1;
+    vocalRunIdRef.current += 1;
     if (phase === 'listening' || phase === 'analyzing') {
       cleanupRecordingResources();
     }

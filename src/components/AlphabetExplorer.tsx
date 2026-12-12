@@ -17,11 +17,14 @@ import { useProgress } from '../context/ProgressContext';
 import { useCurriculum } from '../curriculum/CurriculumContext';
 import {
   buildCurriculumEnrichmentContext,
+  filterWordEntriesByAllowedLexicalIds,
   resolveAlphabetConfig,
   resolveToolInstanceConfig,
   type ResolvedAlphabetConfig,
 } from '../curriculum/activityConfig';
 import type { ActivityInstanceId } from '../curriculum/types';
+import { normalizeAudioText } from '../utils/audioInventory';
+import { buildLexicalId } from '../utils/lexicalCatalog';
 import {
   AlifWordEntry,
   entryHasAudio,
@@ -62,7 +65,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
   onPlayChapter,
   onBack,
 }) => {
-  const { progress, markLetterMastered } = useProgress();
+  const { progress, markLetterMastered, recordPedagogicalEvent } = useProgress();
   const {
     activeCurriculum,
     activeLanguage,
@@ -95,8 +98,8 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
     if (instanceResolution?.ok) {
       return instanceResolution.config as ResolvedAlphabetConfig;
     }
-    return resolveAlphabetConfig(activeCurriculum);
-  }, [instanceResolution, activeCurriculum]);
+    return resolveAlphabetConfig(activeCurriculum, undefined, activeResources);
+  }, [instanceResolution, activeCurriculum, activeResources]);
 
   const enrichmentContext = useMemo(
     () =>
@@ -135,21 +138,49 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
   contextEpochRef.current = contextEpoch;
   const prevConfigSignatureRef = useRef<string>(config.configSignature);
 
-  const localWordPool = useMemo(
-    () => activeResources.getCompleteStaticWordsForLetter(selectedLetter),
-    [activeResources, selectedLetter]
-  );
+  const localWordPool = useMemo(() => {
+    const base = activeResources.getCompleteStaticWordsForLetter(selectedLetter);
+    if (!config.allowedLexicalIds) return base;
+    const filtered = filterWordEntriesByAllowedLexicalIds(
+      base,
+      config.allowedLexicalIds,
+      activeResources.lexicalCatalog
+    );
+    return filtered.length > 0 ? filtered : base;
+  }, [activeResources, config.allowedLexicalIds, selectedLetter]);
 
   const scopePrefix = config.activityId === 'alphabet' ? 'alif' : `${config.activityId}:alif`;
-  const [activeWord, setActiveWord] = useState<AlifWordEntry>(() =>
-    pickInitialLocalWordForLetter({
+  const [activeWord, setActiveWord] = useState<AlifWordEntry>(() => {
+    const firstBase = activeResources.getCompleteStaticWordsForLetter(letters[0]);
+    const firstFiltered = config.allowedLexicalIds
+      ? filterWordEntriesByAllowedLexicalIds(
+          firstBase,
+          config.allowedLexicalIds,
+          activeResources.lexicalCatalog
+        )
+      : firstBase;
+    return pickInitialLocalWordForLetter({
       scope: `${scopePrefix}:${letters[0].id}`,
       letter: letters[0],
       manifest: mergedManifest,
       purpose: 'vocabulary',
-      staticPoolOverride: activeResources.getCompleteStaticWordsForLetter(letters[0]),
-    })
-  );
+      staticPoolOverride: firstFiltered.length > 0 ? firstFiltered : firstBase,
+    });
+  });
+
+  const sessionNonceRef = useRef(1);
+  useEffect(() => {
+    if (isInstanceUnavailable) return;
+    sessionNonceRef.current += 1;
+    recordPedagogicalEvent({
+      type: 'activity_started',
+      activityId: config.activityId,
+      toolId: 'lexical-explorer',
+      mode: 'default',
+      measurable: false,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [config.configSignature, isInstanceUnavailable]);
 
   // Clean reset whenever the active curriculum configuration changes
   useEffect(() => {
@@ -336,6 +367,15 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
     if (closeAfterSelect) {
       setIsChaptersOpen(false);
     }
+    recordPedagogicalEvent({
+      type: 'question_presented',
+      activityId: config.activityId,
+      toolId: 'lexical-explorer',
+      mode: 'default',
+      resourceId: item.id,
+      contentType: 'letter',
+      measurable: false,
+    });
     speakArabicText(item.arabicName, {
       enabled: progress.soundEnabled,
       style: 'letter',
@@ -651,7 +691,20 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
 
               <button
                 type="button"
-                onClick={() => markLetterMastered(selectedLetter.id)}
+                onClick={() => {
+                  markLetterMastered(selectedLetter.id);
+                  const wordResId = buildLexicalId(normalizeAudioText(activeWord.arabicWord));
+                  recordPedagogicalEvent({
+                    type: 'exercise_completed',
+                    activityId: config.activityId,
+                    toolId: 'lexical-explorer',
+                    mode: 'default',
+                    resourceId: wordResId || selectedLetter.id,
+                    contentType: wordResId ? 'word' : 'letter',
+                    measurable: false,
+                    dedupeKey: `alpha_val_${config.activityId}_${selectedLetter.id}_${sessionNonceRef.current}`,
+                  });
+                }}
                 disabled={isMastered}
                 className={`min-h-[48px] px-3 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
                   isMastered

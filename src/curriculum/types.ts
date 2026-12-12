@@ -172,6 +172,80 @@ export interface ActivityDifficultyConfig {
   readonly params?: Readonly<Record<string, ActivityDifficultyParamValue>>;
 }
 
+export const KNOWN_PEDAGOGICAL_CONTENT_TYPES = [
+  'letter',
+  'syllable',
+  'word',
+  'sentence',
+  'number',
+  'text',
+] as const;
+export type PedagogicalContentType = (typeof KNOWN_PEDAGOGICAL_CONTENT_TYPES)[number];
+
+export const KNOWN_PEDAGOGICAL_EXERCISE_TYPES = [
+  'isolated-trace',
+  'word-gap-trace',
+  'syllable-trace',
+  'full-word-write',
+  'sentence-write',
+  'copy',
+  'dictation',
+  'pronounce-letter',
+  'pronounce-syllable',
+  'pronounce-word',
+  'read-sentence',
+] as const;
+export type PedagogicalExerciseType = (typeof KNOWN_PEDAGOGICAL_EXERCISE_TYPES)[number];
+
+export interface ResourceSetDynamicPolicy {
+  readonly includeDynamic?: boolean;
+  readonly consumesDynamicCache?: boolean;
+  readonly allowedDomains?: readonly string[];
+}
+
+export interface ResourceSetDefinition {
+  readonly id: string;
+  readonly labelFr: string;
+  readonly descriptionFr?: string;
+  readonly contentType?: PedagogicalContentType;
+  readonly itemIds?: readonly string[];
+  readonly categories?: readonly string[];
+  readonly letterIds?: readonly string[];
+  readonly minWordLetters?: number;
+  readonly maxWordLetters?: number;
+  readonly requireAudio?: boolean;
+  readonly requireVisual?: boolean;
+  readonly dynamicPolicy?: ResourceSetDynamicPolicy;
+}
+
+export interface LearningPathStepConfig {
+  readonly id: string;
+  readonly activityId: ActivityInstanceId;
+  readonly difficultyId?: string;
+  readonly labelFr?: string;
+  readonly descriptionFr?: string;
+  readonly optional?: boolean;
+}
+
+export interface LearningPathConfig {
+  readonly id: string;
+  readonly labelFr: string;
+  readonly descriptionFr?: string;
+  readonly enabled: boolean;
+  readonly order?: number;
+  readonly resourceSetId?: string;
+  readonly competencyIds?: readonly string[];
+  readonly steps: readonly LearningPathStepConfig[];
+}
+
+export interface CompetencyMasteryCriteria {
+  readonly minSessions?: number;
+  readonly minExercises?: number;
+  readonly minSuccessRate?: number;
+  readonly minFirstTryRate?: number;
+  readonly requiresMeasurableEvaluation?: boolean;
+}
+
 /**
  * Per-activity instance configuration declared inside a school-level curriculum.
  *
@@ -188,6 +262,10 @@ export interface ActivityConfig {
   readonly labelAr?: string;
   /** Optional link to a discipline declared in the parent program. */
   readonly disciplineId?: string;
+  /** Optional shared pedagogical resource set identifier declared in `curriculum.resourceSets`. */
+  readonly resourceSetId?: string;
+  /** Optional explicit exercise type (distinguished from contentType, e.g. for slate or vocal). */
+  readonly exerciseType?: PedagogicalExerciseType;
   readonly defaultDifficultyId?: string;
   readonly difficulties: readonly ActivityDifficultyConfig[];
   readonly params?: Readonly<Record<string, ActivityDifficultyParamValue>>;
@@ -222,6 +300,8 @@ export interface CurriculumResourceRefs {
   readonly visualPackRefs?: readonly string[];
   /** Optional additional static audio manifest JSON files (e.g. "public/audio/p1-manifest.json"). */
   readonly audioManifestPackRefs?: readonly string[];
+  /** Optional JSON sentence pack files (`SentenceResource[]`). */
+  readonly sentencePackRefs?: readonly string[];
 }
 
 /**
@@ -369,6 +449,7 @@ export interface CurriculumCompetencyConfig {
   readonly objectiveId?: string;
   readonly activityIds: readonly ActivityInstanceId[];
   readonly implemented: boolean;
+  readonly masteryCriteria?: CompetencyMasteryCriteria;
 }
 
 /**
@@ -401,6 +482,8 @@ export interface CurriculumDefinition {
   readonly homePresentation?: CurriculumHomePresentation;
   readonly resourceRefs?: CurriculumResourceRefs;
   readonly enrichmentPolicy?: CurriculumEnrichmentPolicy;
+  readonly resourceSets?: readonly ResourceSetDefinition[];
+  readonly learningPaths?: readonly LearningPathConfig[];
   readonly activities: readonly ActivityConfig[];
 }
 
@@ -437,7 +520,13 @@ export type CurriculumValidationIssueCode =
   | 'INVALID_OBJECTIVES'
   | 'INVALID_COMPETENCIES'
   | 'INVALID_HOME_PRESENTATION'
-  | 'INVALID_ENRICHMENT_POLICY';
+  | 'INVALID_ENRICHMENT_POLICY'
+  | 'INVALID_RESOURCE_SETS'
+  | 'DUPLICATE_RESOURCE_SET_ID'
+  | 'UNKNOWN_RESOURCE_SET_ID'
+  | 'INVALID_LEARNING_PATHS'
+  | 'DUPLICATE_LEARNING_PATH_ID'
+  | 'INVALID_EXPLICIT_EXERCISE_TYPE';
 
 export interface CurriculumValidationIssue {
   readonly code: CurriculumValidationIssueCode;

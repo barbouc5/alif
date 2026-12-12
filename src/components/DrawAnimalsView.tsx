@@ -21,12 +21,15 @@ import { useProgress } from '../context/ProgressContext';
 import { useCurriculum } from '../curriculum/CurriculumContext';
 import {
   buildCurriculumEnrichmentContext,
+  filterWordEntriesByAllowedLexicalIds,
   getCurriculumAnimalOccurrencesForLetter,
   resolveDrawAnimalsConfig,
   resolveToolInstanceConfig,
   type ResolvedDrawAnimalsConfig,
 } from '../curriculum/activityConfig';
 import type { ActivityInstanceId } from '../curriculum/types';
+import { normalizeAudioText } from '../utils/audioInventory';
+import { buildLexicalId } from '../utils/lexicalCatalog';
 import { getUnifiedLexicalCatalog } from '../utils/staticResourceService';
 import { useAudioConfig } from '../utils/audioModeConfig';
 import {
@@ -131,7 +134,13 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
   activityId,
   onBack,
 }) => {
-  const { progress, awardStars, markLetterMastered, incrementGamesPlayed } = useProgress();
+  const {
+    progress,
+    awardStars,
+    markLetterMastered,
+    incrementGamesPlayed,
+    recordPedagogicalEvent,
+  } = useProgress();
   const {
     activeCurriculum,
     activeLanguage,
@@ -164,8 +173,8 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
     if (instanceResolution?.ok) {
       return instanceResolution.config as ResolvedDrawAnimalsConfig;
     }
-    return resolveDrawAnimalsConfig(activeCurriculum);
-  }, [instanceResolution, activeCurriculum]);
+    return resolveDrawAnimalsConfig(activeCurriculum, undefined, activeResources);
+  }, [instanceResolution, activeCurriculum, activeResources]);
 
   const enrichmentContext = useMemo(
     () =>
@@ -186,9 +195,20 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
 
   const resolveCurriculumAnimalBaseline = useCallback(
     (letter: ArabicLetter): AlifWordEntry[] | undefined => {
-      const allLocal = activeResources.getCompleteStaticWordsForLetter(letter);
+      const rawLocal = activeResources.getCompleteStaticWordsForLetter(letter);
+      const lexFiltered = config.allowedLexicalIds
+        ? filterWordEntriesByAllowedLexicalIds(
+            rawLocal,
+            config.allowedLexicalIds,
+            activeResources.lexicalCatalog
+          )
+        : rawLocal;
+      const allLocal = lexFiltered.length > 0 ? lexFiltered : rawLocal;
       if (!config.allowedAnimalIds) {
-        return activeResources.hasDeclaredPacks && allLocal.length > 0 ? allLocal : undefined;
+        return (activeResources.hasDeclaredPacks || Boolean(config.allowedLexicalIds)) &&
+          allLocal.length > 0
+          ? allLocal
+          : undefined;
       }
       const catalog = getUnifiedLexicalCatalog(mergedManifest);
       const occs = getCurriculumAnimalOccurrencesForLetter(
@@ -197,7 +217,10 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
         catalog
       );
       if (occs.length === 0) {
-        return activeResources.hasDeclaredPacks && allLocal.length > 0 ? allLocal : undefined;
+        return (activeResources.hasDeclaredPacks || Boolean(config.allowedLexicalIds)) &&
+          allLocal.length > 0
+          ? allLocal
+          : undefined;
       }
       return occs.map((occ) => {
         const existing = allLocal.find((w) => w.arabicWord === occ.arabicText);
@@ -214,7 +237,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
         };
       });
     },
-    [activeResources, config.allowedAnimalIds, mergedManifest]
+    [activeResources, config.allowedAnimalIds, config.allowedLexicalIds, mergedManifest]
   );
 
   const pickCurriculumLocalSuggestion = useCallback(
@@ -271,7 +294,17 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
   activeLetterIdRef.current = selectedLetter.id;
 
   const localWordsForLetter = useMemo(() => {
-    const base = activeResources.getCompleteStaticWordsForLetter(selectedLetter);
+    const rawBase = activeResources.getCompleteStaticWordsForLetter(selectedLetter);
+    const base = config.allowedLexicalIds
+      ? (() => {
+          const lex = filterWordEntriesByAllowedLexicalIds(
+            rawBase,
+            config.allowedLexicalIds,
+            activeResources.lexicalCatalog
+          );
+          return lex.length > 0 ? lex : rawBase;
+        })()
+      : rawBase;
     if (!config.allowedAnimalIds) return base;
     const occs = getCurriculumAnimalOccurrencesForLetter(
       selectedLetter.id,
@@ -282,7 +315,21 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
     const allowedTexts = new Set(occs.map((o) => o.arabicText));
     const filtered = base.filter((w) => allowedTexts.has(w.arabicWord));
     return filtered.length > 0 ? filtered : base;
-  }, [activeResources, selectedLetter, mergedManifest, config.allowedAnimalIds]);
+  }, [activeResources, selectedLetter, mergedManifest, config.allowedAnimalIds, config.allowedLexicalIds]);
+
+  const drawSessionNonceRef = useRef(1);
+  useEffect(() => {
+    if (isInstanceUnavailable) return;
+    drawSessionNonceRef.current += 1;
+    recordPedagogicalEvent({
+      type: 'activity_started',
+      activityId: config.activityId,
+      toolId: 'creative-canvas',
+      mode: 'default',
+      measurable: false,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [config.configSignature, isInstanceUnavailable]);
 
   const shapeGeometry = useMemo(
     () =>
@@ -569,6 +616,17 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
     awardStars(config.rewardStars, `Super dessin : ${currentSuggestion.french} !`);
     markLetterMastered(selectedLetter.id);
     incrementGamesPlayed();
+    const resId = buildLexicalId(normalizeAudioText(currentSuggestion.arabicWord));
+    recordPedagogicalEvent({
+      type: 'exercise_completed',
+      activityId: config.activityId,
+      toolId: 'creative-canvas',
+      mode: 'default',
+      resourceId: resId || selectedLetter.id,
+      contentType: 'word',
+      measurable: false,
+      dedupeKey: `draw_done_${config.activityId}_${drawingIdentityKey}_${drawSessionNonceRef.current}`,
+    });
   };
 
   const getCanvasPoint = (e: React.PointerEvent<HTMLCanvasElement>): Point | null => {

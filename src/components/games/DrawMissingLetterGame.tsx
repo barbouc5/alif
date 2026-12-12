@@ -25,6 +25,8 @@ import {
   type ResolvedDrawMissingLetterConfig,
 } from '../../curriculum/activityConfig';
 import type { ActivityInstanceId } from '../../curriculum/types';
+import { normalizeAudioText } from '../../utils/audioInventory';
+import { buildLexicalId } from '../../utils/lexicalCatalog';
 import { AudioMode, useAudioConfig } from '../../utils/audioModeConfig';
 import {
   AlifWordEntry,
@@ -67,7 +69,13 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
   activityId,
   onBack,
 }) => {
-  const { progress, awardStars, markLetterMastered, incrementGamesPlayed } = useProgress();
+  const {
+    progress,
+    awardStars,
+    markLetterMastered,
+    incrementGamesPlayed,
+    recordPedagogicalEvent,
+  } = useProgress();
   const {
     activeCurriculum,
     activeLanguage,
@@ -198,6 +206,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
   const prevResourcesPackReadyRef = useRef<boolean>(
     Boolean(mergedManifest) && activeResources.hasDeclaredPacks
   );
+  const dmlNonceRef = useRef(1);
 
   const activeLetter = useMemo(
     () => letters.find((l) => l.id === selectedLetter.id) || letters[0],
@@ -267,6 +276,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
   };
 
   const clearSlate = useCallback(() => {
+    dmlNonceRef.current += 1;
     const canvas = canvasRef.current;
     if (canvas) {
       const ctx = canvas.getContext('2d');
@@ -286,6 +296,18 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
   useEffect(() => {
     clearSlate();
   }, [activeLetter.id, currentWord.id, clearSlate]);
+
+  useEffect(() => {
+    if (isInstanceUnavailable) return;
+    recordPedagogicalEvent({
+      type: 'activity_started',
+      activityId: config.activityId,
+      toolId: 'writing-slate',
+      mode: 'word-gap-trace',
+      measurable: false,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [config.configSignature, isInstanceUnavailable]);
 
   useEffect(() => {
     return () => {
@@ -401,15 +423,27 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
     awardStars(config.rewardStars, `Mot « ${currentWord.french} » complété à la main !`);
     markLetterMastered(activeLetter.id);
     incrementGamesPlayed();
+    recordPedagogicalEvent({
+      type: 'exercise_completed',
+      activityId: config.activityId,
+      toolId: 'writing-slate',
+      mode: 'word-gap-trace',
+      resourceId: buildLexicalId(normalizeAudioText(currentWord.arabicWord)),
+      contentType: 'word',
+      measurable: false,
+      dedupeKey: `dml_ex_${config.activityId}_${currentWord.arabicWord}_${dmlNonceRef.current}`,
+    });
   }, [
+    activeLetter.id,
     awardStars,
+    config.activityId,
     config.rewardStars,
     currentWord,
     incrementGamesPlayed,
     markLetterMastered,
     playCurrentWordAudio,
     progress.soundEnabled,
-    activeLetter.id,
+    recordPedagogicalEvent,
   ]);
 
   const handleChooseLetter = (letter: ArabicLetter) => {

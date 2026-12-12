@@ -97,8 +97,9 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
   initialDifficultyId,
   onBack,
 }) => {
-  const { progress, awardStars, incrementGamesPlayed, setNumbersLevel } = useProgress();
-  const { activeCurriculum, activeLanguage } = useCurriculum();
+  const { progress, awardStars, incrementGamesPlayed, setNumbersLevel, recordPedagogicalEvent } =
+    useProgress();
+  const { activeCurriculum, activeLanguage, activeResources } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
   const ttsLocale = activeLanguage.audio.ttsLocale;
@@ -106,17 +107,22 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
   const instanceResolution = useMemo(
     () =>
       activityId
-        ? resolveNumbersInstanceConfig(activeCurriculum, activityId, getLoadedAudioCatalog())
+        ? resolveNumbersInstanceConfig(
+            activeCurriculum,
+            activityId,
+            getLoadedAudioCatalog(),
+            activeResources
+          )
         : null,
-    [activeCurriculum, activityId]
+    [activeCurriculum, activeResources, activityId]
   );
 
   const fallbackNumbersConfig = useMemo(
     () =>
       activityId
         ? null
-        : resolveNumbersActivityConfig(activeCurriculum, getLoadedAudioCatalog()),
-    [activeCurriculum, activityId]
+        : resolveNumbersActivityConfig(activeCurriculum, getLoadedAudioCatalog(), activeResources),
+    [activeCurriculum, activeResources, activityId]
   );
 
   const isInstanceUnavailable =
@@ -130,8 +136,8 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
     if (fallbackNumbersConfig) {
       return fallbackNumbersConfig;
     }
-    return resolveNumbersActivityConfig(activeCurriculum, getLoadedAudioCatalog());
-  }, [instanceResolution, fallbackNumbersConfig, activeCurriculum]);
+    return resolveNumbersActivityConfig(activeCurriculum, getLoadedAudioCatalog(), activeResources);
+  }, [instanceResolution, fallbackNumbersConfig, activeCurriculum, activeResources]);
 
   const isLegacyNumbersInstance = numbersConfig.activityId === 'numbers';
 
@@ -194,6 +200,8 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
   // Monotonic epoch & timer registry to cancel late audio/rewards on config or mode switch
   const sessionEpochRef = useRef<number>(1);
   const pendingTimersRef = useRef<Set<number>>(new Set());
+  const numbersPresentedKeyRef = useRef<string | null>(null);
+  const numbersSessionCompletedRef = useRef<Set<string>>(new Set());
 
   const clearPendingTimers = useCallback(() => {
     if (typeof window === 'undefined') {
@@ -468,11 +476,50 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
     listenCycleRef.current = createInitialCycleState(activeDifficulty.values);
     countCycleRef.current = createInitialCycleState(activeDifficulty.values);
 
+    numbersPresentedKeyRef.current = null;
+    recordPedagogicalEvent({
+      type: 'activity_started',
+      activityId: numbersConfig.activityId,
+      toolId: 'number-explorer',
+      mode: 'default',
+      difficultyId: activeDifficulty.id,
+      measurable: true,
+    });
+
     startNextRecognize(activeDifficulty, true);
     startNextListen(activeDifficulty, mode === 'listen', true);
     startNextCount(activeDifficulty, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeDifficultyKey, isInstanceUnavailable]);
+
+  // Emit question_presented once per presented listen/count question
+  useEffect(() => {
+    if (isInstanceUnavailable) return;
+    const activeQ =
+      mode === 'listen' ? listenQuestion : mode === 'count' ? countQuestion : null;
+    if (!activeQ) return;
+    const key = `${mode}:${activeQ.epoch}:${activeQ.target.value}`;
+    if (numbersPresentedKeyRef.current === key) return;
+    numbersPresentedKeyRef.current = key;
+    recordPedagogicalEvent({
+      type: 'question_presented',
+      activityId: numbersConfig.activityId,
+      toolId: 'number-explorer',
+      mode: 'default',
+      difficultyId: activeDifficulty.id,
+      resourceId: `num:${activeQ.target.value}`,
+      contentType: 'number',
+      measurable: true,
+    });
+  }, [
+    activeDifficulty.id,
+    countQuestion,
+    isInstanceUnavailable,
+    listenQuestion,
+    mode,
+    numbersConfig.activityId,
+    recordPedagogicalEvent,
+  ]);
 
   // Stop speech and pending timers cleanly on unmount
   useEffect(() => {
@@ -559,6 +606,8 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
 
     if (chosenValue === listenQuestion.target.value) {
       const epoch = sessionEpochRef.current;
+      const resourceId = `num:${listenQuestion.target.value}`;
+      const firstTry = listenQuestion.wrongGuesses.length === 0;
       playSoundEffect('success', progress.soundEnabled);
       if (rewardStars > 0) {
         awardStars(
@@ -567,6 +616,41 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
         );
       }
       incrementGamesPlayed();
+      recordPedagogicalEvent({
+        type: 'answer_correct',
+        activityId: numbersConfig.activityId,
+        toolId: 'number-explorer',
+        mode: 'default',
+        difficultyId: activeDifficulty.id,
+        resourceId,
+        contentType: 'number',
+        firstTry,
+        measurable: true,
+      });
+      recordPedagogicalEvent({
+        type: 'exercise_completed',
+        activityId: numbersConfig.activityId,
+        toolId: 'number-explorer',
+        mode: 'default',
+        difficultyId: activeDifficulty.id,
+        resourceId,
+        contentType: 'number',
+        measurable: true,
+        dedupeKey: `num_listen_ex_${numbersConfig.activityId}_${epoch}_${listenQuestion.target.value}`,
+      });
+      const sessKey = `${numbersConfig.activityId}|${activeDifficulty.id}|${epoch}`;
+      if (!numbersSessionCompletedRef.current.has(sessKey)) {
+        numbersSessionCompletedRef.current.add(sessKey);
+        recordPedagogicalEvent({
+          type: 'session_completed',
+          activityId: numbersConfig.activityId,
+          toolId: 'number-explorer',
+          mode: 'default',
+          difficultyId: activeDifficulty.id,
+          measurable: true,
+          dedupeKey: `num_sess_${numbersConfig.activityId}_${activeDifficulty.id}_${epoch}`,
+        });
+      }
       setListenQuestion((prev) =>
         prev && prev.epoch === epoch
           ? {
@@ -581,6 +665,18 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
       }, 320, epoch);
     } else {
       playSoundEffect('tryAgain', progress.soundEnabled);
+      if (!listenQuestion.wrongGuesses.includes(chosenValue)) {
+        recordPedagogicalEvent({
+          type: 'answer_incorrect',
+          activityId: numbersConfig.activityId,
+          toolId: 'number-explorer',
+          mode: 'default',
+          difficultyId: activeDifficulty.id,
+          resourceId: `num:${listenQuestion.target.value}`,
+          contentType: 'number',
+          measurable: true,
+        });
+      }
       setListenQuestion((prev) =>
         prev
           ? {
@@ -607,11 +703,48 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
 
     if (chosenValue === countQuestion.target.value) {
       const epoch = sessionEpochRef.current;
+      const resourceId = `num:${countQuestion.target.value}`;
+      const firstTry = countQuestion.wrongGuesses.length === 0;
       playSoundEffect('success', progress.soundEnabled);
       if (rewardStars > 0) {
         awardStars(rewardStars, `Bravo ! Il y en a ${countQuestion.target.display} !`);
       }
       incrementGamesPlayed();
+      recordPedagogicalEvent({
+        type: 'answer_correct',
+        activityId: numbersConfig.activityId,
+        toolId: 'number-explorer',
+        mode: 'default',
+        difficultyId: activeDifficulty.id,
+        resourceId,
+        contentType: 'number',
+        firstTry,
+        measurable: true,
+      });
+      recordPedagogicalEvent({
+        type: 'exercise_completed',
+        activityId: numbersConfig.activityId,
+        toolId: 'number-explorer',
+        mode: 'default',
+        difficultyId: activeDifficulty.id,
+        resourceId,
+        contentType: 'number',
+        measurable: true,
+        dedupeKey: `num_count_ex_${numbersConfig.activityId}_${epoch}_${countQuestion.target.value}`,
+      });
+      const sessKey = `${numbersConfig.activityId}|${activeDifficulty.id}|${epoch}`;
+      if (!numbersSessionCompletedRef.current.has(sessKey)) {
+        numbersSessionCompletedRef.current.add(sessKey);
+        recordPedagogicalEvent({
+          type: 'session_completed',
+          activityId: numbersConfig.activityId,
+          toolId: 'number-explorer',
+          mode: 'default',
+          difficultyId: activeDifficulty.id,
+          measurable: true,
+          dedupeKey: `num_sess_${numbersConfig.activityId}_${activeDifficulty.id}_${epoch}`,
+        });
+      }
       setCountQuestion((prev) =>
         prev && prev.epoch === epoch
           ? {
@@ -626,6 +759,18 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
       }, 320, epoch);
     } else {
       playSoundEffect('tryAgain', progress.soundEnabled);
+      if (!countQuestion.wrongGuesses.includes(chosenValue)) {
+        recordPedagogicalEvent({
+          type: 'answer_incorrect',
+          activityId: numbersConfig.activityId,
+          toolId: 'number-explorer',
+          mode: 'default',
+          difficultyId: activeDifficulty.id,
+          resourceId: `num:${countQuestion.target.value}`,
+          contentType: 'number',
+          measurable: true,
+        });
+      }
       setCountQuestion((prev) =>
         prev
           ? {

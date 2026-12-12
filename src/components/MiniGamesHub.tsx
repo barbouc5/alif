@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import {
   BookOpen,
   Calculator,
+  Compass,
   Gamepad2,
   Gem,
   Mic,
@@ -37,6 +38,7 @@ import {
 } from '../curriculum/navigationConfig';
 import { resolveNumbersInstanceConfig } from '../curriculum/numbersConfig';
 import { normalizeActivityToolBinding } from '../curriculum/toolRegistry';
+import { resolveCurriculumLearningPaths } from '../curriculum/learningPaths';
 import type { ActivityInstanceId } from '../curriculum/types';
 
 interface MiniGamesHubProps {
@@ -49,6 +51,7 @@ interface MiniGamesHubProps {
     activityId: ActivityInstanceId,
     options?: { difficultyId?: string; chapter?: number | 'all'; letterId?: string }
   ) => void;
+  onOpenLearningPaths?: () => void;
 }
 
 interface HubCard {
@@ -77,24 +80,29 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
   onStartGame,
   onNavigate,
   onStartActivity,
+  onOpenLearningPaths,
 }) => {
   const { activeCurriculum, activeLanguage, activeResources } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
   const writingDir = activeLanguage.writingDirection;
+  const hasLearningPaths = useMemo(
+    () => resolveCurriculumLearningPaths(activeCurriculum).length > 0,
+    [activeCurriculum]
+  );
 
   const cards = useMemo<HubCard[]>(() => {
     const enabledIds = getEnabledImplementedActivityIds(activeCurriculum);
-    const alphabetConfig = resolveAlphabetConfig(activeCurriculum);
-    const letterHuntConfig = resolveLetterHuntConfig(activeCurriculum);
+    const alphabetConfig = resolveAlphabetConfig(activeCurriculum, undefined, activeResources);
+    const letterHuntConfig = resolveLetterHuntConfig(activeCurriculum, undefined, activeResources);
     const wordBuilderConfig = resolveWordBuilderConfig(activeCurriculum, activeResources);
-    const calligraphyConfig = resolveCalligraphyConfig(activeCurriculum);
+    const calligraphyConfig = resolveCalligraphyConfig(activeCurriculum, undefined, activeResources);
     const memoryConfig = resolveMemoryConfig(activeCurriculum, activeResources);
-    const alphabetOrderConfig = resolveAlphabetOrderConfig(activeCurriculum);
+    const alphabetOrderConfig = resolveAlphabetOrderConfig(activeCurriculum, undefined, activeResources);
     const drawMissingConfig = resolveDrawMissingLetterConfig(activeCurriculum, activeResources);
     const treasureConfig = resolveTreasureChestConfig(activeCurriculum, activeResources);
-    const drawAnimalsConfig = resolveDrawAnimalsConfig(activeCurriculum);
-    const vocalConfig = resolveVocalConfig(activeCurriculum);
+    const drawAnimalsConfig = resolveDrawAnimalsConfig(activeCurriculum, undefined, activeResources);
+    const vocalConfig = resolveVocalConfig(activeCurriculum, undefined, activeResources);
 
     const readTag = (activityId: string, fallback: string): string => {
       const act = activeCurriculum.activities.find((a) => a.id === activityId);
@@ -400,6 +408,18 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
     <ActivityStage
       title="Salle de jeux"
       subtitle={`Choisis une activité (${activeCurriculum.metadata.labelFr}) pour gagner des étoiles`}
+      actions={
+        hasLearningPaths && onOpenLearningPaths ? (
+          <button
+            type="button"
+            onClick={onOpenLearningPaths}
+            className="min-h-[44px] px-3 rounded-xl bg-[#E0F2FE] border border-[#BAE6FD] hover:bg-[#BAE6FD]/70 text-[#0369A1] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <Compass className="w-4 h-4 shrink-0" />
+            <span>Parcours thématiques</span>
+          </button>
+        ) : undefined
+      }
     >
       <div className="flex-1 min-h-0 overflow-y-auto pb-2">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">

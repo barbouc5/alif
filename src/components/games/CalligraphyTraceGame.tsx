@@ -47,18 +47,25 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
   initialLetterId,
   onBack,
 }) => {
-  const { progress, awardStars, markLetterMastered, incrementGamesPlayed } = useProgress();
-  const { activeCurriculum, activeLanguage } = useCurriculum();
+  const {
+    progress,
+    awardStars,
+    markLetterMastered,
+    incrementGamesPlayed,
+    recordPedagogicalEvent,
+  } = useProgress();
+  const { activeCurriculum, activeLanguage, activeResources } = useCurriculum();
 
   const instanceResolution = useMemo(
     () =>
       activityId
         ? resolveToolInstanceConfig(activeCurriculum, activityId, {
+            resources: activeResources,
             expectedToolId: 'writing-slate',
             expectedMode: 'isolated-trace',
           })
         : null,
-    [activeCurriculum, activityId]
+    [activeCurriculum, activeResources, activityId]
   );
 
   const isInstanceUnavailable =
@@ -69,8 +76,8 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
     if (instanceResolution?.ok) {
       return instanceResolution.config as ResolvedCalligraphyConfig;
     }
-    return resolveCalligraphyConfig(activeCurriculum);
-  }, [instanceResolution, activeCurriculum]);
+    return resolveCalligraphyConfig(activeCurriculum, undefined, activeResources);
+  }, [instanceResolution, activeCurriculum, activeResources]);
   const letters = config.letters;
 
   const initialIdx = Math.max(
@@ -90,6 +97,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
   const demoTimerRef = useRef<number | null>(null);
   const completedRef = useRef(false);
   const prevConfigSignatureRef = useRef<string>(config.configSignature);
+  const calNonceRef = useRef(1);
 
   const currentLetter: ArabicLetter = letters[letterIdx] || letters[0];
   const selectedIndex = Math.max(
@@ -103,6 +111,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
   ];
 
   const clearSlate = useCallback(() => {
+    calNonceRef.current += 1;
     const canvas = canvasRef.current;
     if (canvas) {
       const ctx = canvas.getContext('2d');
@@ -120,6 +129,18 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
   useEffect(() => {
     clearSlate();
   }, [letterIdx, clearSlate]);
+
+  useEffect(() => {
+    if (isInstanceUnavailable) return;
+    recordPedagogicalEvent({
+      type: 'activity_started',
+      activityId: config.activityId,
+      toolId: 'writing-slate',
+      mode: 'isolated-trace',
+      measurable: false,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [config.configSignature, isInstanceUnavailable]);
 
   // Clean reset whenever active curriculum configuration changes
   useEffect(() => {
@@ -201,6 +222,16 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
           awardStars(config.rewardStars, `Tracé réussi pour ${currentLetter.nameFr} !`);
           markLetterMastered(currentLetter.id);
           incrementGamesPlayed();
+          recordPedagogicalEvent({
+            type: 'exercise_completed',
+            activityId: config.activityId,
+            toolId: 'writing-slate',
+            mode: 'isolated-trace',
+            resourceId: currentLetter.id,
+            contentType: 'letter',
+            measurable: false,
+            dedupeKey: `cal_ex_${config.activityId}_${currentLetter.id}_${calNonceRef.current}`,
+          });
         }
       }
       return changed ? next : prev;

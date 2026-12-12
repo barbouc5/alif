@@ -57,18 +57,19 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
   initialDifficultyId,
   onBack,
 }) => {
-  const { progress, awardStars, incrementGamesPlayed } = useProgress();
-  const { activeCurriculum, activeLanguage } = useCurriculum();
+  const { progress, awardStars, incrementGamesPlayed, recordPedagogicalEvent } = useProgress();
+  const { activeCurriculum, activeLanguage, activeResources } = useCurriculum();
 
   const instanceResolution = useMemo(
     () =>
       activityId
         ? resolveToolInstanceConfig(activeCurriculum, activityId, {
+            resources: activeResources,
             expectedToolId: 'sequence-ordering',
             expectedMode: 'default',
           })
         : null,
-    [activeCurriculum, activityId]
+    [activeCurriculum, activeResources, activityId]
   );
 
   const isInstanceUnavailable =
@@ -79,8 +80,8 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
     if (instanceResolution?.ok) {
       return instanceResolution.config as ResolvedAlphabetOrderConfig;
     }
-    return resolveAlphabetOrderConfig(activeCurriculum);
-  }, [instanceResolution, activeCurriculum]);
+    return resolveAlphabetOrderConfig(activeCurriculum, undefined, activeResources);
+  }, [instanceResolution, activeCurriculum, activeResources]);
 
   const resolvedInitialGroupId = useMemo(
     () =>
@@ -113,9 +114,21 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
 
   const prevConfigSignatureRef = useRef<string>(config.configSignature);
+  const aoRunIdRef = useRef(1);
 
   useEffect(() => {
+    if (!isInstanceUnavailable) {
+      recordPedagogicalEvent({
+        type: 'activity_started',
+        activityId: config.activityId,
+        toolId: 'sequence-ordering',
+        mode: 'default',
+        difficultyId: activeGroup.id,
+        measurable: true,
+      });
+    }
     return () => stopSpeech();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Clean reset whenever active curriculum configuration changes
@@ -180,6 +193,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
   };
 
   const handleShuffle = () => {
+    aoRunIdRef.current += 1;
     setTiles(derangedShuffle(expectedOrder));
     setBoardState('SHUFFLED');
     setSelectedIdx(null);
@@ -187,6 +201,16 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
     setMoves(0);
     setEarnedStars(0);
     playSoundEffect('pop', progress.soundEnabled);
+    if (!isInstanceUnavailable) {
+      recordPedagogicalEvent({
+        type: 'activity_started',
+        activityId: config.activityId,
+        toolId: 'sequence-ordering',
+        mode: 'default',
+        difficultyId: activeGroup.id,
+        measurable: true,
+      });
+    }
   };
 
   const handleResetOrdered = () => {
@@ -224,6 +248,35 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
           : 'Tableau d’alphabet remis en ordre !'
       );
       incrementGamesPlayed();
+      recordPedagogicalEvent({
+        type: 'answer_correct',
+        activityId: config.activityId,
+        toolId: 'sequence-ordering',
+        mode: 'default',
+        difficultyId: activeGroup.id,
+        firstTry: moves === 0,
+        measurable: true,
+      });
+      recordPedagogicalEvent({
+        type: 'exercise_completed',
+        activityId: config.activityId,
+        toolId: 'sequence-ordering',
+        mode: 'default',
+        difficultyId: activeGroup.id,
+        measurable: true,
+        dedupeKey: `ao_ex_${config.activityId}_${activeGroup.id}_${aoRunIdRef.current}`,
+      });
+      recordPedagogicalEvent({
+        type: 'session_completed',
+        activityId: config.activityId,
+        toolId: 'sequence-ordering',
+        mode: 'default',
+        difficultyId: activeGroup.id,
+        score: expectedOrder.length,
+        total: expectedOrder.length,
+        measurable: true,
+        dedupeKey: `ao_sess_${config.activityId}_${activeGroup.id}_${aoRunIdRef.current}`,
+      });
       return;
     }
 
@@ -231,8 +284,26 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
     const placedBCorrectly = next[idxB].id === expectedOrder[idxB].id;
     if (placedACorrectly || placedBCorrectly) {
       playSoundEffect('success', progress.soundEnabled);
+      recordPedagogicalEvent({
+        type: 'answer_correct',
+        activityId: config.activityId,
+        toolId: 'sequence-ordering',
+        mode: 'default',
+        difficultyId: activeGroup.id,
+        resourceId: placedACorrectly ? next[idxA].id : next[idxB].id,
+        contentType: 'letter',
+        measurable: true,
+      });
     } else {
       playSoundEffect('pop', progress.soundEnabled);
+      recordPedagogicalEvent({
+        type: 'answer_incorrect',
+        activityId: config.activityId,
+        toolId: 'sequence-ordering',
+        mode: 'default',
+        difficultyId: activeGroup.id,
+        measurable: true,
+      });
     }
   };
 
@@ -264,6 +335,16 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
     const neededLetterId = expectedOrder[wrongSlotIdx].id;
     const currentPosOfNeeded = tiles.findIndex((tile) => tile.id === neededLetterId);
     if (currentPosOfNeeded !== -1) {
+      recordPedagogicalEvent({
+        type: 'hint_used',
+        activityId: config.activityId,
+        toolId: 'sequence-ordering',
+        mode: 'default',
+        difficultyId: activeGroup.id,
+        resourceId: neededLetterId,
+        contentType: 'letter',
+        measurable: true,
+      });
       speakArabicText(expectedOrder[wrongSlotIdx].arabicName, {
         enabled: progress.soundEnabled,
         style: 'letter',

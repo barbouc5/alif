@@ -14,14 +14,16 @@ import { useProgress } from '../../context/ProgressContext';
 import { useCurriculum } from '../../curriculum/CurriculumContext';
 import {
   buildCurriculumEnrichmentContext,
+  filterWordEntriesByAllowedLexicalIds,
   resolveLetterHuntConfig,
   resolveToolInstanceConfig,
   type ResolvedLetterHuntConfig,
 } from '../../curriculum/activityConfig';
 import type { CurriculumResourceBundle } from '../../curriculum/curriculumResourceLoader';
-import { AudioManifest } from '../../utils/audioInventory';
+import { AudioManifest, normalizeAudioText } from '../../utils/audioInventory';
 import { useAudioConfig } from '../../utils/audioModeConfig';
 import { AlifWordEntry } from '../../utils/alifWordBank';
+import { buildLexicalId } from '../../utils/lexicalCatalog';
 import type { ActivityInstanceId, LanguageCapabilities } from '../../curriculum/types';
 import { requestLetterEnrichment } from '../../utils/dynamicEnrichmentService';
 import {
@@ -76,13 +78,29 @@ function shuffleArray<T>(items: readonly T[]): T[] {
   return copy;
 }
 
+function getScopedWordsForLetter(
+  resources: CurriculumResourceBundle,
+  letter: ArabicLetter,
+  allowedLexicalIds: readonly string[] | null
+): AlifWordEntry[] {
+  const base = resources.getCompleteStaticWordsForLetter(letter);
+  if (!allowedLexicalIds) return base;
+  const filtered = filterWordEntriesByAllowedLexicalIds(
+    base,
+    allowedLexicalIds,
+    resources.lexicalCatalog
+  );
+  return filtered.length > 0 ? filtered : base;
+}
+
 function buildWordStageQuestion(
   target: ArabicLetter,
   wordEntry: AlifWordEntry,
   resources: CurriculumResourceBundle,
   allowedLetters: readonly ArabicLetter[],
   choicesCount: number,
-  normalizeKey: (input: string) => string
+  normalizeKey: (input: string) => string,
+  allowedLexicalIds: readonly string[] | null = null
 ): RoundQuestion {
   const targetNorm = normalizeKey(wordEntry.arabicWord);
   const distractorLimit = Math.max(1, choicesCount - 1);
@@ -92,7 +110,7 @@ function buildWordStageQuestion(
 
   for (const letter of distractorLetters) {
     if (distractorTiles.length >= distractorLimit) break;
-    const pool = resources.getCompleteStaticWordsForLetter(letter);
+    const pool = getScopedWordsForLetter(resources, letter, allowedLexicalIds);
     const picked =
       pool.find((w) => !usedNorms.has(normalizeKey(w.arabicWord))) || pool[0];
     if (!picked) continue;
@@ -312,7 +330,7 @@ function buildQuestions(
       letter: target,
       manifest,
       purpose: 'vocabulary',
-      staticPoolOverride: resources.getCompleteStaticWordsForLetter(target),
+      staticPoolOverride: getScopedWordsForLetter(resources, target, config.allowedLexicalIds),
     });
 
     const allChapterQuestions = [
@@ -323,7 +341,8 @@ function buildQuestions(
         resources,
         allowedLetters,
         config.choicesCount,
-        normalizeKey
+        normalizeKey,
+        config.allowedLexicalIds
       ),
     ];
     if (totalRounds <= allChapterQuestions.length) {
@@ -363,7 +382,7 @@ function buildQuestions(
           letter: target,
           manifest,
           purpose: 'vocabulary',
-          staticPoolOverride: resources.getCompleteStaticWordsForLetter(target),
+          staticPoolOverride: getScopedWordsForLetter(resources, target, config.allowedLexicalIds),
         });
         return buildWordStageQuestion(
           target,
@@ -371,7 +390,8 @@ function buildQuestions(
           resources,
           allowedLetters,
           config.choicesCount,
-          normalizeKey
+          normalizeKey,
+          config.allowedLexicalIds
         );
       }
 
@@ -458,7 +478,7 @@ function buildQuestions(
       letter: target,
       manifest,
       purpose: 'vocabulary',
-      staticPoolOverride: resources.getCompleteStaticWordsForLetter(target),
+      staticPoolOverride: getScopedWordsForLetter(resources, target, config.allowedLexicalIds),
     });
     const options: OptionTile[] = shuffleArray([
       {
@@ -491,7 +511,13 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   initialChapter = 1,
   onBack,
 }) => {
-  const { progress, awardStars, markLetterMastered, incrementGamesPlayed } = useProgress();
+  const {
+    progress,
+    awardStars,
+    markLetterMastered,
+    incrementGamesPlayed,
+    recordPedagogicalEvent,
+  } = useProgress();
   const {
     activeCurriculum,
     activeLanguage,
@@ -524,8 +550,8 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
     if (instanceResolution?.ok) {
       return instanceResolution.config as ResolvedLetterHuntConfig;
     }
-    return resolveLetterHuntConfig(activeCurriculum);
-  }, [instanceResolution, activeCurriculum]);
+    return resolveLetterHuntConfig(activeCurriculum, undefined, activeResources);
+  }, [instanceResolution, activeCurriculum, activeResources]);
 
   const enrichmentContext = useMemo(
     () =>
@@ -614,9 +640,33 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
     [activeResources, progress.soundEnabled]
   );
 
+  const roundRunIdRef = useRef(0);
+  const presentedKeyRef = useRef<string | null>(null);
+
+  const getQuestionResourceMeta = useCallback((q: RoundQuestion) => {
+    if (q.speechStyle === 'word' && q.wordEntry) {
+      return {
+        resourceId: buildLexicalId(normalizeAudioText(q.wordEntry.arabicWord)),
+        contentType: 'word' as const,
+      };
+    }
+    if (q.speechStyle === 'vowel') {
+      return {
+        resourceId: `syl:${q.target.id}:${q.spokenText}`,
+        contentType: 'syllable' as const,
+      };
+    }
+    return {
+      resourceId: q.target.id,
+      contentType: 'letter' as const,
+    };
+  }, []);
+
   const launchRoundSet = useCallback(
     (targetFilter: number | 'all', speakFirst: boolean) => {
       selectionSeqRef.current += 1;
+      roundRunIdRef.current += 1;
+      presentedKeyRef.current = null;
       if (timerRef.current) {
         window.clearTimeout(timerRef.current);
         timerRef.current = null;
@@ -645,6 +695,15 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       setHadWrongAttempt(false);
       setEarnedStarsInRun(0);
       setPhase('PLAYING');
+      if (!isInstanceUnavailable) {
+        recordPedagogicalEvent({
+          type: 'activity_started',
+          activityId: config.activityId,
+          toolId: 'qcm-recognition',
+          mode: config.focusMode,
+          measurable: true,
+        });
+      }
       if (speakFirst && built[0]) {
         speakQuestion(built[0]);
       }
@@ -653,9 +712,11 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       activeLanguage.capabilities,
       activeResources,
       config,
+      isInstanceUnavailable,
       mergedManifest,
       normalizeChapterFilter,
       normalizeSearchKey,
+      recordPedagogicalEvent,
       speakQuestion,
     ]
   );
@@ -691,6 +752,32 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   }, []);
 
   const currentQuestion = questions[roundIdx];
+
+  useEffect(() => {
+    if (isInstanceUnavailable || phase !== 'PLAYING' || !currentQuestion) return;
+    const key = `${roundRunIdRef.current}:${roundIdx}`;
+    if (presentedKeyRef.current === key) return;
+    presentedKeyRef.current = key;
+    const meta = getQuestionResourceMeta(currentQuestion);
+    recordPedagogicalEvent({
+      type: 'question_presented',
+      activityId: config.activityId,
+      toolId: 'qcm-recognition',
+      mode: config.focusMode,
+      resourceId: meta.resourceId,
+      contentType: meta.contentType,
+      measurable: true,
+    });
+  }, [
+    config.activityId,
+    config.focusMode,
+    currentQuestion,
+    getQuestionResourceMeta,
+    isInstanceUnavailable,
+    phase,
+    recordPedagogicalEvent,
+    roundIdx,
+  ]);
 
   useEffect(() => {
     if (
@@ -763,7 +850,8 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
           activeResources,
           config.letters,
           config.choicesCount,
-          normalizeSearchKey
+          normalizeSearchKey,
+          config.allowedLexicalIds
         );
         setQuestions((prev) =>
           prev.map((q, i) => (i === roundIdxAtRequest ? refreshedQuestion : q))
@@ -810,6 +898,16 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       setEarnedStarsInRun(totalAward);
       awardStars(totalAward, `${config.labelFr} terminée (${nextCorrectCount}/${totalRounds}) !`);
       incrementGamesPlayed();
+      recordPedagogicalEvent({
+        type: 'session_completed',
+        activityId: config.activityId,
+        toolId: 'qcm-recognition',
+        mode: config.focusMode,
+        score: nextCorrectCount,
+        total: totalRounds,
+        measurable: true,
+        dedupeKey: `lh_sess_${config.activityId}_${roundRunIdRef.current}`,
+      });
       playSoundEffect('fanfare', progress.soundEnabled);
       speakFrenchAudio('enc_game_complete', { enabled: progress.soundEnabled });
       setPhase('ROUND_SUMMARY');
@@ -826,6 +924,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   const handleOptionClick = (option: OptionTile) => {
     if (!currentQuestion || roundStatus === 'correct') return;
     setSelectedId(option.id);
+    const meta = getQuestionResourceMeta(currentQuestion);
 
     if (option.isCorrect) {
       playSoundEffect('success', progress.soundEnabled);
@@ -840,6 +939,27 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       setEarnedStarsInRun(nextStars);
       markLetterMastered(currentQuestion.target.id);
 
+      recordPedagogicalEvent({
+        type: 'answer_correct',
+        activityId: config.activityId,
+        toolId: 'qcm-recognition',
+        mode: config.focusMode,
+        resourceId: meta.resourceId,
+        contentType: meta.contentType,
+        firstTry: !hadWrongAttempt,
+        measurable: true,
+      });
+      recordPedagogicalEvent({
+        type: 'exercise_completed',
+        activityId: config.activityId,
+        toolId: 'qcm-recognition',
+        mode: config.focusMode,
+        resourceId: meta.resourceId,
+        contentType: meta.contentType,
+        measurable: true,
+        dedupeKey: `lh_ex_${config.activityId}_${roundRunIdRef.current}_${roundIdx}`,
+      });
+
       const scheduledSeq = selectionSeqRef.current;
       if (timerRef.current) window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(() => {
@@ -852,6 +972,15 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       setRoundStatus('wrong');
       setHadWrongAttempt(true);
       setStreak(0);
+      recordPedagogicalEvent({
+        type: 'answer_incorrect',
+        activityId: config.activityId,
+        toolId: 'qcm-recognition',
+        mode: config.focusMode,
+        resourceId: meta.resourceId,
+        contentType: meta.contentType,
+        measurable: true,
+      });
     }
   };
 

@@ -9,6 +9,13 @@ import {
   curriculumManager,
 } from '../curriculum/curriculumRegistry';
 import { isSchoolLevelId } from '../curriculum/curriculumValidator';
+import {
+  applyPedagogicalEvent,
+  createEmptyLevelPedagogicalProgress,
+  sanitizeLevelPedagogicalProgress,
+  type LevelPedagogicalProgress,
+  type PedagogicalEvent,
+} from '../curriculum/progressionService';
 import { SchoolLevelId } from '../curriculum/types';
 
 export const PROGRESS_STORAGE_KEY_V1 = 'alif_compagnie_progress_v1';
@@ -53,6 +60,7 @@ export function isValidNumbersDifficultyId(value: unknown): value is NumbersDiff
 export interface LevelProgress {
   masteredLetterIds: string[];
   numbersLevel: NumbersDifficultyId;
+  pedagogical?: LevelPedagogicalProgress;
 }
 
 /**
@@ -376,9 +384,21 @@ export function validateStoredProgressV2(raw: unknown): StoredProgressV2Validati
         reason: `byLevel["${levelKey}"].numbersLevel is invalid.`,
       };
     }
+    let pedagogical: LevelPedagogicalProgress | undefined;
+    if (rawLevelProgress.pedagogical !== undefined) {
+      if (!isPlainRecord(rawLevelProgress.pedagogical)) {
+        return {
+          valid: false,
+          code: 'INVALID_STRUCTURE',
+          reason: `byLevel["${levelKey}"].pedagogical must be a plain object when present.`,
+        };
+      }
+      pedagogical = sanitizeLevelPedagogicalProgress(rawLevelProgress.pedagogical);
+    }
     validatedByLevel[levelKey] = {
       masteredLetterIds,
       numbersLevel: rawLevelProgress.numbersLevel,
+      ...(pedagogical !== undefined ? { pedagogical } : {}),
     };
   }
 
@@ -1041,6 +1061,85 @@ export function applySetSchoolLevel(
       ...stored,
       schoolLevelId: nextLevelId,
       byLevel: nextByLevel,
+    },
+  };
+}
+
+/**
+ * Records a pedagogical progression event inside `targetLevelId` exclusively
+ * without altering any other school level or global media cache.
+ */
+export function applyRecordPedagogicalEvent(
+  stored: StoredProgressV2,
+  event: PedagogicalEvent,
+  targetLevelId?: SchoolLevelId,
+  options?: { readonly pathRequiredStepIds?: readonly string[] }
+): StoredProgressV2 {
+  const effectiveLevelId = targetLevelId ?? event.schoolLevelId ?? stored.schoolLevelId;
+  const currentLevel = getLevelProgress(stored, effectiveLevelId);
+  const prevPedagogical = currentLevel.pedagogical ?? createEmptyLevelPedagogicalProgress();
+  const nextPedagogical = applyPedagogicalEvent(prevPedagogical, event, options);
+  if (nextPedagogical === prevPedagogical) {
+    return stored;
+  }
+
+  return {
+    ...stored,
+    byLevel: {
+      ...stored.byLevel,
+      [effectiveLevelId]: {
+        ...currentLevel,
+        pedagogical: nextPedagogical,
+      },
+    },
+  };
+}
+
+export function applyCompletePathStep(
+  stored: StoredProgressV2,
+  pathId: string,
+  stepId: string,
+  activityId: string,
+  targetLevelId?: SchoolLevelId,
+  pathRequiredStepIds?: readonly string[]
+): StoredProgressV2 {
+  return applyRecordPedagogicalEvent(
+    stored,
+    {
+      type: 'path_step_completed',
+      activityId,
+      pathId,
+      stepId,
+      dedupeKey: `path_step:${targetLevelId ?? stored.schoolLevelId}:${pathId}:${stepId}`,
+    },
+    targetLevelId,
+    pathRequiredStepIds ? { pathRequiredStepIds } : undefined
+  );
+}
+
+export function applyResetPathProgress(
+  stored: StoredProgressV2,
+  pathId: string,
+  targetLevelId?: SchoolLevelId
+): StoredProgressV2 {
+  const effectiveLevelId = targetLevelId ?? stored.schoolLevelId;
+  const currentLevel = getLevelProgress(stored, effectiveLevelId);
+  if (!currentLevel.pedagogical?.byPath[pathId]) {
+    return stored;
+  }
+  const nextByPath = { ...currentLevel.pedagogical.byPath };
+  delete nextByPath[pathId];
+  return {
+    ...stored,
+    byLevel: {
+      ...stored.byLevel,
+      [effectiveLevelId]: {
+        ...currentLevel,
+        pedagogical: {
+          ...currentLevel.pedagogical,
+          byPath: nextByPath,
+        },
+      },
     },
   };
 }

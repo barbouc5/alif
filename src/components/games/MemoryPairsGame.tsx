@@ -10,7 +10,8 @@ import {
 } from '../../curriculum/activityConfig';
 import type { CurriculumResourceBundle } from '../../curriculum/curriculumResourceLoader';
 import type { ActivityInstanceId } from '../../curriculum/types';
-import { AudioManifest } from '../../utils/audioInventory';
+import { AudioManifest, normalizeAudioText } from '../../utils/audioInventory';
+import { buildLexicalId } from '../../utils/lexicalCatalog';
 import { AudioMode, useAudioConfig } from '../../utils/audioModeConfig';
 import { AlifWordEntry } from '../../utils/alifWordBank';
 import {
@@ -105,7 +106,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
   activityId,
   onBack,
 }) => {
-  const { progress, awardStars, incrementGamesPlayed } = useProgress();
+  const { progress, awardStars, incrementGamesPlayed, recordPedagogicalEvent } = useProgress();
   const { activeCurriculum, activeLanguage, activeResources, mergedManifest } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
@@ -155,15 +156,27 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
   const prevResourcesPackReadyRef = useRef<boolean>(
     Boolean(mergedManifest) && activeResources.hasDeclaredPacks
   );
+  const memRunIdRef = useRef(1);
+  const memWrongPairIdsRef = useRef<Set<string>>(new Set());
 
   const totalPairs = Math.max(1, Math.floor(cards.length / 2) || config.pairsCount);
 
   useEffect(() => {
+    if (!isInstanceUnavailable) {
+      recordPedagogicalEvent({
+        type: 'activity_started',
+        activityId: config.activityId,
+        toolId: 'pair-matching',
+        mode: 'memory-flip',
+        measurable: true,
+      });
+    }
     return () => {
       sessionSeqRef.current += 1;
       if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
       stopSpeech();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Hydrate strictly complete entries from the shared persistent dynamic cache ONLY in Online mode
@@ -226,6 +239,8 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
     if (prevConfigSignatureRef.current === config.configSignature) return;
     prevConfigSignatureRef.current = config.configSignature;
     sessionSeqRef.current += 1;
+    memRunIdRef.current += 1;
+    memWrongPairIdsRef.current.clear();
     if (timeoutRef.current) {
       window.clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
@@ -247,10 +262,29 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
     setMoves(0);
     setEarnedStars(0);
     setPhase('PLAYING');
-  }, [activeResources, config, effectiveAudioMode, mergedManifest, requireDiacritics]);
+    if (!isInstanceUnavailable) {
+      recordPedagogicalEvent({
+        type: 'activity_started',
+        activityId: config.activityId,
+        toolId: 'pair-matching',
+        mode: 'memory-flip',
+        measurable: true,
+      });
+    }
+  }, [
+    activeResources,
+    config,
+    effectiveAudioMode,
+    isInstanceUnavailable,
+    mergedManifest,
+    recordPedagogicalEvent,
+    requireDiacritics,
+  ]);
 
   const startGame = () => {
     sessionSeqRef.current += 1;
+    memRunIdRef.current += 1;
+    memWrongPairIdsRef.current.clear();
     if (timeoutRef.current) {
       window.clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
@@ -273,6 +307,15 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
     setEarnedStars(0);
     setPhase('PLAYING');
     playSoundEffect('pop', progress.soundEnabled);
+    if (!isInstanceUnavailable) {
+      recordPedagogicalEvent({
+        type: 'activity_started',
+        activityId: config.activityId,
+        toolId: 'pair-matching',
+        mode: 'memory-flip',
+        measurable: true,
+      });
+    }
   };
 
   const handleCardClick = (card: MemoryCard) => {
@@ -307,6 +350,28 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
         lockRef.current = false;
         playSoundEffect('success', progress.soundEnabled);
 
+        const resourceId = buildLexicalId(normalizeAudioText(first.entry.arabicWord));
+        recordPedagogicalEvent({
+          type: 'answer_correct',
+          activityId: config.activityId,
+          toolId: 'pair-matching',
+          mode: 'memory-flip',
+          resourceId,
+          contentType: 'word',
+          firstTry: !memWrongPairIdsRef.current.has(first.pairId),
+          measurable: true,
+        });
+        recordPedagogicalEvent({
+          type: 'exercise_completed',
+          activityId: config.activityId,
+          toolId: 'pair-matching',
+          mode: 'memory-flip',
+          resourceId,
+          contentType: 'word',
+          measurable: true,
+          dedupeKey: `mem_ex_${config.activityId}_${memRunIdRef.current}_${first.pairId}`,
+        });
+
         if (nextMatched.length === totalPairs) {
           const stars =
             nextMoves <= config.fastMovesThreshold
@@ -315,6 +380,16 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
           setEarnedStars(stars);
           awardStars(stars, `Mémo réussi en ${nextMoves} coups !`);
           incrementGamesPlayed();
+          recordPedagogicalEvent({
+            type: 'session_completed',
+            activityId: config.activityId,
+            toolId: 'pair-matching',
+            mode: 'memory-flip',
+            score: totalPairs,
+            total: totalPairs,
+            measurable: true,
+            dedupeKey: `mem_sess_${config.activityId}_${memRunIdRef.current}`,
+          });
           timeoutRef.current = window.setTimeout(() => {
             if (sessionSeqRef.current !== scheduledSeq) return;
             playSoundEffect('fanfare', progress.soundEnabled);
@@ -323,6 +398,17 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
           }, 650);
         }
       } else {
+        if (first) memWrongPairIdsRef.current.add(first.pairId);
+        if (second) memWrongPairIdsRef.current.add(second.pairId);
+        recordPedagogicalEvent({
+          type: 'answer_incorrect',
+          activityId: config.activityId,
+          toolId: 'pair-matching',
+          mode: 'memory-flip',
+          resourceId: first ? buildLexicalId(normalizeAudioText(first.entry.arabicWord)) : undefined,
+          contentType: 'word',
+          measurable: true,
+        });
         timeoutRef.current = window.setTimeout(() => {
           if (sessionSeqRef.current !== scheduledSeq) return;
           setFlippedUids([]);

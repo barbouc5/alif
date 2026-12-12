@@ -22,7 +22,8 @@ import {
 } from '../curriculum/activityConfig';
 import type { ActivityInstanceId } from '../curriculum/types';
 import { useProgress } from '../context/ProgressContext';
-import { AudioManifest } from '../utils/audioInventory';
+import { AudioManifest, normalizeAudioText } from '../utils/audioInventory';
+import { buildLexicalId } from '../utils/lexicalCatalog';
 import { useAudioConfig } from '../utils/audioModeConfig';
 import { playPedagogicalWord } from '../utils/pedagogicalContentService';
 import {
@@ -86,7 +87,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
   } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
-  const { progress, awardStars, incrementGamesPlayed } = useProgress();
+  const { progress, awardStars, incrementGamesPlayed, recordPedagogicalEvent } = useProgress();
   const audioConfig = useAudioConfig();
 
   const instanceResolution = useMemo(
@@ -185,6 +186,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
   // Strict single-award guards to guarantee points can never be counted twice
   const awardedSlotIdsRef = useRef<Set<string>>(new Set());
   const roundCompletedRef = useRef(false);
+  const tcWrongSlotIdsRef = useRef<Set<string>>(new Set());
   const dropZoneRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const roundAbortRef = useRef<AbortController | null>(null);
   const feedbackTimerRef = useRef<number | null>(null);
@@ -244,6 +246,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
         (typeof navigator !== 'undefined' && navigator.onLine === false)
       ) {
         awardedSlotIdsRef.current = new Set();
+        tcWrongSlotIdsRef.current = new Set();
         roundCompletedRef.current = false;
         const staticDeck = buildStaticTreasureDeck({
           difficulty: resolvedDiff.id,
@@ -260,6 +263,14 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
             candidates: staticDeck,
           })
         );
+        recordPedagogicalEvent({
+          type: 'activity_started',
+          activityId: config.activityId,
+          toolId: 'pair-matching',
+          mode: 'drag-and-drop',
+          difficultyId: resolvedDiff.id,
+          measurable: true,
+        });
         setIsPreparingRound(false);
         return;
       }
@@ -281,6 +292,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
         if (controller.signal.aborted || contextEpochRef.current !== epochAtRequest) return;
 
         awardedSlotIdsRef.current = new Set();
+        tcWrongSlotIdsRef.current = new Set();
         roundCompletedRef.current = false;
         setRound(
           createTreasureRound({
@@ -291,9 +303,18 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
             candidates: deck,
           })
         );
+        recordPedagogicalEvent({
+          type: 'activity_started',
+          activityId: config.activityId,
+          toolId: 'pair-matching',
+          mode: 'drag-and-drop',
+          difficultyId: resolvedDiff.id,
+          measurable: true,
+        });
       } catch {
         if (controller.signal.aborted || contextEpochRef.current !== epochAtRequest) return;
         awardedSlotIdsRef.current = new Set();
+        tcWrongSlotIdsRef.current = new Set();
         roundCompletedRef.current = false;
         const fallbackDeck = buildStaticTreasureDeck({
           difficulty: resolvedDiff.id,
@@ -310,6 +331,14 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
             candidates: fallbackDeck,
           })
         );
+        recordPedagogicalEvent({
+          type: 'activity_started',
+          activityId: config.activityId,
+          toolId: 'pair-matching',
+          mode: 'drag-and-drop',
+          difficultyId: resolvedDiff.id,
+          measurable: true,
+        });
       } finally {
         if (!controller.signal.aborted && contextEpochRef.current === epochAtRequest) {
           setIsPreparingRound(false);
@@ -318,12 +347,14 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
     },
     [
       audioConfig.mode,
+      config.activityId,
       config.consumesDynamicCache,
       config.defaultDifficultyId,
       config.difficulties,
       config.usesDynamicEnrichment,
       enrichmentContext,
       isInstanceUnavailable,
+      recordPedagogicalEvent,
       resolveAllowedEntries,
       rewardRange,
     ]
@@ -392,12 +423,23 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
   ]);
 
   useEffect(() => {
+    if (!isInstanceUnavailable) {
+      recordPedagogicalEvent({
+        type: 'activity_started',
+        activityId: config.activityId,
+        toolId: 'pair-matching',
+        mode: 'drag-and-drop',
+        difficultyId: activeDifficulty.id,
+        measurable: true,
+      });
+    }
     return () => {
       roundAbortRef.current?.abort();
       if (feedbackTimerRef.current) window.clearTimeout(feedbackTimerRef.current);
       if (victoryTimerRef.current) window.clearTimeout(victoryTimerRef.current);
       stopSpeech();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const speakSlotWord = useCallback(
@@ -419,6 +461,20 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
       }
 
       if (result.outcome === 'wrong') {
+        const draggedSlot = currentRound.slots.find((s) => s.id === draggedSlotId);
+        tcWrongSlotIdsRef.current.add(draggedSlotId);
+        recordPedagogicalEvent({
+          type: 'answer_incorrect',
+          activityId: config.activityId,
+          toolId: 'pair-matching',
+          mode: 'drag-and-drop',
+          difficultyId: currentRound.difficulty,
+          resourceId: draggedSlot
+            ? buildLexicalId(normalizeAudioText(draggedSlot.entry.arabicWord))
+            : undefined,
+          contentType: 'word',
+          measurable: true,
+        });
         playSoundEffect('tryAgain', progress.soundEnabled);
         setWrongTargetId(targetSlotId);
         setSelectedWordId(null);
@@ -434,6 +490,8 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
       setRound(result.nextState);
 
       const matched = result.matchedSlot!;
+      const resourceId = buildLexicalId(normalizeAudioText(matched.entry.arabicWord));
+      const firstTry = !tcWrongSlotIdsRef.current.has(matched.id);
       setSelectedWordId(null);
       setWrongTargetId(null);
       setRecentlyOpenedId(matched.id);
@@ -446,12 +504,46 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
         );
       }
 
+      recordPedagogicalEvent({
+        type: 'answer_correct',
+        activityId: config.activityId,
+        toolId: 'pair-matching',
+        mode: 'drag-and-drop',
+        difficultyId: currentRound.difficulty,
+        resourceId,
+        contentType: 'word',
+        firstTry,
+        measurable: true,
+      });
+      recordPedagogicalEvent({
+        type: 'exercise_completed',
+        activityId: config.activityId,
+        toolId: 'pair-matching',
+        mode: 'drag-and-drop',
+        difficultyId: currentRound.difficulty,
+        resourceId,
+        contentType: 'word',
+        measurable: true,
+        dedupeKey: `tc_ex_${config.activityId}_${currentRound.roundId}_${matched.id}`,
+      });
+
       playSoundEffect('unlock', progress.soundEnabled);
       speakSlotWord(matched);
 
       if (result.nextState.completed && !roundCompletedRef.current) {
         roundCompletedRef.current = true;
         incrementGamesPlayed();
+        recordPedagogicalEvent({
+          type: 'session_completed',
+          activityId: config.activityId,
+          toolId: 'pair-matching',
+          mode: 'drag-and-drop',
+          difficultyId: currentRound.difficulty,
+          score: result.nextState.totalCount,
+          total: result.nextState.totalCount,
+          measurable: true,
+          dedupeKey: `tc_sess_${config.activityId}_${currentRound.roundId}`,
+        });
         if (victoryTimerRef.current) window.clearTimeout(victoryTimerRef.current);
         victoryTimerRef.current = window.setTimeout(() => {
           playSoundEffect('fanfare', progress.soundEnabled);
@@ -459,7 +551,14 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
         }, 650);
       }
     },
-    [awardStars, incrementGamesPlayed, progress.soundEnabled, speakSlotWord]
+    [
+      awardStars,
+      config.activityId,
+      incrementGamesPlayed,
+      progress.soundEnabled,
+      recordPedagogicalEvent,
+      speakSlotWord,
+    ]
   );
 
   const findDropTargetAtPoint = useCallback((clientX: number, clientY: number): string | null => {

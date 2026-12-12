@@ -1,5 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowRight,
+  CheckCircle2,
+  Compass,
   HardDrive,
   Power,
   SlidersHorizontal,
@@ -13,6 +16,7 @@ import {
 import { ProgressProvider, StorageAdapter, useProgress } from './context/ProgressContext';
 import { CurriculumProvider, useCurriculum } from './curriculum/CurriculumContext';
 import { CurriculumManager, curriculumManager } from './curriculum/curriculumRegistry';
+import { resolveLearningPathStepById } from './curriculum/learningPaths';
 import { resolveActivityLaunchTarget } from './curriculum/navigationConfig';
 import type { ActivityInstanceId } from './curriculum/types';
 import { AppSection, GameId, HomeView } from './components/HomeView';
@@ -30,6 +34,8 @@ import { AlphabetOrderGame } from './components/games/AlphabetOrderGame';
 import { DrawMissingLetterGame } from './components/games/DrawMissingLetterGame';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { AudioConfigModal } from './components/AudioConfigModal';
+import { LearningPathsModal } from './components/LearningPathsModal';
+import { ProgressionOverviewModal } from './components/ProgressionOverviewModal';
 import { BottomPedagogicalNav } from './components/ui/BottomPedagogicalNav';
 import { SettingsPanel } from './components/ui/SettingsPanel';
 import { ExitAppModal } from './components/ui/ExitAppModal';
@@ -39,7 +45,17 @@ import { playSoundEffect, stopSpeech, warmAudioManifest } from './utils/soundEng
 import { requestAppExit } from './utils/appExit';
 
 const AppShell: React.FC = () => {
-  const { progress, schoolLevelId, rewardToast, toggleSound, dismissToast } = useProgress();
+  const {
+    progress,
+    schoolLevelId,
+    pedagogicalProgress,
+    activePathContext,
+    setActivePathContext,
+    completePathStep,
+    rewardToast,
+    toggleSound,
+    dismissToast,
+  } = useProgress();
   const { activeCurriculum } = useCurriculum();
   const audioConfig = useAudioConfig();
   const enrichmentStatus = useEnrichmentStatus();
@@ -51,6 +67,8 @@ const AppShell: React.FC = () => {
   const [huntChapter, setHuntChapter] = useState<number | 'all'>(1);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isAudioConfigOpen, setIsAudioConfigOpen] = useState(false);
+  const [isLearningPathsOpen, setIsLearningPathsOpen] = useState(false);
+  const [isProgressionOpen, setIsProgressionOpen] = useState(false);
   const [exitModalMode, setExitModalMode] = useState<'confirm' | 'closed' | null>(null);
 
   const isOnlinePref = audioConfig.mode === 'gemini-live';
@@ -76,6 +94,7 @@ const AppShell: React.FC = () => {
 
   const handleNavigate = (next: AppSection) => {
     stopSpeech();
+    setActivePathContext(null);
     setActiveGame(null);
     setActiveActivityId(null);
     setActivityDifficultyId(undefined);
@@ -88,6 +107,7 @@ const AppShell: React.FC = () => {
     options?: { letterId?: string; chapter?: number | 'all' }
   ) => {
     stopSpeech();
+    setActivePathContext(null);
     setActiveActivityId(null);
     setActivityDifficultyId(undefined);
     setTraceLetterId(options?.letterId);
@@ -100,7 +120,12 @@ const AppShell: React.FC = () => {
 
   const handleStartActivity = (
     activityId: ActivityInstanceId,
-    options?: { difficultyId?: string; chapter?: number | 'all'; letterId?: string }
+    options?: {
+      difficultyId?: string;
+      chapter?: number | 'all';
+      letterId?: string;
+      preservePathContext?: boolean;
+    }
   ): boolean => {
     const launch = resolveActivityLaunchTarget(activeCurriculum, activityId, options);
     if (!launch.ok) {
@@ -111,6 +136,9 @@ const AppShell: React.FC = () => {
     }
 
     stopSpeech();
+    if (!options?.preservePathContext) {
+      setActivePathContext(null);
+    }
 
     if (launch.routeKind === 'game') {
       setTraceLetterId(launch.letterId);
@@ -132,8 +160,39 @@ const AppShell: React.FC = () => {
     return true;
   };
 
+  const handleLaunchPathStep = (
+    pathId: string,
+    stepId: string,
+    activityId: ActivityInstanceId,
+    difficultyId?: string
+  ) => {
+    const resolved = resolveLearningPathStepById(
+      activeCurriculum,
+      pathId,
+      stepId,
+      pedagogicalProgress
+    );
+    const requiredStepIds = resolved
+      ? resolved.path.steps.filter((s) => !s.step.optional).map((s) => s.step.id)
+      : [];
+
+    const launched = handleStartActivity(activityId, {
+      difficultyId,
+      preservePathContext: true,
+    });
+    if (launched) {
+      setActivePathContext({
+        pathId,
+        stepId,
+        activityId,
+        requiredStepIds,
+      });
+    }
+  };
+
   const handleCloseActiveGame = () => {
     stopSpeech();
+    setActivePathContext(null);
     setActiveGame(null);
     setActiveActivityId(null);
     setActivityDifficultyId(undefined);
@@ -141,6 +200,7 @@ const AppShell: React.FC = () => {
 
   const handleBackToGames = () => {
     stopSpeech();
+    setActivePathContext(null);
     setActiveGame(null);
     setActiveActivityId(null);
     setActivityDifficultyId(undefined);
@@ -149,6 +209,7 @@ const AppShell: React.FC = () => {
 
   const handleSchoolLevelChanged = () => {
     stopSpeech();
+    setActivePathContext(null);
     setActiveGame(null);
     setActiveActivityId(null);
     setActivityDifficultyId(undefined);
@@ -156,6 +217,24 @@ const AppShell: React.FC = () => {
     setSection('home');
     setIsSettingsOpen(false);
   };
+
+  const resolvedActivePathStep = useMemo(() => {
+    if (!activePathContext) return null;
+    return resolveLearningPathStepById(
+      activeCurriculum,
+      activePathContext.pathId,
+      activePathContext.stepId,
+      pedagogicalProgress
+    );
+  }, [activeCurriculum, activePathContext, pedagogicalProgress]);
+
+  const nextAvailablePathStep = useMemo(() => {
+    if (!resolvedActivePathStep) return null;
+    const { path, step } = resolvedActivePathStep;
+    return (
+      path.steps.find((s, idx) => idx > step.index && s.available) ?? null
+    );
+  }, [resolvedActivePathStep]);
 
   const isHomeView = section === 'home' && activeGame === null;
 
@@ -316,6 +395,70 @@ const AppShell: React.FC = () => {
         </div>
       )}
 
+      {/* Thematic Learning Path Step Banner (only visible when launched from a path) */}
+      {resolvedActivePathStep && activePathContext && (
+        <div className="shrink-0 bg-[#E0F2FE] border-b border-[#BAE6FD] px-3 py-1.5">
+          <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <Compass className="w-4 h-4 text-[#0284C7] shrink-0" />
+              <span className="text-xs font-bold text-[#0369A1] truncate">
+                {resolvedActivePathStep.path.config.labelFr} · Étape{' '}
+                {resolvedActivePathStep.step.index + 1}/
+                {resolvedActivePathStep.path.steps.length} :{' '}
+                {resolvedActivePathStep.step.labelFr}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              {!resolvedActivePathStep.step.completed ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    completePathStep(
+                      activePathContext.pathId,
+                      activePathContext.stepId,
+                      activePathContext.activityId,
+                      schoolLevelId,
+                      activePathContext.requiredStepIds
+                    )
+                  }
+                  className="min-h-[34px] px-2.5 rounded-lg bg-white border border-[#7DD3FC] hover:bg-[#F0F9FF] text-[#0369A1] text-xs font-bold inline-flex items-center gap-1"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>Valider l’étape</span>
+                </button>
+              ) : (
+                nextAvailablePathStep && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleLaunchPathStep(
+                        activePathContext.pathId,
+                        nextAvailablePathStep.step.id,
+                        nextAvailablePathStep.step.activityId,
+                        nextAvailablePathStep.step.difficultyId
+                      )
+                    }
+                    className="min-h-[34px] px-2.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold inline-flex items-center gap-1"
+                  >
+                    <span>Étape suivante</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                )
+              )}
+
+              <button
+                type="button"
+                onClick={() => setIsLearningPathsOpen(true)}
+                className="min-h-[34px] px-2.5 rounded-lg bg-white/90 border border-[#BAE6FD] hover:bg-white text-[#0F172A] text-xs font-bold"
+              >
+                Parcours
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Main Content Stage (flex-1 min-h-0 maximizes child activity viewport; keyed on active school level for clean unmount/remount on level switch) */}
       <main key={schoolLevelId} className="flex-1 min-h-0 flex flex-col overflow-hidden">
         {activeGame === 'letter-hunt' ? (
@@ -377,6 +520,7 @@ const AppShell: React.FC = () => {
             onStartGame={handleStartGame}
             onNavigate={handleNavigate}
             onStartActivity={handleStartActivity}
+            onOpenLearningPaths={() => setIsLearningPathsOpen(true)}
           />
         ) : section === 'alphabet' ? (
           <AlphabetExplorer
@@ -443,10 +587,23 @@ const AppShell: React.FC = () => {
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         onSchoolLevelChanged={handleSchoolLevelChanged}
+        onOpenProgression={() => setIsProgressionOpen(true)}
+        onOpenLearningPaths={() => setIsLearningPathsOpen(true)}
         onRequestExit={() => {
           setIsSettingsOpen(false);
           setExitModalMode('confirm');
         }}
+      />
+
+      <LearningPathsModal
+        isOpen={isLearningPathsOpen}
+        onClose={() => setIsLearningPathsOpen(false)}
+        onLaunchPathStep={handleLaunchPathStep}
+      />
+
+      <ProgressionOverviewModal
+        isOpen={isProgressionOpen}
+        onClose={() => setIsProgressionOpen(false)}
       />
 
       <ExitAppModal

@@ -11,6 +11,11 @@ import {
   createAudioCatalog,
 } from '../utils/audioCatalog';
 import { normalizeActivityToolBinding, type ToolId } from './toolRegistry';
+import type { CurriculumResourceBundle } from './curriculumResourceLoader';
+import {
+  resolveActivityResourceSetId,
+  validateActivityResourceCompatibility,
+} from './pedagogicalResources';
 import type {
   ActivityConfig,
   ActivityDifficultyConfig,
@@ -46,7 +51,12 @@ export type NumbersValidationCode =
   | 'ENGINE_RANGE_UNSUPPORTED'
   | 'ENGINE_CHOICES_UNSUPPORTED'
   | 'MISSING_NUMBER_ASSET'
-  | 'MISSING_NUMBER_AUDIO';
+  | 'MISSING_NUMBER_AUDIO'
+  | 'UNKNOWN_RESOURCE_SET_ID'
+  | 'INCOMPATIBLE_RESOURCE_CONTENT_TYPE'
+  | 'UNSUPPORTED_RESOURCE_FILTER'
+  | 'EMPTY_RESOURCE_SET'
+  | 'UNSUPPORTED_EXERCISE_TYPE';
 
 export interface NumbersValidationIssue {
   readonly scope: NumbersValidationScope;
@@ -85,6 +95,7 @@ export interface ResolvedNumbersActivityConfig {
   readonly labelFr: string;
   readonly labelAr: string;
   readonly descriptionFr?: string;
+  readonly resourceSetId?: string;
   readonly title: string;
   readonly continuousCycles: boolean;
   readonly defaultDifficultyId: string;
@@ -186,7 +197,9 @@ function readEffectiveChoicesCount(
  */
 export function validateNumbersActivityConfig(
   activity: ActivityConfig | null | undefined,
-  _audioCatalog: AudioCatalog = getDefaultNumberOnlyCatalog()
+  _audioCatalog: AudioCatalog = getDefaultNumberOnlyCatalog(),
+  curriculum?: ValidatedCurriculum,
+  resources?: CurriculumResourceBundle
 ): NumbersConfigValidationResult {
   const issues: NumbersValidationIssue[] = [];
 
@@ -268,6 +281,42 @@ export function validateNumbersActivityConfig(
     };
   }
 
+  const declaredResourceSetId = resolveActivityResourceSetId(activity);
+  let allowedNumberValueSet: ReadonlySet<number> | null = null;
+  if (declaredResourceSetId) {
+    if (!curriculum || !resources) {
+      issues.push({
+        scope: 'pedagogical',
+        code: 'UNKNOWN_RESOURCE_SET_ID',
+        path: `${baseActPath}.resourceSetId`,
+        message: `Le lot de ressources "${declaredResourceSetId}" nécessite le contexte complet du curriculum.`,
+      });
+    } else {
+      const compatRes = validateActivityResourceCompatibility(activity, curriculum, resources);
+      for (const issue of compatRes.issues) {
+        issues.push({
+          scope: issue.code === 'EMPTY_RESOURCE_SET' ? 'pedagogical' : 'engine',
+          code: issue.code,
+          path: issue.path,
+          message: issue.message,
+        });
+      }
+      if (compatRes.resolvedSet && compatRes.resolvedSet.numberValues.length > 0) {
+        allowedNumberValueSet = new Set(compatRes.resolvedSet.numberValues);
+      }
+    }
+  } else if (activity.exerciseType !== undefined && curriculum && resources) {
+    const compatRes = validateActivityResourceCompatibility(activity, curriculum, resources);
+    for (const issue of compatRes.issues) {
+      issues.push({
+        scope: 'engine',
+        code: issue.code,
+        path: issue.path,
+        message: issue.message,
+      });
+    }
+  }
+
   const difficultyIds = new Set(activity.difficulties.map((d) => d.id));
   if (
     activity.defaultDifficultyId !== undefined &&
@@ -331,13 +380,27 @@ export function validateNumbersActivityConfig(
     }
 
     if (boundsValid && min !== undefined && max !== undefined) {
-      const rangeSize = max - min + 1;
-      if (Number.isInteger(choicesCount) && choicesCount > rangeSize) {
+      let effectiveCount = max - min + 1;
+      if (allowedNumberValueSet) {
+        effectiveCount = 0;
+        for (let v = min; v <= max; v += 1) {
+          if (allowedNumberValueSet.has(v)) effectiveCount += 1;
+        }
+        if (effectiveCount === 0) {
+          issues.push({
+            scope: 'pedagogical',
+            code: 'EMPTY_RESOURCE_SET',
+            path: `${basePath}.params`,
+            message: `Aucun nombre du lot "${declaredResourceSetId}" n'appartient à la plage [${min}..${max}] de "${diff.id}".`,
+          });
+        }
+      }
+      if (Number.isInteger(choicesCount) && choicesCount > effectiveCount) {
         issues.push({
           scope: 'pedagogical',
           code: 'CHOICES_EXCEED_RANGE',
           path: `${basePath}.params.choicesCount`,
-          message: `choicesCount=${choicesCount} impossible pour la plage [${min}..${max}] (${rangeSize} nombre(s) disponible(s)).`,
+          message: `choicesCount=${choicesCount} impossible pour la plage [${min}..${max}] (${effectiveCount} nombre(s) disponible(s)).`,
         });
       }
 
@@ -365,7 +428,8 @@ export function validateNumbersActivityConfig(
 
 function buildResolvedDifficulty(
   diff: ActivityDifficultyConfig,
-  activity: ActivityConfig
+  activity: ActivityConfig,
+  allowedNumberValues: ReadonlySet<number> | null
 ): ResolvedNumbersDifficulty | null {
   const rawMin = readIntegerParam(diff.params, 'min');
   const rawMax = readIntegerParam(diff.params, 'max');
@@ -381,7 +445,12 @@ function buildResolvedDifficulty(
 
   const numbers: ArabicNumberItem[] = [];
   for (let v = rawMin; v <= rawMax; v += 1) {
-    numbers.push(getArabicNumberItem(v));
+    if (!allowedNumberValues || allowedNumberValues.has(v)) {
+      numbers.push(getArabicNumberItem(v));
+    }
+  }
+  if (numbers.length === 0) {
+    return null;
   }
 
   const rawChoices = readEffectiveChoicesCount(diff, activity);
@@ -460,11 +529,22 @@ function buildEmergencyFallbackNumbersConfig(
 function buildResolvedNumbersConfigFromActivity(
   schoolLevelId: SchoolLevelId,
   activity: ActivityConfig,
-  mode: string
+  mode: string,
+  curriculum?: ValidatedCurriculum,
+  resources?: CurriculumResourceBundle
 ): ResolvedNumbersActivityConfig | null {
+  const rsId = resolveActivityResourceSetId(activity);
+  let allowedNumberValues: ReadonlySet<number> | null = null;
+  if (rsId && curriculum && resources) {
+    const compat = validateActivityResourceCompatibility(activity, curriculum, resources);
+    if (compat.valid && compat.resolvedSet && compat.resolvedSet.numberValues.length > 0) {
+      allowedNumberValues = new Set(compat.resolvedSet.numberValues);
+    }
+  }
+
   const resolvedDifficulties: ResolvedNumbersDifficulty[] = [];
   for (const diff of activity.difficulties) {
-    const resolved = buildResolvedDifficulty(diff, activity);
+    const resolved = buildResolvedDifficulty(diff, activity, allowedNumberValues);
     if (resolved) {
       resolvedDifficulties.push(resolved);
     }
@@ -510,13 +590,14 @@ function buildResolvedNumbersConfigFromActivity(
     labelFr,
     labelAr,
     ...(descriptionFr ? { descriptionFr } : {}),
+    ...(rsId ? { resourceSetId: rsId } : {}),
     title,
     continuousCycles,
     defaultDifficultyId,
     rewardStars,
     difficulties: resolvedDifficulties,
     usedFallback: false,
-    configSignature: `${schoolLevelId}${instancePart}|${defaultDifficultyId}|${difficultyFingerprint}`,
+    configSignature: `${schoolLevelId}${instancePart}|${defaultDifficultyId}|${difficultyFingerprint}|rs=${rsId ?? '*'}`,
   };
 }
 
@@ -527,7 +608,8 @@ function buildResolvedNumbersConfigFromActivity(
 export function resolveNumbersInstanceConfig(
   curriculum: ValidatedCurriculum,
   activityId: string,
-  audioCatalog: AudioCatalog = getDefaultNumberOnlyCatalog()
+  audioCatalog: AudioCatalog = getDefaultNumberOnlyCatalog(),
+  resources?: CurriculumResourceBundle
 ): NumbersInstanceResolutionResult {
   const schoolLevelId = curriculum.metadata.id;
   const activity = curriculum.activities.find((a) => a.id === activityId) ?? null;
@@ -570,7 +652,7 @@ export function resolveNumbersInstanceConfig(
     };
   }
 
-  const validation = validateNumbersActivityConfig(activity, audioCatalog);
+  const validation = validateNumbersActivityConfig(activity, audioCatalog, curriculum, resources);
   if (!validation.valid) {
     return {
       ok: false,
@@ -582,7 +664,13 @@ export function resolveNumbersInstanceConfig(
     };
   }
 
-  const config = buildResolvedNumbersConfigFromActivity(schoolLevelId, activity, binding.mode);
+  const config = buildResolvedNumbersConfigFromActivity(
+    schoolLevelId,
+    activity,
+    binding.mode,
+    curriculum,
+    resources
+  );
   if (!config) {
     return {
       ok: false,
@@ -611,7 +699,8 @@ export function resolveNumbersInstanceConfig(
  */
 export function resolveNumbersActivityConfig(
   curriculum: ValidatedCurriculum,
-  audioCatalog: AudioCatalog = getDefaultNumberOnlyCatalog()
+  audioCatalog: AudioCatalog = getDefaultNumberOnlyCatalog(),
+  resources?: CurriculumResourceBundle
 ): ResolvedNumbersActivityConfig {
   const schoolLevelId = curriculum.metadata.id;
   const activity =
@@ -629,7 +718,7 @@ export function resolveNumbersActivityConfig(
     return buildEmergencyFallbackNumbersConfig(schoolLevelId);
   }
 
-  const validation = validateNumbersActivityConfig(activity, audioCatalog);
+  const validation = validateNumbersActivityConfig(activity, audioCatalog, curriculum, resources);
   if (!validation.valid) {
     console.warn(
       `[AlifNumbers] Configuration "${activity.id}" du programme "${schoolLevelId}" partiellement incompatible (${validation.issues
@@ -640,7 +729,13 @@ export function resolveNumbersActivityConfig(
 
   const binding = normalizeActivityToolBinding(activity);
   const resolvedMode = binding.valid ? binding.mode : 'default';
-  const resolved = buildResolvedNumbersConfigFromActivity(schoolLevelId, activity, resolvedMode);
+  const resolved = buildResolvedNumbersConfigFromActivity(
+    schoolLevelId,
+    activity,
+    resolvedMode,
+    curriculum,
+    resources
+  );
 
   if (!resolved) {
     console.warn(
