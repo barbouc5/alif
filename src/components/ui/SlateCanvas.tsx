@@ -1,4 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Undo2 } from 'lucide-react';
+import { ActivityFooter } from './ActivityStage';
+import { DrawingFrame } from './DrawingFrame';
+import { DrawingOptions } from './DrawingOptions';
 import { DrawingSurface } from './DrawingSurface';
 import { drawStrokeOnContext, getCanvasCoordinates, type DrawingPoint, type DrawingStroke } from './drawingInk';
 import { practiceButton } from './PracticeActivity';
@@ -7,8 +11,10 @@ const palette = [
   ['Bleu', '#0369a1'], ['Noir', '#0f172a'], ['Vert', '#047857'], ['Rouge', '#b91c1c'],
 ] as const;
 
-export function SlateCanvas({ children, onInkChange, square }: {
+export function SlateCanvas({ children, prompt, controls, onInkChange, square }: {
   children?: React.ReactNode;
+  prompt: React.ReactNode;
+  controls: React.ReactNode;
   onInkChange: (hasInk: boolean) => void;
   square: boolean;
 }) {
@@ -79,59 +85,64 @@ export function SlateCanvas({ children, onInkChange, square }: {
   }
 
   return (
-    <div className="mx-auto w-full">
-      <div className="flex flex-wrap items-center justify-center gap-2 py-2">
-        {palette.map(([label, hex]) => (
-          <button key={hex} type="button" aria-label={label} aria-pressed={!eraser && color === hex}
-            className={`${practiceButton} min-w-[44px] aria-pressed:ring-2 aria-pressed:ring-sky-600`}
-            onClick={() => { setColor(hex); setEraser(false); }}>
-            <span className="block h-5 w-5 rounded-full" style={{ background: hex }} />
-          </button>
-        ))}
-        <select aria-label="Épaisseur" className={practiceButton} value={width}
-          onChange={(event) => setWidth(Number(event.target.value))}>
-          <option value={3}>Fin</option><option value={6}>Moyen</option><option value={10}>Épais</option>
-        </select>
+    <>
+      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-y-contain">
+        <div className="shrink-0 space-y-1">{prompt}</div>
+        <DrawingFrame format={square ? 'square' : 'wide'} className="rounded-2xl border border-slate-300 bg-white">
+          {children}
+          <DrawingSurface ref={canvasRef} aria-label="Zone d’écriture" className="absolute inset-0 h-full w-full cursor-crosshair"
+            onPointerDown={(event) => {
+              const at = getCanvasCoordinates(event);
+              if (!at) return;
+              const points = [{ x: at.normX, y: at.normY }];
+              const stroke = { mode: eraser ? 'eraser' : 'pen', color, width: eraser ? Math.max(18, width * 2) : width, points } as const;
+              current.current = stroke;
+              draw(points, stroke);
+            }}
+            onPointerMove={(event) => {
+              const at = getCanvasCoordinates(event);
+              const stroke = current.current;
+              if (!at || !stroke) return;
+              const previous = stroke.points[stroke.points.length - 1];
+              const point = { x: at.normX, y: at.normY };
+              if (Math.hypot(point.x - previous.x, point.y - previous.y) < 0.2) return;
+              stroke.points.push(point);
+              draw([previous, point], stroke);
+            }}
+            onPointerEnd={() => {
+              if (!current.current) return;
+              strokes.current.push(current.current);
+              current.current = null;
+              updateHistory();
+            }}
+          />
+        </DrawingFrame>
+      </div>
+      <ActivityFooter>
+        <DrawingOptions>
+            {palette.map(([label, hex]) => (
+              <button key={hex} type="button" aria-label={label} aria-pressed={!eraser && color === hex}
+                className={`${practiceButton} min-w-[44px] aria-pressed:ring-2 aria-pressed:ring-sky-600`}
+                onClick={() => { setColor(hex); setEraser(false); }}>
+                <span className="block h-5 w-5 rounded-full" style={{ background: hex }} />
+              </button>
+            ))}
+            <select aria-label="Épaisseur" className={practiceButton} value={width}
+              onChange={(event) => setWidth(Number(event.target.value))}>
+              <option value={3}>Fin</option><option value={6}>Moyen</option><option value={10}>Épais</option>
+            </select>
+        </DrawingOptions>
         <button type="button" className={`${practiceButton} aria-pressed:bg-sky-100`} aria-pressed={eraser}
-          onClick={() => setEraser(!eraser)}>{eraser ? 'Gomme active' : 'Gomme'}</button>
-        <button type="button" className={practiceButton} disabled={!strokeCount} onClick={() => {
+          onClick={() => setEraser(!eraser)}>Gomme</button>
+        <button type="button" aria-label="Annuler le dernier tracé" title="Annuler le dernier tracé"
+          className={`${practiceButton} min-w-[44px]`} disabled={!strokeCount} onClick={() => {
           strokes.current.pop();
           redraw();
           updateHistory();
-        }}>Annuler</button>
+        }}><Undo2 className="h-4 w-4" aria-hidden="true" /></button>
         <button type="button" className={practiceButton} disabled={!strokeCount} onClick={clear}>Effacer</button>
-      </div>
-      <div className={`relative mx-auto overflow-hidden rounded-2xl border border-slate-300 bg-white ${square
-        ? 'aspect-square w-full max-w-[min(320px,55dvh)]'
-        : 'min-h-[210px] flex items-center justify-center p-3'}`}>
-        {children}
-        <DrawingSurface ref={canvasRef} aria-label="Zone d’écriture" className="absolute inset-0 h-full w-full cursor-crosshair"
-          onPointerDown={(event) => {
-            const at = getCanvasCoordinates(event);
-            if (!at) return;
-            const points = [{ x: at.normX, y: at.normY }];
-            const stroke = { mode: eraser ? 'eraser' : 'pen', color, width: eraser ? Math.max(18, width * 2) : width, points } as const;
-            current.current = stroke;
-            draw(points, stroke);
-          }}
-          onPointerMove={(event) => {
-            const at = getCanvasCoordinates(event);
-            const stroke = current.current;
-            if (!at || !stroke) return;
-            const previous = stroke.points[stroke.points.length - 1];
-            const point = { x: at.normX, y: at.normY };
-            if (Math.hypot(point.x - previous.x, point.y - previous.y) < 0.2) return;
-            stroke.points.push(point);
-            draw([previous, point], stroke);
-          }}
-          onPointerEnd={() => {
-            if (!current.current) return;
-            strokes.current.push(current.current);
-            current.current = null;
-            updateHistory();
-          }}
-        />
-      </div>
-    </div>
+        {controls}
+      </ActivityFooter>
+    </>
   );
 }

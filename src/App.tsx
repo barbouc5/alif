@@ -370,6 +370,7 @@ const AppShell: React.FC = () => {
             </button>
           </div>
         </div>
+        <OfflineIndicator />
       </header>
 
       {/* Reward Notification Toast */}
@@ -580,8 +581,6 @@ const AppShell: React.FC = () => {
           onStartActivity={handleStartActivity}
         />
       )}
-
-      <OfflineIndicator />
 
       <AudioConfigModal
         isOpen={isAudioConfigOpen}

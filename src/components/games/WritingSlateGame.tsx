@@ -62,29 +62,48 @@ function WritingExercise({ item, config, difficulty, index, total, next, complet
   const textOnSlate = tracing && !trajectory && difficulty.showModel;
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-2 p-2 text-center">
-      <p className="text-sm font-semibold">{index + 1} / {total} · {instructions[config.exerciseType]}</p>
-      {(audio || audioError) && (
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          {audio && <button type="button" className={practiceButton} disabled={!progress.soundEnabled} onClick={() => {
-            const request = ++audioRequest.current;
-            setAudioError(false);
-            void playAudioFileUrl(audio, {
-              onEnd: () => { if (request === audioRequest.current) setHeard(true); },
-              onError: () => { if (request === audioRequest.current) setAudioError(true); },
-            }).catch(() => { if (request === audioRequest.current) setAudioError(true); });
-          }}><Volume2 className="mr-1 inline h-4 w-4" aria-hidden />{heard ? 'Réécouter' : 'Écouter'}</button>}
-          {dictation && !progress.soundEnabled && !heard && <p role="status">Active le son pour écouter la dictée.</p>}
-          {audioError && <p role="status">Impossible de lire cet audio.</p>}
-        </div>
-      )}
-      {gap && !compared && <PracticeText item={{ ...item, text: gap.beforeGap + ' □ ' + gap.afterGap }} />}
-      {showReference && <PracticeText item={item} />}
-      {textOnSlate && !compared && <p className="text-sm text-slate-600">Modèle à reproduire</p>}
-      <SlateCanvas onInkChange={setHasInk} square={item.contentType === 'letter' || Boolean(gap)}>
+    <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col px-1 pt-1 text-center">
+      <SlateCanvas onInkChange={setHasInk} square={item.contentType === 'letter' || Boolean(gap)}
+        prompt={
+          <>
+            <p className="text-sm font-semibold">{index + 1} / {total} · {instructions[config.exerciseType]}</p>
+            {dictation && !progress.soundEnabled && !heard && <p role="status">Active le son pour écouter la dictée.</p>}
+            {audioError && <p role="status">Impossible de lire cet audio.</p>}
+            {gap && !compared && <PracticeText compact item={{ ...item, text: gap.beforeGap + ' □ ' + gap.afterGap }} />}
+            {showReference && <PracticeText compact item={item} />}
+            {textOnSlate && !compared && <p className="text-sm text-slate-600">Modèle à reproduire</p>}
+          </>
+        }
+        controls={
+          <>
+            {audio && <button type="button" className={`${practiceButton} min-w-[44px]`}
+              aria-label={heard ? 'Réécouter' : 'Écouter'} disabled={!progress.soundEnabled} onClick={() => {
+              const request = ++audioRequest.current;
+              setAudioError(false);
+              void playAudioFileUrl(audio, {
+                onEnd: () => { if (request === audioRequest.current) setHeard(true); },
+                onError: () => { if (request === audioRequest.current) setAudioError(true); },
+              }).catch(() => { if (request === audioRequest.current) setAudioError(true); });
+            }}><Volume2 className="inline h-4 w-4 sm:mr-1" aria-hidden />
+              <span className="hidden sm:inline">{heard ? 'Réécouter' : 'Écouter'}</span>
+            </button>}
+            {compared ? (
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                <p role="status" className="text-xs">Compare avec le modèle.</p>
+                <button type="button" className={practiceButton} onClick={next}>{index + 1 < total ? 'Suivant' : 'Terminer'}</button>
+              </div>
+            ) : (
+              <div className="flex flex-wrap justify-center gap-2">
+                <button type="button" className={practiceButton} disabled={!hasInk || (dictation && !heard)}
+                  onClick={() => { complete(); setCompared(true); }}>{dictation || gap ? 'Révéler le modèle' : 'Comparer'}</button>
+                {dictation && audioError && !heard && <button type="button" className={practiceButton} onClick={next}>Passer</button>}
+              </div>
+            )}
+          </>
+        }>
         {textOnSlate && !compared && (
-          <div aria-hidden="true" className="pointer-events-none flex min-w-0 justify-center">
-            <PracticeText item={item} subdued />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center p-2">
+            <PracticeText item={item} onSlate />
           </div>
         )}
         {trajectory && !compared && (
@@ -99,18 +118,6 @@ function WritingExercise({ item, config, difficulty, index, total, next, complet
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[68%] border-t border-dashed border-slate-300" />
         )}
       </SlateCanvas>
-      {compared ? (
-        <div className="space-y-2">
-          <p role="status">Compare ton écriture avec le modèle.</p>
-          <button type="button" className={practiceButton} onClick={next}>{index + 1 < total ? 'Suivant' : 'Terminer'}</button>
-        </div>
-      ) : (
-        <div className="flex flex-wrap justify-center gap-2">
-          <button type="button" className={practiceButton} disabled={!hasInk || (dictation && !heard)}
-            onClick={() => { complete(); setCompared(true); }}>{dictation || gap ? 'Révéler le modèle' : 'Comparer'}</button>
-          {dictation && audioError && !heard && <button type="button" className={practiceButton} onClick={next}>Passer</button>}
-        </div>
-      )}
     </div>
   );
 }

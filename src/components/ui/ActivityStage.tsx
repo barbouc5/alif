@@ -8,8 +8,13 @@ interface ActivityStageProps {
   onBack?: () => void;
   backLabel?: string;
   actions?: React.ReactNode;
+  footer?: React.ReactNode;
   children: React.ReactNode;
   maxWidthClass?: string;
+}
+
+export function ActivityFooter({ children }: { children: React.ReactNode }) {
+  return <footer className="flex shrink-0 flex-wrap items-center justify-center gap-1 pt-1.5">{children}</footer>;
 }
 
 export const ActivityStage: React.FC<ActivityStageProps> = ({
@@ -18,6 +23,7 @@ export const ActivityStage: React.FC<ActivityStageProps> = ({
   onBack,
   backLabel = 'Retour',
   actions,
+  footer,
   children,
   maxWidthClass = 'max-w-6xl',
 }) => {
@@ -47,7 +53,7 @@ export const ActivityStage: React.FC<ActivityStageProps> = ({
             </button>
           )}
           <div className="min-w-0">
-            <h1 className="text-base sm:text-lg lg:text-xl font-bold text-[#0F172A] truncate leading-tight">
+            <h1 className="text-base sm:text-lg lg:text-xl font-bold text-[#0F172A] break-words leading-tight">
               {title}
             </h1>
             {subtitle && (
@@ -66,8 +72,8 @@ export const ActivityStage: React.FC<ActivityStageProps> = ({
         ) : actionButtons}
       </div>
 
-      {/* Maximized Central Work Area */}
-      <div className="flex-1 min-h-0 flex flex-col">{children}</div>
+      <div className="flex-1 min-h-0 min-w-0 flex flex-col overflow-y-auto overscroll-y-contain">{children}</div>
+      {footer && <ActivityFooter>{footer}</ActivityFooter>}
     </section>
   );
 };

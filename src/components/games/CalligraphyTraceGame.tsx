@@ -29,7 +29,8 @@ import { DrawingSurface } from '../ui/DrawingSurface';
 import { drawStrokeOnContext, getCanvasCoordinates } from '../ui/drawingInk';
 import { ActivityStage } from '../ui/ActivityStage';
 import { SlidingPanel } from '../ui/SlidingPanel';
-import { EdgePullHandle } from '../ui/EdgePullHandle';
+import { DrawingFrame } from '../ui/DrawingFrame';
+import { DrawingOptions } from '../ui/DrawingOptions';
 import { LetterPickerGrid } from '../ui/LetterPickerGrid';
 
 interface CalligraphyTraceGameProps {
@@ -370,181 +371,156 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
           </button>
         </>
       }
-    >
-      <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
-        {/* Interactive Canvas Slate */}
-        <div className="md:col-span-7 bg-white border border-[#E2E8F0] rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between min-h-0">
-          <div className="flex-1 min-h-0 flex items-center justify-center">
-            <div className="relative aspect-square w-[min(100%,calc(100dvh-235px))] md:w-[min(100%,calc(100dvh-210px))] max-w-[390px] rounded-2xl bg-[#F8FAFC] border-2 border-[#CBD5E1] overflow-hidden select-none touch-none">
-              <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-[#CBD5E1] pointer-events-none" />
-              <div className="absolute inset-y-0 left-1/2 border-l border-dashed border-[#E2E8F0] pointer-events-none" />
-
-              <div
-                className="absolute inset-0 flex items-center justify-center pointer-events-none select-none"
-                aria-hidden="true"
-              >
-                <span
-                  dir={activeLanguage.writingDirection}
-                  className={`${activeLanguage.typography.fontClass} text-[180px] sm:text-[220px] leading-none text-[#CBD5E1]/55`}
-                >
-                  {currentLetter.letter}
-                </span>
-              </div>
-
-              <svg
-                viewBox="0 0 100 100"
-                className="absolute inset-0 w-full h-full pointer-events-none"
-                aria-hidden="true"
-              >
-                {currentLetter.tracePoints.length > 1 && (
-                  <polyline
-                    fill="none"
-                    stroke="#94A3B8"
-                    strokeWidth="1.2"
-                    strokeDasharray="2 2"
-                    points={currentLetter.tracePoints.map((p) => `${p.x},${p.y}`).join(' ')}
-                  />
-                )}
-                {allTargets.map((pt, i) => {
-                  const isHit = hitWaypoints[i];
-                  const isStart = i === 0;
-                  return (
-                    <circle
-                      key={i}
-                      cx={pt.x}
-                      cy={pt.y}
-                      r={isStart ? 3.5 : 2.5}
-                      fill={isHit ? '#059669' : isStart ? '#D97706' : '#CBD5E1'}
-                      stroke="#FFFFFF"
-                      strokeWidth="0.9"
-                    />
-                  );
-                })}
-              </svg>
-
-              <DrawingSurface
-                ref={canvasRef}
-                width={600}
-                height={600}
-                onPointerDown={handlePointerDown}
-                onPointerMove={handlePointerMove}
-                onPointerEnd={handlePointerUp}
-                className="relative z-10 w-full h-full cursor-crosshair touch-none"
+      footer={
+        <>
+          <DrawingOptions>
+            {INK_COLORS.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setInkHex(c.hex)}
+                title={c.label}
+                aria-label={c.label}
+                aria-pressed={inkHex === c.hex}
+                className={`h-11 w-11 rounded-xl border-2 ${
+                  inkHex === c.hex ? 'border-[#0F172A]' : 'border-white'
+                }`}
+                style={{ backgroundColor: c.hex }}
               />
-            </div>
-          </div>
+            ))}
+          </DrawingOptions>
+          <button
+            type="button"
+            onClick={playDemoStroke}
+            disabled={isAnimatingDemo}
+            className="min-h-[44px] inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-xs font-bold transition-colors whitespace-nowrap"
+          >
+            <Play className="w-4 h-4 text-[#D97706]" />
+            <span>Modèle</span>
+          </button>
+          <button
+            type="button"
+            onClick={clearSlate}
+            className="min-h-[44px] inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-xs font-bold transition-colors whitespace-nowrap"
+          >
+            <Eraser className="w-4 h-4" />
+            <span>Effacer</span>
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              speakArabicText(currentLetter.arabicName, {
+                enabled: progress.soundEnabled,
+                style: 'letter',
+              })
+            }
+            className="min-h-[44px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold active:scale-[0.98]"
+          >
+            <Volume2 className="w-4 h-4" />
+            Écouter
+          </button>
+        </>
+      }
+    >
+      <div className="flex flex-1 flex-col gap-2">
+        {/* Interactive Canvas Slate */}
+        <div className="flex flex-1 flex-col rounded-3xl border border-[#E2E8F0] bg-white p-2.5 sm:p-4">
+          <DrawingFrame className="rounded-2xl border-2 border-[#CBD5E1] bg-[#F8FAFC]">
+            <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-[#CBD5E1] pointer-events-none" />
+            <div className="absolute inset-y-0 left-1/2 border-l border-dashed border-[#E2E8F0] pointer-events-none" />
 
-          {/* Slate Toolbar */}
-          <div className="shrink-0 flex items-center justify-between gap-2 pt-2.5 mt-2 border-t border-[#E2E8F0]">
-            <div className="flex items-center gap-2">
-              {INK_COLORS.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => setInkHex(c.hex)}
-                  title={c.label}
-                  aria-label={c.label}
-                  className={`w-10 h-10 rounded-xl border-2 transition-transform ${
-                    inkHex === c.hex ? 'border-[#0F172A] scale-110' : 'border-white'
-                  }`}
-                  style={{ backgroundColor: c.hex }}
+            <div
+              className="absolute inset-0 flex items-center justify-center pointer-events-none select-none"
+              aria-hidden="true"
+            >
+              <span
+                dir={activeLanguage.writingDirection}
+                className={`${activeLanguage.typography.fontClass} text-[56cqw] leading-none text-[#CBD5E1]/55`}
+              >
+                {currentLetter.letter}
+              </span>
+            </div>
+
+            <svg
+              viewBox="0 0 100 100"
+              className="absolute inset-0 w-full h-full pointer-events-none"
+              aria-hidden="true"
+            >
+              {currentLetter.tracePoints.length > 1 && (
+                <polyline
+                  fill="none"
+                  stroke="#94A3B8"
+                  strokeWidth="1.2"
+                  strokeDasharray="2 2"
+                  points={currentLetter.tracePoints.map((p) => `${p.x},${p.y}`).join(' ')}
                 />
-              ))}
-            </div>
+              )}
+              {allTargets.map((pt, i) => {
+                const isHit = hitWaypoints[i];
+                const isStart = i === 0;
+                return (
+                  <circle
+                    key={i}
+                    cx={pt.x}
+                    cy={pt.y}
+                    r={isStart ? 3.5 : 2.5}
+                    fill={isHit ? '#059669' : isStart ? '#D97706' : '#CBD5E1'}
+                    stroke="#FFFFFF"
+                    strokeWidth="0.9"
+                  />
+                );
+              })}
+            </svg>
 
-            <div className="flex items-center gap-2">
+            <DrawingSurface
+              ref={canvasRef}
+              aria-label="Zone de tracé"
+              width={600}
+              height={600}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerEnd={handlePointerUp}
+              className="absolute inset-0 h-full w-full cursor-crosshair"
+            />
+          </DrawingFrame>
+        </div>
+
+        {completed ? (
+          <div className="p-3 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] space-y-2.5">
+            <div className="flex items-center gap-2 text-[#065F46] font-bold text-xs sm:text-sm">
+              <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0" />
+              <span>Bravo ! +{config.rewardStars} étoiles gagnées.</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={playDemoStroke}
-                disabled={isAnimatingDemo}
-                className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-xs font-bold transition-colors whitespace-nowrap"
+                onClick={() => setLetterIdx((i) => (i + 1) % letters.length)}
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap"
               >
-                <Play className="w-4 h-4 text-[#D97706]" />
-                <span>Modèle</span>
+                Suivante
               </button>
               <button
                 type="button"
                 onClick={clearSlate}
-                className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-xs font-bold transition-colors whitespace-nowrap"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-white border border-[#A7F3D0] text-[#065F46] text-xs sm:text-sm font-bold hover:bg-[#F0FDF4] transition-colors whitespace-nowrap"
               >
-                <Eraser className="w-4 h-4" />
-                <span>Effacer</span>
+                Recommencer
               </button>
             </div>
           </div>
-        </div>
-
-        {/* Right Info & Feedback Card */}
-        <div className="md:col-span-5 bg-white border border-[#E2E8F0] rounded-3xl p-3.5 sm:p-5 flex flex-col justify-between gap-3">
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-xs font-semibold text-[#64748B]">
-                  Son [{currentLetter.phonetic}]
-                </p>
-                <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A] truncate">
-                  {currentLetter.nameFr}
-                </h2>
-              </div>
-
-              <button
-                type="button"
-                onClick={() =>
-                  speakArabicText(currentLetter.arabicName, {
-                    enabled: progress.soundEnabled,
-                    style: 'letter',
-                  })
-                }
-                className="min-h-[48px] inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 active:scale-[0.98]"
-              >
-                <Volume2 className="w-5 h-5" />
-                Écouter
-              </button>
-            </div>
-
-            <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
-              {currentLetter.tipFr}
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            <div>
-              <div className="flex items-center justify-between text-xs font-bold text-[#334155] mb-1.5 tabular-nums">
-                <span>Tracé guidé</span>
-                <span>{percentDone}%</span>
-              </div>
-              <div className="w-full h-3 bg-[#E2E8F0] rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-[#059669] transition-transform duration-150 origin-left"
-                  style={{ transform: `scaleX(${percentDone / 100})` }}
-                />
-              </div>
-            </div>
-
-            {completed ? (
-              <div className="p-3 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] space-y-2.5">
-                <div className="flex items-center gap-2 text-[#065F46] font-bold text-xs sm:text-sm">
-                  <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0" />
-                  <span>Bravo ! +{config.rewardStars} étoiles gagnées.</span>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setLetterIdx((i) => (i + 1) % letters.length)}
-                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap"
-                  >
-                    Suivante
-                  </button>
-                  <button
-                    type="button"
-                    onClick={clearSlate}
-                    className="min-h-[44px] px-4 py-2 rounded-xl bg-white border border-[#A7F3D0] text-[#065F46] text-xs sm:text-sm font-bold hover:bg-[#F0FDF4] transition-colors whitespace-nowrap"
-                  >
-                    Recommencer
-                  </button>
-                </div>
-              </div>
-            ) : (
+        ) : (
+          <details className="shrink-0 rounded-2xl border border-[#E2E8F0] bg-white px-3">
+            <summary className="min-h-[44px] cursor-pointer py-3 text-xs font-bold text-[#334155]">
+              Tracé guidé · {percentDone}% · Aide
+              <span role="progressbar" aria-label="Tracé guidé" aria-valuenow={percentDone}
+                className="ml-2 inline-block h-1 w-16 overflow-hidden rounded-full bg-[#E2E8F0] align-middle">
+                <span className="block h-full origin-left bg-[#059669] transition-transform duration-150"
+                  style={{ transform: `scaleX(${percentDone / 100})` }} />
+              </span>
+            </summary>
+            <div className="space-y-2 pb-3 text-xs text-[#475569]">
+              <p className="font-semibold">{currentLetter.nameFr} · Son [{currentLetter.phonetic}]</p>
+              <p>{currentLetter.tipFr}</p>
               <button
                 type="button"
                 onClick={() =>
@@ -558,18 +534,10 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
                 </span>
                 <Volume2 className="w-4 h-4 text-[#D97706] shrink-0" />
               </button>
-            )}
-          </div>
-        </div>
+            </div>
+          </details>
+        )}
       </div>
-
-      <EdgePullHandle
-        isVisible={!isPickerOpen}
-        onOpen={() => setIsPickerOpen(true)}
-        label={`${letters.length} lettres`}
-        badgeGlyph={currentLetter.letter}
-        side="right"
-      />
 
       <SlidingPanel
         isOpen={isPickerOpen}

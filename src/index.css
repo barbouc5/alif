@@ -41,20 +41,6 @@
   font-feature-settings: "kern" 1, "liga" 1;
 }
 
-.a4-sheet-frame {
-  width: 100%;
-  aspect-ratio: 210 / 297;
-  max-width: min(680px, max(230px, calc((100vh - 132px) * 210 / 297)));
-  max-width: min(680px, max(230px, calc((100dvh - 132px) * 210 / 297)));
-}
-
-@media (max-width: 767px) {
-  .a4-sheet-frame {
-    max-width: min(560px, max(220px, calc((100vh - 186px) * 210 / 297)));
-    max-width: min(560px, max(220px, calc((100dvh - 186px) * 210 / 297)));
-  }
-}
-
 @keyframes treasure-wiggle {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-6px); }

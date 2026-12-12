@@ -47,7 +47,8 @@ export function PracticeActivity({ activityId, toolId, initialDifficultyId, onBa
           {waitsForAudio && !resourcesReady ? 'Chargement des audios…' : 'Cet exercice est indisponible.'}
         </p>
       ) : (
-        <div key={difficulty.id + ':' + difficulty.items.slice(0, difficulty.questionsPerSession).map((item) => item.id).join(',')} className="min-h-0 flex-1 overflow-y-auto">
+        <div key={difficulty.id + ':' + difficulty.items.slice(0, difficulty.questionsPerSession).map((item) => item.id).join(',')}
+          className={toolId === 'writing-slate' ? 'flex min-h-0 flex-1 flex-col' : 'min-h-0 flex-1 overflow-y-auto'}>
           {children(config, difficulty)}
         </div>
       )}
@@ -55,13 +56,19 @@ export function PracticeActivity({ activityId, toolId, initialDifficultyId, onBa
   );
 }
 
-export function PracticeText({ item, subdued = false }: { item: PedagogicalResource; subdued?: boolean }) {
+export function PracticeText({ item, compact = false, onSlate = false }: {
+  item: PedagogicalResource;
+  compact?: boolean;
+  onSlate?: boolean;
+}) {
   const { activeLanguage } = useCurriculum();
-  const size = item.contentType === 'sentence' ? 'text-4xl sm:text-5xl' :
-    item.contentType === 'word' ? 'text-5xl sm:text-7xl' : 'text-7xl sm:text-8xl';
+  const size = onSlate ? 'text-[clamp(1rem,10cqw,3rem)]' :
+    item.contentType === 'sentence' ? (compact ? 'text-2xl sm:text-4xl' : 'text-4xl sm:text-5xl') :
+    item.contentType === 'word' ? (compact ? 'text-3xl sm:text-5xl' : 'text-5xl sm:text-7xl') :
+    compact ? 'text-4xl sm:text-7xl' : 'text-7xl sm:text-8xl';
   return (
     <div lang={activeLanguage.bcp47} dir={activeLanguage.writingDirection}
-      className={`${activeLanguage.typography.fontClass} ${size} ${subdued ? 'text-slate-500/70' : 'text-slate-900'} leading-[1.6] text-center break-words`}>
+      className={`${activeLanguage.typography.fontClass} ${size} ${onSlate ? 'text-slate-500/70' : 'text-slate-900'} ${compact || onSlate ? 'leading-normal' : 'leading-[1.6]'} text-center [overflow-wrap:anywhere]`}>
       {item.text}
     </div>
   );

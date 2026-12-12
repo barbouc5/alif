@@ -954,7 +954,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
             </div>
 
             {/* Letter Tile Bank */}
-            <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-2">
+            <div className="flex flex-[1_0_auto] flex-col items-center justify-center gap-2">
               <p className="text-xs font-medium text-[#475569]">
                 Touche les lettres dans l’ordre :
               </p>

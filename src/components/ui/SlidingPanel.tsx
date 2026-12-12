@@ -147,6 +147,7 @@ export const SlidingPanel: React.FC<SlidingPanelProps> = ({
         aria-modal={isOpen}
         aria-label={title}
         aria-hidden={!isOpen}
+        inert={!isOpen}
         className={`fixed z-50 bg-white border-[#CBD5E1] shadow-2xl flex flex-col transition-transform duration-200 ease-out ${positionClasses} ${transformClasses}`}
       >
         {/* Drag / Swipe Header */}

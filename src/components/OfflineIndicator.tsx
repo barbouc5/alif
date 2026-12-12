@@ -30,10 +30,10 @@ export const OfflineIndicator: React.FC = () => {
   return (
     <div
       role="status"
-      className="fixed bottom-3 left-3 sm:bottom-5 sm:left-5 z-40 max-w-[calc(100vw-24px)] flex items-center gap-2 rounded-xl bg-[#92400E] px-3 py-2 text-xs font-semibold text-white shadow-lg"
+      className="flex items-center justify-center gap-2 bg-[#FFFBEB] px-2 py-1 text-xs font-semibold text-[#92400E]"
     >
       <WifiOff className="w-4 h-4 shrink-0" />
-      <span className="truncate">Mode hors ligne — Jeu disponible sans internet</span>
+      <span>Mode hors ligne — Jeu disponible sans internet</span>
     </div>
   );
 };

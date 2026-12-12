@@ -51,7 +51,8 @@ import { DrawingSurface } from '../ui/DrawingSurface';
 import { drawStrokeOnContext, getCanvasCoordinates } from '../ui/drawingInk';
 import { ActivityStage } from '../ui/ActivityStage';
 import { SlidingPanel } from '../ui/SlidingPanel';
-import { EdgePullHandle } from '../ui/EdgePullHandle';
+import { DrawingFrame } from '../ui/DrawingFrame';
+import { DrawingOptions } from '../ui/DrawingOptions';
 import { LetterPickerGrid } from '../ui/LetterPickerGrid';
 
 type DrawerTab = 'mission' | 'letters';
@@ -705,7 +706,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
     );
   }
 
-  const baseSubtitle = `${activeLetter.nameFr} (${selectedIndex + 1}/${letters.length}) · Réussis : ${wordsSolvedCount}`;
+  const baseSubtitle = `${activeLetter.nameFr} (${selectedIndex + 1}/${letters.length}) · Réussis : ${wordsSolvedCount}${showGuide ? ` · ${percentDone}%` : ''}`;
   const stageSubtitle = config.descriptionFr
     ? `${config.descriptionFr} · ${baseSubtitle}`
     : baseSubtitle;
@@ -737,17 +738,81 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
           </button>
         </>
       }
+      footer={
+        <>
+          <DrawingOptions>
+            {INK_COLORS.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setInkHex(c.hex)}
+                title={c.label}
+                aria-label={c.label}
+                aria-pressed={inkHex === c.hex}
+                className={`h-11 w-11 rounded-xl border-2 ${
+                  inkHex === c.hex ? 'border-[#0F172A]' : 'border-white'
+                }`}
+                style={{ backgroundColor: c.hex }}
+              />
+            ))}
+          </DrawingOptions>
+          <button
+            type="button"
+            onClick={() => setShowGuide((g) => !g)}
+            aria-label={showGuide ? 'Masquer le modèle' : 'Afficher le modèle'}
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 px-2 py-2 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] hover:bg-[#EEF2F6] text-[#0F172A] text-xs font-bold transition-colors whitespace-nowrap"
+          >
+            {showGuide ? (
+              <EyeOff className="w-4 h-4 text-[#475569]" />
+            ) : (
+              <Eye className="w-4 h-4 text-[#0284C7]" />
+            )}
+            <span className="hidden sm:inline">Guide</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={playDemoStroke}
+            aria-label="Montrer le tracé"
+            disabled={isAnimatingDemo}
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 px-2 py-2 rounded-xl bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-xs font-bold transition-colors whitespace-nowrap"
+          >
+            <Play className="w-4 h-4 text-[#D97706]" />
+            <span className="hidden sm:inline">Tracé</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={clearSlate}
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 px-1.5 py-2 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-xs font-bold transition-colors whitespace-nowrap"
+          >
+            <Eraser className="w-4 h-4" />
+            <span>Effacer</span>
+          </button>
+
+          {!completed && (
+            <button
+              type="button"
+              onClick={handleManualValidate}
+              className="min-h-[44px] inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold transition-colors whitespace-nowrap"
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              <span>Valider</span>
+            </button>
+          )}
+        </>
+      }
     >
-      <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+      <div className="flex-1 grid grid-cols-1 grid-rows-[auto_minmax(min-content,1fr)] items-stretch gap-2 md:grid-cols-12 md:grid-rows-[minmax(min-content,1fr)]">
         {/* Word Prompt + Missing Letter Card (Right on md+, Top compact on portrait) */}
-        <div className="md:col-span-5 md:order-2 bg-white border border-[#E2E8F0] rounded-3xl p-3 sm:p-4 flex flex-col justify-between gap-2.5 min-h-0">
+        <div className="md:col-span-5 md:order-2 bg-white border border-[#E2E8F0] rounded-3xl p-2 sm:p-4 flex flex-col justify-between gap-1.5 sm:gap-2.5 min-h-0">
           {/* Word + Audio + Swap Word */}
-          <div className="flex items-center justify-between gap-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-2.5">
+          <div className="flex items-center justify-between gap-1.5 rounded-2xl">
             <div className="flex items-center gap-2.5 min-w-0">
               <WordVisual
                 visual={currentWord.visual}
                 customOutline={currentWord.customOutline}
-                className="w-11 h-11 sm:w-13 sm:h-13 shrink-0"
+                className="h-10 w-10 shrink-0 sm:h-13 sm:w-13"
               />
               <div className="min-w-0">
                 <p className="text-[11px] font-medium text-[#64748B] truncate">
@@ -810,18 +875,18 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
           {/* Target-Language Writing-Direction Missing-Letter Word Display */}
           <div
             dir={writingDir}
-            className={`rounded-2xl border-2 px-3 py-3 sm:py-4 flex items-center justify-center gap-2 flex-wrap transition-colors ${
+            className={`rounded-2xl border-2 px-2 py-0.5 sm:py-3 flex items-center justify-center gap-2 flex-wrap transition-colors ${
               completed ? 'bg-[#ECFDF5] border-[#059669]' : 'bg-[#F8FAFC] border-[#CBD5E1]'
             }`}
           >
             {missingGap.beforeGap && (
-              <span className={`${fontClass} text-3xl sm:text-4xl font-bold text-[#0F172A] leading-normal`}>
+              <span className={`${fontClass} text-2xl sm:text-4xl font-bold text-[#0F172A] leading-normal`}>
                 {missingGap.beforeGap}
               </span>
             )}
 
             <span
-              className={`min-w-[52px] h-12 sm:h-14 px-2.5 rounded-xl border-2 flex items-center justify-center ${fontClass} text-3xl sm:text-4xl font-bold transition-colors ${
+              className={`min-w-[44px] h-10 sm:h-14 px-2.5 rounded-xl border-2 flex items-center justify-center ${fontClass} text-3xl sm:text-4xl font-bold transition-colors ${
                 completed
                   ? 'bg-white border-[#059669] text-[#059669]'
                   : 'bg-[#E0F2FE]/70 border-dashed border-[#0284C7] text-[#0284C7]'
@@ -836,7 +901,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
             </span>
 
             {missingGap.afterGap && (
-              <span className={`${fontClass} text-3xl sm:text-4xl font-bold text-[#0F172A] leading-normal`}>
+              <span className={`${fontClass} text-2xl sm:text-4xl font-bold text-[#0F172A] leading-normal`}>
                 {missingGap.afterGap}
               </span>
             )}
@@ -876,164 +941,81 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
             <p className="text-xs font-bold text-[#D97706] bg-[#FFFBEB] border border-[#FDE68A] rounded-xl px-3 py-2 text-center">
               {feedbackHint}
             </p>
-          ) : (
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-bold text-[#334155] tabular-nums">
-                <span>Lettre à dessiner : {activeLetter.nameFr}</span>
-                {showGuide && <span>{percentDone}%</span>}
-              </div>
-              {showGuide && (
-                <div className="w-full h-2.5 bg-[#E2E8F0] rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-[#059669] transition-transform duration-150 origin-left"
-                    style={{ transform: `scaleX(${percentDone / 100})` }}
-                  />
-                </div>
-              )}
+          ) : showGuide && (
+            <div role="progressbar" aria-label="Tracé guidé" aria-valuenow={percentDone}
+              className="h-1 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
+              <div className="h-full origin-left bg-[#059669] transition-transform duration-150"
+                style={{ transform: `scaleX(${percentDone / 100})` }} />
             </div>
           )}
         </div>
 
         {/* Interactive Handwriting Slate */}
         <div className="md:col-span-7 md:order-1 bg-white border border-[#E2E8F0] rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between min-h-0">
-          <div className="flex-1 min-h-0 flex items-center justify-center">
-            <div className="relative aspect-square w-[min(100%,calc(100dvh-390px))] md:w-[min(100%,calc(100dvh-215px))] max-w-[380px] min-w-[200px] rounded-2xl bg-[#F8FAFC] border-2 border-[#CBD5E1] overflow-hidden select-none touch-none">
-              <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-[#CBD5E1] pointer-events-none" />
-              <div className="absolute inset-y-0 left-1/2 border-l border-dashed border-[#E2E8F0] pointer-events-none" />
+          <DrawingFrame className="rounded-2xl border-2 border-[#CBD5E1] bg-[#F8FAFC]">
+            <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-[#CBD5E1] pointer-events-none" />
+            <div className="absolute inset-y-0 left-1/2 border-l border-dashed border-[#E2E8F0] pointer-events-none" />
 
-              {showGuide && (
-                <>
-                  <div
-                    className="absolute inset-0 flex items-center justify-center pointer-events-none select-none"
-                    aria-hidden="true"
-                  >
-                    <span
-                      dir={writingDir}
-                      className={`${fontClass} text-[160px] sm:text-[210px] leading-none text-[#CBD5E1]/55`}
-                    >
-                      {activeLetter.letter}
-                    </span>
-                  </div>
-
-                  <svg
-                    viewBox="0 0 100 100"
-                    className="absolute inset-0 w-full h-full pointer-events-none"
-                    aria-hidden="true"
-                  >
-                    {activeLetter.tracePoints.length > 1 && (
-                      <polyline
-                        fill="none"
-                        stroke="#94A3B8"
-                        strokeWidth="1.2"
-                        strokeDasharray="2 2"
-                        points={activeLetter.tracePoints.map((p) => `${p.x},${p.y}`).join(' ')}
-                      />
-                    )}
-                    {allTargets.map((pt, i) => {
-                      const isHit = hitWaypoints[i];
-                      const isStart = i === 0;
-                      return (
-                        <circle
-                          key={i}
-                          cx={pt.x}
-                          cy={pt.y}
-                          r={isStart ? 3.5 : 2.5}
-                          fill={isHit ? '#059669' : isStart ? '#D97706' : '#CBD5E1'}
-                          stroke="#FFFFFF"
-                          strokeWidth="0.9"
-                        />
-                      );
-                    })}
-                  </svg>
-                </>
-              )}
-
-              <DrawingSurface
-                ref={canvasRef}
-                width={600}
-                height={600}
-                onPointerDown={handlePointerDown}
-                onPointerMove={handlePointerMove}
-                onPointerEnd={handlePointerUp}
-                className="relative z-10 w-full h-full cursor-crosshair touch-none"
-              />
-            </div>
-          </div>
-
-          {/* Slate Toolbar */}
-          <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 pt-2.5 mt-2 border-t border-[#E2E8F0]">
-            <div className="flex items-center gap-1.5">
-              {INK_COLORS.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => setInkHex(c.hex)}
-                  title={c.label}
-                  aria-label={c.label}
-                  className={`w-10 h-10 rounded-xl border-2 transition-transform ${
-                    inkHex === c.hex ? 'border-[#0F172A] scale-110' : 'border-white'
-                  }`}
-                  style={{ backgroundColor: c.hex }}
-                />
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setShowGuide((g) => !g)}
-                aria-label={showGuide ? 'Masquer le modèle' : 'Afficher le modèle'}
-                className="min-h-[44px] inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] hover:bg-[#EEF2F6] text-[#0F172A] text-xs font-bold transition-colors whitespace-nowrap"
-              >
-                {showGuide ? (
-                  <EyeOff className="w-4 h-4 text-[#475569]" />
-                ) : (
-                  <Eye className="w-4 h-4 text-[#0284C7]" />
-                )}
-                <span className="hidden sm:inline">Guide</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={playDemoStroke}
-                disabled={isAnimatingDemo}
-                className="min-h-[44px] inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-xs font-bold transition-colors whitespace-nowrap"
-              >
-                <Play className="w-4 h-4 text-[#D97706]" />
-                <span className="hidden sm:inline">Tracé</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={clearSlate}
-                className="min-h-[44px] inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-xs font-bold transition-colors whitespace-nowrap"
-              >
-                <Eraser className="w-4 h-4" />
-                <span>Effacer</span>
-              </button>
-
-              {!completed && (
-                <button
-                  type="button"
-                  onClick={handleManualValidate}
-                  className="min-h-[44px] inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold transition-colors whitespace-nowrap"
+            {showGuide && (
+              <>
+                <div
+                  className="absolute inset-0 flex items-center justify-center pointer-events-none select-none"
+                  aria-hidden="true"
                 >
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Valider</span>
-                </button>
-              )}
-            </div>
-          </div>
+                  <span
+                    dir={writingDir}
+                    className={`${fontClass} text-[56cqw] leading-none text-[#CBD5E1]/55`}
+                  >
+                    {activeLetter.letter}
+                  </span>
+                </div>
+
+                <svg
+                  viewBox="0 0 100 100"
+                  className="absolute inset-0 w-full h-full pointer-events-none"
+                  aria-hidden="true"
+                >
+                  {activeLetter.tracePoints.length > 1 && (
+                    <polyline
+                      fill="none"
+                      stroke="#94A3B8"
+                      strokeWidth="1.2"
+                      strokeDasharray="2 2"
+                      points={activeLetter.tracePoints.map((p) => `${p.x},${p.y}`).join(' ')}
+                    />
+                  )}
+                  {allTargets.map((pt, i) => {
+                    const isHit = hitWaypoints[i];
+                    const isStart = i === 0;
+                    return (
+                      <circle
+                        key={i}
+                        cx={pt.x}
+                        cy={pt.y}
+                        r={isStart ? 3.5 : 2.5}
+                        fill={isHit ? '#059669' : isStart ? '#D97706' : '#CBD5E1'}
+                        stroke="#FFFFFF"
+                        strokeWidth="0.9"
+                      />
+                    );
+                  })}
+                </svg>
+              </>
+            )}
+
+            <DrawingSurface
+              ref={canvasRef}
+              aria-label={`Zone de tracé · ${activeLetter.nameFr}`}
+              width={600}
+              height={600}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerEnd={handlePointerUp}
+              className="absolute inset-0 h-full w-full cursor-crosshair"
+            />
+          </DrawingFrame>
         </div>
       </div>
-
-      <EdgePullHandle
-        isVisible={!isDrawerOpen}
-        onOpen={() => openPanel('letters')}
-        label="Aide & Lettres"
-        badgeGlyph={activeLetter.letter}
-        side="right"
-      />
 
       <SlidingPanel
         isOpen={isDrawerOpen}

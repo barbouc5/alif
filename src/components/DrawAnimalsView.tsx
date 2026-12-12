@@ -54,7 +54,7 @@ import { WordVisual } from './WordVisual';
 import { DrawingSurface } from './ui/DrawingSurface';
 import { drawStrokeOnContext, getCanvasCoordinates, type DrawingStroke } from './ui/drawingInk';
 import { ActivityStage } from './ui/ActivityStage';
-import { EdgePullHandle } from './ui/EdgePullHandle';
+import { DrawingFrame } from './ui/DrawingFrame';
 import { LetterPickerGrid } from './ui/LetterPickerGrid';
 import { SlidingPanel } from './ui/SlidingPanel';
 
@@ -224,7 +224,6 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
   const [isRefreshingSuggestion, setIsRefreshingSuggestion] = useState(false);
 
   const [openPanel, setOpenPanel] = useState<DrawerPanelId | null>(null);
-  const [lastPanel, setLastPanel] = useState<DrawerPanelId>('tools');
 
   const [toolMode, setToolMode] = useState<'pen' | 'eraser'>('pen');
   const [activeColor, setActiveColor] = useState<string>(COLOR_PALETTE[1].hex);
@@ -355,7 +354,6 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
   }, [audioConfig.mode, localWordsForLetter]);
 
   const togglePanel = (panel: DrawerPanelId) => {
-    setLastPanel(panel);
     setOpenPanel((prev) => (prev === panel ? null : panel));
   };
 
@@ -706,6 +704,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
           <button
             type="button"
             onClick={() => togglePanel('animal')}
+            aria-label="Mot et dessin"
             aria-expanded={openPanel === 'animal'}
             className="min-h-[44px] px-2.5 sm:px-3 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
@@ -716,6 +715,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
           <button
             type="button"
             onClick={() => togglePanel('letters')}
+            aria-label="Choisir une lettre"
             aria-expanded={openPanel === 'letters'}
             className="min-h-[44px] px-2.5 sm:px-3 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
@@ -726,16 +726,6 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
             >
               {selectedLetter.letter}
             </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleUndo}
-            disabled={strokes.length === 0}
-            aria-label="Annuler le dernier tracé"
-            className="min-w-[44px] min-h-[44px] rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F1F5F9] disabled:opacity-40 text-[#0F172A] inline-flex items-center justify-center"
-          >
-            <Undo2 className="w-4 h-4" />
           </button>
 
           <button
@@ -781,10 +771,51 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
           </button>
         </>
       }
+      footer={
+        <>
+          <button
+            type="button"
+            onClick={handleUndo}
+            disabled={strokes.length === 0}
+            className="min-h-[44px] px-2.5 rounded-xl border border-[#CBD5E1] bg-white disabled:opacity-45 inline-flex items-center justify-center gap-2 text-xs font-bold text-[#0F172A]"
+          >
+            <Undo2 className="w-4 h-4" />
+            Annuler
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              playSoundEffect('pop', progress.soundEnabled);
+              handleClearSheet();
+            }}
+            disabled={strokes.length === 0}
+            className="min-h-[44px] px-2.5 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#FEF2F2] hover:text-[#B91C1C] disabled:opacity-45 inline-flex items-center justify-center gap-2 text-xs font-bold text-[#0F172A]"
+          >
+            <Trash2 className="w-4 h-4" />
+            Effacer
+          </button>
+          {finishedRewarded ? (
+            <span role="status" className="inline-flex min-h-[44px] items-center gap-1 rounded-xl bg-[#ECFDF5] px-2.5 text-xs font-bold text-[#065F46]">
+              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Bravo ! +{config.rewardStars} étoiles.
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={handleFinishDrawing}
+              disabled={strokes.length === 0}
+              className="min-h-[44px] px-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] disabled:opacity-45 text-white text-xs font-bold inline-flex items-center justify-center gap-2"
+            >
+              <Star className="w-4 h-4 fill-white" />
+              J’ai fini ! (+{config.rewardStars} ★)
+            </button>
+          )}
+        </>
+      }
     >
       {/* Maximized Virtual A4 Sheet Workspace */}
-      <div className="flex-1 min-h-0 bg-[#E2E8F0]/65 px-2 py-2 rounded-2xl sm:rounded-3xl border border-[#CBD5E1] flex items-center justify-center overflow-hidden">
-        <div className="a4-sheet-frame relative mx-auto bg-white rounded-xl border border-[#CBD5E1] shadow-sm overflow-hidden select-none touch-none">
+      <div className="flex-1 min-h-0 bg-[#E2E8F0]/65 px-2 py-2 rounded-2xl sm:rounded-3xl border border-[#CBD5E1] flex flex-col">
+        <DrawingFrame format="paper" className="rounded-xl border border-[#CBD5E1] bg-white shadow-sm">
           <div className="absolute top-2 inset-x-3 z-0 flex items-center justify-between gap-2 pointer-events-none">
             <span className="text-xs sm:text-sm font-bold text-[#475569] truncate">
               {currentSuggestion.french}
@@ -856,23 +887,16 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
             ref={canvasRef}
             width={CANVAS_WIDTH}
             height={CANVAS_HEIGHT}
+            aria-label="Zone de dessin"
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerEnd={handlePointerUp}
-            className={`relative z-10 w-full h-full touch-none ${
+            className={`absolute inset-0 h-full w-full ${
               toolMode === 'eraser' ? 'cursor-cell' : 'cursor-crosshair'
             }`}
           />
-        </div>
+        </DrawingFrame>
       </div>
-
-      <EdgePullHandle
-        isVisible={openPanel === null}
-        onOpen={() => setOpenPanel(lastPanel)}
-        label="Outils & Lettres"
-        badgeGlyph={selectedLetter.letter}
-        ariaLabel="Déployer les outils et lettres"
-      />
 
       <SlidingPanel
         isOpen={openPanel !== null}
@@ -895,7 +919,6 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => {
-                  setLastPanel(tab.id);
                   setOpenPanel(tab.id);
                 }}
                 className={`min-h-[42px] px-2 rounded-lg text-xs font-bold transition-colors truncate ${
@@ -1028,27 +1051,6 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
                 >
                   <Eraser className="w-4 h-4" />
                   Gomme
-                </button>
-                <button
-                  type="button"
-                  onClick={handleUndo}
-                  disabled={strokes.length === 0}
-                  className="min-h-[46px] px-3 rounded-xl border border-[#CBD5E1] bg-white disabled:opacity-45 inline-flex items-center justify-center gap-2 text-sm font-bold text-[#0F172A]"
-                >
-                  <Undo2 className="w-4 h-4" />
-                  Annuler
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    playSoundEffect('pop', progress.soundEnabled);
-                    handleClearSheet();
-                  }}
-                  disabled={strokes.length === 0}
-                  className="min-h-[46px] px-3 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#FEF2F2] hover:text-[#B91C1C] disabled:opacity-45 inline-flex items-center justify-center gap-2 text-sm font-bold text-[#0F172A]"
-                >
-                  <Trash2 className="w-4 h-4" />
-                  Effacer
                 </button>
               </div>
 

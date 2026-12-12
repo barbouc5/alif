@@ -43,7 +43,6 @@ import {
 } from '../utils/soundEngine';
 import { ActivityStage } from './ui/ActivityStage';
 import { PedagogicalSubnavContext } from './ui/PedagogicalSubnav';
-import { EdgePullHandle } from './ui/EdgePullHandle';
 import { SlidingPanel } from './ui/SlidingPanel';
 import { NumberPickerGrid } from './numbers/NumberPickerGrid';
 import {
@@ -880,10 +879,10 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
     >
       {/* Main Activity Container */}
       <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-3 sm:p-5 flex flex-col gap-3 overflow-hidden">
-        {/* 4 Pedagogical Mode Tabs (horizontally scrollable on small phones) */}
+        {/* Four modes share the available width. */}
         <nav
           aria-label="Modes d'apprentissage des nombres"
-          className="shrink-0 flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-1 border-b border-[#E2E8F0]"
+          className="shrink-0 flex flex-wrap items-center gap-1.5 pb-1 border-b border-[#E2E8F0]"
         >
           {MODE_TABS.map((tab) => {
             const Icon = tab.icon;
@@ -913,7 +912,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
           {/* ===================== MODE 1: APPRENDRE ===================== */}
           {mode === 'learn' && (
             <>
-              <div className="flex-1 flex flex-col items-center justify-center gap-3 sm:gap-4 py-1">
+              <div className="flex flex-[1_0_auto] flex-col items-center justify-center gap-3 sm:gap-4 py-1">
                 {/* Big Center Western Number + Vocalized Arabic Name */}
                 <button
                   type="button"
@@ -1285,23 +1284,6 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
       </div>
 
       {/* Reusable Sliding Number Picker Drawer (keeps small screens spacious in 0–20 mode) */}
-      {mode === 'learn' && (
-        <EdgePullHandle
-          isVisible={!isPickerOpen}
-          onOpen={() => setIsPickerOpen(true)}
-          label={activeDifficulty.rangeLabelFr}
-          icon={
-            <span
-              dir="ltr"
-              className="font-extrabold text-sm leading-none text-[#FDE68A] tabular-nums [unicode-bidi:isolate]"
-            >
-              {selectedItem.display}
-            </span>
-          }
-          ariaLabel="Ouvrir la grille des nombres"
-        />
-      )}
-
       <SlidingPanel
         isOpen={isPickerOpen}
         onClose={() => setIsPickerOpen(false)}
