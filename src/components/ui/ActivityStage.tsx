@@ -24,7 +24,7 @@ export const ActivityStage: React.FC<ActivityStageProps> = ({
   const subnav = useContext(PedagogicalSubnavContext);
   const actionButtons = actions && (
     <div className={subnav
-      ? 'flex min-w-0 max-w-[55%] shrink-0 items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0'
+      ? 'flex min-w-0 max-w-[calc(100%_-_6rem)] shrink-0 flex-wrap items-center justify-end gap-1.5'
       : 'flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0'}>
       {actions}
     </div>

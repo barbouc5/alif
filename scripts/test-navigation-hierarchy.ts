@@ -124,6 +124,8 @@ test('Ouverture directe, ordre du sous-menu multi-outils et sélection du parent
   const labels = ids.map((id) => raw1p.activities.find((activity) => activity.id === id)!.labelFr);
   assert.deepEqual(Array.from(html.matchAll(/<button[^>]* title="([^"]+)"/g), (match) => match[1]), labels);
   assert.ok(html.includes(`title="${labels[1]}" aria-current="page"`));
+  assert.match(html, /\bwhitespace-nowrap\b/);
+  assert.doesNotMatch(html, /\b(?:truncate|overflow-x-auto)\b/);
   assert.ok(!html.includes(raw1p.activities.find((activity) => activity.id === 'memory')!.labelFr));
   assert.equal(renderSubnav(direct, 'alphabet'), '');
   const partial = validateCurriculum({ ...doc, activities: doc.activities.map((activity) =>

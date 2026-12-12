@@ -4,8 +4,10 @@ import { X } from 'lucide-react';
 export type PanelPlacement = 'right' | 'left' | 'bottom' | 'top' | 'bottom-md-right' | 'bottom-md-left';
 
 interface SlidingPanelProps {
+  id?: string;
   isOpen: boolean;
   onClose: () => void;
+  returnFocus?: () => HTMLElement | null;
   title: string;
   subtitle?: string;
   placement?: PanelPlacement;
@@ -15,8 +17,10 @@ interface SlidingPanelProps {
 }
 
 export const SlidingPanel: React.FC<SlidingPanelProps> = ({
+  id,
   isOpen,
   onClose,
+  returnFocus,
   title,
   subtitle,
   placement = 'bottom-md-right',
@@ -24,6 +28,7 @@ export const SlidingPanel: React.FC<SlidingPanelProps> = ({
   headerExtra,
   children,
 }) => {
+  const panelRef = useRef<HTMLElement>(null);
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
@@ -36,6 +41,33 @@ export const SlidingPanel: React.FC<SlidingPanelProps> = ({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!isOpen || !returnFocus || !panel) return;
+
+    const getTabStops = () => Array.from(
+      panel.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, [tabindex]'),
+    ).filter((element) => element.tabIndex >= 0 && !element.matches(':disabled') && element.getClientRects().length > 0);
+
+    (getTabStops()[0] ?? panel).focus({ preventScroll: true });
+    const keepFocusInPanel = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab') return;
+      const stops = getTabStops();
+      const first = stops[0];
+      const last = stops.at(-1);
+      const end = event.shiftKey ? first : last;
+      if (document.activeElement === end || !panel.contains(document.activeElement) || !end) {
+        event.preventDefault();
+        ((event.shiftKey ? last : first) ?? panel).focus();
+      }
+    };
+    document.addEventListener('keydown', keepFocusInPanel);
+    return () => {
+      document.removeEventListener('keydown', keepFocusInPanel);
+      returnFocus()?.focus({ preventScroll: true });
+    };
+  }, [isOpen, returnFocus]);
 
   const handlePointerDown = (e: React.PointerEvent) => {
     swipeStartRef.current = { x: e.clientX, y: e.clientY };
@@ -108,6 +140,9 @@ export const SlidingPanel: React.FC<SlidingPanelProps> = ({
       )}
 
       <aside
+        id={id}
+        ref={panelRef}
+        tabIndex={returnFocus ? -1 : undefined}
         role="dialog"
         aria-modal={isOpen}
         aria-label={title}
