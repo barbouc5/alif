@@ -25,6 +25,23 @@ export interface PronunciationTargetUnit {
   readonly nameFr: string;
 }
 
+export const VOCAL_CRITERIA = {
+  letter: 'letter-identity',
+  syllable: 'syllable-vowel',
+  word: 'word-identity',
+  sentence: 'sentence-reading',
+} as const;
+
+export type VocalContentType = keyof typeof VOCAL_CRITERIA;
+export type VocalCriterion = typeof VOCAL_CRITERIA[VocalContentType];
+
+export interface VocalTarget {
+  readonly contentType: VocalContentType;
+  readonly text: string;
+  readonly letterName?: string;
+  readonly criterion: VocalCriterion;
+}
+
 /**
  * Minimal common linguistic processing contract containing strictly the operations
  * actually consumed by Alif's pedagogical services and activities.
@@ -61,6 +78,7 @@ export interface LinguisticAdapter {
     rawTranscript: string,
     targetUnit: PronunciationTargetUnit
   ) => PronunciationStatus;
+  readonly describeVocalTarget: (target: VocalTarget) => string;
 }
 
 export type LinguisticAdapterFailureReason =

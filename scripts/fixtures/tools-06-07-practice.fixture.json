@@ -29,7 +29,11 @@
         "dictee-mots",
         "completer-mots",
         "construire-mots",
-        "memoriser-mots"
+        "memoriser-mots",
+        "vocal-lettres",
+        "vocal-syllabes",
+        "vocal-mots",
+        "vocal-phrases"
       ]
     }
   ],
@@ -80,6 +84,27 @@
         "demo-sent-hadha-kitab",
         "demo-sent-alqittu"
       ]
+    },
+    {
+      "id": "lettres-emphatiques",
+      "labelFr": "Lettres emphatiques",
+      "contentType": "letter",
+      "itemIds": [
+        "sad",
+        "dad",
+        "ta_emph",
+        "dha_emph"
+      ]
+    },
+    {
+      "id": "syllabes-orales",
+      "labelFr": "Syllabes courtes et longues",
+      "contentType": "syllable",
+      "itemIds": [
+        "syl:ba:fatha",
+        "syl:ba:fatha:long",
+        "syl:ba:kasra:long"
+      ]
     }
   ],
   "objectives": [
@@ -87,6 +112,11 @@
       "id": "gestes-ecriture",
       "titleFr": "Pratiquer l’écriture arabe",
       "descriptionFr": "Reproduire et comparer les modèles."
+    },
+    {
+      "id": "oral-arabe",
+      "titleFr": "Pratiquer l’oral en arabe",
+      "descriptionFr": "Prononcer et lire des contenus vocalisés."
     }
   ],
   "competencies": [
@@ -106,6 +136,23 @@
       ],
       "masteryCriteria": {
         "requiresMeasurableEvaluation": true
+      }
+    },
+    {
+      "id": "pratique-orale",
+      "labelFr": "Produire un oral reconnaissable",
+      "objectiveId": "oral-arabe",
+      "implemented": true,
+      "activityIds": [
+        "vocal-lettres",
+        "vocal-syllabes",
+        "vocal-mots",
+        "vocal-phrases"
+      ],
+      "masteryCriteria": {
+        "requiresMeasurableEvaluation": true,
+        "minExercises": 3,
+        "minSuccessRate": 0.75
       }
     }
   ],
@@ -133,6 +180,28 @@
         "kind": "activity",
         "activityId": "ecriture-lettres"
       }
+    },
+    {
+      "id": "oral",
+      "titleFr": "Oral",
+      "descriptionFr": "Prononciation et lecture à voix haute",
+      "icon": "gamepad",
+      "tone": "emerald",
+      "order": 2,
+      "activityIds": [
+        "vocal-lettres",
+        "vocal-syllabes",
+        "vocal-mots",
+        "vocal-phrases"
+      ],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "activity",
+        "activityId": "vocal-lettres",
+        "difficultyId": "decouverte"
+      }
     }
   ],
   "learningPaths": [
@@ -142,7 +211,8 @@
       "enabled": true,
       "resourceSetId": "mots-animaux",
       "competencyIds": [
-        "pratique-ecriture"
+        "pratique-ecriture",
+        "pratique-orale"
       ],
       "steps": [
         {
@@ -157,6 +227,11 @@
         {
           "id": "ecrire",
           "activityId": "ecriture-mots",
+          "difficultyId": "decouverte"
+        },
+        {
+          "id": "prononcer",
+          "activityId": "vocal-mots",
           "difficultyId": "decouverte"
         }
       ]
@@ -368,6 +443,115 @@
       "params": {
         "pairsCount": 2,
         "fastMovesThreshold": 4
+      }
+    },
+    {
+      "id": "vocal-lettres",
+      "labelFr": "Prononciation des lettres emphatiques",
+      "resourceSetId": "lettres-emphatiques",
+      "toolId": "pronunciation-studio",
+      "mode": "practice",
+      "exerciseType": "pronounce-letter",
+      "disciplineId": "arabe",
+      "enabled": true,
+      "rewardStars": 2,
+      "questionsPerSession": 3,
+      "defaultDifficultyId": "decouverte",
+      "difficulties": [
+        {
+          "id": "decouverte",
+          "labelFr": "Découverte"
+        }
+      ],
+      "params": {
+        "evaluationCriterion": "letter-identity",
+        "instructionFr": "Prononce la lettre en prenant ton temps.",
+        "maxRecordingMs": 4000,
+        "audioEnabled": true
+      }
+    },
+    {
+      "id": "vocal-syllabes",
+      "labelFr": "Prononciation des syllabes",
+      "resourceSetId": "syllabes-orales",
+      "toolId": "pronunciation-studio",
+      "mode": "practice",
+      "exerciseType": "pronounce-syllable",
+      "disciplineId": "arabe",
+      "enabled": true,
+      "rewardStars": 2,
+      "questionsPerSession": 3,
+      "defaultDifficultyId": "decouverte",
+      "difficulties": [
+        {
+          "id": "decouverte",
+          "labelFr": "Découverte"
+        }
+      ],
+      "params": {
+        "evaluationCriterion": "syllable-vowel",
+        "instructionFr": "Prononce la syllabe en respectant la voyelle courte ou longue.",
+        "maxRecordingMs": 4500,
+        "audioEnabled": true
+      }
+    },
+    {
+      "id": "vocal-mots",
+      "labelFr": "Prononciation des mots d’animaux",
+      "resourceSetId": "mots-animaux",
+      "toolId": "pronunciation-studio",
+      "mode": "practice",
+      "exerciseType": "pronounce-word",
+      "disciplineId": "arabe",
+      "enabled": true,
+      "rewardStars": 2,
+      "questionsPerSession": 3,
+      "defaultDifficultyId": "decouverte",
+      "difficulties": [
+        {
+          "id": "decouverte",
+          "labelFr": "Découverte"
+        }
+      ],
+      "params": {
+        "evaluationCriterion": "word-identity",
+        "instructionFr": "Prononce le mot entier.",
+        "maxRecordingMs": 6000,
+        "audioEnabled": true
+      }
+    },
+    {
+      "id": "vocal-phrases",
+      "labelFr": "Lecture de phrases simples",
+      "resourceSetId": "phrases-simples",
+      "toolId": "pronunciation-studio",
+      "mode": "practice",
+      "exerciseType": "read-sentence",
+      "disciplineId": "arabe",
+      "enabled": true,
+      "rewardStars": 2,
+      "questionsPerSession": 3,
+      "defaultDifficultyId": "decouverte",
+      "difficulties": [
+        {
+          "id": "decouverte",
+          "labelFr": "Découverte"
+        },
+        {
+          "id": "phrases-courtes",
+          "labelFr": "Phrases courtes",
+          "params": {
+            "maxLetters": 12,
+            "maxRecordingMs": 6500,
+            "questionsPerSession": 2
+          }
+        }
+      ],
+      "params": {
+        "evaluationCriterion": "sentence-reading",
+        "instructionFr": "Lis toute la phrase à voix haute.",
+        "maxRecordingMs": 12000,
+        "audioEnabled": true
       }
     }
   ]

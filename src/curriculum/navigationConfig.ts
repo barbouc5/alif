@@ -68,7 +68,7 @@ export interface ToolUiBinding {
 /**
  * Centralized `(toolId, mode)` -> UI target mapping.
  *
- * All 9 tools (12 `(toolId, mode)` bindings) resolve `activityId` at runtime and
+ * All 9 tools (14 `(toolId, mode)` bindings) resolve `activityId` at runtime and
  * support multi-instance execution purely from curriculum JSON.
  */
 export const TOOL_UI_BINDINGS: Readonly<Record<string, ToolUiBinding>> = {
@@ -166,6 +166,14 @@ export const TOOL_UI_BINDINGS: Readonly<Record<string, ToolUiBinding>> = {
     routeKind: 'section',
     routeTargetId: 'draw',
     legacyActivityId: 'draw-animals',
+    routingSupport: 'multi-instance',
+  },
+  'pronunciation-studio:practice': {
+    toolId: 'pronunciation-studio',
+    mode: 'practice',
+    routeKind: 'section',
+    routeTargetId: 'vocal',
+    legacyActivityId: 'vocal',
     routingSupport: 'multi-instance',
   },
   'pronunciation-studio:letter': {

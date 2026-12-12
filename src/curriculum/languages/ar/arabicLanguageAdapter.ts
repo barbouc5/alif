@@ -7,6 +7,7 @@ import type {
   MissingUnitGap,
   PronunciationStatus,
   PronunciationTargetUnit,
+  VocalTarget,
 } from '../linguisticAdapter.ts';
 
 export type ArabicGraphemePart = GraphemeSegment;
@@ -288,6 +289,23 @@ export function evaluateTranscriptLocally(
   return 'uncertain';
 }
 
+function describeVocalTarget(target: VocalTarget): string {
+  switch (target.criterion) {
+    case 'letter-identity':
+      return `Lettre arabe attendue : ${JSON.stringify(target.letterName ?? target.text)}.
+Accepte le nom de la lettre ou son son isolé si la lettre est identifiable à l’écoute.`;
+    case 'syllable-vowel':
+      return `Syllabe arabe attendue : ${JSON.stringify(target.text)}.
+Écoute la consonne et la voyelle, y compris sa durée courte ou longue. Le nom de la lettre ne suffit pas.`;
+    case 'word-identity':
+      return `Mot arabe attendu : ${JSON.stringify(target.text)}.
+Vérifie si le mot entier est reconnaissable à l’écoute. Accepte la prononciation arabe standard à la pause.`;
+    case 'sentence-reading':
+      return `Phrase arabe attendue : ${JSON.stringify(target.text)}.
+Écoute la phrase entière. Vérifie les mots et leur ordre, en acceptant les pauses naturelles et les reprises suivies d’une lecture complète.`;
+  }
+}
+
 export const arabicLanguageAdapter: LinguisticAdapter = {
   id: 'ar-default',
   supportedLanguageIds: ['ar'],
@@ -305,4 +323,5 @@ export const arabicLanguageAdapter: LinguisticAdapter = {
   buildMissingUnitGap: buildMissingLetterGap,
   validateDynamicWord: validateDynamicArabicWord,
   evaluatePronunciationTranscript: evaluateTranscriptLocally,
+  describeVocalTarget,
 };

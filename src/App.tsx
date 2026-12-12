@@ -559,6 +559,7 @@ const AppShell: React.FC = () => {
           <TestVocalView
             key={`${schoolLevelId}:${activeActivityId ?? 'default-vocal'}`}
             activityId={activeActivityId ?? undefined}
+            initialDifficultyId={activityDifficultyId}
             onBack={
               activeActivityId && activeActivityId !== 'vocal'
                 ? handleBackToGames

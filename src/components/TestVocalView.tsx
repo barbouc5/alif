@@ -23,6 +23,7 @@ import {
   resolveVocalConfig,
   type ResolvedVocalConfig,
 } from '../curriculum/activityConfig';
+import { LETTER_RECORDING_MS } from '../curriculum/vocalDuration';
 import type { ActivityInstanceId } from '../curriculum/types';
 import { useProgress } from '../context/ProgressContext';
 import {
@@ -53,9 +54,16 @@ import {
   createOptionalArabicSpeechRecognition,
   encodePcm16ToWavBlob,
   evaluateTranscriptLocally,
+  getVocalAudioContextConstructor,
+  getVocalRms,
+  readStoredVoiceConsent,
+  storeVoiceConsent,
+  VOCAL_ACTIVE_FRAME_RMS,
+  VOCAL_MIC_CONSTRAINTS,
   PronunciationEvaluationResult,
   SpeechRecognitionLike,
 } from '../utils/vocalPronunciation';
+import { PronunciationStudio } from './PronunciationStudio';
 import { ActivityStage } from './ui/ActivityStage';
 import { EdgePullHandle } from './ui/EdgePullHandle';
 import { LetterPickerGrid } from './ui/LetterPickerGrid';
@@ -76,25 +84,14 @@ type VocalErrorKindDiag =
   | 'vad-silence'
   | 'local-practice';
 
-const MAX_RECORDING_MS = 3800;
 const BACKEND_RATE_LIMIT_COOLDOWN_MS = 30_000;
 const INITIAL_BARS = [0.18, 0.28, 0.42, 0.55, 0.42, 0.28, 0.18];
-const VOICE_CONSENT_STORAGE_KEY = 'alif_vocal_online_consent_v1';
 
 function isMicrophoneApiAvailable(): boolean {
   return (
     typeof navigator !== 'undefined' &&
     Boolean(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function')
   );
-}
-
-function readStoredVoiceConsent(): boolean {
-  if (typeof window === 'undefined') return false;
-  try {
-    return window.localStorage.getItem(VOICE_CONSENT_STORAGE_KEY) === 'granted';
-  } catch {
-    return false;
-  }
 }
 
 function nowMs(): number {
@@ -106,10 +103,20 @@ function nowMs(): number {
 
 interface TestVocalViewProps {
   activityId?: ActivityInstanceId;
+  initialDifficultyId?: string;
   onBack?: () => void;
 }
 
-export const TestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack }) => {
+export const TestVocalView: React.FC<TestVocalViewProps> = (props) => {
+  const { getActivityToolBinding } = useCurriculum();
+  const binding = props.activityId && getActivityToolBinding(props.activityId);
+  if (props.activityId && binding && binding.toolId === 'pronunciation-studio' && binding.mode === 'practice') {
+    return <PronunciationStudio key={props.activityId + ':' + (props.initialDifficultyId ?? '')} {...props} activityId={props.activityId} />;
+  }
+  return <LegacyTestVocalView {...props} />;
+};
+
+const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack }) => {
   const { activeCurriculum, activeLanguage, activeResources } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
@@ -182,6 +189,7 @@ export const TestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack
   const recordingErrorRef = useRef<string | null>(null);
   const backendQuotaCooldownUntilRef = useRef<number>(0);
   const isStoppingRef = useRef<boolean>(false);
+  const awaitingMicRef = useRef(false);
   const mountedRef = useRef<boolean>(true);
   const attemptSeqRef = useRef<number>(0);
   const vocalRunIdRef = useRef<number>(1);
@@ -295,6 +303,13 @@ export const TestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack
       audioCtxRef.current = null;
       ctxToClose.close().catch(() => {});
     }
+    const recorder = mediaRecorderRef.current;
+    if (recorder) {
+      recorder.onstop = recorder.ondataavailable = recorder.onerror = null;
+      if (recorder.state !== 'inactive') {
+        try { recorder.stop(); } catch { /* Tracks have already stopped. */ }
+      }
+    }
     mediaRecorderRef.current = null;
     setAudioBars(INITIAL_BARS);
   }, []);
@@ -315,6 +330,7 @@ export const TestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      attemptSeqRef.current += 1;
       cleanupRecordingResources();
       stopSpeech();
       recorderChunksRef.current = [];
@@ -332,16 +348,9 @@ export const TestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack
       setEvaluation(null);
       setMicNotice(null);
     }
+    voiceConsentRef.current = granted;
     setVoiceConsentGranted(granted);
-    try {
-      if (granted) {
-        window.localStorage.setItem(VOICE_CONSENT_STORAGE_KEY, 'granted');
-      } else {
-        window.localStorage.removeItem(VOICE_CONSENT_STORAGE_KEY);
-      }
-    } catch {
-      // Ignore storage failures
-    }
+    storeVoiceConsent(granted);
   };
 
   const applyEvaluationResult = useCallback(
@@ -1113,6 +1122,7 @@ export const TestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack
           window.clearTimeout(fallbackTimer);
           fallbackTimer = null;
         }
+        if (!mountedRef.current || attemptSeq !== attemptSeqRef.current) return;
         const blob = buildPreferredBlob(mimeType);
         const recErr = recordingErrorRef.current;
         cleanupRecordingResources();
@@ -1145,10 +1155,10 @@ export const TestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack
 
   const startRecording = useCallback(async () => {
     if (isOnlineMode && !voiceConsentGranted) return;
-    if (phase === 'listening' || phase === 'analyzing') return;
+    if (awaitingMicRef.current || phase === 'listening' || phase === 'analyzing') return;
 
     stopSpeech();
-    attemptSeqRef.current += 1;
+    const attemptSeq = ++attemptSeqRef.current;
     setMicNotice(null);
     setEvaluation(null);
     recorderChunksRef.current = [];
@@ -1174,15 +1184,11 @@ export const TestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack
     }
 
     let stream: MediaStream;
+    awaitingMicRef.current = true;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
-      });
+      stream = await navigator.mediaDevices.getUserMedia(VOCAL_MIC_CONSTRAINTS);
     } catch (err) {
+      if (!mountedRef.current || attemptSeq !== attemptSeqRef.current) return;
       const errName = err instanceof Error ? err.name : 'UnknownError';
       let permissionDiag: MicPermissionDiag = 'error';
       if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
@@ -1203,9 +1209,11 @@ export const TestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack
         errorCode: errName,
       });
       return;
+    } finally {
+      awaitingMicRef.current = false;
     }
 
-    if (!mountedRef.current) {
+    if (!mountedRef.current || attemptSeq !== attemptSeqRef.current) {
       stream.getTracks().forEach((t) => t.stop());
       return;
     }
@@ -1214,9 +1222,7 @@ export const TestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack
     recordingStartedAtRef.current = nowMs();
     setPhase('listening');
 
-    const AudioCtxCtor =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const AudioCtxCtor = getVocalAudioContextConstructor();
 
     let usePcmFallback = typeof MediaRecorder === 'undefined';
     let chosenRecorderMime = 'audio/wav';
@@ -1228,6 +1234,7 @@ export const TestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack
         if (ctx.state === 'suspended') {
           await ctx.resume().catch(() => {});
         }
+        if (!mountedRef.current || attemptSeq !== attemptSeqRef.current || audioCtxRef.current !== ctx || isStoppingRef.current) return;
         const source = ctx.createMediaStreamSource(stream);
         const analyser = ctx.createAnalyser();
         analyser.fftSize = 256;
@@ -1238,15 +1245,9 @@ export const TestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack
 
         const updateMeter = () => {
           if (!mountedRef.current || !audioCtxRef.current) return;
-          analyser.getByteTimeDomainData(timeData);
-          let sumSq = 0;
-          for (let i = 0; i < timeData.length; i++) {
-            const norm = (timeData[i] - 128) / 128;
-            sumSq += norm * norm;
-          }
-          const rms = Math.sqrt(sumSq / timeData.length);
+          const rms = getVocalRms(analyser, timeData);
           if (rms > peakRmsRef.current) peakRmsRef.current = rms;
-          if (rms > 0.022) activeVoiceFramesRef.current += 1;
+          if (rms > VOCAL_ACTIVE_FRAME_RMS) activeVoiceFramesRef.current += 1;
 
           analyser.getByteFrequencyData(freqData);
           const nextBars = Array.from({ length: 7 }, (_, barIdx) => {
@@ -1358,7 +1359,7 @@ export const TestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack
 
     stopTimeoutRef.current = window.setTimeout(() => {
       stopRecordingAndAnalyze();
-    }, MAX_RECORDING_MS);
+    }, LETTER_RECORDING_MS);
   }, [
     emitVocalDiag,
     isOnlineMode,

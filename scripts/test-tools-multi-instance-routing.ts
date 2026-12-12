@@ -5,7 +5,7 @@
  *  - Prerequisite fixes A, B, C, D (template interpolation, MiniGamesHub activeResources,
  *    baseManifest=null partial manifest safety, and audio manifest `file`/`path` dual support)
  *  - Centralized `(toolId, mode) -> UI` bindings supporting `multi-instance` across all
- *    13 `(toolId, mode)` bindings (all 9 pedagogical tools)
+ *    14 `(toolId, mode)` bindings (all 9 pedagogical tools)
  *  - Strict `resolveActivityLaunchTarget` rejection on missing/disabled/invalid instances
  *  - Multi-instance `number-explorer` POC fixture (3 instances: 0..20 / 3 choices, 20..50 / 4 choices,
  *    50..100 / 5 choices) + pure-JSON 4th instance addition without TypeScript changes
@@ -409,8 +409,8 @@ test('3. Fix D: Audio manifest `file` & `path` entries both resolve across inven
 // -----------------------------------------------------------------------------
 // 2. Centralized (toolId, mode) UI binding & multi-instance capability guard
 // -----------------------------------------------------------------------------
-test('4. Centralized TOOL_UI_BINDINGS registers all 13 (toolId, mode) bindings with multi-instance routing', () => {
-  assertEqual(Object.keys(TOOL_UI_BINDINGS).length, 13, 'All 13 (toolId, mode) bindings registered');
+test('4. Centralized TOOL_UI_BINDINGS registers all 14 (toolId, mode) bindings with multi-instance routing', () => {
+  assertEqual(Object.keys(TOOL_UI_BINDINGS).length, 14, 'All 14 (toolId, mode) bindings registered');
   for (const [toolId, mode] of [
     ['number-explorer', 'default'],
     ['lexical-explorer', 'default'],
@@ -425,6 +425,7 @@ test('4. Centralized TOOL_UI_BINDINGS registers all 13 (toolId, mode) bindings w
     ['writing-slate', 'practice'],
     ['creative-canvas', 'default'],
     ['pronunciation-studio', 'letter'],
+    ['pronunciation-studio', 'practice'],
   ] as const) {
     assertEqual(
       isToolMultiInstanceRoutingSupported(toolId, mode),

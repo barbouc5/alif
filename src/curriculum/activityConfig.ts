@@ -33,6 +33,8 @@ import {
   validateActivityResourceCompatibility,
   type ResolvedResourceSet,
 } from './pedagogicalResources';
+import { VOCAL_CRITERIA, type VocalContentType } from './languages/linguisticAdapter';
+import { MIN_VOCAL_RECORDING_MS, MAX_VOCAL_RECORDING_MS } from './vocalDuration';
 import { resolvePracticeConfig, resolvePracticeDifficulty, type ResolvedPracticeConfig } from './practiceConfig';
 import {
   KNOWN_ACTIVITY_IDS,
@@ -740,6 +742,7 @@ function validatePracticeActivity(
     const params = { ...activity.params, ...difficulty.params };
     const ranges = {
       minLetters: [1, 120], maxLetters: [1, 120], questionsPerSession: [1, 30], rewardStars: [0, Number.MAX_SAFE_INTEGER],
+      ...(activity.toolId === 'pronunciation-studio' && { maxRecordingMs: [MIN_VOCAL_RECORDING_MS, MAX_VOCAL_RECORDING_MS] }),
     } as const;
     const values: ParamsMap = { ...params, questionsPerSession: params.questionsPerSession ?? activity.questionsPerSession,
       rewardStars: params.rewardStars ?? activity.rewardStars };
@@ -751,6 +754,15 @@ function validatePracticeActivity(
     }
     for (const key of ['showModel', 'showGuide', 'audioEnabled'] as const) {
       if (params[key] !== undefined && typeof params[key] !== 'boolean') add(paramPath + '.' + key, key + ' doit être un booléen.');
+    }
+    if (activity.toolId === 'pronunciation-studio') {
+      const criterion = VOCAL_CRITERIA[set?.definition.contentType as VocalContentType];
+      if (set && params.evaluationCriterion !== undefined && params.evaluationCriterion !== criterion) {
+        add(paramPath + '.evaluationCriterion', 'Le critère doit correspondre au type de contenu : ' + criterion + '.');
+      }
+      if (params.instructionFr !== undefined && (typeof params.instructionFr !== 'string' || !params.instructionFr.trim() || params.instructionFr.length > 240)) {
+        add(paramPath + '.instructionFr', 'Indique une consigne de 1 à 240 caractères.');
+      }
     }
     if (Number(params.minLetters ?? 1) > Number(params.maxLetters ?? 120)) {
       add(paramPath, 'minLetters doit être inférieur ou égal à maxLetters.');

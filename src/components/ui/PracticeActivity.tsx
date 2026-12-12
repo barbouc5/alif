@@ -16,7 +16,7 @@ export function PracticeActivity({ activityId, toolId, initialDifficultyId, onBa
   activityId: string;
   toolId: PracticeTool;
   initialDifficultyId?: string;
-  onBack: () => void;
+  onBack?: () => void;
   children: (config: ResolvedPracticeConfig, difficulty: PracticeDifficulty) => React.ReactNode;
 }) {
   const { activeCurriculum, activeResources, resourcesReady } = useCurriculum();
@@ -47,7 +47,7 @@ export function PracticeActivity({ activityId, toolId, initialDifficultyId, onBa
           {waitsForAudio && !resourcesReady ? 'Chargement des audios…' : 'Cet exercice est indisponible.'}
         </p>
       ) : (
-        <div key={difficulty.id} className="min-h-0 flex-1 overflow-y-auto">
+        <div key={difficulty.id + ':' + difficulty.items.slice(0, difficulty.questionsPerSession).map((item) => item.id).join(',')} className="min-h-0 flex-1 overflow-y-auto">
           {children(config, difficulty)}
         </div>
       )}

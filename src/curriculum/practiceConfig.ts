@@ -1,3 +1,5 @@
+import { VOCAL_CRITERIA, type VocalContentType, type VocalCriterion } from './languages/linguisticAdapter';
+import { MAX_VOCAL_RECORDING_MS } from './vocalDuration';
 import type { CurriculumResourceBundle } from './curriculumResourceLoader';
 import { resolveStaticResourceAudio, type PedagogicalResource, type ResolvedResourceSet } from './pedagogicalResources';
 import type { ActivityConfig, ActivityDifficultyConfig, PedagogicalExerciseType } from './types';
@@ -11,6 +13,9 @@ export interface PracticeDifficulty {
   readonly showModel: boolean;
   readonly showGuide: boolean;
   readonly audioEnabled: boolean;
+  readonly instructionFr?: string;
+  readonly evaluationCriterion?: VocalCriterion;
+  readonly maxRecordingMs: number;
 }
 
 export interface ResolvedPracticeConfig {
@@ -39,8 +44,9 @@ export function resolvePracticeDifficulty(
     if (activity.exerciseType === 'complete') {
       return item.slateItemIds?.some((id) => resources.completeSlateById.has(id));
     }
-    if (activity.exerciseType === 'dictation' && resources.hasBaseAudioManifest) {
-      return Boolean(resolveStaticResourceAudio(item.audioKeys, resources));
+    if (activity.exerciseType === 'dictation') {
+      if (item.contentType === 'letter' && item.id !== item.letterIds[0]) return false;
+      return !resources.hasBaseAudioManifest || Boolean(resolveStaticResourceAudio(item.audioKeys, resources));
     }
     return true;
   });
@@ -54,6 +60,9 @@ export function resolvePracticeDifficulty(
     showModel: params.showModel !== false,
     showGuide: params.showGuide !== false,
     audioEnabled,
+    instructionFr: typeof params.instructionFr === 'string' ? params.instructionFr.trim() : undefined,
+    evaluationCriterion: (params.evaluationCriterion ?? VOCAL_CRITERIA[set?.definition.contentType as VocalContentType]) as VocalCriterion | undefined,
+    maxRecordingMs: Number(params.maxRecordingMs ?? MAX_VOCAL_RECORDING_MS),
   };
 }
 

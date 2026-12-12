@@ -8,6 +8,51 @@ import {
 export type { PronunciationStatus };
 export { evaluateTranscriptLocally, normalizeSpeechText };
 
+export const VOICE_CONSENT_STORAGE_KEY = 'alif_vocal_online_consent_v1';
+export const VOCAL_MIC_CONSTRAINTS: MediaStreamConstraints = {
+  audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+};
+
+// Keep the confirmation scoped to the same historical parental consent.
+let voiceConsentForSession: boolean | undefined;
+
+export function readStoredVoiceConsent(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (voiceConsentForSession !== undefined) return voiceConsentForSession;
+  try {
+    return window.localStorage.getItem(VOICE_CONSENT_STORAGE_KEY) === 'granted';
+  } catch {
+    return false;
+  }
+}
+
+export function storeVoiceConsent(granted: boolean): void {
+  try {
+    if (granted) window.localStorage.setItem(VOICE_CONSENT_STORAGE_KEY, 'granted');
+    else window.localStorage.removeItem(VOICE_CONSENT_STORAGE_KEY);
+    voiceConsentForSession = undefined;
+  } catch {
+    voiceConsentForSession = granted;
+  }
+}
+
+export function getVocalAudioContextConstructor(): typeof AudioContext | undefined {
+  return window.AudioContext ||
+    (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+}
+
+export function getVocalRms(analyser: AnalyserNode, samples: Uint8Array<ArrayBuffer>): number {
+  analyser.getByteTimeDomainData(samples);
+  let sumSquares = 0;
+  for (const sample of samples) {
+    const amplitude = (sample - 128) / 128;
+    sumSquares += amplitude * amplitude;
+  }
+  return Math.sqrt(sumSquares / samples.length);
+}
+
+export const VOCAL_ACTIVE_FRAME_RMS = 0.022;
+
 export interface PronunciationEvaluationResult {
   status: PronunciationStatus;
   heardSummary: string;

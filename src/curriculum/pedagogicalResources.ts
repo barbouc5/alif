@@ -288,6 +288,22 @@ export const TOOL_CONTENT_COMPATIBILITY: Readonly<Record<string, ToolContentComp
     supportedFilters: ['itemIds', 'requireAudio'],
     notesFr: 'Exploration, reconnaissance et dénombrement des nombres [0..100].',
   },
+  'pronunciation-studio:practice': {
+    toolId: 'pronunciation-studio',
+    mode: 'practice',
+    implemented: true,
+    supportedContentTypes: PRACTICE_CONTENT_TYPES,
+    plannedContentTypes: [],
+    supportedFilters: PRACTICE_FILTERS,
+    implementedExerciseTypes: ['pronounce-letter', 'pronounce-syllable', 'pronounce-word', 'read-sentence'],
+    contentTypesByExercise: {
+      'pronounce-letter': ['letter'],
+      'pronounce-syllable': ['syllable'],
+      'pronounce-word': ['word'],
+      'read-sentence': ['sentence'],
+    },
+    notesFr: 'Prononciation ou lecture avec évaluation indicative en Live et entraînement local.',
+  },
   'pronunciation-studio:letter': {
     toolId: 'pronunciation-studio',
     mode: 'letter',
@@ -297,7 +313,7 @@ export const TOOL_CONTENT_COMPATIBILITY: Readonly<Record<string, ToolContentComp
     supportedFilters: ['itemIds', 'letterIds'],
     implementedExerciseTypes: ['pronounce-letter'],
     plannedExerciseTypes: ['pronounce-syllable', 'pronounce-word', 'read-sentence'],
-    notesFr: 'Studio vocal opérationnel uniquement sur les lettres isolées (syllabes/mots/phrases préparés).',
+    notesFr: 'Test Vocal historique des lettres isolées.',
   },
 };
 
@@ -406,6 +422,7 @@ export interface CommonPedagogicalLibrary {
   readonly numbers: readonly PedagogicalResource[];
   readonly sentences: readonly PedagogicalResource[];
   readonly variants: readonly PedagogicalResource[];
+  readonly additionalWords: readonly PedagogicalResource[];
   readonly slateIdToLexicalId: ReadonlyMap<string, string>;
   readonly animalIdToLexicalId: ReadonlyMap<string, string>;
 }
@@ -432,6 +449,7 @@ export function buildCommonPedagogicalLibrary(
   const numbers: PedagogicalResource[] = [];
   const sentences: PedagogicalResource[] = [];
   const variants: PedagogicalResource[] = [];
+  const additionalWords: PedagogicalResource[] = [];
   const hasAudio = (key: string) => Boolean(resolveStaticResourceAudio([key], resources));
 
   const slateIdsByLexicalId = new Map<string, Set<string>>();
@@ -562,9 +580,11 @@ export function buildCommonPedagogicalLibrary(
     }
   }
 
-  for (const [lexId, w] of wordByLexId.entries()) {
+  function projectWord(lexId: string, text: string, word?: AlifWordEntry): PedagogicalResource {
     const catEntry = resources.lexicalCatalog.getById(lexId);
-    const baseLetters = extractBaseArabicLetters(w.arabicWord);
+    const visual = word?.visual ?? resources.lexicalCatalog.getVisualsForEntry(lexId)[0]?.visual;
+    const baseLetters = extractBaseArabicLetters(text);
+    const audioKey = buildArabicAudioKey('word', text);
     const categories = new Set<string>(resources.semanticDomainsByLexicalId.get(lexId) ?? []);
     if (catEntry) {
       for (const occ of resources.lexicalCatalog.getOccurrencesForEntry(lexId)) {
@@ -577,27 +597,39 @@ export function buildCommonPedagogicalLibrary(
     }
     const slateIds = Array.from(slateIdsByLexicalId.get(lexId) ?? []);
     const animalIds = Array.from(animalIdsByLexicalId.get(lexId) ?? []);
-    const wordRes: PedagogicalResource = {
+    return {
       id: lexId,
       contentType: 'word',
       languageId,
-      text: w.arabicWord,
-      vocalizedText: w.arabicWord,
-      translationFr: w.french || catEntry?.translationFr,
-      translit: w.translit || catEntry?.translit,
+      text,
+      vocalizedText: text,
+      translationFr: word?.french || catEntry?.translationFr,
+      translit: word?.translit || catEntry?.translit,
       categories: Array.from(categories),
-      letterIds: inferWordLetterIds(w.arabicWord),
+      letterIds: inferWordLetterIds(text),
       baseLetterCount: baseLetters.length,
-      visual: w.visual,
-      audioKeys: [buildArabicAudioKey('word', normalizeAudioText(w.arabicWord))],
-      hasStaticAudio: hasAudio(buildArabicAudioKey('word', w.arabicWord)),
-      hasVisual: true,
-      ...(catEntry?.historicalIds ? { historicalIds: catEntry.historicalIds } : { historicalIds: [w.id] }),
+      visual,
+      audioKeys: [audioKey],
+      hasStaticAudio: hasAudio(audioKey),
+      hasVisual: Boolean(visual),
+      historicalIds: catEntry?.historicalIds ?? (word ? [word.id] : []),
       ...(slateIds.length > 0 ? { slateItemIds: slateIds } : {}),
       ...(animalIds.length > 0 ? { animalModelIds: animalIds } : {}),
     };
-    byId.set(lexId, wordRes);
-    words.push(wordRes);
+  }
+
+  for (const [lexId, word] of wordByLexId) {
+    const resource = projectWord(lexId, word.arabicWord, word);
+    byId.set(lexId, resource);
+    words.push(resource);
+  }
+
+  // Writing and speaking can use lexical words independently of their illustration or audio.
+  for (const entry of resources.lexicalCatalog.getAll()) {
+    if (byId.has(entry.id) || /\s/.test(entry.arabicText)) continue;
+    const resource = projectWord(entry.id, entry.arabicText);
+    byId.set(entry.id, resource);
+    additionalWords.push(resource);
   }
 
   // 3. Numbers (0..100 baseline: 0..20 static MP3 + 21..100 deterministic names)
@@ -637,7 +669,7 @@ export function buildCommonPedagogicalLibrary(
       baseLetterCount: extractBaseArabicLetters(sent.arabicText).length,
       ...(sent.visual ? { visual: sent.visual } : {}),
       audioKeys: [sent.audioKey],
-      hasStaticAudio: sent.hasStaticAudio,
+      hasStaticAudio: sent.hasStaticAudio && hasAudio(sent.audioKey),
       hasVisual: Boolean(sent.visual),
     };
     byId.set(sent.id, sentRes);
@@ -662,6 +694,7 @@ export function buildCommonPedagogicalLibrary(
     numbers,
     sentences,
     variants,
+    additionalWords,
     slateIdToLexicalId,
     animalIdToLexicalId,
   };
@@ -710,14 +743,17 @@ function resolveCanonicalResourceIdToken(
 export function resolveResourceSet(
   definition: ResourceSetDefinition,
   resources: CurriculumResourceBundle,
-  languageId = 'ar'
+  languageId = 'ar',
+  options?: { includeAdditionalWords?: boolean }
 ): ResolvedResourceSet {
   const library = buildCommonPedagogicalLibrary(resources, languageId);
 
   let pool: readonly PedagogicalResource[];
   if (definition.contentType === 'letter') pool = library.letters;
   else if (definition.contentType === 'syllable') pool = library.syllables;
-  else if (definition.contentType === 'word') pool = library.words;
+  else if (definition.contentType === 'word') {
+    pool = options?.includeAdditionalWords ? [...library.words, ...library.additionalWords] : library.words;
+  }
   else if (definition.contentType === 'number') pool = library.numbers;
   else if (definition.contentType === 'sentence') pool = library.sentences;
   else if (definition.contentType === 'text') pool = [];
@@ -876,6 +912,7 @@ export function validateActivityResourceCompatibility(
   }
 
   const compat = getToolContentCompatibility(binding.toolId, binding.mode);
+  const isPractice = binding.mode === 'practice';
   const issues: ResourceCompatibilityIssue[] = [];
 
   if (activity.exerciseType !== undefined) {
@@ -890,14 +927,14 @@ export function validateActivityResourceCompatibility(
   }
 
   const rsId = resolveActivityResourceSetId(activity);
-  if (binding.mode === 'practice' && !activity.exerciseType) {
+  if (isPractice && !activity.exerciseType) {
     issues.push({
       code: 'UNSUPPORTED_EXERCISE_TYPE',
       path: 'exerciseType',
       message: 'Le mode practice exige un type d’exercice explicite.',
     });
   }
-  if (binding.mode === 'practice' && !rsId) {
+  if (isPractice && !rsId) {
     issues.push({ code: 'UNKNOWN_RESOURCE_SET_ID', path: 'resourceSetId', message: 'Le mode practice exige un lot de ressources.' });
   }
   if (!rsId) {
@@ -915,7 +952,7 @@ export function validateActivityResourceCompatibility(
   }
 
   const supportedContent = (activity.exerciseType && compat?.contentTypesByExercise?.[activity.exerciseType]) || compat?.supportedContentTypes;
-  if (supportedContent && ((binding.mode === 'practice' && !def.contentType) || (def.contentType && !supportedContent.includes(def.contentType)))) {
+  if (supportedContent && ((isPractice && !def.contentType) || (def.contentType && !supportedContent.includes(def.contentType)))) {
     issues.push({
       code: 'INCOMPATIBLE_RESOURCE_CONTENT_TYPE',
       path: `$.activities[${activity.id}].resourceSetId`,
@@ -927,7 +964,7 @@ export function validateActivityResourceCompatibility(
   // Check declared filters against tool filter capabilities
   if (compat) {
     const supportedFilterSet = new Set<ResourceSetFilterKey>(compat.supportedFilters);
-    if (binding.mode === 'practice' && def.dynamicPolicy?.includeDynamic === true) {
+    if (isPractice && (def.dynamicPolicy?.includeDynamic || def.dynamicPolicy?.consumesDynamicCache)) {
       issues.push({ code: 'UNSUPPORTED_RESOURCE_FILTER', path: 'dynamicPolicy', message: 'La pratique utilise le catalogue statique.' });
     }
     if (def.categories && def.categories.length > 0 && !supportedFilterSet.has('categories')) {
@@ -949,10 +986,16 @@ export function validateActivityResourceCompatibility(
     }
   }
 
+  const resourceSet = isPractice ? {
+    ...def,
+    requireAudio: resources.hasBaseAudioManifest && def.requireAudio,
+    dynamicPolicy: { includeDynamic: false },
+  } : def;
   const resolvedSet = resolveResourceSet(
-    binding.mode === 'practice' && !resources.hasBaseAudioManifest ? { ...def, requireAudio: false } : def,
+    resourceSet,
     resources,
-    curriculum.metadata.languageId ?? 'ar'
+    curriculum.metadata.languageId ?? 'ar',
+    { includeAdditionalWords: isPractice }
   );
 
   if (resolvedSet.unresolvedItemIds.length > 0) {
@@ -989,7 +1032,7 @@ export function validateActivityResourceCompatibility(
     });
   } else if (
     (binding.toolId === 'sequence-ordering' ||
-      binding.toolId === 'pronunciation-studio' ||
+      (binding.toolId === 'pronunciation-studio' && binding.mode === 'letter') ||
       (binding.toolId === 'writing-slate' && binding.mode === 'isolated-trace')) &&
     resolvedSet.letterIds.length === 0
   ) {

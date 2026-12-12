@@ -331,21 +331,27 @@ export const TOOL_REGISTRY: Readonly<Record<ToolId, ToolDefinition>> = {
         descriptionFr: 'Évaluation orale de la prononciation des lettres arabes.',
         legacyActivityId: 'vocal',
       },
+      {
+        id: 'practice',
+        labelFr: 'Entraînement oral',
+        descriptionFr: 'Prononciation ou lecture de ressources choisies dans le programme.',
+        legacyActivityId: 'vocal',
+      },
     ],
     legacyActivityIds: ['vocal'],
     capabilities: {
-      supportsDifficulties: false,
+      supportsDifficulties: true,
       requiresDifficulties: false,
       supportsLetterFilter: true,
       supportsLexicalFilter: false,
       supportsDynamicEnrichment: false,
-      supportsCustomSessionCount: false,
+      supportsCustomSessionCount: true,
       supportsCustomChoices: false,
       supportsMultipleInstances: true,
     },
     limitations:
-      'Supporte uniquement le mode "letter" (targetType="letter") dans la version actuelle; les phrases/mots restent non supportés.',
-    configContractSummary: 'rewardStars?, params.{allowedLetterIds?, targetType? ("letter")}',
+      'Évaluation orale indicative, réservée au mode Live avec autorisation. Le mode Local permet de pratiquer.',
+    configContractSummary: 'practice : resourceSetId, exerciseType, difficulties, params.{instructionFr?, evaluationCriterion?, maxRecordingMs?}. Mode letter : allowedLetterIds?, targetType? ("letter").',
   },
 };
 
