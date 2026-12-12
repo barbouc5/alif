@@ -273,7 +273,7 @@ function pruneResourceMap(
 
 function isNonMeasurableTool(toolId?: ToolId, mode?: string): boolean {
   if (toolId === 'creative-canvas') return true;
-  if (toolId === 'writing-slate' && mode === 'isolated-trace') return true;
+  if (toolId === 'writing-slate' && (mode === 'isolated-trace' || mode === 'practice')) return true;
   return false;
 }
 

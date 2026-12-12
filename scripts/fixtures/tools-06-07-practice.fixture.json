@@ -1,0 +1,374 @@
+{
+  "schemaVersion": 1,
+  "metadata": {
+    "id": "3P",
+    "programId": "alif-tools-06-07-poc",
+    "version": "1.0.0",
+    "languageId": "ar",
+    "defaultDisciplineId": "arabe",
+    "code": "3P",
+    "labelFr": "Ateliers d’écriture et de lecture — POC",
+    "status": "disabled",
+    "labelAr": "تَدْرِيبُ الْكِتَابَةِ وَالْقِرَاءَةِ",
+    "ageRangeFr": "6 – 8 ans",
+    "descriptionFr": "Exemples de configuration des ateliers génériques."
+  },
+  "disciplines": [
+    {
+      "id": "arabe",
+      "labelFr": "Arabe",
+      "kind": "language",
+      "languageId": "ar",
+      "enabled": true,
+      "activityIds": [
+        "ecriture-lettres",
+        "ecriture-syllabes",
+        "ecriture-mots",
+        "ecriture-phrases",
+        "copie-mots",
+        "dictee-mots",
+        "completer-mots",
+        "construire-mots",
+        "memoriser-mots"
+      ]
+    }
+  ],
+  "resourceRefs": {
+    "sentencePackRefs": [
+      "src/curriculum/resources/ar/sentence-pack-demo.json"
+    ]
+  },
+  "resourceSets": [
+    {
+      "id": "lettres-solaires",
+      "labelFr": "Lettres solaires",
+      "contentType": "letter",
+      "itemIds": [
+        "ta",
+        "sin",
+        "form:sin:medial"
+      ]
+    },
+    {
+      "id": "syllabes-longues",
+      "labelFr": "Syllabes longues",
+      "contentType": "syllable",
+      "itemIds": [
+        "syl:ba:fatha:long",
+        "syl:ba:kasra:long",
+        "syl:ba:damma:long"
+      ]
+    },
+    {
+      "id": "mots-animaux",
+      "labelFr": "Mots d’animaux",
+      "contentType": "word",
+      "itemIds": [
+        "sw_alif_1",
+        "sw_alif_3",
+        "sw_ba_4"
+      ],
+      "minWordLetters": 2,
+      "maxWordLetters": 8
+    },
+    {
+      "id": "phrases-simples",
+      "labelFr": "Phrases simples vocalisées",
+      "contentType": "sentence",
+      "itemIds": [
+        "demo-sent-hadha-asad",
+        "demo-sent-hadha-kitab",
+        "demo-sent-alqittu"
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "gestes-ecriture",
+      "titleFr": "Pratiquer l’écriture arabe",
+      "descriptionFr": "Reproduire et comparer les modèles."
+    }
+  ],
+  "competencies": [
+    {
+      "id": "pratique-ecriture",
+      "labelFr": "Pratiquer le geste d’écriture",
+      "objectiveId": "gestes-ecriture",
+      "implemented": true,
+      "activityIds": [
+        "ecriture-lettres",
+        "ecriture-syllabes",
+        "ecriture-mots",
+        "ecriture-phrases",
+        "copie-mots",
+        "dictee-mots",
+        "completer-mots"
+      ],
+      "masteryCriteria": {
+        "requiresMeasurableEvaluation": true
+      }
+    }
+  ],
+  "themes": [
+    {
+      "id": "ecriture",
+      "titleFr": "Écriture",
+      "descriptionFr": "Exercices sur ardoise",
+      "icon": "gamepad",
+      "tone": "indigo",
+      "order": 1,
+      "activityIds": [
+        "ecriture-lettres",
+        "ecriture-syllabes",
+        "ecriture-mots",
+        "ecriture-phrases",
+        "copie-mots",
+        "dictee-mots",
+        "completer-mots"
+      ],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "activity",
+        "activityId": "ecriture-lettres"
+      }
+    }
+  ],
+  "learningPaths": [
+    {
+      "id": "parcours-mots-animaux",
+      "labelFr": "Les mots d’animaux",
+      "enabled": true,
+      "resourceSetId": "mots-animaux",
+      "competencyIds": [
+        "pratique-ecriture"
+      ],
+      "steps": [
+        {
+          "id": "construire",
+          "activityId": "construire-mots",
+          "difficultyId": "decouverte"
+        },
+        {
+          "id": "memoriser",
+          "activityId": "memoriser-mots"
+        },
+        {
+          "id": "ecrire",
+          "activityId": "ecriture-mots",
+          "difficultyId": "decouverte"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "ecriture-lettres",
+      "toolId": "writing-slate",
+      "mode": "practice",
+      "disciplineId": "arabe",
+      "enabled": true,
+      "labelFr": "Écriture des lettres solaires",
+      "resourceSetId": "lettres-solaires",
+      "exerciseType": "guided-trace",
+      "defaultDifficultyId": "decouverte",
+      "difficulties": [
+        {
+          "id": "decouverte",
+          "labelFr": "Découverte"
+        }
+      ],
+      "rewardStars": 2,
+      "questionsPerSession": 3,
+      "params": {
+        "audioEnabled": true,
+        "showGuide": true,
+        "showModel": true
+      }
+    },
+    {
+      "id": "ecriture-syllabes",
+      "toolId": "writing-slate",
+      "mode": "practice",
+      "disciplineId": "arabe",
+      "enabled": true,
+      "labelFr": "Écriture des syllabes longues",
+      "resourceSetId": "syllabes-longues",
+      "exerciseType": "guided-trace",
+      "defaultDifficultyId": "decouverte",
+      "difficulties": [
+        {
+          "id": "decouverte",
+          "labelFr": "Découverte"
+        }
+      ],
+      "rewardStars": 2,
+      "questionsPerSession": 3,
+      "params": {
+        "audioEnabled": true,
+        "showGuide": true,
+        "showModel": true
+      }
+    },
+    {
+      "id": "ecriture-mots",
+      "toolId": "writing-slate",
+      "mode": "practice",
+      "disciplineId": "arabe",
+      "enabled": true,
+      "labelFr": "Écriture des animaux",
+      "resourceSetId": "mots-animaux",
+      "exerciseType": "guided-trace",
+      "defaultDifficultyId": "decouverte",
+      "difficulties": [
+        {
+          "id": "decouverte",
+          "labelFr": "Découverte"
+        },
+        {
+          "id": "mots-courts",
+          "labelFr": "Mots courts",
+          "params": {
+            "maxLetters": 3,
+            "questionsPerSession": 1
+          }
+        }
+      ],
+      "rewardStars": 2,
+      "questionsPerSession": 3,
+      "params": {
+        "audioEnabled": true,
+        "showGuide": true,
+        "showModel": true
+      }
+    },
+    {
+      "id": "ecriture-phrases",
+      "toolId": "writing-slate",
+      "mode": "practice",
+      "disciplineId": "arabe",
+      "enabled": true,
+      "labelFr": "Écriture de phrases",
+      "resourceSetId": "phrases-simples",
+      "exerciseType": "guided-trace",
+      "defaultDifficultyId": "decouverte",
+      "difficulties": [
+        {
+          "id": "decouverte",
+          "labelFr": "Découverte"
+        }
+      ],
+      "rewardStars": 2,
+      "questionsPerSession": 3,
+      "params": {
+        "audioEnabled": true,
+        "showGuide": true,
+        "showModel": true
+      }
+    },
+    {
+      "id": "copie-mots",
+      "toolId": "writing-slate",
+      "mode": "practice",
+      "disciplineId": "arabe",
+      "enabled": true,
+      "labelFr": "Copie de mots",
+      "resourceSetId": "mots-animaux",
+      "exerciseType": "copy",
+      "defaultDifficultyId": "decouverte",
+      "difficulties": [
+        {
+          "id": "decouverte",
+          "labelFr": "Découverte"
+        }
+      ],
+      "rewardStars": 2,
+      "questionsPerSession": 3,
+      "params": {
+        "audioEnabled": true,
+        "showGuide": false,
+        "showModel": true
+      }
+    },
+    {
+      "id": "dictee-mots",
+      "toolId": "writing-slate",
+      "mode": "practice",
+      "disciplineId": "arabe",
+      "enabled": true,
+      "labelFr": "Dictée de mots",
+      "resourceSetId": "mots-animaux",
+      "exerciseType": "dictation",
+      "defaultDifficultyId": "decouverte",
+      "difficulties": [
+        {
+          "id": "decouverte",
+          "labelFr": "Découverte"
+        }
+      ],
+      "rewardStars": 2,
+      "questionsPerSession": 2,
+      "params": {
+        "audioEnabled": true,
+        "showGuide": false
+      }
+    },
+    {
+      "id": "completer-mots",
+      "toolId": "writing-slate",
+      "mode": "practice",
+      "disciplineId": "arabe",
+      "enabled": true,
+      "labelFr": "Compléter un mot",
+      "resourceSetId": "mots-animaux",
+      "exerciseType": "complete",
+      "difficulties": [
+        {
+          "id": "decouverte",
+          "labelFr": "Découverte"
+        }
+      ],
+      "questionsPerSession": 2
+    },
+    {
+      "id": "construire-mots",
+      "toolId": "tile-assembly",
+      "mode": "default",
+      "disciplineId": "arabe",
+      "enabled": true,
+      "labelFr": "Construire les mots",
+      "resourceSetId": "mots-animaux",
+      "defaultDifficultyId": "decouverte",
+      "difficulties": [
+        {
+          "id": "decouverte",
+          "labelFr": "Découverte",
+          "params": {
+            "includeDistractors": false,
+            "distractorCount": 0
+          }
+        }
+      ],
+      "questionsPerSession": 2,
+      "params": {
+        "minWordLetters": 2,
+        "maxWordLetters": 8
+      }
+    },
+    {
+      "id": "memoriser-mots",
+      "toolId": "pair-matching",
+      "mode": "memory-flip",
+      "disciplineId": "arabe",
+      "enabled": true,
+      "labelFr": "Mémoriser les mots",
+      "resourceSetId": "mots-animaux",
+      "difficulties": [],
+      "params": {
+        "pairsCount": 2,
+        "fastMovesThreshold": 4
+      }
+    }
+  ]
+}

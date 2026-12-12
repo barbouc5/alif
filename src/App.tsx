@@ -28,6 +28,7 @@ import { TestVocalView } from './components/TestVocalView';
 import { TreasureChestView } from './components/TreasureChestView';
 import { LetterHuntGame } from './components/games/LetterHuntGame';
 import { WordBuilderGame } from './components/games/WordBuilderGame';
+import { WritingSlateGame } from './components/games/WritingSlateGame';
 import { CalligraphyTraceGame } from './components/games/CalligraphyTraceGame';
 import { MemoryPairsGame } from './components/games/MemoryPairsGame';
 import { AlphabetOrderGame } from './components/games/AlphabetOrderGame';
@@ -56,7 +57,7 @@ const AppShell: React.FC = () => {
     toggleSound,
     dismissToast,
   } = useProgress();
-  const { activeCurriculum } = useCurriculum();
+  const { activeCurriculum, getActivityToolBinding } = useCurriculum();
   const audioConfig = useAudioConfig();
   const enrichmentStatus = useEnrichmentStatus();
   const [section, setSection] = useState<AppSection>('home');
@@ -475,6 +476,10 @@ const AppShell: React.FC = () => {
             initialDifficultyId={activityDifficultyId}
             onBack={handleCloseActiveGame}
           />
+        ) : activeGame === 'calligraphy' && activeActivityId &&
+          getActivityToolBinding(activeActivityId)?.mode === 'practice' ? (
+          <WritingSlateGame key={activeActivityId} activityId={activeActivityId}
+            initialDifficultyId={activityDifficultyId} onBack={handleCloseActiveGame} />
         ) : activeGame === 'calligraphy' ? (
           <CalligraphyTraceGame
             key={`${schoolLevelId}:${activeActivityId ?? 'default-calligraphy'}`}

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "languageId": "ar",
+  "items": [
+    {
+      "id": "demo-sent-hadha-asad",
+      "arabicText": "هَذَا أَسَدٌ.",
+      "translationFr": "C’est un lion.",
+      "categories": ["animals"]
+    },
+    {
+      "id": "demo-sent-hadha-kitab",
+      "arabicText": "هَذَا كِتَابٌ.",
+      "translationFr": "C’est un livre.",
+      "categories": ["school"]
+    },
+    {
+      "id": "demo-sent-alqittu",
+      "arabicText": "الْقِطُّ الصَّغِيرُ يَلْعَبُ فِي حَدِيقَةِ الْبَيْتِ.",
+      "translationFr": "Le petit chat joue dans le jardin de la maison.",
+      "categories": ["animals"]
+    }
+  ]
+}

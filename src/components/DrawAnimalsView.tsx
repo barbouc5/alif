@@ -51,22 +51,12 @@ import {
   stopSpeech,
 } from '../utils/soundEngine';
 import { WordVisual } from './WordVisual';
+import { DrawingSurface } from './ui/DrawingSurface';
+import { drawStrokeOnContext, getCanvasCoordinates, type DrawingStroke } from './ui/drawingInk';
 import { ActivityStage } from './ui/ActivityStage';
 import { EdgePullHandle } from './ui/EdgePullHandle';
 import { LetterPickerGrid } from './ui/LetterPickerGrid';
 import { SlidingPanel } from './ui/SlidingPanel';
-
-interface Point {
-  x: number;
-  y: number;
-}
-
-interface DrawingStroke {
-  mode: 'pen' | 'eraser';
-  color: string;
-  width: number;
-  points: Point[];
-}
 
 type DrawerPanelId = 'tools' | 'animal' | 'letters';
 
@@ -90,40 +80,6 @@ const BRUSH_SIZES = [
   { id: 'thick', label: 'Épais', size: 24, dotPx: 16 },
 ];
 
-
-function drawStrokeOnContext(ctx: CanvasRenderingContext2D, stroke: DrawingStroke) {
-  if (stroke.points.length === 0) return;
-
-  ctx.save();
-  if (stroke.mode === 'eraser') {
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.strokeStyle = 'rgba(0,0,0,1)';
-    ctx.fillStyle = 'rgba(0,0,0,1)';
-  } else {
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.strokeStyle = stroke.color;
-    ctx.fillStyle = stroke.color;
-  }
-
-  ctx.lineWidth = stroke.width;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-
-  if (stroke.points.length === 1) {
-    const pt = stroke.points[0];
-    ctx.beginPath();
-    ctx.arc(pt.x, pt.y, stroke.width / 2, 0, Math.PI * 2);
-    ctx.fill();
-  } else {
-    ctx.beginPath();
-    ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
-    for (let i = 1; i < stroke.points.length; i++) {
-      ctx.lineTo(stroke.points[i].x, stroke.points[i].y);
-    }
-    ctx.stroke();
-  }
-  ctx.restore();
-}
 
 export interface DrawAnimalsViewProps {
   activityId?: ActivityInstanceId;
@@ -629,19 +585,12 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
     });
   };
 
-  const getCanvasPoint = (e: React.PointerEvent<HTMLCanvasElement>): Point | null => {
-    const canvas = canvasRef.current;
-    if (!canvas) return null;
-    const rect = canvas.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return null;
-    return {
-      x: ((e.clientX - rect.left) / rect.width) * canvas.width,
-      y: ((e.clientY - rect.top) / rect.height) * canvas.height,
-    };
+  const getCanvasPoint = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    const coords = getCanvasCoordinates(event);
+    return coords && { x: coords.px, y: coords.py };
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
     const pt = getCanvasPoint(e);
     if (!pt) return;
 
@@ -903,14 +852,13 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
             </>
           )}
 
-          <canvas
+          <DrawingSurface
             ref={canvasRef}
             width={CANVAS_WIDTH}
             height={CANVAS_HEIGHT}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}
+            onPointerEnd={handlePointerUp}
             className={`relative z-10 w-full h-full touch-none ${
               toolMode === 'eraser' ? 'cursor-cell' : 'cursor-crosshair'
             }`}

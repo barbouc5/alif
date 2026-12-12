@@ -240,22 +240,23 @@ export const TOOL_REGISTRY: Readonly<Record<ToolId, ToolDefinition>> = {
         descriptionFr: 'Tracé contextuel de la lettre manquante (initiale, médiane ou finale) dans un mot vocalisé.',
         legacyActivityId: 'draw-missing-letter',
       },
+      { id: 'practice', labelFr: 'Écriture sur ardoise', descriptionFr: 'Tracé, copie, mot à trou ou dictée.', legacyActivityId: 'calligraphy' },
     ],
     legacyActivityIds: ['calligraphy', 'draw-missing-letter'],
     capabilities: {
-      supportsDifficulties: false,
+      supportsDifficulties: true,
       requiresDifficulties: false,
       supportsLetterFilter: true,
       supportsLexicalFilter: false,
       supportsDynamicEnrichment: true,
-      supportsCustomSessionCount: false,
+      supportsCustomSessionCount: true,
       supportsCustomChoices: false,
       supportsMultipleInstances: true,
     },
     limitations:
-      'Tracé mono-trait actuel; word-gap-trace vérifie allowedSlateIds dans word-slate-bank/packs; isolated-trace n’accepte pas allowedSlateIds.',
+      'La pratique compte la réalisation sans reconnaissance manuscrite. La dictée exige un modèle audio statique.',
     configContractSummary:
-      'rewardStars?, params.{allowedLetterIds?, allowedSlateIds? (word-gap-trace uniquement)}',
+      'practice : resourceSetId, exerciseType, difficulties, questionsPerSession?, rewardStars?. Modes historiques : allowedLetterIds?, allowedSlateIds? (word-gap-trace).',
   },
   'creative-canvas': {
     id: 'creative-canvas',

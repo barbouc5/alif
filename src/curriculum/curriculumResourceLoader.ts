@@ -208,6 +208,8 @@ export interface CurriculumResourceBundle {
   readonly visualPackRefs: readonly string[];
   readonly audioManifestPackRefs: readonly string[];
   /** Merged AudioManifest (base + any Node-loaded/supplied extra manifests). */
+  readonly hasBaseAudioManifest: boolean;
+  readonly verifyStaticAudioFile?: (relativePath: string) => boolean;
   readonly effectiveManifest: AudioManifest | null;
   readonly audioCatalog: AudioCatalog;
   /** Unified LexicalCatalog combining historical banks + all declared lexical packs. */
@@ -598,6 +600,8 @@ export function resolveCurriculumResources(
       visualPackRefs,
       audioManifestPackRefs,
       effectiveManifest,
+      hasBaseAudioManifest: Boolean(baseManifest),
+      verifyStaticAudioFile: verifyDiskAudioFile,
       audioCatalog,
       lexicalCatalog,
       completeStaticWords: historicalStaticWords,
@@ -1105,6 +1109,8 @@ export function resolveCurriculumResources(
     visualPackRefs,
     audioManifestPackRefs,
     effectiveManifest,
+    hasBaseAudioManifest: Boolean(baseManifest),
+    verifyStaticAudioFile: verifyDiskAudioFile,
     audioCatalog,
     lexicalCatalog,
     completeStaticWords,

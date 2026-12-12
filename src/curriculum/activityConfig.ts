@@ -33,6 +33,7 @@ import {
   validateActivityResourceCompatibility,
   type ResolvedResourceSet,
 } from './pedagogicalResources';
+import { resolvePracticeConfig, resolvePracticeDifficulty, type ResolvedPracticeConfig } from './practiceConfig';
 import {
   KNOWN_ACTIVITY_IDS,
   type ActivityConfig,
@@ -718,6 +719,61 @@ function resolveActivityResourceSetContext(
   };
 }
 
+function validatePracticeActivity(
+  activity: ActivityConfig,
+  set: ResolvedResourceSet | null,
+  resources: CurriculumResourceBundle | undefined,
+  issues: ActivityValidationIssue[]
+): void {
+  const path = '$.activities[' + activity.id + ']';
+  const add = (field: string, message: string, code: ActivityValidationCode = 'INCOMPATIBLE_TOOL_PARAMS') => {
+    issues.push({ activityId: activity.id, scope: 'engine', code, path: path + field, message });
+  };
+  if (!activity.exerciseType) add('.exerciseType', 'Indique un type d’exercice.', 'UNSUPPORTED_EXERCISE_TYPE');
+  if (!resolveActivityResourceSetId(activity)) add('.resourceSetId', 'Indique un lot de ressources.', 'UNKNOWN_RESOURCE_SET_ID');
+  if (activity.difficulties.length === 0) add('.difficulties', 'Indique au moins une difficulté.', 'EMPTY_DIFFICULTIES');
+  if (activity.usesDynamicEnrichment || activity.consumesDynamicCache) {
+    add('.usesDynamicEnrichment', 'Cet exercice utilise le catalogue statique.');
+  }
+  for (const difficulty of activity.difficulties) {
+    const paramPath = '.difficulties[' + difficulty.id + '].params';
+    const params = { ...activity.params, ...difficulty.params };
+    const ranges = {
+      minLetters: [1, 120], maxLetters: [1, 120], questionsPerSession: [1, 30], rewardStars: [0, Number.MAX_SAFE_INTEGER],
+    } as const;
+    const values: ParamsMap = { ...params, questionsPerSession: params.questionsPerSession ?? activity.questionsPerSession,
+      rewardStars: params.rewardStars ?? activity.rewardStars };
+    for (const [key, [min, max]] of Object.entries(ranges)) {
+      const value = values[key];
+      if (value !== undefined && (typeof value !== 'number' || !Number.isInteger(value) || value < min || value > max)) {
+        add(paramPath + '.' + key, key + ' doit être un entier entre ' + min + ' et ' + max + '.');
+      }
+    }
+    for (const key of ['showModel', 'showGuide', 'audioEnabled'] as const) {
+      if (params[key] !== undefined && typeof params[key] !== 'boolean') add(paramPath + '.' + key, key + ' doit être un booléen.');
+    }
+    if (Number(params.minLetters ?? 1) > Number(params.maxLetters ?? 120)) {
+      add(paramPath, 'minLetters doit être inférieur ou égal à maxLetters.');
+    }
+    if (activity.exerciseType === 'dictation' && params.audioEnabled === false) {
+      add(paramPath + '.audioEnabled', 'La dictée exige un modèle audio.');
+    }
+    if (activity.exerciseType === 'copy' && params.showModel === false) {
+      add(paramPath + '.showModel', 'La copie exige un modèle visible.');
+    }
+    if (set && resources) {
+      const { items } = resolvePracticeDifficulty(activity, difficulty, set, resources);
+      if (items.length === 0) {
+        add('.resourceSetId', 'Aucune ressource utilisable pour la difficulté ' + difficulty.id + '.', 'EMPTY_RESOURCE_SET');
+      }
+      if (activity.exerciseType === 'guided-trace' && params.showModel === false &&
+          (params.showGuide === false || items.some((item) => !ARABIC_LETTERS.some((letter) => letter.id === item.id && letter.tracePoints.length > 1)))) {
+        add(paramPath + '.showModel', 'Un modèle visuel est requis pour les contenus sans trajectoire.');
+      }
+    }
+  }
+}
+
 export function validateActivityCurriculumConfig(
   activity: ActivityConfig | null | undefined,
   catalog: LexicalCatalog = getDefaultStaticLexicalCatalog(),
@@ -763,6 +819,11 @@ export function validateActivityCurriculumConfig(
     toolId === 'number-explorer'
       ? { resolvedSet: null }
       : resolveActivityResourceSetContext(activity, curriculum, effectiveResources, issues);
+
+  if (mode === 'practice') {
+    validatePracticeActivity(activity, resolvedSet, effectiveResources, issues);
+    return buildValidationResult(id, issues, binding);
+  }
 
   const rsLetterIds =
     resolvedSet && resolvedSet.letterIds.length > 0 ? resolvedSet.letterIds : null;
@@ -2070,6 +2131,7 @@ export function resolveVocalConfig(
 // ============================================================================
 
 export type ResolvedAnyToolConfig =
+  | ResolvedPracticeConfig
   | ResolvedAlphabetConfig
   | ResolvedLetterHuntConfig
   | ResolvedWordBuilderConfig
@@ -2182,6 +2244,14 @@ export function resolveToolInstanceConfig(
         .map((i) => i.code)
         .join(', ')}.`,
       validation,
+    };
+  }
+
+  if (binding.mode === 'practice') {
+    const { resolvedSet } = resolveActivityResourceSetContext(activity, curriculum, resBundle);
+    return {
+      ok: true, activityId, toolId: binding.toolId, mode: binding.mode, validation,
+      config: resolvePracticeConfig(activity, resolvedSet, resBundle),
     };
   }
 

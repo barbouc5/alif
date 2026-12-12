@@ -47,6 +47,8 @@ import {
   stopSpeech,
 } from '../../utils/soundEngine';
 import { WordVisual } from '../WordVisual';
+import { DrawingSurface } from '../ui/DrawingSurface';
+import { drawStrokeOnContext, getCanvasCoordinates } from '../ui/drawingInk';
 import { ActivityStage } from '../ui/ActivityStage';
 import { SlidingPanel } from '../ui/SlidingPanel';
 import { EdgePullHandle } from '../ui/EdgePullHandle';
@@ -552,21 +554,6 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
     playCurrentWordAudio,
   ]);
 
-  const getRelativeCoords = (
-    e: React.PointerEvent<HTMLCanvasElement>
-  ): { px: number; py: number; normX: number; normY: number } | null => {
-    const canvas = canvasRef.current;
-    if (!canvas) return null;
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-    const px = (e.clientX - rect.left) * scaleX;
-    const py = (e.clientY - rect.top) * scaleY;
-    const normX = ((e.clientX - rect.left) / rect.width) * 100;
-    const normY = ((e.clientY - rect.top) / rect.height) * 100;
-    return { px, py, normX, normY };
-  };
-
   const checkWaypoints = (normX: number, normY: number) => {
     if (completedRef.current) return;
     setHitWaypoints((prev) => {
@@ -596,8 +583,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (isAnimatingDemo) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    const coords = getRelativeCoords(e);
+    const coords = getCanvasCoordinates(e);
     if (!coords) return;
     isDrawingRef.current = true;
     lastPointRef.current = { x: coords.px, y: coords.py };
@@ -606,10 +592,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (ctx) {
-      ctx.fillStyle = inkHex;
-      ctx.beginPath();
-      ctx.arc(coords.px, coords.py, 10, 0, Math.PI * 2);
-      ctx.fill();
+      drawStrokeOnContext(ctx, { mode: 'pen', color: inkHex, width: 20, points: [{ x: coords.px, y: coords.py }] });
     }
     setStrokeLength((len) => len + 12);
     checkWaypoints(coords.normX, coords.normY);
@@ -617,7 +600,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!isDrawingRef.current || isAnimatingDemo) return;
-    const coords = getRelativeCoords(e);
+    const coords = getCanvasCoordinates(e);
     if (!coords) return;
 
     const canvas = canvasRef.current;
@@ -627,14 +610,9 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
         coords.px - lastPointRef.current.x,
         coords.py - lastPointRef.current.y
       );
-      ctx.strokeStyle = inkHex;
-      ctx.lineWidth = 20;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      ctx.moveTo(lastPointRef.current.x, lastPointRef.current.y);
-      ctx.lineTo(coords.px, coords.py);
-      ctx.stroke();
+      drawStrokeOnContext(ctx, {
+        mode: 'pen', color: inkHex, width: 20, points: [lastPointRef.current, { x: coords.px, y: coords.py }],
+      });
       setStrokeLength((len) => len + segLen);
     }
 
@@ -972,14 +950,13 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
                 </>
               )}
 
-              <canvas
+              <DrawingSurface
                 ref={canvasRef}
                 width={600}
                 height={600}
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
-                onPointerUp={handlePointerUp}
-                onPointerCancel={handlePointerUp}
+                onPointerEnd={handlePointerUp}
                 className="relative z-10 w-full h-full cursor-crosshair touch-none"
               />
             </div>

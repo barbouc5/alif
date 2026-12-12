@@ -144,6 +144,14 @@ export const TOOL_UI_BINDINGS: Readonly<Record<string, ToolUiBinding>> = {
     legacyActivityId: 'calligraphy',
     routingSupport: 'multi-instance',
   },
+  'writing-slate:practice': {
+    toolId: 'writing-slate',
+    mode: 'practice',
+    routeKind: 'game',
+    routeTargetId: 'calligraphy',
+    legacyActivityId: 'calligraphy',
+    routingSupport: 'multi-instance',
+  },
   'writing-slate:word-gap-trace': {
     toolId: 'writing-slate',
     mode: 'word-gap-trace',

@@ -23,7 +23,8 @@ import {
   type AlifVisualKind,
   type AlifWordEntry,
 } from '../utils/alifWordBank';
-import { buildArabicAudioKey, normalizeAudioText } from '../utils/audioInventory';
+import { buildArabicAudioKey, normalizeAudioText, resolveManifestEntryPath } from '../utils/audioInventory';
+import { isValidStaticAudioPath } from '../utils/audioCatalog';
 import { buildLexicalId } from '../utils/lexicalCatalog';
 import type {
   CurriculumResourceBundle,
@@ -103,9 +104,13 @@ export interface ToolContentCompatibilitySpec {
   readonly plannedContentTypes: readonly PedagogicalContentType[];
   readonly supportedFilters: readonly ResourceSetFilterKey[];
   readonly implementedExerciseTypes?: readonly PedagogicalExerciseType[];
+  readonly contentTypesByExercise?: Partial<Record<PedagogicalExerciseType, readonly PedagogicalContentType[]>>;
   readonly plannedExerciseTypes?: readonly PedagogicalExerciseType[];
   readonly notesFr: string;
 }
+
+const PRACTICE_CONTENT_TYPES = ['letter', 'syllable', 'word', 'sentence'] as const;
+const PRACTICE_FILTERS = ['itemIds', 'categories', 'letterIds', 'minWordLetters', 'maxWordLetters', 'requireAudio', 'requireVisual'] as const;
 
 export const TOOL_CONTENT_COMPATIBILITY: Readonly<Record<string, ToolContentCompatibilitySpec>> = {
   'lexical-explorer:default': {
@@ -223,6 +228,17 @@ export const TOOL_CONTENT_COMPATIBILITY: Readonly<Record<string, ToolContentComp
     supportedFilters: ['itemIds', 'letterIds'],
     notesFr: 'Mise en ordre séquentiel de lettres arabes.',
   },
+  'writing-slate:practice': {
+    toolId: 'writing-slate',
+    mode: 'practice',
+    implemented: true,
+    supportedContentTypes: PRACTICE_CONTENT_TYPES,
+    plannedContentTypes: ['text'],
+    supportedFilters: PRACTICE_FILTERS,
+    implementedExerciseTypes: ['guided-trace', 'complete', 'copy', 'dictation'],
+    contentTypesByExercise: { complete: ['word'] },
+    notesFr: 'Tracé ou modèle visuel, copie, mot à trou ou dictée avec audio statique.',
+  },
   'writing-slate:isolated-trace': {
     toolId: 'writing-slate',
     mode: 'isolated-trace',
@@ -232,7 +248,7 @@ export const TOOL_CONTENT_COMPATIBILITY: Readonly<Record<string, ToolContentComp
     supportedFilters: ['itemIds', 'letterIds'],
     implementedExerciseTypes: ['isolated-trace'],
     plannedExerciseTypes: ['syllable-trace', 'full-word-write', 'sentence-write', 'copy', 'dictation'],
-    notesFr: 'Tracé guidé de lettres isolées; écriture de mots/phrases/dictée préparée mais non implémentée.',
+    notesFr: 'Tracé guidé historique de lettres isolées.',
   },
   'writing-slate:word-gap-trace': {
     toolId: 'writing-slate',
@@ -252,7 +268,7 @@ export const TOOL_CONTENT_COMPATIBILITY: Readonly<Record<string, ToolContentComp
     ],
     implementedExerciseTypes: ['word-gap-trace'],
     plannedExerciseTypes: ['full-word-write', 'sentence-write', 'copy', 'dictation'],
-    notesFr: 'Tracé de la lettre manquante dans un mot vocalisé; copie/dictée complète non encore implémentée.',
+    notesFr: 'Tracé historique de la lettre manquante dans un mot vocalisé.',
   },
   'creative-canvas:default': {
     toolId: 'creative-canvas',
@@ -389,6 +405,7 @@ export interface CommonPedagogicalLibrary {
   readonly words: readonly PedagogicalResource[];
   readonly numbers: readonly PedagogicalResource[];
   readonly sentences: readonly PedagogicalResource[];
+  readonly variants: readonly PedagogicalResource[];
   readonly slateIdToLexicalId: ReadonlyMap<string, string>;
   readonly animalIdToLexicalId: ReadonlyMap<string, string>;
 }
@@ -414,6 +431,8 @@ export function buildCommonPedagogicalLibrary(
   const words: PedagogicalResource[] = [];
   const numbers: PedagogicalResource[] = [];
   const sentences: PedagogicalResource[] = [];
+  const variants: PedagogicalResource[] = [];
+  const hasAudio = (key: string) => Boolean(resolveStaticResourceAudio([key], resources));
 
   const slateIdsByLexicalId = new Map<string, Set<string>>();
   const slateIdToLexicalId = new Map<string, string>();
@@ -443,6 +462,7 @@ export function buildCommonPedagogicalLibrary(
 
   // 1. Letters (28) + derived Syllables (28 * 3 short vowels)
   for (const l of ARABIC_LETTERS) {
+    const letterKey = buildArabicAudioKey('letter', l.arabicName);
     const letterRes: PedagogicalResource = {
       id: l.id,
       contentType: 'letter',
@@ -455,12 +475,22 @@ export function buildCommonPedagogicalLibrary(
       letterIds: [l.id],
       baseLetterCount: 1,
       visual: { type: 'story', id: l.illustrationId },
-      audioKeys: [buildArabicAudioKey('letter', l.arabicName)],
-      hasStaticAudio: true,
+      audioKeys: [letterKey],
+      hasStaticAudio: hasAudio(letterKey),
       hasVisual: true,
     };
     byId.set(letterRes.id, letterRes);
     letters.push(letterRes);
+    for (const position of ['initial', 'medial', 'final'] as const) {
+      const form = l.forms[position];
+      if (form === l.letter) continue;
+      variants.push({
+        ...letterRes,
+        id: 'form:' + l.id + ':' + position,
+        text: form,
+        categories: [...letterRes.categories, 'contextual-forms', position],
+      });
+    }
 
     const vowelPairs: Array<['fatha' | 'kasra' | 'damma', string, string]> = [
       ['fatha', l.vowels.fatha, 'a'],
@@ -469,6 +499,7 @@ export function buildCommonPedagogicalLibrary(
     ];
     for (const [vName, vGlyph, vSound] of vowelPairs) {
       const sylId = `syl:${l.id}:${vName}`;
+      const vowelKey = buildArabicAudioKey('vowel', vGlyph);
       const sylRes: PedagogicalResource = {
         id: sylId,
         contentType: 'syllable',
@@ -480,14 +511,33 @@ export function buildCommonPedagogicalLibrary(
         categories: ['syllables', vName, `chapter-${l.chapter}`],
         letterIds: [l.id],
         baseLetterCount: 1,
-        audioKeys: [buildArabicAudioKey('vowel', vGlyph)],
-        hasStaticAudio: true,
+        audioKeys: [vowelKey],
+        hasStaticAudio: hasAudio(vowelKey),
         hasVisual: false,
       };
       byId.set(sylRes.id, sylRes);
       syllables.push(sylRes);
+      if (l.id !== 'alif') {
+        const longVowel = vName === 'fatha' ? 'ا' : vName === 'kasra' ? 'ي' : 'و';
+        const text = vGlyph + longVowel;
+        const key = buildArabicAudioKey('vowel', text);
+        variants.push({
+          ...sylRes,
+          id: sylId + ':long',
+          text,
+          vocalizedText: text,
+          translationFr: undefined,
+          translit: undefined,
+          categories: [...sylRes.categories, 'long-vowels'],
+          baseLetterCount: 2,
+          audioKeys: [key],
+          hasStaticAudio: hasAudio(key),
+        });
+      }
     }
   }
+
+  for (const variant of variants) byId.set(variant.id, variant);
 
   // 2. Words (unified static complete words + slate items + animal drawing models indexed by exact vocalized `lex_...` ID)
   const wordByLexId = new Map<string, AlifWordEntry>();
@@ -540,7 +590,7 @@ export function buildCommonPedagogicalLibrary(
       baseLetterCount: baseLetters.length,
       visual: w.visual,
       audioKeys: [buildArabicAudioKey('word', normalizeAudioText(w.arabicWord))],
-      hasStaticAudio: true,
+      hasStaticAudio: hasAudio(buildArabicAudioKey('word', w.arabicWord)),
       hasVisual: true,
       ...(catEntry?.historicalIds ? { historicalIds: catEntry.historicalIds } : { historicalIds: [w.id] }),
       ...(slateIds.length > 0 ? { slateItemIds: slateIds } : {}),
@@ -584,6 +634,7 @@ export function buildCommonPedagogicalLibrary(
       translit: sent.translit,
       categories: sent.categories,
       letterIds: sent.letterIds.length > 0 ? sent.letterIds : inferWordLetterIds(sent.arabicText),
+      baseLetterCount: extractBaseArabicLetters(sent.arabicText).length,
       ...(sent.visual ? { visual: sent.visual } : {}),
       audioKeys: [sent.audioKey],
       hasStaticAudio: sent.hasStaticAudio,
@@ -610,6 +661,7 @@ export function buildCommonPedagogicalLibrary(
     words,
     numbers,
     sentences,
+    variants,
     slateIdToLexicalId,
     animalIdToLexicalId,
   };
@@ -672,7 +724,12 @@ export function resolveResourceSet(
   else pool = library.allResources;
 
   const unresolvedItemIds: string[] = [];
-  let filtered = [...pool];
+  const selectsVariants = definition.itemIds?.length || definition.categories?.some(
+    (category) => ['contextual-forms', 'long-vowels'].includes(normalizeCategoryToken(category))
+  );
+  let filtered = selectsVariants
+    ? [...pool, ...library.variants.filter((item) => !definition.contentType || item.contentType === definition.contentType)]
+    : [...pool];
 
   if (definition.itemIds && definition.itemIds.length > 0) {
     const allowedCanonicalIds = new Set<string>();
@@ -765,6 +822,17 @@ export function resolveResourceSet(
   };
 }
 
+export function resolveStaticResourceAudio(
+  keys: readonly string[],
+  resources: CurriculumResourceBundle
+): string | undefined {
+  for (const key of keys) {
+    const path = resolveManifestEntryPath(resources.effectiveManifest?.entries[key]);
+    if (path && isValidStaticAudioPath(path) && (resources.verifyStaticAudioFile?.(path) ?? true)) return path;
+  }
+  return undefined;
+}
+
 export function resolveActivityResourceSetId(activity: ActivityConfig): string | undefined {
   if (typeof activity.resourceSetId === 'string' && activity.resourceSetId.trim().length > 0) {
     return activity.resourceSetId.trim();
@@ -822,6 +890,16 @@ export function validateActivityResourceCompatibility(
   }
 
   const rsId = resolveActivityResourceSetId(activity);
+  if (binding.mode === 'practice' && !activity.exerciseType) {
+    issues.push({
+      code: 'UNSUPPORTED_EXERCISE_TYPE',
+      path: 'exerciseType',
+      message: 'Le mode practice exige un type d’exercice explicite.',
+    });
+  }
+  if (binding.mode === 'practice' && !rsId) {
+    issues.push({ code: 'UNKNOWN_RESOURCE_SET_ID', path: 'resourceSetId', message: 'Le mode practice exige un lot de ressources.' });
+  }
   if (!rsId) {
     return { valid: issues.length === 0, issues, resolvedSet: null };
   }
@@ -836,11 +914,12 @@ export function validateActivityResourceCompatibility(
     return { valid: false, issues, resolvedSet: null };
   }
 
-  if (compat && def.contentType && !compat.supportedContentTypes.includes(def.contentType)) {
+  const supportedContent = (activity.exerciseType && compat?.contentTypesByExercise?.[activity.exerciseType]) || compat?.supportedContentTypes;
+  if (supportedContent && ((binding.mode === 'practice' && !def.contentType) || (def.contentType && !supportedContent.includes(def.contentType)))) {
     issues.push({
       code: 'INCOMPATIBLE_RESOURCE_CONTENT_TYPE',
       path: `$.activities[${activity.id}].resourceSetId`,
-      message: `L'outil (${binding.toolId}, ${binding.mode}) ne supporte pas le type de contenu "${def.contentType}" du lot "${rsId}" (supportés : ${compat.supportedContentTypes.join(', ')}).`,
+      message: `L'outil (${binding.toolId}, ${binding.mode}) ne supporte pas le type de contenu "${def.contentType}" du lot "${rsId}" (supportés : ${supportedContent.join(', ')}).`,
     });
     return { valid: false, issues, resolvedSet: null };
   }
@@ -848,6 +927,9 @@ export function validateActivityResourceCompatibility(
   // Check declared filters against tool filter capabilities
   if (compat) {
     const supportedFilterSet = new Set<ResourceSetFilterKey>(compat.supportedFilters);
+    if (binding.mode === 'practice' && def.dynamicPolicy?.includeDynamic === true) {
+      issues.push({ code: 'UNSUPPORTED_RESOURCE_FILTER', path: 'dynamicPolicy', message: 'La pratique utilise le catalogue statique.' });
+    }
     if (def.categories && def.categories.length > 0 && !supportedFilterSet.has('categories')) {
       issues.push({
         code: 'UNSUPPORTED_RESOURCE_FILTER',
@@ -868,7 +950,7 @@ export function validateActivityResourceCompatibility(
   }
 
   const resolvedSet = resolveResourceSet(
-    def,
+    binding.mode === 'practice' && !resources.hasBaseAudioManifest ? { ...def, requireAudio: false } : def,
     resources,
     curriculum.metadata.languageId ?? 'ar'
   );

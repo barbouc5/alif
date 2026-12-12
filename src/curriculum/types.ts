@@ -185,6 +185,8 @@ export type PedagogicalContentType = (typeof KNOWN_PEDAGOGICAL_CONTENT_TYPES)[nu
 export const KNOWN_PEDAGOGICAL_EXERCISE_TYPES = [
   'isolated-trace',
   'word-gap-trace',
+  'guided-trace',
+  'complete',
   'syllable-trace',
   'full-word-write',
   'sentence-write',

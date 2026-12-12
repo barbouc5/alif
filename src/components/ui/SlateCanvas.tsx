@@ -1,0 +1,127 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { DrawingSurface } from './DrawingSurface';
+import { drawStrokeOnContext, getCanvasCoordinates, type DrawingPoint, type DrawingStroke } from './drawingInk';
+import { practiceButton } from './PracticeActivity';
+
+const palette = [
+  ['Bleu', '#0369a1'], ['Noir', '#0f172a'], ['Vert', '#047857'], ['Rouge', '#b91c1c'],
+] as const;
+
+export function SlateCanvas({ children, onInkChange, square }: {
+  children?: React.ReactNode;
+  onInkChange: (hasInk: boolean) => void;
+  square: boolean;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const strokes = useRef<DrawingStroke[]>([]);
+  const current = useRef<DrawingStroke | null>(null);
+  const [color, setColor] = useState<string>(palette[0][1]);
+  const [width, setWidth] = useState(6);
+  const [eraser, setEraser] = useState(false);
+  const [strokeCount, setStrokeCount] = useState(0);
+
+  function draw(points: DrawingPoint[], stroke: DrawingStroke) {
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext('2d');
+    if (!canvas || !context) return;
+    const scale = canvas.width / (canvas.clientWidth || canvas.width);
+    drawStrokeOnContext(context, {
+      ...stroke,
+      width: stroke.width * scale,
+      points: points.map(({ x, y }) => ({ x: x * canvas.width / 100, y: y * canvas.height / 100 })),
+    });
+  }
+
+  function redraw() {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+    for (const stroke of strokes.current) draw(stroke.points, stroke);
+    if (current.current) draw(current.current.points, current.current);
+  }
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    function resize() {
+      if (!canvas?.clientWidth || !canvas.clientHeight) return;
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5, 1024 / canvas.clientWidth);
+      canvas.width = Math.round(canvas.clientWidth * ratio);
+      canvas.height = Math.round(canvas.clientHeight * ratio);
+      redraw();
+    }
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, []);
+
+  function updateHistory() {
+    setStrokeCount(strokes.current.length);
+    onInkChange(strokes.current.some((stroke) => stroke.mode === 'pen'));
+  }
+
+  function clear() {
+    current.current = null;
+    strokes.current = [];
+    redraw();
+    updateHistory();
+  }
+
+  return (
+    <div className="mx-auto w-full">
+      <div className="flex flex-wrap items-center justify-center gap-2 py-2">
+        {palette.map(([label, hex]) => (
+          <button key={hex} type="button" aria-label={label} aria-pressed={!eraser && color === hex}
+            className={`${practiceButton} min-w-[44px] aria-pressed:ring-2 aria-pressed:ring-sky-600`}
+            onClick={() => { setColor(hex); setEraser(false); }}>
+            <span className="block h-5 w-5 rounded-full" style={{ background: hex }} />
+          </button>
+        ))}
+        <select aria-label="Épaisseur" className={practiceButton} value={width}
+          onChange={(event) => setWidth(Number(event.target.value))}>
+          <option value={3}>Fin</option><option value={6}>Moyen</option><option value={10}>Épais</option>
+        </select>
+        <button type="button" className={`${practiceButton} aria-pressed:bg-sky-100`} aria-pressed={eraser}
+          onClick={() => setEraser(!eraser)}>{eraser ? 'Gomme active' : 'Gomme'}</button>
+        <button type="button" className={practiceButton} disabled={!strokeCount} onClick={() => {
+          strokes.current.pop();
+          redraw();
+          updateHistory();
+        }}>Annuler</button>
+        <button type="button" className={practiceButton} disabled={!strokeCount} onClick={clear}>Effacer</button>
+      </div>
+      <div className={`relative mx-auto overflow-hidden rounded-2xl border border-slate-300 bg-white ${square
+        ? 'aspect-square w-full max-w-[min(320px,55dvh)]'
+        : 'min-h-[210px] flex items-center justify-center p-3'}`}>
+        {children}
+        <DrawingSurface ref={canvasRef} aria-label="Zone d’écriture" className="absolute inset-0 h-full w-full cursor-crosshair"
+          onPointerDown={(event) => {
+            const at = getCanvasCoordinates(event);
+            if (!at) return;
+            const points = [{ x: at.normX, y: at.normY }];
+            const stroke = { mode: eraser ? 'eraser' : 'pen', color, width: eraser ? Math.max(18, width * 2) : width, points } as const;
+            current.current = stroke;
+            draw(points, stroke);
+          }}
+          onPointerMove={(event) => {
+            const at = getCanvasCoordinates(event);
+            const stroke = current.current;
+            if (!at || !stroke) return;
+            const previous = stroke.points[stroke.points.length - 1];
+            const point = { x: at.normX, y: at.normY };
+            if (Math.hypot(point.x - previous.x, point.y - previous.y) < 0.2) return;
+            stroke.points.push(point);
+            draw([previous, point], stroke);
+          }}
+          onPointerEnd={() => {
+            if (!current.current) return;
+            strokes.current.push(current.current);
+            current.current = null;
+            updateHistory();
+          }}
+        />
+      </div>
+    </div>
+  );
+}

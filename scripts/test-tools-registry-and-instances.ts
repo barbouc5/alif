@@ -174,7 +174,7 @@ test('1. 9-tool registry completeness, modes, capabilities, and unique legacy ma
   assertEqual(Object.keys(LEGACY_ACTIVITY_MAP).length, 11, 'LEGACY_ACTIVITY_MAP must contain 11 entries');
   assertEqual(isToolId('reading-cloze'), false, 'Unimplemented future tool must not be in KNOWN_TOOL_IDS');
   assertEqual(getSupportedToolModes('pair-matching').join(','), 'memory-flip,drag-and-drop', 'pair-matching modes');
-  assertEqual(getSupportedToolModes('writing-slate').join(','), 'isolated-trace,word-gap-trace', 'writing-slate modes');
+  assertEqual(getSupportedToolModes('writing-slate').join(','), 'isolated-trace,word-gap-trace,practice', 'writing-slate modes');
   assertEqual(getSupportedToolModes('qcm-recognition').join(','), 'default,syllables-and-forms', 'qcm-recognition modes');
 });
 
