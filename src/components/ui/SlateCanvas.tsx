@@ -58,7 +58,17 @@ export function SlateCanvas({ children, onInkChange, square }: {
 
   function updateHistory() {
     setStrokeCount(strokes.current.length);
-    onInkChange(strokes.current.some((stroke) => stroke.mode === 'pen'));
+    if (!strokes.current.some((stroke) => stroke.mode === 'pen')) {
+      onInkChange(false);
+      return;
+    }
+    if (!strokes.current.some((stroke) => stroke.mode === 'eraser')) {
+      onInkChange(true);
+      return;
+    }
+    const canvas = canvasRef.current;
+    const pixels = canvas?.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data;
+    onInkChange(Boolean(pixels?.some((value, index) => index % 4 === 3 && value > 0)));
   }
 
   function clear() {

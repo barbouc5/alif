@@ -986,11 +986,13 @@ export function validateActivityResourceCompatibility(
     }
   }
 
-  const resourceSet = isPractice ? {
+  // Structural validation runs before the base manifest is available. The running tool and CLI
+  // apply the audio filter once they have that manifest.
+  const resourceSet: ResourceSetDefinition = {
     ...def,
-    requireAudio: resources.hasBaseAudioManifest && def.requireAudio,
-    dynamicPolicy: { includeDynamic: false },
-  } : def;
+    ...(!resources.hasBaseAudioManifest && { requireAudio: false }),
+    ...(isPractice && { dynamicPolicy: { includeDynamic: false } }),
+  };
   const resolvedSet = resolveResourceSet(
     resourceSet,
     resources,

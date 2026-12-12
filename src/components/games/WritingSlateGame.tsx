@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Volume2 } from 'lucide-react';
+import { useProgress } from '../../context/ProgressContext';
 import { useCurriculum } from '../../curriculum/CurriculumContext';
 import { ARABIC_LETTERS } from '../../data/arabicCurriculum';
 import { resolveStaticResourceAudio, type PedagogicalResource } from '../../curriculum/pedagogicalResources';
@@ -41,6 +42,7 @@ function WritingExercise({ item, config, difficulty, index, total, next, complet
   complete: () => void;
 }) {
   const { activeResources } = useCurriculum();
+  const { progress } = useProgress();
   const [hasInk, setHasInk] = useState(false);
   const [heard, setHeard] = useState(false);
   const [audioError, setAudioError] = useState(false);
@@ -56,15 +58,15 @@ function WritingExercise({ item, config, difficulty, index, total, next, complet
     ? ARABIC_LETTERS.find((letter) => letter.id === item.id && letter.tracePoints.length > 1)
     : undefined;
   const audio = difficulty.audioEnabled && resolveStaticResourceAudio(item.audioKeys, activeResources);
-  const showReference = compared || (!dictation && !gap && !tracing && difficulty.showModel);
-  const textOnSlate = tracing && difficulty.showModel;
+  const showReference = compared || (!dictation && !gap && difficulty.showModel && (!tracing || Boolean(trajectory)));
+  const textOnSlate = tracing && !trajectory && difficulty.showModel;
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-2 p-2 text-center">
       <p className="text-sm font-semibold">{index + 1} / {total} · {instructions[config.exerciseType]}</p>
       {(audio || audioError) && (
         <div className="flex flex-wrap items-center justify-center gap-2">
-          {audio && <button type="button" className={practiceButton} onClick={() => {
+          {audio && <button type="button" className={practiceButton} disabled={!progress.soundEnabled} onClick={() => {
             const request = ++audioRequest.current;
             setAudioError(false);
             void playAudioFileUrl(audio, {
@@ -72,12 +74,13 @@ function WritingExercise({ item, config, difficulty, index, total, next, complet
               onError: () => { if (request === audioRequest.current) setAudioError(true); },
             }).catch(() => { if (request === audioRequest.current) setAudioError(true); });
           }}><Volume2 className="mr-1 inline h-4 w-4" aria-hidden />{heard ? 'Réécouter' : 'Écouter'}</button>}
+          {dictation && !progress.soundEnabled && !heard && <p role="status">Active le son pour écouter la dictée.</p>}
           {audioError && <p role="status">Impossible de lire cet audio.</p>}
         </div>
       )}
       {gap && !compared && <PracticeText item={{ ...item, text: gap.beforeGap + ' □ ' + gap.afterGap }} />}
       {showReference && <PracticeText item={item} />}
-      {textOnSlate && !trajectory && !compared && <p className="text-sm text-slate-600">Modèle à reproduire</p>}
+      {textOnSlate && !compared && <p className="text-sm text-slate-600">Modèle à reproduire</p>}
       <SlateCanvas onInkChange={setHasInk} square={item.contentType === 'letter' || Boolean(gap)}>
         {textOnSlate && !compared && (
           <div aria-hidden="true" className="pointer-events-none flex min-w-0 justify-center">

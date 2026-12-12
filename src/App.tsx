@@ -478,7 +478,7 @@ const AppShell: React.FC = () => {
           />
         ) : activeGame === 'calligraphy' && activeActivityId &&
           getActivityToolBinding(activeActivityId)?.mode === 'practice' ? (
-          <WritingSlateGame key={activeActivityId} activityId={activeActivityId}
+          <WritingSlateGame key={activeActivityId + ':' + (activityDifficultyId ?? '')} activityId={activeActivityId}
             initialDifficultyId={activityDifficultyId} onBack={handleCloseActiveGame} />
         ) : activeGame === 'calligraphy' ? (
           <CalligraphyTraceGame

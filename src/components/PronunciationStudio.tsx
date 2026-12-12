@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Mic, Square, Volume2 } from 'lucide-react';
+import { useProgress } from '../context/ProgressContext';
 import { useCurriculum } from '../curriculum/CurriculumContext';
 import { VOCAL_CRITERIA, type VocalContentType, type VocalTarget } from '../curriculum/languages/linguisticAdapter';
 import { resolveStaticResourceAudio, type PedagogicalResource } from '../curriculum/pedagogicalResources';
@@ -58,6 +59,7 @@ function VocalExercise({ item, difficulty, session }: {
   session: ReturnType<typeof usePracticeSession>;
 }) {
   const { activeResources } = useCurriculum();
+  const { progress } = useProgress();
   const live = useAudioConfig().mode === 'gemini-live';
   const [consent, setConsent] = useState(readStoredVoiceConsent);
   const [phase, setPhase] = useState<'idle' | 'opening' | 'recording' | 'evaluating'>('idle');
@@ -158,7 +160,7 @@ function VocalExercise({ item, difficulty, session }: {
       <p className="text-sm font-semibold">{session.index + 1} / {session.total} · {difficulty.instructionFr ?? defaultInstructions[contentType]}</p>
       <PracticeText item={item} />
       {audio ? (
-        <button type="button" className={practiceButton} disabled={busy} onClick={() => {
+        <button type="button" className={practiceButton} disabled={busy || !progress.soundEnabled} onClick={() => {
           const request = ++audioRequest.current;
           setAudioError(false);
           const fail = () => { if (request === audioRequest.current) setAudioError(true); };

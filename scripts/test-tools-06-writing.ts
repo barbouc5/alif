@@ -12,6 +12,7 @@ import { resolveStaticResourceAudio } from '../src/curriculum/pedagogicalResourc
 import { createEmptyLevelPedagogicalProgress, applyPedagogicalEvent } from '../src/curriculum/progressionService';
 import type { ResolvedPracticeConfig } from '../src/curriculum/practiceConfig';
 import type { AudioManifest } from '../src/utils/audioInventory';
+import { buildLexicalId } from '../src/utils/lexicalCatalog';
 import { DrawingSurface } from '../src/components/ui/DrawingSurface';
 import { WritingSlateGame } from '../src/components/games/WritingSlateGame';
 import { drawStrokeOnContext, getCanvasCoordinates } from '../src/components/ui/drawingInk';
@@ -74,6 +75,33 @@ test('Dictée avec fichiers existants uniquement, échec si tous les audios manq
   const invalid = resolveCurriculumResources(curriculum, { ...manifest, entries: {} });
   assert.equal(resolveToolInstanceConfig(curriculum, 'dictee-mots', { resources: invalid }).ok, false);
   assert.ok(resources.sentenceItems.every((item) => !item.hasStaticAudio));
+});
+
+test('Copie d’un mot lexical uniquement textuel, refus du même mot en dictée', () => {
+  const text = 'رَمَادٌ';
+  const id = buildLexicalId(text);
+  const pack = 'src/curriculum/resources/ar/mock-lexical.json';
+  const doc = structuredClone(raw);
+  const candidate = validateCurriculum({
+    ...doc,
+    resourceRefs: { ...doc.resourceRefs, lexicalPackRefs: [pack] },
+    resourceSets: [...doc.resourceSets, { id: 'mot-sans-audio', labelFr: 'Mot textuel', contentType: 'word', itemIds: [id] }],
+    activities: doc.activities.map((activity) =>
+      ['copie-mots', 'dictee-mots'].includes(activity.id)
+        ? { ...activity, resourceSetId: 'mot-sans-audio' }
+        : activity
+    ),
+  }).curriculum!;
+  const bundle = resolveCurriculumResources(candidate, manifest, {
+    packDataOverrides: { [pack]: { entries: [{ id, arabicText: text, translationFr: 'Cendre' }] } },
+  });
+  assert.deepEqual(bundle.packValidationIssues, []);
+  const copy = resolveToolInstanceConfig(candidate, 'copie-mots', { resources: bundle });
+  assert.ok(copy.ok);
+  const items = (copy.config as ResolvedPracticeConfig).difficulties[0].items;
+  assert.equal(items[0].text, text);
+  assert.equal(items[0].hasStaticAudio, false);
+  assert.equal(resolveToolInstanceConfig(candidate, 'dictee-mots', { resources: bundle }).ok, false);
 });
 
 test('Activité d’écriture rendue en RTL avec le contenu arabe conservé en un bloc', () => {

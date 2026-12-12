@@ -1,6 +1,6 @@
 /**
  * Automated Qualification Suite for ALIF-TOOLS-03 — Multi-Instance Generalization
- * across all 9 pedagogical tools (12 tool/mode bindings) & Dynamic Cache Byte Capacity.
+ * across all 9 pedagogical tools (14 tool/mode bindings) & Dynamic Cache Byte Capacity.
  *
  * Verifies:
  *  - Multi-instance JSON-only declaration, validation, routing, SSR rendering, config
@@ -159,7 +159,7 @@ function renderInCurriculum(
 
 /**
  * Builds an in-memory multi-instance curriculum fixture declaring 2+ independent
- * instances across all 9 tools (all 12 tool/mode bindings). Never written to src/curriculum/levels.
+ * instances across all 9 tools (all 12 historical tool/mode bindings). Never written to src/curriculum/levels.
  */
 function buildAllToolsMultiInstanceCurriculumJson() {
   const base = cloneJson(raw2pCurriculum) as Record<string, unknown>;
@@ -686,8 +686,10 @@ function buildAllToolsMultiInstanceCurriculumJson() {
 async function runAll() {
   console.log('\n=== Suite ALIF-TOOLS-03 — Multi-instance (9 outils) & Capacité cache ===\n');
 
-  await test('1. Validation & routage multi-instance des 12 couples (toolId, mode) sans modification TS', () => {
-    assertEqual(Object.keys(TOOL_UI_BINDINGS).length, 12, '12 bindings dans TOOL_UI_BINDINGS');
+  await test('1. Validation & routage multi-instance des 14 couples (toolId, mode)', () => {
+    assertEqual(Object.keys(TOOL_UI_BINDINGS).length, 14, '14 bindings dans TOOL_UI_BINDINGS');
+    assertEqual(TOOL_UI_BINDINGS['writing-slate:practice'].routeTargetId, 'calligraphy', 'Route de l’ardoise générique');
+    assertEqual(TOOL_UI_BINDINGS['pronunciation-studio:practice'].routeTargetId, 'vocal', 'Route du studio générique');
     for (const binding of Object.values(TOOL_UI_BINDINGS)) {
       assertEqual(
         binding.routingSupport,

@@ -2406,7 +2406,7 @@ export function buildVocalPracticePrompt(target: VocalTarget): string {
 }
 
 /**
- * Evaluates a short Arabic letter pronunciation recording via Firebase AI Logic
+ * Evaluates a short Arabic pronunciation or reading recording via Firebase AI Logic
  * (`GoogleAIBackend`, Spark Free Tier, with Firebase App Check).
  *
  * - Completely independent from `httpsTtsCircuit`: exhausting TTS quota NEVER disables vocal evaluation.
