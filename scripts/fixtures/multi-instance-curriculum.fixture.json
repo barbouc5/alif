@@ -1,0 +1,438 @@
+{
+  "schemaVersion": 1,
+  "metadata": {
+    "id": "3P",
+    "programId": "alif-fixture-multi-instance-3p",
+    "version": "1.0.0",
+    "languageId": "ar",
+    "cycleId": "cycle-1",
+    "defaultDisciplineId": "ar-lang",
+    "code": "3P-FIXTURE",
+    "labelFr": "Fixture Multi-Instances 3P",
+    "labelAr": "نموذج متعدد الأنشطة",
+    "ageRangeFr": "6 – 8 ans",
+    "descriptionFr": "Fixture de qualification ALIF-TOOLS-01 démontrant plusieurs instances indépendantes par outil.",
+    "status": "active"
+  },
+  "disciplines": [
+    {
+      "id": "ar-lang",
+      "labelFr": "Langue arabe",
+      "kind": "language",
+      "languageId": "ar",
+      "enabled": true,
+      "activityIds": [
+        "alphabet-explorer",
+        "qcm-letters",
+        "qcm-syllables",
+        "words-easy",
+        "words-challenge",
+        "memo-pairs",
+        "treasure-pairs",
+        "order-basic",
+        "order-custom",
+        "slate-isolated",
+        "slate-gap",
+        "animals-studio",
+        "vocal-letters",
+        "numbers-beginner",
+        "numbers-intermediate",
+        "numbers-advanced"
+      ]
+    }
+  ],
+  "themes": [
+    {
+      "id": "theme-numbers-beginner",
+      "titleFr": "Nombres 0–20",
+      "descriptionFr": "Premiers nombres",
+      "icon": "numbers-blocks",
+      "tone": "amber",
+      "order": 1,
+      "activityIds": ["numbers-beginner"],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "activity",
+        "activityId": "numbers-beginner",
+        "difficultyId": "range-0-20"
+      }
+    },
+    {
+      "id": "theme-numbers-intermediate",
+      "titleFr": "Nombres 20–50",
+      "descriptionFr": "Dizaines intermédiaires",
+      "icon": "numbers-blocks",
+      "tone": "emerald",
+      "order": 2,
+      "activityIds": ["numbers-intermediate"],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": false,
+      "target": {
+        "kind": "activity",
+        "activityId": "numbers-intermediate",
+        "difficultyId": "range-20-50"
+      }
+    },
+    {
+      "id": "theme-qcm-syllables",
+      "titleFr": "Syllabes & formes",
+      "descriptionFr": "Reconnaissance avancée",
+      "icon": "gamepad",
+      "tone": "indigo",
+      "order": 3,
+      "activityIds": ["qcm-syllables"],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "activity",
+        "activityId": "qcm-syllables"
+      }
+    }
+  ],
+  "homePresentation": {
+    "heroTitleFr": "Parcours multi-instances",
+    "primaryCtaLabelFr": "Commencer les nombres",
+    "primaryCtaTarget": {
+      "kind": "activity",
+      "activityId": "numbers-beginner",
+      "difficultyId": "range-0-20"
+    },
+    "secondaryCtaLabelFr": "Syllabes QCM",
+    "secondaryCtaTarget": {
+      "kind": "activity",
+      "activityId": "qcm-syllables"
+    }
+  },
+  "activities": [
+    {
+      "id": "alphabet-explorer",
+      "toolId": "lexical-explorer",
+      "mode": "default",
+      "enabled": true,
+      "labelFr": "Explorateur d'alphabet ciblé",
+      "labelAr": "الحُرُوف",
+      "disciplineId": "ar-lang",
+      "difficulties": [],
+      "params": {
+        "allowedLetterIds": "alif,ba,ta,tha,jim,ha,kha"
+      },
+      "usesDynamicEnrichment": false,
+      "consumesDynamicCache": true
+    },
+    {
+      "id": "qcm-letters",
+      "toolId": "qcm-recognition",
+      "mode": "default",
+      "enabled": true,
+      "labelFr": "QCM Lettres de base",
+      "disciplineId": "ar-lang",
+      "difficulties": [],
+      "questionsPerSession": 6,
+      "rewardStars": 2,
+      "params": {
+        "allowedLetterIds": "alif,ba,ta,tha,jim,ha",
+        "choicesCount": 3,
+        "highScoreThreshold": 5
+      }
+    },
+    {
+      "id": "qcm-syllables",
+      "toolId": "qcm-recognition",
+      "mode": "syllables-and-forms",
+      "enabled": true,
+      "labelFr": "QCM Syllabes & Formes",
+      "disciplineId": "ar-lang",
+      "difficulties": [],
+      "questionsPerSession": 10,
+      "rewardStars": 4,
+      "params": {
+        "allowedLetterIds": "alif,ba,ta,tha,jim,ha,kha,dal,ra,sin,mim,nun",
+        "choicesCount": 5,
+        "preferConfusableDistractors": true,
+        "highScoreThreshold": 8
+      }
+    },
+    {
+      "id": "words-easy",
+      "toolId": "tile-assembly",
+      "mode": "default",
+      "enabled": true,
+      "labelFr": "Tuiles Mots Courts",
+      "disciplineId": "ar-lang",
+      "defaultDifficultyId": "no-distractor",
+      "difficulties": [
+        {
+          "id": "no-distractor",
+          "labelFr": "Sans distracteur",
+          "params": {
+            "includeDistractors": false,
+            "distractorCount": 0
+          }
+        }
+      ],
+      "questionsPerSession": 5,
+      "rewardStars": 2,
+      "params": {
+        "minWordLetters": 2,
+        "maxWordLetters": 4,
+        "completionBonusStars": 1
+      }
+    },
+    {
+      "id": "words-challenge",
+      "toolId": "tile-assembly",
+      "mode": "default",
+      "enabled": true,
+      "labelFr": "Tuiles Mots Longs",
+      "disciplineId": "ar-lang",
+      "defaultDifficultyId": "hard",
+      "difficulties": [
+        {
+          "id": "hard",
+          "labelFr": "Avec 4 distracteurs",
+          "params": {
+            "includeDistractors": true,
+            "distractorCount": 4
+          }
+        }
+      ],
+      "questionsPerSession": 8,
+      "rewardStars": 5,
+      "params": {
+        "minWordLetters": 3,
+        "maxWordLetters": 6,
+        "completionBonusStars": 3
+      }
+    },
+    {
+      "id": "memo-pairs",
+      "toolId": "pair-matching",
+      "mode": "memory-flip",
+      "enabled": true,
+      "labelFr": "Mémo Paires Rapide",
+      "disciplineId": "ar-lang",
+      "difficulties": [],
+      "params": {
+        "pairsCount": 4,
+        "fastMovesThreshold": 6,
+        "fastRewardStars": 5,
+        "standardRewardStars": 3
+      }
+    },
+    {
+      "id": "treasure-pairs",
+      "toolId": "pair-matching",
+      "mode": "drag-and-drop",
+      "enabled": true,
+      "labelFr": "Coffre Glisser-Déposer",
+      "disciplineId": "ar-lang",
+      "defaultDifficultyId": "medium",
+      "difficulties": [
+        {
+          "id": "easy",
+          "labelFr": "3 paires",
+          "params": {
+            "pairsCount": 3
+          }
+        },
+        {
+          "id": "medium",
+          "labelFr": "6 paires",
+          "params": {
+            "pairsCount": 6
+          }
+        }
+      ],
+      "params": {
+        "rewardStarsMin": 2,
+        "rewardStarsMax": 8
+      }
+    },
+    {
+      "id": "order-basic",
+      "toolId": "sequence-ordering",
+      "mode": "default",
+      "enabled": true,
+      "labelFr": "Ordre Début d'Alphabet",
+      "disciplineId": "ar-lang",
+      "defaultDifficultyId": "g1",
+      "difficulties": [
+        {
+          "id": "g1",
+          "labelFr": "Lettres 1 à 7",
+          "params": {
+            "startOrder": 1,
+            "endOrder": 7,
+            "rewardStars": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "order-custom",
+      "toolId": "sequence-ordering",
+      "mode": "default",
+      "enabled": true,
+      "labelFr": "Ordre Sélection Personnalisée",
+      "disciplineId": "ar-lang",
+      "defaultDifficultyId": "custom-5",
+      "difficulties": [
+        {
+          "id": "custom-5",
+          "labelFr": "5 lettres choisies",
+          "params": {
+            "letterIds": "alif,ba,ta,tha,jim",
+            "rewardStars": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "slate-isolated",
+      "toolId": "writing-slate",
+      "mode": "isolated-trace",
+      "enabled": true,
+      "labelFr": "Ardoise Lettres Isolées",
+      "disciplineId": "ar-lang",
+      "difficulties": [],
+      "rewardStars": 3,
+      "params": {
+        "allowedLetterIds": "alif,ba,ta,jim"
+      }
+    },
+    {
+      "id": "slate-gap",
+      "toolId": "writing-slate",
+      "mode": "word-gap-trace",
+      "enabled": true,
+      "labelFr": "Ardoise Lettres Manquantes",
+      "disciplineId": "ar-lang",
+      "difficulties": [],
+      "rewardStars": 4,
+      "params": {
+        "allowedLetterIds": "alif,ba,ta"
+      }
+    },
+    {
+      "id": "animals-studio",
+      "toolId": "creative-canvas",
+      "mode": "default",
+      "enabled": true,
+      "labelFr": "Atelier Dessin Animaux",
+      "disciplineId": "ar-lang",
+      "difficulties": [],
+      "rewardStars": 2,
+      "params": {
+        "allowedLetterIds": "alif,ba,ta"
+      }
+    },
+    {
+      "id": "vocal-letters",
+      "toolId": "pronunciation-studio",
+      "mode": "letter",
+      "enabled": true,
+      "labelFr": "Studio Prononciation Lettres",
+      "disciplineId": "ar-lang",
+      "difficulties": [],
+      "rewardStars": 3,
+      "params": {
+        "allowedLetterIds": "alif,ba,ta,tha",
+        "targetType": "letter"
+      }
+    },
+    {
+      "id": "numbers-beginner",
+      "toolId": "number-explorer",
+      "mode": "default",
+      "enabled": true,
+      "labelFr": "Nombres Débutant (0 à 20)",
+      "labelAr": "الأَعْدَاد ١",
+      "disciplineId": "ar-lang",
+      "defaultDifficultyId": "range-0-20",
+      "rewardStars": 1,
+      "params": {
+        "choicesCount": 3,
+        "continuousCycles": true
+      },
+      "difficulties": [
+        {
+          "id": "range-0-20",
+          "labelFr": "Nombres de 0 à 20",
+          "shortLabel": "0–20",
+          "params": {
+            "min": 0,
+            "max": 20,
+            "choicesCount": 3,
+            "rewardStars": 1,
+            "titleFr": "Palier Débutant",
+            "rangeLabelFr": "0 à 20"
+          }
+        }
+      ]
+    },
+    {
+      "id": "numbers-intermediate",
+      "toolId": "number-explorer",
+      "mode": "default",
+      "enabled": true,
+      "labelFr": "Nombres Intermédiaire (20 à 50)",
+      "labelAr": "الأَعْدَاد ٢",
+      "disciplineId": "ar-lang",
+      "defaultDifficultyId": "range-20-50",
+      "rewardStars": 2,
+      "params": {
+        "choicesCount": 4,
+        "continuousCycles": false
+      },
+      "difficulties": [
+        {
+          "id": "range-20-50",
+          "labelFr": "Nombres de 20 à 50",
+          "shortLabel": "20–50",
+          "params": {
+            "min": 20,
+            "max": 50,
+            "choicesCount": 4,
+            "rewardStars": 2,
+            "titleFr": "Palier Intermédiaire",
+            "rangeLabelFr": "20 à 50"
+          }
+        }
+      ]
+    },
+    {
+      "id": "numbers-advanced",
+      "toolId": "number-explorer",
+      "mode": "default",
+      "enabled": true,
+      "labelFr": "Nombres Avancé (50 à 100)",
+      "labelAr": "الأَعْدَاد ٣",
+      "disciplineId": "ar-lang",
+      "defaultDifficultyId": "range-50-100",
+      "rewardStars": 3,
+      "params": {
+        "choicesCount": 4,
+        "continuousCycles": true
+      },
+      "difficulties": [
+        {
+          "id": "range-50-100",
+          "labelFr": "Nombres de 50 à 100",
+          "shortLabel": "50–100",
+          "params": {
+            "min": 50,
+            "max": 100,
+            "choicesCount": 4,
+            "rewardStars": 3,
+            "titleFr": "Palier Avancé",
+            "rangeLabelFr": "50 à 100"
+          }
+        }
+      ]
+    }
+  ]
+}

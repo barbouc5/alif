@@ -29,10 +29,11 @@ import {
   type LinguisticAdapterResolution,
   resolveLinguisticAdapter,
 } from './languages/linguisticAdapter';
+import { type ToolId } from './toolRegistry';
 import {
   ActivityConfig,
   ActivityDifficultyConfig,
-  ActivityId,
+  ActivityInstanceId,
   CurriculumMetadata,
   CurriculumRegistryEntry,
   CurriculumResolutionResult,
@@ -75,10 +76,14 @@ export interface CurriculumContextValue {
   readonly resourcesReady: boolean;
   /** Monotonic epoch incremented on school-level switches to discard stale async results. */
   readonly contextEpoch: number;
-  readonly getActivityConfig: (activityId: ActivityId) => ActivityConfig | null;
+  readonly getActivityConfig: (activityId: ActivityInstanceId) => ActivityConfig | null;
+  readonly getActivitiesByTool: (toolId: ToolId) => readonly ActivityConfig[];
+  readonly getActivityToolBinding: (
+    activityId: ActivityInstanceId
+  ) => { readonly toolId: ToolId; readonly mode: string } | null;
   readonly getEnabledActivities: () => readonly ActivityConfig[];
   readonly getActivityDifficulty: (
-    activityId: ActivityId,
+    activityId: ActivityInstanceId,
     difficultyId?: string
   ) => ActivityDifficultyConfig | null;
 }
@@ -113,6 +118,8 @@ function buildContextValue(
     resourcesReady,
     contextEpoch,
     getActivityConfig: (activityId) => manager.getActivityConfig(activityId, activeLevelId),
+    getActivitiesByTool: (toolId) => manager.getActivitiesByTool(toolId, activeLevelId),
+    getActivityToolBinding: (activityId) => manager.getActivityToolBinding(activityId, activeLevelId),
     getEnabledActivities: () => manager.getEnabledActivities(activeLevelId),
     getActivityDifficulty: (activityId, difficultyId) =>
       manager.getActivityDifficulty(activityId, difficultyId, activeLevelId),

@@ -35,6 +35,7 @@ import {
 import { validateCurriculumActivitiesCompatibility } from '../src/curriculum/activityConfig';
 import { resolveCurriculumResources } from '../src/curriculum/curriculumResourceLoader';
 import { validateNumbersActivityConfig } from '../src/curriculum/numbersConfig';
+import { normalizeActivityToolBinding } from '../src/curriculum/toolRegistry';
 import { type AudioManifest } from '../src/utils/audioInventory';
 import {
   PEDAGOGICAL_RESOURCE_SCHEMA_VERSION,
@@ -226,18 +227,26 @@ function main(): void {
       continue;
     }
 
-    const numbersActivity = result.curriculum.activities.find((a) => a.id === 'numbers');
-    if (numbersActivity && numbersActivity.enabled) {
+    const numberExplorerInstances = result.curriculum.activities.filter((act) => {
+      if (!act.enabled) return false;
+      const binding = normalizeActivityToolBinding(act);
+      return binding.valid && binding.toolId === 'number-explorer';
+    });
+    let numbersFailed = false;
+    for (const numbersActivity of numberExplorerInstances) {
       const numbersValidation = validateNumbersActivityConfig(numbersActivity);
       if (!numbersValidation.valid) {
+        numbersFailed = true;
         errorCount += numbersValidation.issues.length;
         for (const issue of numbersValidation.issues) {
           console.error(
-            `[AlifCurriculum][verify] programme="${registryKey}" · scope="${issue.scope}" · path="${issue.path}" · ${issue.code} : ${issue.message}`
+            `[AlifCurriculum][verify] programme="${registryKey}" · activity="${numbersActivity.id}" · scope="${issue.scope}" · path="${issue.path}" · ${issue.code} : ${issue.message}`
           );
         }
-        continue;
       }
+    }
+    if (numbersFailed) {
+      continue;
     }
 
     const baseAudioManifestForCheck = loadBaseAudioManifest();

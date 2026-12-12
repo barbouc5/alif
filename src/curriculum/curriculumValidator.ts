@@ -1,8 +1,10 @@
+import { normalizeActivityToolBinding } from './toolRegistry';
 import {
   ActivityConfig,
   ActivityDifficultyConfig,
   ActivityDifficultyParamValue,
   ActivityId,
+  ActivityInstanceId,
   CURRICULUM_SCHEMA_VERSION,
   CurriculumCompetencyConfig,
   CurriculumEnrichmentPolicy,
@@ -42,6 +44,8 @@ const THEME_TONE_SET = new Set<string>(KNOWN_THEME_TONES);
 const NAV_SECTION_SET = new Set<string>(KNOWN_NAV_SECTION_IDS);
 const NAV_GAME_SET = new Set<string>(KNOWN_NAV_GAME_IDS);
 const SAFE_IDENTIFIER_RE = /^[a-z0-9][a-z0-9._:-]{0,63}$/i;
+const SAFE_ACTIVITY_INSTANCE_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const MAX_ACTIVITY_INSTANCE_ID_LENGTH = 64;
 const SAFE_VERSION_RE = /^[0-9A-Za-z][0-9A-Za-z._-]{0,31}$/;
 const SAFE_REL_PATH_RE = /^[a-zA-Z0-9][a-zA-Z0-9._/-]*$/;
 
@@ -92,6 +96,16 @@ export function isCurriculumStatus(value: unknown): value is CurriculumStatus {
 
 export function isActivityId(value: unknown): value is ActivityId {
   return typeof value === 'string' && ACTIVITY_ID_SET.has(value);
+}
+
+export function isValidActivityInstanceId(value: unknown): value is ActivityInstanceId {
+  return (
+    typeof value === 'string' &&
+    value.length > 0 &&
+    value.length <= MAX_ACTIVITY_INSTANCE_ID_LENGTH &&
+    value.trim() === value &&
+    SAFE_ACTIVITY_INSTANCE_ID_RE.test(value)
+  );
 }
 
 export function isDisciplineKind(value: unknown): value is DisciplineKind {
@@ -365,7 +379,7 @@ function validateThemeTarget(
     issues.push({
       code: issueCode,
       path,
-      message: `${path} must be an object with kind "section" or "game".`,
+      message: `${path} must be an object with kind "section", "game", or "activity".`,
     });
     return null;
   }
@@ -410,10 +424,49 @@ function validateThemeTarget(
     };
   }
 
+  if (raw.kind === 'activity') {
+    if (!isValidActivityInstanceId(raw.activityId)) {
+      issues.push({
+        code: issueCode,
+        path: `${path}.activityId`,
+        message: `Activity target activityId "${String(raw.activityId ?? '')}" must be a valid kebab-case instance identifier.`,
+      });
+      return null;
+    }
+    if (
+      raw.chapter !== undefined &&
+      raw.chapter !== 'all' &&
+      !isPositiveInteger(raw.chapter)
+    ) {
+      issues.push({
+        code: issueCode,
+        path: `${path}.chapter`,
+        message: `Activity target chapter must be "all" or a positive integer when provided.`,
+      });
+      return null;
+    }
+    if (raw.difficultyId !== undefined && !isNonEmptyString(raw.difficultyId)) {
+      issues.push({
+        code: issueCode,
+        path: `${path}.difficultyId`,
+        message: `Activity target difficultyId must be a non-empty string when provided.`,
+      });
+      return null;
+    }
+    return {
+      kind: 'activity',
+      activityId: raw.activityId,
+      ...(raw.chapter !== undefined ? { chapter: raw.chapter as number | 'all' } : {}),
+      ...(raw.difficultyId !== undefined
+        ? { difficultyId: (raw.difficultyId as string).trim() }
+        : {}),
+    };
+  }
+
   issues.push({
     code: issueCode,
     path: `${path}.kind`,
-    message: `Target kind "${String(raw.kind ?? '')}" must be "section" or "game".`,
+    message: `Target kind "${String(raw.kind ?? '')}" must be "section", "game", or "activity".`,
   });
   return null;
 }
@@ -556,8 +609,8 @@ function validateThemes(
       entryError = true;
     }
 
-    const validActivityIds: ActivityId[] = [];
-    const seenActIds = new Set<ActivityId>();
+    const validActivityIds: ActivityInstanceId[] = [];
+    const seenActIds = new Set<ActivityInstanceId>();
     if (!Array.isArray(entry.activityIds)) {
       issues.push({
         code: 'INVALID_THEMES',
@@ -567,11 +620,11 @@ function validateThemes(
       entryError = true;
     } else {
       entry.activityIds.forEach((actId, actIdx) => {
-        if (!isActivityId(actId)) {
+        if (!isValidActivityInstanceId(actId)) {
           issues.push({
             code: 'INVALID_ACTIVITY_ID',
             path: `${entryPath}.activityIds[${actIdx}]`,
-            message: `Unknown activity id "${String(actId ?? '')}" in theme "${String(entry.id ?? '')}".`,
+            message: `Invalid activity instance id "${String(actId ?? '')}" in theme "${String(entry.id ?? '')}".`,
           });
           entryError = true;
           return;
@@ -778,8 +831,8 @@ function validateCompetencies(
       entryError = true;
     }
 
-    const validActivityIds: ActivityId[] = [];
-    const seenActIds = new Set<ActivityId>();
+    const validActivityIds: ActivityInstanceId[] = [];
+    const seenActIds = new Set<ActivityInstanceId>();
     if (!Array.isArray(entry.activityIds)) {
       issues.push({
         code: 'INVALID_COMPETENCIES',
@@ -789,11 +842,11 @@ function validateCompetencies(
       entryError = true;
     } else {
       entry.activityIds.forEach((actId, actIdx) => {
-        if (!isActivityId(actId)) {
+        if (!isValidActivityInstanceId(actId)) {
           issues.push({
             code: 'INVALID_ACTIVITY_ID',
             path: `${entryPath}.activityIds[${actIdx}]`,
-            message: `Unknown activity id "${String(actId ?? '')}" in competency "${String(entry.id ?? '')}".`,
+            message: `Invalid activity instance id "${String(actId ?? '')}" in competency "${String(entry.id ?? '')}".`,
           });
           entryError = true;
           return;
@@ -992,8 +1045,8 @@ function validateDisciplines(
       entryError = true;
     }
 
-    const validActivityIds: ActivityId[] = [];
-    const seenActIds = new Set<ActivityId>();
+    const validActivityIds: ActivityInstanceId[] = [];
+    const seenActIds = new Set<ActivityInstanceId>();
     if (!Array.isArray(entry.activityIds)) {
       issues.push({
         code: 'INVALID_DISCIPLINES',
@@ -1003,11 +1056,11 @@ function validateDisciplines(
       entryError = true;
     } else {
       entry.activityIds.forEach((actId, actIdx) => {
-        if (!isActivityId(actId)) {
+        if (!isValidActivityInstanceId(actId)) {
           issues.push({
             code: 'INVALID_ACTIVITY_ID',
             path: `${entryPath}.activityIds[${actIdx}]`,
-            message: `Unknown activity id "${String(actId ?? '')}" in discipline "${String(entry.id ?? '')}".`,
+            message: `Invalid activity instance id "${String(actId ?? '')}" in discipline "${String(entry.id ?? '')}".`,
           });
           entryError = true;
           return;
@@ -1156,13 +1209,50 @@ function validateActivity(
   }
 
   let hasError = false;
+  const hasValidInstanceId = isValidActivityInstanceId(raw.id);
 
-  if (!isActivityId(raw.id)) {
+  if (!hasValidInstanceId) {
     issues.push({
       code: 'INVALID_ACTIVITY_ID',
       path: `${path}.id`,
-      message: `Unknown or invalid activity id "${String(raw.id ?? '')}".`,
+      message: `Invalid activity instance id "${String(raw.id ?? '')}" (must match ${SAFE_ACTIVITY_INSTANCE_ID_RE.source}, max ${MAX_ACTIVITY_INSTANCE_ID_LENGTH} chars).`,
     });
+    hasError = true;
+  }
+
+  let validatedActivityParams: Record<string, ActivityDifficultyParamValue> | undefined;
+  if (raw.params !== undefined) {
+    const res = validateFlatParams(raw.params, `${path}.params`, 'INVALID_ACTIVITIES', issues);
+    if (!res.ok) {
+      hasError = true;
+    } else {
+      validatedActivityParams = res.params;
+    }
+  }
+
+  const bindingResult = hasValidInstanceId
+    ? normalizeActivityToolBinding({
+        id: raw.id,
+        toolId: raw.toolId,
+        mode: raw.mode,
+        params: validatedActivityParams ?? (isPlainObject(raw.params) ? raw.params : undefined),
+      })
+    : null;
+
+  if (bindingResult && !bindingResult.valid) {
+    if (bindingResult.code === 'MISSING_TOOL_ID') {
+      issues.push({
+        code: 'INVALID_ACTIVITY_ID',
+        path: `${path}.id`,
+        message: `Unknown activity id "${String(raw.id ?? '')}" (neither a historical ActivityId nor paired with an explicit toolId).`,
+      });
+    } else {
+      issues.push({
+        code: bindingResult.code,
+        path: `${path}${bindingResult.pathSuffix}`,
+        message: bindingResult.message,
+      });
+    }
     hasError = true;
   }
 
@@ -1244,16 +1334,6 @@ function validateActivity(
     hasError = true;
   }
 
-  let validatedActivityParams: Record<string, ActivityDifficultyParamValue> | undefined;
-  if (raw.params !== undefined) {
-    const res = validateFlatParams(raw.params, `${path}.params`, 'INVALID_ACTIVITIES', issues);
-    if (!res.ok) {
-      hasError = true;
-    } else {
-      validatedActivityParams = res.params;
-    }
-  }
-
   const validatedDifficulties: ActivityDifficultyConfig[] = [];
   const seenDifficultyIds = new Set<string>();
 
@@ -1313,7 +1393,9 @@ function validateActivity(
   if (hasError) return null;
 
   return {
-    id: raw.id as ActivityId,
+    id: raw.id as ActivityInstanceId,
+    ...(raw.toolId !== undefined && bindingResult?.valid ? { toolId: bindingResult.toolId } : {}),
+    ...(raw.mode !== undefined && bindingResult?.valid ? { mode: bindingResult.mode } : {}),
     enabled: raw.enabled as boolean,
     labelFr: (raw.labelFr as string).trim(),
     ...(raw.labelAr !== undefined ? { labelAr: (raw.labelAr as string).trim() } : {}),
@@ -1469,7 +1551,8 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
   const validatedEnrichmentPolicy = validateEnrichmentPolicy(raw.enrichmentPolicy, issues);
 
   const validatedActivities: ActivityConfig[] = [];
-  const seenActivityIds = new Set<ActivityId>();
+  const seenActivityIds = new Set<ActivityInstanceId>();
+  const activityById = new Map<ActivityInstanceId, ActivityConfig>();
 
   if (!Array.isArray(raw.activities)) {
     issues.push({
@@ -1480,7 +1563,8 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
   } else {
     raw.activities.forEach((actRaw, idx) => {
       const actPath = `$.activities[${idx}]`;
-      const rawId = isPlainObject(actRaw) && isActivityId(actRaw.id) ? actRaw.id : null;
+      const rawId =
+        isPlainObject(actRaw) && isValidActivityInstanceId(actRaw.id) ? actRaw.id : null;
       if (rawId !== null) {
         if (seenActivityIds.has(rawId)) {
           issues.push({
@@ -1495,6 +1579,7 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
       const act = validateActivity(actRaw, actPath, issues);
       if (!act) return;
       validatedActivities.push(act);
+      activityById.set(act.id, act);
     });
 
     if (
@@ -1552,7 +1637,32 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
     });
   }
 
-  // Cross-check themes <-> declared activities
+  const checkActivityTargetReference = (
+    target: CurriculumThemeTarget,
+    targetPath: string
+  ): void => {
+    if (target.kind !== 'activity') return;
+    if (!seenActivityIds.has(target.activityId)) {
+      issues.push({
+        code: 'UNKNOWN_TARGET_ACTIVITY',
+        path: `${targetPath}.activityId`,
+        message: `Target references undeclared activity instance "${target.activityId}".`,
+      });
+      return;
+    }
+    if (target.difficultyId !== undefined) {
+      const targetAct = activityById.get(target.activityId);
+      if (targetAct && !targetAct.difficulties.some((d) => d.id === target.difficultyId)) {
+        issues.push({
+          code: 'UNKNOWN_DEFAULT_DIFFICULTY',
+          path: `${targetPath}.difficultyId`,
+          message: `Target difficultyId "${target.difficultyId}" does not exist on activity "${target.activityId}".`,
+        });
+      }
+    }
+  };
+
+  // Cross-check themes <-> declared activities & kind:'activity' targets
   if (validatedThemes !== undefined) {
     validatedThemes.forEach((theme, idx) => {
       theme.activityIds.forEach((actId, actIdx) => {
@@ -1564,7 +1674,20 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
           });
         }
       });
+      checkActivityTargetReference(theme.target, `$.themes[${idx}].target`);
     });
+  }
+
+  // Cross-check homePresentation kind:'activity' CTA targets
+  if (validatedHomePresentation !== undefined) {
+    checkActivityTargetReference(
+      validatedHomePresentation.primaryCtaTarget,
+      '$.homePresentation.primaryCtaTarget'
+    );
+    checkActivityTargetReference(
+      validatedHomePresentation.secondaryCtaTarget,
+      '$.homePresentation.secondaryCtaTarget'
+    );
   }
 
   // Cross-check competencies <-> objectives & activities

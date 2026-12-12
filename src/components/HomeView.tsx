@@ -69,7 +69,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         target.gameId,
         target.chapter !== undefined ? { chapter: target.chapter } : undefined
       );
-    } else {
+    } else if (target.kind === 'section') {
       onNavigate(target.section);
     }
   };

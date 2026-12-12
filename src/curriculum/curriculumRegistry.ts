@@ -3,10 +3,11 @@ import {
   type CurriculumDiscoveryResult,
 } from './curriculumDiscovery';
 import { isSchoolLevelId, validateCurriculum } from './curriculumValidator';
+import { normalizeActivityToolBinding, type ToolId } from './toolRegistry';
 import {
   ActivityConfig,
   ActivityDifficultyConfig,
-  ActivityId,
+  ActivityInstanceId,
   CURRICULUM_SCHEMA_VERSION,
   CurriculumFallbackReason,
   CurriculumMetadata,
@@ -61,10 +62,15 @@ export interface CurriculumManager {
   resolveCurriculum(levelId?: string): CurriculumResolutionResult;
   getActiveCurriculum(): ValidatedCurriculum;
   getMetadata(levelId?: string): CurriculumMetadata;
-  getActivityConfig(activityId: ActivityId, levelId?: string): ActivityConfig | null;
+  getActivityConfig(activityId: ActivityInstanceId, levelId?: string): ActivityConfig | null;
+  getActivitiesByTool(toolId: ToolId, levelId?: string): readonly ActivityConfig[];
+  getActivityToolBinding(
+    activityId: ActivityInstanceId,
+    levelId?: string
+  ): { readonly toolId: ToolId; readonly mode: string } | null;
   getEnabledActivities(levelId?: string): readonly ActivityConfig[];
   getActivityDifficulty(
-    activityId: ActivityId,
+    activityId: ActivityInstanceId,
     difficultyId?: string,
     levelId?: string
   ): ActivityDifficultyConfig | null;
@@ -334,7 +340,10 @@ export function createCurriculumManager(
     return resolveCurriculum(levelId).curriculum.metadata;
   }
 
-  function getActivityConfig(activityId: ActivityId, levelId?: string): ActivityConfig | null {
+  function getActivityConfig(
+    activityId: ActivityInstanceId,
+    levelId?: string
+  ): ActivityConfig | null {
     const resolution = resolveCurriculum(levelId);
     const found = resolution.curriculum.activities.find((a) => a.id === activityId) ?? null;
     if (!found && resolution.usedFallback && resolution.curriculum.activities.length === 0) {
@@ -351,13 +360,31 @@ export function createCurriculumManager(
     return found;
   }
 
+  function getActivitiesByTool(toolId: ToolId, levelId?: string): readonly ActivityConfig[] {
+    const curriculum = resolveCurriculum(levelId).curriculum;
+    return curriculum.activities.filter((act) => {
+      const binding = normalizeActivityToolBinding(act);
+      return binding.valid && binding.toolId === toolId;
+    });
+  }
+
+  function getActivityToolBinding(
+    activityId: ActivityInstanceId,
+    levelId?: string
+  ): { readonly toolId: ToolId; readonly mode: string } | null {
+    const act = getActivityConfig(activityId, levelId);
+    if (!act) return null;
+    const binding = normalizeActivityToolBinding(act);
+    return binding.valid ? { toolId: binding.toolId, mode: binding.mode } : null;
+  }
+
   function getEnabledActivities(levelId?: string): readonly ActivityConfig[] {
     const curriculum = resolveCurriculum(levelId).curriculum;
     return curriculum.activities.filter((a) => a.enabled);
   }
 
   function getActivityDifficulty(
-    activityId: ActivityId,
+    activityId: ActivityInstanceId,
     difficultyId?: string,
     levelId?: string
   ): ActivityDifficultyConfig | null {
@@ -386,6 +413,8 @@ export function createCurriculumManager(
     getActiveCurriculum,
     getMetadata,
     getActivityConfig,
+    getActivitiesByTool,
+    getActivityToolBinding,
     getEnabledActivities,
     getActivityDifficulty,
   };

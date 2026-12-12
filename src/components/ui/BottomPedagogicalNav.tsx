@@ -158,7 +158,7 @@ export type PedagogicalNavEntryId = string;
 
 export interface PedagogicalNavItem {
   key: PedagogicalNavEntryId;
-  kind: 'section' | 'game';
+  kind: 'section' | 'game' | 'activity';
   targetSection?: AppSection;
   targetGame?: GameId;
   targetChapter?: number | 'all';
@@ -287,7 +287,7 @@ export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
         item.targetGame,
         item.targetChapter !== undefined ? { chapter: item.targetChapter } : undefined
       );
-    } else if (item.targetSection) {
+    } else if (item.kind === 'section' && item.targetSection) {
       onNavigate(item.targetSection);
     }
   };

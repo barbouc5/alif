@@ -18,31 +18,49 @@ import {
   resolveCurriculumResources,
 } from './curriculumResourceLoader';
 import {
+  IMPLEMENTED_TOOL_IDS,
+  normalizeActivityToolBinding,
+  type ToolId,
+} from './toolRegistry';
+import {
+  resolveNumbersInstanceConfig,
+  validateNumbersActivityConfig,
+  type ResolvedNumbersActivityConfig,
+} from './numbersConfig';
+import {
   KNOWN_ACTIVITY_IDS,
   type ActivityConfig,
   type ActivityDifficultyConfig,
   type ActivityDifficultyParamValue,
   type ActivityId,
+  type ActivityInstanceId,
   type SchoolLevelId,
   type ValidatedCurriculum,
 } from './types';
 
 /**
- * Activity engines currently implemented and wired in Alif.
- * Any enabled activity in a curriculum whose engine is absent is rejected at validation time.
+ * Legacy activity engine identifiers kept for backward compatibility.
+ * New tools and modes are registered centrally in `src/curriculum/toolRegistry.ts`.
  */
 export const IMPLEMENTED_ACTIVITY_ENGINES: ReadonlySet<ActivityId> = new Set<ActivityId>(
   KNOWN_ACTIVITY_IDS
 );
 
 // ============================================================================
-// Shared Validation & Difficulty Types (07-A through 07-J)
+// Shared Validation & Difficulty Types (07-A through 07-J + ALIF-TOOLS-01)
 // ============================================================================
 
 export type ActivityValidationScope = 'pedagogical' | 'engine';
 
 export type ActivityValidationCode =
   | 'MISSING_ACTIVITY'
+  | 'UNKNOWN_TOOL_ID'
+  | 'UNSUPPORTED_TOOL_MODE'
+  | 'INCOMPATIBLE_TOOL_BINDING'
+  | 'INCOMPATIBLE_TOOL_PARAMS'
+  | 'UNSUPPORTED_TOOL'
+  | 'INCOMPATIBLE_TOOL'
+  | 'UNSUPPORTED_MODE'
   | 'EMPTY_LETTERS'
   | 'UNKNOWN_LETTER_ID'
   | 'EMPTY_ANIMAL_MODELS'
@@ -57,6 +75,8 @@ export type ActivityValidationCode =
   | 'INVALID_SESSION_COUNT'
   | 'INVALID_CHOICES_COUNT'
   | 'CHOICES_EXCEED_LETTERS'
+  | 'CHOICES_EXCEED_RANGE'
+  | 'INVALID_BOUNDS'
   | 'ENGINE_CHOICES_UNSUPPORTED'
   | 'INVALID_WORD_LENGTH_BOUNDS'
   | 'ENGINE_WORD_LENGTH_UNSUPPORTED'
@@ -68,11 +88,13 @@ export type ActivityValidationCode =
   | 'ENGINE_RANGE_UNSUPPORTED'
   | 'INVALID_REWARD_STARS'
   | 'INVALID_THRESHOLD'
+  | 'MISSING_NUMBER_ASSET'
+  | 'MISSING_NUMBER_AUDIO'
   | 'ENGINE_UNSUPPORTED_TARGET_TYPE'
   | 'UNSUPPORTED_ACTIVITY_ENGINE';
 
 export interface ActivityValidationIssue {
-  readonly activityId: ActivityId;
+  readonly activityId: ActivityInstanceId;
   readonly scope: ActivityValidationScope;
   readonly code: ActivityValidationCode;
   readonly path: string;
@@ -80,7 +102,9 @@ export interface ActivityValidationIssue {
 }
 
 export interface ActivityConfigValidationResult {
-  readonly activityId: ActivityId;
+  readonly activityId: ActivityInstanceId;
+  readonly toolId?: ToolId;
+  readonly mode?: string;
   readonly valid: boolean;
   readonly pedagogicallyValid: boolean;
   readonly engineCompatible: boolean;
@@ -450,12 +474,39 @@ function countUniqueVisualEntries(entries: readonly AlifWordEntry[]): number {
   return tokens.size;
 }
 
-function findActivity(
+function findActivityForToolInstance(
   curriculum: ValidatedCurriculum | null | undefined,
-  id: ActivityId
+  toolId: ToolId,
+  requiredMode: string | null,
+  explicitActivityId?: ActivityInstanceId,
+  legacyFallbackId?: ActivityId
 ): ActivityConfig | null {
   if (!curriculum) return null;
-  return curriculum.activities.find((a) => a.id === id) ?? null;
+
+  if (explicitActivityId !== undefined) {
+    const exact = curriculum.activities.find((a) => a.id === explicitActivityId) ?? null;
+    if (!exact) return null;
+    const binding = normalizeActivityToolBinding(exact);
+    if (!binding.valid || binding.toolId !== toolId) return null;
+    if (requiredMode !== null && binding.mode !== requiredMode) return null;
+    return exact;
+  }
+
+  if (legacyFallbackId) {
+    const legacy = curriculum.activities.find((a) => a.id === legacyFallbackId) ?? null;
+    if (legacy) return legacy;
+  }
+
+  return (
+    curriculum.activities.find((a) => {
+      const binding = normalizeActivityToolBinding(a);
+      return (
+        binding.valid &&
+        binding.toolId === toolId &&
+        (requiredMode === null || binding.mode === requiredMode)
+      );
+    }) ?? null
+  );
 }
 
 export function resolveActiveDifficultyById<T extends { readonly id: string }>(
@@ -481,13 +532,15 @@ export function resolveActiveDifficultyById<T extends { readonly id: string }>(
 }
 
 function buildValidationResult(
-  activityId: ActivityId,
-  issues: readonly ActivityValidationIssue[]
+  activityId: ActivityInstanceId,
+  issues: readonly ActivityValidationIssue[],
+  binding?: { readonly toolId: ToolId; readonly mode: string }
 ): ActivityConfigValidationResult {
   const pedagogicallyValid = !issues.some((i) => i.scope === 'pedagogical');
   const engineCompatible = !issues.some((i) => i.scope === 'engine');
   return {
     activityId,
+    ...(binding ? { toolId: binding.toolId, mode: binding.mode } : {}),
     valid: issues.length === 0,
     pedagogicallyValid,
     engineCompatible,
@@ -496,7 +549,7 @@ function buildValidationResult(
 }
 
 function checkAllowedLetters(
-  activityId: ActivityId,
+  activityId: ActivityInstanceId,
   params: ParamsMap,
   minCount: number,
   issues: ActivityValidationIssue[]
@@ -525,7 +578,7 @@ function checkAllowedLetters(
 }
 
 function checkNonNegativeInt(
-  activityId: ActivityId,
+  activityId: ActivityInstanceId,
   value: number,
   path: string,
   label: string,
@@ -543,7 +596,7 @@ function checkNonNegativeInt(
 }
 
 function checkAllowedLexicalTokens(
-  activityId: ActivityId,
+  activityId: ActivityInstanceId,
   params: ParamsMap,
   catalog: LexicalCatalog,
   issues: ActivityValidationIssue[]
@@ -574,7 +627,7 @@ function checkAllowedLexicalTokens(
 }
 
 // ============================================================================
-// Per-Activity Validation (Distinguishes Pedagogical vs Engine Compatibility)
+// Per-Activity / Tool Instance Validation (Pedagogical vs Engine Compatibility)
 // ============================================================================
 
 export function validateActivityCurriculumConfig(
@@ -598,13 +651,29 @@ export function validateActivityCurriculumConfig(
   const id = activity.id;
   const params = activity.params;
 
-  switch (id) {
-    case 'alphabet': {
+  const binding = normalizeActivityToolBinding(activity);
+  if (!binding.valid) {
+    const code: ActivityValidationCode =
+      binding.code === 'MISSING_TOOL_ID' ? 'UNKNOWN_TOOL_ID' : binding.code;
+    issues.push({
+      activityId: id,
+      scope: 'engine',
+      code,
+      path: `$.activities[${id}]${binding.pathSuffix}`,
+      message: binding.message,
+    });
+    return buildValidationResult(id, issues);
+  }
+
+  const { toolId, mode } = binding;
+
+  switch (toolId) {
+    case 'lexical-explorer': {
       checkAllowedLetters(id, params, 1, issues);
-      return buildValidationResult(id, issues);
+      return buildValidationResult(id, issues, binding);
     }
 
-    case 'draw-animals': {
+    case 'creative-canvas': {
       const rewardStars = activity.rewardStars ?? 2;
       checkNonNegativeInt(id, rewardStars, `$.activities[${id}].rewardStars`, 'rewardStars', issues);
       checkAllowedLetters(id, params, 1, issues);
@@ -634,10 +703,10 @@ export function validateActivityCurriculumConfig(
           });
         }
       }
-      return buildValidationResult(id, issues);
+      return buildValidationResult(id, issues, binding);
     }
 
-    case 'letter-hunt': {
+    case 'qcm-recognition': {
       const letters = checkAllowedLetters(id, params, 2, issues);
       const questionsPerSession = activity.questionsPerSession ?? 8;
       if (!Number.isInteger(questionsPerSession) || questionsPerSession < 1) {
@@ -692,20 +761,20 @@ export function validateActivityCurriculumConfig(
           message: `highScoreThreshold (${String(highScoreThreshold)}) doit être compris entre 1 et questionsPerSession (${String(questionsPerSession)}).`,
         });
       }
-      const focusMode = readStringParam(params, 'focusMode') ?? 'default';
+      const focusMode = readStringParam(params, 'focusMode') ?? mode;
       if (focusMode !== 'default' && focusMode !== 'syllables-and-forms') {
         issues.push({
           activityId: id,
           scope: 'engine',
           code: 'ENGINE_UNSUPPORTED_TARGET_TYPE',
           path: `$.activities[${id}].params.focusMode`,
-          message: `focusMode "${focusMode}" non supporté par letter-hunt (attendu "default" ou "syllables-and-forms").`,
+          message: `focusMode "${focusMode}" non supporté par qcm-recognition (attendu "default" ou "syllables-and-forms").`,
         });
       }
-      return buildValidationResult(id, issues);
+      return buildValidationResult(id, issues, binding);
     }
 
-    case 'word-builder': {
+    case 'tile-assembly': {
       checkAllowedLetters(id, params, 1, issues);
       const allowedLexicalIds = checkAllowedLexicalTokens(id, params, catalog, issues);
       const questionsPerSession = activity.questionsPerSession ?? 6;
@@ -746,7 +815,7 @@ export function validateActivityCurriculumConfig(
           scope: 'pedagogical',
           code: 'EMPTY_DIFFICULTIES',
           path: `$.activities[${id}].difficulties`,
-          message: 'word-builder doit déclarer au moins une difficulté.',
+          message: `${id} doit déclarer au moins une difficulté.`,
         });
       } else {
         if (
@@ -803,19 +872,27 @@ export function validateActivityCurriculumConfig(
           });
         }
       }
-      return buildValidationResult(id, issues);
+      return buildValidationResult(id, issues, binding);
     }
 
-    case 'calligraphy': {
-      checkAllowedLetters(id, params, 1, issues);
-      checkNonNegativeInt(id, activity.rewardStars ?? 3, `$.activities[${id}].rewardStars`, 'rewardStars', issues);
-      return buildValidationResult(id, issues);
-    }
-
-    case 'draw-missing-letter': {
+    case 'writing-slate': {
       checkAllowedLetters(id, params, 1, issues);
       checkNonNegativeInt(id, activity.rewardStars ?? 3, `$.activities[${id}].rewardStars`, 'rewardStars', issues);
       const allowedSlateIds = parseCsvParam(params, 'allowedSlateIds');
+      if (mode === 'isolated-trace') {
+        if (allowedSlateIds !== null) {
+          issues.push({
+            activityId: id,
+            scope: 'engine',
+            code: 'INCOMPATIBLE_TOOL_PARAMS',
+            path: `$.activities[${id}].params.allowedSlateIds`,
+            message:
+              'Le paramètre allowedSlateIds est réservé au mode "word-gap-trace" de writing-slate et n’est pas supporté en mode "isolated-trace".',
+          });
+        }
+        return buildValidationResult(id, issues, binding);
+      }
+
       if (allowedSlateIds !== null) {
         const historicalSlate = catalog.reconstructHistoricalSets().slateWords;
         const knownSlateIds = resources
@@ -843,42 +920,96 @@ export function validateActivityCurriculumConfig(
           });
         }
       }
-      return buildValidationResult(id, issues);
+      return buildValidationResult(id, issues, binding);
     }
 
-    case 'memory': {
+    case 'pair-matching': {
       const allowedLexicalIds = checkAllowedLexicalTokens(id, params, catalog, issues);
-      const pairsCount = readIntParam(params, 'pairsCount') ?? 6;
-      if (!Number.isInteger(pairsCount) || pairsCount < 2) {
-        issues.push({
-          activityId: id,
-          scope: 'pedagogical',
-          code: 'INVALID_PAIRS_COUNT',
-          path: `$.activities[${id}].params.pairsCount`,
-          message: `pairsCount doit être un entier >= 2 (reçu ${String(pairsCount)}).`,
-        });
-      } else if (pairsCount > MAX_MEMORY_PAIRS) {
-        issues.push({
-          activityId: id,
-          scope: 'engine',
-          code: 'ENGINE_PAIRS_UNSUPPORTED',
-          path: `$.activities[${id}].params.pairsCount`,
-          message: `pairsCount=${pairsCount} dépasse la limite moteur (${MAX_MEMORY_PAIRS}).`,
-        });
-      }
-      const fastMovesThreshold = readIntParam(params, 'fastMovesThreshold') ?? 10;
-      if (!Number.isInteger(fastMovesThreshold) || (Number.isInteger(pairsCount) && fastMovesThreshold < pairsCount)) {
-        issues.push({
-          activityId: id,
-          scope: 'pedagogical',
-          code: 'INVALID_THRESHOLD',
-          path: `$.activities[${id}].params.fastMovesThreshold`,
-          message: `fastMovesThreshold (${String(fastMovesThreshold)}) doit être >= pairsCount (${String(pairsCount)}).`,
-        });
-      }
-      checkNonNegativeInt(id, readIntParam(params, 'fastRewardStars') ?? 6, `$.activities[${id}].params.fastRewardStars`, 'fastRewardStars', issues);
-      checkNonNegativeInt(id, readIntParam(params, 'standardRewardStars') ?? 4, `$.activities[${id}].params.standardRewardStars`, 'standardRewardStars', issues);
+      if (mode === 'memory-flip') {
+        const pairsCount = readIntParam(params, 'pairsCount') ?? 6;
+        if (!Number.isInteger(pairsCount) || pairsCount < 2) {
+          issues.push({
+            activityId: id,
+            scope: 'pedagogical',
+            code: 'INVALID_PAIRS_COUNT',
+            path: `$.activities[${id}].params.pairsCount`,
+            message: `pairsCount doit être un entier >= 2 (reçu ${String(pairsCount)}).`,
+          });
+        } else if (pairsCount > MAX_MEMORY_PAIRS) {
+          issues.push({
+            activityId: id,
+            scope: 'engine',
+            code: 'ENGINE_PAIRS_UNSUPPORTED',
+            path: `$.activities[${id}].params.pairsCount`,
+            message: `pairsCount=${pairsCount} dépasse la limite moteur (${MAX_MEMORY_PAIRS}).`,
+          });
+        }
+        const fastMovesThreshold = readIntParam(params, 'fastMovesThreshold') ?? 10;
+        if (!Number.isInteger(fastMovesThreshold) || (Number.isInteger(pairsCount) && fastMovesThreshold < pairsCount)) {
+          issues.push({
+            activityId: id,
+            scope: 'pedagogical',
+            code: 'INVALID_THRESHOLD',
+            path: `$.activities[${id}].params.fastMovesThreshold`,
+            message: `fastMovesThreshold (${String(fastMovesThreshold)}) doit être >= pairsCount (${String(pairsCount)}).`,
+          });
+        }
+        checkNonNegativeInt(id, readIntParam(params, 'fastRewardStars') ?? 6, `$.activities[${id}].params.fastRewardStars`, 'fastRewardStars', issues);
+        checkNonNegativeInt(id, readIntParam(params, 'standardRewardStars') ?? 4, `$.activities[${id}].params.standardRewardStars`, 'standardRewardStars', issues);
 
+        const staticPool = resources ? resources.completeStaticWords : getAllVerifiedLocalWords(null);
+        const eligible = filterWordEntriesByAllowedLexicalIds(
+          staticPool,
+          allowedLexicalIds,
+          catalog
+        );
+        const uniqueVisualCount = countUniqueVisualEntries(eligible);
+        if (Number.isInteger(pairsCount) && pairsCount >= 2 && uniqueVisualCount < pairsCount) {
+          issues.push({
+            activityId: id,
+            scope: 'pedagogical',
+            code: 'INSUFFICIENT_UNIQUE_VISUAL_WORDS',
+            path: `$.activities[${id}].params.pairsCount`,
+            message: `Seulement ${uniqueVisualCount} visuel(s) distinct(s) disponibles pour ${pairsCount} paires demandées.`,
+          });
+        }
+        return buildValidationResult(id, issues, binding);
+      }
+
+      // mode === 'drag-and-drop'
+      const rewardMin = readIntParam(params, 'rewardStarsMin') ?? 1;
+      const rewardMax = readIntParam(params, 'rewardStarsMax') ?? 10;
+      if (!Number.isInteger(rewardMin) || !Number.isInteger(rewardMax) || rewardMin < 0 || rewardMin > rewardMax) {
+        issues.push({
+          activityId: id,
+          scope: 'pedagogical',
+          code: 'INVALID_REWARD_STARS',
+          path: `$.activities[${id}].params`,
+          message: `Plage rewardStarsMin..rewardStarsMax invalide (${String(rewardMin)}..${String(rewardMax)}).`,
+        });
+      }
+      if (!activity.difficulties || activity.difficulties.length === 0) {
+        issues.push({
+          activityId: id,
+          scope: 'pedagogical',
+          code: 'EMPTY_DIFFICULTIES',
+          path: `$.activities[${id}].difficulties`,
+          message: `${id} (mode drag-and-drop) doit déclarer au moins une difficulté.`,
+        });
+        return buildValidationResult(id, issues, binding);
+      }
+      if (
+        activity.defaultDifficultyId &&
+        !activity.difficulties.some((d) => d.id === activity.defaultDifficultyId)
+      ) {
+        issues.push({
+          activityId: id,
+          scope: 'pedagogical',
+          code: 'UNKNOWN_DEFAULT_DIFFICULTY',
+          path: `$.activities[${id}].defaultDifficultyId`,
+          message: `defaultDifficultyId "${activity.defaultDifficultyId}" introuvable.`,
+        });
+      }
       const staticPool = resources ? resources.completeStaticWords : getAllVerifiedLocalWords(null);
       const eligible = filterWordEntriesByAllowedLexicalIds(
         staticPool,
@@ -886,28 +1017,53 @@ export function validateActivityCurriculumConfig(
         catalog
       );
       const uniqueVisualCount = countUniqueVisualEntries(eligible);
-      if (Number.isInteger(pairsCount) && pairsCount >= 2 && uniqueVisualCount < pairsCount) {
-        issues.push({
-          activityId: id,
-          scope: 'pedagogical',
-          code: 'INSUFFICIENT_UNIQUE_VISUAL_WORDS',
-          path: `$.activities[${id}].params.pairsCount`,
-          message: `Seulement ${uniqueVisualCount} visuel(s) distinct(s) disponibles pour ${pairsCount} paires demandées.`,
-        });
+      for (const diff of activity.difficulties) {
+        const diffPath = `$.activities[${id}].difficulties[${diff.id}]`;
+        const pairsCount =
+          readIntParam(diff.params, 'pairsCount') ??
+          readIntParam(diff.params, 'wordsCount');
+        if (pairsCount === undefined || !Number.isInteger(pairsCount) || pairsCount < 2) {
+          issues.push({
+            activityId: id,
+            scope: 'pedagogical',
+            code: 'INVALID_PAIRS_COUNT',
+            path: `${diffPath}.params.pairsCount`,
+            message: `pairsCount doit être un entier >= 2 (reçu ${String(pairsCount)}).`,
+          });
+        } else {
+          if (pairsCount > MAX_TREASURE_PAIRS) {
+            issues.push({
+              activityId: id,
+              scope: 'engine',
+              code: 'ENGINE_PAIRS_UNSUPPORTED',
+              path: `${diffPath}.params.pairsCount`,
+              message: `pairsCount=${pairsCount} dépasse la capacité moteur (${MAX_TREASURE_PAIRS}).`,
+            });
+          }
+          if (uniqueVisualCount < pairsCount) {
+            issues.push({
+              activityId: id,
+              scope: 'pedagogical',
+              code: 'INSUFFICIENT_UNIQUE_VISUAL_WORDS',
+              path: `${diffPath}.params.pairsCount`,
+              message: `Seulement ${uniqueVisualCount} visuel(s) distinct(s) disponibles pour ${pairsCount} mots demandés.`,
+            });
+          }
+        }
       }
-      return buildValidationResult(id, issues);
+      return buildValidationResult(id, issues, binding);
     }
 
-    case 'alphabet-order': {
+    case 'sequence-ordering': {
       if (!activity.difficulties || activity.difficulties.length === 0) {
         issues.push({
           activityId: id,
           scope: 'pedagogical',
           code: 'EMPTY_DIFFICULTIES',
           path: `$.activities[${id}].difficulties`,
-          message: 'alphabet-order doit déclarer au moins un groupe de lettres.',
+          message: `${id} doit déclarer au moins un groupe de lettres.`,
         });
-        return buildValidationResult(id, issues);
+        return buildValidationResult(id, issues, binding);
       }
       if (
         activity.defaultDifficultyId &&
@@ -973,89 +1129,10 @@ export function validateActivityCurriculumConfig(
         }
         checkNonNegativeInt(id, readIntParam(diff.params, 'rewardStars') ?? 5, `${diffPath}.params.rewardStars`, 'rewardStars', issues);
       }
-      return buildValidationResult(id, issues);
+      return buildValidationResult(id, issues, binding);
     }
 
-    case 'treasure-chest': {
-      const allowedLexicalIds = checkAllowedLexicalTokens(id, params, catalog, issues);
-      const rewardMin = readIntParam(params, 'rewardStarsMin') ?? 1;
-      const rewardMax = readIntParam(params, 'rewardStarsMax') ?? 10;
-      if (!Number.isInteger(rewardMin) || !Number.isInteger(rewardMax) || rewardMin < 0 || rewardMin > rewardMax) {
-        issues.push({
-          activityId: id,
-          scope: 'pedagogical',
-          code: 'INVALID_REWARD_STARS',
-          path: `$.activities[${id}].params`,
-          message: `Plage rewardStarsMin..rewardStarsMax invalide (${String(rewardMin)}..${String(rewardMax)}).`,
-        });
-      }
-      if (!activity.difficulties || activity.difficulties.length === 0) {
-        issues.push({
-          activityId: id,
-          scope: 'pedagogical',
-          code: 'EMPTY_DIFFICULTIES',
-          path: `$.activities[${id}].difficulties`,
-          message: 'treasure-chest doit déclarer au moins une difficulté.',
-        });
-        return buildValidationResult(id, issues);
-      }
-      if (
-        activity.defaultDifficultyId &&
-        !activity.difficulties.some((d) => d.id === activity.defaultDifficultyId)
-      ) {
-        issues.push({
-          activityId: id,
-          scope: 'pedagogical',
-          code: 'UNKNOWN_DEFAULT_DIFFICULTY',
-          path: `$.activities[${id}].defaultDifficultyId`,
-          message: `defaultDifficultyId "${activity.defaultDifficultyId}" introuvable.`,
-        });
-      }
-      const staticPool = resources ? resources.completeStaticWords : getAllVerifiedLocalWords(null);
-      const eligible = filterWordEntriesByAllowedLexicalIds(
-        staticPool,
-        allowedLexicalIds,
-        catalog
-      );
-      const uniqueVisualCount = countUniqueVisualEntries(eligible);
-      for (const diff of activity.difficulties) {
-        const diffPath = `$.activities[${id}].difficulties[${diff.id}]`;
-        const pairsCount =
-          readIntParam(diff.params, 'pairsCount') ??
-          readIntParam(diff.params, 'wordsCount');
-        if (pairsCount === undefined || !Number.isInteger(pairsCount) || pairsCount < 2) {
-          issues.push({
-            activityId: id,
-            scope: 'pedagogical',
-            code: 'INVALID_PAIRS_COUNT',
-            path: `${diffPath}.params.pairsCount`,
-            message: `pairsCount doit être un entier >= 2 (reçu ${String(pairsCount)}).`,
-          });
-        } else {
-          if (pairsCount > MAX_TREASURE_PAIRS) {
-            issues.push({
-              activityId: id,
-              scope: 'engine',
-              code: 'ENGINE_PAIRS_UNSUPPORTED',
-              path: `${diffPath}.params.pairsCount`,
-              message: `pairsCount=${pairsCount} dépasse la capacité moteur (${MAX_TREASURE_PAIRS}).`,
-            });
-          }
-          if (uniqueVisualCount < pairsCount) {
-            issues.push({
-              activityId: id,
-              scope: 'pedagogical',
-              code: 'INSUFFICIENT_UNIQUE_VISUAL_WORDS',
-              path: `${diffPath}.params.pairsCount`,
-              message: `Seulement ${uniqueVisualCount} visuel(s) distinct(s) disponibles pour ${pairsCount} mots demandés.`,
-            });
-          }
-        }
-      }
-      return buildValidationResult(id, issues);
-    }
-
-    case 'vocal': {
+    case 'pronunciation-studio': {
       checkAllowedLetters(id, params, 1, issues);
       checkNonNegativeInt(id, activity.rewardStars ?? 2, `$.activities[${id}].rewardStars`, 'rewardStars', issues);
       const targetType = readStringParam(params, 'targetType') ?? 'letter';
@@ -1068,12 +1145,22 @@ export function validateActivityCurriculumConfig(
           message: `Le moteur Test Vocal actuel supporte uniquement targetType="letter" (reçu "${targetType}").`,
         });
       }
-      return buildValidationResult(id, issues);
+      return buildValidationResult(id, issues, binding);
     }
 
-    case 'numbers':
-    default:
-      return buildValidationResult(id, issues);
+    case 'number-explorer': {
+      const numbersRes = validateNumbersActivityConfig(activity);
+      for (const issue of numbersRes.issues) {
+        issues.push({
+          activityId: id,
+          scope: issue.scope,
+          code: issue.code as ActivityValidationCode,
+          path: issue.path,
+          message: issue.message,
+        });
+      }
+      return buildValidationResult(id, issues, binding);
+    }
   }
 }
 
@@ -1081,17 +1168,42 @@ export function validateCurriculumActivitiesCompatibility(
   curriculum: ValidatedCurriculum,
   catalog?: LexicalCatalog,
   options?: {
+    readonly implementedToolIds?: ReadonlySet<ToolId>;
     readonly implementedActivityIds?: ReadonlySet<string>;
     readonly resources?: CurriculumResourceBundle;
   }
 ): { valid: boolean; issues: readonly ActivityValidationIssue[] } {
-  const implemented = options?.implementedActivityIds ?? IMPLEMENTED_ACTIVITY_ENGINES;
+  const implementedTools = options?.implementedToolIds ?? IMPLEMENTED_TOOL_IDS;
+  const legacyImplemented = options?.implementedActivityIds;
   const resolvedResources = options?.resources ?? getStructuralResourcesForCurriculum(curriculum);
   const effectiveCatalog = catalog ?? resolvedResources.lexicalCatalog;
   const issues: ActivityValidationIssue[] = [];
+
   for (const activity of curriculum.activities) {
     if (!activity.enabled) continue;
-    if (!implemented.has(activity.id)) {
+    const binding = normalizeActivityToolBinding(activity);
+    if (!binding.valid) {
+      const res = validateActivityCurriculumConfig(activity, effectiveCatalog, resolvedResources);
+      issues.push(...res.issues);
+      continue;
+    }
+
+    if (!implementedTools.has(binding.toolId)) {
+      issues.push({
+        activityId: activity.id,
+        scope: 'engine',
+        code: 'UNSUPPORTED_TOOL',
+        path: `$.activities[${activity.id}].toolId`,
+        message: `L'outil "${binding.toolId}" référencé par "${activity.id}" n'est pas implémenté dans cette version d'Alif.`,
+      });
+      continue;
+    }
+
+    if (
+      legacyImplemented &&
+      !legacyImplemented.has(activity.id) &&
+      !legacyImplemented.has(binding.toolId)
+    ) {
       issues.push({
         activityId: activity.id,
         scope: 'engine',
@@ -1101,12 +1213,13 @@ export function validateCurriculumActivitiesCompatibility(
       });
       continue;
     }
-    if (activity.id === 'numbers') continue;
+
     const res = validateActivityCurriculumConfig(activity, effectiveCatalog, resolvedResources);
     if (!res.valid) {
       issues.push(...res.issues);
     }
   }
+
   return { valid: issues.length === 0, issues };
 }
 
@@ -1115,9 +1228,16 @@ export function validateCurriculumActivitiesCompatibility(
 // ============================================================================
 
 export function resolveAlphabetConfig(
-  curriculum: ValidatedCurriculum
+  curriculum: ValidatedCurriculum,
+  activityId?: ActivityInstanceId
 ): ResolvedAlphabetConfig {
-  const act = findActivity(curriculum, 'alphabet');
+  const act = findActivityForToolInstance(
+    curriculum,
+    'lexical-explorer',
+    'default',
+    activityId,
+    'alphabet'
+  );
   const valid = act ? validateActivityCurriculumConfig(act).valid : false;
   const useAct = act && valid ? act : null;
 
@@ -1131,6 +1251,7 @@ export function resolveAlphabetConfig(
   const labelAr = useAct?.labelAr ?? 'الحُرُوف';
   const usesDynamicEnrichment = useAct?.usesDynamicEnrichment ?? true;
   const consumesDynamicCache = useAct?.consumesDynamicCache ?? true;
+  const sigPrefix = useAct?.id && useAct.id !== 'alphabet' ? useAct.id : 'alphabet';
 
   return {
     schoolLevelId: curriculum.metadata.id,
@@ -1142,14 +1263,21 @@ export function resolveAlphabetConfig(
     usesDynamicEnrichment,
     consumesDynamicCache,
     usedFallback: !useAct,
-    configSignature: `${curriculum.metadata.id}|alphabet|${safeLetters.map((l) => l.id).join(',')}|${usesDynamicEnrichment}|${consumesDynamicCache}`,
+    configSignature: `${curriculum.metadata.id}|${sigPrefix}|${safeLetters.map((l) => l.id).join(',')}|${usesDynamicEnrichment}|${consumesDynamicCache}`,
   };
 }
 
 export function resolveDrawAnimalsConfig(
-  curriculum: ValidatedCurriculum
+  curriculum: ValidatedCurriculum,
+  activityId?: ActivityInstanceId
 ): ResolvedDrawAnimalsConfig {
-  const act = findActivity(curriculum, 'draw-animals');
+  const act = findActivityForToolInstance(
+    curriculum,
+    'creative-canvas',
+    'default',
+    activityId,
+    'draw-animals'
+  );
   const valid = act ? validateActivityCurriculumConfig(act).valid : false;
   const useAct = act && valid ? act : null;
 
@@ -1165,6 +1293,7 @@ export function resolveDrawAnimalsConfig(
   const rewardStars = useAct?.rewardStars ?? 2;
   const usesDynamicEnrichment = useAct?.usesDynamicEnrichment ?? true;
   const consumesDynamicCache = useAct?.consumesDynamicCache ?? true;
+  const sigPrefix = useAct?.id && useAct.id !== 'draw-animals' ? useAct.id : 'draw-animals';
 
   return {
     schoolLevelId: curriculum.metadata.id,
@@ -1178,16 +1307,24 @@ export function resolveDrawAnimalsConfig(
     usesDynamicEnrichment,
     consumesDynamicCache,
     usedFallback: !useAct,
-    configSignature: `${curriculum.metadata.id}|draw-animals|${safeLetters.map((l) => l.id).join(',')}|${allowedAnimalIds?.join(',') ?? '*'}|${rewardStars}|${usesDynamicEnrichment}`,
+    configSignature: `${curriculum.metadata.id}|${sigPrefix}|${safeLetters.map((l) => l.id).join(',')}|${allowedAnimalIds?.join(',') ?? '*'}|${rewardStars}|${usesDynamicEnrichment}`,
   };
 }
 
 export function resolveLetterHuntConfig(
-  curriculum: ValidatedCurriculum
+  curriculum: ValidatedCurriculum,
+  activityId?: ActivityInstanceId
 ): ResolvedLetterHuntConfig {
-  const act = findActivity(curriculum, 'letter-hunt');
+  const act = findActivityForToolInstance(
+    curriculum,
+    'qcm-recognition',
+    null,
+    activityId,
+    'letter-hunt'
+  );
   const valid = act ? validateActivityCurriculumConfig(act).valid : false;
   const useAct = act && valid ? act : null;
+  const binding = useAct ? normalizeActivityToolBinding(useAct) : null;
 
   const allowedLetterIds = useAct ? parseCsvParam(useAct.params, 'allowedLetterIds') : null;
   const letters = allowedLetterIds
@@ -1209,11 +1346,15 @@ export function resolveLetterHuntConfig(
   const supportsChapterFilter = (useAct ? readBoolParam(useAct.params, 'supportsChapterFilter') : undefined) ?? true;
   const rawFocusMode = useAct ? readStringParam(useAct.params, 'focusMode') : undefined;
   const focusMode: LetterHuntFocusMode =
-    rawFocusMode === 'syllables-and-forms' ? 'syllables-and-forms' : 'default';
+    (binding?.valid && binding.mode === 'syllables-and-forms') ||
+    rawFocusMode === 'syllables-and-forms'
+      ? 'syllables-and-forms'
+      : 'default';
   const preferConfusableDistractors =
     (useAct ? readBoolParam(useAct.params, 'preferConfusableDistractors') : undefined) ?? false;
   const usesDynamicEnrichment = useAct?.usesDynamicEnrichment ?? true;
   const consumesDynamicCache = useAct?.consumesDynamicCache ?? true;
+  const sigPrefix = useAct?.id && useAct.id !== 'letter-hunt' ? useAct.id : 'letter-hunt';
 
   return {
     schoolLevelId: curriculum.metadata.id,
@@ -1234,7 +1375,7 @@ export function resolveLetterHuntConfig(
     usesDynamicEnrichment,
     consumesDynamicCache,
     usedFallback: !useAct,
-    configSignature: `${curriculum.metadata.id}|letter-hunt|${safeLetters.map((l) => l.id).join(',')}|q=${questionsPerSession}|c=${choicesCount}|r=${rewardStars}/${retryRewardStars}|b=${highScoreThreshold}:${highScoreBonusStars}/${standardBonusStars}|f=${supportsChapterFilter}|m=${focusMode}|cf=${preferConfusableDistractors}`,
+    configSignature: `${curriculum.metadata.id}|${sigPrefix}|${safeLetters.map((l) => l.id).join(',')}|q=${questionsPerSession}|c=${choicesCount}|r=${rewardStars}/${retryRewardStars}|b=${highScoreThreshold}:${highScoreBonusStars}/${standardBonusStars}|f=${supportsChapterFilter}|m=${focusMode}|cf=${preferConfusableDistractors}`,
   };
 }
 
@@ -1257,9 +1398,16 @@ const DEFAULT_WORD_BUILDER_DIFFICULTIES: readonly ResolvedWordBuilderDifficulty[
 
 export function resolveWordBuilderConfig(
   curriculum: ValidatedCurriculum,
-  resources?: CurriculumResourceBundle
+  resources?: CurriculumResourceBundle,
+  activityId?: ActivityInstanceId
 ): ResolvedWordBuilderConfig {
-  const act = findActivity(curriculum, 'word-builder');
+  const act = findActivityForToolInstance(
+    curriculum,
+    'tile-assembly',
+    'default',
+    activityId,
+    'word-builder'
+  );
   const resBundle = resources ?? getStructuralResourcesForCurriculum(curriculum);
   const valid = act ? validateActivityCurriculumConfig(act, resBundle.lexicalCatalog, resBundle).valid : false;
   const useAct = act && valid ? act : null;
@@ -1298,6 +1446,7 @@ export function resolveWordBuilderConfig(
   const completionBonusStars = (useAct ? readIntParam(useAct.params, 'completionBonusStars') : undefined) ?? 2;
   const usesDynamicEnrichment = useAct?.usesDynamicEnrichment ?? true;
   const consumesDynamicCache = useAct?.consumesDynamicCache ?? true;
+  const sigPrefix = useAct?.id && useAct.id !== 'word-builder' ? useAct.id : 'word-builder';
 
   return {
     schoolLevelId: curriculum.metadata.id,
@@ -1316,14 +1465,21 @@ export function resolveWordBuilderConfig(
     usesDynamicEnrichment,
     consumesDynamicCache,
     usedFallback: !useAct,
-    configSignature: `${curriculum.metadata.id}|word-builder|q=${questionsPerSession}|len=${minWordLetters}-${maxWordLetters}|r=${rewardStars}+${completionBonusStars}|def=${defaultDifficultyId}|d=${difficulties.map((d) => `${d.id}:${d.distractorCount}`).join(',')}|lex=${allowedLexicalIds?.join(',') ?? '*'}`,
+    configSignature: `${curriculum.metadata.id}|${sigPrefix}|q=${questionsPerSession}|len=${minWordLetters}-${maxWordLetters}|r=${rewardStars}+${completionBonusStars}|def=${defaultDifficultyId}|d=${difficulties.map((d) => `${d.id}:${d.distractorCount}`).join(',')}|lex=${allowedLexicalIds?.join(',') ?? '*'}`,
   };
 }
 
 export function resolveCalligraphyConfig(
-  curriculum: ValidatedCurriculum
+  curriculum: ValidatedCurriculum,
+  activityId?: ActivityInstanceId
 ): ResolvedCalligraphyConfig {
-  const act = findActivity(curriculum, 'calligraphy');
+  const act = findActivityForToolInstance(
+    curriculum,
+    'writing-slate',
+    'isolated-trace',
+    activityId,
+    'calligraphy'
+  );
   const valid = act ? validateActivityCurriculumConfig(act).valid : false;
   const useAct = act && valid ? act : null;
 
@@ -1333,6 +1489,7 @@ export function resolveCalligraphyConfig(
     : ARABIC_LETTERS;
   const safeLetters = letters.length > 0 ? letters : ARABIC_LETTERS;
   const rewardStars = useAct?.rewardStars ?? 3;
+  const sigPrefix = useAct?.id && useAct.id !== 'calligraphy' ? useAct.id : 'calligraphy';
 
   return {
     schoolLevelId: curriculum.metadata.id,
@@ -1342,15 +1499,22 @@ export function resolveCalligraphyConfig(
     allowedLetterIds,
     rewardStars,
     usedFallback: !useAct,
-    configSignature: `${curriculum.metadata.id}|calligraphy|${safeLetters.map((l) => l.id).join(',')}|r=${rewardStars}`,
+    configSignature: `${curriculum.metadata.id}|${sigPrefix}|${safeLetters.map((l) => l.id).join(',')}|r=${rewardStars}`,
   };
 }
 
 export function resolveDrawMissingLetterConfig(
   curriculum: ValidatedCurriculum,
-  resources?: CurriculumResourceBundle
+  resources?: CurriculumResourceBundle,
+  activityId?: ActivityInstanceId
 ): ResolvedDrawMissingLetterConfig {
-  const act = findActivity(curriculum, 'draw-missing-letter');
+  const act = findActivityForToolInstance(
+    curriculum,
+    'writing-slate',
+    'word-gap-trace',
+    activityId,
+    'draw-missing-letter'
+  );
   const resBundle = resources ?? getStructuralResourcesForCurriculum(curriculum);
   const valid = act ? validateActivityCurriculumConfig(act, resBundle.lexicalCatalog, resBundle).valid : false;
   const useAct = act && valid ? act : null;
@@ -1364,6 +1528,7 @@ export function resolveDrawMissingLetterConfig(
   const rewardStars = useAct?.rewardStars ?? 3;
   const usesDynamicEnrichment = useAct?.usesDynamicEnrichment ?? true;
   const consumesDynamicCache = useAct?.consumesDynamicCache ?? true;
+  const sigPrefix = useAct?.id && useAct.id !== 'draw-missing-letter' ? useAct.id : 'draw-missing-letter';
 
   return {
     schoolLevelId: curriculum.metadata.id,
@@ -1376,15 +1541,22 @@ export function resolveDrawMissingLetterConfig(
     usesDynamicEnrichment,
     consumesDynamicCache,
     usedFallback: !useAct,
-    configSignature: `${curriculum.metadata.id}|draw-missing-letter|${safeLetters.map((l) => l.id).join(',')}|s=${allowedSlateIds?.join(',') ?? '*'}|r=${rewardStars}|e=${usesDynamicEnrichment}`,
+    configSignature: `${curriculum.metadata.id}|${sigPrefix}|${safeLetters.map((l) => l.id).join(',')}|s=${allowedSlateIds?.join(',') ?? '*'}|r=${rewardStars}|e=${usesDynamicEnrichment}`,
   };
 }
 
 export function resolveMemoryConfig(
   curriculum: ValidatedCurriculum,
-  resources?: CurriculumResourceBundle
+  resources?: CurriculumResourceBundle,
+  activityId?: ActivityInstanceId
 ): ResolvedMemoryConfig {
-  const act = findActivity(curriculum, 'memory');
+  const act = findActivityForToolInstance(
+    curriculum,
+    'pair-matching',
+    'memory-flip',
+    activityId,
+    'memory'
+  );
   const resBundle = resources ?? getStructuralResourcesForCurriculum(curriculum);
   const valid = act ? validateActivityCurriculumConfig(act, resBundle.lexicalCatalog, resBundle).valid : false;
   const useAct = act && valid ? act : null;
@@ -1396,6 +1568,7 @@ export function resolveMemoryConfig(
   const standardRewardStars = (useAct ? readIntParam(useAct.params, 'standardRewardStars') : undefined) ?? 4;
   const usesDynamicEnrichment = useAct?.usesDynamicEnrichment ?? false;
   const consumesDynamicCache = useAct?.consumesDynamicCache ?? true;
+  const sigPrefix = useAct?.id && useAct.id !== 'memory' ? useAct.id : 'memory';
 
   return {
     schoolLevelId: curriculum.metadata.id,
@@ -1409,7 +1582,7 @@ export function resolveMemoryConfig(
     usesDynamicEnrichment,
     consumesDynamicCache,
     usedFallback: !useAct,
-    configSignature: `${curriculum.metadata.id}|memory|p=${pairsCount}|t=${fastMovesThreshold}|r=${fastRewardStars}/${standardRewardStars}|lex=${allowedLexicalIds?.join(',') ?? '*'}`,
+    configSignature: `${curriculum.metadata.id}|${sigPrefix}|p=${pairsCount}|t=${fastMovesThreshold}|r=${fastRewardStars}/${standardRewardStars}|lex=${allowedLexicalIds?.join(',') ?? '*'}`,
   };
 }
 
@@ -1422,9 +1595,16 @@ const DEFAULT_ALPHABET_ORDER_DIFFICULTIES: readonly ResolvedAlphabetOrderDifficu
 ];
 
 export function resolveAlphabetOrderConfig(
-  curriculum: ValidatedCurriculum
+  curriculum: ValidatedCurriculum,
+  activityId?: ActivityInstanceId
 ): ResolvedAlphabetOrderConfig {
-  const act = findActivity(curriculum, 'alphabet-order');
+  const act = findActivityForToolInstance(
+    curriculum,
+    'sequence-ordering',
+    'default',
+    activityId,
+    'alphabet-order'
+  );
   const valid = act ? validateActivityCurriculumConfig(act).valid : false;
   const useAct = act && valid ? act : null;
 
@@ -1459,6 +1639,7 @@ export function resolveAlphabetOrderConfig(
     useAct?.defaultDifficultyId && difficulties.some((d) => d.id === useAct.defaultDifficultyId)
       ? useAct.defaultDifficultyId
       : difficulties[0].id;
+  const sigPrefix = useAct?.id && useAct.id !== 'alphabet-order' ? useAct.id : 'alphabet-order';
 
   return {
     schoolLevelId: curriculum.metadata.id,
@@ -1467,7 +1648,7 @@ export function resolveAlphabetOrderConfig(
     defaultDifficultyId,
     difficulties,
     usedFallback: !useAct,
-    configSignature: `${curriculum.metadata.id}|alphabet-order|def=${defaultDifficultyId}|g=${difficulties.map((g) => `${g.id}:${g.letters.map((l) => l.id).join('.')}:${g.rewardStars}`).join(',')}`,
+    configSignature: `${curriculum.metadata.id}|${sigPrefix}|def=${defaultDifficultyId}|g=${difficulties.map((g) => `${g.id}:${g.letters.map((l) => l.id).join('.')}:${g.rewardStars}`).join(',')}`,
   };
 }
 
@@ -1479,9 +1660,16 @@ const DEFAULT_TREASURE_DIFFICULTIES: readonly ResolvedTreasureDifficulty[] = [
 
 export function resolveTreasureChestConfig(
   curriculum: ValidatedCurriculum,
-  resources?: CurriculumResourceBundle
+  resources?: CurriculumResourceBundle,
+  activityId?: ActivityInstanceId
 ): ResolvedTreasureChestConfig {
-  const act = findActivity(curriculum, 'treasure-chest');
+  const act = findActivityForToolInstance(
+    curriculum,
+    'pair-matching',
+    'drag-and-drop',
+    activityId,
+    'treasure-chest'
+  );
   const resBundle = resources ?? getStructuralResourcesForCurriculum(curriculum);
   const valid = act ? validateActivityCurriculumConfig(act, resBundle.lexicalCatalog, resBundle).valid : false;
   const useAct = act && valid ? act : null;
@@ -1508,6 +1696,7 @@ export function resolveTreasureChestConfig(
   const rewardStarsMax = (useAct ? readIntParam(useAct.params, 'rewardStarsMax') : undefined) ?? 10;
   const usesDynamicEnrichment = useAct?.usesDynamicEnrichment ?? true;
   const consumesDynamicCache = useAct?.consumesDynamicCache ?? true;
+  const sigPrefix = useAct?.id && useAct.id !== 'treasure-chest' ? useAct.id : 'treasure-chest';
 
   return {
     schoolLevelId: curriculum.metadata.id,
@@ -1521,14 +1710,21 @@ export function resolveTreasureChestConfig(
     usesDynamicEnrichment,
     consumesDynamicCache,
     usedFallback: !useAct,
-    configSignature: `${curriculum.metadata.id}|treasure-chest|def=${defaultDifficultyId}|d=${difficulties.map((d) => `${d.id}:${d.pairsCount}`).join(',')}|r=${rewardStarsMin}-${rewardStarsMax}|lex=${allowedLexicalIds?.join(',') ?? '*'}`,
+    configSignature: `${curriculum.metadata.id}|${sigPrefix}|def=${defaultDifficultyId}|d=${difficulties.map((d) => `${d.id}:${d.pairsCount}`).join(',')}|r=${rewardStarsMin}-${rewardStarsMax}|lex=${allowedLexicalIds?.join(',') ?? '*'}`,
   };
 }
 
 export function resolveVocalConfig(
-  curriculum: ValidatedCurriculum
+  curriculum: ValidatedCurriculum,
+  activityId?: ActivityInstanceId
 ): ResolvedVocalConfig {
-  const act = findActivity(curriculum, 'vocal');
+  const act = findActivityForToolInstance(
+    curriculum,
+    'pronunciation-studio',
+    'letter',
+    activityId,
+    'vocal'
+  );
   const valid = act ? validateActivityCurriculumConfig(act).valid : false;
   const useAct = act && valid ? act : null;
 
@@ -1538,6 +1734,7 @@ export function resolveVocalConfig(
     : ARABIC_LETTERS;
   const safeLetters = letters.length > 0 ? letters : ARABIC_LETTERS;
   const rewardStars = useAct?.rewardStars ?? 2;
+  const sigPrefix = useAct?.id && useAct.id !== 'vocal' ? useAct.id : 'vocal';
 
   return {
     schoolLevelId: curriculum.metadata.id,
@@ -1549,8 +1746,224 @@ export function resolveVocalConfig(
     rewardStars,
     targetType: 'letter',
     usedFallback: !useAct,
-    configSignature: `${curriculum.metadata.id}|vocal|${safeLetters.map((l) => l.id).join(',')}|r=${rewardStars}`,
+    configSignature: `${curriculum.metadata.id}|${sigPrefix}|${safeLetters.map((l) => l.id).join(',')}|r=${rewardStars}`,
   };
+}
+
+// ============================================================================
+// Strict Generic Tool Instance Resolver (ALIF-TOOLS-01)
+// ============================================================================
+
+export type ResolvedAnyToolConfig =
+  | ResolvedAlphabetConfig
+  | ResolvedLetterHuntConfig
+  | ResolvedWordBuilderConfig
+  | ResolvedMemoryConfig
+  | ResolvedTreasureChestConfig
+  | ResolvedAlphabetOrderConfig
+  | ResolvedCalligraphyConfig
+  | ResolvedDrawMissingLetterConfig
+  | ResolvedDrawAnimalsConfig
+  | ResolvedNumbersActivityConfig
+  | ResolvedVocalConfig;
+
+export type ToolInstanceResolutionErrorCode =
+  | 'INSTANCE_NOT_FOUND'
+  | 'INVALID_TOOL_BINDING'
+  | 'TOOL_MISMATCH'
+  | 'UNSUPPORTED_MODE'
+  | 'INVALID_INSTANCE_CONFIG';
+
+export type ToolInstanceResolutionResult =
+  | {
+      readonly ok: true;
+      readonly activityId: ActivityInstanceId;
+      readonly toolId: ToolId;
+      readonly mode: string;
+      readonly config: ResolvedAnyToolConfig;
+      readonly validation: ActivityConfigValidationResult;
+    }
+  | {
+      readonly ok: false;
+      readonly activityId: ActivityInstanceId;
+      readonly toolId?: ToolId;
+      readonly mode?: string;
+      readonly code: ToolInstanceResolutionErrorCode;
+      readonly message: string;
+      readonly validation?: ActivityConfigValidationResult;
+    };
+
+/**
+ * Strictly resolves any curriculum activity instance by `activityId` into its
+ * typed tool configuration. NEVER falls back silently to another instance or defaults
+ * if the instance does not exist, binds to an incompatible tool/mode, or fails validation.
+ */
+export function resolveToolInstanceConfig(
+  curriculum: ValidatedCurriculum,
+  activityId: ActivityInstanceId,
+  options?: {
+    readonly resources?: CurriculumResourceBundle;
+    readonly expectedToolId?: ToolId;
+  }
+): ToolInstanceResolutionResult {
+  const activity = curriculum.activities.find((a) => a.id === activityId) ?? null;
+  if (!activity) {
+    return {
+      ok: false,
+      activityId,
+      code: 'INSTANCE_NOT_FOUND',
+      message: `Instance d'activité "${activityId}" introuvable dans le programme "${curriculum.metadata.id}".`,
+    };
+  }
+
+  const binding = normalizeActivityToolBinding(activity);
+  if (!binding.valid) {
+    return {
+      ok: false,
+      activityId,
+      code: 'INVALID_TOOL_BINDING',
+      message: binding.message,
+    };
+  }
+
+  if (options?.expectedToolId && binding.toolId !== options.expectedToolId) {
+    return {
+      ok: false,
+      activityId,
+      toolId: binding.toolId,
+      mode: binding.mode,
+      code: 'TOOL_MISMATCH',
+      message: `L'instance "${activityId}" utilise l'outil "${binding.toolId}" et non "${options.expectedToolId}".`,
+    };
+  }
+
+  const resBundle = options?.resources ?? getStructuralResourcesForCurriculum(curriculum);
+  const validation = validateActivityCurriculumConfig(
+    activity,
+    resBundle.lexicalCatalog,
+    resBundle
+  );
+  if (!validation.valid) {
+    return {
+      ok: false,
+      activityId,
+      toolId: binding.toolId,
+      mode: binding.mode,
+      code: 'INVALID_INSTANCE_CONFIG',
+      message: `Configuration invalide pour l'instance "${activityId}" : ${validation.issues
+        .map((i) => i.code)
+        .join(', ')}.`,
+      validation,
+    };
+  }
+
+  switch (binding.toolId) {
+    case 'lexical-explorer':
+      return {
+        ok: true,
+        activityId,
+        toolId: binding.toolId,
+        mode: binding.mode,
+        config: resolveAlphabetConfig(curriculum, activityId),
+        validation,
+      };
+    case 'qcm-recognition':
+      return {
+        ok: true,
+        activityId,
+        toolId: binding.toolId,
+        mode: binding.mode,
+        config: resolveLetterHuntConfig(curriculum, activityId),
+        validation,
+      };
+    case 'tile-assembly':
+      return {
+        ok: true,
+        activityId,
+        toolId: binding.toolId,
+        mode: binding.mode,
+        config: resolveWordBuilderConfig(curriculum, resBundle, activityId),
+        validation,
+      };
+    case 'pair-matching':
+      return {
+        ok: true,
+        activityId,
+        toolId: binding.toolId,
+        mode: binding.mode,
+        config:
+          binding.mode === 'drag-and-drop'
+            ? resolveTreasureChestConfig(curriculum, resBundle, activityId)
+            : resolveMemoryConfig(curriculum, resBundle, activityId),
+        validation,
+      };
+    case 'sequence-ordering':
+      return {
+        ok: true,
+        activityId,
+        toolId: binding.toolId,
+        mode: binding.mode,
+        config: resolveAlphabetOrderConfig(curriculum, activityId),
+        validation,
+      };
+    case 'writing-slate':
+      return {
+        ok: true,
+        activityId,
+        toolId: binding.toolId,
+        mode: binding.mode,
+        config:
+          binding.mode === 'word-gap-trace'
+            ? resolveDrawMissingLetterConfig(curriculum, resBundle, activityId)
+            : resolveCalligraphyConfig(curriculum, activityId),
+        validation,
+      };
+    case 'creative-canvas':
+      return {
+        ok: true,
+        activityId,
+        toolId: binding.toolId,
+        mode: binding.mode,
+        config: resolveDrawAnimalsConfig(curriculum, activityId),
+        validation,
+      };
+    case 'number-explorer': {
+      const numRes = resolveNumbersInstanceConfig(curriculum, activityId);
+      if (!numRes.ok) {
+        return {
+          ok: false,
+          activityId,
+          toolId: binding.toolId,
+          mode: binding.mode,
+          code:
+            numRes.code === 'UNSUPPORTED_MODE'
+              ? 'UNSUPPORTED_MODE'
+              : numRes.code === 'TOOL_MISMATCH'
+                ? 'TOOL_MISMATCH'
+                : 'INVALID_INSTANCE_CONFIG',
+          message: numRes.message,
+          validation,
+        };
+      }
+      return {
+        ok: true,
+        activityId,
+        toolId: binding.toolId,
+        mode: binding.mode,
+        config: numRes.config,
+        validation,
+      };
+    }
+    case 'pronunciation-studio':
+      return {
+        ok: true,
+        activityId,
+        toolId: binding.toolId,
+        mode: binding.mode,
+        config: resolveVocalConfig(curriculum, activityId),
+        validation,
+      };
+  }
 }
 
 // ============================================================================
@@ -1614,7 +2027,7 @@ export function getCurriculumCompleteSlateItemsForLetter(
 export function buildCurriculumEnrichmentContext(
   curriculum: ValidatedCurriculum,
   constraints?: {
-    readonly activityId?: ActivityId;
+    readonly activityId?: ActivityInstanceId;
     readonly difficultyId?: string;
     readonly minWordLetters?: number;
     readonly maxWordLetters?: number;

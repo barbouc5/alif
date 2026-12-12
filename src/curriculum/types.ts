@@ -6,6 +6,8 @@
  * entity contracts will be introduced progressively when individual activities migrate.
  */
 
+import type { ToolId } from './toolRegistry';
+
 export const CURRICULUM_SCHEMA_VERSION = 1 as const;
 export const APPLICATION_CONFIG_SCHEMA_VERSION = 1 as const;
 export const LANGUAGE_CONFIG_SCHEMA_VERSION = 1 as const;
@@ -136,6 +138,13 @@ export const KNOWN_ACTIVITY_IDS = [
 ] as const;
 export type ActivityId = (typeof KNOWN_ACTIVITY_IDS)[number];
 
+/**
+ * Unique activity instance identifier inside a school-level curriculum JSON.
+ * Supports both the 11 historical identifiers (`ActivityId`) and custom kebab-case
+ * instance identifiers (e.g. `numbers-beginner`, `numbers-intermediate`).
+ */
+export type ActivityInstanceId = string;
+
 export type ActivityDifficultyParamValue = string | number | boolean;
 
 /**
@@ -149,7 +158,7 @@ export interface DisciplineConfig {
   readonly kind: DisciplineKind;
   readonly languageId?: string;
   readonly enabled: boolean;
-  readonly activityIds: readonly ActivityId[];
+  readonly activityIds: readonly ActivityInstanceId[];
 }
 
 /**
@@ -164,10 +173,16 @@ export interface ActivityDifficultyConfig {
 }
 
 /**
- * Per-activity configuration declared inside a school-level curriculum.
+ * Per-activity instance configuration declared inside a school-level curriculum.
+ *
+ * `id` identifies the unique instance within the program; `toolId` and `mode` bind
+ * the instance to a registered pedagogical tool (inferred automatically in memory
+ * for legacy 11 historical IDs when omitted).
  */
 export interface ActivityConfig {
-  readonly id: ActivityId;
+  readonly id: ActivityInstanceId;
+  readonly toolId?: ToolId;
+  readonly mode?: string;
   readonly enabled: boolean;
   readonly labelFr: string;
   readonly labelAr?: string;
@@ -306,6 +321,12 @@ export type CurriculumThemeTarget =
       readonly kind: 'game';
       readonly gameId: NavGameId;
       readonly chapter?: number | 'all';
+    }
+  | {
+      readonly kind: 'activity';
+      readonly activityId: ActivityInstanceId;
+      readonly chapter?: number | 'all';
+      readonly difficultyId?: string;
     };
 
 /**
@@ -322,7 +343,7 @@ export interface CurriculumThemeConfig {
   readonly icon: ThemeIconId;
   readonly tone: ThemeTone;
   readonly order: number;
-  readonly activityIds: readonly ActivityId[];
+  readonly activityIds: readonly ActivityInstanceId[];
   readonly enabled: boolean;
   readonly showOnHome: boolean;
   readonly showInNav: boolean;
@@ -346,7 +367,7 @@ export interface CurriculumCompetencyConfig {
   readonly id: string;
   readonly labelFr: string;
   readonly objectiveId?: string;
-  readonly activityIds: readonly ActivityId[];
+  readonly activityIds: readonly ActivityInstanceId[];
   readonly implemented: boolean;
 }
 
@@ -401,6 +422,10 @@ export type CurriculumValidationIssueCode =
   | 'INVALID_ACTIVITIES'
   | 'INVALID_ACTIVITY_ID'
   | 'DUPLICATE_ACTIVITY_ID'
+  | 'UNKNOWN_TOOL_ID'
+  | 'UNSUPPORTED_TOOL_MODE'
+  | 'INCOMPATIBLE_TOOL_BINDING'
+  | 'UNKNOWN_TARGET_ACTIVITY'
   | 'INVALID_DIFFICULTY'
   | 'DUPLICATE_DIFFICULTY_ID'
   | 'UNKNOWN_DEFAULT_DIFFICULTY'

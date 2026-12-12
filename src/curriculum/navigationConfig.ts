@@ -1,6 +1,8 @@
 import { IMPLEMENTED_ACTIVITY_ENGINES } from './activityConfig';
+import { IMPLEMENTED_TOOL_IDS, normalizeActivityToolBinding } from './toolRegistry';
 import type {
   ActivityId,
+  ActivityInstanceId,
   CurriculumHomePresentation,
   CurriculumThemeConfig,
   CurriculumThemeTarget,
@@ -194,9 +196,11 @@ export const DEFAULT_HOME_PRESENTATION: CurriculumHomePresentation = {
 export interface ResolvedNavThemeEntry {
   readonly id: string;
   readonly key: string;
-  readonly kind: 'section' | 'game';
+  readonly kind: 'section' | 'game' | 'activity';
   readonly targetSection?: NavSectionId;
   readonly targetGame?: NavGameId;
+  readonly targetActivityId?: ActivityInstanceId;
+  readonly targetDifficultyId?: string;
   readonly targetChapter?: number | 'all';
   readonly label: string;
   readonly dockLabel: string;
@@ -205,12 +209,15 @@ export interface ResolvedNavThemeEntry {
   readonly iconId: ThemeIconId;
   readonly tone: ThemeTone;
   readonly order: number;
-  readonly activityIds: readonly ActivityId[];
+  readonly activityIds: readonly ActivityInstanceId[];
 }
 
 export function getTargetRequiredActivityId(
   target: CurriculumThemeTarget
-): ActivityId | null {
+): ActivityInstanceId | null {
+  if (target.kind === 'activity') {
+    return target.activityId;
+  }
   if (target.kind === 'game') {
     return GAME_TO_ACTIVITY_ID[target.gameId] ?? null;
   }
@@ -219,14 +226,22 @@ export function getTargetRequiredActivityId(
 
 export function getEnabledImplementedActivityIds(
   curriculum: ValidatedCurriculum | null | undefined,
-  implementedEngines: ReadonlySet<ActivityId> = IMPLEMENTED_ACTIVITY_ENGINES
-): ReadonlySet<ActivityId> {
+  implementedEngines: ReadonlySet<string> = IMPLEMENTED_ACTIVITY_ENGINES
+): ReadonlySet<ActivityInstanceId> {
   if (!curriculum) {
     return implementedEngines;
   }
-  const active = new Set<ActivityId>();
+  const usingDefaultImplementedSet = implementedEngines === IMPLEMENTED_ACTIVITY_ENGINES;
+  const active = new Set<ActivityInstanceId>();
   for (const act of curriculum.activities) {
-    if (act.enabled && implementedEngines.has(act.id)) {
+    if (!act.enabled) continue;
+    const binding = normalizeActivityToolBinding(act);
+    if (!binding.valid || !IMPLEMENTED_TOOL_IDS.has(binding.toolId)) continue;
+    if (
+      usingDefaultImplementedSet ||
+      implementedEngines.has(act.id) ||
+      implementedEngines.has(binding.toolId)
+    ) {
       active.add(act.id);
     }
   }
@@ -235,8 +250,11 @@ export function getEnabledImplementedActivityIds(
 
 export function isThemeTargetAvailable(
   target: CurriculumThemeTarget,
-  enabledActivities: ReadonlySet<ActivityId>
+  enabledActivities: ReadonlySet<ActivityInstanceId>
 ): boolean {
+  if (target.kind === 'activity') {
+    return enabledActivities.has(target.activityId);
+  }
   if (target.kind === 'section') {
     if (target.section === 'home') return true;
     if (target.section === 'games') {
@@ -268,7 +286,7 @@ export function resolveCurriculumNavEntries(
   curriculum: ValidatedCurriculum | null | undefined,
   activeAlphabetCount: number,
   placement: 'home' | 'dock' = 'home',
-  implementedEngines: ReadonlySet<ActivityId> = IMPLEMENTED_ACTIVITY_ENGINES
+  implementedEngines: ReadonlySet<string> = IMPLEMENTED_ACTIVITY_ENGINES
 ): ResolvedNavThemeEntry[] {
   const enabledActivities = getEnabledImplementedActivityIds(curriculum, implementedEngines);
   const rawThemes =
@@ -305,10 +323,18 @@ export function resolveCurriculumNavEntries(
       kind: theme.target.kind,
       ...(theme.target.kind === 'section'
         ? { targetSection: theme.target.section }
-        : {
-            targetGame: theme.target.gameId,
-            ...(theme.target.chapter !== undefined ? { targetChapter: theme.target.chapter } : {}),
-          }),
+        : theme.target.kind === 'game'
+          ? {
+              targetGame: theme.target.gameId,
+              ...(theme.target.chapter !== undefined ? { targetChapter: theme.target.chapter } : {}),
+            }
+          : {
+              targetActivityId: theme.target.activityId,
+              ...(theme.target.difficultyId !== undefined
+                ? { targetDifficultyId: theme.target.difficultyId }
+                : {}),
+              ...(theme.target.chapter !== undefined ? { targetChapter: theme.target.chapter } : {}),
+            }),
       label,
       dockLabel,
       shortLabel,
@@ -327,7 +353,7 @@ export function resolveCurriculumNavEntries(
  */
 export function resolveHomePresentation(
   curriculum: ValidatedCurriculum | null | undefined,
-  implementedEngines: ReadonlySet<ActivityId> = IMPLEMENTED_ACTIVITY_ENGINES
+  implementedEngines: ReadonlySet<string> = IMPLEMENTED_ACTIVITY_ENGINES
 ): CurriculumHomePresentation & {
   readonly primaryCtaAvailable: boolean;
   readonly secondaryCtaAvailable: boolean;

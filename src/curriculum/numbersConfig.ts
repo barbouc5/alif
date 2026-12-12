@@ -10,6 +10,7 @@ import {
   buildArabicNumberAudioKey,
   createAudioCatalog,
 } from '../utils/audioCatalog';
+import { normalizeActivityToolBinding, type ToolId } from './toolRegistry';
 import type {
   ActivityConfig,
   ActivityDifficultyConfig,
@@ -34,6 +35,8 @@ export type NumbersValidationScope = 'pedagogical' | 'engine';
 
 export type NumbersValidationCode =
   | 'MISSING_ACTIVITY'
+  | 'INCOMPATIBLE_TOOL'
+  | 'UNSUPPORTED_MODE'
   | 'EMPTY_DIFFICULTIES'
   | 'UNKNOWN_DEFAULT_DIFFICULTY'
   | 'INVALID_BOUNDS'
@@ -75,6 +78,9 @@ export interface ResolvedNumbersDifficulty {
 
 export interface ResolvedNumbersActivityConfig {
   readonly schoolLevelId: SchoolLevelId;
+  readonly activityId: string;
+  readonly toolId: 'number-explorer';
+  readonly mode: string;
   readonly enabled: boolean;
   readonly labelFr: string;
   readonly labelAr: string;
@@ -87,6 +93,30 @@ export interface ResolvedNumbersActivityConfig {
   /** Monotonic fingerprint uniquely identifying the active curriculum & numbers config. */
   readonly configSignature: string;
 }
+
+export type NumbersInstanceResolutionErrorCode =
+  | 'INSTANCE_NOT_FOUND'
+  | 'TOOL_MISMATCH'
+  | 'UNSUPPORTED_MODE'
+  | 'INVALID_INSTANCE_CONFIG';
+
+export type NumbersInstanceResolutionResult =
+  | {
+      readonly ok: true;
+      readonly activityId: string;
+      readonly toolId: 'number-explorer';
+      readonly mode: string;
+      readonly config: ResolvedNumbersActivityConfig;
+      readonly validation: NumbersConfigValidationResult;
+    }
+  | {
+      readonly ok: false;
+      readonly activityId: string;
+      readonly actualToolId?: ToolId;
+      readonly code: NumbersInstanceResolutionErrorCode;
+      readonly message: string;
+      readonly validation?: NumbersConfigValidationResult;
+    };
 
 export interface ActiveNumbersDifficultyResolution {
   readonly difficulty: ResolvedNumbersDifficulty;
@@ -155,11 +185,11 @@ function readEffectiveChoicesCount(
  */
 export function validateNumbersActivityConfig(
   activity: ActivityConfig | null | undefined,
-  audioCatalog: AudioCatalog = getDefaultNumberOnlyCatalog()
+  _audioCatalog: AudioCatalog = getDefaultNumberOnlyCatalog()
 ): NumbersConfigValidationResult {
   const issues: NumbersValidationIssue[] = [];
 
-  if (!activity || activity.id !== 'numbers') {
+  if (!activity) {
     issues.push({
       scope: 'pedagogical',
       code: 'MISSING_ACTIVITY',
@@ -174,6 +204,42 @@ export function validateNumbersActivityConfig(
     };
   }
 
+  const actId = activity.id;
+  const baseActPath = `$.activities[${actId}]`;
+  const binding = normalizeActivityToolBinding(activity);
+
+  if (!binding.valid || binding.toolId !== 'number-explorer') {
+    issues.push({
+      scope: 'engine',
+      code: 'INCOMPATIBLE_TOOL',
+      path: baseActPath,
+      message: !binding.valid
+        ? binding.message
+        : `L'instance "${actId}" est liée à l'outil "${binding.toolId}" et non à "number-explorer".`,
+    });
+    return {
+      valid: false,
+      pedagogicallyValid: true,
+      engineCompatible: false,
+      issues,
+    };
+  }
+
+  if (binding.mode !== 'default') {
+    issues.push({
+      scope: 'engine',
+      code: 'UNSUPPORTED_MODE',
+      path: `${baseActPath}.mode`,
+      message: `Mode "${binding.mode}" non supporté par "number-explorer" (attendu "default").`,
+    });
+    return {
+      valid: false,
+      pedagogicallyValid: true,
+      engineCompatible: false,
+      issues,
+    };
+  }
+
   if (
     activity.rewardStars !== undefined &&
     (!Number.isInteger(activity.rewardStars) || activity.rewardStars < 0)
@@ -181,7 +247,7 @@ export function validateNumbersActivityConfig(
     issues.push({
       scope: 'pedagogical',
       code: 'INVALID_REWARD_STARS',
-      path: '$.activities[numbers].rewardStars',
+      path: `${baseActPath}.rewardStars`,
       message: `rewardStars invalide (${String(activity.rewardStars)}) : entier >= 0 attendu.`,
     });
   }
@@ -190,8 +256,8 @@ export function validateNumbersActivityConfig(
     issues.push({
       scope: 'pedagogical',
       code: 'EMPTY_DIFFICULTIES',
-      path: '$.activities[numbers].difficulties',
-      message: 'L’activité "numbers" doit déclarer au moins une difficulté.',
+      path: `${baseActPath}.difficulties`,
+      message: `L’activité "${actId}" doit déclarer au moins une difficulté.`,
     });
     return {
       valid: false,
@@ -209,13 +275,13 @@ export function validateNumbersActivityConfig(
     issues.push({
       scope: 'pedagogical',
       code: 'UNKNOWN_DEFAULT_DIFFICULTY',
-      path: '$.activities[numbers].defaultDifficultyId',
+      path: `${baseActPath}.defaultDifficultyId`,
       message: `defaultDifficultyId="${activity.defaultDifficultyId}" introuvable dans difficulties.`,
     });
   }
 
   activity.difficulties.forEach((diff, index) => {
-    const basePath = `$.activities[numbers].difficulties[${index}]`;
+    const basePath = `${baseActPath}.difficulties[${index}]`;
     const min = readIntegerParam(diff.params, 'min');
     const max = readIntegerParam(diff.params, 'max');
 
@@ -354,7 +420,8 @@ function buildResolvedDifficulty(
 }
 
 function buildEmergencyFallbackNumbersConfig(
-  schoolLevelId: SchoolLevelId
+  schoolLevelId: SchoolLevelId,
+  activityId = 'numbers'
 ): ResolvedNumbersActivityConfig {
   const numbers = ARABIC_NUMBERS_CATALOG.filter((n) => n.value >= 0 && n.value <= 10);
   const fallbackDifficulty: ResolvedNumbersDifficulty = {
@@ -373,6 +440,9 @@ function buildEmergencyFallbackNumbersConfig(
 
   return {
     schoolLevelId,
+    activityId,
+    toolId: 'number-explorer',
+    mode: 'default',
     enabled: true,
     labelFr: 'Les chiffres',
     labelAr: 'الأَرْقَام',
@@ -386,33 +456,11 @@ function buildEmergencyFallbackNumbersConfig(
   };
 }
 
-/**
- * Resolves the runtime configuration of the `numbers` activity directly from the
- * active `ValidatedCurriculum` without importing `1p/curriculum.json`.
- */
-export function resolveNumbersActivityConfig(
-  curriculum: ValidatedCurriculum,
-  audioCatalog: AudioCatalog = getDefaultNumberOnlyCatalog()
-): ResolvedNumbersActivityConfig {
-  const schoolLevelId = curriculum.metadata.id;
-  const activity = curriculum.activities.find((a) => a.id === 'numbers') ?? null;
-
-  if (!activity) {
-    console.warn(
-      `[AlifNumbers] Activité "numbers" absente du programme actif "${schoolLevelId}" : utilisation d'une configuration minimale de secours.`
-    );
-    return buildEmergencyFallbackNumbersConfig(schoolLevelId);
-  }
-
-  const validation = validateNumbersActivityConfig(activity, audioCatalog);
-  if (!validation.valid) {
-    console.warn(
-      `[AlifNumbers] Configuration "numbers" du programme "${schoolLevelId}" partiellement incompatible (${validation.issues
-        .map((i) => i.code)
-        .join(', ')}).`
-    );
-  }
-
+function buildResolvedNumbersConfigFromActivity(
+  schoolLevelId: SchoolLevelId,
+  activity: ActivityConfig,
+  mode: string
+): ResolvedNumbersActivityConfig | null {
   const resolvedDifficulties: ResolvedNumbersDifficulty[] = [];
   for (const diff of activity.difficulties) {
     const resolved = buildResolvedDifficulty(diff, activity);
@@ -422,10 +470,7 @@ export function resolveNumbersActivityConfig(
   }
 
   if (resolvedDifficulties.length === 0) {
-    console.warn(
-      `[AlifNumbers] Aucune difficulté exploitable pour "numbers" dans "${schoolLevelId}" : bascule sur le secours minimal 0..10.`
-    );
-    return buildEmergencyFallbackNumbersConfig(schoolLevelId);
+    return null;
   }
 
   const hasDeclaredDefault =
@@ -452,9 +497,13 @@ export function resolveNumbersActivityConfig(
   const difficultyFingerprint = resolvedDifficulties
     .map((d) => `${d.id}:${d.min}..${d.max}:c${d.choicesCount}:r${d.rewardStars}`)
     .join(',');
+  const instancePart = activity.id === 'numbers' ? '' : `|${activity.id}`;
 
   return {
     schoolLevelId,
+    activityId: activity.id,
+    toolId: 'number-explorer',
+    mode,
     enabled: activity.enabled,
     labelFr,
     labelAr,
@@ -464,8 +513,140 @@ export function resolveNumbersActivityConfig(
     rewardStars,
     difficulties: resolvedDifficulties,
     usedFallback: false,
-    configSignature: `${schoolLevelId}|${defaultDifficultyId}|${difficultyFingerprint}`,
+    configSignature: `${schoolLevelId}${instancePart}|${defaultDifficultyId}|${difficultyFingerprint}`,
   };
+}
+
+/**
+ * Strictly resolves a named `number-explorer` instance (`activityId`) from the curriculum
+ * without ever falling back silently to another instance or emergency defaults.
+ */
+export function resolveNumbersInstanceConfig(
+  curriculum: ValidatedCurriculum,
+  activityId: string,
+  audioCatalog: AudioCatalog = getDefaultNumberOnlyCatalog()
+): NumbersInstanceResolutionResult {
+  const schoolLevelId = curriculum.metadata.id;
+  const activity = curriculum.activities.find((a) => a.id === activityId) ?? null;
+  if (!activity) {
+    return {
+      ok: false,
+      activityId,
+      code: 'INSTANCE_NOT_FOUND',
+      message: `Instance "${activityId}" introuvable dans le programme "${schoolLevelId}".`,
+    };
+  }
+
+  const binding = normalizeActivityToolBinding(activity);
+  if (!binding.valid) {
+    return {
+      ok: false,
+      activityId,
+      code: 'TOOL_MISMATCH',
+      message: binding.message,
+    };
+  }
+
+  if (binding.toolId !== 'number-explorer') {
+    return {
+      ok: false,
+      activityId,
+      actualToolId: binding.toolId,
+      code: 'TOOL_MISMATCH',
+      message: `L'instance "${activityId}" appartient à l'outil "${binding.toolId}" et non à "number-explorer".`,
+    };
+  }
+
+  if (binding.mode !== 'default') {
+    return {
+      ok: false,
+      activityId,
+      actualToolId: binding.toolId,
+      code: 'UNSUPPORTED_MODE',
+      message: `Mode "${binding.mode}" non supporté pour l'instance "${activityId}" de "number-explorer".`,
+    };
+  }
+
+  const validation = validateNumbersActivityConfig(activity, audioCatalog);
+  if (!validation.valid) {
+    return {
+      ok: false,
+      activityId,
+      actualToolId: 'number-explorer',
+      code: 'INVALID_INSTANCE_CONFIG',
+      message: `Configuration invalide pour "${activityId}" : ${validation.issues.map((i) => i.code).join(', ')}.`,
+      validation,
+    };
+  }
+
+  const config = buildResolvedNumbersConfigFromActivity(schoolLevelId, activity, binding.mode);
+  if (!config) {
+    return {
+      ok: false,
+      activityId,
+      actualToolId: 'number-explorer',
+      code: 'INVALID_INSTANCE_CONFIG',
+      message: `Aucune difficulté exploitable pour l'instance "${activityId}".`,
+      validation,
+    };
+  }
+
+  return {
+    ok: true,
+    activityId,
+    toolId: 'number-explorer',
+    mode: binding.mode,
+    config,
+    validation,
+  };
+}
+
+/**
+ * Resolves the runtime configuration of the primary `numbers` activity (or first
+ * `number-explorer` instance if legacy `numbers` is absent) directly from the active
+ * `ValidatedCurriculum` without importing `1p/curriculum.json`.
+ */
+export function resolveNumbersActivityConfig(
+  curriculum: ValidatedCurriculum,
+  audioCatalog: AudioCatalog = getDefaultNumberOnlyCatalog()
+): ResolvedNumbersActivityConfig {
+  const schoolLevelId = curriculum.metadata.id;
+  const activity =
+    curriculum.activities.find((a) => a.id === 'numbers') ??
+    curriculum.activities.find((a) => {
+      const b = normalizeActivityToolBinding(a);
+      return b.valid && b.toolId === 'number-explorer';
+    }) ??
+    null;
+
+  if (!activity) {
+    console.warn(
+      `[AlifNumbers] Activité "numbers" absente du programme actif "${schoolLevelId}" : utilisation d'une configuration minimale de secours.`
+    );
+    return buildEmergencyFallbackNumbersConfig(schoolLevelId);
+  }
+
+  const validation = validateNumbersActivityConfig(activity, audioCatalog);
+  if (!validation.valid) {
+    console.warn(
+      `[AlifNumbers] Configuration "${activity.id}" du programme "${schoolLevelId}" partiellement incompatible (${validation.issues
+        .map((i) => i.code)
+        .join(', ')}).`
+    );
+  }
+
+  const binding = normalizeActivityToolBinding(activity);
+  const resolvedMode = binding.valid ? binding.mode : 'default';
+  const resolved = buildResolvedNumbersConfigFromActivity(schoolLevelId, activity, resolvedMode);
+
+  if (!resolved) {
+    console.warn(
+      `[AlifNumbers] Aucune difficulté exploitable pour "${activity.id}" dans "${schoolLevelId}" : bascule sur le secours minimal 0..10.`
+    );
+    return buildEmergencyFallbackNumbersConfig(schoolLevelId, activity.id);
+  }
+
+  return resolved;
 }
 
 /**
