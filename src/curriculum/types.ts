@@ -430,7 +430,7 @@ export interface CurriculumThemeConfig {
   readonly enabled: boolean;
   readonly showOnHome: boolean;
   readonly showInNav: boolean;
-  /** Optional historical shortcut or preset for one member of the category. */
+  /** Optional default activity and launch options. Otherwise the first available member opens. */
   readonly target?: Exclude<CurriculumThemeTarget, { kind: 'category' }>;
 }
 
@@ -513,6 +513,7 @@ export type CurriculumValidationIssueCode =
   | 'UNSUPPORTED_TOOL_MODE'
   | 'INCOMPATIBLE_TOOL_BINDING'
   | 'UNKNOWN_TARGET_ACTIVITY'
+  | 'DISABLED_DEFAULT_ACTIVITY'
   | 'INVALID_DIFFICULTY'
   | 'DUPLICATE_DIFFICULTY_ID'
   | 'UNKNOWN_DEFAULT_DIFFICULTY'

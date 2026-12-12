@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import raw1p from '../src/curriculum/levels/1p/curriculum.json';
 import raw2p from '../src/curriculum/levels/2p/curriculum.json';
 import rawTools from './fixtures/tools-06-07-practice.fixture.json';
-import { PedagogicalCategoryView } from '../src/components/MiniGamesHub';
+import { PedagogicalSubnav } from '../src/components/ui/PedagogicalSubnav';
 import { buildPedagogicalNavItems, isPedagogicalNavItemActive } from '../src/components/ui/BottomPedagogicalNav';
 import { CurriculumProvider } from '../src/curriculum/CurriculumContext';
 import { createCurriculumManager, DEFAULT_CURRICULUM_SOURCES } from '../src/curriculum/curriculumRegistry';
@@ -66,11 +66,21 @@ test('Cibles hors groupe ou inconnues, groupe vide, doublons et difficulté inex
     [{ ...theme('groupe-1', ['numbers'], 2), target: { kind: 'game', gameId: 'memory' } }, 'THEME_ACTIVITY_MISMATCH'],
     [{ ...theme('groupe-1', ['numbers'], 2), target: { kind: 'activity', activityId: 'numbers', difficultyId: 'absente' } }, 'UNKNOWN_DEFAULT_DIFFICULTY'],
   ] as const) check({ ...doc, themes: [...doc.themes.slice(0, 2), replacement] }, code);
+  check({ ...doc, themes: [home, {
+    ...theme('groupe', ['numbers'], 1), target: { kind: 'activity', activityId: 'absente' },
+  }] }, 'UNKNOWN_TARGET_ACTIVITY');
+  check({
+    ...doc,
+    themes: [home, { ...theme('groupe', ['numbers', 'alphabet'], 1),
+      target: { kind: 'section', section: 'numbers' } }],
+    activities: doc.activities.map((activity) =>
+      activity.id === 'numbers' ? { ...activity, enabled: false } : activity),
+  }, 'DISABLED_DEFAULT_ACTIVITY');
   check({ ...doc, homePresentation: { ...doc.homePresentation,
     secondaryCtaTarget: { kind: 'category', categoryId: 'absente' } } }, 'UNKNOWN_TARGET_CATEGORY');
 });
 
-test('Ouverture directe, catégorie multi-outils, retour au parent et filtrage des activités désactivées', () => {
+test('Ouverture directe, ordre du sous-menu multi-outils et sélection du parent et de l’activité', () => {
   const base = fixture(0);
   const ids = ['numbers', 'vocal', 'calligraphy'];
   const doc = {
@@ -87,6 +97,7 @@ test('Ouverture directe, catégorie multi-outils, retour au parent et filtrage d
   assert.equal(direct.kind, 'activity');
   assert.equal(direct.targetActivityId, 'alphabet');
   assert.equal(category.kind, 'category');
+  assert.equal(category.targetActivityId, 'numbers');
   assert.deepEqual(category.activityIds, ids);
   assert.equal(resolveHomePresentation(curriculum).secondaryCtaAvailable, true);
   assert.deepEqual(ids.map((id) => {
@@ -99,14 +110,20 @@ test('Ouverture directe, catégorie multi-outils, retour au parent et filtrage d
     return launch.routeTargetId;
   }), ['numbers', 'vocal', 'calligraphy']);
   const manager = createCurriculumManager({ '1P': doc });
-  const html = renderToStaticMarkup(React.createElement(CurriculumProvider, {
-    manager, initialLevelId: '1P', children: React.createElement(PedagogicalCategoryView, {
-      category, onStartGame: () => {}, onStartActivity: () => {}, onBack: () => {},
+  const renderSubnav = (entry: typeof category, activeActivityId: string) => renderToStaticMarkup(
+    React.createElement(CurriculumProvider, {
+      manager, initialLevelId: '1P', children: React.createElement(PedagogicalSubnav, {
+        category: entry, activeActivityId, onSelect: () => {},
+      }),
     }),
-  }));
-  assert.match(html, /aria-label="Retour"/);
-  for (const id of ids) assert.ok(html.includes(raw1p.activities.find((activity) => activity.id === id)!.labelFr));
+  );
+  const html = renderSubnav(category, 'vocal');
+  assert.match(html, /aria-label="Activités de la catégorie ensemble"/);
+  const labels = ids.map((id) => raw1p.activities.find((activity) => activity.id === id)!.labelFr);
+  assert.deepEqual(Array.from(html.matchAll(/<button[^>]* title="([^"]+)"/g), (match) => match[1]), labels);
+  assert.ok(html.includes(`title="${labels[1]}" aria-current="page"`));
   assert.ok(!html.includes(raw1p.activities.find((activity) => activity.id === 'memory')!.labelFr));
+  assert.equal(renderSubnav(direct, 'alphabet'), '');
   const partial = validateCurriculum({ ...doc, activities: doc.activities.map((activity) =>
     ['vocal', 'calligraphy'].includes(activity.id) ? { ...activity, enabled: false } : activity) });
   assert.ok(partial.valid);
@@ -116,15 +133,38 @@ test('Ouverture directe, catégorie multi-outils, retour au parent et filtrage d
   assert.equal(resolveActivityLaunchTarget(partial.curriculum, 'vocal').ok, false);
 });
 
-test('1P, 2P et 3P local couvrent exactement leurs activités, sans modifier les références de parcours', () => {
+test('La cible explicite prime sur l’ordre du lot et transmet sa difficulté', () => {
+  const doc = fixture(0);
+  const result = validateCurriculum({
+    ...doc,
+    themes: [home, { ...theme('menu', ['alphabet', 'numbers'], 1),
+      target: { kind: 'activity', activityId: 'numbers', difficultyId: 'level-20' } }],
+  });
+  assert.ok(result.valid, JSON.stringify(result.issues));
+  const menu = resolveCurriculumNavEntries(result.curriculum, 28, 'dock').find(({ id }) => id === 'menu')!;
+  assert.deepEqual(menu.activityIds, ['alphabet', 'numbers']);
+  assert.equal(menu.targetActivityId, 'numbers');
+  assert.equal(menu.targetDifficultyId, 'level-20');
+});
+
+test('Navigation 1P, 2P et 3P local, parcours conservés et plages numériques distinctes', () => {
   for (const raw of [raw1p, raw2p, DEFAULT_CURRICULUM_SOURCES['3P']].filter(Boolean)) {
     const result = validateCurriculum(raw);
     assert.ok(result.valid, JSON.stringify(result.issues));
     const curriculum = result.curriculum;
     const menus = resolveCurriculumNavEntries(curriculum, 28, 'dock').filter((menu) => menu.kind !== 'section');
     assert.ok(menus.length <= MAX_MAIN_PEDAGOGICAL_CATEGORIES);
-    assert.deepEqual(menus.flatMap((menu) => menu.activityIds).sort(),
-      curriculum.activities.filter((activity) => activity.enabled).map(({ id }) => id).sort());
+    const availableIds = curriculum.activities.filter((activity) => activity.enabled).map(({ id }) => id);
+    const visibleIds = menus.flatMap((menu) => menu.activityIds);
+    const ranges = menus.find((menu) => menu.activityIds.includes('numbers-beginner'));
+    if (ranges && curriculum.metadata.id === '3P') {
+      assert.deepEqual(ranges.activityIds, ['numbers-beginner', 'numbers-intermediate', 'numbers-advanced']);
+      assert.equal(ranges.targetActivityId, 'numbers-beginner');
+      assert.ok(resolveActivityLaunchTarget(curriculum, 'numbers').ok);
+      assert.deepEqual(availableIds.filter((id) => !visibleIds.includes(id)), ['numbers']);
+    } else {
+      assert.deepEqual(visibleIds.sort(), availableIds.sort());
+    }
     for (const path of curriculum.learningPaths ?? []) {
       for (const { activityId, difficultyId } of path.steps) {
         assert.ok(resolveActivityLaunchTarget(curriculum, activityId, { difficultyId }).ok);

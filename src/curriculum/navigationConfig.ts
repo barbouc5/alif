@@ -236,7 +236,6 @@ export interface ResolvedNavThemeEntry {
   readonly id: string;
   readonly key: string;
   readonly kind: 'section' | 'game' | 'activity' | 'category';
-  readonly preset?: ActivityLaunchOptions & { activityId: ActivityInstanceId };
   readonly targetSection?: NavSectionId;
   readonly targetGame?: NavGameId;
   readonly targetActivityId?: ActivityInstanceId;
@@ -336,7 +335,7 @@ function interpolateTemplate(template: string, activeAlphabetCount: number): str
  * Guarantees:
  * - Disabled themes are excluded.
  * - The same ordered categories appear on both surfaces; the Home utility has its own visibility.
- * - Categories open their only eligible activity or a submenu with all eligible members.
+ * - Categories open their explicit target or their first eligible activity.
  * - Order is strictly driven by `theme.order` (stable tie-break by declaration index).
  */
 export function resolveCurriculumNavEntries(
@@ -359,18 +358,17 @@ export function resolveCurriculumNavEntries(
     const activityId = getTargetRequiredActivityId(target);
     const chapter = target?.kind === 'game' || target?.kind === 'activity' ? target.chapter : undefined;
     const difficultyId = target?.kind === 'activity' ? target.difficultyId : undefined;
-    const preset = activityId && activityIds.includes(activityId) ? { activityId, chapter, difficultyId } : undefined;
+    const usesTarget = activityId !== null && activityIds.includes(activityId);
     const interpolate = (label: string) => interpolateTemplate(label, activeAlphabetCount);
     return [{
       id: theme.id,
       key: theme.id,
       kind: utility ? 'section' : activityIds.length === 1 ? 'activity' : 'category',
-      targetSection: utility ? 'home' : activityIds.length === 1 && preset && target?.kind === 'section' ? target.section : undefined,
-      targetGame: activityIds.length === 1 && preset && target?.kind === 'game' ? target.gameId : undefined,
-      targetActivityId: activityIds.length === 1 ? activityIds[0] : undefined,
-      targetDifficultyId: activityIds.length === 1 ? preset?.difficultyId : undefined,
-      targetChapter: activityIds.length === 1 ? preset?.chapter : undefined,
-      preset,
+      targetSection: utility ? 'home' : usesTarget && target?.kind === 'section' ? target.section : undefined,
+      targetGame: usesTarget && target?.kind === 'game' ? target.gameId : undefined,
+      targetActivityId: usesTarget ? activityId : activityIds[0],
+      targetDifficultyId: usesTarget ? difficultyId : undefined,
+      targetChapter: usesTarget ? chapter : undefined,
       label: interpolate(theme.titleFr),
       dockLabel: interpolate(theme.dockLabelFr ?? theme.titleFr),
       shortLabel: interpolate(theme.shortLabelFr ?? theme.dockLabelFr ?? theme.titleFr),

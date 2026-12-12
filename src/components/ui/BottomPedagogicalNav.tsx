@@ -295,7 +295,7 @@ export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
     }
     if (onOpenCategory) {
       onOpenCategory(item.key);
-    } else if (item.kind === 'activity' && item.targetActivityId && onStartActivity) {
+    } else if (item.targetActivityId && onStartActivity) {
       onStartActivity(item.targetActivityId, { difficultyId: item.targetDifficultyId, chapter: item.targetChapter });
     } else if (item.targetGame) {
       onStartGame(item.targetGame, { chapter: item.targetChapter });

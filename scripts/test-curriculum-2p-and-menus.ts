@@ -352,7 +352,7 @@ test('4. Dynamic HomeView and BottomPedagogicalNav strictly obey JSON themes (vi
   );
   const forms = nav2pHome.find((item) => item.id === 'theme-2p-forms-syllables');
   assertEqual(forms?.activityIds, ['alphabet', 'letter-hunt', 'alphabet-order'], 'Sous-menu Formes & Syllabes complet');
-  assertEqual(forms?.preset?.chapter, 'all', 'Le raccourci de la chasse conserve son chapitre');
+  assertEqual(forms?.targetChapter, 'all', 'Le raccourci de la chasse conserve son chapitre');
   assertEqual(nav2pHome.find((item) => item.id === 'theme-2p-everyday-words')?.activityIds, ['word-builder', 'memory'], 'Mots du quotidien groupe ses activités');
   assertEqual(nav2pHome.find((item) => item.id === 'theme-2p-writing-context')?.activityIds, ['draw-missing-letter', 'calligraphy'], 'Écriture groupe ses deux tracés');
   assertEqual(nav2pHome.find((item) => item.id === 'theme-2p-thematic-vocab')?.activityIds, ['treasure-chest', 'draw-animals'], 'Vocabulaire groupe le coffre et le dessin');
@@ -471,6 +471,8 @@ test('5. Disabled themes, disabled CTA targets, and nonexistent CTA targets beha
       act.enabled = false;
     }
   }
+  // The category falls back to its enabled member when it has no explicit default.
+  delete custom2p.themes.find((theme: { id: string }) => theme.id === 'theme-2p-thematic-vocab').target;
   const customMgr = createCurriculumManager({ '1P': raw1p, '2P': custom2p });
   const resolved2p = customMgr.resolveCurriculum('2P').curriculum;
 
@@ -493,6 +495,7 @@ test('5. Disabled themes, disabled CTA targets, and nonexistent CTA targets beha
 
   const noPrimaryAct = JSON.parse(JSON.stringify(raw2p));
   noPrimaryAct.activities.find((a: { id: string }) => a.id === primaryTargetActivityId).enabled = false;
+  delete noPrimaryAct.themes.find((theme: { id: string }) => theme.id === 'theme-2p-everyday-words').target;
   const noPrimaryValidated = validateCurriculum(noPrimaryAct);
   assert(noPrimaryValidated.valid, 'Curriculum with disabled primary CTA activity is structurally valid');
 

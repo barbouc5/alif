@@ -32,12 +32,9 @@ import {
   resolveWordBuilderConfig,
 } from '../curriculum/activityConfig';
 import {
-  GAME_TO_ACTIVITY_ID,
-  SECTION_TO_ACTIVITY_ID,
   getEnabledImplementedActivityIds,
   getToolUiBinding,
   resolveCurriculumNavEntries,
-  type ResolvedNavThemeEntry,
 } from '../curriculum/navigationConfig';
 import { resolveNumbersInstanceConfig } from '../curriculum/numbersConfig';
 import { normalizeActivityToolBinding } from '../curriculum/toolRegistry';
@@ -55,8 +52,6 @@ interface MiniGamesHubProps {
     options?: { difficultyId?: string; chapter?: number | 'all'; letterId?: string }
   ) => void;
   onOpenLearningPaths?: () => void;
-  category?: ResolvedNavThemeEntry;
-  onBack?: () => void;
 }
 
 interface HubCard {
@@ -81,18 +76,11 @@ const GAME_DEFAULT_PREVIEW_IMAGE: Readonly<Partial<Record<GameId, string>>> = {
   'treasure-chest': '/src/assets/images/reward_treasure_chest_1796453063653.jpg',
 };
 
-function getCardActivityId(card: HubCard): ActivityInstanceId | undefined {
-  return card.activityId ?? (card.gameId ? GAME_TO_ACTIVITY_ID[card.gameId] :
-    card.sectionId ? SECTION_TO_ACTIVITY_ID[card.sectionId] : undefined);
-}
-
-export const PedagogicalCategoryView: React.FC<MiniGamesHubProps> = ({
+export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
   onStartGame,
   onNavigate,
   onStartActivity,
   onOpenLearningPaths,
-  category,
-  onBack,
 }) => {
   const { activeCurriculum, activeLanguage, activeResources } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
@@ -104,7 +92,7 @@ export const PedagogicalCategoryView: React.FC<MiniGamesHubProps> = ({
   );
 
   const cards = useMemo<HubCard[]>(() => {
-    const enabledIds = category ? new Set(category.activityIds) : getEnabledImplementedActivityIds(activeCurriculum);
+    const enabledIds = getEnabledImplementedActivityIds(activeCurriculum);
     const alphabetConfig = resolveAlphabetConfig(activeCurriculum, undefined, activeResources);
     const letterHuntConfig = resolveLetterHuntConfig(activeCurriculum, undefined, activeResources);
     const wordBuilderConfig = resolveWordBuilderConfig(activeCurriculum, activeResources);
@@ -150,7 +138,6 @@ export const PedagogicalCategoryView: React.FC<MiniGamesHubProps> = ({
         title: letterHuntConfig.labelFr,
         shortTag: readTag('letter-hunt', 'Écoute & trouve'),
         imageSrc: '/src/assets/images/game_letter_hunt_1796453062443.jpg',
-        ...(category?.preset?.chapter === 'all' && { options: { chapter: 1 } }),
       });
     }
 
@@ -260,7 +247,7 @@ export const PedagogicalCategoryView: React.FC<MiniGamesHubProps> = ({
 
       if (binding.toolId === 'number-explorer') {
         const shouldShowNumbers =
-          Boolean(category) || groupCount > 1 ||
+          groupCount > 1 ||
           (!dockActivityIds.has(act.id) && Boolean(onStartActivity || onNavigate));
         if (!shouldShowNumbers) continue;
 
@@ -336,7 +323,7 @@ export const PedagogicalCategoryView: React.FC<MiniGamesHubProps> = ({
       const isSingleLegacySection =
         groupCount === 1 && act.id === uiBinding.legacyActivityId;
 
-      if (!category && isSingleLegacySection && dockActivityIds.has(act.id)) {
+      if (isSingleLegacySection && dockActivityIds.has(act.id)) {
         continue;
       }
 
@@ -394,21 +381,10 @@ export const PedagogicalCategoryView: React.FC<MiniGamesHubProps> = ({
       });
     }
 
-    if (category) {
-      const order = new Map(category.activityIds.map((id, index) => [id, index]));
-      result.sort((a, b) => (order.get(getCardActivityId(a) ?? '') ?? 0) - (order.get(getCardActivityId(b) ?? '') ?? 0));
-    }
     return result;
-  }, [activeCurriculum, activeResources, onNavigate, onStartActivity, category]);
+  }, [activeCurriculum, activeResources, onNavigate, onStartActivity]);
 
   const handleOpenCard = (card: HubCard) => {
-    if (category && onStartActivity) {
-      const id = getCardActivityId(card);
-      if (!id) return;
-      const preset = category.preset?.activityId === id ? category.preset : undefined;
-      onStartActivity(id, { difficultyId: preset?.difficultyId, chapter: card.options?.chapter ?? preset?.chapter });
-      return;
-    }
     if (card.kind === 'activity' && card.activityId) {
       if (onStartActivity) {
         onStartActivity(card.activityId);
@@ -430,9 +406,8 @@ export const PedagogicalCategoryView: React.FC<MiniGamesHubProps> = ({
 
   return (
     <ActivityStage
-      title={category?.label ?? 'Salle de jeux'}
-      onBack={onBack}
-      subtitle={category?.sublabel ?? `Choisis une activité (${activeCurriculum.metadata.labelFr}) pour gagner des étoiles`}
+      title="Salle de jeux"
+      subtitle={`Choisis une activité (${activeCurriculum.metadata.labelFr}) pour gagner des étoiles`}
       actions={
         hasLearningPaths && onOpenLearningPaths ? (
           <button
@@ -587,5 +562,3 @@ export const PedagogicalCategoryView: React.FC<MiniGamesHubProps> = ({
     </ActivityStage>
   );
 };
-
-export const MiniGamesHub = PedagogicalCategoryView;

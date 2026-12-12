@@ -21,7 +21,7 @@ import { resolveAlphabetConfig } from './curriculum/activityConfig';
 import { GAME_TO_ACTIVITY_ID, SECTION_TO_ACTIVITY_ID, resolveActivityLaunchTarget, resolveCurriculumNavEntries } from './curriculum/navigationConfig';
 import type { ActivityInstanceId } from './curriculum/types';
 import { AppSection, GameId, HomeView } from './components/HomeView';
-import { MiniGamesHub, PedagogicalCategoryView } from './components/MiniGamesHub';
+import { MiniGamesHub } from './components/MiniGamesHub';
 import { AlphabetExplorer } from './components/AlphabetExplorer';
 import { NumbersView } from './components/NumbersView';
 import { DrawAnimalsView } from './components/DrawAnimalsView';
@@ -39,6 +39,7 @@ import { AudioConfigModal } from './components/AudioConfigModal';
 import { LearningPathsModal } from './components/LearningPathsModal';
 import { ProgressionOverviewModal } from './components/ProgressionOverviewModal';
 import { BottomPedagogicalNav } from './components/ui/BottomPedagogicalNav';
+import { PedagogicalSubnav } from './components/ui/PedagogicalSubnav';
 import { SettingsPanel } from './components/ui/SettingsPanel';
 import { ExitAppModal } from './components/ui/ExitAppModal';
 import { useAudioConfig } from './utils/audioModeConfig';
@@ -101,10 +102,10 @@ const AppShell: React.FC = () => {
     return stopSpeech;
   }, []);
 
-  const resetNavigation = (next: AppSection, categoryId: string | null = null) => {
+  const resetNavigation = (next: AppSection) => {
     stopSpeech();
     setActivePathContext(null);
-    setActiveCategoryId(categoryId);
+    setActiveCategoryId(null);
     setActiveGame(null);
     setActiveActivityId(null);
     setActivityDifficultyId(undefined);
@@ -166,13 +167,18 @@ const AppShell: React.FC = () => {
 
   const handleOpenCategory = (categoryId: string) => {
     const category = categories.find((item) => item.id === categoryId);
-    if (!category) return;
-    if (category.kind === 'category') resetNavigation('home', category.id);
-    else if (category.targetActivityId) {
-      handleStartActivity(category.targetActivityId, {
-        difficultyId: category.targetDifficultyId, chapter: category.targetChapter,
-      });
-    }
+    if (!category?.targetActivityId) return;
+    handleStartActivity(category.targetActivityId, {
+      difficultyId: category.targetDifficultyId, chapter: category.targetChapter,
+    });
+  };
+
+  const handleSelectSubActivity = (activityId: ActivityInstanceId) => {
+    if (!activeCategory?.activityIds.includes(activityId) || activeActivityId === activityId) return;
+    const isDefault = activityId === activeCategory.targetActivityId;
+    handleStartActivity(activityId, isDefault ? {
+      difficultyId: activeCategory.targetDifficultyId, chapter: activeCategory.targetChapter,
+    } : undefined);
   };
 
   const handleLaunchPathStep = (
@@ -206,8 +212,8 @@ const AppShell: React.FC = () => {
   };
 
   const handleBackFromActivity = () => {
-    if (activeCategory?.kind === 'category') resetNavigation('home', activeCategory.id);
-    else resetNavigation(activeCategory ? 'home' : 'games');
+    resetNavigation(activeCategory || activePathContext ? 'home' : 'games');
+    if (activePathContext) setIsLearningPathsOpen(true);
   };
 
   const handleSchoolLevelChanged = () => {
@@ -458,16 +464,15 @@ const AppShell: React.FC = () => {
 
       {/* Main Content Stage (flex-1 min-h-0 maximizes child activity viewport; keyed on active school level for clean unmount/remount on level switch) */}
       <main key={schoolLevelId} className="flex-1 min-h-0 flex flex-col overflow-hidden">
-        {activeCategory?.kind === 'category' && !activeActivityId && !activeGame ? (
-          <PedagogicalCategoryView
+        {activeCategory && activeActivityId && (
+          <PedagogicalSubnav
             key={activeCategory.id}
             category={activeCategory}
-            onBack={() => handleNavigate('home')}
-            onStartGame={handleStartGame}
-            onStartActivity={handleStartActivity}
-            onOpenLearningPaths={() => setIsLearningPathsOpen(true)}
+            activeActivityId={activeActivityId}
+            onSelect={handleSelectSubActivity}
           />
-        ) : activeGame === 'letter-hunt' ? (
+        )}
+        {activeGame === 'letter-hunt' ? (
           <LetterHuntGame
             key={`${schoolLevelId}:${activeActivityId ?? 'default-letter-hunt'}`}
             activityId={activeActivityId ?? undefined}

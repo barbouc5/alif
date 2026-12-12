@@ -444,6 +444,10 @@ test('5. resolveActivityLaunchTarget resolves custom multi-instance targets and 
   // Disable numbers-advanced in a copy
   const disabledCopy = cloneJson(pocJson);
   disabledCopy.activities.find((a) => a.id === 'numbers-advanced')!.enabled = false;
+  const invalidDefault = validateCurriculum(disabledCopy);
+  assert(!invalidDefault.valid && invalidDefault.issues.some((issue) => issue.code === 'DISABLED_DEFAULT_ACTIVITY'),
+    'A category cannot open a disabled default');
+  disabledCopy.themes = disabledCopy.themes.filter((theme) => theme.id !== 'theme-numbers-advanced');
   const validatedDisabled = validateCurriculum(disabledCopy);
   assert(validatedDisabled.valid && validatedDisabled.curriculum);
   const curr = validatedDisabled.curriculum;

@@ -2277,6 +2277,13 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
         }
       }
       const targetId = getTargetRequiredActivityId(theme.target);
+      if (targetId && activityById.get(targetId)?.enabled === false) {
+        issues.push({
+          code: 'DISABLED_DEFAULT_ACTIVITY',
+          path: `${themePath}.target`,
+          message: `L’activité par défaut "${targetId}" est désactivée.`,
+        });
+      }
       if (targetId && theme.activityIds.length > 0 && !theme.activityIds.includes(targetId)) {
         issues.push({ code: 'THEME_ACTIVITY_MISMATCH', path: `${themePath}.target`,
           message: `La cible ${targetId} doit appartenir à la catégorie.` });
