@@ -122,10 +122,12 @@ export interface ActiveDifficultyResolution<T extends { readonly id: string }> {
 // ============================================================================
 
 export interface ResolvedAlphabetConfig {
+  readonly activityId: ActivityInstanceId;
   readonly schoolLevelId: SchoolLevelId;
   readonly enabled: boolean;
   readonly labelFr: string;
   readonly labelAr: string;
+  readonly descriptionFr?: string;
   readonly letters: readonly ArabicLetter[];
   readonly allowedLetterIds: readonly string[] | null;
   readonly usesDynamicEnrichment: boolean;
@@ -135,10 +137,12 @@ export interface ResolvedAlphabetConfig {
 }
 
 export interface ResolvedDrawAnimalsConfig {
+  readonly activityId: ActivityInstanceId;
   readonly schoolLevelId: SchoolLevelId;
   readonly enabled: boolean;
   readonly labelFr: string;
   readonly labelAr: string;
+  readonly descriptionFr?: string;
   readonly letters: readonly ArabicLetter[];
   readonly allowedLetterIds: readonly string[] | null;
   readonly allowedAnimalIds: readonly string[] | null;
@@ -152,9 +156,11 @@ export interface ResolvedDrawAnimalsConfig {
 export type LetterHuntFocusMode = 'default' | 'syllables-and-forms';
 
 export interface ResolvedLetterHuntConfig {
+  readonly activityId: ActivityInstanceId;
   readonly schoolLevelId: SchoolLevelId;
   readonly enabled: boolean;
   readonly labelFr: string;
+  readonly descriptionFr?: string;
   readonly letters: readonly ArabicLetter[];
   readonly allowedLetterIds: readonly string[] | null;
   readonly questionsPerSession: number;
@@ -182,9 +188,11 @@ export interface ResolvedWordBuilderDifficulty {
 }
 
 export interface ResolvedWordBuilderConfig {
+  readonly activityId: ActivityInstanceId;
   readonly schoolLevelId: SchoolLevelId;
   readonly enabled: boolean;
   readonly labelFr: string;
+  readonly descriptionFr?: string;
   readonly letters: readonly ArabicLetter[];
   readonly allowedLetterIds: readonly string[] | null;
   readonly allowedLexicalIds: readonly string[] | null;
@@ -202,9 +210,11 @@ export interface ResolvedWordBuilderConfig {
 }
 
 export interface ResolvedCalligraphyConfig {
+  readonly activityId: ActivityInstanceId;
   readonly schoolLevelId: SchoolLevelId;
   readonly enabled: boolean;
   readonly labelFr: string;
+  readonly descriptionFr?: string;
   readonly letters: readonly ArabicLetter[];
   readonly allowedLetterIds: readonly string[] | null;
   readonly rewardStars: number;
@@ -213,9 +223,11 @@ export interface ResolvedCalligraphyConfig {
 }
 
 export interface ResolvedDrawMissingLetterConfig {
+  readonly activityId: ActivityInstanceId;
   readonly schoolLevelId: SchoolLevelId;
   readonly enabled: boolean;
   readonly labelFr: string;
+  readonly descriptionFr?: string;
   readonly letters: readonly ArabicLetter[];
   readonly allowedLetterIds: readonly string[] | null;
   readonly allowedSlateIds: readonly string[] | null;
@@ -227,9 +239,11 @@ export interface ResolvedDrawMissingLetterConfig {
 }
 
 export interface ResolvedMemoryConfig {
+  readonly activityId: ActivityInstanceId;
   readonly schoolLevelId: SchoolLevelId;
   readonly enabled: boolean;
   readonly labelFr: string;
+  readonly descriptionFr?: string;
   readonly pairsCount: number;
   readonly fastMovesThreshold: number;
   readonly fastRewardStars: number;
@@ -252,9 +266,11 @@ export interface ResolvedAlphabetOrderDifficulty {
 }
 
 export interface ResolvedAlphabetOrderConfig {
+  readonly activityId: ActivityInstanceId;
   readonly schoolLevelId: SchoolLevelId;
   readonly enabled: boolean;
   readonly labelFr: string;
+  readonly descriptionFr?: string;
   readonly defaultDifficultyId: string;
   readonly difficulties: readonly ResolvedAlphabetOrderDifficulty[];
   readonly usedFallback: boolean;
@@ -269,9 +285,11 @@ export interface ResolvedTreasureDifficulty {
 }
 
 export interface ResolvedTreasureChestConfig {
+  readonly activityId: ActivityInstanceId;
   readonly schoolLevelId: SchoolLevelId;
   readonly enabled: boolean;
   readonly labelFr: string;
+  readonly descriptionFr?: string;
   readonly defaultDifficultyId: string;
   readonly difficulties: readonly ResolvedTreasureDifficulty[];
   readonly rewardStarsMin: number;
@@ -284,10 +302,12 @@ export interface ResolvedTreasureChestConfig {
 }
 
 export interface ResolvedVocalConfig {
+  readonly activityId: ActivityInstanceId;
   readonly schoolLevelId: SchoolLevelId;
   readonly enabled: boolean;
   readonly labelFr: string;
   readonly labelAr: string;
+  readonly descriptionFr?: string;
   readonly letters: readonly ArabicLetter[];
   readonly allowedLetterIds: readonly string[] | null;
   readonly rewardStars: number;
@@ -1249,15 +1269,18 @@ export function resolveAlphabetConfig(
 
   const labelFr = useAct?.labelFr ?? 'Abécédaire';
   const labelAr = useAct?.labelAr ?? 'الحُرُوف';
+  const descriptionFr = readStringParam(useAct?.params, 'descriptionFr');
   const usesDynamicEnrichment = useAct?.usesDynamicEnrichment ?? true;
   const consumesDynamicCache = useAct?.consumesDynamicCache ?? true;
   const sigPrefix = useAct?.id && useAct.id !== 'alphabet' ? useAct.id : 'alphabet';
 
   return {
+    activityId: useAct?.id ?? act?.id ?? activityId ?? 'alphabet',
     schoolLevelId: curriculum.metadata.id,
     enabled: act?.enabled ?? true,
     labelFr,
     labelAr,
+    ...(descriptionFr ? { descriptionFr } : {}),
     letters: safeLetters,
     allowedLetterIds,
     usesDynamicEnrichment,
@@ -1290,16 +1313,19 @@ export function resolveDrawAnimalsConfig(
 
   const labelFr = useAct?.labelFr ?? 'Dessiner les animaux';
   const labelAr = useAct?.labelAr ?? 'الرَّسْم';
+  const descriptionFr = readStringParam(useAct?.params, 'descriptionFr');
   const rewardStars = useAct?.rewardStars ?? 2;
   const usesDynamicEnrichment = useAct?.usesDynamicEnrichment ?? true;
   const consumesDynamicCache = useAct?.consumesDynamicCache ?? true;
   const sigPrefix = useAct?.id && useAct.id !== 'draw-animals' ? useAct.id : 'draw-animals';
 
   return {
+    activityId: useAct?.id ?? act?.id ?? activityId ?? 'draw-animals',
     schoolLevelId: curriculum.metadata.id,
     enabled: act?.enabled ?? true,
     labelFr,
     labelAr,
+    ...(descriptionFr ? { descriptionFr } : {}),
     letters: safeLetters,
     allowedLetterIds,
     allowedAnimalIds,
@@ -1354,12 +1380,15 @@ export function resolveLetterHuntConfig(
     (useAct ? readBoolParam(useAct.params, 'preferConfusableDistractors') : undefined) ?? false;
   const usesDynamicEnrichment = useAct?.usesDynamicEnrichment ?? true;
   const consumesDynamicCache = useAct?.consumesDynamicCache ?? true;
+  const descriptionFr = readStringParam(useAct?.params, 'descriptionFr');
   const sigPrefix = useAct?.id && useAct.id !== 'letter-hunt' ? useAct.id : 'letter-hunt';
 
   return {
+    activityId: useAct?.id ?? act?.id ?? activityId ?? 'letter-hunt',
     schoolLevelId: curriculum.metadata.id,
     enabled: act?.enabled ?? true,
     labelFr: useAct?.labelFr ?? 'Chasse aux Lettres',
+    ...(descriptionFr ? { descriptionFr } : {}),
     letters: safeLetters,
     allowedLetterIds,
     questionsPerSession,
@@ -1446,12 +1475,15 @@ export function resolveWordBuilderConfig(
   const completionBonusStars = (useAct ? readIntParam(useAct.params, 'completionBonusStars') : undefined) ?? 2;
   const usesDynamicEnrichment = useAct?.usesDynamicEnrichment ?? true;
   const consumesDynamicCache = useAct?.consumesDynamicCache ?? true;
+  const descriptionFr = readStringParam(useAct?.params, 'descriptionFr');
   const sigPrefix = useAct?.id && useAct.id !== 'word-builder' ? useAct.id : 'word-builder';
 
   return {
+    activityId: useAct?.id ?? act?.id ?? activityId ?? 'word-builder',
     schoolLevelId: curriculum.metadata.id,
     enabled: act?.enabled ?? true,
     labelFr: useAct?.labelFr ?? 'Mots Mêlés',
+    ...(descriptionFr ? { descriptionFr } : {}),
     letters: safeLetters,
     allowedLetterIds,
     allowedLexicalIds,
@@ -1489,12 +1521,15 @@ export function resolveCalligraphyConfig(
     : ARABIC_LETTERS;
   const safeLetters = letters.length > 0 ? letters : ARABIC_LETTERS;
   const rewardStars = useAct?.rewardStars ?? 3;
+  const descriptionFr = readStringParam(useAct?.params, 'descriptionFr');
   const sigPrefix = useAct?.id && useAct.id !== 'calligraphy' ? useAct.id : 'calligraphy';
 
   return {
+    activityId: useAct?.id ?? act?.id ?? activityId ?? 'calligraphy',
     schoolLevelId: curriculum.metadata.id,
     enabled: act?.enabled ?? true,
     labelFr: useAct?.labelFr ?? 'Ardoise Magique',
+    ...(descriptionFr ? { descriptionFr } : {}),
     letters: safeLetters,
     allowedLetterIds,
     rewardStars,
@@ -1528,12 +1563,15 @@ export function resolveDrawMissingLetterConfig(
   const rewardStars = useAct?.rewardStars ?? 3;
   const usesDynamicEnrichment = useAct?.usesDynamicEnrichment ?? true;
   const consumesDynamicCache = useAct?.consumesDynamicCache ?? true;
+  const descriptionFr = readStringParam(useAct?.params, 'descriptionFr');
   const sigPrefix = useAct?.id && useAct.id !== 'draw-missing-letter' ? useAct.id : 'draw-missing-letter';
 
   return {
+    activityId: useAct?.id ?? act?.id ?? activityId ?? 'draw-missing-letter',
     schoolLevelId: curriculum.metadata.id,
     enabled: act?.enabled ?? true,
     labelFr: useAct?.labelFr ?? 'Ardoise des Mots',
+    ...(descriptionFr ? { descriptionFr } : {}),
     letters: safeLetters,
     allowedLetterIds,
     allowedSlateIds,
@@ -1568,12 +1606,15 @@ export function resolveMemoryConfig(
   const standardRewardStars = (useAct ? readIntParam(useAct.params, 'standardRewardStars') : undefined) ?? 4;
   const usesDynamicEnrichment = useAct?.usesDynamicEnrichment ?? false;
   const consumesDynamicCache = useAct?.consumesDynamicCache ?? true;
+  const descriptionFr = readStringParam(useAct?.params, 'descriptionFr');
   const sigPrefix = useAct?.id && useAct.id !== 'memory' ? useAct.id : 'memory';
 
   return {
+    activityId: useAct?.id ?? act?.id ?? activityId ?? 'memory',
     schoolLevelId: curriculum.metadata.id,
     enabled: act?.enabled ?? true,
     labelFr: useAct?.labelFr ?? 'Mémo Images',
+    ...(descriptionFr ? { descriptionFr } : {}),
     pairsCount,
     fastMovesThreshold,
     fastRewardStars,
@@ -1639,12 +1680,15 @@ export function resolveAlphabetOrderConfig(
     useAct?.defaultDifficultyId && difficulties.some((d) => d.id === useAct.defaultDifficultyId)
       ? useAct.defaultDifficultyId
       : difficulties[0].id;
+  const descriptionFr = readStringParam(useAct?.params, 'descriptionFr');
   const sigPrefix = useAct?.id && useAct.id !== 'alphabet-order' ? useAct.id : 'alphabet-order';
 
   return {
+    activityId: useAct?.id ?? act?.id ?? activityId ?? 'alphabet-order',
     schoolLevelId: curriculum.metadata.id,
     enabled: act?.enabled ?? true,
     labelFr: useAct?.labelFr ?? 'Tableau Alphabet',
+    ...(descriptionFr ? { descriptionFr } : {}),
     defaultDifficultyId,
     difficulties,
     usedFallback: !useAct,
@@ -1696,12 +1740,15 @@ export function resolveTreasureChestConfig(
   const rewardStarsMax = (useAct ? readIntParam(useAct.params, 'rewardStarsMax') : undefined) ?? 10;
   const usesDynamicEnrichment = useAct?.usesDynamicEnrichment ?? true;
   const consumesDynamicCache = useAct?.consumesDynamicCache ?? true;
+  const descriptionFr = readStringParam(useAct?.params, 'descriptionFr');
   const sigPrefix = useAct?.id && useAct.id !== 'treasure-chest' ? useAct.id : 'treasure-chest';
 
   return {
+    activityId: useAct?.id ?? act?.id ?? activityId ?? 'treasure-chest',
     schoolLevelId: curriculum.metadata.id,
     enabled: act?.enabled ?? true,
     labelFr: useAct?.labelFr ?? 'Coffre aux Trésors',
+    ...(descriptionFr ? { descriptionFr } : {}),
     defaultDifficultyId,
     difficulties,
     rewardStarsMin,
@@ -1734,13 +1781,16 @@ export function resolveVocalConfig(
     : ARABIC_LETTERS;
   const safeLetters = letters.length > 0 ? letters : ARABIC_LETTERS;
   const rewardStars = useAct?.rewardStars ?? 2;
+  const descriptionFr = readStringParam(useAct?.params, 'descriptionFr');
   const sigPrefix = useAct?.id && useAct.id !== 'vocal' ? useAct.id : 'vocal';
 
   return {
+    activityId: useAct?.id ?? act?.id ?? activityId ?? 'vocal',
     schoolLevelId: curriculum.metadata.id,
     enabled: act?.enabled ?? true,
     labelFr: useAct?.labelFr ?? 'Test Vocal',
     labelAr: useAct?.labelAr ?? 'النُّطْق',
+    ...(descriptionFr ? { descriptionFr } : {}),
     letters: safeLetters,
     allowedLetterIds,
     rewardStars,
@@ -1804,6 +1854,7 @@ export function resolveToolInstanceConfig(
   options?: {
     readonly resources?: CurriculumResourceBundle;
     readonly expectedToolId?: ToolId;
+    readonly expectedMode?: string;
   }
 ): ToolInstanceResolutionResult {
   const activity = curriculum.activities.find((a) => a.id === activityId) ?? null;
@@ -1834,6 +1885,17 @@ export function resolveToolInstanceConfig(
       mode: binding.mode,
       code: 'TOOL_MISMATCH',
       message: `L'instance "${activityId}" utilise l'outil "${binding.toolId}" et non "${options.expectedToolId}".`,
+    };
+  }
+
+  if (options?.expectedMode && binding.mode !== options.expectedMode) {
+    return {
+      ok: false,
+      activityId,
+      toolId: binding.toolId,
+      mode: binding.mode,
+      code: 'UNSUPPORTED_MODE',
+      message: `L'instance "${activityId}" utilise le mode "${binding.mode}" et non "${options.expectedMode}".`,
     };
   }
 

@@ -139,6 +139,14 @@ const AppShell: React.FC = () => {
     setActivityDifficultyId(undefined);
   };
 
+  const handleBackToGames = () => {
+    stopSpeech();
+    setActiveGame(null);
+    setActiveActivityId(null);
+    setActivityDifficultyId(undefined);
+    setSection('games');
+  };
+
   const handleSchoolLevelChanged = () => {
     stopSpeech();
     setActiveGame(null);
@@ -312,24 +320,51 @@ const AppShell: React.FC = () => {
       <main key={schoolLevelId} className="flex-1 min-h-0 flex flex-col overflow-hidden">
         {activeGame === 'letter-hunt' ? (
           <LetterHuntGame
+            key={`${schoolLevelId}:${activeActivityId ?? 'default-letter-hunt'}`}
+            activityId={activeActivityId ?? undefined}
             initialChapter={huntChapter}
             onBack={handleCloseActiveGame}
           />
         ) : activeGame === 'word-builder' ? (
-          <WordBuilderGame onBack={handleCloseActiveGame} />
+          <WordBuilderGame
+            key={`${schoolLevelId}:${activeActivityId ?? 'default-word-builder'}`}
+            activityId={activeActivityId ?? undefined}
+            initialDifficultyId={activityDifficultyId}
+            onBack={handleCloseActiveGame}
+          />
         ) : activeGame === 'calligraphy' ? (
           <CalligraphyTraceGame
+            key={`${schoolLevelId}:${activeActivityId ?? 'default-calligraphy'}`}
+            activityId={activeActivityId ?? undefined}
             initialLetterId={traceLetterId}
             onBack={handleCloseActiveGame}
           />
         ) : activeGame === 'memory' ? (
-          <MemoryPairsGame onBack={handleCloseActiveGame} />
+          <MemoryPairsGame
+            key={`${schoolLevelId}:${activeActivityId ?? 'default-memory'}`}
+            activityId={activeActivityId ?? undefined}
+            onBack={handleCloseActiveGame}
+          />
         ) : activeGame === 'alphabet-order' ? (
-          <AlphabetOrderGame onBack={handleCloseActiveGame} />
+          <AlphabetOrderGame
+            key={`${schoolLevelId}:${activeActivityId ?? 'default-alphabet-order'}`}
+            activityId={activeActivityId ?? undefined}
+            initialDifficultyId={activityDifficultyId}
+            onBack={handleCloseActiveGame}
+          />
         ) : activeGame === 'draw-word' ? (
-          <DrawMissingLetterGame onBack={handleCloseActiveGame} />
+          <DrawMissingLetterGame
+            key={`${schoolLevelId}:${activeActivityId ?? 'default-draw-word'}`}
+            activityId={activeActivityId ?? undefined}
+            onBack={handleCloseActiveGame}
+          />
         ) : activeGame === 'treasure-chest' ? (
-          <TreasureChestView onBack={handleCloseActiveGame} />
+          <TreasureChestView
+            key={`${schoolLevelId}:${activeActivityId ?? 'default-treasure-chest'}`}
+            activityId={activeActivityId ?? undefined}
+            initialDifficultyId={activityDifficultyId}
+            onBack={handleCloseActiveGame}
+          />
         ) : section === 'home' ? (
           <HomeView
             onNavigate={handleNavigate}
@@ -345,8 +380,15 @@ const AppShell: React.FC = () => {
           />
         ) : section === 'alphabet' ? (
           <AlphabetExplorer
+            key={`${schoolLevelId}:${activeActivityId ?? 'default-alphabet'}`}
+            activityId={activeActivityId ?? undefined}
             onPracticeTrace={(letterId) => handleStartGame('calligraphy', { letterId })}
             onPlayChapter={(chapter) => handleStartGame('letter-hunt', { chapter })}
+            onBack={
+              activeActivityId && activeActivityId !== 'alphabet'
+                ? handleBackToGames
+                : undefined
+            }
           />
         ) : section === 'numbers' ? (
           <NumbersView
@@ -355,9 +397,25 @@ const AppShell: React.FC = () => {
             initialDifficultyId={activityDifficultyId}
           />
         ) : section === 'draw' ? (
-          <DrawAnimalsView />
+          <DrawAnimalsView
+            key={`${schoolLevelId}:${activeActivityId ?? 'default-draw'}`}
+            activityId={activeActivityId ?? undefined}
+            onBack={
+              activeActivityId && activeActivityId !== 'draw-animals'
+                ? handleBackToGames
+                : undefined
+            }
+          />
         ) : (
-          <TestVocalView />
+          <TestVocalView
+            key={`${schoolLevelId}:${activeActivityId ?? 'default-vocal'}`}
+            activityId={activeActivityId ?? undefined}
+            onBack={
+              activeActivityId && activeActivityId !== 'vocal'
+                ? handleBackToGames
+                : undefined
+            }
+          />
         )}
       </main>
 

@@ -5,9 +5,11 @@ import { useCurriculum } from '../../curriculum/CurriculumContext';
 import {
   resolveCurriculumStaticWordEntries,
   resolveMemoryConfig,
+  resolveToolInstanceConfig,
   type ResolvedMemoryConfig,
 } from '../../curriculum/activityConfig';
 import type { CurriculumResourceBundle } from '../../curriculum/curriculumResourceLoader';
+import type { ActivityInstanceId } from '../../curriculum/types';
 import { AudioManifest } from '../../utils/audioInventory';
 import { AudioMode, useAudioConfig } from '../../utils/audioModeConfig';
 import { AlifWordEntry } from '../../utils/alifWordBank';
@@ -39,6 +41,7 @@ interface MemoryCard {
 }
 
 interface MemoryPairsGameProps {
+  activityId?: ActivityInstanceId;
   onBack: () => void;
 }
 
@@ -68,7 +71,7 @@ function createDeck(
   dynamicEntries?: readonly AlifWordEntry[]
 ): MemoryCard[] {
   const chosen = buildSessionWordDeck({
-    scope: 'memory',
+    scope: config.activityId,
     count: config.pairsCount,
     manifest,
     mode,
@@ -98,17 +101,38 @@ function createDeck(
   return shuffle(cards);
 }
 
-export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
+export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
+  activityId,
+  onBack,
+}) => {
   const { progress, awardStars, incrementGamesPlayed } = useProgress();
   const { activeCurriculum, activeLanguage, activeResources, mergedManifest } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
   const audioConfig = useAudioConfig();
 
-  const config = useMemo(
-    () => resolveMemoryConfig(activeCurriculum, activeResources),
-    [activeCurriculum, activeResources]
+  const instanceResolution = useMemo(
+    () =>
+      activityId
+        ? resolveToolInstanceConfig(activeCurriculum, activityId, {
+            resources: activeResources,
+            expectedToolId: 'pair-matching',
+            expectedMode: 'memory-flip',
+          })
+        : null,
+    [activeCurriculum, activeResources, activityId]
   );
+
+  const isInstanceUnavailable =
+    Boolean(activityId) &&
+    (!instanceResolution || !instanceResolution.ok || !instanceResolution.config.enabled);
+
+  const config: ResolvedMemoryConfig = useMemo(() => {
+    if (instanceResolution?.ok) {
+      return instanceResolution.config as ResolvedMemoryConfig;
+    }
+    return resolveMemoryConfig(activeCurriculum, activeResources);
+  }, [instanceResolution, activeCurriculum, activeResources]);
   const requireDiacritics = activeCurriculum.enrichmentPolicy?.requireDiacritics === true;
   const effectiveAudioMode: AudioMode = config.consumesDynamicCache
     ? audioConfig.mode
@@ -315,10 +339,37 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({ onBack }) => {
       ? 'grid-cols-2 md:grid-cols-4'
       : 'grid-cols-3 md:grid-cols-5';
 
+  if (isInstanceUnavailable) {
+    const errorMessage =
+      instanceResolution && !instanceResolution.ok
+        ? instanceResolution.message
+        : `L'instance « ${activityId} » est désactivée ou indisponible dans ce programme.`;
+    return (
+      <ActivityStage
+        title="Activité indisponible"
+        subtitle={errorMessage}
+        onBack={onBack}
+        backLabel="Jeux"
+      >
+        <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
+          <p className="text-base sm:text-lg font-bold text-[#0F172A]">
+            Ce jeu de mémoire n’est pas disponible actuellement.
+          </p>
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{errorMessage}</p>
+        </div>
+      </ActivityStage>
+    );
+  }
+
+  const baseSubtitle = `Paires : ${matchedPairIds.length}/${totalPairs} · Essais : ${moves}`;
+  const stageSubtitle = config.descriptionFr
+    ? `${config.descriptionFr} · ${baseSubtitle}`
+    : baseSubtitle;
+
   return (
     <ActivityStage
       title={config.labelFr}
-      subtitle={`Paires : ${matchedPairIds.length}/${totalPairs} · Essais : ${moves}`}
+      subtitle={stageSubtitle}
       onBack={onBack}
       backLabel="Jeux"
       actions={

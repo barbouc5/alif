@@ -18,7 +18,10 @@ import { useCurriculum } from '../curriculum/CurriculumContext';
 import {
   buildCurriculumEnrichmentContext,
   resolveAlphabetConfig,
+  resolveToolInstanceConfig,
+  type ResolvedAlphabetConfig,
 } from '../curriculum/activityConfig';
+import type { ActivityInstanceId } from '../curriculum/types';
 import {
   AlifWordEntry,
   entryHasAudio,
@@ -47,13 +50,17 @@ import { LetterPickerGrid } from './ui/LetterPickerGrid';
 import { SlidingPanel } from './ui/SlidingPanel';
 
 interface AlphabetExplorerProps {
+  activityId?: ActivityInstanceId;
   onPracticeTrace: (letterId: string) => void;
   onPlayChapter?: (chapterNumber: number) => void;
+  onBack?: () => void;
 }
 
 export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
+  activityId,
   onPracticeTrace,
   onPlayChapter,
+  onBack,
 }) => {
   const { progress, markLetterMastered } = useProgress();
   const {
@@ -68,16 +75,35 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
   const readingDir = activeLanguage.readingDirection;
   const audioConfig = useAudioConfig();
 
-  const config = useMemo(
-    () => resolveAlphabetConfig(activeCurriculum),
-    [activeCurriculum]
+  const instanceResolution = useMemo(
+    () =>
+      activityId
+        ? resolveToolInstanceConfig(activeCurriculum, activityId, {
+            resources: activeResources,
+            expectedToolId: 'lexical-explorer',
+            expectedMode: 'default',
+          })
+        : null,
+    [activeCurriculum, activeResources, activityId]
   );
+
+  const isInstanceUnavailable =
+    Boolean(activityId) &&
+    (!instanceResolution || !instanceResolution.ok || !instanceResolution.config.enabled);
+
+  const config: ResolvedAlphabetConfig = useMemo(() => {
+    if (instanceResolution?.ok) {
+      return instanceResolution.config as ResolvedAlphabetConfig;
+    }
+    return resolveAlphabetConfig(activeCurriculum);
+  }, [instanceResolution, activeCurriculum]);
+
   const enrichmentContext = useMemo(
     () =>
       buildCurriculumEnrichmentContext(activeCurriculum, {
-        activityId: 'alphabet',
+        activityId: config.activityId,
       }),
-    [activeCurriculum]
+    [activeCurriculum, config.activityId]
   );
   const letters = config.letters;
   const effectiveAudioMode =
@@ -114,9 +140,10 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
     [activeResources, selectedLetter]
   );
 
+  const scopePrefix = config.activityId === 'alphabet' ? 'alif' : `${config.activityId}:alif`;
   const [activeWord, setActiveWord] = useState<AlifWordEntry>(() =>
     pickInitialLocalWordForLetter({
-      scope: `alif:${letters[0].id}`,
+      scope: `${scopePrefix}:${letters[0].id}`,
       letter: letters[0],
       manifest: mergedManifest,
       purpose: 'vocabulary',
@@ -148,7 +175,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
     setIsRefreshingWord(false);
 
     const picked = pickInitialLocalWordForLetter({
-      scope: `alif:${selectedLetter.id}`,
+      scope: `${scopePrefix}:${selectedLetter.id}`,
       letter: selectedLetter,
       manifest: mergedManifest,
       purpose: 'vocabulary',
@@ -157,7 +184,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
     if (picked) {
       setActiveWord(picked);
     }
-  }, [selectedLetter, mergedManifest, localWordPool]);
+  }, [selectedLetter, mergedManifest, localWordPool, scopePrefix]);
 
   // Immediate clean reversion to MP3 mode when user switches back in Settings
   useEffect(() => {
@@ -178,24 +205,25 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
       if (current.source !== 'gemini-live') return current;
       stopSpeech();
       return pickInitialLocalWordForLetter({
-        scope: `alif:${selectedLetter.id}`,
+        scope: `${scopePrefix}:${selectedLetter.id}`,
         letter: selectedLetter,
         manifest: mergedManifest,
         purpose: 'vocabulary',
         staticPoolOverride: localWordPool,
       });
     });
-  }, [audioConfig.mode, selectedLetter, mergedManifest, localWordPool]);
+  }, [audioConfig.mode, selectedLetter, mergedManifest, localWordPool, scopePrefix]);
 
   // Trigger non-blocking background enrichment for ONLY the active letter when online.
   // Late background arrivals enrich the cache ONLY and never mutate currently displayed content.
   useEffect(() => {
-    if (effectiveAudioMode === 'gemini-live' && config.usesDynamicEnrichment) {
+    if (!isInstanceUnavailable && effectiveAudioMode === 'gemini-live' && config.usesDynamicEnrichment) {
       requestLetterEnrichment(selectedLetter, mergedManifest, {
         curriculumContext: enrichmentContext,
       });
     }
   }, [
+    isInstanceUnavailable,
     effectiveAudioMode,
     config.usesDynamicEnrichment,
     selectedLetter,
@@ -248,7 +276,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
 
     try {
       const { word } = await fetchNextPedagogicalWord({
-        scope: `alif:${selectedLetter.id}`,
+        scope: `${scopePrefix}:${selectedLetter.id}`,
         letter: selectedLetter,
         manifest: mergedManifest,
         currentArabicWord: activeWord.arabicWord,
@@ -296,6 +324,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
     localWordPool,
     mergedManifest,
     playWordEntry,
+    scopePrefix,
     selectedLetter,
   ]);
 
@@ -328,10 +357,41 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
   const canRefreshWord =
     effectiveAudioMode === 'gemini-live' ? true : localWordPool.length > 1;
 
+  if (isInstanceUnavailable) {
+    const errorMessage =
+      instanceResolution && !instanceResolution.ok
+        ? instanceResolution.message
+        : `L'instance « ${activityId} » est désactivée ou indisponible dans ce programme.`;
+    return (
+      <ActivityStage
+        title="Activité indisponible"
+        subtitle={errorMessage}
+        onBack={onBack}
+      >
+        <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
+          <p className="text-base sm:text-lg font-bold text-[#0F172A]">
+            Cette activité de découverte n’est pas disponible actuellement.
+          </p>
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{errorMessage}</p>
+        </div>
+      </ActivityStage>
+    );
+  }
+
+  const stageTitle =
+    config.activityId === 'alphabet'
+      ? `${selectedLetter.nameFr} · ${selectedLetter.letter}`
+      : `${config.labelFr} · ${selectedLetter.nameFr} ${selectedLetter.letter}`;
+  const baseSubtitle = `Chapitre ${selectedIndex + 1}/${letters.length} · Son [${selectedLetter.phonetic}] · ${masteredCountInScope}/${letters.length} acquis`;
+  const stageSubtitle = config.descriptionFr
+    ? `${config.descriptionFr} · ${baseSubtitle}`
+    : baseSubtitle;
+
   return (
     <ActivityStage
-      title={`${selectedLetter.nameFr} · ${selectedLetter.letter}`}
-      subtitle={`Chapitre ${selectedIndex + 1}/${letters.length} · Son [${selectedLetter.phonetic}] · ${masteredCountInScope}/${letters.length} acquis`}
+      title={stageTitle}
+      subtitle={stageSubtitle}
+      onBack={onBack}
       actions={
         <>
           <button

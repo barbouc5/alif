@@ -16,7 +16,10 @@ import { useCurriculum } from '../../curriculum/CurriculumContext';
 import {
   resolveActiveDifficultyById,
   resolveAlphabetOrderConfig,
+  resolveToolInstanceConfig,
+  type ResolvedAlphabetOrderConfig,
 } from '../../curriculum/activityConfig';
+import type { ActivityInstanceId } from '../../curriculum/types';
 import {
   playSoundEffect,
   speakArabicText,
@@ -30,6 +33,8 @@ import { EdgePullHandle } from '../ui/EdgePullHandle';
 type BoardState = 'ORDERED' | 'SHUFFLED' | 'SOLVED';
 
 interface AlphabetOrderGameProps {
+  activityId?: ActivityInstanceId;
+  initialDifficultyId?: string;
   onBack: () => void;
 }
 
@@ -47,16 +52,47 @@ function derangedShuffle(items: readonly ArabicLetter[]): ArabicLetter[] {
   return copy;
 }
 
-export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) => {
+export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
+  activityId,
+  initialDifficultyId,
+  onBack,
+}) => {
   const { progress, awardStars, incrementGamesPlayed } = useProgress();
   const { activeCurriculum, activeLanguage } = useCurriculum();
 
-  const config = useMemo(
-    () => resolveAlphabetOrderConfig(activeCurriculum),
-    [activeCurriculum]
+  const instanceResolution = useMemo(
+    () =>
+      activityId
+        ? resolveToolInstanceConfig(activeCurriculum, activityId, {
+            expectedToolId: 'sequence-ordering',
+            expectedMode: 'default',
+          })
+        : null,
+    [activeCurriculum, activityId]
   );
 
-  const [selectedGroupId, setSelectedGroupId] = useState<string>(config.defaultDifficultyId);
+  const isInstanceUnavailable =
+    Boolean(activityId) &&
+    (!instanceResolution || !instanceResolution.ok || !instanceResolution.config.enabled);
+
+  const config: ResolvedAlphabetOrderConfig = useMemo(() => {
+    if (instanceResolution?.ok) {
+      return instanceResolution.config as ResolvedAlphabetOrderConfig;
+    }
+    return resolveAlphabetOrderConfig(activeCurriculum);
+  }, [instanceResolution, activeCurriculum]);
+
+  const resolvedInitialGroupId = useMemo(
+    () =>
+      resolveActiveDifficultyById(
+        config.difficulties,
+        initialDifficultyId ?? config.defaultDifficultyId,
+        config.defaultDifficultyId
+      ).difficulty.id,
+    [config.difficulties, config.defaultDifficultyId, initialDifficultyId]
+  );
+
+  const [selectedGroupId, setSelectedGroupId] = useState<string>(resolvedInitialGroupId);
   const activeGroup = useMemo(
     () =>
       resolveActiveDifficultyById(
@@ -89,7 +125,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
     stopSpeech();
     const defaultGroup = resolveActiveDifficultyById(
       config.difficulties,
-      config.defaultDifficultyId,
+      resolvedInitialGroupId,
       config.defaultDifficultyId
     ).difficulty;
     setSelectedGroupId(defaultGroup.id);
@@ -99,7 +135,23 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
     setDragIdx(null);
     setMoves(0);
     setEarnedStars(0);
-  }, [config.configSignature, config.defaultDifficultyId, config.difficulties]);
+  }, [config.configSignature, config.defaultDifficultyId, config.difficulties, resolvedInitialGroupId]);
+
+  useEffect(() => {
+    if (!initialDifficultyId) return;
+    const nextGroup = resolveActiveDifficultyById(
+      config.difficulties,
+      initialDifficultyId,
+      config.defaultDifficultyId
+    ).difficulty;
+    setSelectedGroupId(nextGroup.id);
+    setTiles([...nextGroup.letters]);
+    setBoardState('ORDERED');
+    setSelectedIdx(null);
+    setDragIdx(null);
+    setMoves(0);
+    setEarnedStars(0);
+  }, [config.defaultDifficultyId, config.difficulties, initialDifficultyId]);
 
   const expectedOrder = activeGroup.letters;
 
@@ -224,10 +276,37 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({ onBack }) 
   const currentRangeLabel = activeGroup.labelFr;
   const isFullAlphabet = expectedOrder.length > 7;
 
+  if (isInstanceUnavailable) {
+    const errorMessage =
+      instanceResolution && !instanceResolution.ok
+        ? instanceResolution.message
+        : `L'instance « ${activityId} » est désactivée ou indisponible dans ce programme.`;
+    return (
+      <ActivityStage
+        title="Activité indisponible"
+        subtitle={errorMessage}
+        onBack={onBack}
+        backLabel="Jeux"
+      >
+        <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
+          <p className="text-base sm:text-lg font-bold text-[#0F172A]">
+            Ce jeu d’ordre n’est pas disponible actuellement.
+          </p>
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{errorMessage}</p>
+        </div>
+      </ActivityStage>
+    );
+  }
+
+  const baseSubtitle = `${currentRangeLabel} · ${correctCount}/${expectedOrder.length}`;
+  const stageSubtitle = config.descriptionFr
+    ? `${config.descriptionFr} · ${baseSubtitle}`
+    : baseSubtitle;
+
   return (
     <ActivityStage
       title={config.labelFr}
-      subtitle={`${currentRangeLabel} · ${correctCount}/${expectedOrder.length}`}
+      subtitle={stageSubtitle}
       onBack={onBack}
       backLabel="Jeux"
       actions={

@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import {
+  BookOpen,
   Calculator,
   Gamepad2,
   Gem,
@@ -24,12 +25,14 @@ import {
   resolveDrawMissingLetterConfig,
   resolveLetterHuntConfig,
   resolveMemoryConfig,
+  resolveToolInstanceConfig,
   resolveTreasureChestConfig,
   resolveVocalConfig,
   resolveWordBuilderConfig,
 } from '../curriculum/activityConfig';
 import {
   getEnabledImplementedActivityIds,
+  getToolUiBinding,
   resolveCurriculumNavEntries,
 } from '../curriculum/navigationConfig';
 import { resolveNumbersInstanceConfig } from '../curriculum/numbersConfig';
@@ -62,6 +65,13 @@ interface HubCard {
   buttonLabel?: string;
   options?: { letterId?: string; chapter?: number | 'all' };
 }
+
+const GAME_DEFAULT_PREVIEW_IMAGE: Readonly<Partial<Record<GameId, string>>> = {
+  'letter-hunt': '/src/assets/images/game_letter_hunt_1796453062443.jpg',
+  'word-builder': '/src/assets/images/game_word_builder_1796453063457.jpg',
+  calligraphy: '/src/assets/images/game_calligraphy_trace_1796453063879.jpg',
+  'treasure-chest': '/src/assets/images/reward_treasure_chest_1796453063653.jpg',
+};
 
 export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
   onStartGame,
@@ -204,24 +214,36 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
         .filter((entry) => entry.kind === 'activity' && entry.targetActivityId)
         .map((entry) => entry.targetActivityId!)
     );
+    if (dockSections.has('alphabet')) dockActivityIds.add('alphabet');
     if (dockSections.has('draw')) dockActivityIds.add('draw-animals');
     if (dockSections.has('vocal')) dockActivityIds.add('vocal');
     if (dockSections.has('numbers')) dockActivityIds.add('numbers');
 
-    const enabledNumberInstances = activeCurriculum.activities.filter((act) => {
-      if (!act.enabled) return false;
+    const groupCounts = new Map<string, number>();
+    for (const act of activeCurriculum.activities) {
+      if (!act.enabled || !enabledIds.has(act.id)) continue;
       const binding = normalizeActivityToolBinding(act);
-      return binding.valid && binding.toolId === 'number-explorer';
-    });
+      if (!binding.valid) continue;
+      const key = `${binding.toolId}:${binding.mode}`;
+      groupCounts.set(key, (groupCounts.get(key) ?? 0) + 1);
+    }
 
-    if (
-      enabledNumberInstances.length > 1 ||
-      (enabledNumberInstances.length === 1 &&
-        !dockActivityIds.has(enabledNumberInstances[0].id) &&
-        (onStartActivity || onNavigate))
-    ) {
-      for (const numAct of enabledNumberInstances) {
-        const resolvedNum = resolveNumbersInstanceConfig(activeCurriculum, numAct.id);
+    for (const act of activeCurriculum.activities) {
+      if (!act.enabled || !enabledIds.has(act.id)) continue;
+      const binding = normalizeActivityToolBinding(act);
+      if (!binding.valid) continue;
+      const uiBinding = getToolUiBinding(binding.toolId, binding.mode);
+      if (!uiBinding) continue;
+
+      const groupCount = groupCounts.get(`${binding.toolId}:${binding.mode}`) ?? 1;
+
+      if (binding.toolId === 'number-explorer') {
+        const shouldShowNumbers =
+          groupCount > 1 ||
+          (!dockActivityIds.has(act.id) && Boolean(onStartActivity || onNavigate));
+        if (!shouldShowNumbers) continue;
+
+        const resolvedNum = resolveNumbersInstanceConfig(activeCurriculum, act.id);
         if (!resolvedNum.ok) continue;
         const primaryDiff =
           resolvedNum.config.difficulties.find(
@@ -234,22 +256,71 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
           ? `${primaryDiff.rangeLabelFr} · ${primaryDiff.choicesCount} choix`
           : 'Explorer les nombres';
         result.push({
-          key: `activity:${numAct.id}`,
+          key: `activity:${act.id}`,
           kind: 'activity',
-          activityId: numAct.id,
+          activityId: act.id,
+          sectionId: 'numbers',
           title: resolvedNum.config.labelFr,
-          shortTag: readTag(numAct.id, defaultTag),
+          shortTag: readTag(act.id, defaultTag),
           rangeBadge: rangeSummary,
           arabicBadge: resolvedNum.config.labelAr || 'الأَرْقَام',
           buttonLabel: 'Explorer',
         });
+        continue;
       }
-    }
 
-    // Surface any enabled workshop sections (e.g. draw-animals, vocal) that are not pinned
-    // directly in the active curriculum's bottom dock so every enabled activity remains reachable.
-    if (onNavigate || onStartActivity) {
-      if (enabledIds.has('draw-animals') && !dockActivityIds.has('draw-animals')) {
+      if (uiBinding.routeKind === 'game') {
+        // Legacy game IDs are already emitted in exact canonical order above.
+        if (act.id === uiBinding.legacyActivityId) continue;
+
+        const resolved = resolveToolInstanceConfig(activeCurriculum, act.id, {
+          resources: activeResources,
+        });
+        if (!resolved.ok) continue;
+
+        const gameId = uiBinding.routeTargetId as GameId;
+        const fallbackTag =
+          binding.toolId === 'qcm-recognition'
+            ? binding.mode === 'syllables-and-forms'
+              ? 'Syllabes & formes'
+              : 'Écoute & trouve'
+            : binding.toolId === 'tile-assembly'
+            ? 'Former des mots'
+            : binding.toolId === 'pair-matching'
+            ? binding.mode === 'memory-flip'
+              ? 'Cartes & sons'
+              : 'Associer mots & trésors'
+            : binding.toolId === 'sequence-ordering'
+            ? 'Ranger les lettres'
+            : binding.mode === 'word-gap-trace'
+            ? 'Compléter un mot'
+            : 'Tracer les lettres';
+
+        result.push({
+          key: `activity:${act.id}`,
+          kind: 'activity',
+          activityId: act.id,
+          gameId,
+          title: resolved.config.labelFr,
+          shortTag: readTag(act.id, resolved.config.descriptionFr || fallbackTag),
+          imageSrc: GAME_DEFAULT_PREVIEW_IMAGE[gameId],
+          buttonLabel: 'Jouer',
+        });
+        continue;
+      }
+
+      // Section tools other than number-explorer (lexical-explorer, creative-canvas, pronunciation-studio)
+      if (!onNavigate && !onStartActivity) continue;
+
+      const isSingleLegacySection =
+        groupCount === 1 && act.id === uiBinding.legacyActivityId;
+
+      if (isSingleLegacySection && dockActivityIds.has(act.id)) {
+        continue;
+      }
+
+      const sectionId = uiBinding.routeTargetId as AppSection;
+      if (isSingleLegacySection && sectionId === 'draw') {
         result.push({
           key: 'section-draw',
           kind: 'section',
@@ -258,9 +329,10 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
           shortTag: readTag('draw-animals', 'Dessin & vocabulaire'),
           buttonLabel: 'Ouvrir',
         });
+        continue;
       }
 
-      if (enabledIds.has('vocal') && !dockActivityIds.has('vocal')) {
+      if (isSingleLegacySection && sectionId === 'vocal') {
         result.push({
           key: 'section-vocal',
           kind: 'section',
@@ -269,7 +341,36 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
           shortTag: readTag('vocal', 'Prononciation au micro'),
           buttonLabel: 'Parler',
         });
+        continue;
       }
+
+      const resolved = resolveToolInstanceConfig(activeCurriculum, act.id, {
+        resources: activeResources,
+      });
+      if (!resolved.ok) continue;
+
+      const lettersCount =
+        'letters' in resolved.config && Array.isArray(resolved.config.letters)
+          ? resolved.config.letters.length
+          : 0;
+      const fallbackTag =
+        sectionId === 'alphabet'
+          ? `${lettersCount} lettres · Découvrir`
+          : sectionId === 'draw'
+          ? 'Dessin & vocabulaire'
+          : 'Prononciation au micro';
+
+      result.push({
+        key: `activity:${act.id}`,
+        kind: 'activity',
+        activityId: act.id,
+        sectionId,
+        title: resolved.config.labelFr,
+        shortTag: readTag(act.id, resolved.config.descriptionFr || fallbackTag),
+        rangeBadge: sectionId === 'alphabet' ? `${lettersCount} lettres` : undefined,
+        buttonLabel:
+          sectionId === 'vocal' ? 'Parler' : sectionId === 'draw' ? 'Ouvrir' : 'Explorer',
+      });
     }
 
     return result;
@@ -281,6 +382,8 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
         onStartActivity(card.activityId);
       } else if (card.sectionId && onNavigate) {
         onNavigate(card.sectionId);
+      } else if (card.gameId) {
+        onStartGame(card.gameId, card.options);
       }
       return;
     }
@@ -336,6 +439,17 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
                       </span>
                       <span className={`${fontClass} text-3xl font-bold text-[#0F172A]`}>سَد</span>
                     </div>
+                  ) : game.sectionId === 'alphabet' ? (
+                    <div className="flex flex-col items-center gap-1.5 text-[#0284C7]">
+                      <div className="w-12 h-12 rounded-2xl bg-[#E0F2FE] border border-[#BAE6FD] flex items-center justify-center">
+                        <BookOpen className="w-6 h-6" />
+                      </div>
+                      {game.rangeBadge && (
+                        <span className="text-[11px] font-bold text-[#0369A1]">
+                          {game.rangeBadge}
+                        </span>
+                      )}
+                    </div>
                   ) : game.sectionId === 'draw' ? (
                     <div className="flex flex-col items-center gap-1.5 text-[#059669]">
                       <div className="w-12 h-12 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] flex items-center justify-center">
@@ -350,7 +464,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
                       </div>
                       <span className="text-[11px] font-bold text-[#B91C1C]">Écoute & voix</span>
                     </div>
-                  ) : game.kind === 'activity' && game.activityId ? (
+                  ) : game.kind === 'activity' && game.activityId && game.sectionId === 'numbers' ? (
                     <div className="flex flex-col items-center gap-1.5 text-[#B45309]">
                       <div className="px-3.5 py-1.5 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] flex items-center gap-2">
                         <Calculator className="w-5 h-5 text-[#D97706]" />
@@ -406,11 +520,13 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
                     <Shuffle className="w-4 h-4 shrink-0" />
                   ) : game.gameId === 'letter-hunt' ? (
                     <Gamepad2 className="w-4 h-4 shrink-0" />
+                  ) : game.sectionId === 'alphabet' ? (
+                    <BookOpen className="w-4 h-4 shrink-0" />
                   ) : game.sectionId === 'draw' ? (
                     <Palette className="w-4 h-4 shrink-0" />
                   ) : game.sectionId === 'vocal' ? (
                     <Mic className="w-4 h-4 shrink-0" />
-                  ) : game.kind === 'activity' ? (
+                  ) : game.sectionId === 'numbers' || game.kind === 'activity' ? (
                     <Calculator className="w-4 h-4 shrink-0" />
                   ) : (
                     <Play className="w-4 h-4 shrink-0" />

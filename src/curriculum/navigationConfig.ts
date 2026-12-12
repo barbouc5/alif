@@ -68,9 +68,8 @@ export interface ToolUiBinding {
 /**
  * Centralized `(toolId, mode)` -> UI target mapping.
  *
- * Explicitly distinguishes tools registered in `TOOL_REGISTRY` from UI engines that
- * already consume `activityId` at runtime (`multi-instance` currently only for
- * `number-explorer`; the other 8 tools remain `single-instance` until migrated).
+ * All 9 tools (12 `(toolId, mode)` bindings) resolve `activityId` at runtime and
+ * support multi-instance execution purely from curriculum JSON.
  */
 export const TOOL_UI_BINDINGS: Readonly<Record<string, ToolUiBinding>> = {
   'number-explorer:default': {
@@ -87,7 +86,7 @@ export const TOOL_UI_BINDINGS: Readonly<Record<string, ToolUiBinding>> = {
     routeKind: 'section',
     routeTargetId: 'alphabet',
     legacyActivityId: 'alphabet',
-    routingSupport: 'single-instance',
+    routingSupport: 'multi-instance',
   },
   'qcm-recognition:default': {
     toolId: 'qcm-recognition',
@@ -95,7 +94,7 @@ export const TOOL_UI_BINDINGS: Readonly<Record<string, ToolUiBinding>> = {
     routeKind: 'game',
     routeTargetId: 'letter-hunt',
     legacyActivityId: 'letter-hunt',
-    routingSupport: 'single-instance',
+    routingSupport: 'multi-instance',
   },
   'qcm-recognition:syllables-and-forms': {
     toolId: 'qcm-recognition',
@@ -103,7 +102,7 @@ export const TOOL_UI_BINDINGS: Readonly<Record<string, ToolUiBinding>> = {
     routeKind: 'game',
     routeTargetId: 'letter-hunt',
     legacyActivityId: 'letter-hunt',
-    routingSupport: 'single-instance',
+    routingSupport: 'multi-instance',
   },
   'tile-assembly:default': {
     toolId: 'tile-assembly',
@@ -111,7 +110,7 @@ export const TOOL_UI_BINDINGS: Readonly<Record<string, ToolUiBinding>> = {
     routeKind: 'game',
     routeTargetId: 'word-builder',
     legacyActivityId: 'word-builder',
-    routingSupport: 'single-instance',
+    routingSupport: 'multi-instance',
   },
   'pair-matching:memory-flip': {
     toolId: 'pair-matching',
@@ -119,7 +118,7 @@ export const TOOL_UI_BINDINGS: Readonly<Record<string, ToolUiBinding>> = {
     routeKind: 'game',
     routeTargetId: 'memory',
     legacyActivityId: 'memory',
-    routingSupport: 'single-instance',
+    routingSupport: 'multi-instance',
   },
   'pair-matching:drag-and-drop': {
     toolId: 'pair-matching',
@@ -127,7 +126,7 @@ export const TOOL_UI_BINDINGS: Readonly<Record<string, ToolUiBinding>> = {
     routeKind: 'game',
     routeTargetId: 'treasure-chest',
     legacyActivityId: 'treasure-chest',
-    routingSupport: 'single-instance',
+    routingSupport: 'multi-instance',
   },
   'sequence-ordering:default': {
     toolId: 'sequence-ordering',
@@ -135,7 +134,7 @@ export const TOOL_UI_BINDINGS: Readonly<Record<string, ToolUiBinding>> = {
     routeKind: 'game',
     routeTargetId: 'alphabet-order',
     legacyActivityId: 'alphabet-order',
-    routingSupport: 'single-instance',
+    routingSupport: 'multi-instance',
   },
   'writing-slate:isolated-trace': {
     toolId: 'writing-slate',
@@ -143,7 +142,7 @@ export const TOOL_UI_BINDINGS: Readonly<Record<string, ToolUiBinding>> = {
     routeKind: 'game',
     routeTargetId: 'calligraphy',
     legacyActivityId: 'calligraphy',
-    routingSupport: 'single-instance',
+    routingSupport: 'multi-instance',
   },
   'writing-slate:word-gap-trace': {
     toolId: 'writing-slate',
@@ -151,7 +150,7 @@ export const TOOL_UI_BINDINGS: Readonly<Record<string, ToolUiBinding>> = {
     routeKind: 'game',
     routeTargetId: 'draw-word',
     legacyActivityId: 'draw-missing-letter',
-    routingSupport: 'single-instance',
+    routingSupport: 'multi-instance',
   },
   'creative-canvas:default': {
     toolId: 'creative-canvas',
@@ -159,7 +158,7 @@ export const TOOL_UI_BINDINGS: Readonly<Record<string, ToolUiBinding>> = {
     routeKind: 'section',
     routeTargetId: 'draw',
     legacyActivityId: 'draw-animals',
-    routingSupport: 'single-instance',
+    routingSupport: 'multi-instance',
   },
   'pronunciation-studio:letter': {
     toolId: 'pronunciation-studio',
@@ -167,7 +166,7 @@ export const TOOL_UI_BINDINGS: Readonly<Record<string, ToolUiBinding>> = {
     routeKind: 'section',
     routeTargetId: 'vocal',
     legacyActivityId: 'vocal',
-    routingSupport: 'single-instance',
+    routingSupport: 'multi-instance',
   },
 };
 
@@ -394,7 +393,8 @@ export function getEnabledImplementedActivityIds(
 
 export function isThemeTargetAvailable(
   target: CurriculumThemeTarget,
-  enabledActivities: ReadonlySet<ActivityInstanceId>
+  enabledActivities: ReadonlySet<ActivityInstanceId>,
+  curriculum?: ValidatedCurriculum | null
 ): boolean {
   if (target.kind === 'activity') {
     return enabledActivities.has(target.activityId);
@@ -402,7 +402,18 @@ export function isThemeTargetAvailable(
   if (target.kind === 'section') {
     if (target.section === 'home') return true;
     if (target.section === 'games') {
-      return ALL_HUB_GAME_ACTIVITY_IDS.some((id) => enabledActivities.has(id));
+      if (ALL_HUB_GAME_ACTIVITY_IDS.some((id) => enabledActivities.has(id))) {
+        return true;
+      }
+      if (curriculum) {
+        return curriculum.activities.some((act) => {
+          if (!act.enabled || !enabledActivities.has(act.id)) return false;
+          const binding = normalizeActivityToolBinding(act);
+          if (!binding.valid) return false;
+          return getToolUiBinding(binding.toolId, binding.mode)?.routeKind === 'game';
+        });
+      }
+      return false;
     }
     const req = SECTION_TO_ACTIVITY_ID[target.section];
     return req ? enabledActivities.has(req) : true;
@@ -444,7 +455,7 @@ export function resolveCurriculumNavEntries(
       if (!theme.enabled) return false;
       if (placement === 'home' && !theme.showOnHome) return false;
       if (placement === 'dock' && !theme.showInNav) return false;
-      if (!isThemeTargetAvailable(theme.target, enabledActivities)) return false;
+      if (!isThemeTargetAvailable(theme.target, enabledActivities, curriculum)) return false;
       if (
         theme.activityIds.length > 0 &&
         !theme.activityIds.some((actId) => enabledActivities.has(actId))
@@ -518,8 +529,12 @@ export function resolveHomePresentation(
     primaryCtaTarget: raw.primaryCtaTarget,
     secondaryCtaLabelFr: raw.secondaryCtaLabelFr,
     secondaryCtaTarget: raw.secondaryCtaTarget,
-    primaryCtaAvailable: isThemeTargetAvailable(raw.primaryCtaTarget, enabledActivities),
-    secondaryCtaAvailable: isThemeTargetAvailable(raw.secondaryCtaTarget, enabledActivities),
+    primaryCtaAvailable: isThemeTargetAvailable(raw.primaryCtaTarget, enabledActivities, curriculum),
+    secondaryCtaAvailable: isThemeTargetAvailable(
+      raw.secondaryCtaTarget,
+      enabledActivities,
+      curriculum
+    ),
   };
 }
 
@@ -564,8 +579,7 @@ export type ActivityLaunchResolution =
  *
  * Guarantees:
  * - Never falls back silently to another instance or default activity on missing/disabled/invalid targets.
- * - Explicitly distinguishes multi-instance-capable UI engines (`number-explorer`) from
- *   single-instance engines until subsequent missions migrate their components.
+ * - Supports multi-instance routing across all implemented `(toolId, mode)` UI bindings.
  */
 export function resolveActivityLaunchTarget(
   curriculum: ValidatedCurriculum | null | undefined,

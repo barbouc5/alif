@@ -23,7 +23,10 @@ import {
   buildCurriculumEnrichmentContext,
   getCurriculumAnimalOccurrencesForLetter,
   resolveDrawAnimalsConfig,
+  resolveToolInstanceConfig,
+  type ResolvedDrawAnimalsConfig,
 } from '../curriculum/activityConfig';
+import type { ActivityInstanceId } from '../curriculum/types';
 import { getUnifiedLexicalCatalog } from '../utils/staticResourceService';
 import { useAudioConfig } from '../utils/audioModeConfig';
 import {
@@ -119,7 +122,15 @@ function drawStrokeOnContext(ctx: CanvasRenderingContext2D, stroke: DrawingStrok
   ctx.restore();
 }
 
-export const DrawAnimalsView: React.FC = () => {
+export interface DrawAnimalsViewProps {
+  activityId?: ActivityInstanceId;
+  onBack?: () => void;
+}
+
+export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
+  activityId,
+  onBack,
+}) => {
   const { progress, awardStars, markLetterMastered, incrementGamesPlayed } = useProgress();
   const {
     activeCurriculum,
@@ -133,17 +144,38 @@ export const DrawAnimalsView: React.FC = () => {
   const readingDir = activeLanguage.readingDirection;
   const audioConfig = useAudioConfig();
 
-  const config = useMemo(
-    () => resolveDrawAnimalsConfig(activeCurriculum),
-    [activeCurriculum]
+  const instanceResolution = useMemo(
+    () =>
+      activityId
+        ? resolveToolInstanceConfig(activeCurriculum, activityId, {
+            resources: activeResources,
+            expectedToolId: 'creative-canvas',
+            expectedMode: 'default',
+          })
+        : null,
+    [activeCurriculum, activeResources, activityId]
   );
+
+  const isInstanceUnavailable =
+    Boolean(activityId) &&
+    (!instanceResolution || !instanceResolution.ok || !instanceResolution.config.enabled);
+
+  const config: ResolvedDrawAnimalsConfig = useMemo(() => {
+    if (instanceResolution?.ok) {
+      return instanceResolution.config as ResolvedDrawAnimalsConfig;
+    }
+    return resolveDrawAnimalsConfig(activeCurriculum);
+  }, [instanceResolution, activeCurriculum]);
+
   const enrichmentContext = useMemo(
     () =>
       buildCurriculumEnrichmentContext(activeCurriculum, {
-        activityId: 'draw-animals',
+        activityId: config.activityId,
       }),
-    [activeCurriculum]
+    [activeCurriculum, config.activityId]
   );
+  const scopePrefix =
+    config.activityId === 'draw-animals' ? 'draw' : `${config.activityId}:draw`;
   const letters = config.letters;
   const effectiveAudioMode =
     config.usesDynamicEnrichment || config.consumesDynamicCache
@@ -196,7 +228,7 @@ export const DrawAnimalsView: React.FC = () => {
         return pool[Math.floor(Math.random() * pool.length)];
       }
       return pickInitialLocalWordForLetter({
-        scope: `draw:${letter.id}`,
+        scope: `${scopePrefix}:${letter.id}`,
         letter,
         manifest: mergedManifest,
         purpose: 'drawing',
@@ -204,7 +236,7 @@ export const DrawAnimalsView: React.FC = () => {
         staticPoolOverride: activeResources.getCompleteStaticWordsForLetter(letter),
       });
     },
-    [activeResources, mergedManifest, resolveCurriculumAnimalBaseline]
+    [activeResources, mergedManifest, resolveCurriculumAnimalBaseline, scopePrefix]
   );
 
   const [currentSuggestion, setCurrentSuggestion] = useState<AlifWordEntry>(() =>
@@ -364,12 +396,13 @@ export const DrawAnimalsView: React.FC = () => {
   // Background arrivals ONLY enrich the cache for upcoming selections; they NEVER mutate
   // the currently displayed suggestion or clear the child's ongoing drawing.
   useEffect(() => {
-    if (effectiveAudioMode === 'gemini-live' && config.usesDynamicEnrichment) {
+    if (!isInstanceUnavailable && effectiveAudioMode === 'gemini-live' && config.usesDynamicEnrichment) {
       requestLetterEnrichment(selectedLetter, mergedManifest, {
         curriculumContext: enrichmentContext,
       });
     }
   }, [
+    isInstanceUnavailable,
     effectiveAudioMode,
     config.usesDynamicEnrichment,
     selectedLetter,
@@ -451,7 +484,7 @@ export const DrawAnimalsView: React.FC = () => {
 
     try {
       const { word } = await fetchNextPedagogicalWord({
-        scope: `draw:${selectedLetter.id}`,
+        scope: `${scopePrefix}:${selectedLetter.id}`,
         letter: selectedLetter,
         manifest: mergedManifest,
         currentArabicWord: currentSuggestion.arabicWord,
@@ -517,6 +550,7 @@ export const DrawAnimalsView: React.FC = () => {
     localWordsForLetter,
     playSuggestionAudio,
     handleClearSheet,
+    scopePrefix,
   ]);
 
   const handleUndo = () => {
@@ -610,10 +644,41 @@ export const DrawAnimalsView: React.FC = () => {
     (effectiveAudioMode === 'gemini-live' && !config.allowedAnimalIds) ||
     localWordsForLetter.length > 1;
 
+  if (isInstanceUnavailable) {
+    const errorMessage =
+      instanceResolution && !instanceResolution.ok
+        ? instanceResolution.message
+        : `L'instance « ${activityId} » est désactivée ou indisponible dans ce programme.`;
+    return (
+      <ActivityStage
+        title="Activité indisponible"
+        subtitle={errorMessage}
+        onBack={onBack}
+      >
+        <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
+          <p className="text-base sm:text-lg font-bold text-[#0F172A]">
+            Cet atelier de dessin n’est pas disponible actuellement.
+          </p>
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{errorMessage}</p>
+        </div>
+      </ActivityStage>
+    );
+  }
+
+  const stageTitle =
+    config.activityId === 'draw-animals'
+      ? `Dessiner · ${currentSuggestion.french}`
+      : `${config.labelFr} · ${currentSuggestion.french}`;
+  const baseSubtitle = `Lettre ${selectedLetter.nameFr} (${selectedLetter.letter}) · ${selectedIndex + 1}/${letters.length}`;
+  const stageSubtitle = config.descriptionFr
+    ? `${config.descriptionFr} · ${baseSubtitle}`
+    : baseSubtitle;
+
   return (
     <ActivityStage
-      title={`Dessiner · ${currentSuggestion.french}`}
-      subtitle={`Lettre ${selectedLetter.nameFr} (${selectedLetter.letter}) · ${selectedIndex + 1}/${letters.length}`}
+      title={stageTitle}
+      subtitle={stageSubtitle}
+      onBack={onBack}
       actions={
         <>
           <button

@@ -16,8 +16,11 @@ import {
   buildCurriculumEnrichmentContext,
   resolveActiveDifficultyById,
   resolveCurriculumStaticWordEntries,
+  resolveToolInstanceConfig,
   resolveTreasureChestConfig,
+  type ResolvedTreasureChestConfig,
 } from '../curriculum/activityConfig';
+import type { ActivityInstanceId } from '../curriculum/types';
 import { useProgress } from '../context/ProgressContext';
 import { AudioManifest } from '../utils/audioInventory';
 import { useAudioConfig } from '../utils/audioModeConfig';
@@ -41,6 +44,8 @@ import { ActivityStage } from './ui/ActivityStage';
 import { SlidingPanel } from './ui/SlidingPanel';
 
 interface TreasureChestViewProps {
+  activityId?: ActivityInstanceId;
+  initialDifficultyId?: string;
   onBack?: () => void;
 }
 
@@ -67,7 +72,11 @@ const ClosedChestBadge: React.FC = () => (
   </span>
 );
 
-export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) => {
+export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
+  activityId,
+  initialDifficultyId,
+  onBack,
+}) => {
   const {
     activeCurriculum,
     activeLanguage,
@@ -80,9 +89,37 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
   const { progress, awardStars, incrementGamesPlayed } = useProgress();
   const audioConfig = useAudioConfig();
 
-  const config = useMemo(
-    () => resolveTreasureChestConfig(activeCurriculum, activeResources),
-    [activeCurriculum, activeResources]
+  const instanceResolution = useMemo(
+    () =>
+      activityId
+        ? resolveToolInstanceConfig(activeCurriculum, activityId, {
+            resources: activeResources,
+            expectedToolId: 'pair-matching',
+            expectedMode: 'drag-and-drop',
+          })
+        : null,
+    [activeCurriculum, activeResources, activityId]
+  );
+
+  const isInstanceUnavailable =
+    Boolean(activityId) &&
+    (!instanceResolution || !instanceResolution.ok || !instanceResolution.config.enabled);
+
+  const config: ResolvedTreasureChestConfig = useMemo(() => {
+    if (instanceResolution?.ok) {
+      return instanceResolution.config as ResolvedTreasureChestConfig;
+    }
+    return resolveTreasureChestConfig(activeCurriculum, activeResources);
+  }, [instanceResolution, activeCurriculum, activeResources]);
+
+  const resolvedInitialDiffId = useMemo(
+    () =>
+      resolveActiveDifficultyById(
+        config.difficulties,
+        initialDifficultyId ?? config.defaultDifficultyId,
+        config.defaultDifficultyId
+      ).difficulty.id,
+    [config.difficulties, config.defaultDifficultyId, initialDifficultyId]
   );
 
   const rewardRange = useMemo(
@@ -90,7 +127,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
     [config.rewardStarsMin, config.rewardStarsMax]
   );
 
-  const [difficultyId, setDifficultyId] = useState<string>(config.defaultDifficultyId);
+  const [difficultyId, setDifficultyId] = useState<string>(resolvedInitialDiffId);
   const [isPreparingRound, setIsPreparingRound] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
 
@@ -104,10 +141,10 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
   const enrichmentContext = useMemo(
     () =>
       buildCurriculumEnrichmentContext(activeCurriculum, {
-        activityId: 'treasure-chest',
+        activityId: config.activityId,
         difficultyId: activeDifficulty.id,
       }),
-    [activeCurriculum, activeDifficulty.id]
+    [activeCurriculum, activeDifficulty.id, config.activityId]
   );
 
   const resolveAllowedEntries = useCallback(() => {
@@ -118,7 +155,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
   const [round, setRound] = useState<TreasureRoundState>(() => {
     const initialDiff = resolveActiveDifficultyById(
       config.difficulties,
-      config.defaultDifficultyId,
+      resolvedInitialDiffId,
       config.defaultDifficultyId
     ).difficulty;
     const initialAllowed = resolveCurriculumStaticWordEntries(
@@ -169,6 +206,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
 
   const startNewRound = useCallback(
     async (nextDiffId: string, activeManifest: AudioManifest | null) => {
+      if (isInstanceUnavailable) return;
       roundAbortRef.current?.abort();
       const controller = new AbortController();
       roundAbortRef.current = controller;
@@ -285,6 +323,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
       config.difficulties,
       config.usesDynamicEnrichment,
       enrichmentContext,
+      isInstanceUnavailable,
       resolveAllowedEntries,
       rewardRange,
     ]
@@ -294,13 +333,30 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
   useEffect(() => {
     if (prevConfigSignatureRef.current === config.configSignature) return;
     prevConfigSignatureRef.current = config.configSignature;
-    setDifficultyId(config.defaultDifficultyId);
-    void startNewRound(config.defaultDifficultyId, mergedManifest);
-  }, [config.configSignature, config.defaultDifficultyId, mergedManifest, startNewRound]);
+    setDifficultyId(resolvedInitialDiffId);
+    if (!isInstanceUnavailable) {
+      void startNewRound(resolvedInitialDiffId, mergedManifest);
+    }
+  }, [
+    config.configSignature,
+    isInstanceUnavailable,
+    mergedManifest,
+    resolvedInitialDiffId,
+    startNewRound,
+  ]);
+
+  // Synchronize difficulty if initialDifficultyId prop updates
+  useEffect(() => {
+    if (!initialDifficultyId || isInstanceUnavailable) return;
+    setDifficultyId(resolvedInitialDiffId);
+    void startNewRound(resolvedInitialDiffId, mergedManifest);
+  }, [initialDifficultyId, isInstanceUnavailable, mergedManifest, resolvedInitialDiffId, startNewRound]);
 
   // Once merged audio manifest finishes loading, synchronize the initial round with verified entries
   useEffect(() => {
-    if (!mergedManifest || hydratedManifestRef.current === mergedManifest) return;
+    if (isInstanceUnavailable || !mergedManifest || hydratedManifestRef.current === mergedManifest) {
+      return;
+    }
     hydratedManifestRef.current = mergedManifest;
     if (audioConfig.mode === 'gemini-live') {
       void startNewRound(activeDifficulty.id, mergedManifest);
@@ -328,6 +384,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
     activeDifficulty.id,
     activeDifficulty.pairsCount,
     audioConfig.mode,
+    isInstanceUnavailable,
     mergedManifest,
     resolveAllowedEntries,
     rewardRange,
@@ -535,10 +592,37 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({ onBack }) 
       ? 'grid-cols-2 sm:grid-cols-3'
       : 'grid-cols-2 sm:grid-cols-4';
 
+  if (isInstanceUnavailable) {
+    const errorMessage =
+      instanceResolution && !instanceResolution.ok
+        ? instanceResolution.message
+        : `L'instance « ${activityId} » est désactivée ou indisponible dans ce programme.`;
+    return (
+      <ActivityStage
+        title="Activité indisponible"
+        subtitle={errorMessage}
+        onBack={onBack}
+        backLabel="Jeux"
+      >
+        <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
+          <p className="text-base sm:text-lg font-bold text-[#0F172A]">
+            Ce jeu d’association n’est pas disponible actuellement.
+          </p>
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{errorMessage}</p>
+        </div>
+      </ActivityStage>
+    );
+  }
+
+  const baseSubtitle = `Score : ${round.score} ★ · ${round.solvedCount} / ${round.totalCount} trésors`;
+  const stageSubtitle = config.descriptionFr
+    ? `${config.descriptionFr} · ${baseSubtitle}`
+    : baseSubtitle;
+
   return (
     <ActivityStage
       title={config.labelFr}
-      subtitle={`Score : ${round.score} ★ · ${round.solvedCount} / ${round.totalCount} trésors`}
+      subtitle={stageSubtitle}
       onBack={onBack}
       actions={
         <div className="flex items-center gap-1.5 sm:gap-2">

@@ -15,13 +15,14 @@ import { useCurriculum } from '../../curriculum/CurriculumContext';
 import {
   buildCurriculumEnrichmentContext,
   resolveLetterHuntConfig,
+  resolveToolInstanceConfig,
   type ResolvedLetterHuntConfig,
 } from '../../curriculum/activityConfig';
 import type { CurriculumResourceBundle } from '../../curriculum/curriculumResourceLoader';
 import { AudioManifest } from '../../utils/audioInventory';
 import { useAudioConfig } from '../../utils/audioModeConfig';
 import { AlifWordEntry } from '../../utils/alifWordBank';
-import type { LanguageCapabilities } from '../../curriculum/types';
+import type { ActivityInstanceId, LanguageCapabilities } from '../../curriculum/types';
 import { requestLetterEnrichment } from '../../utils/dynamicEnrichmentService';
 import {
   fetchNextPedagogicalWord,
@@ -61,6 +62,7 @@ interface RoundQuestion {
 }
 
 interface LetterHuntGameProps {
+  activityId?: ActivityInstanceId;
   initialChapter?: number | 'all';
   onBack: () => void;
 }
@@ -452,7 +454,7 @@ function buildQuestions(
       config.preferConfusableDistractors
     );
     const hintWord = pickInitialLocalWordForLetter({
-      scope: `letter-hunt-hint:${target.id}`,
+      scope: `${config.activityId}:hint:${target.id}`,
       letter: target,
       manifest,
       purpose: 'vocabulary',
@@ -485,6 +487,7 @@ function buildQuestions(
 }
 
 export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
+  activityId,
   initialChapter = 1,
   onBack,
 }) => {
@@ -502,16 +505,34 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   const { normalizeSearchKey } = linguisticAdapter;
   const audioConfig = useAudioConfig();
 
-  const config = useMemo(
-    () => resolveLetterHuntConfig(activeCurriculum),
-    [activeCurriculum]
+  const instanceResolution = useMemo(
+    () =>
+      activityId
+        ? resolveToolInstanceConfig(activeCurriculum, activityId, {
+            resources: activeResources,
+            expectedToolId: 'qcm-recognition',
+          })
+        : null,
+    [activeCurriculum, activeResources, activityId]
   );
+
+  const isInstanceUnavailable =
+    Boolean(activityId) &&
+    (!instanceResolution || !instanceResolution.ok || !instanceResolution.config.enabled);
+
+  const config: ResolvedLetterHuntConfig = useMemo(() => {
+    if (instanceResolution?.ok) {
+      return instanceResolution.config as ResolvedLetterHuntConfig;
+    }
+    return resolveLetterHuntConfig(activeCurriculum);
+  }, [instanceResolution, activeCurriculum]);
+
   const enrichmentContext = useMemo(
     () =>
       buildCurriculumEnrichmentContext(activeCurriculum, {
-        activityId: 'letter-hunt',
+        activityId: config.activityId,
       }),
-    [activeCurriculum]
+    [activeCurriculum, config.activityId]
   );
   const effectiveAudioMode =
     config.usesDynamicEnrichment || config.consumesDynamicCache
@@ -673,6 +694,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
 
   useEffect(() => {
     if (
+      !isInstanceUnavailable &&
       effectiveAudioMode === 'gemini-live' &&
       config.usesDynamicEnrichment &&
       currentQuestion?.target
@@ -682,6 +704,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       });
     }
   }, [
+    isInstanceUnavailable,
     effectiveAudioMode,
     config.usesDynamicEnrichment,
     currentQuestion?.target,
@@ -710,7 +733,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
 
     try {
       const { word } = await fetchNextPedagogicalWord({
-        scope: `letter-hunt:${targetLetterAtRequest.id}`,
+        scope: `${config.activityId}:${targetLetterAtRequest.id}`,
         letter: targetLetterAtRequest,
         manifest: mergedManifest,
         currentArabicWord: currentQuestion.spokenText,
@@ -759,6 +782,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
     }
   }, [
     activeResources,
+    config.activityId,
     config.allowedLetterIds,
     config.choicesCount,
     config.consumesDynamicCache,
@@ -857,14 +881,40 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       ? 'grid-cols-2 md:grid-cols-4'
       : 'grid-cols-2 md:grid-cols-3';
 
+  if (isInstanceUnavailable) {
+    const errorMessage =
+      instanceResolution && !instanceResolution.ok
+        ? instanceResolution.message
+        : `L'instance « ${activityId} » est désactivée ou indisponible dans ce programme.`;
+    return (
+      <ActivityStage
+        title="Activité indisponible"
+        subtitle={errorMessage}
+        onBack={onBack}
+        backLabel="Jeux"
+      >
+        <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
+          <p className="text-base sm:text-lg font-bold text-[#0F172A]">
+            Ce quiz de reconnaissance n’est pas disponible actuellement.
+          </p>
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{errorMessage}</p>
+        </div>
+      </ActivityStage>
+    );
+  }
+
+  const baseSubtitle =
+    phase === 'PLAYING'
+      ? `${chapterLabel} · Manche ${roundIdx + 1}/${totalRounds}`
+      : chapterLabel;
+  const stageSubtitle = config.descriptionFr
+    ? `${config.descriptionFr} · ${baseSubtitle}`
+    : baseSubtitle;
+
   return (
     <ActivityStage
       title={config.labelFr}
-      subtitle={
-        phase === 'PLAYING'
-          ? `${chapterLabel} · Manche ${roundIdx + 1}/${totalRounds}`
-          : chapterLabel
-      }
+      subtitle={stageSubtitle}
       onBack={onBack}
       backLabel="Jeux"
       actions={

@@ -34,24 +34,72 @@ const STORE_SVGS = 'svgs';
 const STORE_AUDIOS = 'audios';
 
 const INSTALLATION_ID_KEY = 'alif_installation_id_v1';
+export const MAX_BYTES_STORAGE_KEY = 'alif_dynamic_cache_max_bytes_v1';
+export const DEFAULT_DYNAMIC_CACHE_MAX_BYTES = 100 * 1024 * 1024; // 100 Mo par défaut
+
+export interface DynamicCacheCapacityPreset {
+  readonly label: string;
+  readonly bytes: number;
+}
+
+export const DYNAMIC_CACHE_CAPACITY_PRESETS: readonly DynamicCacheCapacityPreset[] = [
+  { label: '50 Mo', bytes: 50 * 1024 * 1024 },
+  { label: '100 Mo', bytes: 100 * 1024 * 1024 },
+  { label: '250 Mo', bytes: 250 * 1024 * 1024 },
+  { label: '500 Mo', bytes: 500 * 1024 * 1024 },
+  { label: '1 Go', bytes: 1024 * 1024 * 1024 },
+];
 
 export interface DynamicCacheConfig {
   maxTotalBytes: number;
-  maxWords: number;
-  maxSvgs: number;
-  maxAudios: number;
   maxMemoryObjectUrls: number;
 }
 
+export interface BrowserStorageEstimate {
+  supported: boolean;
+  usageBytes: number | null;
+  quotaBytes: number | null;
+}
+
+export interface DynamicCacheTestHooks {
+  onBeforePut?: (storeName: string, recordId: string) => void;
+}
+
+function readPersistedMaxTotalBytes(): number {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return DEFAULT_DYNAMIC_CACHE_MAX_BYTES;
+  }
+  try {
+    const raw = window.localStorage.getItem(MAX_BYTES_STORAGE_KEY);
+    if (!raw) return DEFAULT_DYNAMIC_CACHE_MAX_BYTES;
+    const parsed = Number(raw);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      return DEFAULT_DYNAMIC_CACHE_MAX_BYTES;
+    }
+    return Math.round(parsed);
+  } catch {
+    return DEFAULT_DYNAMIC_CACHE_MAX_BYTES;
+  }
+}
+
+function writePersistedMaxTotalBytes(bytes: number): void {
+  if (typeof window === 'undefined' || !window.localStorage) return;
+  try {
+    window.localStorage.setItem(MAX_BYTES_STORAGE_KEY, String(Math.round(bytes)));
+  } catch {
+    // Ignore storage write errors
+  }
+}
+
 const DEFAULT_CACHE_CONFIG: DynamicCacheConfig = {
-  maxTotalBytes: 12 * 1024 * 1024, // 12 MB persistent storage ceiling (safe on Fire 7 Kids)
-  maxWords: 120,
-  maxSvgs: 120,
-  maxAudios: 80,
+  maxTotalBytes: DEFAULT_DYNAMIC_CACHE_MAX_BYTES,
   maxMemoryObjectUrls: 24, // Strict RAM ceiling for active audio Blob ObjectURLs
 };
 
-let cacheConfig: DynamicCacheConfig = { ...DEFAULT_CACHE_CONFIG };
+let cacheConfig: DynamicCacheConfig = {
+  ...DEFAULT_CACHE_CONFIG,
+  maxTotalBytes: readPersistedMaxTotalBytes(),
+};
 
 export interface DynamicWordRecord {
   id: string; // Stable ID: word:<letterId>:<normalizedArabic>
@@ -89,6 +137,8 @@ export interface DynamicAudioRecord {
 
 export interface DynamicCacheLimitState {
   limitReached: boolean;
+  configuredLimitReached: boolean;
+  physicalQuotaReached: boolean;
   reason: string | null;
   totalBytes: number;
   maxTotalBytes: number;
@@ -106,6 +156,8 @@ export interface DynamicCacheStats {
   persistentBackend: 'indexeddb' | 'memory';
   storagePersisted: boolean | null;
   limitReached: boolean;
+  configuredLimitReached: boolean;
+  physicalQuotaReached: boolean;
   limitReason: string | null;
 }
 
@@ -173,15 +225,38 @@ let lastObservedAudioMode: AudioMode = getAudioMode();
 
 let cacheLimitState: DynamicCacheLimitState = {
   limitReached: false,
+  configuredLimitReached: false,
+  physicalQuotaReached: false,
   reason: null,
   totalBytes: 0,
-  maxTotalBytes: DEFAULT_CACHE_CONFIG.maxTotalBytes,
+  maxTotalBytes: cacheConfig.maxTotalBytes,
   wordCount: 0,
   svgCount: 0,
   audioCount: 0,
 };
 let blockedAtMaxTotalBytes: number | null = null;
 let blockedLimitReason: string | null = null;
+let physicalQuotaReached = false;
+let cacheTestHooks: DynamicCacheTestHooks | null = null;
+
+export function setDynamicCacheTestHooks(hooks: DynamicCacheTestHooks | null): void {
+  cacheTestHooks = hooks;
+}
+
+export function isQuotaExceededError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const e = err as { name?: string; code?: number; message?: string };
+  if (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED') {
+    return true;
+  }
+  if (e.code === 22 || e.code === 1014) {
+    return true;
+  }
+  if (typeof e.message === 'string' && /quota/i.test(e.message)) {
+    return true;
+  }
+  return false;
+}
 
 function emitCacheChange(): void {
   for (const listener of statsListeners) {
@@ -204,11 +279,18 @@ export function getDynamicCacheConfig(): DynamicCacheConfig {
   return { ...cacheConfig };
 }
 
+export function getDynamicCacheMaxBytes(): number {
+  return cacheConfig.maxTotalBytes;
+}
+
 export function configureDynamicCache(partial: Partial<DynamicCacheConfig>): void {
   cacheConfig = {
     ...cacheConfig,
     ...partial,
   };
+  if (!Number.isFinite(cacheConfig.maxTotalBytes) || cacheConfig.maxTotalBytes <= 0) {
+    cacheConfig.maxTotalBytes = DEFAULT_DYNAMIC_CACHE_MAX_BYTES;
+  }
   if (
     blockedAtMaxTotalBytes !== null &&
     cacheConfig.maxTotalBytes > blockedAtMaxTotalBytes
@@ -216,12 +298,70 @@ export function configureDynamicCache(partial: Partial<DynamicCacheConfig>): voi
     blockedAtMaxTotalBytes = null;
     blockedLimitReason = null;
   }
+  const configuredLimitReached =
+    cacheLimitState.totalBytes >= cacheConfig.maxTotalBytes ||
+    (blockedAtMaxTotalBytes !== null &&
+      cacheConfig.maxTotalBytes <= blockedAtMaxTotalBytes &&
+      cacheLimitState.totalBytes > 0);
+  const limitReached = physicalQuotaReached || configuredLimitReached;
+  const reason = physicalQuotaReached
+    ? 'Capacité physique du navigateur ou de l’appareil insuffisante'
+    : configuredLimitReached
+    ? blockedLimitReason || 'Capacité maximale configurée atteinte'
+    : null;
   cacheLimitState = {
     ...cacheLimitState,
-    limitReached: blockedAtMaxTotalBytes !== null ? cacheLimitState.limitReached : false,
-    reason: blockedAtMaxTotalBytes !== null ? cacheLimitState.reason : null,
+    limitReached,
+    configuredLimitReached,
+    physicalQuotaReached,
+    reason,
     maxTotalBytes: cacheConfig.maxTotalBytes,
   };
+  emitCacheChange();
+}
+
+export async function setDynamicCacheMaxBytes(nextBytes: number): Promise<DynamicCacheLimitState> {
+  if (!Number.isFinite(nextBytes) || nextBytes <= 0) {
+    return getDynamicCacheLimitState();
+  }
+  const normalizedBytes = Math.round(nextBytes);
+  writePersistedMaxTotalBytes(normalizedBytes);
+  const previousMax = cacheConfig.maxTotalBytes;
+  cacheConfig = {
+    ...cacheConfig,
+    maxTotalBytes: normalizedBytes,
+  };
+  if (
+    normalizedBytes > previousMax ||
+    (blockedAtMaxTotalBytes !== null && normalizedBytes > blockedAtMaxTotalBytes)
+  ) {
+    blockedAtMaxTotalBytes = null;
+    blockedLimitReason = null;
+  }
+  const db = await openCacheDb();
+  const state = await refreshDynamicCacheLimitState(db);
+  emitCacheChange();
+  return state;
+}
+
+export async function estimateBrowserStorageCapacity(): Promise<BrowserStorageEstimate> {
+  if (
+    typeof navigator === 'undefined' ||
+    !navigator.storage ||
+    typeof navigator.storage.estimate !== 'function'
+  ) {
+    return { supported: false, usageBytes: null, quotaBytes: null };
+  }
+  try {
+    const est = await navigator.storage.estimate();
+    return {
+      supported: true,
+      usageBytes: typeof est.usage === 'number' && Number.isFinite(est.usage) ? est.usage : null,
+      quotaBytes: typeof est.quota === 'number' && Number.isFinite(est.quota) ? est.quota : null,
+    };
+  } catch {
+    return { supported: false, usageBytes: null, quotaBytes: null };
+  }
 }
 
 export function getDynamicCacheLimitState(): DynamicCacheLimitState {
@@ -583,7 +723,8 @@ function idbPut<T>(db: IDBDatabase, storeName: string, value: T): Promise<void> 
     const tx = db.transaction(storeName, 'readwrite');
     tx.objectStore(storeName).put(value);
     tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
+    tx.onerror = () => reject(tx.error || new Error('IndexedDB write failed'));
+    tx.onabort = () => reject(tx.error || new Error('IndexedDB write aborted'));
   });
 }
 
@@ -737,10 +878,19 @@ export async function putCachedDynamicWord(params: {
     return null;
   }
 
-  if (db) {
-    await idbPut(db, STORE_WORDS, record);
-  } else {
-    memoryWords.set(record.id, record);
+  try {
+    cacheTestHooks?.onBeforePut?.(STORE_WORDS, record.id);
+    if (db) {
+      await idbPut(db, STORE_WORDS, record);
+    } else {
+      memoryWords.set(record.id, record);
+    }
+  } catch (err) {
+    if (isQuotaExceededError(err)) {
+      await handlePhysicalQuotaExceeded(db, STORE_WORDS, record.byteLength);
+      return null;
+    }
+    throw err;
   }
   await refreshDynamicCacheLimitState(db);
   emitCacheChange();
@@ -817,10 +967,19 @@ export async function putCachedDynamicSvg(params: {
     return null;
   }
 
-  if (db) {
-    await idbPut(db, STORE_SVGS, record);
-  } else {
-    memorySvgs.set(id, record);
+  try {
+    cacheTestHooks?.onBeforePut?.(STORE_SVGS, id);
+    if (db) {
+      await idbPut(db, STORE_SVGS, record);
+    } else {
+      memorySvgs.set(id, record);
+    }
+  } catch (err) {
+    if (isQuotaExceededError(err)) {
+      await handlePhysicalQuotaExceeded(db, STORE_SVGS, record.byteLength);
+      return null;
+    }
+    throw err;
   }
   await refreshDynamicCacheLimitState(db);
   emitCacheChange();
@@ -914,10 +1073,19 @@ export async function putCachedDynamicAudio(params: {
     return null;
   }
 
-  if (db) {
-    await idbPut(db, STORE_AUDIOS, record);
-  } else {
-    memoryAudios.set(id, record);
+  try {
+    cacheTestHooks?.onBeforePut?.(STORE_AUDIOS, id);
+    if (db) {
+      await idbPut(db, STORE_AUDIOS, record);
+    } else {
+      memoryAudios.set(id, record);
+    }
+  } catch (err) {
+    if (isQuotaExceededError(err)) {
+      await handlePhysicalQuotaExceeded(db, STORE_AUDIOS, record.byteLength);
+      return null;
+    }
+    throw err;
   }
 
   // Refresh ObjectURL if it existed for this ID
@@ -959,6 +1127,30 @@ async function readAllStoreCountsAndBytes(db: IDBDatabase | null): Promise<{
   return { words, svgs, audios, totalBytes };
 }
 
+async function handlePhysicalQuotaExceeded(
+  db: IDBDatabase | null,
+  storeName: typeof STORE_WORDS | typeof STORE_SVGS | typeof STORE_AUDIOS,
+  incomingBytes: number
+): Promise<void> {
+  physicalQuotaReached = true;
+  const state = await refreshDynamicCacheLimitState(db);
+  logFirebaseDiag(
+    'cache-limit',
+    'warn',
+    'Quota physique navigateur atteint (QuotaExceededError) — enrichissement suspendu sans suppression',
+    {
+      store: storeName,
+      totalBytes: state.totalBytes,
+      incomingBytes,
+      maxTotalBytes: state.maxTotalBytes,
+      wordCount: state.wordCount,
+      svgCount: state.svgCount,
+      audioCount: state.audioCount,
+    }
+  );
+  emitCacheChange();
+}
+
 async function checkStorageLimitBeforeWrite(
   db: IDBDatabase | null,
   storeName: typeof STORE_WORDS | typeof STORE_SVGS | typeof STORE_AUDIOS,
@@ -966,6 +1158,12 @@ async function checkStorageLimitBeforeWrite(
   incomingBytes: number
 ): Promise<boolean> {
   const { words, svgs, audios, totalBytes } = await readAllStoreCountsAndBytes(db);
+
+  if (physicalQuotaReached) {
+    await refreshDynamicCacheLimitState(db);
+    emitCacheChange();
+    return false;
+  }
 
   const existing =
     storeName === STORE_WORDS
@@ -976,22 +1174,14 @@ async function checkStorageLimitBeforeWrite(
 
   const projectedBytes = totalBytes - (existing?.byteLength ?? 0) + incomingBytes;
 
-  let limitReason: string | null = null;
   if (projectedBytes > cacheConfig.maxTotalBytes) {
-    limitReason = 'Taille maximale du cache dynamique atteinte';
-  } else if (!existing && storeName === STORE_WORDS && words.length >= cacheConfig.maxWords) {
-    limitReason = `Limite de ${cacheConfig.maxWords} mots dynamiques atteinte`;
-  } else if (!existing && storeName === STORE_SVGS && svgs.length >= cacheConfig.maxSvgs) {
-    limitReason = `Limite de ${cacheConfig.maxSvgs} SVG dynamiques atteinte`;
-  } else if (!existing && storeName === STORE_AUDIOS && audios.length >= cacheConfig.maxAudios) {
-    limitReason = `Limite de ${cacheConfig.maxAudios} audios Kore atteinte`;
-  }
-
-  if (limitReason) {
+    const limitReason = 'Capacité maximale configurée atteinte';
     blockedAtMaxTotalBytes = cacheConfig.maxTotalBytes;
     blockedLimitReason = limitReason;
     cacheLimitState = {
       limitReached: true,
+      configuredLimitReached: true,
+      physicalQuotaReached,
       reason: limitReason,
       totalBytes,
       maxTotalBytes: cacheConfig.maxTotalBytes,
@@ -999,16 +1189,21 @@ async function checkStorageLimitBeforeWrite(
       svgCount: svgs.length,
       audioCount: audios.length,
     };
-    logFirebaseDiag('cache-limit', 'warn', 'Limite de stockage du cache atteinte — enrichissement suspendu sans suppression silencieuse', {
-      store: storeName,
-      reason: limitReason,
-      totalBytes,
-      incomingBytes,
-      maxTotalBytes: cacheConfig.maxTotalBytes,
-      wordCount: words.length,
-      svgCount: svgs.length,
-      audioCount: audios.length,
-    });
+    logFirebaseDiag(
+      'cache-limit',
+      'warn',
+      'Capacité maximale configurée du cache dynamique atteinte — enrichissement suspendu sans suppression silencieuse',
+      {
+        store: storeName,
+        reason: limitReason,
+        totalBytes,
+        incomingBytes,
+        maxTotalBytes: cacheConfig.maxTotalBytes,
+        wordCount: words.length,
+        svgCount: svgs.length,
+        audioCount: audios.length,
+      }
+    );
     emitCacheChange();
     return false;
   }
@@ -1019,25 +1214,23 @@ async function checkStorageLimitBeforeWrite(
 async function refreshDynamicCacheLimitState(db: IDBDatabase | null): Promise<DynamicCacheLimitState> {
   const { words, svgs, audios, totalBytes } = await readAllStoreCountsAndBytes(db);
 
+  const configuredLimitReached =
+    totalBytes >= cacheConfig.maxTotalBytes ||
+    (blockedAtMaxTotalBytes !== null &&
+      cacheConfig.maxTotalBytes <= blockedAtMaxTotalBytes &&
+      totalBytes > 0);
+
   let reason: string | null = null;
-  if (totalBytes >= cacheConfig.maxTotalBytes) {
-    reason = 'Taille maximale du cache dynamique atteinte';
-  } else if (
-    words.length >= cacheConfig.maxWords &&
-    svgs.length >= cacheConfig.maxSvgs &&
-    audios.length >= cacheConfig.maxAudios
-  ) {
-    reason = 'Capacité maximale du cache dynamique atteinte';
-  } else if (
-    blockedAtMaxTotalBytes !== null &&
-    cacheConfig.maxTotalBytes <= blockedAtMaxTotalBytes &&
-    totalBytes > 0
-  ) {
-    reason = blockedLimitReason || 'Limite de stockage du cache dynamique atteinte';
+  if (physicalQuotaReached) {
+    reason = 'Capacité physique du navigateur ou de l’appareil insuffisante';
+  } else if (configuredLimitReached) {
+    reason = blockedLimitReason || 'Capacité maximale configurée atteinte';
   }
 
   cacheLimitState = {
-    limitReached: Boolean(reason),
+    limitReached: physicalQuotaReached || configuredLimitReached,
+    configuredLimitReached,
+    physicalQuotaReached,
     reason,
     totalBytes,
     maxTotalBytes: cacheConfig.maxTotalBytes,
@@ -1341,6 +1534,8 @@ export async function getDynamicCacheStats(): Promise<DynamicCacheStats> {
     persistentBackend: db && usingIndexedDb ? 'indexeddb' : 'memory',
     storagePersisted,
     limitReached: limitState.limitReached,
+    configuredLimitReached: limitState.configuredLimitReached,
+    physicalQuotaReached: limitState.physicalQuotaReached,
     limitReason: limitState.reason,
   };
 }
@@ -1428,8 +1623,11 @@ export async function clearDynamicCache(options?: {
 
   blockedAtMaxTotalBytes = null;
   blockedLimitReason = null;
+  physicalQuotaReached = false;
   cacheLimitState = {
     limitReached: false,
+    configuredLimitReached: false,
+    physicalQuotaReached: false,
     reason: null,
     totalBytes: 0,
     maxTotalBytes: cacheConfig.maxTotalBytes,

@@ -21,7 +21,10 @@ import {
   buildCurriculumEnrichmentContext,
   getCurriculumCompleteSlateItemsForLetter,
   resolveDrawMissingLetterConfig,
+  resolveToolInstanceConfig,
+  type ResolvedDrawMissingLetterConfig,
 } from '../../curriculum/activityConfig';
+import type { ActivityInstanceId } from '../../curriculum/types';
 import { AudioMode, useAudioConfig } from '../../utils/audioModeConfig';
 import {
   AlifWordEntry,
@@ -50,6 +53,7 @@ import { LetterPickerGrid } from '../ui/LetterPickerGrid';
 type DrawerTab = 'mission' | 'letters';
 
 interface DrawMissingLetterGameProps {
+  activityId?: ActivityInstanceId;
   onBack: () => void;
 }
 
@@ -59,7 +63,10 @@ const INK_COLORS = [
   { id: 'emerald', label: 'Émeraude', hex: '#059669' },
 ];
 
-export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ onBack }) => {
+export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
+  activityId,
+  onBack,
+}) => {
   const { progress, awardStars, markLetterMastered, incrementGamesPlayed } = useProgress();
   const {
     activeCurriculum,
@@ -74,17 +81,38 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
   const { normalizeSearchKey, buildMissingUnitGap } = linguisticAdapter;
   const audioConfig = useAudioConfig();
 
-  const config = useMemo(
-    () => resolveDrawMissingLetterConfig(activeCurriculum, activeResources),
-    [activeCurriculum, activeResources]
+  const instanceResolution = useMemo(
+    () =>
+      activityId
+        ? resolveToolInstanceConfig(activeCurriculum, activityId, {
+            resources: activeResources,
+            expectedToolId: 'writing-slate',
+            expectedMode: 'word-gap-trace',
+          })
+        : null,
+    [activeCurriculum, activeResources, activityId]
   );
+
+  const isInstanceUnavailable =
+    Boolean(activityId) &&
+    (!instanceResolution || !instanceResolution.ok || !instanceResolution.config.enabled);
+
+  const config: ResolvedDrawMissingLetterConfig = useMemo(() => {
+    if (instanceResolution?.ok) {
+      return instanceResolution.config as ResolvedDrawMissingLetterConfig;
+    }
+    return resolveDrawMissingLetterConfig(activeCurriculum, activeResources);
+  }, [instanceResolution, activeCurriculum, activeResources]);
+
   const enrichmentContext = useMemo(
     () =>
       buildCurriculumEnrichmentContext(activeCurriculum, {
-        activityId: 'draw-missing-letter',
+        activityId: config.activityId,
       }),
-    [activeCurriculum]
+    [activeCurriculum, config.activityId]
   );
+  const scopePrefix =
+    config.activityId === 'draw-missing-letter' ? 'slate' : `${config.activityId}:slate`;
   const letters = config.letters;
   const effectiveAudioMode: AudioMode =
     config.usesDynamicEnrichment || config.consumesDynamicCache
@@ -130,14 +158,14 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
         return pool[Math.floor(Math.random() * pool.length)];
       }
       return pickInitialLocalWordForLetter({
-        scope: `slate:${letter.id}`,
+        scope: `${scopePrefix}:${letter.id}`,
         letter,
         manifest: mergedManifest,
         purpose: 'slate',
         staticPoolOverride: activeResources.getCompleteStaticWordsForLetter(letter),
       });
     },
-    [activeResources, mergedManifest, resolveCurriculumSlateBaseline]
+    [activeResources, mergedManifest, resolveCurriculumSlateBaseline, scopePrefix]
   );
 
   const [currentWord, setCurrentWord] = useState<AlifWordEntry>(() =>
@@ -327,12 +355,17 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
   // Trigger non-blocking background enrichment for ONLY the active letter when online.
   // Background arrivals enrich the cache ONLY without mutating displayed content or slate strokes.
   useEffect(() => {
-    if (effectiveAudioMode === 'gemini-live' && config.usesDynamicEnrichment) {
+    if (
+      !isInstanceUnavailable &&
+      effectiveAudioMode === 'gemini-live' &&
+      config.usesDynamicEnrichment
+    ) {
       requestLetterEnrichment(activeLetter, mergedManifest, {
         curriculumContext: enrichmentContext,
       });
     }
   }, [
+    isInstanceUnavailable,
     effectiveAudioMode,
     config.usesDynamicEnrichment,
     activeLetter,
@@ -425,7 +458,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
 
     try {
       const { word } = await fetchNextPedagogicalWord({
-        scope: `slate:${activeLetter.id}`,
+        scope: `${scopePrefix}:${activeLetter.id}`,
         letter: activeLetter,
         manifest: mergedManifest,
         currentArabicWord: currentWord.arabicWord,
@@ -639,10 +672,37 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({ on
   const percentDone =
     allTargets.length > 0 ? Math.min(100, Math.round((hitCount / allTargets.length) * 100)) : 0;
 
+  if (isInstanceUnavailable) {
+    const errorMessage =
+      instanceResolution && !instanceResolution.ok
+        ? instanceResolution.message
+        : `L'instance « ${activityId} » est désactivée ou indisponible dans ce programme.`;
+    return (
+      <ActivityStage
+        title="Activité indisponible"
+        subtitle={errorMessage}
+        onBack={onBack}
+        backLabel="Jeux"
+      >
+        <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
+          <p className="text-base sm:text-lg font-bold text-[#0F172A]">
+            Cette ardoise à compléter n’est pas disponible actuellement.
+          </p>
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{errorMessage}</p>
+        </div>
+      </ActivityStage>
+    );
+  }
+
+  const baseSubtitle = `${activeLetter.nameFr} (${selectedIndex + 1}/${letters.length}) · Réussis : ${wordsSolvedCount}`;
+  const stageSubtitle = config.descriptionFr
+    ? `${config.descriptionFr} · ${baseSubtitle}`
+    : baseSubtitle;
+
   return (
     <ActivityStage
       title={config.labelFr}
-      subtitle={`${activeLetter.nameFr} (${selectedIndex + 1}/${letters.length}) · Réussis : ${wordsSolvedCount}`}
+      subtitle={stageSubtitle}
       onBack={onBack}
       backLabel="Jeux"
       actions={

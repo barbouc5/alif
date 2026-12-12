@@ -4,9 +4,9 @@
  * Verifies:
  *  - Prerequisite fixes A, B, C, D (template interpolation, MiniGamesHub activeResources,
  *    baseManifest=null partial manifest safety, and audio manifest `file`/`path` dual support)
- *  - Centralized `(toolId, mode) -> UI` bindings distinguishing `multi-instance` (`number-explorer`)
- *    from `single-instance` engines (the other 8 tools)
- *  - Strict `resolveActivityLaunchTarget` rejection on missing/disabled/unmigrated instances
+ *  - Centralized `(toolId, mode) -> UI` bindings supporting `multi-instance` across all
+ *    12 `(toolId, mode)` bindings (all 9 pedagogical tools)
+ *  - Strict `resolveActivityLaunchTarget` rejection on missing/disabled/invalid instances
  *  - Multi-instance `number-explorer` POC fixture (3 instances: 0..20 / 3 choices, 20..50 / 4 choices,
  *    50..100 / 5 choices) + pure-JSON 4th instance addition without TypeScript changes
  *  - `NumbersView` strict isolation (no cross-instance `progress.numbersLevel` contamination,
@@ -409,14 +409,10 @@ test('3. Fix D: Audio manifest `file` & `path` entries both resolve across inven
 // -----------------------------------------------------------------------------
 // 2. Centralized (toolId, mode) UI binding & multi-instance capability guard
 // -----------------------------------------------------------------------------
-test('4. Centralized TOOL_UI_BINDINGS distinguishes multi-instance number-explorer from 8 single-instance tools', () => {
+test('4. Centralized TOOL_UI_BINDINGS registers all 12 (toolId, mode) bindings with multi-instance routing', () => {
   assertEqual(Object.keys(TOOL_UI_BINDINGS).length, 12, 'All 12 (toolId, mode) bindings registered');
-  assertEqual(
-    isToolMultiInstanceRoutingSupported('number-explorer', 'default'),
-    true,
-    'number-explorer supports multi-instance UI routing'
-  );
-  for (const singleTool of [
+  for (const [toolId, mode] of [
+    ['number-explorer', 'default'],
     ['lexical-explorer', 'default'],
     ['qcm-recognition', 'default'],
     ['qcm-recognition', 'syllables-and-forms'],
@@ -430,18 +426,18 @@ test('4. Centralized TOOL_UI_BINDINGS distinguishes multi-instance number-explor
     ['pronunciation-studio', 'letter'],
   ] as const) {
     assertEqual(
-      isToolMultiInstanceRoutingSupported(singleTool[0], singleTool[1]),
-      false,
-      `${singleTool[0]}:${singleTool[1]} must remain single-instance until its engine is migrated`
+      isToolMultiInstanceRoutingSupported(toolId, mode),
+      true,
+      `${toolId}:${mode} must support multi-instance UI routing`
     );
-    assert(getToolUiBinding(singleTool[0], singleTool[1]) !== null, `Binding exists for ${singleTool[0]}:${singleTool[1]}`);
+    assert(getToolUiBinding(toolId, mode) !== null, `Binding exists for ${toolId}:${mode}`);
   }
 });
 
 // -----------------------------------------------------------------------------
 // 3. Strict resolveActivityLaunchTarget rejection (no silent fallback)
 // -----------------------------------------------------------------------------
-test('5. resolveActivityLaunchTarget cleanly rejects nonexistent, disabled, and unmigrated multi-instance targets', () => {
+test('5. resolveActivityLaunchTarget resolves custom multi-instance targets and rejects nonexistent/disabled ones', () => {
   const pocJson = createThreeInstanceNumbersPocJson();
   // Disable numbers-advanced in a copy
   const disabledCopy = cloneJson(pocJson);
@@ -456,13 +452,16 @@ test('5. resolveActivityLaunchTarget cleanly rejects nonexistent, disabled, and 
   const disabled = resolveActivityLaunchTarget(curr, 'numbers-advanced');
   assert(!disabled.ok && disabled.code === 'INSTANCE_DISABLED', 'Rejects disabled activityId');
 
-  const unmigrated = resolveActivityLaunchTarget(curr, 'qcm-syllables');
+  const qcmCustom = resolveActivityLaunchTarget(curr, 'qcm-syllables');
   assert(
-    !unmigrated.ok && unmigrated.code === 'UNSUPPORTED_MULTI_INSTANCE',
-    'Rejects custom instance on single-instance engine without silent fallback'
+    qcmCustom.ok &&
+      qcmCustom.routeKind === 'game' &&
+      qcmCustom.routeTargetId === 'letter-hunt' &&
+      qcmCustom.routingSupport === 'multi-instance',
+    'Custom qcm-syllables instance resolves cleanly via multi-instance binding'
   );
 
-  // Legacy 1P/2P activityId works even on single-instance engines
+  // Legacy 1P/2P activityId works cleanly
   const v1p = validateCurriculum(raw1pCurriculum);
   assert(v1p.valid && v1p.curriculum);
   const legacyWordBuilder = resolveActivityLaunchTarget(v1p.curriculum, 'word-builder');
@@ -470,7 +469,7 @@ test('5. resolveActivityLaunchTarget cleanly rejects nonexistent, disabled, and 
     legacyWordBuilder.ok &&
       legacyWordBuilder.routeKind === 'game' &&
       legacyWordBuilder.routeTargetId === 'word-builder',
-    'Legacy single-instance activityId word-builder launches cleanly'
+    'Legacy activityId word-builder launches cleanly'
   );
 });
 

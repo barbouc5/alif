@@ -24,9 +24,14 @@ import {
 } from '../utils/audioModeConfig';
 import { clearLiveWordCache } from '../utils/alifWordBank';
 import {
+  BrowserStorageEstimate,
   clearDynamicCache,
+  DEFAULT_DYNAMIC_CACHE_MAX_BYTES,
+  DYNAMIC_CACHE_CAPACITY_PRESETS,
   DynamicCacheDetailedStats,
+  estimateBrowserStorageCapacity,
   getDynamicCacheDetailedStats,
+  setDynamicCacheMaxBytes,
   subscribeDynamicCache,
 } from '../utils/dynamicCacheService';
 import { useEnrichmentStatus } from '../utils/dynamicEnrichmentService';
@@ -56,10 +61,12 @@ const EMPTY_STATS: DynamicCacheDetailedStats = {
   pendingVisualCount: 0,
   pendingAudioCount: 0,
   totalBytes: 0,
-  maxTotalBytes: 12 * 1024 * 1024,
+  maxTotalBytes: DEFAULT_DYNAMIC_CACHE_MAX_BYTES,
   persistentBackend: 'indexeddb',
   storagePersisted: null,
   limitReached: false,
+  configuredLimitReached: false,
+  physicalQuotaReached: false,
   limitReason: null,
 };
 
@@ -67,7 +74,10 @@ function formatByteSize(bytes: number): string {
   if (bytes <= 0) return '0 Ko';
   if (bytes < 1024) return `${bytes} o`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} Ko`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
+  if (bytes < 1024 * 1024 * 1024) {
+    return `${(bytes / (1024 * 1024)).toFixed(1).replace(/\.0$/, '')} Mo`;
+  }
+  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2).replace(/\.?0+$/, '')} Go`;
 }
 
 function formatServiceStatus(status: PerServiceHealthStatus): {
@@ -98,17 +108,26 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
   const enrichmentStatus = useEnrichmentStatus();
   const [manifest, setManifest] = useState<AudioManifest | null>(null);
   const [cacheStats, setCacheStats] = useState<DynamicCacheDetailedStats>(EMPTY_STATS);
+  const [browserStorage, setBrowserStorage] = useState<BrowserStorageEstimate>({
+    supported: false,
+    usageBytes: null,
+    quotaBytes: null,
+  });
   const [fbDiag, setFbDiag] = useState<FirebaseServiceDiagnostics>(() =>
     getFirebaseServiceDiagnostics()
   );
   const [confirmingClear, setConfirmingClear] = useState(false);
   const [isClearing, setIsClearing] = useState(false);
+  const [isUpdatingCapacity, setIsUpdatingCapacity] = useState(false);
   const [clearFeedback, setClearFeedback] = useState<string | null>(null);
 
   const refreshStats = useCallback(
     (activeManifest: AudioManifest | null, modeOverride?: AudioMode) => {
       void getDynamicCacheDetailedStats(activeManifest, modeOverride ?? audioConfig.mode)
         .then((stats) => setCacheStats(stats))
+        .catch(() => {});
+      void estimateBrowserStorageCapacity()
+        .then((est) => setBrowserStorage(est))
         .catch(() => {});
       setFbDiag(getFirebaseServiceDiagnostics());
     },
@@ -180,9 +199,29 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
     }
   };
 
+  const handleSelectCapacityPreset = async (nextBytes: number) => {
+    setIsUpdatingCapacity(true);
+    setClearFeedback(null);
+    try {
+      await setDynamicCacheMaxBytes(nextBytes);
+      const fresh = await getDynamicCacheDetailedStats(manifest, audioConfig.mode);
+      setCacheStats(fresh);
+    } finally {
+      setIsUpdatingCapacity(false);
+    }
+  };
+
   const staticSummary = getStaticResourceSummary(manifest);
   const requestedModeLabel =
     audioConfig.mode === 'gemini-live' ? 'En ligne (enrichissement arrière-plan)' : 'Local (hors connexion)';
+  const isDeviceOffline =
+    typeof navigator !== 'undefined' && navigator.onLine === false;
+  const isGeminiQuotaReached =
+    fbDiag.services.geminiText.status === 'daily-quota' ||
+    fbDiag.services.geminiTtsHttps.status === 'daily-quota' ||
+    (enrichmentStatus.state === 'suspended' &&
+      !cacheStats.limitReached &&
+      /quota/i.test(enrichmentStatus.detail || ''));
 
   const statusBadge = (() => {
     if (audioConfig.mode === 'mp3') {
@@ -194,19 +233,55 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
           'Fonctionnement 100 % hors connexion sur le catalogue statique embarqué. Aucun appel Gemini effectué.',
       };
     }
+    if (isDeviceOffline || enrichmentStatus.detail === 'Appareil hors connexion') {
+      return {
+        label: 'Mode Live sans connexion',
+        tone: 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]',
+        icon: <WifiOff className="w-4 h-4 text-[#D97706] shrink-0" />,
+        detail:
+          'Appareil hors ligne : votre choix En ligne est conservé et l’app utilise le catalogue statique et le cache dynamique déjà enregistré.',
+      };
+    }
+    if (cacheStats.physicalQuotaReached) {
+      return {
+        label: 'Capacité physique du navigateur insuffisante',
+        tone: 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]',
+        icon: <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0" />,
+        detail:
+          'L’appareil ou le navigateur manque d’espace de stockage. Aucun contenu existant n’a été supprimé ; libérez de l’espace ou videz le cache.',
+      };
+    }
+    if (cacheStats.configuredLimitReached) {
+      return {
+        label: 'Capacité maximale configurée atteinte',
+        tone: 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]',
+        icon: <AlertTriangle className="w-4 h-4 text-[#D97706] shrink-0" />,
+        detail: `Le plafond configuré (${formatByteSize(cacheStats.maxTotalBytes)}) est atteint. Aucun contenu existant n’a été supprimé ; augmentez la capacité ci-dessous ou videz le cache pour reprendre.`,
+      };
+    }
+    if (isGeminiQuotaReached) {
+      return {
+        label: 'Quota Gemini atteint',
+        tone: 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]',
+        icon: <AlertTriangle className="w-4 h-4 text-[#D97706] shrink-0" />,
+        detail:
+          enrichmentStatus.detail ||
+          'Le quota gratuit Gemini est temporairement atteint. L’enrichissement reprendra automatiquement au renouvellement du quota.',
+      };
+    }
     if (enrichmentStatus.state === 'active') {
       return {
-        label: 'En ligne · enrichissement actif',
+        label: 'Cache disponible · enrichissement actif',
         tone: 'bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]',
         icon: <Loader2 className="w-4 h-4 text-[#059669] animate-spin shrink-0" />,
         detail:
           enrichmentStatus.detail ||
-          'Enrichissement silencieux de la lettre active en arrière-plan sans jamais bloquer l’enfant.',
+          'Cache dynamique prêt. Enrichissement silencieux de la lettre active en arrière-plan sans jamais bloquer l’enfant.',
       };
     }
     if (enrichmentStatus.state === 'waiting') {
       return {
-        label: 'En ligne · enrichissement en attente',
+        label: 'Cache disponible · prêt en arrière-plan',
         tone: 'bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]',
         icon: <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0" />,
         detail:
@@ -216,7 +291,7 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
     }
     if (enrichmentStatus.state === 'suspended') {
       return {
-        label: 'En ligne · enrichissement suspendu',
+        label: 'En ligne · enrichissement en pause',
         tone: 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]',
         icon: <WifiOff className="w-4 h-4 text-[#D97706] shrink-0" />,
         detail:
@@ -225,7 +300,7 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
       };
     }
     return {
-      label: 'En ligne · enrichissement indisponible',
+      label: 'En ligne · service Gemini indisponible',
       tone: 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]',
       icon: <WifiOff className="w-4 h-4 text-[#D97706] shrink-0" />,
       detail:
@@ -233,6 +308,11 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
         'Votre choix En ligne est conservé. L’application continue avec les ressources statiques et le cache local.',
     };
   })();
+
+  const usagePercent = Math.min(
+    100,
+    Math.round((cacheStats.totalBytes / Math.max(1, cacheStats.maxTotalBytes)) * 100)
+  );
 
   const hasDynamicItems =
     cacheStats.wordCount > 0 || cacheStats.svgCount > 0 || cacheStats.audioCount > 0;
@@ -385,16 +465,89 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
           aria-labelledby="dynamic-cache-heading"
           className="rounded-2xl bg-white border border-[#E2E8F0] p-4 space-y-3"
         >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Database className="w-4 h-4 text-[#0284C7] shrink-0" />
-              <h3 id="dynamic-cache-heading" className="text-xs font-extrabold text-[#0F172A]">
-                Catalogues &amp; cache dynamique
-              </h3>
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Database className="w-4 h-4 text-[#0284C7] shrink-0" />
+                <h3 id="dynamic-cache-heading" className="text-xs font-extrabold text-[#0F172A]">
+                  Catalogues &amp; cache dynamique
+                </h3>
+              </div>
+              <span className="text-[11px] font-bold text-[#0F172A] tabular-nums">
+                {formatByteSize(cacheStats.totalBytes)} / {formatByteSize(cacheStats.maxTotalBytes)}
+              </span>
             </div>
-            <span className="text-[11px] font-bold text-[#64748B] tabular-nums">
-              {formatByteSize(cacheStats.totalBytes)} / {formatByteSize(cacheStats.maxTotalBytes)}
-            </span>
+
+            <div
+              className="h-2 w-full rounded-full bg-[#E2E8F0] overflow-hidden"
+              role="progressbar"
+              aria-label="Occupation du cache dynamique"
+              aria-valuemin={0}
+              aria-valuemax={cacheStats.maxTotalBytes}
+              aria-valuenow={Math.min(cacheStats.totalBytes, cacheStats.maxTotalBytes)}
+            >
+              <div
+                className={`h-full transition-all duration-300 ${
+                  cacheStats.physicalQuotaReached
+                    ? 'bg-[#DC2626]'
+                    : cacheStats.configuredLimitReached
+                    ? 'bg-[#D97706]'
+                    : 'bg-[#0284C7]'
+                }`}
+                style={{ width: `${usagePercent}%` }}
+              />
+            </div>
+
+            {browserStorage.supported && browserStorage.quotaBytes !== null && (
+              <p className="text-[10px] text-[#64748B] tabular-nums">
+                Estimation navigateur (origine complète) :{' '}
+                <strong>{formatByteSize(browserStorage.usageBytes ?? 0)}</strong> utilisés /{' '}
+                <strong>{formatByteSize(browserStorage.quotaBytes)}</strong> disponibles
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold text-[#475569]">
+                Capacité maximale du cache dynamique
+              </span>
+              <span className="text-[11px] font-semibold text-[#0284C7] tabular-nums">
+                Plafond : {formatByteSize(cacheStats.maxTotalBytes)}
+              </span>
+            </div>
+            <div
+              role="radiogroup"
+              aria-label="Capacité maximale du cache dynamique"
+              className="grid grid-cols-3 sm:grid-cols-5 gap-1.5"
+            >
+              {DYNAMIC_CACHE_CAPACITY_PRESETS.map((preset) => {
+                const isSelected = cacheStats.maxTotalBytes === preset.bytes;
+                return (
+                  <button
+                    key={preset.bytes}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    disabled={isUpdatingCapacity}
+                    onClick={() => void handleSelectCapacityPreset(preset.bytes)}
+                    className={`min-h-[44px] px-2 rounded-xl border text-xs font-extrabold tabular-nums transition-colors ${
+                      isSelected
+                        ? 'border-[#0284C7] bg-[#E0F2FE] text-[#0369A1]'
+                        : 'border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#334155]'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+            {cacheStats.totalBytes > cacheStats.maxTotalBytes && (
+              <p className="text-[10px] text-[#92400E] leading-relaxed">
+                Les données déjà enregistrées ({formatByteSize(cacheStats.totalBytes)}) sont conservées
+                sans suppression ; l’enrichissement reste en pause tant que l’usage dépasse ce plafond.
+              </p>
+            )}
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -479,16 +632,31 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
             </div>
           )}
 
-          {cacheStats.limitReached && (
+          {cacheStats.physicalQuotaReached && (
+            <div
+              role="status"
+              className="rounded-xl bg-[#FEF2F2] border border-[#FECACA] px-3 py-2 text-[11px] text-[#991B1B] leading-relaxed flex items-start gap-2"
+            >
+              <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
+              <span>
+                <strong>Capacité physique du navigateur insuffisante :</strong> l’appareil n’a plus
+                assez de stockage disponible pour enregistrer de nouveaux contenus. Aucun contenu
+                existant n’a été supprimé.
+              </span>
+            </div>
+          )}
+
+          {!cacheStats.physicalQuotaReached && cacheStats.configuredLimitReached && (
             <div
               role="status"
               className="rounded-xl bg-[#FFFBEB] border border-[#FDE68A] px-3 py-2 text-[11px] text-[#92400E] leading-relaxed flex items-start gap-2"
             >
               <AlertTriangle className="w-4 h-4 text-[#D97706] shrink-0 mt-0.5" />
               <span>
-                <strong>Limite du cache atteinte :</strong>{' '}
-                {cacheStats.limitReason || 'Plafond de stockage atteint'}. Aucun contenu existant n’a
-                été supprimé ; l’enrichissement est en pause jusqu’à libération manuelle du cache.
+                <strong>Capacité maximale configurée atteinte :</strong>{' '}
+                {formatByteSize(cacheStats.totalBytes)} / {formatByteSize(cacheStats.maxTotalBytes)}.
+                Aucun contenu existant n’a été supprimé ; augmentez le plafond ci-dessus ou videz le
+                cache pour reprendre l’enrichissement.
               </span>
             </div>
           )}

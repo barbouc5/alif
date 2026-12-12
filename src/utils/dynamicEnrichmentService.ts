@@ -375,8 +375,12 @@ function computeStatusSnapshot(): EnrichmentStatusSnapshot {
   if (limitState.limitReached) {
     return {
       state: 'suspended',
-      label: 'limite atteinte',
-      detail: `${limitState.reason || 'Limite de stockage du cache atteinte'} — enrichissement en pause sans suppression. Libérez le cache dans les réglages pour reprendre.`,
+      label: limitState.physicalQuotaReached
+        ? 'espace insuffisant'
+        : 'capacité atteinte',
+      detail: limitState.physicalQuotaReached
+        ? 'Capacité physique du navigateur ou de l’appareil insuffisante — enrichissement en pause sans suppression.'
+        : `${limitState.reason || 'Capacité maximale configurée atteinte'} — enrichissement en pause sans suppression. Augmente la capacité ou vide le cache dans les réglages.`,
       queuedTasks: pendingQueue.length,
       activeTaskType: null,
       activeLetterId: null,
@@ -686,6 +690,7 @@ async function runWordBatchTask(
   epochAtStart: number,
   contextEpochAtStart: number
 ): Promise<void> {
+  if (isDynamicCacheLimitReached()) return;
   const { letter, manifest } = task;
 
   // Build strict exclusion list: ALL static words (historical + active curriculum packs) + cached dynamic words
@@ -697,7 +702,8 @@ async function runWordBatchTask(
     signal.aborted ||
     getCacheEpoch() !== epochAtStart ||
     enrichmentContextEpoch !== contextEpochAtStart ||
-    getAudioMode() !== 'gemini-live'
+    getAudioMode() !== 'gemini-live' ||
+    isDynamicCacheLimitReached()
   ) {
     return;
   }
@@ -762,7 +768,8 @@ async function runWordBatchTask(
     if (
       signal.aborted ||
       getCacheEpoch() !== epochAtStart ||
-      enrichmentContextEpoch !== contextEpochAtStart
+      enrichmentContextEpoch !== contextEpochAtStart ||
+      isDynamicCacheLimitReached()
     ) {
       break;
     }
@@ -835,9 +842,11 @@ async function runSvgTask(
   epochAtStart: number,
   contextEpochAtStart: number
 ): Promise<void> {
+  if (isDynamicCacheLimitReached()) return;
   // Re-check local static + cache before spending an API call
   if (findStaticVisualForWord(task.arabicWord)) return;
   if (await getCachedDynamicSvg(task.arabicWord)) return;
+  if (isDynamicCacheLimitReached()) return;
 
   const rawOutline = testHooks?.generateSvg
     ? await testHooks.generateSvg({
@@ -887,9 +896,11 @@ async function runAudioTask(
   epochAtStart: number,
   contextEpochAtStart: number
 ): Promise<void> {
+  if (isDynamicCacheLimitReached()) return;
   // Re-check local static + cache before spending an API call
   if (findStaticAudioForWord(task.arabicWord, task.manifest)) return;
   if (await getCachedDynamicAudio(task.arabicWord)) return;
+  if (isDynamicCacheLimitReached()) return;
 
   const generated = testHooks?.generateAudio
     ? await testHooks.generateAudio({
@@ -945,12 +956,20 @@ async function runAudioTask(
  * Safe to call on every letter selection or word refresh (strictly deduplicated & rate-bounded).
  * Never blocks the caller and never enriches all 28 letters simultaneously.
  */
+let lastRequestedLetterContext: {
+  letter: ArabicLetter;
+  manifest: AudioManifest | null;
+  options?: { forceBatch?: boolean; curriculumContext?: CurriculumEnrichmentContext };
+} | null = null;
+let lastObservedCacheLimitReached = isDynamicCacheLimitReached();
+
 export function requestLetterEnrichment(
   letter: ArabicLetter,
   manifest: AudioManifest | null,
   options?: { forceBatch?: boolean; curriculumContext?: CurriculumEnrichmentContext }
 ): void {
   ensureLifecycleListeners();
+  lastRequestedLetterContext = { letter, manifest, options };
 
   if (getAudioMode() !== 'gemini-live') return;
   if (pausedByLifecycle) return;
@@ -1162,9 +1181,25 @@ function ensureLifecycleListeners(): void {
     const nextEpoch = getCacheEpoch();
     if (nextEpoch !== lastObservedCacheEpoch) {
       lastObservedCacheEpoch = nextEpoch;
+      lastObservedCacheLimitReached = isDynamicCacheLimitReached();
       resetEnrichmentQueue('cache-cleared');
       return;
     }
+    const limitNowReached = isDynamicCacheLimitReached();
+    if (lastObservedCacheLimitReached && !limitNowReached) {
+      lastObservedCacheLimitReached = false;
+      emitStatusChange();
+      if (getAudioMode() === 'gemini-live' && !pausedByLifecycle) {
+        if (pendingQueue.length > 0) {
+          schedulePump();
+        } else if (lastRequestedLetterContext) {
+          const ctx = lastRequestedLetterContext;
+          requestLetterEnrichment(ctx.letter, ctx.manifest, ctx.options);
+        }
+      }
+      return;
+    }
+    lastObservedCacheLimitReached = limitNowReached;
     emitStatusChange();
   });
 

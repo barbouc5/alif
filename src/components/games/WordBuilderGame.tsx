@@ -19,10 +19,12 @@ import {
   buildCurriculumEnrichmentContext,
   resolveActiveDifficultyById,
   resolveCurriculumStaticWordEntries,
+  resolveToolInstanceConfig,
   resolveWordBuilderConfig,
   type ResolvedWordBuilderConfig,
 } from '../../curriculum/activityConfig';
 import type { CurriculumResourceBundle } from '../../curriculum/curriculumResourceLoader';
+import type { ActivityInstanceId } from '../../curriculum/types';
 import { AudioManifest } from '../../utils/audioInventory';
 import { AudioMode, useAudioConfig } from '../../utils/audioModeConfig';
 import {
@@ -63,6 +65,8 @@ interface TileToken {
 }
 
 interface WordBuilderGameProps {
+  activityId?: ActivityInstanceId;
+  initialDifficultyId?: string;
   onBack: () => void;
 }
 
@@ -102,7 +106,7 @@ function createWordDeck(
   dynamicEntries?: readonly AlifWordEntry[]
 ): BuilderWordItem[] {
   const entries = buildSessionWordDeck({
-    scope: 'word-builder',
+    scope: config.activityId,
     count: config.questionsPerSession,
     manifest,
     mode,
@@ -139,7 +143,11 @@ function buildBank(
   return shuffle(base);
 }
 
-export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
+export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
+  activityId,
+  initialDifficultyId,
+  onBack,
+}) => {
   const { progress, awardStars, incrementGamesPlayed } = useProgress();
   const {
     activeCurriculum,
@@ -156,12 +164,33 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
   const wordContainsTargetUnit = linguisticAdapter.wordContainsTargetUnit;
   const audioConfig = useAudioConfig();
 
-  const config = useMemo(
-    () => resolveWordBuilderConfig(activeCurriculum, activeResources),
-    [activeCurriculum, activeResources]
+  const instanceResolution = useMemo(
+    () =>
+      activityId
+        ? resolveToolInstanceConfig(activeCurriculum, activityId, {
+            resources: activeResources,
+            expectedToolId: 'tile-assembly',
+            expectedMode: 'default',
+          })
+        : null,
+    [activeCurriculum, activeResources, activityId]
   );
-  const [selectedDifficultyId, setSelectedDifficultyId] = useState<string>(
-    config.defaultDifficultyId
+
+  const isInstanceUnavailable =
+    Boolean(activityId) &&
+    (!instanceResolution || !instanceResolution.ok || !instanceResolution.config.enabled);
+
+  const config: ResolvedWordBuilderConfig = useMemo(() => {
+    if (instanceResolution?.ok) {
+      return instanceResolution.config as ResolvedWordBuilderConfig;
+    }
+    return resolveWordBuilderConfig(activeCurriculum, activeResources);
+  }, [instanceResolution, activeCurriculum, activeResources]);
+
+  const [selectedDifficultyId, setSelectedDifficultyId] = useState<string>(() =>
+    initialDifficultyId && config.difficulties.some((d) => d.id === initialDifficultyId)
+      ? initialDifficultyId
+      : config.defaultDifficultyId
   );
 
   const activeDifficulty = useMemo(
@@ -177,12 +206,12 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
   const enrichmentContext = useMemo(
     () =>
       buildCurriculumEnrichmentContext(activeCurriculum, {
-        activityId: 'word-builder',
+        activityId: config.activityId,
         difficultyId: activeDifficulty.id,
         minWordLetters: config.minWordLetters,
         maxWordLetters: config.maxWordLetters,
       }),
-    [activeCurriculum, activeDifficulty.id, config.minWordLetters, config.maxWordLetters]
+    [activeCurriculum, config.activityId, activeDifficulty.id, config.minWordLetters, config.maxWordLetters]
   );
   const requireDiacritics = enrichmentContext.requireDiacritics === true;
   const effectiveAudioMode: AudioMode =
@@ -342,18 +371,33 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
     status,
   ]);
 
-  // Clean reset whenever active curriculum configuration changes
+  // Clean reset whenever active curriculum configuration or requested difficulty changes
   useEffect(() => {
-    if (prevConfigSignatureRef.current === config.configSignature) return;
+    const targetDiffId =
+      initialDifficultyId && config.difficulties.some((d) => d.id === initialDifficultyId)
+        ? initialDifficultyId
+        : config.defaultDifficultyId;
+    if (prevConfigSignatureRef.current === config.configSignature) {
+      if (initialDifficultyId && targetDiffId !== selectedDifficultyId) {
+        const diff = resolveActiveDifficultyById(
+          config.difficulties,
+          targetDiffId,
+          config.defaultDifficultyId
+        ).difficulty;
+        setSelectedDifficultyId(diff.id);
+        startGame(diff.distractorCount, false);
+      }
+      return;
+    }
     prevConfigSignatureRef.current = config.configSignature;
     const defaultDiff = resolveActiveDifficultyById(
       config.difficulties,
-      config.defaultDifficultyId,
+      targetDiffId,
       config.defaultDifficultyId
     ).difficulty;
     setSelectedDifficultyId(defaultDiff.id);
     startGame(defaultDiff.distractorCount, false);
-  }, [config.configSignature, config.defaultDifficultyId, config.difficulties, startGame]);
+  }, [config.configSignature, config.defaultDifficultyId, config.difficulties, initialDifficultyId, selectedDifficultyId, startGame]);
 
   // Clean reversion when user switches back to offline MP3 mode
   useEffect(() => {
@@ -418,7 +462,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
       );
 
       const { word } = await fetchNextPedagogicalWord({
-        scope: 'word-builder',
+        scope: config.activityId,
         letter: randomLetter,
         manifest: mergedManifest,
         currentArabicWord: currentWord.entry.arabicWord,
@@ -451,7 +495,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
         extractBaseUnits(word.arabicWord).length <= config.maxWordLetters
           ? word
           : buildSessionWordDeck({
-              scope: 'word-builder',
+              scope: config.activityId,
               count: 1,
               manifest: mergedManifest,
               mode: 'mp3',
@@ -576,14 +620,40 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({ onBack }) => {
     setIsOptionsOpen(false);
   };
 
+  if (isInstanceUnavailable) {
+    const errorMessage =
+      instanceResolution && !instanceResolution.ok
+        ? instanceResolution.message
+        : `L'instance « ${activityId} » est désactivée ou indisponible dans ce programme.`;
+    return (
+      <ActivityStage
+        title="Activité indisponible"
+        subtitle={errorMessage}
+        onBack={onBack}
+        backLabel="Jeux"
+      >
+        <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
+          <p className="text-base sm:text-lg font-bold text-[#0F172A]">
+            Cet atelier d’assemblage de mots n’est pas disponible actuellement.
+          </p>
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{errorMessage}</p>
+        </div>
+      </ActivityStage>
+    );
+  }
+
+  const baseSubtitle =
+    phase === 'PLAYING'
+      ? `Mot ${idx + 1}/${deck.length} · ${activeDifficulty.shortLabel}`
+      : 'Série terminée';
+  const stageSubtitle = config.descriptionFr
+    ? `${config.descriptionFr} · ${baseSubtitle}`
+    : baseSubtitle;
+
   return (
     <ActivityStage
       title={config.labelFr}
-      subtitle={
-        phase === 'PLAYING'
-          ? `Mot ${idx + 1}/${deck.length} · ${activeDifficulty.shortLabel}`
-          : 'Série terminée'
-      }
+      subtitle={stageSubtitle}
       onBack={onBack}
       backLabel="Jeux"
       actions={

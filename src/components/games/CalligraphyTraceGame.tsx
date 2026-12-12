@@ -12,7 +12,12 @@ import {
 import { ArabicLetter } from '../../data/arabicCurriculum';
 import { useProgress } from '../../context/ProgressContext';
 import { useCurriculum } from '../../curriculum/CurriculumContext';
-import { resolveCalligraphyConfig } from '../../curriculum/activityConfig';
+import {
+  resolveCalligraphyConfig,
+  resolveToolInstanceConfig,
+  type ResolvedCalligraphyConfig,
+} from '../../curriculum/activityConfig';
+import type { ActivityInstanceId } from '../../curriculum/types';
 import {
   playSoundEffect,
   speakArabicText,
@@ -26,6 +31,7 @@ import { EdgePullHandle } from '../ui/EdgePullHandle';
 import { LetterPickerGrid } from '../ui/LetterPickerGrid';
 
 interface CalligraphyTraceGameProps {
+  activityId?: ActivityInstanceId;
   initialLetterId?: string;
   onBack: () => void;
 }
@@ -37,16 +43,34 @@ const INK_COLORS = [
 ];
 
 export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
+  activityId,
   initialLetterId,
   onBack,
 }) => {
   const { progress, awardStars, markLetterMastered, incrementGamesPlayed } = useProgress();
   const { activeCurriculum, activeLanguage } = useCurriculum();
 
-  const config = useMemo(
-    () => resolveCalligraphyConfig(activeCurriculum),
-    [activeCurriculum]
+  const instanceResolution = useMemo(
+    () =>
+      activityId
+        ? resolveToolInstanceConfig(activeCurriculum, activityId, {
+            expectedToolId: 'writing-slate',
+            expectedMode: 'isolated-trace',
+          })
+        : null,
+    [activeCurriculum, activityId]
   );
+
+  const isInstanceUnavailable =
+    Boolean(activityId) &&
+    (!instanceResolution || !instanceResolution.ok || !instanceResolution.config.enabled);
+
+  const config: ResolvedCalligraphyConfig = useMemo(() => {
+    if (instanceResolution?.ok) {
+      return instanceResolution.config as ResolvedCalligraphyConfig;
+    }
+    return resolveCalligraphyConfig(activeCurriculum);
+  }, [instanceResolution, activeCurriculum]);
   const letters = config.letters;
 
   const initialIdx = Math.max(
@@ -107,9 +131,20 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
     }
     setIsAnimatingDemo(false);
     stopSpeech();
-    setLetterIdx(0);
+    const targetIdx = initialLetterId
+      ? Math.max(0, letters.findIndex((l) => l.id === initialLetterId))
+      : 0;
+    setLetterIdx(targetIdx);
     clearSlate();
-  }, [config.configSignature, clearSlate]);
+  }, [config.configSignature, clearSlate, initialLetterId, letters]);
+
+  useEffect(() => {
+    if (!initialLetterId) return;
+    const foundIdx = letters.findIndex((l) => l.id === initialLetterId);
+    if (foundIdx >= 0) {
+      setLetterIdx(foundIdx);
+    }
+  }, [initialLetterId, letters]);
 
   useEffect(() => {
     return () => {
@@ -265,10 +300,37 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
   const percentDone =
     allTargets.length > 0 ? Math.min(100, Math.round((hitCount / allTargets.length) * 100)) : 0;
 
+  if (isInstanceUnavailable) {
+    const errorMessage =
+      instanceResolution && !instanceResolution.ok
+        ? instanceResolution.message
+        : `L'instance « ${activityId} » est désactivée ou indisponible dans ce programme.`;
+    return (
+      <ActivityStage
+        title="Activité indisponible"
+        subtitle={errorMessage}
+        onBack={onBack}
+        backLabel="Jeux"
+      >
+        <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
+          <p className="text-base sm:text-lg font-bold text-[#0F172A]">
+            Cet atelier de calligraphie n’est pas disponible actuellement.
+          </p>
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{errorMessage}</p>
+        </div>
+      </ActivityStage>
+    );
+  }
+
+  const baseSubtitle = `${currentLetter.nameFr} (${selectedIndex + 1}/${letters.length})`;
+  const stageSubtitle = config.descriptionFr
+    ? `${config.descriptionFr} · ${baseSubtitle}`
+    : baseSubtitle;
+
   return (
     <ActivityStage
       title={config.labelFr}
-      subtitle={`${currentLetter.nameFr} (${selectedIndex + 1}/${letters.length})`}
+      subtitle={stageSubtitle}
       onBack={onBack}
       backLabel="Jeux"
       actions={

@@ -18,7 +18,12 @@ import {
 } from 'lucide-react';
 import { ArabicLetter } from '../data/arabicCurriculum';
 import { useCurriculum } from '../curriculum/CurriculumContext';
-import { resolveVocalConfig } from '../curriculum/activityConfig';
+import {
+  resolveToolInstanceConfig,
+  resolveVocalConfig,
+  type ResolvedVocalConfig,
+} from '../curriculum/activityConfig';
+import type { ActivityInstanceId } from '../curriculum/types';
 import { useProgress } from '../context/ProgressContext';
 import {
   resolveLiveApiUrl,
@@ -99,7 +104,12 @@ function nowMs(): number {
   return Date.now();
 }
 
-export const TestVocalView: React.FC = () => {
+interface TestVocalViewProps {
+  activityId?: ActivityInstanceId;
+  onBack?: () => void;
+}
+
+export const TestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack }) => {
   const { activeCurriculum, activeLanguage } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
@@ -107,7 +117,27 @@ export const TestVocalView: React.FC = () => {
   const { progress, awardStars, markLetterMastered } = useProgress();
   const audioConfig = useAudioConfig();
 
-  const config = useMemo(() => resolveVocalConfig(activeCurriculum), [activeCurriculum]);
+  const instanceResolution = useMemo(
+    () =>
+      activityId
+        ? resolveToolInstanceConfig(activeCurriculum, activityId, {
+            expectedToolId: 'pronunciation-studio',
+            expectedMode: 'letter',
+          })
+        : null,
+    [activeCurriculum, activityId]
+  );
+
+  const isInstanceUnavailable =
+    Boolean(activityId) &&
+    (!instanceResolution || !instanceResolution.ok || !instanceResolution.config.enabled);
+
+  const config: ResolvedVocalConfig = useMemo(() => {
+    if (instanceResolution?.ok) {
+      return instanceResolution.config as ResolvedVocalConfig;
+    }
+    return resolveVocalConfig(activeCurriculum);
+  }, [instanceResolution, activeCurriculum]);
   const letters = config.letters;
 
   const isOnlineMode = audioConfig.mode === 'gemini-live';
@@ -171,8 +201,9 @@ export const TestVocalView: React.FC = () => {
   }, [voiceConsentGranted]);
 
   useEffect(() => {
+    if (isInstanceUnavailable) return;
     void preloadArabicSpeech(activeLetter.arabicName, 'letter');
-  }, [activeLetter.arabicName]);
+  }, [activeLetter.arabicName, isInstanceUnavailable]);
 
   const emitVocalDiag = useCallback(
     (
@@ -1322,6 +1353,10 @@ export const TestVocalView: React.FC = () => {
     cleanupRecordingResources();
     stopSpeech();
     setSelectedIndex(0);
+    setCorrectCount(0);
+    setAttemptsCount(0);
+    sessionSolvedIdsRef.current.clear();
+    setSessionSolvedIds([]);
     setPhase('idle');
     setEvaluation(null);
     setMicNotice(null);
@@ -1364,10 +1399,39 @@ export const TestVocalView: React.FC = () => {
     letters.some((l) => l.id === id)
   ).length;
 
+  if (isInstanceUnavailable) {
+    const errorMessage =
+      instanceResolution && !instanceResolution.ok
+        ? instanceResolution.message
+        : `L'instance « ${activityId} » est désactivée ou indisponible dans ce programme.`;
+    return (
+      <ActivityStage
+        title="Activité indisponible"
+        subtitle={errorMessage}
+        onBack={onBack}
+        backLabel="Jeux"
+      >
+        <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
+          <p className="text-base sm:text-lg font-bold text-[#0F172A]">
+            Ce studio vocal n’est pas disponible actuellement.
+          </p>
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{errorMessage}</p>
+        </div>
+      </ActivityStage>
+    );
+  }
+
+  const baseSubtitle = `Lettre ${safeSelectedIndex + 1}/${letters.length} · ${correctCount} ✓ / ${attemptsCount} essais`;
+  const stageSubtitle = config.descriptionFr
+    ? `${config.descriptionFr} · ${baseSubtitle}`
+    : baseSubtitle;
+
   return (
     <ActivityStage
       title={config.labelFr}
-      subtitle={`Lettre ${safeSelectedIndex + 1}/${letters.length} · ${correctCount} ✓ / ${attemptsCount} essais`}
+      subtitle={stageSubtitle}
+      onBack={onBack}
+      backLabel={onBack ? 'Jeux' : undefined}
       actions={
         <>
           <div className="inline-flex items-center gap-1.5 bg-white border border-[#E2E8F0] rounded-xl px-2.5 min-h-[44px] text-xs font-bold tabular-nums">
