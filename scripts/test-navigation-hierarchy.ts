@@ -5,8 +5,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import raw1p from '../src/curriculum/levels/1p/curriculum.json';
 import raw2p from '../src/curriculum/levels/2p/curriculum.json';
 import rawTools from './fixtures/tools-06-07-practice.fixture.json';
-import { PedagogicalSubnav } from '../src/components/ui/PedagogicalSubnav';
+import { NumbersView } from '../src/components/NumbersView';
+import { PedagogicalSubnav, PedagogicalSubnavContext } from '../src/components/ui/PedagogicalSubnav';
 import { buildPedagogicalNavItems, isPedagogicalNavItemActive } from '../src/components/ui/BottomPedagogicalNav';
+import { ProgressProvider } from '../src/context/ProgressContext';
 import { CurriculumProvider } from '../src/curriculum/CurriculumContext';
 import { createCurriculumManager, DEFAULT_CURRICULUM_SOURCES } from '../src/curriculum/curriculumRegistry';
 import { validateCurriculum } from '../src/curriculum/curriculumValidator';
@@ -145,6 +147,52 @@ test('La cible explicite prime sur l’ordre du lot et transmet sa difficulté',
   assert.deepEqual(menu.activityIds, ['alphabet', 'numbers']);
   assert.equal(menu.targetActivityId, 'numbers');
   assert.equal(menu.targetDifficultyId, 'level-20');
+});
+
+test('Fusion sous le titre, plage unique masquée et commandes numériques préservées', () => {
+  const base = fixture(0);
+  const original = raw1p.activities.find(({ id }) => id === 'numbers')!;
+  function renderNumbers(difficulties: typeof original.difficulties, grouped = true) {
+    const doc = {
+      ...base,
+      activities: base.activities.map((activity) => activity.id === 'numbers' ? { ...activity, difficulties } : activity),
+      themes: [home, theme('mixte', ['numbers', 'calligraphy'], 1)],
+    };
+    const parsed = validateCurriculum(doc);
+    assert.ok(parsed.valid, JSON.stringify(parsed.issues));
+    const category = resolveCurriculumNavEntries(parsed.curriculum, 28, 'dock').find(({ id }) => id === 'mixte')!;
+    const manager = createCurriculumManager({ '1P': doc });
+    return renderToStaticMarkup(React.createElement(ProgressProvider, {
+      manager,
+      storage: null,
+      children: React.createElement(CurriculumProvider, {
+        manager,
+        initialLevelId: '1P',
+        children: React.createElement(PedagogicalSubnavContext.Provider, {
+          value: grouped ? { category, activeActivityId: 'numbers', onSelect() {} } : null,
+          children: React.createElement(NumbersView, { activityId: 'numbers' }),
+        }),
+      }),
+    }));
+  }
+
+  const grouped = renderNumbers(original.difficulties.slice(0, 1));
+  const order = ['<h1', 'aria-label="Activités de la catégorie mixte"', 'aria-label="Choisir un nombre',
+    'aria-label="Modes d&#x27;apprentissage des nombres"'];
+  let previous = -1;
+  for (const token of order) {
+    const index = grouped.indexOf(token);
+    assert.ok(index > previous, token);
+    previous = index;
+  }
+  assert.match(grouped, /title="Les chiffres" aria-current="page"[^>]*>0 à 10<\/button>/);
+  assert.doesNotMatch(grouped, /aria-label="Niveau des nombres"/);
+  const multiDifficulty = renderNumbers(original.difficulties);
+  assert.match(multiDifficulty, /aria-label="Niveau des nombres"/);
+  assert.equal((multiDifficulty.match(/role="radio"/g) ?? []).length, 2);
+  const standalone = renderNumbers(original.difficulties, false);
+  assert.doesNotMatch(standalone, /aria-label="Activités de la catégorie/);
+  assert.match(standalone, /aria-label="Niveau des nombres"/);
 });
 
 test('Navigation 1P, 2P et 3P local, parcours conservés et plages numériques distinctes', () => {

@@ -39,7 +39,7 @@ import { AudioConfigModal } from './components/AudioConfigModal';
 import { LearningPathsModal } from './components/LearningPathsModal';
 import { ProgressionOverviewModal } from './components/ProgressionOverviewModal';
 import { BottomPedagogicalNav } from './components/ui/BottomPedagogicalNav';
-import { PedagogicalSubnav } from './components/ui/PedagogicalSubnav';
+import { PedagogicalSubnavContext } from './components/ui/PedagogicalSubnav';
 import { SettingsPanel } from './components/ui/SettingsPanel';
 import { ExitAppModal } from './components/ui/ExitAppModal';
 import { useAudioConfig } from './utils/audioModeConfig';
@@ -240,6 +240,9 @@ const AppShell: React.FC = () => {
   }, [resolvedActivePathStep]);
 
   const isHomeView = section === 'home' && !activeCategory && activeGame === null;
+  const activitySubnav = activeCategory && activeActivityId && activeCategory.activityIds.length > 1
+    ? { category: activeCategory, activeActivityId, onSelect: handleSelectSubActivity }
+    : null;
 
   return (
     <div className="h-[100dvh] flex flex-col bg-[#F7F9FC] text-[#0F172A] overflow-hidden">
@@ -464,109 +467,103 @@ const AppShell: React.FC = () => {
 
       {/* Main Content Stage (flex-1 min-h-0 maximizes child activity viewport; keyed on active school level for clean unmount/remount on level switch) */}
       <main key={schoolLevelId} className="flex-1 min-h-0 flex flex-col overflow-hidden">
-        {activeCategory && activeActivityId && (
-          <PedagogicalSubnav
-            key={activeCategory.id}
-            category={activeCategory}
-            activeActivityId={activeActivityId}
-            onSelect={handleSelectSubActivity}
-          />
-        )}
-        {activeGame === 'letter-hunt' ? (
-          <LetterHuntGame
-            key={`${schoolLevelId}:${activeActivityId ?? 'default-letter-hunt'}`}
-            activityId={activeActivityId ?? undefined}
-            initialChapter={huntChapter}
-            onBack={handleBackFromActivity}
-          />
-        ) : activeGame === 'word-builder' ? (
-          <WordBuilderGame
-            key={`${schoolLevelId}:${activeActivityId ?? 'default-word-builder'}`}
-            activityId={activeActivityId ?? undefined}
-            initialDifficultyId={activityDifficultyId}
-            onBack={handleBackFromActivity}
-          />
-        ) : activeGame === 'calligraphy' && activeActivityId &&
-          getActivityToolBinding(activeActivityId)?.mode === 'practice' ? (
-          <WritingSlateGame key={activeActivityId + ':' + (activityDifficultyId ?? '')} activityId={activeActivityId}
-            initialDifficultyId={activityDifficultyId} onBack={handleBackFromActivity} />
-        ) : activeGame === 'calligraphy' ? (
-          <CalligraphyTraceGame
-            key={`${schoolLevelId}:${activeActivityId ?? 'default-calligraphy'}`}
-            activityId={activeActivityId ?? undefined}
-            initialLetterId={traceLetterId}
-            onBack={handleBackFromActivity}
-          />
-        ) : activeGame === 'memory' ? (
-          <MemoryPairsGame
-            key={`${schoolLevelId}:${activeActivityId ?? 'default-memory'}`}
-            activityId={activeActivityId ?? undefined}
-            onBack={handleBackFromActivity}
-          />
-        ) : activeGame === 'alphabet-order' ? (
-          <AlphabetOrderGame
-            key={`${schoolLevelId}:${activeActivityId ?? 'default-alphabet-order'}`}
-            activityId={activeActivityId ?? undefined}
-            initialDifficultyId={activityDifficultyId}
-            onBack={handleBackFromActivity}
-          />
-        ) : activeGame === 'draw-word' ? (
-          <DrawMissingLetterGame
-            key={`${schoolLevelId}:${activeActivityId ?? 'default-draw-word'}`}
-            activityId={activeActivityId ?? undefined}
-            onBack={handleBackFromActivity}
-          />
-        ) : activeGame === 'treasure-chest' ? (
-          <TreasureChestView
-            key={`${schoolLevelId}:${activeActivityId ?? 'default-treasure-chest'}`}
-            activityId={activeActivityId ?? undefined}
-            initialDifficultyId={activityDifficultyId}
-            onBack={handleBackFromActivity}
-          />
-        ) : section === 'home' ? (
-          <HomeView
-            onNavigate={handleNavigate}
-            onStartGame={handleStartGame}
-            onStartActivity={handleStartActivity}
-            onOpenSettings={() => setIsSettingsOpen(true)}
-            onOpenCategory={handleOpenCategory}
-          />
-        ) : section === 'games' ? (
-          <MiniGamesHub
-            onStartGame={handleStartGame}
-            onNavigate={handleNavigate}
-            onStartActivity={handleStartActivity}
-            onOpenLearningPaths={() => setIsLearningPathsOpen(true)}
-          />
-        ) : section === 'alphabet' ? (
-          <AlphabetExplorer
-            key={`${schoolLevelId}:${activeActivityId ?? 'default-alphabet'}`}
-            activityId={activeActivityId ?? undefined}
-            onPracticeTrace={(letterId) => handleStartGame('calligraphy', { letterId })}
-            onPlayChapter={(chapter) => handleStartGame('letter-hunt', { chapter })}
-            onBack={handleBackFromActivity}
-          />
-        ) : section === 'numbers' ? (
-          <NumbersView
-            key={`${schoolLevelId}:${activeActivityId ?? 'default-numbers'}`}
-            activityId={activeActivityId ?? undefined}
-            initialDifficultyId={activityDifficultyId}
-            onBack={handleBackFromActivity}
-          />
-        ) : section === 'draw' ? (
-          <DrawAnimalsView
-            key={`${schoolLevelId}:${activeActivityId ?? 'default-draw'}`}
-            activityId={activeActivityId ?? undefined}
-            onBack={handleBackFromActivity}
-          />
-        ) : (
-          <TestVocalView
-            key={`${schoolLevelId}:${activeActivityId ?? 'default-vocal'}`}
-            activityId={activeActivityId ?? undefined}
-            initialDifficultyId={activityDifficultyId}
-            onBack={handleBackFromActivity}
-          />
-        )}
+        <PedagogicalSubnavContext.Provider value={activitySubnav}>
+          {activeGame === 'letter-hunt' ? (
+            <LetterHuntGame
+              key={`${schoolLevelId}:${activeActivityId ?? 'default-letter-hunt'}`}
+              activityId={activeActivityId ?? undefined}
+              initialChapter={huntChapter}
+              onBack={handleBackFromActivity}
+            />
+          ) : activeGame === 'word-builder' ? (
+            <WordBuilderGame
+              key={`${schoolLevelId}:${activeActivityId ?? 'default-word-builder'}`}
+              activityId={activeActivityId ?? undefined}
+              initialDifficultyId={activityDifficultyId}
+              onBack={handleBackFromActivity}
+            />
+          ) : activeGame === 'calligraphy' && activeActivityId &&
+            getActivityToolBinding(activeActivityId)?.mode === 'practice' ? (
+            <WritingSlateGame key={activeActivityId + ':' + (activityDifficultyId ?? '')} activityId={activeActivityId}
+              initialDifficultyId={activityDifficultyId} onBack={handleBackFromActivity} />
+          ) : activeGame === 'calligraphy' ? (
+            <CalligraphyTraceGame
+              key={`${schoolLevelId}:${activeActivityId ?? 'default-calligraphy'}`}
+              activityId={activeActivityId ?? undefined}
+              initialLetterId={traceLetterId}
+              onBack={handleBackFromActivity}
+            />
+          ) : activeGame === 'memory' ? (
+            <MemoryPairsGame
+              key={`${schoolLevelId}:${activeActivityId ?? 'default-memory'}`}
+              activityId={activeActivityId ?? undefined}
+              onBack={handleBackFromActivity}
+            />
+          ) : activeGame === 'alphabet-order' ? (
+            <AlphabetOrderGame
+              key={`${schoolLevelId}:${activeActivityId ?? 'default-alphabet-order'}`}
+              activityId={activeActivityId ?? undefined}
+              initialDifficultyId={activityDifficultyId}
+              onBack={handleBackFromActivity}
+            />
+          ) : activeGame === 'draw-word' ? (
+            <DrawMissingLetterGame
+              key={`${schoolLevelId}:${activeActivityId ?? 'default-draw-word'}`}
+              activityId={activeActivityId ?? undefined}
+              onBack={handleBackFromActivity}
+            />
+          ) : activeGame === 'treasure-chest' ? (
+            <TreasureChestView
+              key={`${schoolLevelId}:${activeActivityId ?? 'default-treasure-chest'}`}
+              activityId={activeActivityId ?? undefined}
+              initialDifficultyId={activityDifficultyId}
+              onBack={handleBackFromActivity}
+            />
+          ) : section === 'home' ? (
+            <HomeView
+              onNavigate={handleNavigate}
+              onStartGame={handleStartGame}
+              onStartActivity={handleStartActivity}
+              onOpenSettings={() => setIsSettingsOpen(true)}
+              onOpenCategory={handleOpenCategory}
+            />
+          ) : section === 'games' ? (
+            <MiniGamesHub
+              onStartGame={handleStartGame}
+              onNavigate={handleNavigate}
+              onStartActivity={handleStartActivity}
+              onOpenLearningPaths={() => setIsLearningPathsOpen(true)}
+            />
+          ) : section === 'alphabet' ? (
+            <AlphabetExplorer
+              key={`${schoolLevelId}:${activeActivityId ?? 'default-alphabet'}`}
+              activityId={activeActivityId ?? undefined}
+              onPracticeTrace={(letterId) => handleStartGame('calligraphy', { letterId })}
+              onPlayChapter={(chapter) => handleStartGame('letter-hunt', { chapter })}
+              onBack={handleBackFromActivity}
+            />
+          ) : section === 'numbers' ? (
+            <NumbersView
+              key={`${schoolLevelId}:${activeActivityId ?? 'default-numbers'}`}
+              activityId={activeActivityId ?? undefined}
+              initialDifficultyId={activityDifficultyId}
+              onBack={handleBackFromActivity}
+            />
+          ) : section === 'draw' ? (
+            <DrawAnimalsView
+              key={`${schoolLevelId}:${activeActivityId ?? 'default-draw'}`}
+              activityId={activeActivityId ?? undefined}
+              onBack={handleBackFromActivity}
+            />
+          ) : (
+            <TestVocalView
+              key={`${schoolLevelId}:${activeActivityId ?? 'default-vocal'}`}
+              activityId={activeActivityId ?? undefined}
+              initialDifficultyId={activityDifficultyId}
+              onBack={handleBackFromActivity}
+            />
+          )}
+        </PedagogicalSubnavContext.Provider>
       </main>
 
       {/* Unified Bottom Pedagogical Navigation Dock (shown outside HomeView on ALL resolutions) */}

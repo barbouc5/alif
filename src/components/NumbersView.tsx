@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   Calculator,
@@ -42,6 +42,7 @@ import {
   stopSpeech,
 } from '../utils/soundEngine';
 import { ActivityStage } from './ui/ActivityStage';
+import { PedagogicalSubnavContext } from './ui/PedagogicalSubnav';
 import { EdgePullHandle } from './ui/EdgePullHandle';
 import { SlidingPanel } from './ui/SlidingPanel';
 import { NumberPickerGrid } from './numbers/NumberPickerGrid';
@@ -100,6 +101,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
   const { progress, awardStars, incrementGamesPlayed, setNumbersLevel, recordPedagogicalEvent } =
     useProgress();
   const { activeCurriculum, activeLanguage, activeResources } = useCurriculum();
+  const instanceSubnav = useContext(PedagogicalSubnavContext);
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
   const ttsLocale = activeLanguage.audio.ttsLocale;
@@ -816,47 +818,50 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
 
   const listenGridClass = getChoiceGridClassName(listenQuestion?.options.length ?? choicesCount);
   const countGridClass = getChoiceGridClassName(countQuestion?.options.length ?? choicesCount);
+  const showDifficultySelector = !instanceSubnav || numbersConfig.difficulties.length > 1;
 
   return (
     <ActivityStage
       title={numbersConfig.title}
       subtitle={stageSubtitle}
       onBack={onBack}
-      actions={
+      actions={(showDifficultySelector || mode === 'learn') && (
         <>
-          {/* Compact Curriculum Difficulty Selector */}
-          <div
-            role="radiogroup"
-            aria-label="Niveau des nombres"
-            className="inline-flex items-center p-1 rounded-xl bg-[#EEF2F6] border border-[#CBD5E1] shrink-0"
-          >
-            {numbersConfig.difficulties.map((diff) => {
-              const isActive = diff.id === activeDifficulty.id;
-              return (
-                <button
-                  key={diff.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={isActive}
-                  onClick={() => handleSelectDifficulty(diff.id)}
-                  className={`min-h-[36px] px-2.5 sm:px-3 rounded-lg text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${
-                    isActive
-                      ? 'bg-[#0284C7] text-white shadow-xs'
-                      : 'text-[#334155] hover:text-[#0F172A]'
-                  }`}
-                >
-                  <span dir="ltr" className="tabular-nums [unicode-bidi:isolate]">
-                    {diff.rangeLabelFr}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          {showDifficultySelector && (
+            <div
+              role="radiogroup"
+              aria-label="Niveau des nombres"
+              className="inline-flex items-center p-1 rounded-xl bg-[#EEF2F6] border border-[#CBD5E1] shrink-0"
+            >
+              {numbersConfig.difficulties.map((diff) => {
+                const isActive = diff.id === activeDifficulty.id;
+                return (
+                  <button
+                    key={diff.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={isActive}
+                    onClick={() => handleSelectDifficulty(diff.id)}
+                    className={`min-h-[36px] px-2.5 sm:px-3 rounded-lg text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${
+                      isActive
+                        ? 'bg-[#0284C7] text-white shadow-xs'
+                        : 'text-[#334155] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    <span dir="ltr" className="tabular-nums [unicode-bidi:isolate]">
+                      {diff.rangeLabelFr}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {mode === 'learn' && (
             <button
               type="button"
               onClick={() => setIsPickerOpen(true)}
+              aria-label={`Choisir un nombre (nombre actuel : ${selectedItem.display})`}
               aria-expanded={isPickerOpen}
               className="min-h-[44px] px-3 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
             >
@@ -871,7 +876,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
             </button>
           )}
         </>
-      }
+      )}
     >
       {/* Main Activity Container */}
       <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-3 sm:p-5 flex flex-col gap-3 overflow-hidden">
