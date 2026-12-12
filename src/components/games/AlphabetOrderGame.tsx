@@ -28,7 +28,6 @@ import {
 } from '../../utils/soundEngine';
 import { ActivityStage } from '../ui/ActivityStage';
 import { SlidingPanel } from '../ui/SlidingPanel';
-import { EdgePullHandle } from '../ui/EdgePullHandle';
 
 type BoardState = 'ORDERED' | 'SHUFFLED' | 'SOLVED';
 
@@ -413,6 +412,8 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
           <button
             type="button"
             onClick={() => setIsOptionsOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={isOptionsOpen}
             className="min-h-[44px] px-3 rounded-xl bg-[#E0F2FE] border border-[#BAE6FD] hover:bg-[#BAE6FD]/60 text-[#0369A1] text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap active:scale-[0.98]"
           >
             <SlidersHorizontal className="w-4 h-4 shrink-0" />
@@ -528,13 +529,6 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
           })}
         </div>
       </div>
-
-      <EdgePullHandle
-        isVisible={!isOptionsOpen}
-        onOpen={() => setIsOptionsOpen(true)}
-        label="Plages"
-        side="right"
-      />
 
       <SlidingPanel
         isOpen={isOptionsOpen}

@@ -51,7 +51,6 @@ import { StoryIllustration } from '../StoryIllustration';
 import { WordVisual } from '../WordVisual';
 import { ActivityStage } from '../ui/ActivityStage';
 import { SlidingPanel } from '../ui/SlidingPanel';
-import { EdgePullHandle } from '../ui/EdgePullHandle';
 
 type GamePhase = 'PLAYING' | 'ROUND_SUMMARY';
 
@@ -774,6 +773,8 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
           <button
             type="button"
             onClick={() => setIsOptionsOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={isOptionsOpen}
             className="min-h-[44px] px-3 rounded-xl bg-[#E0F2FE] border border-[#BAE6FD] hover:bg-[#BAE6FD]/60 text-[#0369A1] text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap active:scale-[0.98]"
           >
             <SlidersHorizontal className="w-4 h-4 shrink-0" />
@@ -1035,13 +1036,6 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
           </div>
         )
       )}
-
-      <EdgePullHandle
-        isVisible={!isOptionsOpen}
-        onOpen={() => setIsOptionsOpen(true)}
-        label="Options"
-        side="right"
-      />
 
       <SlidingPanel
         isOpen={isOptionsOpen}

@@ -195,6 +195,11 @@ test('Fusion sous le titre, plage unique masquée et commandes numériques prés
   const standalone = renderNumbers(original.difficulties, false);
   assert.doesNotMatch(standalone, /aria-label="Activités de la catégorie/);
   assert.match(standalone, /aria-label="Niveau des nombres"/);
+  for (const html of [grouped, standalone]) {
+    assert.equal((html.match(/aria-haspopup="dialog"/g) ?? []).length, 1);
+    assert.match(html, /aria-label="Choisir un nombre[^"]*" aria-haspopup="dialog"/);
+    assert.doesNotMatch(html.slice(html.indexOf(order[3])), />0 à 10</);
+  }
 });
 
 test('Navigation 1P, 2P et 3P local, parcours conservés et plages numériques distinctes', () => {

@@ -42,7 +42,6 @@ import {
 import { StoryIllustration } from '../StoryIllustration';
 import { ActivityStage } from '../ui/ActivityStage';
 import { SlidingPanel } from '../ui/SlidingPanel';
-import { EdgePullHandle } from '../ui/EdgePullHandle';
 
 type GamePhase = 'PLAYING' | 'ROUND_SUMMARY';
 
@@ -1055,10 +1054,15 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
             <button
               type="button"
               onClick={() => setIsChapterDrawerOpen(true)}
+              aria-haspopup="dialog"
+              aria-expanded={isChapterDrawerOpen}
               className="min-h-[44px] px-3 rounded-xl bg-[#E0F2FE] border border-[#BAE6FD] hover:bg-[#BAE6FD]/60 text-[#0369A1] text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap active:scale-[0.98]"
             >
               <BookOpen className="w-4 h-4 shrink-0" />
               <span>Chapitres</span>
+              <span dir={readingDir} aria-hidden="true" className={`${fontClass} text-sm text-[#B45309]`}>
+                {activeChapterGlyph}
+              </span>
             </button>
           )}
 
@@ -1271,72 +1275,62 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       )}
 
       {config.supportsChapterFilter && (
-        <>
-          <EdgePullHandle
-            isVisible={!isChapterDrawerOpen}
-            onOpen={() => setIsChapterDrawerOpen(true)}
-            label="Chapitres"
-            badgeGlyph={activeChapterGlyph}
-            side="right"
-          />
+        <SlidingPanel
+          isOpen={isChapterDrawerOpen}
+          onClose={() => setIsChapterDrawerOpen(false)}
+          title="Choisir un chapitre"
+          subtitle={`Une lettre ou les ${availableChapters.length} ensemble`}
+          placement="bottom-md-right"
+          widthClass="md:w-[420px]"
+        >
+          <div className="space-y-3">
+            <button
+              type="button"
+              onClick={() => {
+                launchRoundSet('all', true);
+                setIsChapterDrawerOpen(false);
+              }}
+              className={`w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 text-sm font-bold transition-colors ${
+                chapterFilter === 'all'
+                  ? 'bg-[#0284C7] text-white border-[#0369A1]'
+                  : 'bg-[#F8FAFC] text-[#0F172A] border-[#CBD5E1] hover:bg-[#EEF2F6]'
+              }`}
+            >
+              Tous les {availableChapters.length} chapitres (Défi mélangé)
+            </button>
 
-          <SlidingPanel
-            isOpen={isChapterDrawerOpen}
-            onClose={() => setIsChapterDrawerOpen(false)}
-            title="Choisir un chapitre"
-            subtitle={`Une lettre ou les ${availableChapters.length} ensemble`}
-            placement="bottom-md-right"
-            widthClass="md:w-[420px]"
-          >
-            <div className="space-y-3">
-              <button
-                type="button"
-                onClick={() => {
-                  launchRoundSet('all', true);
-                  setIsChapterDrawerOpen(false);
-                }}
-                className={`w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 text-sm font-bold transition-colors ${
-                  chapterFilter === 'all'
-                    ? 'bg-[#0284C7] text-white border-[#0369A1]'
-                    : 'bg-[#F8FAFC] text-[#0F172A] border-[#CBD5E1] hover:bg-[#EEF2F6]'
-                }`}
-              >
-                Tous les {availableChapters.length} chapitres (Défi mélangé)
-              </button>
-
-              <div dir={readingDir} className="grid grid-cols-4 gap-2">
-                {availableChapters.map((ch) => {
-                  const active = chapterFilter === ch.id;
-                  const mastered = progress.masteredLetterIds.includes(ch.letterId);
-                  return (
-                    <button
-                      key={ch.id}
-                      type="button"
-                      onClick={() => {
-                        launchRoundSet(ch.id, true);
-                        setIsChapterDrawerOpen(false);
-                      }}
-                      className={`min-h-[60px] rounded-xl border flex flex-col items-center justify-center p-1.5 transition-colors active:scale-[0.97] ${
-                        active
-                          ? 'bg-[#E0F2FE] border-2 border-[#0284C7] text-[#0369A1]'
-                          : mastered
-                          ? 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]'
-                          : 'bg-[#F8FAFC] text-[#0F172A] border-[#CBD5E1] hover:bg-[#EEF2F6]'
-                      }`}
-                    >
-                      <span className={`${fontClass} text-2xl font-bold leading-none mb-0.5`}>
-                        {ch.letter}
-                      </span>
-                      <span className="text-[10px] font-semibold tabular-nums" dir="ltr">
-                        Ch. {ch.id}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+            <div dir={readingDir} className="grid grid-cols-4 gap-2">
+              {availableChapters.map((ch) => {
+                const active = chapterFilter === ch.id;
+                const mastered = progress.masteredLetterIds.includes(ch.letterId);
+                return (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    onClick={() => {
+                      launchRoundSet(ch.id, true);
+                      setIsChapterDrawerOpen(false);
+                    }}
+                    className={`min-h-[60px] rounded-xl border flex flex-col items-center justify-center p-1.5 transition-colors active:scale-[0.97] ${
+                      active
+                        ? 'bg-[#E0F2FE] border-2 border-[#0284C7] text-[#0369A1]'
+                        : mastered
+                        ? 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]'
+                        : 'bg-[#F8FAFC] text-[#0F172A] border-[#CBD5E1] hover:bg-[#EEF2F6]'
+                    }`}
+                  >
+                    <span className={`${fontClass} text-2xl font-bold leading-none mb-0.5`}>
+                      {ch.letter}
+                    </span>
+                    <span className="text-[10px] font-semibold tabular-nums" dir="ltr">
+                      Ch. {ch.id}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-          </SlidingPanel>
-        </>
+          </div>
+        </SlidingPanel>
       )}
     </ActivityStage>
   );

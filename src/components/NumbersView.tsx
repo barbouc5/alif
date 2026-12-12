@@ -861,6 +861,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
               type="button"
               onClick={() => setIsPickerOpen(true)}
               aria-label={`Choisir un nombre (nombre actuel : ${selectedItem.display})`}
+              aria-haspopup="dialog"
               aria-expanded={isPickerOpen}
               className="min-h-[44px] px-3 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
             >
@@ -948,12 +949,11 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
                 </div>
               </div>
 
-              {/* Navigation Controls: Précédent · Aléatoire · Choisir · Suivant */}
-              <div className="shrink-0 grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2.5 border-t border-[#E2E8F0]">
+              <div className="shrink-0 grid grid-cols-3 gap-1.5 sm:gap-2 pt-2.5 border-t border-[#E2E8F0]">
                 <button
                   type="button"
                   onClick={() => handleStepLearn(-1)}
-                  className="min-h-[48px] px-3 rounded-xl bg-[#F8FAFC] hover:bg-[#EEF2F6] border border-[#CBD5E1] text-[#0F172A] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.98]"
+                  className="min-h-[48px] px-1 sm:px-3 rounded-xl bg-[#F8FAFC] hover:bg-[#EEF2F6] border border-[#CBD5E1] text-[#0F172A] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1 transition-colors active:scale-[0.98]"
                 >
                   <ChevronLeft className="w-4 h-4 shrink-0" />
                   <span>Précédent</span>
@@ -962,7 +962,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
                 <button
                   type="button"
                   onClick={handleRandomLearn}
-                  className="min-h-[48px] px-3 rounded-xl bg-[#FFFBEB] hover:bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.98]"
+                  className="min-h-[48px] px-1 sm:px-3 rounded-xl bg-[#FFFBEB] hover:bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1 transition-colors active:scale-[0.98]"
                 >
                   <Shuffle className="w-4 h-4 text-[#D97706] shrink-0" />
                   <span>Aléatoire</span>
@@ -970,19 +970,8 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => setIsPickerOpen(true)}
-                  className="min-h-[48px] px-3 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.98]"
-                >
-                  <LayoutGrid className="w-4 h-4 text-[#0284C7] shrink-0" />
-                  <span dir="ltr" className="tabular-nums [unicode-bidi:isolate]">
-                    {activeDifficulty.rangeLabelFr}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
                   onClick={() => handleStepLearn(1)}
-                  className="min-h-[48px] px-3 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.98]"
+                  className="min-h-[48px] px-1 sm:px-3 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1 transition-colors active:scale-[0.98]"
                 >
                   <span>Suivant</span>
                   <ChevronRight className="w-4 h-4 shrink-0" />

@@ -65,7 +65,6 @@ import {
 } from '../utils/vocalPronunciation';
 import { PronunciationStudio } from './PronunciationStudio';
 import { ActivityStage } from './ui/ActivityStage';
-import { EdgePullHandle } from './ui/EdgePullHandle';
 import { LetterPickerGrid } from './ui/LetterPickerGrid';
 import { SlidingPanel } from './ui/SlidingPanel';
 
@@ -1508,6 +1507,7 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
           <button
             type="button"
             onClick={() => setIsDrawerOpen(true)}
+            aria-haspopup="dialog"
             aria-expanded={isDrawerOpen}
             className="min-h-[44px] px-3 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
@@ -1855,14 +1855,6 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
           )}
         </div>
       </div>
-
-      <EdgePullHandle
-        isVisible={!isDrawerOpen}
-        onOpen={() => setIsDrawerOpen(true)}
-        label={`${letters.length} lettres`}
-        badgeGlyph={activeLetter.letter}
-        ariaLabel="Choisir une lettre"
-      />
 
       <SlidingPanel
         isOpen={isDrawerOpen}

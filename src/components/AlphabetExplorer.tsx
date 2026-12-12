@@ -48,7 +48,6 @@ import {
 } from '../utils/soundEngine';
 import { WordVisual } from './WordVisual';
 import { ActivityStage } from './ui/ActivityStage';
-import { EdgePullHandle } from './ui/EdgePullHandle';
 import { LetterPickerGrid } from './ui/LetterPickerGrid';
 import { SlidingPanel } from './ui/SlidingPanel';
 
@@ -471,6 +470,8 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
           <button
             type="button"
             onClick={() => setIsChaptersOpen(true)}
+            aria-label={`Ouvrir les ${letters.length} chapitres`}
+            aria-haspopup="dialog"
             aria-expanded={isChaptersOpen}
             className="min-h-[44px] px-3 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
           >
@@ -728,14 +729,6 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
           </div>
         </div>
       </div>
-
-      <EdgePullHandle
-        isVisible={!isChaptersOpen}
-        onOpen={() => setIsChaptersOpen(true)}
-        label={`${letters.length} lettres`}
-        badgeGlyph={selectedLetter.letter}
-        ariaLabel={`Ouvrir les ${letters.length} chapitres`}
-      />
 
       <SlidingPanel
         isOpen={isChaptersOpen}

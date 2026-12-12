@@ -63,7 +63,6 @@ import { MiniGamesHub } from '../src/components/MiniGamesHub.tsx';
 import { HomeView } from '../src/components/HomeView.tsx';
 import { ExitAppModal } from '../src/components/ui/ExitAppModal.tsx';
 import { SettingsPanel } from '../src/components/ui/SettingsPanel.tsx';
-import { EdgePullHandle } from '../src/components/ui/EdgePullHandle.tsx';
 import { LetterPickerGrid } from '../src/components/ui/LetterPickerGrid.tsx';
 import { NumberPickerGrid } from '../src/components/numbers/NumberPickerGrid.tsx';
 
@@ -261,20 +260,24 @@ test('1. readingDirection & writingDirection consumed dynamically (Western numer
   );
   assert(!wbLtr.includes('dir="rtl"'), 'WordBuilderGame has no hardcoded dir="rtl" under LTR fixture');
 
-  // AlphabetOrderGame, DrawMissingLetterGame, TreasureChestView, EdgePullHandle
+  for (const [languageConfig, direction] of [
+    [DEFAULT_ACTIVE_LANGUAGE, 'rtl'], [LTR_TECH_LANGUAGE_FIXTURE, 'ltr'],
+  ] as const) {
+    const hunt = renderWithProviders(
+      React.createElement(LetterHuntGame, { initialChapter: 1, onBack: noop }),
+      { languageConfig },
+    );
+    const chapters = Array.from(hunt.matchAll(/<button\b[^>]*aria-haspopup="dialog"[^>]*>.*?<\/button>/g))
+      .map(([button]) => button).filter((button) => button.includes('>Chapitres<'));
+    assertEqual(chapters.length, 1, 'LetterHuntGame has one chapter selector in the activity header');
+    assert(chapters[0].includes(`dir="${direction}"`), 'The chapter glyph follows readingDirection');
+  }
+
+  // AlphabetOrderGame, DrawMissingLetterGame, TreasureChestView
   for (const [label, el] of [
     ['AlphabetOrderGame', React.createElement(AlphabetOrderGame, { onBack: noop })],
     ['DrawMissingLetterGame', React.createElement(DrawMissingLetterGame, { onBack: noop })],
     ['TreasureChestView', React.createElement(TreasureChestView, { onBack: noop })],
-    [
-      'EdgePullHandle',
-      React.createElement(EdgePullHandle, {
-        isVisible: true,
-        onOpen: noop,
-        label: 'Lettres',
-        badgeGlyph: 'أ',
-      }),
-    ],
   ] as const) {
     const rtlHtml = renderWithProviders(el);
     assert(rtlHtml.includes('dir="rtl"'), `${label} renders dir="rtl" under default Arabic config`);
@@ -307,15 +310,6 @@ test('2. typography.fontClass consumed dynamically across activities and shared 
         numbers: ARABIC_NUMBERS_CATALOG.slice(0, 2),
         selectedValue: 0,
         onSelect: noop,
-      }),
-    ],
-    [
-      'EdgePullHandle',
-      React.createElement(EdgePullHandle, {
-        isVisible: true,
-        onOpen: noop,
-        label: 'Lettres',
-        badgeGlyph: 'أ',
       }),
     ],
   ];
