@@ -5,6 +5,7 @@ import {
   availableUiLocales, defaultUiLocale, localizedAudioText, messageParameters, readUiLocale, uiLocaleSources,
 } from '../src/curriculum/localization';
 import application from '../src/config/application.json';
+import { audioProductionId } from './audioProductionInventory';
 
 function assertUniqueKeys(source: string, path: string) {
   const scopes: Set<string>[] = [];
@@ -66,7 +67,14 @@ for (const [path, value] of Object.entries(uiLocaleSources)) {
     const caption = localizedAudioText(locale, key);
     assert(caption && messageParameters(caption).length === 0, `${id}: missing or variable caption for ${key}`);
     assert(asset.startsWith(`audio/${id}/`), `${id}: wrong language in audio path for ${key}`);
+    if (asset.startsWith(`audio/${id}/production/`)) {
+      const voice = locale.audioVoices?.[key];
+      assert(voice && asset === `audio/${id}/production/${audioProductionId(id, caption, voice, 'standard')}.mp3`,
+        `${id}: audio needs a new recording for ${key}`);
+    }
     assert(statSync(resolve('public', asset)).size > 0, `${id}: audio file missing for ${key}`);
   }
 }
-console.log(`[AlifI18n] ${availableUiLocales.map(({ id }) => id).join(', ')} — ${Object.keys(defaultUiLocale.messages).length} interface and speech keys; ${Object.keys(defaultUiLocale.heritage).length} historical presentation entries; ${Object.keys(defaultUiLocale.vocabulary).length} lexical IDs; ${Object.keys(defaultUiLocale.audio).length} bundled French MP3s.`);
+const audioCounts = availableUiLocales.map(({id, audio}) =>
+  `${id}: ${new Set(Object.values(audio)).size} MP3 / ${Object.keys(audio).length} references`);
+console.log(`[AlifI18n] ${Object.keys(defaultUiLocale.messages).length} interface and speech keys; ${Object.keys(defaultUiLocale.heritage).length} historical presentation entries; ${Object.keys(defaultUiLocale.vocabulary).length} lexical IDs; ${audioCounts.join('; ')}.`);

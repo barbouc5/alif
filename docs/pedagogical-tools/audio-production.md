@@ -1,5 +1,13 @@
 # Production des MP3 statiques
 
+## Trois bibliothèques indépendantes
+
+1. **Socle pédagogique arabe**. Les curricula et manifestes référencent des modèles de prononciation mutualisés. Le mode Local utilise les ressources embarquées uniquement. Une nouvelle voix arabe s’évalue séparément avec des échantillons de lettres, syllabes, mots, nombres et phrases.
+2. **Enrichissement arabe Live**. Gemini et Kore continuent à créer de nouvelles ressources en arrière-plan. Le cache persistant conserve les ressources générées, les sert hors ligne en mode Live et laisse le socle statique disponible en permanence. La publication d’une nouvelle ressource ne remplace pas l’exercice en cours.
+3. **Parole de l’interface et du Fennec**. La voix suit la langue de l’interface. Les MP3 français et anglais sont fabriqués avant le build avec Piper. La lecture suit le texte exact. Les résultats à paramètres libres restent textuels sauf lorsqu’une formulation fixe correspond exactement au résultat communiqué. Les crédits sont distribués dans `public/audio/production-credits.json`.
+
+Alif Curriculum Studio doit maintenir des inventaires et commandes distincts pour ces trois usages, avec un socle statique obligatoire et la possibilité d’enrichir ses contenus sans les dupliquer.
+
 L’outil lit les curricula découverts, leurs ensembles de ressources, le catalogue arabe et les messages réellement proposés par le superviseur. Les voix de l’interface sont résolues dans le `locale.json` actif. La langue de l’interface ne change ni le texte arabe, ni l’identité de son audio. Le cache dynamique continue de servir le mode Live.
 
 ## Inventorier

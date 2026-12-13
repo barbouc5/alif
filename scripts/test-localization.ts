@@ -19,7 +19,7 @@ test('defaults, stable keys, interpolation, lexical fallback and independent spe
   assert.equal(english.plural('progress.stars', 2), '2 stars');
   assert.equal(english.word('كِتَابٌ', 'Livre'), 'Book');
   assert.equal(english.word('عَرَبِيَّةٌ', 'Traduction dynamique sans équivalent'), 'Traduction dynamique sans équivalent');
-  assert.equal(english.audio('enc_vocal_success'), undefined);
+  assert.match(english.audio('enc_vocal_success')!, /^audio\/en\/production\//);
   assert.match(french.audio('enc_vocal_success')!, /^audio\/fr\//);
 });
 
@@ -36,6 +36,7 @@ test('the JSON contract supports another locale without a core change', () => {
   assert.equal(translator.heritage('curricula.1P.activities.alphabet.labelFr', 'Abécédaire'), 'Abecedario');
   assert.equal(translator.heritage('curricula.1P.activities.alphabet.labelFr', 'Atelier local'), 'Atelier local');
   assert.equal(translator.audio('inst_calligraphy'), undefined);
+  assert.equal(translator.audio('enc_vocal_success'), undefined);
   assert.equal(readUiLocale({ ...fixture, audio: { test: 'https://example.test/sample.mp3' } }, 'es'), null);
 });
 

@@ -108,6 +108,7 @@ const activeFeedback: Record<string, {kind: AudioKind; tool: string}> = {
 };
 
 const companionCaption = /^resources\.companion\.(?:fallback\.(?:instructionFr|hintFr)|practiceInstructions\..+|profiles\..+\.(?:instructionFr|hintFr))$/;
+const configuredInstruction = /^(?:curricula\..*\.instructionFr|legacy\.shared\.(takeTime|syllableInstruction|wholeWord|wholeSentence))$/;
 export const localeForProduction = (id: string) => availableUiLocales.find((locale) => locale.id === id);
 
 export function collectProductionInventory(voices: Readonly<Record<string, string>> = {}) {
@@ -185,8 +186,15 @@ export function collectProductionInventory(voices: Readonly<Record<string, strin
   }
 
   for (const locale of availableUiLocales) {
-    const captions = [...Object.keys(locale.messages).filter((key) => key.startsWith('audio.') || key in activeFeedback)
-      .map((key) => key.startsWith('audio.') ? key.slice(6) : key), ...Object.keys(locale.heritage).filter((key) => companionCaption.test(key))];
+    const recordingsByCaption = new Map(Object.entries(locale.audio).flatMap(([key, path]) => {
+      const caption = localizedAudioText(locale, key);
+      const file = availableFile(path);
+      return caption && file ? [[normalizeAudioText(caption), {key, file}] as const] : [];
+    }));
+    const captions = [...Object.keys(locale.messages).filter((key) =>
+      key.startsWith('audio.') || key.startsWith('feedback.spoken.') || key in activeFeedback)
+      .map((key) => key.startsWith('audio.') ? key.slice(6) : key), ...Object.keys(locale.heritage).filter((key) =>
+      companionCaption.test(key) || configuredInstruction.test(key))];
     for (const key of captions) {
       const text = localizedAudioText(locale, key);
       if (!text || messageParameters(text).length) continue;
@@ -195,14 +203,19 @@ export function collectProductionInventory(voices: Readonly<Record<string, strin
       const tool = profileId?.split('/')[0] ?? activeFeedback[key]?.tool ??
         Object.entries(companion.profiles).find(([, profile]) =>
           'instructionAudio' in profile && profile.instructionAudio === key)?.[0].split('/')[0];
-      const kind = activeFeedback[key]?.kind ?? (phrase?.type === 'instruction' || /instruction|inst_/i.test(key) ? 'instruction' :
+      const explicitKind = key.startsWith('feedback.spoken.') ? key.split('.')[2] as AudioKind : undefined;
+      const kind = activeFeedback[key]?.kind ?? explicitKind ??
+        (phrase?.type === 'instruction' || /instruction|inst_/i.test(key) || configuredInstruction.test(key) ? 'instruction' :
         key.endsWith('hintFr') ? 'hint' : key === 'retry_rtl' || key === 'retry_draw_first' ? 'information' :
         key.startsWith('retry_') ? 'failure' : ['enc_game_complete', 'enc_vocal_success', 'enc_draw_success'].includes(key) ?
           'success' : 'encouragement');
-      const file = availableFile(locale.audio[key]);
+      const existing = recordingsByCaption.get(normalizeAudioText(text));
+      const ownFile = availableFile(locale.audio[key]);
+      const file = ownFile ?? existing?.file;
+      const audioKey = ownFile ? key : existing?.key ?? key;
       const recordedId = file?.match(productionFile)?.[1];
-      const voice = recordedId ? voices[locale.id] ?? locale.audioVoices?.[key] ?? selectedVoice(locale.id) :
-        file && locale.id === 'fr' ? manifest.entries[`fr:${key}`]?.voice ?? targetVoices.fr : selectedVoice(locale.id);
+      const voice = recordedId ? (ownFile && voices[locale.id]) || locale.audioVoices?.[audioKey] || selectedVoice(locale.id) :
+        file && locale.id === 'fr' ? manifest.entries[`fr:${audioKey}`]?.voice ?? targetVoices.fr : selectedVoice(locale.id);
       const users = tool && compatibility.test(tool) ? activities.filter((activity) => activity.tool === tool) : [];
       const refs = users.length ? users : [{priority: 2}];
       for (const {level, activity, priority} of refs as AudioUsage[]) {

@@ -28,7 +28,6 @@ export function updateSupervisorNotice(previous: SupervisorNotice | null,
 }
 
 export function noticeExpiry(notice: SupervisorNotice, speech: SupervisorIntervention | null, now: number) {
-  if (speech && (speech.kind === notice.event.kind || (notice.event.kind === 'reward' && speech.kind === 'success')) &&
-    exerciseScope(speech.context) === exerciseScope(notice.event.context)) return null;
+  if (speech?.id === notice.event.id) return null;
   return Math.max(0, notice.until - now);
 }

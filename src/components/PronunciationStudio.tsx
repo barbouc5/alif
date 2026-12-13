@@ -201,7 +201,8 @@ function VocalExercise({ item, difficulty, session }: {
         phase === 'opening' ? uiTranslate("screens.pronunciationStudio.text009") : phase === 'recording' ? uiTranslate("screens.pronunciationStudio.text010") : uiTranslate("screens.pronunciationStudio.text011")
       }</p>}
       {outcome && (outcome.status === 'correct' || outcome.status === 'incorrect' || outcome.status === 'uncertain' ? (
-        <PedagogicalFeedback kind={outcome.status === 'correct' ? 'success' : outcome.status === 'incorrect' ? 'failure' : 'encouragement'}
+        <PedagogicalFeedback kind={outcome.reason === 'silence' ? 'warning' :
+          outcome.status === 'correct' ? 'success' : outcome.status === 'incorrect' ? 'failure' : 'encouragement'}
           text={feedback(outcome)} />
       ) : <p role="status" className="text-sm text-slate-700">{feedback(outcome)}</p>)}
       {live && outcome?.status === 'technical' && outcome.reason !== 'microphone' && (

@@ -1,0 +1,34 @@
+{
+  "fr": {
+    "voice": "fr_FR-siwis-medium",
+    "model": "https://huggingface.co/rhasspy/piper-voices/tree/787e2bde51f316fdd6727dbe37b765f37c766413/fr/fr_FR/siwis/medium",
+    "sources": [
+      {
+        "title": "The SIWIS French Speech Synthesis Database",
+        "credit": "Junichi Yamagishi, Pierre-Edouard Honnet, Philip Garner, Alexandros Lazaridis",
+        "source": "https://doi.org/10.7488/ds/1705",
+        "license": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      {
+        "title": "Hi-Fi Multi-Speaker English TTS Dataset, reader 92",
+        "credit": "Evelina Bakhturina, Vitaly Lavrukhin, Boris Ginsburg, Yang Zhang; reader Cori Samuel",
+        "source": "https://www.openslr.org/109/",
+        "license": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    ],
+    "processing": "New speech synthesized from Alif text using Piper 1.9.1, trimmed, normalized and encoded as MP3 with FFmpeg."
+  },
+  "en": {
+    "voice": "en_US-ljspeech-medium",
+    "model": "https://huggingface.co/rhasspy/piper-voices/tree/787e2bde51f316fdd6727dbe37b765f37c766413/en/en_US/ljspeech/medium",
+    "sources": [
+      {
+        "title": "The LJ Speech Dataset",
+        "credit": "Keith Ito and the LibriVox project",
+        "source": "https://keithito.com/LJ-Speech-Dataset/",
+        "license": "Public domain"
+      }
+    ],
+    "processing": "New speech synthesized from Alif text using Piper 1.9.1, trimmed, normalized and encoded as MP3 with FFmpeg."
+  }
+}

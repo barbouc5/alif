@@ -79,6 +79,17 @@ export function localizedAudioText(locale: UiLocale, id: string) {
   return locale.messages[`audio.${id}`] ?? locale.messages[id] ?? locale.heritage[id];
 }
 
+export function localAudioForCaption(locale: UiLocale, caption: string, preferred?: string) {
+  const expected = normalize(caption);
+  const matches = (id: string) => {
+    const text = localizedAudioText(locale, id);
+    return text !== undefined && normalize(text) === expected;
+  };
+  if (preferred && locale.audio[preferred] && matches(preferred)) return locale.audio[preferred];
+  const key = Object.keys(locale.audio).find(matches);
+  return key ? locale.audio[key] : undefined;
+}
+
 export function interpolateMessage(text: string, values: MessageValues = {}) {
   return text.replace(parameters, (whole, key: string) => Object.hasOwn(values, key) ? String(values[key] ?? '') : whole);
 }
