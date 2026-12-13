@@ -306,16 +306,10 @@ function readExistingManifest(manifestPath: string): AudioManifest | null {
 
 function writeManifestAtomic(
   manifestAbsPath: string,
-  inventory: AudioInventoryItem[],
   entriesByKey: Record<string, AudioManifestEntry>,
   config: GeneratorConfig
 ): { total: number; totalBytes: number } {
-  const orderedEntries: Record<string, AudioManifestEntry> = {};
-  for (const item of inventory) {
-    if (entriesByKey[item.key]) {
-      orderedEntries[item.key] = entriesByKey[item.key];
-    }
-  }
+  const orderedEntries: Record<string, AudioManifestEntry> = { ...entriesByKey };
 
   const values = Object.values(orderedEntries);
   const totalBytes = values.reduce((sum, e) => sum + (e.bytes ?? 0), 0);
@@ -424,7 +418,9 @@ async function main() {
   const checkOnly = args.has('--check') || args.has('--verify');
   const dryRun = args.has('--dry-run');
   const forceAll = args.has('--force');
-  const cleanOrphans = args.has('--clean-orphans');
+  if (args.has('--clean-orphans')) {
+    throw new Error('Le générateur historique ne peut pas déterminer les références des autres catalogues.');
+  }
   const onlyArg = rawArgs.find((a) => a.startsWith('--only='));
   const onlyLang = onlyArg ? onlyArg.slice('--only='.length).trim() : null;
 
@@ -455,7 +451,7 @@ async function main() {
     return;
   }
 
-  const nextEntries: Record<string, AudioManifestEntry> = {};
+  const nextEntries: Record<string, AudioManifestEntry> = { ...existingManifest?.entries };
   const toGenerate: PendingTask[] = [];
   let skippedFromManifest = 0;
   let resumedFromDisk = 0;
@@ -559,7 +555,7 @@ async function main() {
   const onSigint = () => {
     interrupted = true;
     console.warn('\nInterruption détectée (Ctrl+C) : sauvegarde de l’avancement dans manifest.json...');
-    writeManifestAtomic(manifestAbsPath, inventory, nextEntries, config);
+    writeManifestAtomic(manifestAbsPath, nextEntries, config);
     process.exit(130);
   };
   process.on('SIGINT', onSigint);
@@ -611,7 +607,7 @@ async function main() {
 
         // Incremental checkpoint flush every 10 newly generated files
         if (generatedCount % 10 === 0) {
-          writeManifestAtomic(manifestAbsPath, inventory, nextEntries, config);
+          writeManifestAtomic(manifestAbsPath, nextEntries, config);
         }
       } catch (err) {
         failedCount++;
@@ -641,12 +637,11 @@ async function main() {
   // Flush final manifest (preserving valid fallback entries for any failed items)
   const { total, totalBytes } = writeManifestAtomic(
     manifestAbsPath,
-    inventory,
     nextEntries,
     config
   );
 
-  // Clean orphaned old MP3s only when pack is complete (failedCount === 0 and no --only filter)
+  // Other catalogs and curricula may still reference the files outside this manifest.
   const referencedAbsFiles = new Set(
     Object.values(nextEntries)
       .map((e) => resolveManifestEntryPath(e))
@@ -656,13 +651,6 @@ async function main() {
   const allDiskMp3s = walkMp3Files(outputAbsDir);
   const orphanFiles = allDiskMp3s.filter((f) => !referencedAbsFiles.has(f));
 
-  let removedOrphans = 0;
-  if (cleanOrphans && failedCount === 0 && !onlyLang && orphanFiles.length > 0) {
-    for (const orphan of orphanFiles) {
-      fs.unlinkSync(orphan);
-      removedOrphans++;
-    }
-  }
 
   const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(1);
   const arKoreCount = Object.values(nextEntries).filter(
@@ -682,7 +670,7 @@ async function main() {
   console.log(`Repris depuis disque    : ${resumedFromDisk}`);
   console.log(`Échecs                  : ${failedCount}`);
   console.log(`Présents dans manifest  : ${total}`);
-  console.log(`Orphelins supprimés     : ${removedOrphans} (restants sur disque : ${orphanFiles.length - removedOrphans})`);
+  console.log(`MP3 hors de ce manifeste: ${orphanFiles.length}`);
   console.log(`Taille totale du pack   : ${(totalBytes / 1024 / 1024).toFixed(2)} Mo (${totalBytes} octets)`);
 
   if (fatalAuthError) {
@@ -693,7 +681,7 @@ async function main() {
     );
   }
 
-  if (failedCount > 0 || total !== inventory.length) {
+  if (failedCount > 0 || inventory.some(({key}) => !nextEntries[key])) {
     process.exitCode = 1;
   }
 }
