@@ -534,11 +534,11 @@ test('D.23-28 Audio stop, enrichment queue abort, session cycle reset, and lifec
   assertEqual(status.queuedTasks, 0, 'Queued enrichment tasks must be empty after level switch reset');
   assertEqual(status.activeTaskType, null, 'No active enrichment task must remain after level switch reset');
 
-  // 3. Verify App.tsx keys ONLY the activity stage (<main key={schoolLevelId}>), NOT ProgressProvider
+  // 3. Verify both level switches and voluntary resets remount the activity stage.
   const appSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/App.tsx'), 'utf8');
   assert(
-    appSrc.includes('<main key={schoolLevelId}'),
-    'App.tsx must key <main> on schoolLevelId to guarantee clean activity unmount/remount'
+    /<main\s+key=\{\x60\$\{schoolLevelId\}:\$\{resetId\b/.test(appSrc),
+    'App.tsx must key <main> on the level and reset generation to remount the active session'
   );
   assert(
     appSrc.includes('onSchoolLevelChanged={handleSchoolLevelChanged}'),

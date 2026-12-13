@@ -154,6 +154,7 @@ try {
   await delay(280);
   await touch(points(alif).slice(2));
   await expectYes('Alif complet en deux gestes de part et d’autre du redimensionnement');
+  await until(async()=>await stars()>initialStars,'première attribution persistée');
   const firstStars=await stars();
   assert.ok(firstStars>initialStars);
   await touch(points(alif));
@@ -163,10 +164,14 @@ try {
   await clickText('main button','Tracer');
   await until(()=>js('Boolean(document.querySelector("main canvas"))'),'retour au tracé');
   await send('Emulation.setTouchEmulationEnabled',{enabled:false});
+  await js('new Promise(requestAnimationFrame)');
   const [x,y,w,h]=await bounds();
   const mouse=(type,[px,py],extra={})=>send('Input.dispatchMouseEvent',{type,x:x+w*px/100,y:y+h*py/100,...extra});
   await mouse('mousePressed',points(alif)[0],{button:'left',buttons:1,clickCount:1});
-  for(const point of points(alif).slice(1)) await mouse('mouseMoved',point,{buttons:1});
+  for(const point of points(alif).slice(1)) {
+    await mouse('mouseMoved',point,{button:'left',buttons:1});
+    await js('new Promise(requestAnimationFrame)');
+  }
   // Chromium may batch pointermove until the next frame. Let the last point reach the canvas before releasing.
   await js('new Promise(requestAnimationFrame)');
   await mouse('mouseReleased',points(alif).at(-1),{button:'left',clickCount:1});
