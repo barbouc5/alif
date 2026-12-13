@@ -6,16 +6,12 @@ import { useCurriculum } from '../../curriculum/CurriculumContext';
 import { ARABIC_LETTERS } from '../../data/arabicCurriculum';
 import { resolveStaticResourceAudio, type PedagogicalResource } from '../../curriculum/pedagogicalResources';
 import type { PracticeDifficulty, ResolvedPracticeConfig } from '../../curriculum/practiceConfig';
+import { practiceInstructions } from '../../curriculum/resources/instructions/fr/companion.json';
 import { playAudioFileUrl } from '../../utils/soundEngine';
 import { PracticeActivity, PracticeText, practiceButton, usePracticeSession } from '../ui/PracticeActivity';
 import { SlateCanvas } from '../ui/SlateCanvas';
 
-const instructions: Partial<Record<ResolvedPracticeConfig['exerciseType'], string>> = {
-  'guided-trace': 'Repasse sur le guide ou reproduis le modèle.',
-  complete: 'Écris la lettre manquante sur l’ardoise.',
-  copy: 'Recopie le modèle sur l’ardoise.',
-  dictation: 'Écoute, écris, puis compare avec le modèle.',
-};
+const instructions: Partial<Record<ResolvedPracticeConfig['exerciseType'], string>> = practiceInstructions.writing;
 
 export function WritingSlateGame(props: { activityId: string; initialDifficultyId?: string; onBack: () => void }) {
   return (
@@ -59,8 +55,10 @@ function WritingExercise({ item, config, difficulty, index, total, next, complet
     ? ARABIC_LETTERS.find((letter) => letter.id === item.id && letter.tracePoints.length > 1)
     : undefined;
   const audio = difficulty.audioEnabled && resolveStaticResourceAudio(item.audioKeys, activeResources);
+  const instructionFr = instructions[config.exerciseType];
   useReportPedagogicalExercise({
-    difficultyId: difficulty.id, resourceId: item.id, contentType: item.contentType, outcome: compared ? 'practiced' : undefined,
+    difficultyId: difficulty.id, resourceId: item.id, contentType: item.contentType,
+    instructionFr, outcome: compared ? 'practiced' : undefined,
   });
 
   const showReference = compared || (!dictation && !gap && difficulty.showModel && (!tracing || Boolean(trajectory)));
@@ -71,7 +69,7 @@ function WritingExercise({ item, config, difficulty, index, total, next, complet
       <SlateCanvas onInkChange={setHasInk} square={item.contentType === 'letter' || Boolean(gap)}
         prompt={
           <>
-            <p className="text-sm font-semibold">{index + 1} / {total} · {instructions[config.exerciseType]}</p>
+            <p className="text-sm font-semibold">{index + 1} / {total} · {instructionFr}</p>
             {dictation && !progress.soundEnabled && !heard && <p role="status">Active le son pour écouter la dictée.</p>}
             {audioError && <p role="status">Impossible de lire cet audio.</p>}
             {gap && !compared && <PracticeText compact item={{ ...item, text: gap.beforeGap + ' □ ' + gap.afterGap }} />}

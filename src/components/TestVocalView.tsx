@@ -1463,6 +1463,7 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
 
   useReportPedagogicalExercise({
     resourceId: activeLetter.id, contentType: 'letter',
+    instructionAudioBlocked: phase === 'listening' || phase === 'analyzing',
     outcome: evaluation?.status === 'uncertain' && evaluation.source === 'local'
       ? 'not-evaluated' : evaluation?.status,
   });

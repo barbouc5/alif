@@ -6,6 +6,7 @@ import { useCurriculum } from '../curriculum/CurriculumContext';
 import { VOCAL_CRITERIA, type VocalContentType, type VocalTarget } from '../curriculum/languages/linguisticAdapter';
 import { resolveStaticResourceAudio, type PedagogicalResource } from '../curriculum/pedagogicalResources';
 import type { PracticeDifficulty, ResolvedPracticeConfig } from '../curriculum/practiceConfig';
+import { practiceInstructions } from '../curriculum/resources/instructions/fr/companion.json';
 import { getVocalRecordingDuration } from '../curriculum/vocalDuration';
 import { setAudioMode, useAudioConfig } from '../utils/audioModeConfig';
 import { playAudioFileUrl, stopSpeech } from '../utils/soundEngine';
@@ -13,13 +14,6 @@ import { startVocalCapture } from '../utils/vocalCapture';
 import { evaluateVocalPractice, getVocalPracticeAccess, type VocalPracticeOutcome } from '../utils/vocalPractice';
 import { readStoredVoiceConsent, storeVoiceConsent, VOICE_CONSENT_STORAGE_KEY } from '../utils/vocalPronunciation';
 import { PracticeActivity, PracticeText, practiceButton, usePracticeSession } from './ui/PracticeActivity';
-
-const defaultInstructions: Record<VocalContentType, string> = {
-  letter: 'Prononce la lettre.',
-  syllable: 'Prononce la syllabe.',
-  word: 'Prononce le mot.',
-  sentence: 'Lis la phrase à voix haute.',
-};
 
 function feedback(outcome: VocalPracticeOutcome): string {
   switch (outcome.reason) {
@@ -74,9 +68,10 @@ function VocalExercise({ item, difficulty, session }: {
   const audio = difficulty.audioEnabled && resolveStaticResourceAudio(item.audioKeys, activeResources);
   const audioRequest = useRef(0);
   const contentType = item.contentType as VocalContentType;
+  const instructionFr = difficulty.instructionFr ?? practiceInstructions.vocal[contentType];
   const duration = getVocalRecordingDuration(contentType, item.baseLetterCount ?? 1, difficulty.maxRecordingMs);
   useReportPedagogicalExercise({
-    difficultyId: difficulty.id, resourceId: item.id, contentType, outcome: outcome?.status,
+    difficultyId: difficulty.id, resourceId: item.id, contentType, instructionFr, outcome: outcome?.status,
   });
 
   const busy = phase !== 'idle';
@@ -162,7 +157,7 @@ function VocalExercise({ item, difficulty, session }: {
   const nextLabel = session.index + 1 < session.total ? 'Suivant' : 'Terminer';
   return (
     <div className="mx-auto flex max-w-2xl flex-col items-center gap-3 p-2 text-center">
-      <p className="text-sm font-semibold">{session.index + 1} / {session.total} · {difficulty.instructionFr ?? defaultInstructions[contentType]}</p>
+      <p className="text-sm font-semibold">{session.index + 1} / {session.total} · {instructionFr}</p>
       <PracticeText item={item} />
       {audio ? (
         <button type="button" className={practiceButton} disabled={busy || !progress.soundEnabled} onClick={() => {

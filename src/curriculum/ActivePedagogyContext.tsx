@@ -22,11 +22,13 @@ export function useActivePedagogicalContext() {
   return useContext(Reader);
 }
 
-export function useReportPedagogicalExercise({ difficultyId, resourceId, contentType, interaction, outcome }: ActivePedagogicalExercise) {
+export function useReportPedagogicalExercise({
+  difficultyId, resourceId, contentType, interaction, instructionFr, instructionAudioBlocked, outcome,
+}: ActivePedagogicalExercise) {
   const report = useContext(Writer);
   useEffect(() => {
     if (!report) return;
-    report({ difficultyId, resourceId, contentType, interaction, outcome });
+    report({ difficultyId, resourceId, contentType, interaction, instructionFr, instructionAudioBlocked, outcome });
     return () => report(empty);
-  }, [report, difficultyId, resourceId, contentType, interaction, outcome]);
+  }, [report, difficultyId, resourceId, contentType, interaction, instructionFr, instructionAudioBlocked, outcome]);
 }

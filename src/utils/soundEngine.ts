@@ -49,6 +49,7 @@ let activeExtraManifestRefs: readonly string[] = [];
 let activeExtraManifestLoadPromise: Promise<AudioManifest> | null = null;
 let activeSpeechAudio: HTMLAudioElement | null = null;
 let activePlaybackToken = 0;
+let finishCancellableAssetPlayback: (() => void) | undefined;
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -300,6 +301,7 @@ export function warmAudioManifest(): void {
  */
 export function stopSpeech(): void {
   activePlaybackToken += 1;
+  finishCancellableAssetPlayback?.();
   if (activeSpeechAudio) {
     try {
       activeSpeechAudio.onended = null;
@@ -327,7 +329,8 @@ function startAssetPlayback(
   relativePath: string,
   keyForErrors: string,
   options: AudioPlayOptions,
-  token: number
+  token: number,
+  signal?: AbortSignal
 ): Promise<void> {
   const audio = getReusableSpeechAudio();
   const assetUrl = resolvePublicAssetUrl(relativePath);
@@ -346,11 +349,22 @@ function startAssetPlayback(
     const finish = () => {
       if (settled) return;
       settled = true;
-      audio.onended = null;
-      audio.onerror = null;
-      audio.onplaying = null;
+      signal?.removeEventListener('abort', abort);
+      if (finishCancellableAssetPlayback === finish) finishCancellableAssetPlayback = undefined;
+      if (token === activePlaybackToken) {
+        audio.onended = null;
+        audio.onerror = null;
+        audio.onplaying = null;
+      }
       resolve();
     };
+    const abort = () => {
+      if (token === activePlaybackToken) stopSpeech();
+    };
+    if (signal) {
+      finishCancellableAssetPlayback = finish;
+      signal.addEventListener('abort', abort, { once: true });
+    }
 
     audio.onplaying = () => {
       reportStart();
@@ -426,14 +440,15 @@ function startAssetPlayback(
  * Plays a specific relative MP3 asset path (e.g. "audio/ar/word-bayt.mp3")
  * using the exact shared low-latency WebView audio element.
  */
-export function playAudioFileUrl(relativePath: string, options: AudioPlayOptions = {}): Promise<void> {
+export function playAudioFileUrl(relativePath: string, options: AudioPlayOptions & { signal?: AbortSignal } = {}): Promise<void> {
+  if (options.signal?.aborted) return Promise.resolve();
   if (options.enabled === false) {
     options.onEnd?.();
     return Promise.resolve();
   }
   stopSpeech();
   const token = activePlaybackToken;
-  return startAssetPlayback(relativePath, relativePath, options, token);
+  return startAssetPlayback(relativePath, relativePath, options, token, options.signal);
 }
 
 /**

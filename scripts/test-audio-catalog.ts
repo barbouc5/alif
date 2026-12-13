@@ -527,6 +527,31 @@ async function main(): Promise<void> {
       await secondPromise;
       assert(getEndedSecond() === true, 'Normal playback completion must invoke onEnd');
 
+      const companion = new AbortController();
+      let companionEnded = false;
+      const instruction = soundEngine.playAudioFileUrl('audio/fr/instruction.mp3', {
+        signal: companion.signal,
+        onEnd: () => { companionEnded = true; },
+      });
+      const staleInstructionEnd = getOnEnded();
+      const activityAudio = soundEngine.playCatalogAudio('ar:number:20');
+      await instruction;
+      const pausesAfterInterruption = playbackState.pauseCalls;
+      companion.abort();
+      staleInstructionEnd?.();
+      assert(!companionEnded, 'An interrupted instruction must not complete');
+      assert(playbackState.pauseCalls === pausesAfterInterruption, 'Closing an old instruction must not pause the next activity audio');
+      const activityEnd = getOnEnded();
+      assert(activityEnd !== null, 'A stale instruction must not remove the new handler');
+      activityEnd();
+      await activityAudio;
+
+      const exit = new AbortController();
+      const closingInstruction = soundEngine.playAudioFileUrl('audio/fr/instruction.mp3', { signal: exit.signal });
+      exit.abort();
+      await closingInstruction;
+      assert(getOnEnded() === null, 'Closing the companion must stop its current audio');
+
       // Avoid unhandled dangling promise reference
       void playPromise;
     } finally {

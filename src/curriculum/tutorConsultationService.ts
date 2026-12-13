@@ -8,6 +8,7 @@
  */
 
 import type { LevelProgress } from '../context/progressStorage';
+import { FRENCH_PHRASE_MAP, type FrenchAudioPhrase } from '../data/frenchAudioPhrases';
 import type { CurriculumResourceBundle } from './curriculumResourceLoader';
 import { resolveCurriculumLearningPaths, type ResolvedLearningPath } from './learningPaths';
 import {
@@ -30,6 +31,7 @@ import type {
   ValidatedCurriculum,
 } from './types';
 import { normalizeActivityToolBinding, type ToolId } from './toolRegistry';
+import companion from './resources/instructions/fr/companion.json';
 
 /** Current exercise facts kept in memory by the activity, independent of the historical snapshot. */
 export interface ActivePedagogicalExercise {
@@ -37,6 +39,8 @@ export interface ActivePedagogicalExercise {
   readonly resourceId?: string;
   readonly contentType?: PedagogicalContentType;
   readonly interaction?: string;
+  readonly instructionFr?: string;
+  readonly instructionAudioBlocked?: boolean;
   readonly outcome?: 'correct' | 'incorrect' | 'practiced' | 'uncertain' | 'not-evaluated' | 'technical';
 }
 
@@ -83,6 +87,33 @@ export function buildActivePedagogicalContext(
       path: { pathId: path.pathId, stepId: path.stepId, difficultyId: path.difficultyId },
     } : {}),
   };
+}
+
+interface CompanionProfile {
+  readonly instructionFr?: string;
+  readonly instructionAudio?: string;
+  readonly hintFr: string;
+}
+
+const companionProfiles: Partial<Record<string, CompanionProfile>> = companion.profiles;
+const frenchPhrases: Partial<Record<string, FrenchAudioPhrase>> = FRENCH_PHRASE_MAP;
+
+/** Read-only presentation of the current exercise from bundled text and audio references. */
+export function resolvePedagogicalCompanion(context: ActivePedagogicalContext) {
+  const variant = `${context.toolId}/${context.mode}`;
+  const scenario = context.interaction ?? context.exerciseType;
+  const profile: CompanionProfile = (scenario && companionProfiles[`${variant}/${scenario}`]) ||
+    companionProfiles[variant] || companionProfiles[context.toolId] || companion.fallback;
+  const audioPhrase = profile.instructionAudio ? frenchPhrases[profile.instructionAudio] : undefined;
+  const instructionFr = context.instructionFr || profile.instructionFr || audioPhrase?.text || companion.fallback.instructionFr;
+  const instructionAudio = !context.instructionAudioBlocked &&
+    audioPhrase?.category === 'instruction' && audioPhrase.text === instructionFr
+    ? audioPhrase.id : undefined;
+  const encouragementFr = context.outcome === 'correct' ? FRENCH_PHRASE_MAP.enc_bravo_1.text
+    : context.outcome === 'incorrect' ? FRENCH_PHRASE_MAP.retry_1.text
+    : context.outcome ? companion.neutralEncouragementFr : undefined;
+
+  return { instructionFr, instructionAudio, hintFr: profile.hintFr, encouragementFr };
 }
 
 export interface TutorActivitySummary {

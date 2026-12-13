@@ -34,6 +34,8 @@ La progression v2 rattache les événements au niveau, à l’instance, au profi
 
 ## Contexte destiné au futur tuteur
 
+Le [POC du compagnon](companion.md) utilise ce contexte pour expliquer un exercice, proposer un indice et relayer un encouragement.
+
 Les moteurs publient les faits de l’exercice courant via `useReportPedagogicalExercise`. Le lecteur `useActivePedagogicalContext()` reçoit le contexte de la session montée dans `App`. Le registre résout les anciens et les nouveaux identifiants. La remontée du contexte ne lance ni évaluation ni progression.
 
 | Champs | Signification |

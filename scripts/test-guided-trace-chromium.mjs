@@ -47,6 +47,8 @@ async function js(expression) {
   return res.result.value;
 }
 const nav = 'nav[aria-label="Navigation pédagogique"]';
+const homeMascot = 'main img[src*=hero-lion][alt^="Le lion"]';
+const homeVisible = () => js(`Boolean(document.querySelector(${JSON.stringify(homeMascot)}))`);
 const finder = (selector, expected, attr = 'aria-label') =>
   'Array.from(document.querySelectorAll('+JSON.stringify(selector)+')).find(node=>node.getAttribute('+JSON.stringify(attr)+')==='+JSON.stringify(expected)+')';
 async function click(selector,label) {
@@ -65,7 +67,7 @@ const selectLevel = async (code) => {
   const find='Array.from(document.querySelectorAll("button[aria-pressed]")).find(n=>n.firstElementChild?.textContent==='+JSON.stringify(code)+'&&!n.disabled)';
   await until(()=>js('Boolean('+find+')'),'niveau '+code);
   await js(find+'.click()');
-  await until(()=>js('Boolean(document.querySelector("img[src*=hero-lion]"))'),'accueil '+code);
+  await until(homeVisible,'accueil '+code);
 };
 async function clickText(selector, snippet) {
   const lookup="Array.from(document.querySelectorAll("+JSON.stringify(selector)+")).find(n=>n.textContent.includes("+JSON.stringify(snippet)+"))";
@@ -102,7 +104,7 @@ try {
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
   await send('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/`});
-  await until(()=>js('Boolean(document.querySelector("img[src*=hero-lion]"))'),'accueil');
+  await until(homeVisible,'accueil');
   await openCard('Abécédaire');
   await clickText('main button','Tracer');
   await until(()=>js('Boolean(document.querySelector("main canvas"))'),'ardoise');
@@ -165,6 +167,8 @@ try {
   const mouse=(type,[px,py],extra={})=>send('Input.dispatchMouseEvent',{type,x:x+w*px/100,y:y+h*py/100,...extra});
   await mouse('mousePressed',points(alif)[0],{button:'left',buttons:1,clickCount:1});
   for(const point of points(alif).slice(1)) await mouse('mouseMoved',point,{buttons:1});
+  // Chromium may batch pointermove until the next frame. Let the last point reach the canvas before releasing.
+  await js('new Promise(requestAnimationFrame)');
   await mouse('mouseReleased',points(alif).at(-1),{button:'left',clickCount:1});
   await expectYes('tracé complet à la souris après navigation');
   await until(async()=>await completed()===2,'deux réalisations persistées');

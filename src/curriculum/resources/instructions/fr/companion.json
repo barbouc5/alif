@@ -1,0 +1,95 @@
+{
+  "fallback": {
+    "instructionFr": "Regarde l’exercice et avance une étape à la fois.",
+    "hintFr": "Prends ton temps. Regarde les boutons ou les images qui peuvent t’aider."
+  },
+  "neutralEncouragementFr": "Prends ton temps. Tu peux continuer à t’entraîner.",
+  "practiceInstructions": {
+    "writing": {
+      "guided-trace": "Repasse sur le guide ou reproduis le modèle.",
+      "complete": "Écris la lettre manquante sur l’ardoise.",
+      "copy": "Recopie le modèle sur l’ardoise.",
+      "dictation": "Écoute, écris, puis compare avec le modèle."
+    },
+    "vocal": {
+      "letter": "Prononce la lettre.",
+      "syllable": "Prononce la syllabe.",
+      "word": "Prononce le mot.",
+      "sentence": "Lis la phrase à voix haute."
+    }
+  },
+  "profiles": {
+    "lexical-explorer": {
+      "instructionAudio": "inst_alphabet_explorer",
+      "hintFr": "Choisis une lettre et écoute son son plusieurs fois."
+    },
+    "qcm-recognition": {
+      "instructionAudio": "inst_letter_hunt",
+      "hintFr": "Touche Écouter. Compare le son avec les lettres proposées."
+    },
+    "qcm-recognition/syllables-and-forms": {
+      "instructionFr": "Écoute le son et choisis la tuile qui correspond.",
+      "hintFr": "Réécoute le son, puis regarde la forme et les petits signes des lettres."
+    },
+    "tile-assembly": {
+      "instructionAudio": "inst_word_builder",
+      "hintFr": "Observe les lettres proposées en commençant à droite. Si tu hésites, utilise le bouton Indice de l’exercice."
+    },
+    "pair-matching/memory-flip": {
+      "instructionAudio": "inst_memory",
+      "hintFr": "Souviens-toi de la place des cartes que tu as déjà retournées."
+    },
+    "pair-matching/drag-and-drop": {
+      "instructionFr": "Associe chaque mot à son image.",
+      "hintFr": "Écoute un mot, puis regarde les images avant de le déplacer."
+    },
+    "sequence-ordering": {
+      "instructionAudio": "inst_alphabet_order",
+      "hintFr": "Cherche d’abord la première lettre du groupe. L’exercice propose un indice si tu hésites."
+    },
+    "writing-slate/isolated-trace": {
+      "instructionAudio": "inst_calligraphy",
+      "hintFr": "Suis les repères jusqu’au bout. Ajoute ensuite les points que tu vois sur le modèle."
+    },
+    "writing-slate/word-gap-trace": {
+      "instructionAudio": "inst_draw_word",
+      "hintFr": "Repère la place vide dans le mot et suis le guide de l’ardoise."
+    },
+    "writing-slate/practice": {
+      "hintFr": "Observe le modèle ou suis les repères quand ils sont visibles."
+    },
+    "writing-slate/practice/dictation": {
+      "hintFr": "Tu peux réécouter le modèle sonore avant d’écrire."
+    },
+    "writing-slate/practice/complete": {
+      "hintFr": "Observe les lettres de chaque côté de la place vide."
+    },
+    "creative-canvas": {
+      "instructionAudio": "inst_draw_animals",
+      "hintFr": "Choisis une couleur et commence par une petite partie du dessin."
+    },
+    "number-explorer": {
+      "instructionFr": "Choisis un nombre et écoute son nom.",
+      "hintFr": "Compte les éléments un par un pour retrouver le nombre."
+    },
+    "number-explorer/default/recognize": {
+      "instructionFr": "Regarde le nombre et essaie de le nommer avant de vérifier.",
+      "hintFr": "Observe les chiffres du nombre sans te presser."
+    },
+    "number-explorer/default/listen": {
+      "instructionFr": "Écoute le nombre, puis touche le bon choix.",
+      "hintFr": "Réécoute le nombre, puis examine les choix un à un."
+    },
+    "number-explorer/default/count": {
+      "instructionFr": "Compte les éléments, puis choisis le nombre qui correspond.",
+      "hintFr": "Compte les éléments un par un. Pars d’un côté pour ne pas en oublier."
+    },
+    "pronunciation-studio/letter": {
+      "instructionAudio": "inst_vocal_test",
+      "hintFr": "Écoute le modèle, puis répète doucement à ton tour."
+    },
+    "pronunciation-studio/practice": {
+      "hintFr": "Si le bouton Écouter est disponible, écoute le modèle avant de répéter."
+    }
+  }
+}

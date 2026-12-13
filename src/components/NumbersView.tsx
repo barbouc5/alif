@@ -753,12 +753,13 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
     }
   };
 
+  const evaluatedQuestion = mode === 'listen' ? listenQuestion : mode === 'count' ? countQuestion : null;
   useReportPedagogicalExercise({
     difficultyId: activeDifficulty.id, interaction: mode, contentType: 'number',
     resourceId: 'num:' + (mode === 'listen' ? listenQuestion?.target.value ?? selectedItem.value
       : mode === 'count' ? countQuestion?.target.value ?? selectedItem.value
       : mode === 'recognize' ? effectiveRecognizeTarget.value : selectedItem.value),
-    outcome: mode === 'listen' && listenQuestion?.solved || mode === 'count' && countQuestion?.solved ? 'correct' : undefined,
+    outcome: evaluatedQuestion?.solved ? 'correct' : evaluatedQuestion?.wrongGuesses.length ? 'incorrect' : undefined,
   });
 
   if (isInstanceUnavailable) {
