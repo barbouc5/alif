@@ -17,7 +17,7 @@ export function createProgressSession(
   const initial = loadOrMigrateProgress(storage(), manager, false);
   let snapshot = { stored: initial.stored, status: initial.status, unsaved: initial.preserveStorageOnMount };
   let pending: Mutation[] = [];
-  let running = false;
+  let running: Promise<boolean> | null = null;
   let initialized = false;
   const listeners = new Set<() => void>();
 
@@ -26,9 +26,7 @@ export function createProgressSession(
     listeners.forEach((listener) => listener());
   }
 
-  async function flush() {
-    if (running) return;
-    running = true;
+  async function persist() {
     let committed = false;
     try {
       await exclusive(() => {
@@ -62,10 +60,24 @@ export function createProgressSession(
       });
     } catch {
       publish(snapshot.stored, snapshot.status, true);
-    } finally {
-      running = false;
-      if (committed && pending.length > 0) void flush();
     }
+    return committed;
+  }
+
+  function flush(): Promise<boolean> {
+    if (running) return running;
+    running = (async () => {
+      try {
+        let committed: boolean;
+        do {
+          committed = await persist();
+        } while (committed && pending.length > 0);
+        return committed;
+      } finally {
+        running = null;
+      }
+    })();
+    return running;
   }
 
   return {

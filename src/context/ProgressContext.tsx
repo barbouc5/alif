@@ -74,7 +74,7 @@ export interface ProgressContextValue {
   byLevel: Readonly<Partial<Record<SchoolLevelId, LevelProgress>>>;
   storageStatus: ProgressLoadStatus;
   unsavedProgress: boolean;
-  retryProgressSave: () => void;
+  retryProgressSave: () => Promise<boolean>;
   resetId?: string;
   usedLevelFallback: boolean;
   rewardToast: RewardToast | null;
@@ -368,7 +368,7 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
         byLevel: storedProgress.byLevel,
         storageStatus,
         unsavedProgress: unsaved,
-        retryProgressSave: () => { void session.flush(); },
+        retryProgressSave: session.flush,
         resetId: storedProgress.resetId,
         usedLevelFallback: levelResolution.usedFallback,
         rewardToast,

@@ -52,6 +52,7 @@ const AppShell: React.FC = () => {
   const {
     progress,
     resetId,
+    retryProgressSave,
     schoolLevelId,
     pedagogicalProgress,
     activePathContext,
@@ -77,6 +78,8 @@ const AppShell: React.FC = () => {
   const [isLearningPathsOpen, setIsLearningPathsOpen] = useState(false);
   const [isProgressionOpen, setIsProgressionOpen] = useState(false);
   const [exitModalMode, setExitModalMode] = useState<'confirm' | 'closed' | null>(null);
+  const [isExiting, setIsExiting] = useState(false);
+  const [exitSaveFailed, setExitSaveFailed] = useState(false);
 
   const categories = useMemo(() => resolveCurriculumNavEntries(
     activeCurriculum, resolveAlphabetConfig(activeCurriculum).letters.length, 'dock'
@@ -94,11 +97,18 @@ const AppShell: React.FC = () => {
     isOnlinePref && enrichmentStatus.state === 'active';
 
   const handleConfirmExit = async () => {
-    const result = await requestAppExit();
-    if (result === 'fallback-screen') {
-      setExitModalMode('closed');
-    } else {
-      setExitModalMode(null);
+    if (isExiting) return;
+    setIsExiting(true);
+    try {
+      const saved = await retryProgressSave();
+      if (!saved && !exitSaveFailed) {
+        setExitSaveFailed(true);
+        return;
+      }
+      const result = await requestAppExit();
+      setExitModalMode(result === 'fallback-screen' ? 'closed' : null);
+    } finally {
+      setIsExiting(false);
     }
   };
 
@@ -604,6 +614,7 @@ const AppShell: React.FC = () => {
         onOpenLearningPaths={() => setIsLearningPathsOpen(true)}
         onRequestExit={() => {
           setIsSettingsOpen(false);
+          setExitSaveFailed(false);
           setExitModalMode('confirm');
         }}
       />
@@ -621,7 +632,9 @@ const AppShell: React.FC = () => {
 
       <ExitAppModal
         mode={exitModalMode}
-        onCancel={() => setExitModalMode(null)}
+        isExiting={isExiting}
+        saveFailed={exitSaveFailed}
+        onCancel={() => { if (!isExiting) setExitModalMode(null); }}
         onConfirmExit={handleConfirmExit}
         onReopen={() => setExitModalMode(null)}
       />

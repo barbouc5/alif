@@ -32,7 +32,9 @@ test('les contextes partagent les récompenses, préférences et progressions sa
   const b = shared.session();
   a.update({ update: (progress) => applyAwardStars(progress, 1) });
   b.update({ update: applyToggleSound });
-  await shared.idle();
+  const pendingSave = b.flush();
+  assert.equal(b.flush(), pendingSave, 'a caller can await the active save before quitting');
+  assert.equal(await pendingSave, true);
   assert.equal(shared.load().stars, 7);
   assert.equal(shared.load().soundEnabled, false);
   const event = { type: 'exercise_completed', activityId: 'writing', dedupeKey: 'trace-a' } as const;
@@ -54,7 +56,7 @@ test('un refus est visible, la reprise rejoue les mutations et une ancienne sess
   const b = shared.session();
   shared.setFailure(true);
   a.update({ update: (progress) => applyAwardStars(progress, 3) });
-  await shared.idle();
+  assert.equal(await a.flush(), false);
   assert.equal(a.getSnapshot().unsaved, true);
   assert.equal(shared.load().stars, 6);
   shared.setFailure(false);

@@ -5,6 +5,8 @@ import { useCurriculum } from '../../curriculum/CurriculumContext';
 
 interface ExitAppModalProps {
   mode: 'confirm' | 'closed' | null;
+  isExiting?: boolean;
+  saveFailed?: boolean;
   onCancel: () => void;
   onConfirmExit: () => void;
   onReopen: () => void;
@@ -12,6 +14,8 @@ interface ExitAppModalProps {
 
 export const ExitAppModal: React.FC<ExitAppModalProps> = ({
   mode,
+  isExiting,
+  saveFailed,
   onCancel,
   onConfirmExit,
   onReopen,
@@ -101,9 +105,11 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
           >
             Quitter {applicationConfig.name} ?
           </h2>
-          <p className="text-sm text-[#475569]">
-            Ta progression et tes étoiles sont bien enregistrées.
-          </p>
+          {saveFailed && (
+            <p role="alert" className="text-sm text-[#9F1239]">
+              La sauvegarde a échoué. Vous pouvez revenir à l’activité ou fermer l’application.
+            </p>
+          )}
         </div>
 
         <div className="w-full flex flex-col sm:flex-row gap-2.5 pt-1">
@@ -117,10 +123,11 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
           <button
             type="button"
             onClick={onConfirmExit}
+            disabled={isExiting}
             className="flex-1 min-h-[48px] px-4 py-2.5 rounded-2xl bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] text-[#DC2626] font-bold text-sm inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.98]"
           >
             <LogOut className="w-4 h-4 shrink-0" />
-            <span>Fermer</span>
+            <span>{saveFailed ? 'Fermer quand même' : 'Fermer'}</span>
           </button>
         </div>
       </div>
