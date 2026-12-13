@@ -984,7 +984,7 @@ export function requestLetterEnrichment(
   pendingInspectionCount += 1;
   void (async () => {
     try {
-      const hydrated = await hydrateDynamicWordsForLetter(letter, manifest);
+      const hydrated = await hydrateDynamicWordsForLetter(letter, manifest, false);
       if (
         enrichmentContextEpoch !== inspectionContextEpoch ||
         getAudioMode() !== 'gemini-live' ||

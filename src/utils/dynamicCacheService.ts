@@ -28,7 +28,8 @@ import { findStaticAudioForWord, findStaticVisualForWord } from './staticResourc
  */
 
 const DB_NAME = 'alif_dynamic_cache_v1';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
+const STORE_INVENTORY = 'inventory';
 const STORE_WORDS = 'words';
 const STORE_SVGS = 'svgs';
 const STORE_AUDIOS = 'audios';
@@ -489,6 +490,29 @@ export async function requestPersistentCacheStorage(): Promise<boolean | null> {
   }
 }
 
+type CacheRecord = DynamicWordRecord | DynamicSvgRecord | DynamicAudioRecord;
+
+type AudioInventoryRecord = Omit<DynamicAudioRecord, 'data'> & { data?: ArrayBuffer };
+
+interface InventoryRow {
+  key: string;
+  id: string;
+  store: string;
+  byteLength: number;
+  audio?: AudioInventoryRecord;
+}
+
+function describeRecord(store: string, record: CacheRecord): InventoryRow {
+  const row: InventoryRow = {
+    key: `${store}:${record.id}`, id: record.id, store, byteLength: record.byteLength,
+  };
+  if ('data' in record && record.data?.byteLength >= 64) {
+    const { data: _data, ...audio } = record;
+    row.audio = audio;
+  }
+  return row;
+}
+
 /**
  * Safely creates missing object stores and indexes during IndexedDB schema upgrades
  * WITHOUT EVER dropping or clearing existing records.
@@ -496,7 +520,8 @@ export async function requestPersistentCacheStorage(): Promise<boolean | null> {
 export function applyDynamicCacheSchemaUpgrade(
   db: IDBDatabase,
   oldVersion: number,
-  newVersion: number | null
+  newVersion: number | null,
+  upgrade?: IDBTransaction | null,
 ): void {
   const existingBefore = Array.from(db.objectStoreNames);
 
@@ -513,6 +538,21 @@ export function applyDynamicCacheSchemaUpgrade(
     const audioStore = db.createObjectStore(STORE_AUDIOS, { keyPath: 'id' });
     audioStore.createIndex('normalizedArabic', 'normalizedArabic', { unique: false });
     audioStore.createIndex('lastUsedAt', 'lastUsedAt', { unique: false });
+  }
+
+  if (!db.objectStoreNames.contains(STORE_INVENTORY)) {
+    const inventory = db.createObjectStore(STORE_INVENTORY, { keyPath: 'key' });
+    if (oldVersion > 0 && upgrade) {
+      for (const name of [STORE_WORDS, STORE_SVGS, STORE_AUDIOS]) {
+        const request = upgrade.objectStore(name).openCursor();
+        request.onsuccess = () => {
+          const cursor = request.result;
+          if (!cursor) return;
+          inventory.put(describeRecord(name, cursor.value as CacheRecord));
+          cursor.continue();
+        };
+      }
+    }
   }
 
   if (oldVersion > 0) {
@@ -562,13 +602,7 @@ function logStartupCacheSnapshotOnce(db: IDBDatabase | null): void {
   void (async () => {
     const persisted = await requestPersistentCacheStorage();
     try {
-      const words = db ? await idbGetAll<DynamicWordRecord>(db, STORE_WORDS) : Array.from(memoryWords.values());
-      const svgs = db ? await idbGetAll<DynamicSvgRecord>(db, STORE_SVGS) : Array.from(memorySvgs.values());
-      const audios = db ? await idbGetAll<DynamicAudioRecord>(db, STORE_AUDIOS) : Array.from(memoryAudios.values());
-      const totalBytes =
-        words.reduce((s, x) => s + x.byteLength, 0) +
-        svgs.reduce((s, x) => s + x.byteLength, 0) +
-        audios.reduce((s, x) => s + x.byteLength, 0);
+      const counts = await readAllStoreCountsAndBytes(db);
 
       logFirebaseDiag('cache-init', 'info', 'Cache dynamique initialisé et hydraté', {
         dbName: DB_NAME,
@@ -576,10 +610,7 @@ function logStartupCacheSnapshotOnce(db: IDBDatabase | null): void {
         backend: db && usingIndexedDb ? 'indexeddb' : 'memory',
         origin: getCurrentOriginSafe(),
         storagePersisted: persisted === null ? 'unsupported' : persisted,
-        wordCount: words.length,
-        svgCount: svgs.length,
-        audioCount: audios.length,
-        totalBytes,
+        ...counts,
         activeMode: getAudioMode(),
       });
     } catch {
@@ -612,7 +643,7 @@ function openCacheDb(): Promise<IDBDatabase | null> {
           typeof (event as IDBVersionChangeEvent)?.newVersion === 'number'
             ? (event as IDBVersionChangeEvent).newVersion
             : DB_VERSION;
-        applyDynamicCacheSchemaUpgrade(db, oldVersion, newVersion);
+        applyDynamicCacheSchemaUpgrade(db, oldVersion, newVersion, req.transaction);
       };
       req.onsuccess = () => {
         const db = req.result;
@@ -715,25 +746,6 @@ function idbGetAll<T>(db: IDBDatabase, storeName: string): Promise<T[]> {
     const req = tx.objectStore(storeName).getAll();
     req.onsuccess = () => resolve((req.result as T[]) || []);
     req.onerror = () => reject(req.error);
-  });
-}
-
-function idbPut<T>(db: IDBDatabase, storeName: string, value: T): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(storeName, 'readwrite');
-    tx.objectStore(storeName).put(value);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error || new Error('IndexedDB write failed'));
-    tx.onabort = () => reject(tx.error || new Error('IndexedDB write aborted'));
-  });
-}
-
-function idbDelete(db: IDBDatabase, storeName: string, key: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(storeName, 'readwrite');
-    tx.objectStore(storeName).delete(key);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
   });
 }
 
@@ -868,32 +880,9 @@ export async function putCachedDynamicWord(params: {
   };
   record.byteLength = utf8ByteSize(record);
 
-  const db = await openCacheDb();
-  if (typeof params.expectedEpoch === 'number' && params.expectedEpoch !== cacheEpoch) {
+  if (!await admitRecord(STORE_WORDS, record, params.expectedEpoch, () => memoryWords.set(record.id, record))) {
     return null;
   }
-
-  const allowed = await checkStorageLimitBeforeWrite(db, STORE_WORDS, record.id, record.byteLength);
-  if (!allowed) {
-    return null;
-  }
-
-  try {
-    cacheTestHooks?.onBeforePut?.(STORE_WORDS, record.id);
-    if (db) {
-      await idbPut(db, STORE_WORDS, record);
-    } else {
-      memoryWords.set(record.id, record);
-    }
-  } catch (err) {
-    if (isQuotaExceededError(err)) {
-      await handlePhysicalQuotaExceeded(db, STORE_WORDS, record.byteLength);
-      return null;
-    }
-    throw err;
-  }
-  await refreshDynamicCacheLimitState(db);
-  emitCacheChange();
   return record;
 }
 
@@ -907,26 +896,7 @@ export async function getCachedDynamicSvg(arabicWord: string): Promise<DynamicSv
 
   // Re-validate SVG geometry on read for defense in depth
   const safeOutline = sanitizeDynamicOutline(raw.outline);
-  if (!safeOutline) {
-    if (db) {
-      await idbDelete(db, STORE_SVGS, id).catch(() => {});
-    } else {
-      memorySvgs.delete(id);
-    }
-    return null;
-  }
-
-  const updated: DynamicSvgRecord = {
-    ...raw,
-    outline: safeOutline,
-    lastUsedAt: Date.now(),
-  };
-  if (db) {
-    void idbPut(db, STORE_SVGS, updated).catch(() => {});
-  } else {
-    memorySvgs.set(id, updated);
-  }
-  return updated;
+  return safeOutline ? { ...raw, outline: safeOutline } : null;
 }
 
 export async function putCachedDynamicSvg(params: {
@@ -957,32 +927,9 @@ export async function putCachedDynamicSvg(params: {
   };
   record.byteLength = utf8ByteSize(record);
 
-  const db = await openCacheDb();
-  if (typeof params.expectedEpoch === 'number' && params.expectedEpoch !== cacheEpoch) {
+  if (!await admitRecord(STORE_SVGS, record, params.expectedEpoch, () => memorySvgs.set(record.id, record))) {
     return null;
   }
-
-  const allowed = await checkStorageLimitBeforeWrite(db, STORE_SVGS, id, record.byteLength);
-  if (!allowed) {
-    return null;
-  }
-
-  try {
-    cacheTestHooks?.onBeforePut?.(STORE_SVGS, id);
-    if (db) {
-      await idbPut(db, STORE_SVGS, record);
-    } else {
-      memorySvgs.set(id, record);
-    }
-  } catch (err) {
-    if (isQuotaExceededError(err)) {
-      await handlePhysicalQuotaExceeded(db, STORE_SVGS, record.byteLength);
-      return null;
-    }
-    throw err;
-  }
-  await refreshDynamicCacheLimitState(db);
-  emitCacheChange();
   return record;
 }
 
@@ -993,33 +940,20 @@ export async function getCachedDynamicAudio(arabicWord: string): Promise<CachedA
   const db = await openCacheDb();
   let found = db ? await idbGet<DynamicAudioRecord>(db, STORE_AUDIOS, id) : memoryAudios.get(id);
 
-  // Also check normalized Arabic match without trailing tanwin if exact key missed
   if (!found) {
-    const targetNoTail = normalizeAudioText(arabicWord).replace(/[\u064B-\u0650]+$/, '');
-    const allAudios = db
-      ? await idbGetAll<DynamicAudioRecord>(db, STORE_AUDIOS)
-      : Array.from(memoryAudios.values());
-    found = allAudios.find(
-      (a) => normalizeAudioText(a.arabicWord).replace(/[\u064B-\u0650]+$/, '') === targetNoTail
-    );
+    const tail = stripTrailingCaseEnding(arabicWord);
+    if (db) {
+      const rows = await idbGetAll<InventoryRow>(db, STORE_INVENTORY);
+      const match = rows.find((row) => row.audio && stripTrailingCaseEnding(row.audio.arabicWord) === tail);
+      if (match) found = await idbGet<DynamicAudioRecord>(db, STORE_AUDIOS, match.id);
+    } else {
+      found = [...memoryAudios.values()].find((record) => stripTrailingCaseEnding(record.arabicWord) === tail);
+    }
   }
 
-  if (!found || !found.data || found.data.byteLength < 64) {
-    return null;
-  }
-
-  const updated: DynamicAudioRecord = {
-    ...found,
-    lastUsedAt: Date.now(),
-  };
-  if (db) {
-    void idbPut(db, STORE_AUDIOS, updated).catch(() => {});
-  } else {
-    memoryAudios.set(found.id, updated);
-  }
-
+  if (!found || !found.data || found.data.byteLength < 64) return null;
   const objectUrl = getOrCreateObjectUrl(found.id, found.data, found.mimeType);
-  return { record: updated, objectUrl };
+  return { record: found, objectUrl };
 }
 
 export async function putCachedDynamicAudio(params: {
@@ -1063,68 +997,106 @@ export async function putCachedDynamicAudio(params: {
     byteLength: buffer.byteLength,
   };
 
-  const db = await openCacheDb();
-  if (typeof params.expectedEpoch === 'number' && params.expectedEpoch !== cacheEpoch) {
+  if (!await admitRecord(STORE_AUDIOS, record, params.expectedEpoch, () => memoryAudios.set(record.id, record))) {
     return null;
   }
-
-  const allowed = await checkStorageLimitBeforeWrite(db, STORE_AUDIOS, id, record.byteLength);
-  if (!allowed) {
-    return null;
-  }
-
-  try {
-    cacheTestHooks?.onBeforePut?.(STORE_AUDIOS, id);
-    if (db) {
-      await idbPut(db, STORE_AUDIOS, record);
-    } else {
-      memoryAudios.set(id, record);
-    }
-  } catch (err) {
-    if (isQuotaExceededError(err)) {
-      await handlePhysicalQuotaExceeded(db, STORE_AUDIOS, record.byteLength);
-      return null;
-    }
-    throw err;
-  }
-
-  // Refresh ObjectURL if it existed for this ID
-  const prevUrl = memoryAudioUrlPool.get(id);
-  if (prevUrl && prevUrl.startsWith('blob:') && typeof URL !== 'undefined') {
-    URL.revokeObjectURL(prevUrl);
-    memoryAudioUrlPool.delete(id);
-  }
-
-  await refreshDynamicCacheLimitState(db);
-  emitCacheChange();
   const objectUrl = getOrCreateObjectUrl(id, buffer, mimeType);
   return { record, objectUrl };
 }
 
 // --- Non-Destructive Storage Limit Protection (ZERO silent deletion of generated content) ---
 
-async function readAllStoreCountsAndBytes(db: IDBDatabase | null): Promise<{
-  words: DynamicWordRecord[];
-  svgs: DynamicSvgRecord[];
-  audios: DynamicAudioRecord[];
-  totalBytes: number;
-}> {
-  const words = db
-    ? await idbGetAll<DynamicWordRecord>(db, STORE_WORDS)
-    : Array.from(memoryWords.values());
-  const svgs = db
-    ? await idbGetAll<DynamicSvgRecord>(db, STORE_SVGS)
-    : Array.from(memorySvgs.values());
-  const audios = db
-    ? await idbGetAll<DynamicAudioRecord>(db, STORE_AUDIOS)
-    : Array.from(memoryAudios.values());
+function memoryInventory(): InventoryRow[] {
+  return [
+    ...Array.from(memoryWords.values(), (record) => describeRecord(STORE_WORDS, record)),
+    ...Array.from(memorySvgs.values(), (record) => describeRecord(STORE_SVGS, record)),
+    ...Array.from(memoryAudios.values(), (record) => describeRecord(STORE_AUDIOS, record)),
+  ];
+}
 
-  const totalBytes =
-    words.reduce((s, x) => s + x.byteLength, 0) +
-    svgs.reduce((s, x) => s + x.byteLength, 0) +
-    audios.reduce((s, x) => s + x.byteLength, 0);
+function countInventory(rows: readonly InventoryRow[]) {
+  return rows.reduce((counts, row) => {
+    counts.totalBytes += row.byteLength;
+    if (row.store === STORE_WORDS) counts.wordCount++;
+    if (row.store === STORE_SVGS) counts.svgCount++;
+    if (row.store === STORE_AUDIOS) counts.audioCount++;
+    return counts;
+  }, { totalBytes: 0, wordCount: 0, svgCount: 0, audioCount: 0 });
+}
 
-  return { words, svgs, audios, totalBytes };
+async function readAllStoreCountsAndBytes(db: IDBDatabase | null) {
+  return countInventory(db ? await idbGetAll<InventoryRow>(db, STORE_INVENTORY) : memoryInventory());
+}
+
+function configuredCapacity(): number {
+  try {
+    if (typeof localStorage !== 'undefined' && localStorage.getItem(MAX_BYTES_STORAGE_KEY)) {
+      return readPersistedMaxTotalBytes();
+    }
+  } catch {
+    // The configured in-memory value is usable when storage is restricted.
+  }
+  return cacheConfig.maxTotalBytes;
+}
+
+async function admitRecord(
+  store: string, record: CacheRecord, expectedEpoch: number | undefined, writeMemory: () => void,
+): Promise<boolean> {
+  const db = await openCacheDb();
+  const current = () => expectedEpoch === undefined || expectedEpoch === cacheEpoch;
+  if (!current() || physicalQuotaReached) return false;
+  const row = describeRecord(store, record);
+
+  const allows = (rows: InventoryRow[]) => {
+    if (!current() || physicalQuotaReached) return false;
+    const counts = countInventory(rows);
+    const existing = rows.find((item) => item.key === row.key);
+    const limit = configuredCapacity();
+    if (counts.totalBytes - (existing?.byteLength ?? 0) + row.byteLength <= limit) return true;
+
+    blockedAtMaxTotalBytes = limit;
+    blockedLimitReason = 'Capacité maximale configurée atteinte';
+    return false;
+  };
+
+  try {
+    let written = false;
+    if (db) {
+      written = await new Promise<boolean>((resolve, reject) => {
+        const tx = db.transaction([STORE_INVENTORY, store], 'readwrite');
+        const inventory = tx.objectStore(STORE_INVENTORY);
+        const request = inventory.getAll();
+        let failure: unknown;
+        let accepted = false;
+        request.onsuccess = () => {
+          if (!allows(request.result as InventoryRow[])) return;
+          try {
+            cacheTestHooks?.onBeforePut?.(store, record.id);
+            inventory.put(row);
+            tx.objectStore(store).put(record);
+            accepted = true;
+          } catch (err) {
+            failure = err;
+            tx.abort();
+          }
+        };
+        tx.oncomplete = () => resolve(accepted);
+        tx.onerror = () => reject(failure ?? tx.error ?? request.error);
+        tx.onabort = () => reject(failure ?? tx.error ?? request.error);
+      });
+    } else if (allows(memoryInventory())) {
+      cacheTestHooks?.onBeforePut?.(store, record.id);
+      writeMemory();
+      written = true;
+    }
+    await refreshDynamicCacheLimitState(db);
+    emitCacheChange();
+    return written;
+  } catch (err) {
+    if (!isQuotaExceededError(err)) throw err;
+    await handlePhysicalQuotaExceeded(db, store as typeof STORE_WORDS | typeof STORE_SVGS | typeof STORE_AUDIOS, record.byteLength);
+    return false;
+  }
 }
 
 async function handlePhysicalQuotaExceeded(
@@ -1151,73 +1123,14 @@ async function handlePhysicalQuotaExceeded(
   emitCacheChange();
 }
 
-async function checkStorageLimitBeforeWrite(
-  db: IDBDatabase | null,
-  storeName: typeof STORE_WORDS | typeof STORE_SVGS | typeof STORE_AUDIOS,
-  recordId: string,
-  incomingBytes: number
-): Promise<boolean> {
-  const { words, svgs, audios, totalBytes } = await readAllStoreCountsAndBytes(db);
-
-  if (physicalQuotaReached) {
-    await refreshDynamicCacheLimitState(db);
-    emitCacheChange();
-    return false;
-  }
-
-  const existing =
-    storeName === STORE_WORDS
-      ? words.find((w) => w.id === recordId)
-      : storeName === STORE_SVGS
-      ? svgs.find((s) => s.id === recordId)
-      : audios.find((a) => a.id === recordId);
-
-  const projectedBytes = totalBytes - (existing?.byteLength ?? 0) + incomingBytes;
-
-  if (projectedBytes > cacheConfig.maxTotalBytes) {
-    const limitReason = 'Capacité maximale configurée atteinte';
-    blockedAtMaxTotalBytes = cacheConfig.maxTotalBytes;
-    blockedLimitReason = limitReason;
-    cacheLimitState = {
-      limitReached: true,
-      configuredLimitReached: true,
-      physicalQuotaReached,
-      reason: limitReason,
-      totalBytes,
-      maxTotalBytes: cacheConfig.maxTotalBytes,
-      wordCount: words.length,
-      svgCount: svgs.length,
-      audioCount: audios.length,
-    };
-    logFirebaseDiag(
-      'cache-limit',
-      'warn',
-      'Capacité maximale configurée du cache dynamique atteinte — enrichissement suspendu sans suppression silencieuse',
-      {
-        store: storeName,
-        reason: limitReason,
-        totalBytes,
-        incomingBytes,
-        maxTotalBytes: cacheConfig.maxTotalBytes,
-        wordCount: words.length,
-        svgCount: svgs.length,
-        audioCount: audios.length,
-      }
-    );
-    emitCacheChange();
-    return false;
-  }
-
-  return true;
-}
-
 async function refreshDynamicCacheLimitState(db: IDBDatabase | null): Promise<DynamicCacheLimitState> {
-  const { words, svgs, audios, totalBytes } = await readAllStoreCountsAndBytes(db);
+  const { wordCount, svgCount, audioCount, totalBytes } = await readAllStoreCountsAndBytes(db);
 
+  const maxTotalBytes = configuredCapacity();
   const configuredLimitReached =
-    totalBytes >= cacheConfig.maxTotalBytes ||
+    totalBytes >= maxTotalBytes ||
     (blockedAtMaxTotalBytes !== null &&
-      cacheConfig.maxTotalBytes <= blockedAtMaxTotalBytes &&
+      maxTotalBytes <= blockedAtMaxTotalBytes &&
       totalBytes > 0);
 
   let reason: string | null = null;
@@ -1233,10 +1146,10 @@ async function refreshDynamicCacheLimitState(db: IDBDatabase | null): Promise<Dy
     physicalQuotaReached,
     reason,
     totalBytes,
-    maxTotalBytes: cacheConfig.maxTotalBytes,
-    wordCount: words.length,
-    svgCount: svgs.length,
-    audioCount: audios.length,
+    maxTotalBytes,
+    wordCount: wordCount,
+    svgCount: svgCount,
+    audioCount: audioCount,
   };
 
   return cacheLimitState;
@@ -1288,8 +1201,8 @@ function hydrateWordRecordFromMaps(
   letter: ArabicLetter,
   manifest: AudioManifest | null,
   svgById: Map<string, DynamicSvgRecord>,
-  audioById: Map<string, DynamicAudioRecord>,
-  audioByNoTail: Map<string, DynamicAudioRecord>
+  audioById: Map<string, AudioInventoryRecord>,
+  audioByNoTail: Map<string, AudioInventoryRecord>
 ): DynamicWordResourceState {
   const fallbackVisual: AlifVisualKind = { type: 'story', id: letter.illustrationId };
 
@@ -1333,12 +1246,12 @@ function hydrateWordRecordFromMaps(
     const exactId = buildDynamicAudioId(record.arabicWord);
     const dynamicAudio =
       audioById.get(exactId) || audioByNoTail.get(stripTrailingCaseEnding(record.arabicWord));
-    if (dynamicAudio && dynamicAudio.data && dynamicAudio.data.byteLength >= 64) {
+    if (dynamicAudio && dynamicAudio.byteLength >= 64) {
       audioSource = 'cache';
       hasAudio = true;
       canonicalArabicWord = dynamicAudio.arabicWord;
       audioByteLength = dynamicAudio.byteLength;
-      audioUrl = getOrCreateObjectUrl(dynamicAudio.id, dynamicAudio.data, dynamicAudio.mimeType);
+      if (dynamicAudio.data) audioUrl = getOrCreateObjectUrl(dynamicAudio.id, dynamicAudio.data, dynamicAudio.mimeType);
     }
   }
 
@@ -1424,25 +1337,54 @@ export function getMissingReasonForRequirements(
   return null;
 }
 
+/** Metadata inspections never read audio bodies or allocate blob URLs. */
+async function loadAudioForWords(
+  words: readonly DynamicWordRecord[], manifest: AudioManifest | null, includeAudio: boolean,
+): Promise<AudioInventoryRecord[]> {
+  if (words.length === 0) return [];
+  const db = await openCacheDb();
+  const inventory = db ? await idbGetAll<InventoryRow>(db, STORE_INVENTORY) : memoryInventory();
+  const metadata = inventory.flatMap(({ audio }) => audio ? [audio] : [])
+    .sort((a, b) => b.lastUsedAt - a.lastUsedAt);
+  const byId = new Map(metadata.map((item) => [item.id, item]));
+  const byStem = new Map<string, AudioInventoryRecord>();
+  for (const audio of metadata) {
+    const stem = stripTrailingCaseEnding(audio.arabicWord);
+    if (!byStem.has(stem)) byStem.set(stem, audio);
+  }
+  const selected = new Map<string, AudioInventoryRecord>();
+  for (const { arabicWord } of words) {
+    if (findStaticAudioForWord(arabicWord, manifest)) continue;
+    const audio = byId.get(buildDynamicAudioId(arabicWord)) ?? byStem.get(stripTrailingCaseEnding(arabicWord));
+    if (audio) selected.set(audio.id, audio);
+  }
+  if (!includeAudio) return [...selected.values()];
+  const entries = await Promise.all([...selected.keys()].map((key) =>
+    db ? idbGet<DynamicAudioRecord>(db, STORE_AUDIOS, key) : memoryAudios.get(key),
+  ));
+  return entries.filter((item): item is DynamicAudioRecord => Boolean(item?.data && item.data.byteLength >= 64));
+}
+
 /**
  * Hydrates all cached dynamic words for a single letter using ONLY local static + IndexedDB data
  * (0 network calls). Preserves partial states (validated word with or without SVG / audio).
  */
 export async function hydrateDynamicWordsForLetter(
   letter: ArabicLetter,
-  manifest: AudioManifest | null
+  manifest: AudioManifest | null,
+  includeAudio = true,
 ): Promise<DynamicWordResourceState[]> {
-  const [words, svgs, audios] = await Promise.all([
+  const [words, svgs] = await Promise.all([
     getCachedDynamicWordsForLetter(letter.id),
     getAllCachedDynamicSvgs(),
-    getAllCachedDynamicAudios(),
   ]);
+  const audios = await loadAudioForWords(words, manifest, includeAudio);
 
   if (words.length === 0) return [];
 
   const svgById = new Map<string, DynamicSvgRecord>(svgs.map((s) => [s.id, s]));
-  const audioById = new Map<string, DynamicAudioRecord>(audios.map((a) => [a.id, a]));
-  const audioByNoTail = new Map<string, DynamicAudioRecord>();
+  const audioById = new Map<string, AudioInventoryRecord>(audios.map((a) => [a.id, a]));
+  const audioByNoTail = new Map<string, AudioInventoryRecord>();
   for (const a of audios) {
     const k = stripTrailingCaseEnding(a.arabicWord);
     if (k && !audioByNoTail.has(k)) {
@@ -1459,20 +1401,21 @@ export async function hydrateDynamicWordsForLetter(
  * Hydrates all cached dynamic words across all letters using ONLY local data (0 network calls).
  */
 export async function hydrateAllDynamicWords(
-  manifest: AudioManifest | null
+  manifest: AudioManifest | null,
+  includeAudio = true,
 ): Promise<DynamicWordResourceState[]> {
-  const [words, svgs, audios] = await Promise.all([
+  const [words, svgs] = await Promise.all([
     getAllCachedDynamicWords(),
     getAllCachedDynamicSvgs(),
-    getAllCachedDynamicAudios(),
   ]);
+  const audios = await loadAudioForWords(words, manifest, includeAudio);
 
   if (words.length === 0) return [];
 
   const letterById = new Map<string, ArabicLetter>(ARABIC_LETTERS.map((l) => [l.id, l]));
   const svgById = new Map<string, DynamicSvgRecord>(svgs.map((s) => [s.id, s]));
-  const audioById = new Map<string, DynamicAudioRecord>(audios.map((a) => [a.id, a]));
-  const audioByNoTail = new Map<string, DynamicAudioRecord>();
+  const audioById = new Map<string, AudioInventoryRecord>(audios.map((a) => [a.id, a]));
+  const audioByNoTail = new Map<string, AudioInventoryRecord>();
   for (const a of audios) {
     const k = stripTrailingCaseEnding(a.arabicWord);
     if (k && !audioByNoTail.has(k)) {
@@ -1530,7 +1473,7 @@ export async function getDynamicCacheStats(): Promise<DynamicCacheStats> {
     svgCount: limitState.svgCount,
     audioCount: limitState.audioCount,
     totalBytes: limitState.totalBytes,
-    maxTotalBytes: cacheConfig.maxTotalBytes,
+    maxTotalBytes: limitState.maxTotalBytes,
     persistentBackend: db && usingIndexedDb ? 'indexeddb' : 'memory',
     storagePersisted,
     limitReached: limitState.limitReached,
@@ -1546,7 +1489,7 @@ export async function getDynamicCacheDetailedStats(
 ): Promise<DynamicCacheDetailedStats> {
   const [baseStats, hydrated] = await Promise.all([
     getDynamicCacheStats(),
-    hydrateAllDynamicWords(manifest),
+    hydrateAllDynamicWords(manifest, false),
   ]);
 
   let completeWordCount = 0;
@@ -1602,9 +1545,9 @@ export async function clearDynamicCache(options?: {
 
   logFirebaseDiag('cache-clear', 'warn', 'Suppression explicite du cache dynamique demandée', {
     reason,
-    previousWordCount: beforeCounts.words.length,
-    previousSvgCount: beforeCounts.svgs.length,
-    previousAudioCount: beforeCounts.audios.length,
+    previousWordCount: beforeCounts.wordCount,
+    previousSvgCount: beforeCounts.svgCount,
+    previousAudioCount: beforeCounts.audioCount,
     previousTotalBytes: beforeCounts.totalBytes,
   });
 
@@ -1618,7 +1561,7 @@ export async function clearDynamicCache(options?: {
   memoryAudios.clear();
 
   if (dbBefore) {
-    await idbClearStores(dbBefore, [STORE_WORDS, STORE_SVGS, STORE_AUDIOS]);
+    await idbClearStores(dbBefore, [STORE_WORDS, STORE_SVGS, STORE_AUDIOS, STORE_INVENTORY]);
   }
 
   blockedAtMaxTotalBytes = null;
