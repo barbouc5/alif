@@ -4,11 +4,13 @@ import { AlifVisualKind, AlifWordEntry, normalizeArabicKey } from './alifWordBan
 import {
   AudioMode,
   canAttemptOnlineRequest,
+  getAudioConfigSnapshot,
   getAudioMode,
   markLiveFallbackToMp3,
   reportAuthFailure,
   reportDailyQuotaExhausted,
   resolveLiveApiUrl,
+  subscribeAudioConfig,
 } from './audioModeConfig';
 import { DottedOutlineGeometry, sanitizeDynamicOutline } from './drawingOutlineShapes';
 import {
@@ -18,6 +20,7 @@ import {
   getCachedDynamicAudio,
   getCachedDynamicSvg,
   getOrCreateInstallationId,
+  isDynamicCacheLimitReached,
   putCachedDynamicAudio,
   putCachedDynamicSvg,
   putCachedDynamicWord,
@@ -28,6 +31,7 @@ import {
   classifyFirebaseError,
   generateDynamicAudioViaFirebaseAi,
   generateDynamicSvgViaFirebaseAi,
+  getAudioTransportStatus,
   getFallbackReasonForError,
   isFirebaseAiConfigured,
   logContentResolution,
@@ -97,11 +101,14 @@ export interface ResolveResourceCallbacks {
 }
 
 const SVG_GEN_TIMEOUT_MS = 15_000;
-const AUDIO_GEN_TIMEOUT_MS = 15_000;
+const AUDIO_GEN_TIMEOUT_MS = 28_000;
 
 // In-flight deduplication maps keyed by stable deterministic IDs
 const inFlightSvgMap = new Map<string, Promise<ResolvedVisualResult>>();
-const inFlightAudioMap = new Map<string, Promise<ResolvedAudioResult | null>>();
+export type AudioUnavailableReason = 'missing' | 'offline' | 'quota' | 'temporary';
+type AudioOutcome = { audio: ResolvedAudioResult } | { reason: AudioUnavailableReason };
+const inFlightAudioMap = new Map<string, Promise<AudioOutcome>>();
+const audioRetryAfter = new Map<string, { until: number; reason: AudioUnavailableReason }>();
 
 function handleOnlineResourceError(err: unknown, context: string): void {
   const category = classifyFirebaseError(err);
@@ -359,10 +366,14 @@ export async function resolveWordAudio(params: {
   mode?: AudioMode;
   signal?: AbortSignal;
   callbacks?: ResolveResourceCallbacks;
+  onPending?: () => void;
+  onUnavailable?: (reason: AudioUnavailableReason) => void;
 }): Promise<ResolvedAudioResult | null> {
   const { arabicWord, manifest, mode = getAudioMode(), signal, callbacks } = params;
-
-  // Priority 1: Static embedded MP3 (NEVER calls Gemini)
+  const unavailable = (reason: AudioUnavailableReason) => {
+    if (!signal?.aborted) params.onUnavailable?.(reason);
+    return null;
+  };
   const staticAudio = findStaticAudioForWord(arabicWord, manifest);
   if (staticAudio) {
     return {
@@ -373,92 +384,140 @@ export async function resolveWordAudio(params: {
       contentSource: 'static',
     };
   }
-
-  // Priority 2: Persistent dynamic audio cache (NEVER calls Gemini)
-  if (mode === 'mp3' || signal?.aborted) return null;
-  const cachedAudio = await getCachedDynamicAudio(arabicWord);
   if (signal?.aborted) return null;
-  if (cachedAudio) {
-    return {
-      source: 'gemini-live',
-      canonicalArabicWord: cachedAudio.record.arabicWord,
-      audioUrl: cachedAudio.objectUrl,
-      audioByteLength: cachedAudio.record.byteLength,
-      origin: 'cache',
-      contentSource: 'cache',
+  if (mode === 'mp3') return unavailable('missing');
+  const cached = await readDynamicAudio(arabicWord).catch(() => null);
+  if (signal?.aborted) return null;
+  if (cached) return cached;
+  if (getAudioMode() === 'mp3') return unavailable('missing');
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return unavailable('offline');
+
+  const key = buildDynamicAudioId(arabicWord);
+  let pending = inFlightAudioMap.get(key);
+  if (!pending) {
+    for (const [id, retry] of audioRetryAfter) {
+      if (retry.until <= Date.now()) audioRetryAfter.delete(id);
+    }
+    const retry = audioRetryAfter.get(key);
+    if (retry) return unavailable(retry.reason);
+    if (isDynamicCacheLimitReached()) return unavailable('temporary');
+    pending = requestDynamicAudio(key, arabicWord, callbacks?.generateAudio);
+    inFlightAudioMap.set(key, pending);
+    void pending.then((outcome) => {
+      inFlightAudioMap.delete(key);
+      if ('reason' in outcome && outcome.reason !== 'offline') {
+        audioRetryAfter.set(key, { until: Date.now() + 2500, reason: outcome.reason });
+      }
+    });
+  }
+
+  params.onPending?.();
+  // Cancelling playback (another tap, a new number or navigation) only detaches the listener.
+  const outcome = await waitForAudio(pending, signal);
+  if (!outcome || signal?.aborted || getAudioMode() !== 'gemini-live') return null;
+  return 'audio' in outcome ? outcome.audio : unavailable(outcome.reason);
+}
+
+async function readDynamicAudio(arabicWord: string): Promise<ResolvedAudioResult | null> {
+  const cached = await getCachedDynamicAudio(arabicWord);
+  return cached && {
+    source: 'gemini-live',
+    canonicalArabicWord: cached.record.arabicWord,
+    audioUrl: cached.objectUrl,
+    audioByteLength: cached.record.byteLength,
+    origin: 'cache',
+    contentSource: 'cache',
+  };
+}
+
+function currentAudioFailure(): AudioUnavailableReason {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'offline';
+  const { httpsTts } = getAudioTransportStatus();
+  if (getAudioConfigSnapshot().operationalState === 'daily_quota_suspended' ||
+      httpsTts === 'daily-quota') return 'quota';
+  return 'temporary';
+}
+
+function waitForAudio(task: Promise<AudioOutcome>, signal?: AbortSignal): Promise<AudioOutcome | null> {
+  if (signal?.aborted) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const finish = (value: AudioOutcome | null) => {
+      clearTimeout(timeout);
+      signal?.removeEventListener('abort', cancel);
+      resolve(value);
     };
-  }
+    const cancel = () => finish(null);
+    const timeout = setTimeout(() => finish({ reason: currentAudioFailure() }), AUDIO_GEN_TIMEOUT_MS);
+    signal?.addEventListener('abort', cancel, { once: true });
+    void task.then(finish);
+  });
+}
 
-  // Priority 3: On-the-fly Gemini Kore generation (ONLY when online mode is preferred & gate allows)
-  const gate = canAttemptOnlineRequest(mode);
-  if (!gate.allowed || signal?.aborted) {
-    return null;
-  }
+async function requestDynamicAudio(
+  key: string,
+  arabicWord: string,
+  fetcher = defaultFetchDynamicAudio,
+): Promise<AudioOutcome> {
+  const controller = new AbortController();
+  const unregister = registerGenerationController(controller);
+  const epoch = getCacheEpoch();
+  const onOffline = () => controller.abort();
+  const unsubscribe = subscribeAudioConfig(() => {
+    if (getAudioMode() !== 'gemini-live') controller.abort();
+  });
+  if (typeof window !== 'undefined') window.addEventListener?.('offline', onOffline);
+  const timeout = setTimeout(() => controller.abort(), AUDIO_GEN_TIMEOUT_MS);
 
-  const epochAtStart = getCacheEpoch();
-  const dedupKey = buildDynamicAudioId(arabicWord);
-  const existingInFlight = inFlightAudioMap.get(dedupKey);
-  if (existingInFlight) {
-    return existingInFlight;
-  }
-
-  const task = (async (): Promise<ResolvedAudioResult | null> => {
-    const controller = new AbortController();
-    const unregister = registerGenerationController(controller);
-    const onExternalAbort = () => controller.abort();
-    if (signal) {
-      if (signal.aborted) {
-        unregister();
-        return null;
-      }
-      signal.addEventListener('abort', onExternalAbort, { once: true });
+  const generate = async (): Promise<AudioOutcome> => {
+    const cached = await readDynamicAudio(arabicWord);
+    if (cached) return { audio: cached };
+    if (controller.signal.aborted || getAudioMode() !== 'gemini-live' ||
+        !canAttemptOnlineRequest().allowed || isDynamicCacheLimitReached()) {
+      return { reason: currentAudioFailure() };
     }
-    const timer = setTimeout(() => controller.abort(), AUDIO_GEN_TIMEOUT_MS);
-
-    try {
-      const fetcher = callbacks?.generateAudio ?? defaultFetchDynamicAudio;
-      const generated = await fetcher({
-        arabicWord,
-        signal: controller.signal,
-      });
-
-      if (controller.signal.aborted || !generated || typeof generated.audioBase64 !== 'string') {
-        return null;
-      }
-
-      const stored = await putCachedDynamicAudio({
-        arabicWord,
-        audioBase64: generated.audioBase64,
-        mimeType: generated.mimeType || 'audio/wav',
-        voice: generated.voice || 'Kore',
-        expectedEpoch: epochAtStart,
-      });
-
-      if (!stored) {
-        return null;
-      }
-
-      return {
-        source: 'gemini-live',
-        canonicalArabicWord: stored.record.arabicWord,
-        audioUrl: stored.objectUrl,
-        audioByteLength: stored.record.byteLength,
-        origin: 'generated',
-        contentSource: generated.source ?? 'gemini-tts-https',
-        modelUsed: generated.modelUsed,
-      };
-    } catch {
-      return null;
-    } finally {
-      clearTimeout(timer);
-      unregister();
-      if (signal) signal.removeEventListener('abort', onExternalAbort);
-      inFlightAudioMap.delete(dedupKey);
+    if (isFirebaseAiConfigured()) {
+      const { httpsTts, liveWebSocket } = getAudioTransportStatus();
+      if (httpsTts !== 'available' && liveWebSocket !== 'available') return { reason: currentAudioFailure() };
     }
-  })();
+    const generated = await fetcher({ arabicWord, signal: controller.signal });
+    if (controller.signal.aborted || !generated || typeof generated.audioBase64 !== 'string') {
+      return { reason: currentAudioFailure() };
+    }
+    const stored = await putCachedDynamicAudio({
+      arabicWord, audioBase64: generated.audioBase64, mimeType: generated.mimeType || 'audio/wav',
+      voice: generated.voice || 'Kore', expectedEpoch: epoch,
+    });
+    if (!stored) return { reason: 'temporary' };
+    return { audio: {
+      source: 'gemini-live', canonicalArabicWord: stored.record.arabicWord, audioUrl: stored.objectUrl,
+      audioByteLength: stored.record.byteLength, origin: 'generated',
+      contentSource: generated.source ?? 'gemini-tts-https', modelUsed: generated.modelUsed,
+    } };
+  };
 
-  inFlightAudioMap.set(dedupKey, task);
-  return task;
+  try {
+    const locks = globalThis.navigator?.locks;
+    if (!locks) {
+      // Browsers without origin-wide locks can still play cached audio.
+      return typeof document === 'undefined' ? await generate() : { reason: 'temporary' };
+    }
+    const lockName = `alif/${key}`;
+    const leader = await locks.request(lockName, { ifAvailable: true }, (lock) => lock ? generate() : null);
+    if (leader) return leader;
+    // Followers wait for publication and never generate as part of this request, even if the leader fails.
+    return await locks.request(lockName, { signal: controller.signal }, async () => {
+      const cached = await readDynamicAudio(arabicWord);
+      return cached ? { audio: cached } : { reason: currentAudioFailure() };
+    });
+  } catch (error) {
+    const category = classifyFirebaseError(error);
+    return { reason: category === 'quota-daily' || category === 'quota-rate' ? 'quota' : currentAudioFailure() };
+  } finally {
+    clearTimeout(timeout);
+    unregister();
+    unsubscribe();
+    if (typeof window !== 'undefined') window.removeEventListener?.('offline', onOffline);
+  }
 }
 
 /**

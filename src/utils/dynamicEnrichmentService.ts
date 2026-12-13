@@ -16,6 +16,7 @@ import { sanitizeDynamicOutline } from './drawingOutlineShapes';
 import {
   enforceDynamicCacheLimits,
   getCacheEpoch,
+  buildDynamicAudioId,
   getCachedDynamicAudio,
   getCachedDynamicSvg,
   getCachedDynamicWordsForLetter,
@@ -23,7 +24,6 @@ import {
   hydrateAllDynamicWords,
   hydrateDynamicWordsForLetter,
   isDynamicCacheLimitReached,
-  putCachedDynamicAudio,
   putCachedDynamicSvg,
   putCachedDynamicWord,
   registerGenerationController,
@@ -54,6 +54,7 @@ import {
   getAllStaticWords,
   getStaticWordsForLetter,
 } from './staticResourceService';
+import { resolveWordAudio } from './resourceResolverService';
 
 /**
  * Shared Lightweight Background Enrichment Service (ALIF-DYNAMIC-PERFORMANCE-03).
@@ -823,7 +824,7 @@ async function runWordBatchTask(
       if (!existingAudio) {
         enqueueTask({
           type: 'audio',
-          key: `audio:${norm}`,
+          key: buildDynamicAudioId(saved.arabicWord),
           letterId: letter.id,
           arabicWord: saved.arabicWord,
           manifest,
@@ -905,21 +906,12 @@ async function runAudioTask(
   epochAtStart: number,
   contextEpochAtStart: number
 ): Promise<void> {
-  if (isDynamicCacheLimitReached()) return;
-  // Re-check local static + cache before spending an API call
-  if (findStaticAudioForWord(task.arabicWord, task.manifest)) return;
-  if (await getCachedDynamicAudio(task.arabicWord)) return;
-  if (isDynamicCacheLimitReached()) return;
-
-  const generated = testHooks?.generateAudio
-    ? await testHooks.generateAudio({
-        arabicWord: task.arabicWord,
-        signal,
-      })
-    : await generateDynamicAudioViaFirebaseAi({
-        arabicWord: task.arabicWord,
-        signal,
-      });
+  const audio = await resolveWordAudio({
+    arabicWord: task.arabicWord,
+    manifest: task.manifest,
+    signal,
+    callbacks: { generateAudio: testHooks?.generateAudio ?? generateDynamicAudioViaFirebaseAi },
+  });
 
   if (
     signal.aborted ||
@@ -930,7 +922,7 @@ async function runAudioTask(
     return;
   }
 
-  if (!generated || typeof generated.audioBase64 !== 'string') {
+  if (!audio) {
     // If audio generation was paused due to quota/cooldown suspension, do NOT burn retry attempts:
     // keep the task eligible so partial entries automatically receive Kore audio once quota resets.
     if (canRunAudioTask()) {
@@ -941,21 +933,13 @@ async function runAudioTask(
     return;
   }
 
-  const stored = await putCachedDynamicAudio({
-    arabicWord: task.arabicWord,
-    audioBase64: generated.audioBase64,
-    mimeType: generated.mimeType || 'audio/wav',
-    voice: generated.voice || 'Kore',
-    expectedEpoch: epochAtStart,
-  });
-
-  if (stored) {
+  if (audio.origin === 'generated') {
     logFirebaseDiag('enrichment', 'info', 'Audio Kore dynamique généré et mis en cache', {
       letterId: task.letterId,
       arabicWord: task.arabicWord,
-      audioSource: generated.source,
-      model: generated.modelUsed,
-      bytes: stored.record.byteLength,
+      audioSource: audio.contentSource,
+      model: audio.modelUsed,
+      bytes: audio.audioByteLength,
     });
   }
 }
@@ -1073,7 +1057,7 @@ export function requestLetterEnrichment(
           incompleteAudioCount += 1;
           enqueueTask({
             type: 'audio',
-            key: `audio:${item.record.normalizedArabic}`,
+            key: buildDynamicAudioId(item.record.arabicWord),
             letterId: letter.id,
             arabicWord: item.record.arabicWord,
             manifest,

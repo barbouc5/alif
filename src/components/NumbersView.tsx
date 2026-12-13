@@ -20,7 +20,7 @@ import {
 } from '../data/arabicNumbersCurriculum';
 import { useProgress } from '../context/ProgressContext';
 import { useCurriculum } from '../curriculum/CurriculumContext';
-import { resolveWordAudio } from '../utils/resourceResolverService';
+import { resolveWordAudio, type AudioUnavailableReason } from '../utils/resourceResolverService';
 import {
   type ResolvedNumbersActivityConfig,
   type ResolvedNumbersDifficulty,
@@ -175,6 +175,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
   const [mode, setMode] = useState<NumbersActivityMode>('learn');
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [audioStatus, setAudioStatus] = useState<AudioUnavailableReason | 'preparing' | null>(null);
 
   // Mode 1: Apprendre (always anchored to the active curriculum range)
   const [selectedValue, setSelectedValue] = useState<number>(() => levelNumbers[0].value);
@@ -250,17 +251,19 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
           const voice = window.speechSynthesis.getVoices().find((candidate) =>
             candidate.localService && candidate.lang.toLowerCase().split(/[-_]/)[0] === language
           );
-          if (!voice) return;
+          if (!voice) return false;
           window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(item.arabicName);
           utter.voice = voice;
           utter.lang = ttsLocale;
           utter.rate = 0.85;
           window.speechSynthesis.speak(utter);
+          return true;
         } catch {
           // Ignore speech synthesis failures on restricted WebViews
         }
       }
+      return false;
     },
     [ttsLocale]
   );
@@ -273,12 +276,13 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
       audioRequestRef.current = request;
       stopSpeech();
       setIsSpeaking(true);
+      setAudioStatus(null);
       const options = {
         onEnd: () => { if (!request.signal.aborted) setIsSpeaking(false); },
         onError: () => {
           if (request.signal.aborted) return;
           setIsSpeaking(false);
-          fallbackToWebSpeech(item);
+          if (!fallbackToWebSpeech(item)) setAudioStatus('temporary');
         },
       };
 
@@ -288,16 +292,25 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
         return;
       }
 
+      let reason: AudioUnavailableReason = 'temporary';
       const resolved = await resolveWordAudio({
         arabicWord: item.arabicName,
         manifest: null,
         signal: request.signal,
+        onPending: () => { if (!request.signal.aborted) setAudioStatus('preparing'); },
+        onUnavailable: (unavailable) => { reason = unavailable; },
       });
       if (request.signal.aborted) return;
+      setAudioStatus(null);
+      if (!soundEnabledRef.current) {
+        setIsSpeaking(false);
+        return;
+      }
       if (resolved?.audioUrl) {
         void playAudioMediaUrl(resolved.audioUrl, `num:${item.value}`, options);
       } else {
-        options.onError();
+        setIsSpeaking(false);
+        if (!fallbackToWebSpeech(item)) setAudioStatus(reason);
       }
     },
     [fallbackToWebSpeech]
@@ -309,6 +322,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
     audioRequestRef.current = null;
     stopSpeech();
     setIsSpeaking(false);
+    setAudioStatus(null);
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try {
         window.speechSynthesis.cancel();
@@ -889,6 +903,16 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
             );
           })}
         </nav>
+
+        {audioStatus && (
+          <p role="status" className="shrink-0 text-xs font-medium text-slate-600">
+            {audioStatus === 'preparing' ? 'Audio en préparation…' :
+              audioStatus === 'quota' ? 'Quota audio atteint. Réessaie plus tard.' :
+              audioStatus === 'offline' ? 'Audio indisponible hors ligne.' :
+              audioStatus === 'missing' ? 'Audio indisponible en mode Local.' :
+              'Audio temporairement indisponible.'}
+          </p>
+        )}
 
         {/* Scrollable Stage Body */}
         <div className="flex-1 min-h-0 overflow-y-auto flex flex-col justify-between gap-3">
