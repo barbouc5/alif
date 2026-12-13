@@ -1,47 +1,79 @@
-.alif-supervisor[data-state="hidden"] {
-  visibility: hidden;
-  pointer-events: none;
-}
-.alif-supervisor[data-state="compact"] .alif-supervisor-lion {
-  scale: .88;
-}
-.alif-supervisor[data-state="listening"] {
-  background: #e0f2fe;
-}
-.alif-supervisor-voice {
-  display: none;
-}
-.alif-supervisor[data-state="speaking"][data-animated="true"] .alif-supervisor-voice {
-  position: absolute;
-  bottom: 1px;
-  left: 3px;
+.alif-supervisor:not([hidden]) {
   display: flex;
-  gap: 2px;
-  align-items: center;
-  height: 9px;
+}
+.alif-supervisor {
+  pointer-events: auto;
+}
+.alif-supervisor:disabled {
   pointer-events: none;
 }
-.alif-supervisor-voice i {
-  width: 2px;
-  height: 8px;
-  border-radius: 2px;
-  background: #0369a1;
-  animation: alif-voice 570ms ease-in-out infinite alternate;
+.alif-fennec {
+  width: 42px;
+  height: 42px;
+  transform-origin: center;
 }
-.alif-supervisor-voice i:nth-child(2) { animation-delay: 130ms; }
-.alif-supervisor-voice i:nth-child(3) { animation-delay: 260ms; }
-.alif-supervisor[data-animated="true"]:is([data-state="speaking"], [data-state="success"], [data-state="encouragement"], [data-state="assistance"]) .alif-supervisor-lion {
-  animation: alif-expression 360ms ease-out both;
+.alif-supervisor:is([data-compact="true"], [data-state="listening"]) .alif-fennec {
+  width: 32px;
+  height: 32px;
 }
-@keyframes alif-expression {
-  from, to { transform: none; }
-  40% { transform: translateY(-3px) rotate(5deg); }
+.alif-supervisor[data-state="listening"] .alif-fennec-eyes {
+  transform: scale(1.1);
 }
-@keyframes alif-voice {
-  from { transform: scaleY(.3); }
-  to { transform: scaleY(1); }
+.alif-fennec-eyes,
+.alif-fennec-mouth {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.alif-fennec-mouth {
+  opacity: 0;
+}
+.alif-supervisor[data-animated="true"][data-state="speaking"] .alif-fennec-mouth {
+  opacity: 1;
+  animation: alif-fennec-speaking 380ms ease-in-out infinite alternate;
+}
+.alif-supervisor[data-animated="true"][data-state="speaking"] .alif-fennec-smile {
+  opacity: 0;
+}
+.alif-supervisor[data-animated="true"]:is([data-state="idle"], [data-state="speaking"]) .alif-fennec-eyes {
+  animation: alif-fennec-blink 5.4s ease-in-out infinite;
+}
+.alif-supervisor[data-animated="true"][data-state="success"] .alif-fennec {
+  animation: alif-fennec-happy 420ms ease-out;
+}
+.alif-supervisor[data-animated="true"][data-state="encouragement"] .alif-fennec {
+  animation: alif-fennec-nod 600ms ease-out;
+}
+.alif-supervisor-bubble {
+  width: max-content;
+  max-width: min(244px, calc(100vw - 12px));
+}
+.alif-supervisor-bubble [data-supervisor-feedback] {
+  flex: 1 1 84px;
+}
+.alif-supervisor-bubble[data-supervisor-bubble="waiting"] {
+  left: 6px;
+  top: 0;
+  clip-path: inset(100%);
+}
+.alif-supervisor-bubble[data-supervisor-bubble="waiting"] button {
+  visibility: hidden;
+}
+@keyframes alif-fennec-speaking {
+  from { transform: scaleY(.28); }
+  to { transform: scaleY(1.15); }
+}
+@keyframes alif-fennec-blink {
+  0%, 92%, 99%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(.16); }
+}
+@keyframes alif-fennec-happy {
+  45% { transform: translateY(-3px) rotate(6deg); }
+}
+@keyframes alif-fennec-nod {
+  45% { transform: translateY(1px) rotate(-8deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .alif-supervisor .alif-supervisor-lion,
-  .alif-supervisor-voice i { animation: none !important; }
+  .alif-supervisor .alif-fennec,
+  .alif-supervisor .alif-fennec-eyes,
+  .alif-supervisor .alif-fennec-mouth { animation: none !important; }
 }

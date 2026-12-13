@@ -954,11 +954,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
                       ) : (
                         <>
                           <ClosedChestBadge />
-                          {isWrong && (
-                            <span className="text-[10px] font-bold text-[#DC2626]">
-                              <PedagogicalFeedback kind="encouragement" text="Essaie encore" essential eventKey={slot.id} />
-                            </span>
-                          )}
+                          {isWrong && <PedagogicalFeedback kind="encouragement" text="Essaie encore" eventKey={slot.id} />}
                         </>
                       )}
                     </div>

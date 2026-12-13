@@ -1,8 +1,10 @@
 # Superviseur Alif
 
-Le superviseur remplace le compagnon des en-têtes d’activité. Son fournisseur React reste monté lors des changements de page et de niveau. Il reçoit le contexte pédagogique actif et présente son bouton et ses messages dans les emplacements du bandeau global via des portails React. La zone de texte garde une taille fixe et disparaît lorsque le texte ou le superviseur est désactivé. Le panneau ouvert à la demande réutilise SlidingPanel. Les dialogues et les entrées disposent de la priorité.
+Le superviseur reste monté lors des changements de page et de niveau. Le fennec et sa bulle sont rendus dans un portail attaché au document. Ils occupent un espace libre calculé à partir des commandes visibles, des surfaces pédagogiques et des dimensions de l’écran. Le panneau ouvert à la demande réutilise `SlidingPanel`. Les dialogues, la saisie et les gestes de dessin ont la priorité. Quand aucune position sûre ne peut accueillir la bulle, le texte reste annoncé et peut être lu dans le panneau tant que le message est courant.
 
-Une intervention contient un identifiant, le type, le contexte d’exercice, le texte exact et éventuellement une référence française du catalogue. Le contexte comporte l’instance, le niveau, la langue, l’outil, le mode, la difficulté et la ressource lorsque ces valeurs existent. Les récompenses proviennent du mécanisme existant et rejoignent le retour courant lorsqu’elles arrivent ensemble. Le superviseur ne calcule ni verdict, ni compétence, ni récompense. Les transcriptions et précisions de la prononciation restent dans leur interface d’origine.
+Une intervention contient un identifiant, le type, le contexte d’exercice, le texte exact et éventuellement un complément ou une référence française du catalogue. Le contexte comporte l’instance, le niveau, la langue, l’outil, le mode, la difficulté et la ressource lorsque ces valeurs existent. Les récompenses proviennent du mécanisme existant et rejoignent le retour courant lorsqu’elles arrivent ensemble. Le superviseur ne calcule ni verdict, ni compétence, ni récompense. Les corrections et notices techniques nécessaires restent dans l’activité.
+
+Le superviseur présente un seul retour temporaire. `SUPERVISOR_MESSAGE_DURATION_MS` fixe son affichage à trois secondes par défaut. L’affichage dure au moins jusqu’à la fin de la lecture associée et peut être fermé manuellement. Un changement de contexte efface l’intervention. Les commandes telles que « Suivante », « Écouter » ou « Réessayer » et les indicateurs de réussite appartiennent à l’activité.
 
 | Outil | Interventions reprises | Informations conservées dans l’activité |
 |---|---|---|
@@ -20,4 +22,4 @@ Les consignes et encouragements reprennent les références françaises du catal
 
 La lecture partage l’élément audio de soundEngine. Un modèle de l’exercice peut interrompre un retour du superviseur. Le superviseur laisse le modèle en cours se terminer et ne rejoue pas de message périmé. Les sons d’interface et les modèles arabes restent disponibles indépendamment des préférences du superviseur.
 
-Les préférences facultatives supervisor passent par les mutations sérialisées de la progression V2. Les anciennes sauvegardes utilisent les réglages par défaut. L’animation CSS suit la lecture réelle et respecte la préférence système de mouvement réduit.
+Les préférences facultatives `supervisor` passent par les mutations sérialisées de la progression V2. Les anciennes sauvegardes utilisent les réglages par défaut. La tête de fennec est un SVG local transparent et son animation CSS suit la lecture réelle. Elle respecte la préférence système de mouvement réduit.

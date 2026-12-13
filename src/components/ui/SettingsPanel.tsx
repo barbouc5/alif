@@ -25,7 +25,7 @@ import type { SupervisorPreference } from '../../context/supervisorPreferences';
 const supervisorOptions: readonly [SupervisorPreference, string][] = [
   ['text', 'Messages textuels'],
   ['audio', 'Messages audio'],
-  ['animated', 'Animation du lion'],
+  ['animated', 'Animation du fennec'],
   ['congratulations', 'Félicitations automatiques'],
   ['encouragements', 'Encouragements automatiques'],
   ['instructions', 'Consignes'],

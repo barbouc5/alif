@@ -52,7 +52,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
   initialLetterId,
   onBack,
 }) => {
-  const { speakFrenchAudio, speakFrenchBravo } = useSupervisorSpeech();
+  const { speakFrenchAudio, deferredFrenchBravo } = useSupervisorSpeech();
   const {
     progress,
     recordPedagogicalEvent,
@@ -192,9 +192,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
     speakArabicText(currentLetter.arabicName, {
       enabled: progress.soundEnabled,
       style: 'letter',
-      onEnd: () => {
-        speakFrenchBravo({ enabled: progress.soundEnabled });
-      },
+      onEnd: deferredFrenchBravo({ enabled: progress.soundEnabled }),
     });
     recordPedagogicalEvent({
       type: 'exercise_completed',
@@ -476,12 +474,10 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
         </div>
 
         {completed ? (
-          <div className="p-3 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] space-y-2.5">
-            <div className="flex items-center gap-2 text-[#065F46] font-bold text-xs sm:text-sm">
-              <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0" />
-              <PedagogicalFeedback kind="success" text={`Bravo ! +${config.rewardStars} étoiles gagnées.`} />
-            </div>
-            <div className="flex flex-wrap gap-2">
+          <>
+            <PedagogicalFeedback kind="success" text={`Bravo ! +${config.rewardStars} étoiles gagnées.`} />
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <CheckCircle2 aria-label="Tracé réussi" className="w-5 h-5 text-[#059669] shrink-0" />
               <button
                 type="button"
                 onClick={() => setLetterIdx((i) => (i + 1) % letters.length)}
@@ -497,7 +493,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
                 Recommencer
               </button>
             </div>
-          </div>
+          </>
         ) : (
           <details className="shrink-0 rounded-2xl border border-[#E2E8F0] bg-white px-3">
             <summary className="min-h-[44px] cursor-pointer py-3 text-xs font-bold text-[#334155]">

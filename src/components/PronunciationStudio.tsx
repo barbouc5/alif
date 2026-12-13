@@ -1,6 +1,6 @@
 import { useReportPedagogicalExercise } from '../curriculum/ActivePedagogyContext';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Mic, Square, Volume2 } from 'lucide-react';
+import { CheckCircle2, Mic, Square, Volume2 } from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
 import { useCurriculum } from '../curriculum/CurriculumContext';
 import { VOCAL_CRITERIA, type VocalContentType, type VocalTarget } from '../curriculum/languages/linguisticAdapter';
@@ -198,12 +198,9 @@ function VocalExercise({ item, difficulty, session }: {
       {busy && <p role="status">{
         phase === 'opening' ? 'Ouverture du micro…' : phase === 'recording' ? 'Enregistrement en cours…' : 'Évaluation en cours…'
       }</p>}
-      {outcome && <p role="status" className="rounded-xl bg-sky-50 p-3">{
-        outcome.status === 'technical' ? feedback(outcome) :
-          <PedagogicalFeedback kind={outcome.status === 'correct' ? 'success' :
-            outcome.status === 'incorrect' || outcome.status === 'uncertain' ? 'encouragement' : 'result'}
-            text={feedback(outcome)} essential />
-      }</p>}
+      {outcome && (outcome.status === 'correct' || outcome.status === 'incorrect' ? (
+        <PedagogicalFeedback kind={outcome.status === 'correct' ? 'success' : 'encouragement'} text={feedback(outcome)} />
+      ) : <p role="status" className="text-sm text-slate-700">{feedback(outcome)}</p>)}
       {live && outcome?.status === 'technical' && outcome.reason !== 'microphone' && (
         <button type="button" className={practiceButton} onClick={() => setAudioMode('mp3')}>S’entraîner en mode Local</button>
       )}
@@ -211,7 +208,10 @@ function VocalExercise({ item, difficulty, session }: {
         <button type="button" className={practiceButton} disabled={busy} onClick={() => {
           if (participated) session.complete(measuredAttempts.current > 0, succeeded.current);
           session.next();
-        }}>{participated ? nextLabel : 'Passer'}</button>
+        }}>
+          {succeeded.current && <CheckCircle2 aria-label="Réussie" className="me-1 inline h-4 w-4 text-emerald-700" />}
+          {participated ? nextLabel : 'Passer'}
+        </button>
       )}
     </div>
   );

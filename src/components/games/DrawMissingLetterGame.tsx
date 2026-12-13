@@ -74,7 +74,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
   activityId,
   onBack,
 }) => {
-  const { speakFrenchAudio, speakFrenchBravo } = useSupervisorSpeech();
+  const { speakFrenchAudio, deferredFrenchBravo } = useSupervisorSpeech();
   const {
     progress,
     recordPedagogicalEvent,
@@ -426,9 +426,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
     setFeedbackHint(null);
     setWordsSolvedCount((c) => c + 1);
     playSoundEffect('success', progress.soundEnabled);
-    playCurrentWordAudio(currentWord, () => {
-      speakFrenchBravo({ enabled: progress.soundEnabled });
-    });
+    playCurrentWordAudio(currentWord, deferredFrenchBravo({ enabled: progress.soundEnabled }));
     recordPedagogicalEvent({
       type: 'exercise_completed',
       activityId: config.activityId,
@@ -893,12 +891,10 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
 
           {/* Status / Completion / Feedback */}
           {completed ? (
-            <div className="p-3 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] space-y-2">
-              <div className="flex items-center gap-2 text-[#065F46] font-bold text-xs sm:text-sm">
-                <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0" />
-                <PedagogicalFeedback kind="success" text={`Bravo ! ${currentWord.arabicWord} (+${config.rewardStars} étoiles)`} />
-              </div>
-              <div className="flex flex-wrap gap-2">
+            <>
+              <PedagogicalFeedback kind="success" text={`Bravo ! ${currentWord.arabicWord} (+${config.rewardStars} étoiles)`} />
+              <div className="flex flex-wrap items-center gap-2">
+                <CheckCircle2 aria-label="Tracé réussi" className="w-5 h-5 text-[#059669] shrink-0" />
                 {(effectiveAudioMode === 'gemini-live' || localWordsForLetter.length > 1) && (
                   <button
                     type="button"
@@ -918,7 +914,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
                   Autre lettre
                 </button>
               </div>
-            </div>
+            </>
           ) : feedbackHint ? (
             <p className="text-xs font-bold text-[#D97706] bg-[#FFFBEB] border border-[#FDE68A] rounded-xl px-3 py-2 text-center">
               <PedagogicalFeedback kind="encouragement" text={feedbackHint} essential />

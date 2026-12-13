@@ -1251,8 +1251,8 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
               <div className="shrink-0 min-h-[44px] flex items-center justify-center">
                 {roundStatus === 'correct' ? (
                   <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] text-xs sm:text-sm font-bold">
-                    <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0" />
-                    <PedagogicalFeedback kind="success" essential
+                    <CheckCircle2 aria-label="Réussie" className="w-5 h-5 text-[#059669] shrink-0" />
+                    <PedagogicalFeedback kind="success"
                       text={`Bravo ! C’est ${currentQuestion.target.nameFr} (${currentQuestion.target.letter}).`} />
                   </div>
                 ) : roundStatus === 'wrong' ? (

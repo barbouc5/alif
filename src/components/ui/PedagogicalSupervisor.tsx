@@ -1,33 +1,28 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { BookOpen, Calculator, Gamepad2, Home, Lightbulb, Mic, Paintbrush, PenLine, Puzzle, Volume2 } from 'lucide-react';
+import { Lightbulb, Volume2, X } from 'lucide-react';
 import { useProgress } from '../../context/ProgressContext';
 import { resolvePedagogicalCompanion, type ActivePedagogicalContext } from '../../curriculum/tutorConsultationService';
 import { FRENCH_PHRASE_MAP } from '../../data/frenchAudioPhrases';
 import companion from '../../curriculum/resources/instructions/fr/companion.json';
 import { playSupervisorFrench } from '../../utils/soundEngine';
+import { FennecHead } from './FennecHead';
 import { SlidingPanel } from './SlidingPanel';
 import { allowsIntervention, exerciseScope, SupervisorContext, type SupervisorIntervention } from './SupervisorContext';
+import { noticeExpiry, updateSupervisorNotice, type SupervisorNotice } from './supervisorNotice';
 import { hasExerciseDialog, subscribeModalLayers } from './useModalFocus';
-
-const icons = {
-  'lexical-explorer': BookOpen, 'qcm-recognition': Gamepad2, 'tile-assembly': Puzzle,
-  'pair-matching': Gamepad2, 'sequence-ordering': BookOpen, 'writing-slate': PenLine,
-  'creative-canvas': Paintbrush, 'number-explorer': Calculator, 'pronunciation-studio': Mic,
-};
+import { useSupervisorPlacement } from './useSupervisorPlacement';
 
 const panelId = 'alif-supervisor-panel';
 const controls = 'min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-sky-900 disabled:opacity-50';
 
 export function PedagogicalSupervisorProvider({ children }: { children: ReactNode }) {
-  const { supervisorPreferences: preferences, progress, rewardToast, dismissToast } = useProgress();
+  const { supervisorPreferences: preferences, progress, rewardToast } = useProgress();
   const instanceId = useId();
-  const [anchor, setAnchor] = useState<HTMLDivElement | null>(null);
-  const [statusAnchor, setStatusAnchor] = useState<HTMLDivElement | null>(null);
+  const [bubble, setBubble] = useState<HTMLDivElement | null>(null);
   const [source, setSourceState] = useState<{ context: ActivePedagogicalContext | null; page: string }>({ context: null, page: 'home' });
   const sourceRef = useRef(source);
-  const [message, setMessage] = useState<SupervisorIntervention | null>(null);
-  const [caption, setCaption] = useState<SupervisorIntervention | null>(null);
+  const [notice, setNotice] = useState<SupervisorNotice | null>(null);
   const [reaction, setReaction] = useState<'success' | 'encouragement' | null>(null);
   const [speech, setSpeech] = useState<SupervisorIntervention | null>(null);
   const [open, setOpen] = useState(false);
@@ -40,8 +35,6 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
   const playback = useRef<AbortController | null>(null);
   const seen = useRef(new Set<string>());
   const lastReward = useRef<number | null>(null);
-  const rewardScope = useRef<string | null>(null);
-  const scope = JSON.stringify([source.page, exerciseScope(source.context)]);
   const microphone = source.context?.microphoneActive === true;
   const hidden = dialog || working || !foreground;
   const latest = useRef({ preferences, sound: progress.soundEnabled, hidden, microphone });
@@ -58,8 +51,7 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
     if (previous.page !== page || exerciseScope(previous.context) !== exerciseScope(context)) {
       cancelSpeech();
       seen.current.clear();
-      setMessage(null);
-      setCaption(null);
+      setNotice(null);
       setOpen(false);
       setShowHint(false);
       setAudioError(false);
@@ -71,7 +63,7 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
   }, [cancelSpeech]);
 
   const withdraw = useCallback((id: string) => {
-    setMessage((previous) => previous?.id === id ? null : previous);
+    setNotice((previous) => previous?.event.id === id ? null : previous);
   }, []);
 
   const publish = useCallback((event: SupervisorIntervention, manual = false) => {
@@ -81,10 +73,11 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
     if (seen.current.has(event.id)) return;
     if (seen.current.size >= 64) seen.current.clear();
     seen.current.add(event.id);
-    if (event.text && policy.text) setMessage(event);
-    if (event.audio && policy.text && !manual && !event.text) {
-      const text = FRENCH_PHRASE_MAP[event.audio]?.text;
-      if (text) setCaption({ ...event, text });
+    if (policy.text && !manual) {
+      const text = event.text ?? (event.caption !== false && event.audio && FRENCH_PHRASE_MAP[event.audio]?.text);
+      if (text) setNotice((previous) => updateSupervisorNotice(
+        previous, { ...event, text }, event.text ? 'activity' : 'audio', performance.now(),
+      ));
     }
     if (!event.audio || !sound || !policy.audio || (blocked && !manual) || recording || document.hidden) return;
     if (playback.current && !manual) return;
@@ -110,26 +103,21 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
     if (hidden || microphone || !preferences.enabled || !preferences.audio || !progress.soundEnabled) cancelSpeech();
     if (!preferences.enabled || dialog || microphone) setOpen(false);
     if (!preferences.enabled) {
-      setMessage(null);
-      setCaption(null);
+      setNotice(null);
       setShowHint(false);
     }
   }, [cancelSpeech, dialog, hidden, microphone, preferences.audio, preferences.enabled, progress.soundEnabled]);
 
   useEffect(() => {
-    if (!message || message.essential) return;
-    const timer = window.setTimeout(() => withdraw(message.id), 5200);
+    if (!notice) return;
+    const delay = noticeExpiry(notice, speech, performance.now());
+    if (delay === null) return;
+    const timer = window.setTimeout(() => withdraw(notice.event.id), delay);
     return () => window.clearTimeout(timer);
-  }, [message, withdraw]);
+  }, [notice, speech, withdraw]);
 
-  useEffect(() => {
-    if (!caption) return;
-    const timeout = window.setTimeout(() => setCaption(null), 3600);
-    return () => window.clearTimeout(timeout);
-  }, [caption]);
-
-  const reactionKind = message?.kind ?? caption?.kind;
-  const reactionId = message?.id ?? caption?.id;
+  const reactionKind = notice?.event.kind;
+  const reactionId = notice?.event.id;
   useEffect(() => {
     if (reactionKind !== 'success' && reactionKind !== 'encouragement') {
       setReaction(null);
@@ -197,29 +185,36 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
     };
   }, [cancelSpeech, preferences.enabled]);
 
-  const controller = useMemo(() => ({ preferences, setAnchor, setStatusAnchor, setSource, publish, withdraw }),
+  const controller = useMemo(() => ({ preferences, setSource, publish, withdraw }),
     [preferences, setSource, publish, withdraw]);
 
-  if (rewardToast && rewardToast.id !== lastReward.current) {
+  useEffect(() => {
+    if (!rewardToast || rewardToast.id === lastReward.current) return;
     lastReward.current = rewardToast.id;
-    rewardScope.current = scope;
-  }
-  const reward = rewardScope.current === scope && rewardToast ? {
-    id: `reward:${rewardToast.id}`, kind: 'success' as const, context: source.context,
-    text: rewardToast.message, reward: { text: rewardToast.message, stars: rewardToast.starsDelta },
-  } : null;
-  const displayed = message ?? reward ?? caption;
+    if (!preferences.text || !allowsIntervention(preferences, 'success')) return;
+    setNotice((previous) => updateSupervisorNotice(previous, {
+      id: `reward:${rewardToast.id}`, kind: 'success', context: sourceRef.current.context,
+      text: rewardToast.message, reward: { text: rewardToast.message, stars: rewardToast.starsDelta },
+    }, 'reward', performance.now()));
+  }, [preferences, rewardToast]);
+
+  const displayed = notice?.event;
   const text = displayed?.text;
-  const award = reward?.reward;
-  const showText = preferences.text && !hidden && !microphone && !open &&
-    displayed && allowsIntervention(preferences, displayed.kind);
+  const award = displayed?.reward;
+  const showText = Boolean(preferences.text && !hidden && !microphone && !open &&
+    text && displayed && allowsIntervention(preferences, displayed.kind));
+  const placement = useSupervisorPlacement(document.getElementById('root'), bubble,
+    preferences.enabled && !hidden);
+  const dismissNotice = () => {
+    setNotice(null);
+    if (notice && noticeExpiry(notice, speech, performance.now()) === null) cancelSpeech();
+  };
   const response = source.context ? resolvePedagogicalCompanion(source.context) : {
     ...companion.fallback, instructionAudio: undefined, encouragementFr: undefined,
   };
   const instructionAudio = response.instructionAudio as keyof typeof FRENCH_PHRASE_MAP | undefined;
   const manualFeedback = text || (preferences.encouragements ? response.encouragementFr : undefined);
   const home = source.page === 'home' || source.page.startsWith('home:');
-  const Icon = source.context ? icons[source.context.toolId] ?? Gamepad2 : home ? Home : Gamepad2;
   const state = hidden ? 'hidden' : microphone ? 'listening' : speech ? 'speaking' : open ? 'assistance'
     : reaction ?? (preferences.compact || !home ? 'compact' : 'idle');
 
@@ -232,28 +227,33 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
   return (
     <SupervisorContext.Provider value={controller}>
       {children}
-      {preferences.enabled && anchor && createPortal(
-        <button ref={launcher} type="button" aria-label="Superviseur Alif" aria-haspopup="dialog"
-          aria-controls={open ? panelId : undefined} aria-expanded={open}
-          data-alif-supervisor={instanceId} data-state={state} data-animated={preferences.animated}
-          disabled={hidden || microphone} onClick={() => { if (!hidden && !microphone) setOpen(true); }}
-          className="alif-supervisor relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-sky-50">
-          <img src="/assets/home/hero-lion.webp" alt="" className="alif-supervisor-lion h-8 w-8 object-contain" />
-          <Icon aria-hidden className="absolute bottom-0 right-0 h-4 w-4 rounded-full bg-white p-0.5 text-sky-800" />
-          <span aria-hidden className="alif-supervisor-voice"><i /><i /><i /></span>
-        </button>, anchor
-      )}
-      {preferences.enabled && preferences.text && statusAnchor && createPortal(
-        <div role="status" aria-live="polite" data-supervisor-feedback=""
-          className="flex h-full items-start gap-2 px-2 py-0.5 text-sm text-sky-950">
-          {showText && text && (
-            <div dir="auto" className="h-full min-w-0 flex-1 overflow-y-auto break-words rounded-lg bg-sky-50 px-2 py-1 font-semibold">
-              {text}
-              {award?.stars && !text.includes(`+${award.stars} étoile`)
-                ? <span className="ms-2 text-xs text-amber-800">+{award.stars} étoiles</span> : null}
+      {preferences.enabled && createPortal(
+        <div className="pointer-events-none fixed inset-0 z-30" data-supervisor-layer="">
+          <button ref={launcher} type="button" aria-label="Superviseur Alif" aria-haspopup="dialog"
+            aria-controls={open ? panelId : undefined} aria-expanded={open}
+            data-alif-supervisor={instanceId} data-state={state} data-animated={preferences.animated}
+            data-compact={preferences.compact || !home}
+            disabled={hidden || microphone} hidden={!placement.avatar || hidden}
+            style={placement.avatar} onClick={() => setOpen(true)}
+            className="alif-supervisor absolute h-11 w-11 items-center justify-center rounded-md bg-transparent focus-visible:outline-2 focus-visible:outline-sky-700">
+            <FennecHead />
+          </button>
+          {showText && (
+            <div ref={setBubble} data-supervisor-bubble={placement.bubble ? 'visible' : 'waiting'}
+              style={placement.bubble} className="alif-supervisor-bubble absolute flex flex-wrap items-center justify-end gap-x-1 rounded-2xl border border-sky-200 bg-white py-0.5 pe-0.5 ps-2.5 text-xs text-sky-950 shadow-sm">
+              <div dir="auto" role="status" aria-live="polite" data-supervisor-feedback="" className="min-w-0 break-words">
+                <strong>{text}</strong>
+                {displayed?.detail && <p>{displayed.detail}</p>}
+                {award?.stars && !text?.includes(`+${award.stars} étoile`)
+                  ? <span className="ms-2 text-amber-800">+{award.stars} étoiles</span> : null}
+              </div>
+              <button type="button" aria-label="Fermer le message" onClick={dismissNotice}
+                className="pointer-events-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-sky-50">
+                <X className="h-4 w-4" aria-hidden />
+              </button>
             </div>
           )}
-        </div>, statusAnchor
+        </div>, document.body
       )}
       {preferences.enabled && open && !hidden && !microphone && createPortal(
         <SlidingPanel id={panelId} isOpen title="Superviseur Alif" onClose={close} returnFocus={() => launcher.current}>
@@ -270,18 +270,12 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
                 <Lightbulb className="me-1 inline h-4 w-4" aria-hidden />{showHint ? 'Masquer l’indice' : 'Un indice'}
               </button>}
             {preferences.assistance && showHint && <p role="status">{response.hintFr}</p>}
-            {preferences.text && manualFeedback && <p className="rounded-lg bg-sky-50 p-2" dir="auto">{manualFeedback}</p>}
-            {preferences.text && award && message && award.text !== message.text &&
-              <p className="text-sm text-amber-900">{award.text}</p>}
+            {preferences.text && manualFeedback && <p className="rounded-lg bg-sky-50 p-2" dir="auto">
+              {manualFeedback}{displayed?.detail && <span className="block">{displayed.detail}</span>}
+            </p>}
             {audioError && <p role="status">Cet audio est indisponible.</p>}
           </div>
         </SlidingPanel>, document.body
-      )}
-      {!preferences.enabled && award && createPortal(
-        <div role="status" className="fixed bottom-[68px] left-3 right-3 z-40 flex items-center gap-2 rounded-xl border border-amber-200 bg-white p-2 shadow sm:left-auto sm:max-w-sm">
-          <p className="flex-1 text-sm font-bold">{award.text}{award.stars ? ` +${award.stars} étoiles` : ''}</p>
-          <button className={controls} onClick={dismissToast}>Fermer</button>
-        </div>, document.body
       )}
     </SupervisorContext.Provider>
   );

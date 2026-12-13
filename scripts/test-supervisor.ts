@@ -5,6 +5,7 @@ import { createDefaultStoredProgressV2, validateStoredProgressV2 } from '../src/
 import { allowsIntervention, exerciseScope } from '../src/components/ui/SupervisorContext';
 import { buildActivePedagogicalContext } from '../src/curriculum/tutorConsultationService';
 import { curriculumManager } from '../src/curriculum/curriculumRegistry';
+import { noticeExpiry, SUPERVISOR_MESSAGE_DURATION_MS, updateSupervisorNotice } from '../src/components/ui/supervisorNotice';
 
 test('les anciennes données de progression chargent les réglages par défaut sans migration destructive', () => {
   const baseline = createDefaultStoredProgressV2();
@@ -36,4 +37,29 @@ test('le résultat seul garde le même exercice, la navigation invalide un ancie
   assert.notEqual(exerciseScope({ ...current, interaction: 'count' }), key);
   assert.notEqual(exerciseScope({ ...current, difficultyId: 'level-20' }), key);
   assert.notEqual(exerciseScope({ ...current, schoolLevelId: '2P' }), key);
+});
+
+test('une félicitation, sa référence audio et sa récompense restent un seul message éphémère', () => {
+  const activity = { id: 'answer', kind: 'success', text: 'Bravo ! كِتَاب (+2 étoiles)', context: null } as const;
+  const caption = { id: 'audio', kind: 'success', text: 'Bravo !', context: null } as const;
+  const reward = { id: 'reward', kind: 'success', text: 'Mot assemblé', reward: { text: 'Mot assemblé', stars: 2 }, context: null } as const;
+  let notice = updateSupervisorNotice(null, caption, 'audio', 0);
+  notice = updateSupervisorNotice(notice, activity, 'activity', 20);
+  notice = updateSupervisorNotice(notice, reward, 'reward', 40);
+  assert.equal(notice.event.text, activity.text);
+  assert.equal(notice.event.reward?.stars, 2);
+  assert.equal(notice.until, 20 + SUPERVISOR_MESSAGE_DURATION_MS);
+  assert.equal(noticeExpiry(notice, null, notice.until - 1), 1);
+  assert.equal(noticeExpiry(notice, caption, notice.until + 1), null, 'la lecture associée prolonge le message');
+  assert.equal(noticeExpiry(notice, null, notice.until + 1), 0, 'la fin de la lecture libère le message');
+  assert.equal(updateSupervisorNotice(notice, caption, 'audio', 40), notice, 'la légende ne remplace pas le texte exact');
+});
+
+test('un nouvel encouragement remplace la réussite sans conserver sa récompense ou son délai audio', () => {
+  const success = { id: 'first', kind: 'success', text: 'Bravo !', reward: { text: 'Mot assemblé', stars: 2 }, context: null } as const;
+  const retry = { id: 'next', kind: 'encouragement', text: 'Essaie encore.', context: null } as const;
+  const notice = updateSupervisorNotice(updateSupervisorNotice(null, success, 'activity', 0), retry, 'activity', 100);
+  assert.equal(notice.event.id, retry.id);
+  assert.equal(notice.event.reward, undefined);
+  assert.equal(noticeExpiry(notice, success, 100), SUPERVISOR_MESSAGE_DURATION_MS);
 });

@@ -47,7 +47,7 @@ import { useEnrichmentStatus } from './utils/dynamicEnrichmentService';
 import { playSoundEffect, stopSpeech, warmAudioManifest } from './utils/soundEngine';
 import { requestAppExit } from './utils/appExit';
 import { PedagogicalSupervisorProvider } from './components/ui/PedagogicalSupervisor';
-import { SupervisorSource, useSupervisor } from './components/ui/SupervisorContext';
+import { SupervisorSource } from './components/ui/SupervisorContext';
 
 const AppShell: React.FC = () => {
   const {
@@ -61,7 +61,6 @@ const AppShell: React.FC = () => {
     completePathStep,
     toggleSound,
   } = useProgress();
-  const supervisor = useSupervisor();
   const { activeCurriculum, getActivityToolBinding } = useCurriculum();
   const audioConfig = useAudioConfig();
   const enrichmentStatus = useEnrichmentStatus();
@@ -280,9 +279,6 @@ const AppShell: React.FC = () => {
               className="w-8 h-8 rounded-lg shadow-xs object-cover shrink-0"
             />
           </button>
-          {supervisor?.preferences.enabled && (
-            <div ref={supervisor.setAnchor} className={`h-11 w-11 shrink-0 ${isHomeView ? 'mr-auto' : 'order-last'}`} />
-          )}
 
           {/* Pinned Utility Actions (Stars, Sound, Mode & Online Status, Réglages, Quitter) */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -348,7 +344,7 @@ const AppShell: React.FC = () => {
               ) : (
                 <HardDrive className="w-3.5 h-3.5 shrink-0 text-[#475569]" />
               )}
-              <span className={supervisor?.preferences.enabled ? 'max-[389px]:sr-only' : undefined}>{isOnlinePref ? 'En ligne' : 'Local'}</span>
+              <span className="max-[389px]:sr-only">{isOnlinePref ? 'En ligne' : 'Local'}</span>
               {isOnlinePref && (
                 <span className="hidden md:inline-flex items-center gap-1 text-[10px] font-semibold opacity-85 border-l border-current/20 pl-1.5">
                   <span
@@ -391,9 +387,6 @@ const AppShell: React.FC = () => {
           </div>
         </div>
         <OfflineIndicator />
-        {supervisor?.preferences.enabled && supervisor.preferences.text && (
-          <div ref={supervisor.setStatusAnchor} className="mx-auto h-[40px] max-w-6xl overflow-hidden sm:h-[42px]" />
-        )}
       </header>
 
       {/* Thematic Learning Path Step Banner (only visible when launched from a path) */}

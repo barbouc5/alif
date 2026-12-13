@@ -3,8 +3,6 @@ import { useReportPedagogicalExercise } from '../curriculum/ActivePedagogyContex
 import { createPedagogicalSessionId } from '../curriculum/progressionService';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AlertCircle,
-  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -17,7 +15,6 @@ import {
   Square,
   Star,
   Volume2,
-  X,
 } from 'lucide-react';
 import { ArabicLetter } from '../data/arabicCurriculum';
 import { useCurriculum } from '../curriculum/CurriculumContext';
@@ -1542,7 +1539,7 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
       }
     >
       {/* Centered Practice Card */}
-      <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-3 sm:p-5 flex flex-col justify-between overflow-y-auto md:overflow-hidden">
+      <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-3 sm:p-5 flex flex-col justify-between overflow-y-auto">
         {/* Letter Navigation Strip */}
         <div className="shrink-0 flex items-center justify-between gap-2 pb-2.5 border-b border-[#E2E8F0]">
           <button
@@ -1577,12 +1574,12 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
         </div>
 
         {/* Center Hero: Giant Letter + Audio/Retry + Microphone */}
-        <div className="flex-1 min-h-0 max-w-2xl w-full mx-auto flex flex-col items-center justify-center gap-3 sm:gap-4 py-2 text-center">
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-7">
+        <div className="flex-auto shrink-0 max-w-2xl w-full mx-auto flex flex-col items-center justify-center gap-2 sm:gap-4 py-2 text-center">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-7">
             <button
               type="button"
               onClick={handleListenModel}
-              className="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl bg-[#E0F2FE]/45 border-2 border-[#BAE6FD] hover:border-[#0284C7] flex items-center justify-center shadow-xs transition-transform active:scale-[0.97]"
+              className="w-24 h-24 sm:w-36 sm:h-36 rounded-3xl bg-[#E0F2FE]/45 border-2 border-[#BAE6FD] hover:border-[#0284C7] flex items-center justify-center shadow-xs transition-transform active:scale-[0.97]"
               aria-label={`Écouter ${activeLetter.nameFr}`}
             >
               <span
@@ -1708,7 +1705,7 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
             onClick={handleMicToggle}
             disabled={micDisabled}
             aria-pressed={phase === 'listening'}
-            className={`w-full sm:w-auto min-w-[260px] min-h-[60px] px-6 py-3 rounded-2xl font-bold text-base inline-flex items-center justify-center gap-3 transition-transform active:scale-[0.98] ${
+            className={`w-full sm:w-auto sm:min-w-[260px] min-h-[60px] px-6 py-3 rounded-2xl font-bold text-base inline-flex items-center justify-center gap-3 transition-transform active:scale-[0.98] ${
               !micApiAvailable || requiresParentalConsent
                 ? 'bg-[#CBD5E1] text-[#64748B] cursor-not-allowed'
                 : phase === 'listening'
@@ -1741,7 +1738,7 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
             ) : (
               <>
                 <Mic className="w-6 h-6 shrink-0" />
-                <span>Parler au micro</span>
+                <span>{phase === 'result' && evaluation?.status !== 'correct' ? 'Réessayer' : 'Parler au micro'}</span>
               </>
             )}
           </button>
@@ -1782,93 +1779,24 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
             </div>
           )}
 
-          {/* Result Banner */}
           {phase === 'result' && evaluation && (
-            <div
-              role="status"
-              aria-live="polite"
-              className={`w-full rounded-2xl border-2 p-3 sm:p-4 flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left ${
-                evaluation.status === 'correct'
-                  ? 'bg-[#ECFDF5] border-[#10B981]'
-                  : evaluation.status === 'incorrect'
-                  ? 'bg-[#FEF2F2] border-[#EF4444]'
-                  : 'bg-[#FFFBEB] border-[#F59E0B]'
-              }`}
-            >
-              <div
-                className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 ${
-                  evaluation.status === 'correct'
-                    ? 'bg-[#10B981] text-white'
-                    : evaluation.status === 'incorrect'
-                    ? 'bg-[#EF4444] text-white'
-                    : 'bg-[#F59E0B] text-white'
-                }`}
-              >
-                {evaluation.status === 'correct' ? (
-                  <Check className="w-9 h-9 stroke-[3]" />
-                ) : evaluation.status === 'incorrect' ? (
-                  <X className="w-9 h-9 stroke-[3]" />
-                ) : (
-                  <AlertCircle className="w-9 h-9" />
-                )}
-              </div>
-
-              <div className="flex-1 min-w-0">
-                <h3
-                  className={`text-base sm:text-lg font-bold ${
-                    evaluation.status === 'correct'
-                      ? 'text-[#065F46]'
-                      : evaluation.status === 'incorrect'
-                      ? 'text-[#991B1B]'
-                      : 'text-[#92400E]'
-                  }`}
-                >
-                  <PedagogicalFeedback kind={evaluation.status === 'correct' ? 'success' : 'encouragement'} essential
-                    text={evaluation.status === 'correct'
-                      ? `Bravo ! « ${activeLetter.nameFr} » (+1 point)`
-                      : evaluation.status === 'incorrect'
-                      ? `Essaie encore ! Ce n’était pas « ${activeLetter.nameFr} »`
-                      : 'On recommence ? (aucune erreur comptée)'} />
-                </h3>
-                {(evaluation.heardSummary || evaluation.tipFr) && (
-                  <p className="text-xs text-[#475569] truncate">
-                    {evaluation.heardSummary || evaluation.tipFr}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                {evaluation.status === 'incorrect' && (
-                  <button
-                    type="button"
-                    onClick={handleListenModel}
-                    className="min-h-[44px] px-3 rounded-xl bg-white border border-[#FCA5A5] text-xs font-bold text-[#991B1B] inline-flex items-center gap-1"
-                  >
-                    <Volume2 className="w-4 h-4" />
-                    <span>Écouter</span>
-                  </button>
-                )}
-                {evaluation.status === 'correct' ? (
-                  <button
-                    type="button"
-                    onClick={() => handleStepLetter(1)}
-                    className="min-h-[44px] px-3.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-xs font-bold text-white inline-flex items-center gap-1"
-                  >
-                    <span>Suivante</span>
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => void startRecording()}
-                    className="min-h-[44px] px-3.5 rounded-xl bg-[#0284C7] text-xs font-bold text-white inline-flex items-center gap-1"
-                  >
-                    <Mic className="w-4 h-4" />
-                    <span>Réessayer</span>
-                  </button>
-                )}
-              </div>
-            </div>
+            <>
+              {evaluation.status === 'correct' ? (
+                <PedagogicalFeedback kind="success" text={`Bravo ! « ${activeLetter.nameFr} » (+1 point)`}
+                  detail={evaluation.heardSummary || evaluation.tipFr} />
+              ) : evaluation.status === 'incorrect' ? (
+                <PedagogicalFeedback kind="encouragement" text={`Essaie encore ! Ce n’était pas « ${activeLetter.nameFr} »`} />
+              ) : (
+                <p role="status" className="text-sm font-bold text-amber-900">
+                  On recommence ? (aucune erreur comptée)
+                </p>
+              )}
+              {evaluation.status !== 'correct' && (evaluation.heardSummary || evaluation.tipFr) && (
+                <p role="status" className="text-xs text-[#475569]">
+                  {evaluation.heardSummary || evaluation.tipFr}
+                </p>
+              )}
+            </>
           )}
         </div>
       </div>

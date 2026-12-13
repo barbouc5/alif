@@ -12,7 +12,8 @@ export interface SupervisorIntervention {
   readonly kind: InterventionKind;
   readonly text?: string;
   readonly audio?: FrenchAudioKey;
-  readonly essential?: boolean;
+  readonly caption?: false;
+  readonly detail?: string;
   readonly context: ActivePedagogicalContext | null;
   readonly reward?: { readonly text: string; readonly stars?: number };
 }
@@ -37,8 +38,6 @@ export function allowsIntervention(prefs: SupervisorPreferences, kind: Intervent
 
 export interface SupervisorController {
   readonly preferences: SupervisorPreferences;
-  readonly setAnchor: (node: HTMLDivElement | null) => void;
-  readonly setStatusAnchor: (node: HTMLDivElement | null) => void;
   readonly setSource: (context: ActivePedagogicalContext | null, page: string) => void;
   readonly publish: (message: SupervisorIntervention, manual?: boolean) => void;
   readonly withdraw: (id: string) => void;
@@ -59,9 +58,10 @@ export function SupervisorSource({ page }: { page: string }) {
   return null;
 }
 
-/** The activity supplies precisely the message it used to render, with its existing inline fallback. */
-export function PedagogicalFeedback({ text, kind, eventKey, children, essential }: {
+/** Essential instructions and corrections belong to the activity. */
+export function PedagogicalFeedback({ text, detail, kind, eventKey, children, essential }: {
   text: string;
+  detail?: string;
   kind: InterventionKind;
   eventKey?: string | number;
   children?: ReactNode;
@@ -70,17 +70,15 @@ export function PedagogicalFeedback({ text, kind, eventKey, children, essential 
   const supervisor = useSupervisor();
   const context = useActivePedagogicalContext();
   const instance = useId();
-  const id = JSON.stringify([instance, exerciseScope(context), eventKey, text]);
-  const showAtRoot = Boolean(supervisor?.preferences.text && allowsIntervention(supervisor.preferences, kind));
+  const id = JSON.stringify([instance, exerciseScope(context), eventKey, text, detail]);
   const publish = supervisor?.publish;
   const withdraw = supervisor?.withdraw;
   useEffect(() => {
-    if (!showAtRoot || !publish || !text) return;
-    publish({ id, kind, text, context, essential });
+    if (essential || !publish || !text) return;
+    publish({ id, kind, text, detail, context });
     return () => withdraw?.(id);
-  }, [id, kind, text, essential, showAtRoot, publish, withdraw]);
-  if (showAtRoot) return null;
-  if (supervisor?.preferences.enabled && !essential) return null;
+  }, [id, kind, text, detail, essential, publish, withdraw]);
+  if (supervisor && !essential) return null;
   return children ?? text;
 }
 
@@ -90,8 +88,13 @@ export function useSupervisorSpeech() {
   const source = useId();
   const latest = useRef({ supervisor, context });
   latest.current = { supervisor, context };
+  const mounted = useRef(false);
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   return useMemo(() => {
-    const say = (key: FrenchAudioKey, { enabled = true }: { enabled?: boolean } = {}) => {
+    const say = (key: FrenchAudioKey, { enabled = true }: { enabled?: boolean } = {}, caption?: false) => {
       if (!enabled) return;
       const current = latest.current;
       const manual = key.startsWith('inst_');
@@ -100,11 +103,20 @@ export function useSupervisorSpeech() {
         return;
       }
       const kind = manual ? 'instruction' : key.startsWith('enc_') ? 'success' : 'encouragement';
-      current.supervisor.publish({ id: `${source}:${key}:${performance.now()}`, kind, audio: key, context: current.context }, manual);
+      current.supervisor.publish({ id: `${source}:${key}:${performance.now()}`, kind,
+        audio: key, caption, context: current.context }, manual);
     };
     return {
       speakFrenchAudio: say,
       speakFrenchBravo: (options?: { enabled?: boolean }) => say(pickFrenchEncouragement('bravo'), options),
+      deferredFrenchBravo: (options?: { enabled?: boolean }) => {
+        const scope = exerciseScope(latest.current.context);
+        return () => {
+          if (mounted.current && exerciseScope(latest.current.context) === scope) {
+            say(pickFrenchEncouragement('bravo'), options, false);
+          }
+        };
+      },
       speakFrenchRetry: (options?: { enabled?: boolean }) => say(pickFrenchEncouragement('retry'), options),
     };
   }, [source]);
