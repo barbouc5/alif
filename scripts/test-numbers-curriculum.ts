@@ -291,7 +291,7 @@ async function main(): Promise<void> {
       assertEqual(resolved.difficulty.id, 'level-20', 'Resolved difficulty is level-20');
     });
 
-    await runTest('18A.3 Real NumbersView render on 1P preserves title, difficulty buttons, 4 modes, Western numerals & zero visual', () => {
+    await runTest('18A.3 Real NumbersView render on 1P preserves title, difficulty buttons, closed mode selector, Western numerals & zero visual', () => {
       const storage = createMemoryStorage();
       const html = renderToStaticMarkup(
         React.createElement(ProgressProvider, {
@@ -308,10 +308,11 @@ async function main(): Promise<void> {
       assert(html.includes('Les chiffres — الأَرْقَام'), 'Must render exact 1P title');
       assert(html.includes('Niveau 1 · Découverte · 0 à 10'), 'Must render exact 1P level-10 subtitle');
       assert(html.includes('0 à 10') && html.includes('0 à 20'), 'Must render both 1P range buttons');
-      assert(html.includes('Apprendre'), 'Mode 1 tab present');
-      assert(html.includes('Reconnaître'), 'Mode 2 tab present');
-      assert(html.includes('Écouter et choisir'), 'Mode 3 tab present');
-      assert(html.includes('Compter'), 'Mode 4 tab present');
+      assert(html.includes('Mode actuel : Apprendre'), 'The launcher identifies the active mode');
+      assert(/aria-label="Changer de mode[^"]*"[^>]*aria-haspopup="dialog"[^>]*aria-expanded="false"/.test(html),
+        'The selector launches a closed dialog');
+      assert(!['Reconnaître', 'Écouter et choisir', 'Compter'].some((label) => html.includes(label)),
+        'Other mode controls are withheld until the dialog opens');
       assert(html.includes('صِفْر'), 'Initial number 0 Arabic name rendered');
       assert(html.includes('Panier vide'), 'Zero quantity empty basket visual rendered');
       assert(!/[٠-٩]/.test(html), 'Must never render Eastern Arabic-Indic numerals');

@@ -44,6 +44,7 @@ import {
   stopSpeech,
 } from '../utils/soundEngine';
 import { ActivityStage } from './ui/ActivityStage';
+import { ActivityModeSelector } from './ui/ActivityModeSelector';
 import { PedagogicalSubnavContext } from './ui/PedagogicalSubnav';
 import { SlidingPanel } from './ui/SlidingPanel';
 import { NumberPickerGrid } from './numbers/NumberPickerGrid';
@@ -876,43 +877,18 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
     >
       {/* Main Activity Container */}
       <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-3 sm:p-5 flex flex-col gap-3 overflow-hidden">
-        {/* Four modes share the available width. */}
-        <nav
-          aria-label="Modes d'apprentissage des nombres"
-          className="shrink-0 flex flex-wrap items-center gap-1.5 pb-1 border-b border-[#E2E8F0]"
-        >
-          {MODE_TABS.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = mode === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => handleSelectMode(tab.id)}
-                aria-current={isActive ? 'page' : undefined}
-                className={`min-h-[44px] px-3 sm:px-4 py-2 rounded-xl border text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors active:scale-[0.98] ${
-                  isActive
-                    ? 'bg-[#E0F2FE] border-[#0284C7] text-[#0369A1]'
-                    : 'bg-[#F8FAFC] border-transparent text-[#475569] hover:bg-[#EEF2F6] hover:text-[#0F172A]'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="hidden sm:inline">{tab.label}</span>
-                <span className="sm:hidden">{tab.shortLabel}</span>
-              </button>
-            );
-          })}
-        </nav>
-
-        {audioStatus && (
-          <p role="status" className="shrink-0 text-xs font-medium text-slate-600">
-            {audioStatus === 'preparing' ? 'Audio en préparation…' :
-              audioStatus === 'quota' ? 'Quota audio atteint. Réessaie plus tard.' :
-              audioStatus === 'offline' ? 'Audio indisponible hors ligne.' :
-              audioStatus === 'missing' ? 'Audio indisponible en mode Local.' :
-              'Audio temporairement indisponible.'}
-          </p>
-        )}
+        <div className="flex shrink-0 items-center gap-2">
+          <ActivityModeSelector modes={MODE_TABS} activeId={mode} onSelect={handleSelectMode} />
+          {audioStatus && (
+            <p role="status" className="min-w-0 text-xs font-medium text-slate-600">
+              {audioStatus === 'preparing' ? 'Audio en préparation…' :
+                audioStatus === 'quota' ? 'Quota audio atteint. Réessaie plus tard.' :
+                audioStatus === 'offline' ? 'Audio indisponible hors ligne.' :
+                audioStatus === 'missing' ? 'Audio indisponible en mode Local.' :
+                'Audio temporairement indisponible.'}
+            </p>
+          )}
+        </div>
 
         {/* Scrollable Stage Body */}
         <div className="flex-1 min-h-0 overflow-y-auto flex flex-col justify-between gap-3">
@@ -989,7 +965,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
           {/* ===================== MODE 2: RECONNAÎTRE ===================== */}
           {mode === 'recognize' && (
             <>
-              <div className="flex-1 flex flex-col items-center justify-center gap-4 py-2 text-center">
+              <div className="flex flex-[1_0_auto] flex-col items-center justify-center gap-3 py-2 text-center sm:gap-4">
                 <p className="text-sm sm:text-base font-bold text-[#475569]">
                   Quel est ce nombre en arabe ?
                 </p>
@@ -1069,7 +1045,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
           {/* ===================== MODE 3: ÉCOUTER ET CHOISIR ===================== */}
           {mode === 'listen' && listenQuestion && (
             <>
-              <div className="flex-1 flex flex-col items-center justify-center gap-4 py-2 text-center">
+              <div className="flex flex-[1_0_auto] flex-col items-center justify-center gap-3 py-2 text-center sm:gap-4">
                 <div className="flex flex-col items-center gap-2.5">
                   <p className="text-sm sm:text-base font-bold text-[#334155]">
                     Écoute et trouve le bon nombre.
@@ -1172,7 +1148,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
           {/* ===================== MODE 4: COMPTER ===================== */}
           {mode === 'count' && countQuestion && (
             <>
-              <div className="flex-1 flex flex-col items-center justify-center gap-3.5 py-1 text-center">
+              <div className="flex flex-[1_0_auto] flex-col items-center justify-center gap-3 py-1 text-center sm:gap-4">
                 <p className="text-sm sm:text-base font-bold text-[#334155]">
                   {countQuestion.target.quantity === 0
                     ? countQuestion.theme?.zeroQuestionFr || 'Combien y a-t-il d’objets dans le panier ?'
