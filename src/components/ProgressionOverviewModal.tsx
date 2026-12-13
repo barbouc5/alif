@@ -1,3 +1,4 @@
+import { useModalFocus } from './ui/useModalFocus';
 import React, { useMemo } from 'react';
 import { BarChart3, CheckCircle2, HelpCircle, Target, X } from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
@@ -45,6 +46,7 @@ export const ProgressionOverviewModal: React.FC<ProgressionOverviewModalProps> =
     [activeCurriculum, activeResources, levelProgress, progress.gamesPlayed]
   );
 
+  const modal = useModalFocus<HTMLDivElement>(isOpen, onClose);
   if (!isOpen) return null;
 
   const successPercent =
@@ -60,6 +62,8 @@ export const ProgressionOverviewModal: React.FC<ProgressionOverviewModalProps> =
   return (
     <div
       className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5"
+      ref={modal}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby="progression-overview-title"

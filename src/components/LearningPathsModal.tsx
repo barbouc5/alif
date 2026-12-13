@@ -1,3 +1,4 @@
+import { useModalFocus } from './ui/useModalFocus';
 import React, { useMemo, useState } from 'react';
 import {
   CheckCircle2,
@@ -36,11 +37,14 @@ export const LearningPathsModal: React.FC<LearningPathsModalProps> = ({
     [activeCurriculum, pedagogicalProgress]
   );
 
+  const modal = useModalFocus<HTMLDivElement>(isOpen, onClose);
   if (!isOpen) return null;
 
   return (
     <div
       className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5"
+      ref={modal}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby="learning-paths-title"

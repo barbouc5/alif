@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from 'react';
+import { useModalFocus } from './useModalFocus';
+import React, { useRef } from 'react';
 import { X } from 'lucide-react';
 
 export type PanelPlacement = 'right' | 'left' | 'bottom' | 'top' | 'bottom-md-right' | 'bottom-md-left';
@@ -28,46 +29,8 @@ export const SlidingPanel: React.FC<SlidingPanelProps> = ({
   headerExtra,
   children,
 }) => {
-  const panelRef = useRef<HTMLElement>(null);
+  const panelRef = useModalFocus<HTMLElement>(isOpen, onClose, returnFocus);
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
-
-  useEffect(() => {
-    const panel = panelRef.current;
-    if (!isOpen || !returnFocus || !panel) return;
-
-    const getTabStops = () => Array.from(
-      panel.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, [tabindex]'),
-    ).filter((element) => element.tabIndex >= 0 && !element.matches(':disabled') && element.getClientRects().length > 0);
-
-    (getTabStops()[0] ?? panel).focus({ preventScroll: true });
-    const keepFocusInPanel = (event: KeyboardEvent) => {
-      if (event.key !== 'Tab') return;
-      const stops = getTabStops();
-      const first = stops[0];
-      const last = stops.at(-1);
-      const end = event.shiftKey ? first : last;
-      if (document.activeElement === end || !panel.contains(document.activeElement) || !end) {
-        event.preventDefault();
-        ((event.shiftKey ? last : first) ?? panel).focus();
-      }
-    };
-    document.addEventListener('keydown', keepFocusInPanel);
-    return () => {
-      document.removeEventListener('keydown', keepFocusInPanel);
-      returnFocus()?.focus({ preventScroll: true });
-    };
-  }, [isOpen, returnFocus]);
 
   const handlePointerDown = (e: React.PointerEvent) => {
     swipeStartRef.current = { x: e.clientX, y: e.clientY };
@@ -142,7 +105,7 @@ export const SlidingPanel: React.FC<SlidingPanelProps> = ({
       <aside
         id={id}
         ref={panelRef}
-        tabIndex={returnFocus ? -1 : undefined}
+        tabIndex={-1}
         role="dialog"
         aria-modal={isOpen}
         aria-label={title}

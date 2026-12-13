@@ -1,3 +1,4 @@
+import { useModalFocus } from './ui/useModalFocus';
 import React, { useState } from 'react';
 import { Download, Smartphone, X } from 'lucide-react';
 import { useCurriculum } from '../curriculum/CurriculumContext';
@@ -12,6 +13,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'p
   const { isInstallable, isInstalled, isIOS, isAndroid, install } = usePWAInstall();
   const [showGuideModal, setShowGuideModal] = useState(false);
 
+  const modal = useModalFocus<HTMLDivElement>(showGuideModal && !isInstalled, () => setShowGuideModal(false));
   if (isInstalled) {
     return null;
   }
@@ -43,12 +45,14 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'p
 
       {showGuideModal && (
         <div
-          role="dialog"
+          ref={modal}
+      tabIndex={-1}
+      role="dialog"
           aria-modal="true"
           aria-labelledby="pwa-install-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/50 p-4"
         >
-          <div className="w-full max-w-md rounded-2xl bg-white border border-[#E2E8F0] p-6 shadow-xl">
+          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-white border border-[#E2E8F0] p-6 shadow-xl">
             <div className="flex items-start justify-between gap-4 mb-3">
               <h3 id="pwa-install-title" className="text-lg font-bold text-[#0F172A]">
                 {isIOS ? 'Installer sur iPhone / iPad' : 'Installer sur mobile Android'}
@@ -56,7 +60,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'p
               <button
                 onClick={() => setShowGuideModal(false)}
                 aria-label="Fermer"
-                className="p-1.5 rounded-lg text-[#64748B] hover:bg-[#EEF2F6]"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#64748B] hover:bg-[#EEF2F6]"
               >
                 <X className="w-4 h-4" />
               </button>

@@ -1,3 +1,4 @@
+import { useModalFocus } from './useModalFocus';
 import React from 'react';
 import { LogOut, Play, Power, X } from 'lucide-react';
 import { useCurriculum } from '../../curriculum/CurriculumContext';
@@ -16,11 +17,14 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
   onReopen,
 }) => {
   const { applicationConfig } = useCurriculum();
+  const modal = useModalFocus<HTMLDivElement>(mode, mode === 'closed' ? onReopen : onCancel);
   if (!mode) return null;
 
   if (mode === 'closed') {
     return (
       <div
+        ref={modal}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="exit-closed-title"
@@ -40,8 +44,7 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
               À bientôt !
             </h2>
             <p className="text-sm text-[#475569] leading-relaxed">
-              Ta progression et tes étoiles sont enregistrées. Tu peux maintenant fermer
-              l’onglet ou appuyer sur le bouton Accueil de la tablette.
+              Tu peux maintenant fermer l’onglet ou appuyer sur le bouton Accueil de la tablette.
             </p>
           </div>
           <button
@@ -59,6 +62,8 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
 
   return (
     <div
+      ref={modal}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby="exit-confirm-title"
