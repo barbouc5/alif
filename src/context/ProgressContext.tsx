@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ARABIC_LETTERS, TREASURE_STICKERS } from '../data/arabicCurriculum';
 import { CurriculumManager, curriculumManager } from '../curriculum/curriculumRegistry';
 import {
@@ -43,6 +43,7 @@ import {
 } from './progressStorage';
 import { createProgressSession, PROGRESS_LOCK } from './progressSession';
 import { readSupervisorPreferences, type SupervisorPreference, type SupervisorPreferences } from './supervisorPreferences';
+import { resolveUiLocale } from '../curriculum/localization';
 
 export type {
   LevelProgress,
@@ -90,6 +91,8 @@ export interface ProgressContextValue {
   toggleSound: () => void;
   supervisorPreferences: SupervisorPreferences;
   setSupervisorPreference: (key: SupervisorPreference, value: boolean) => void;
+  uiLocaleId?: string;
+  setUiLocale: (id: string) => void;
   setNumbersLevel: (level: NumbersDifficultyId, targetLevelId?: SchoolLevelId) => void;
   setSchoolLevelId: (levelId: SchoolLevelId) => boolean;
   recordPedagogicalEvent: (
@@ -176,6 +179,11 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
   );
   const supervisorPreferences = useMemo(() => readSupervisorPreferences(storedProgress.supervisor),
     [storedProgress.supervisor]);
+  const setUiLocale = useCallback((id: string) => {
+    const localeId = resolveUiLocale(id).id;
+    session.update({ owner: storedProgress.resetId, update: (current) =>
+      current.uiLocaleId === localeId ? current : { ...current, uiLocaleId: localeId } });
+  }, [session, storedProgress.resetId]);
 
   useEffect(() => {
     void session.flush();
@@ -357,7 +365,9 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
 
   const resetProgress = () => {
     const cleanV2 = { ...createResetStoredProgressV2(), resetId: createPedagogicalSessionId() };
-    session.update({ reset: true, update: (current) => ({ ...cleanV2, supervisor: current.supervisor }) });
+    session.update({ reset: true, update: (current) => ({
+      ...cleanV2, supervisor: current.supervisor, uiLocaleId: current.uiLocaleId,
+    }) });
     setRewardToast(null);
   };
 
@@ -388,6 +398,8 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
         toggleSound,
         supervisorPreferences,
         setSupervisorPreference: (key, value) => mutateStored((current) => applySupervisorPreference(current, key, value)),
+        uiLocaleId: storedProgress.uiLocaleId,
+        setUiLocale,
         setNumbersLevel,
         setSchoolLevelId,
         recordPedagogicalEvent,

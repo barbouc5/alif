@@ -80,6 +80,7 @@ export interface StoredProgressV2 {
   gamesPlayed: number;
   soundEnabled: boolean;
   supervisor?: Partial<SupervisorPreferences>;
+  uiLocaleId?: string;
   byLevel: Partial<Record<SchoolLevelId, LevelProgress>>;
   /**
    * Preserves unexpected historical properties found in v1 during non-destructive migration.
@@ -430,6 +431,7 @@ export function validateStoredProgressV2(raw: unknown): StoredProgressV2Validati
     gamesPlayed: Math.floor(raw.gamesPlayed),
     soundEnabled: raw.soundEnabled,
     ...(raw.supervisor !== undefined ? { supervisor: readSupervisorPreferences(raw.supervisor) } : {}),
+    ...(typeof raw.uiLocaleId === 'string' ? { uiLocaleId: raw.uiLocaleId } : {}),
     byLevel: validatedByLevel,
     ...(legacyExtraFields ? { legacyExtraFields } : {}),
     ...(typeof raw.resetId === 'string' ? { resetId: raw.resetId } : {}),
