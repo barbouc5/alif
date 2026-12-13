@@ -120,8 +120,8 @@ test('1-2. Top bar has ZERO pedagogical navigation and preserves all 7 utility i
   }
 
   // All required utility items preserved in <header>
-  assert(headerHtml.includes('/alif-mba-icon-144.png'), 'Header must preserve brand logo');
-  assert(headerHtml.includes('aria-label="Accueil"'), 'Header logo must navigate to Accueil');
+  assert(headerHtml.includes('/assets/branding/alif-logo.png'), 'Header must show the interior logo');
+  assert(headerHtml.includes('aria-controls="alif-about"'), 'Header logo must open About');
   assert(headerHtml.includes('>25<'), 'Header must display stars counter');
   assert(headerHtml.includes('Couper le son'), 'Header must preserve sound toggle');
   assert(

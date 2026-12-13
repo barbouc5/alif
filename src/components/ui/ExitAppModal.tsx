@@ -3,6 +3,7 @@ import { useModalFocus } from './useModalFocus';
 import React from 'react';
 import { LogOut, Play, Power, X } from 'lucide-react';
 import { useCurriculum } from '../../curriculum/CurriculumContext';
+import { AlifLogo } from './AlifLogo';
 
 interface ExitAppModalProps {
   mode: 'confirm' | 'closed' | null;
@@ -37,11 +38,7 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
         className="fixed inset-0 z-[100] bg-[#F7F9FC] flex flex-col items-center justify-center p-6 text-center"
       >
         <div className="w-full max-w-sm bg-white border border-[#E2E8F0] rounded-3xl shadow-xl p-6 flex flex-col items-center gap-4">
-          <img
-            src="/alif-mba-icon-192.png"
-            alt={applicationConfig.name}
-            className="w-20 h-20 rounded-2xl shadow-md object-cover"
-          />
+          <AlifLogo alt={applicationConfig.name} className="w-20 h-20 rounded-2xl" />
           <div className="space-y-1.5">
             <h2
               id="exit-closed-title"
@@ -86,11 +83,7 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
         </button>
 
         <div className="relative">
-          <img
-            src="/alif-mba-icon-192.png"
-            alt={applicationConfig.name}
-            className="w-16 h-16 rounded-2xl shadow-sm object-cover"
-          />
+          <AlifLogo alt={applicationConfig.name} className="w-16 h-16 rounded-2xl" />
           <span className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-[#FEF2F2] border-2 border-white text-[#DC2626] flex items-center justify-center shadow-sm">
             <Power className="w-3.5 h-3.5" />
           </span>

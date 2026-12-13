@@ -1,11 +1,17 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import {readFileSync} from 'node:fs';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
+  const gradle = readFileSync(new URL('./android/app/build.gradle', import.meta.url), 'utf8');
+  const appVersion = gradle.match(/^\s*versionName\s+["']([^"']+)["']/m)?.[1];
+  if (!appVersion) throw new Error('Missing Android versionName in android/app/build.gradle');
+
   return {
+    define: { __ALIF_APP_VERSION__: JSON.stringify(appVersion) },
     plugins: [
       react(),
       tailwindcss(),

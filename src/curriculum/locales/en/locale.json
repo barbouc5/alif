@@ -84,6 +84,17 @@
     "retry_vocal_uncertain": "audio/en/production/tts_2b7d70a6af39b729cababa64376d2281e1e8386aaf47ec65ff9c4a2b0edd200a.mp3"
   },
   "messages": {
+    "about.title": "About Alif",
+    "about.slogan": "Learn, play and grow",
+    "about.description": "Alif helps children discover and learn Arabic through fun, interactive activities adapted to their learning level.",
+    "about.version": "Version {version}",
+    "about.developedBy": "Developed by MBA Software",
+    "about.credits": "Credits and licenses",
+    "about.audioCredits": "Voices and audio resources",
+    "about.audioProcessing": "Alif messages synthesized with Piper 1.9.1, then trimmed, normalized and encoded as MP3 with FFmpeg.",
+    "about.publicDomain": "Public domain",
+    "about.ccBy": "CC BY 4.0",
+    "about.interfaceCredits": "Icons and fonts",
     "screens.alphabetExplorer.text001": "This discovery activity is not currently available.",
     "actions.previous": "Previous",
     "actions.next": "Next",

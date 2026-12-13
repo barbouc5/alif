@@ -42,6 +42,7 @@ import { ProgressionOverviewModal } from './components/ProgressionOverviewModal'
 import { BottomPedagogicalNav } from './components/ui/BottomPedagogicalNav';
 import { PedagogicalSubnavContext } from './components/ui/PedagogicalSubnav';
 import { SettingsPanel } from './components/ui/SettingsPanel';
+import { AlifAbout } from './components/ui/AlifAbout';
 import { ExitAppModal } from './components/ui/ExitAppModal';
 import { useAudioConfig } from './utils/audioModeConfig';
 import { useEnrichmentStatus } from './utils/dynamicEnrichmentService';
@@ -268,20 +269,7 @@ const AppShell: React.FC = () => {
       {/* Compact Utility-Only Top Bar (no duplicated pedagogical menu on any viewport) */}
       <header className="shrink-0 bg-white border-b border-[#E2E8F0]">
         <div className="max-w-6xl mx-auto px-1 sm:px-3.5 h-[48px] md:h-[52px] flex items-center justify-between gap-1">
-          {/* Brand Graphic Logo -> Home */}
-          <button
-            type="button"
-            onClick={() => handleNavigate('home')}
-            aria-label={uiTranslate("navigation.home")}
-            title={uiTranslate("navigation.home")}
-            className="min-w-[44px] min-h-[44px] rounded-xl shrink-0 inline-flex items-center justify-center hover:bg-[#F8FAFC] transition-colors active:scale-[0.97]"
-          >
-            <img
-              src="/alif-mba-icon-144.png"
-              alt={uiTranslate("screens.app.text005")}
-              className="w-8 h-8 rounded-lg shadow-xs object-cover shrink-0"
-            />
-          </button>
+          <AlifAbout />
 
           {/* Pinned Utility Actions (Stars, Sound, Mode & Online Status, Réglages, Quitter) */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
