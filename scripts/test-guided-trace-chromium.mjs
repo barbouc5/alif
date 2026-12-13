@@ -1,0 +1,245 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
+import { createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, statSync } from 'node:fs';
+import { extname, join, resolve, sep } from 'node:path';
+
+const dist = resolve(process.argv[2] ?? 'dist');
+const chrome = process.env.ALIF_CHROMIUM ?? (process.platform === 'win32'
+  ? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
+  : 'chromium');
+const cacheDir = resolve('node_modules/.cache/alif-trace-chromium');
+mkdirSync(cacheDir, { recursive: true });
+const profile = mkdtempSync(join(cacheDir, 'profile-'));
+const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.mp3':'audio/mpeg','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
+const server = createServer((req,res) => {
+  const path = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
+  const file = resolve(dist, '.' + (path === '/' ? '/index.html' : path));
+  try {
+    if (!file.startsWith(dist + sep) || !statSync(file).isFile()) throw new Error('404');
+    res.setHeader('Content-Type',types[extname(file)] ?? 'application/octet-stream');
+    createReadStream(file).pipe(res);
+  } catch {
+    res.writeHead(404).end();
+  }
+});
+const delay = ms => new Promise(resolve=>setTimeout(resolve,ms));
+async function until(run, label, timeout = 8000) {
+  const due=Date.now()+timeout;
+  while(Date.now()<due) {
+    try { const result=await run(); if(result) return result; } catch {}
+    await delay(45);
+  }
+  throw Error('Délai : '+label);
+}
+const wsPending = new Map();
+let child, ws, counter = 0;
+function send(method,params={}) {
+  const id=++counter;
+  return new Promise((resolve,reject)=>{
+    wsPending.set(id,{resolve,reject});
+    ws.send(JSON.stringify({id,method,params}));
+  });
+}
+async function js(expression) {
+  const res=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
+  if(res.exceptionDetails) throw Error(res.exceptionDetails.exception?.description ?? res.exceptionDetails.text);
+  return res.result.value;
+}
+const nav = 'nav[aria-label="Navigation pédagogique"]';
+const finder = (selector, expected, attr = 'aria-label') =>
+  'Array.from(document.querySelectorAll('+JSON.stringify(selector)+')).find(node=>node.getAttribute('+JSON.stringify(attr)+')==='+JSON.stringify(expected)+')';
+async function click(selector,label) {
+  const code=finder(selector,label);
+  await until(()=>js('Boolean('+code+')'),selector+' '+label);
+  await js(code+'.click()');
+}
+const cardLabels = () => js("Array.from(document.querySelectorAll("+JSON.stringify(nav+' button')+")).map(n=>n.getAttribute('aria-label').split(' — ')[0]).filter(s=>s!=='Accueil')");
+const openCard = async (label) => {
+  const code = 'Array.from(document.querySelectorAll('+JSON.stringify(nav+' button')+')).find(n=>n.getAttribute("aria-label").split(" — ")[0]==='+JSON.stringify(label)+')';
+  await until(()=>js('Boolean('+code+')'),label);
+  await js(code+'.click()');
+};
+const selectLevel = async (code) => {
+  await click('header button','Réglages et mode hors ligne');
+  const find='Array.from(document.querySelectorAll("button[aria-pressed]")).find(n=>n.firstElementChild?.textContent==='+JSON.stringify(code)+'&&!n.disabled)';
+  await until(()=>js('Boolean('+find+')'),'niveau '+code);
+  await js(find+'.click()');
+  await until(()=>js('Boolean(document.querySelector("img[src*=hero-lion]"))'),'accueil '+code);
+};
+async function clickText(selector, snippet) {
+  const lookup="Array.from(document.querySelectorAll("+JSON.stringify(selector)+")).find(n=>n.textContent.includes("+JSON.stringify(snippet)+"))";
+  await until(()=>js('Boolean('+lookup+')'),snippet);
+  await js(lookup+'.click()');
+}
+const stored=()=>"JSON.parse(localStorage.getItem('alif_compagnie_progress_v2'))";
+try {
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  child=spawn(chrome,[
+    '--headless=new','--disable-gpu','--disable-background-networking','--no-first-run','--no-default-browser-check','--disable-component-update','--disable-sync','--disable-breakpad','--autoplay-policy=no-user-gesture-required','--proxy-server=http://127.0.0.1:9','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank',
+  ],{ windowsHide: true, stdio: 'ignore', env: { ...process.env, TEMP: profile, TMP: profile, TMPDIR: profile } });
+  let launchError;
+  child.once('error', (error) => { launchError = error; });
+  const debuggerPort = await until(() => readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0], 'Chromium').catch((error) => { throw launchError ?? error; });
+  const page = await until(async () =>
+    (await (await fetch(`http://127.0.0.1:${debuggerPort}/json/list`)).json()).find((target) => target.type === 'page'),
+    'page Chromium');
+
+  ws = new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true});});
+  ws.addEventListener('message',({data})=>{
+    const msg=JSON.parse(data);
+    const w=wsPending.get(msg.id);
+    if(!w) return;
+    wsPending.delete(msg.id);
+    if(msg.error) w.reject(Error(JSON.stringify(msg.error)));
+    else w.resolve(msg.result);
+  });
+  await send('Network.enable');
+  await send('Network.setBlockedURLs',{urls:['https://*']});
+  await send('Network.setBypassServiceWorker',{bypass:true});
+  await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+  await send('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/`});
+  await until(()=>js('Boolean(document.querySelector("img[src*=hero-lion]"))'),'accueil');
+  await openCard('Abécédaire');
+  await clickText('main button','Tracer');
+  await until(()=>js('Boolean(document.querySelector("main canvas"))'),'ardoise');
+  const bounds=()=>js('(()=>{const a=document.querySelector("main canvas").getBoundingClientRect();return [a.x,a.y,a.width,a.height];})()');
+  async function stroke(samples) {
+    const b=await bounds();
+    const points=samples.map(([x,y])=>({x:b[0]+b[2]*x/100,y:b[1]+b[3]*y/100}));
+    await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[points[0]]});
+    for(const pt of points.slice(1)) await send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[pt]});
+  }
+  const win=()=>js('document.querySelector("main").innerText.includes("étoiles gagnées")');
+  const guide = JSON.parse(readFileSync('src/curriculum/resources/ar/alphabet.json')).letters;
+  const points = letter => letter.tracePoints.map(({x,y})=>[x,y]);
+  const end = () => send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  const touch = async (samples) => { await stroke(samples); await end(); };
+  const clear = () => clickText('main button','Effacer');
+  const next = () => click('main button','Lettre suivante');
+  const expectNo = async label => { await delay(90); assert.equal(await win(),false,label); console.log('PASS '+label); };
+  const expectYes = async label => { await until(win,label); console.log('PASS '+label); };
+  const completed = () => js(stored()+"?.byLevel['1P']?.pedagogical?.byActivity?.calligraphy?.exercisesCompleted ?? 0");
+  const stars = () => js(stored()+'?.stars ?? 0');
+  const [alif,ba,ta]=guide;
+  const initialStars=await stars();
+  await touch([[50,22]]);
+  await expectNo('contact simple');
+  await clear();
+  await touch([[50,22],[50,38]]);
+  await expectNo('début de tracé');
+  await clear();
+  await stroke([[50,22],[50,38],[50,54],[50,58]]);
+  await expectNo('tracé partiel avec le doigt encore posé');
+  await end();
+  await expectNo('tracé partiel après avoir levé le doigt');
+  await clear();
+  await touch([[8,54],[30,50],[66,55],[92,54]]);
+  await expectNo('geste aléatoire');
+  await clear();
+  await stroke(points(alif).slice(0,3));
+  await send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+  await touch(points(alif).slice(2));
+  await expectNo('pointercancel invalide le geste interrompu');
+  assert.equal(await completed(),0);
+  assert.equal(await stars(),initialStars);
+  await clear();
+  await touch(points(alif).slice(0,3));
+  await send('Emulation.setDeviceMetricsOverride',{width:600,height:1024,deviceScaleFactor:1,mobile:true});
+  await delay(280);
+  await touch(points(alif).slice(2));
+  await expectYes('Alif complet en deux gestes de part et d’autre du redimensionnement');
+  const firstStars=await stars();
+  assert.ok(firstStars>initialStars);
+  await touch(points(alif));
+  assert.equal(await completed(),1);
+  assert.equal(await stars(),firstStars);
+  await openCard('Abécédaire');
+  await clickText('main button','Tracer');
+  await until(()=>js('Boolean(document.querySelector("main canvas"))'),'retour au tracé');
+  await send('Emulation.setTouchEmulationEnabled',{enabled:false});
+  const [x,y,w,h]=await bounds();
+  const mouse=(type,[px,py],extra={})=>send('Input.dispatchMouseEvent',{type,x:x+w*px/100,y:y+h*py/100,...extra});
+  await mouse('mousePressed',points(alif)[0],{button:'left',buttons:1,clickCount:1});
+  for(const point of points(alif).slice(1)) await mouse('mouseMoved',point,{buttons:1});
+  await mouse('mouseReleased',points(alif).at(-1),{button:'left',clickCount:1});
+  await expectYes('tracé complet à la souris après navigation');
+  await until(async()=>await completed()===2,'deux réalisations persistées');
+  assert.equal(await stars()-firstStars,firstStars-initialStars);
+  console.log('PASS deux réalisations et exactement deux récompenses');
+  await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+  await next();
+  await delay(200);
+  await touch(points(ba));
+  await expectNo('Bāʾ sans son point');
+  await touch([[ba.traceDots[0].x,ba.traceDots[0].y]]);
+  await expectYes('Bāʾ avec point tracé séparément');
+  await next();
+  await delay(200);
+  await touch(points(ta));
+  await expectNo('Tāʾ sans ses points');
+  await touch([[ta.traceDots[0].x,ta.traceDots[0].y]]);
+  await expectNo('Tāʾ avec un seul point');
+  await touch([[ta.traceDots[1].x,ta.traceDots[1].y]]);
+  await expectYes('Tāʾ avec deux gestes de points séparés');
+  await next();
+  await delay(200);
+  await stroke(points(guide[3]).slice(0,3));
+  await next();
+  await end();
+  await expectNo('aucune réussite après changement de lettre pendant le geste');
+  await stroke(points(guide[4]).slice(0,3));
+  await openCard('Abécédaire');
+  await end();
+  await clickText('main button','Tracer');
+  await until(()=>js('Boolean(document.querySelector("main canvas"))'),'nouvelle ardoise');
+  await expectNo('aucun tracé transféré après changement d’activité');
+  assert.equal(await completed(),4);
+
+  await selectLevel('2P');
+  console.log('2P navigation : '+JSON.stringify(await cardLabels()));
+  await openCard('Écriture en contexte');
+  await until(()=>js('Boolean(document.querySelector("main canvas"))'),'ardoise contextuelle');
+  const contextWon=()=>js('document.querySelector("main").innerText.includes("Bravo !")');
+  const contextPoints=await js(`Array.from(document.querySelectorAll('main svg polyline')).map(x=>x.getAttribute('points')).find(x=>x?.split(' ').length>=3)?.split(' ').map(p=>p.split(',').map(Number))`);
+  assert.ok(contextPoints?.length>=3);
+  const position = await js('document.querySelector("main").innerText.match(/position.{0,20}/i)?.[0] || ""');
+  await touch(contextPoints.slice(0,2));
+  await clickText('main button','Valider');
+  assert.equal(await contextWon(),false,'validation explicite partielle');
+  await clear();
+  await touch(contextPoints.slice(0,2));
+  await clear();
+  await touch(contextPoints.slice(1));
+  assert.equal(await contextWon(),false,'effacement de la première partie');
+  await clear();
+  await touch(contextPoints);
+  const contextualDots=await js(`(()=>{const p=Array.from(document.querySelectorAll('main svg polyline')).find(x=>x.getAttribute('points')?.split(' ').length>=3);return Array.from(p.parentElement.querySelectorAll('circle')).slice(${contextPoints.length}).map(c=>[+c.getAttribute('cx'),+c.getAttribute('cy')]);})()`);
+  for(const dot of contextualDots) await touch([dot]);
+  await until(contextWon,'complément de mot réussi');
+  console.log('PASS 2P complément de mot '+position+' : tracé partiel, Valider et Effacer contrôlés, modèle complet validé.');
+
+  if (existsSync('src/curriculum/levels/3p/curriculum.json')) {
+    await selectLevel('3P');
+    const categories = await cardLabels();
+    assert.ok(categories.length > 0 && categories.length <= 6);
+    for (const label of categories) {
+      await openCard(label);
+      await until(() => js('Boolean(document.querySelector("main h1"))'), label);
+    }
+    console.log('PASS 3P local : ouverture directe des catégories et isolation après changement de niveau.');
+  }
+
+} catch(error) {
+  if(ws?.readyState===1) console.error(await js("document.body.innerText.slice(0,1600)"));
+  throw error;
+} finally {
+  if(ws?.readyState===1){ws.send(JSON.stringify({id:999999,method:'Browser.close'}));ws.close();}
+  if(child&&child.exitCode===null) await delay(500);
+  if(child&&child.exitCode===null) child.kill();
+  server.closeAllConnections();
+  await new Promise(resolve=>server.close(resolve));
+}

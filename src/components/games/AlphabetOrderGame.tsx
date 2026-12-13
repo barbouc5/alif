@@ -1,3 +1,5 @@
+import { useReportPedagogicalExercise } from '../../curriculum/ActivePedagogyContext';
+import { createPedagogicalSessionId } from '../../curriculum/progressionService';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
@@ -56,7 +58,8 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
   initialDifficultyId,
   onBack,
 }) => {
-  const { progress, awardStars, incrementGamesPlayed, recordPedagogicalEvent } = useProgress();
+  const { progress, recordPedagogicalEvent } = useProgress();
+  const [progressSessionId] = useState(createPedagogicalSessionId);
   const { activeCurriculum, activeLanguage, activeResources } = useCurriculum();
 
   const instanceResolution = useMemo(
@@ -240,13 +243,6 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
       setEarnedStars(reward);
       playSoundEffect('fanfare', progress.soundEnabled);
       speakFrenchAudio('enc_game_complete', { enabled: progress.soundEnabled });
-      awardStars(
-        reward,
-        activeGroup.id === 'all'
-          ? 'Tout l’alphabet arabe remis dans le bon ordre !'
-          : 'Tableau d’alphabet remis en ordre !'
-      );
-      incrementGamesPlayed();
       recordPedagogicalEvent({
         type: 'answer_correct',
         activityId: config.activityId,
@@ -263,7 +259,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
         mode: 'default',
         difficultyId: activeGroup.id,
         measurable: true,
-        dedupeKey: `ao_ex_${config.activityId}_${activeGroup.id}_${aoRunIdRef.current}`,
+        dedupeKey: `${progressSessionId}:ao_ex_${config.activityId}_${activeGroup.id}_${aoRunIdRef.current}`,
       });
       recordPedagogicalEvent({
         type: 'session_completed',
@@ -274,8 +270,8 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
         score: expectedOrder.length,
         total: expectedOrder.length,
         measurable: true,
-        dedupeKey: `ao_sess_${config.activityId}_${activeGroup.id}_${aoRunIdRef.current}`,
-      });
+        dedupeKey: `${progressSessionId}:ao_sess_${config.activityId}_${activeGroup.id}_${aoRunIdRef.current}`,
+      }, config.schoolLevelId, { reward: { stars: reward, reason: activeGroup.id === 'all' ? 'Tout l’alphabet arabe remis dans le bon ordre !' : 'Tableau d’alphabet remis en ordre !', countGame: true } });
       return;
     }
 
@@ -355,6 +351,10 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
   const progressPercent = Math.round((correctCount / Math.max(1, expectedOrder.length)) * 100);
   const currentRangeLabel = activeGroup.labelFr;
   const isFullAlphabet = expectedOrder.length > 7;
+
+  useReportPedagogicalExercise({
+    difficultyId: activeGroup.id, contentType: 'letter', interaction: 'order', outcome: boardState === 'SOLVED' ? 'correct' : undefined,
+  });
 
   if (isInstanceUnavailable) {
     const errorMessage =

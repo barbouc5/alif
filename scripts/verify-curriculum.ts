@@ -4,7 +4,7 @@
  *
  * Reuses the exact runtime discovery & validators (`discoverDefaultCurricula`,
  * `discoverCurriculumDirectory`, `validateCurriculum`, `validateConfigurationStack`,
- * `validateNumbersActivityConfig`, `validateCurriculumActivitiesCompatibility`,
+ * `validateCurriculumActivitiesCompatibility` (including the number engine),
  * `validateAllPedagogicalResources`) with zero extra dependencies.
  *
  * Usage:
@@ -34,8 +34,6 @@ import {
 } from '../src/curriculum/configValidator';
 import { validateCurriculumActivitiesCompatibility } from '../src/curriculum/activityConfig';
 import { resolveCurriculumResources } from '../src/curriculum/curriculumResourceLoader';
-import { validateNumbersActivityConfig } from '../src/curriculum/numbersConfig';
-import { normalizeActivityToolBinding } from '../src/curriculum/toolRegistry';
 import { type AudioManifest } from '../src/utils/audioInventory';
 import {
   PEDAGOGICAL_RESOURCE_SCHEMA_VERSION,
@@ -224,28 +222,6 @@ function main(): void {
       console.error(
         `[AlifCurriculum][verify] programme="${registryKey}" · path="$.metadata.id" · INVALID_LEVEL_ID : La clé "${registryKey}" ne correspond pas à metadata.id "${result.curriculum.metadata.id}".`
       );
-      continue;
-    }
-
-    const numberExplorerInstances = result.curriculum.activities.filter((act) => {
-      if (!act.enabled) return false;
-      const binding = normalizeActivityToolBinding(act);
-      return binding.valid && binding.toolId === 'number-explorer';
-    });
-    let numbersFailed = false;
-    for (const numbersActivity of numberExplorerInstances) {
-      const numbersValidation = validateNumbersActivityConfig(numbersActivity);
-      if (!numbersValidation.valid) {
-        numbersFailed = true;
-        errorCount += numbersValidation.issues.length;
-        for (const issue of numbersValidation.issues) {
-          console.error(
-            `[AlifCurriculum][verify] programme="${registryKey}" · activity="${numbersActivity.id}" · scope="${issue.scope}" · path="${issue.path}" · ${issue.code} : ${issue.message}`
-          );
-        }
-      }
-    }
-    if (numbersFailed) {
       continue;
     }
 

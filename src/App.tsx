@@ -15,10 +15,11 @@ import {
 } from 'lucide-react';
 import { ProgressProvider, StorageAdapter, useProgress } from './context/ProgressContext';
 import { CurriculumProvider, useCurriculum } from './curriculum/CurriculumContext';
+import { ActivePedagogyProvider } from './curriculum/ActivePedagogyContext';
 import { CurriculumManager, curriculumManager } from './curriculum/curriculumRegistry';
 import { resolveLearningPathStepById } from './curriculum/learningPaths';
 import { resolveAlphabetConfig } from './curriculum/activityConfig';
-import { GAME_TO_ACTIVITY_ID, SECTION_TO_ACTIVITY_ID, resolveActivityLaunchTarget, resolveCurriculumNavEntries } from './curriculum/navigationConfig';
+import { GAME_TO_ACTIVITY_ID, SECTION_TO_ACTIVITY_ID, resolveActivityLaunchTarget, resolveAlphabetShortcut, resolveCurriculumNavEntries } from './curriculum/navigationConfig';
 import type { ActivityInstanceId } from './curriculum/types';
 import { AppSection, GameId, HomeView } from './components/HomeView';
 import { MiniGamesHub } from './components/MiniGamesHub';
@@ -66,6 +67,7 @@ const AppShell: React.FC = () => {
   const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
   const [activeGame, setActiveGame] = useState<GameId | null>(null);
   const [activeActivityId, setActiveActivityId] = useState<ActivityInstanceId | null>(null);
+  const [activityLaunch, setActivityLaunch] = useState(0);
   const [activityDifficultyId, setActivityDifficultyId] = useState<string | undefined>(undefined);
   const [traceLetterId, setTraceLetterId] = useState<string | undefined>(undefined);
   const [huntChapter, setHuntChapter] = useState<number | 'all'>(1);
@@ -79,6 +81,8 @@ const AppShell: React.FC = () => {
     activeCurriculum, resolveAlphabetConfig(activeCurriculum).letters.length, 'dock'
   ), [activeCurriculum]);
   const activeCategory = categories.find((item) => item.id === activeCategoryId);
+  const traceShortcut = section === 'alphabet' && resolveAlphabetShortcut(activeCurriculum, activeActivityId, 'traceActivityId');
+  const quizShortcut = section === 'alphabet' && resolveAlphabetShortcut(activeCurriculum, activeActivityId, 'quizActivityId');
 
   const isOnlinePref = audioConfig.mode === 'gemini-live';
   const isEnrichmentUnavailable =
@@ -131,6 +135,7 @@ const AppShell: React.FC = () => {
     }
 
     stopSpeech();
+    setActivityLaunch((launchNumber) => launchNumber + 1);
     const parent = categories.find((category) => category.activityIds.includes(launch.activityId));
     setActiveCategoryId(parent?.id ?? null);
     if (!options?.preservePathContext) {
@@ -206,6 +211,7 @@ const AppShell: React.FC = () => {
         pathId,
         stepId,
         activityId,
+        difficultyId,
         requiredStepIds,
       });
     }
@@ -468,6 +474,7 @@ const AppShell: React.FC = () => {
 
       {/* Main Content Stage (flex-1 min-h-0 maximizes child activity viewport; keyed on active school level for clean unmount/remount on level switch) */}
       <main key={schoolLevelId} className="flex-1 min-h-0 flex flex-col overflow-hidden">
+        <ActivePedagogyProvider key={activityLaunch} curriculum={activeCurriculum} activityId={activeActivityId} path={activePathContext}>
         <PedagogicalSubnavContext.Provider value={activitySubnav}>
           {activeGame === 'letter-hunt' ? (
             <LetterHuntGame
@@ -539,8 +546,8 @@ const AppShell: React.FC = () => {
             <AlphabetExplorer
               key={`${schoolLevelId}:${activeActivityId ?? 'default-alphabet'}`}
               activityId={activeActivityId ?? undefined}
-              onPracticeTrace={(letterId) => handleStartGame('calligraphy', { letterId })}
-              onPlayChapter={(chapter) => handleStartGame('letter-hunt', { chapter })}
+              onPracticeTrace={traceShortcut ? (letterId) => handleStartActivity(traceShortcut, { letterId }) : undefined}
+              onPlayChapter={quizShortcut ? (chapter) => handleStartActivity(quizShortcut, { chapter }) : undefined}
               onBack={handleBackFromActivity}
             />
           ) : section === 'numbers' ? (
@@ -565,6 +572,7 @@ const AppShell: React.FC = () => {
             />
           )}
         </PedagogicalSubnavContext.Provider>
+        </ActivePedagogyProvider>
       </main>
 
       {/* Unified Bottom Pedagogical Navigation Dock (shown outside HomeView on ALL resolutions) */}

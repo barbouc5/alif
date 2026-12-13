@@ -1,0 +1,970 @@
+{
+  "schemaVersion": 1,
+  "metadata": {
+    "id": "4P",
+    "programId": "alif-4p-audit",
+    "version": "1.0.0",
+    "languageId": "ar",
+    "cycleId": "cycle-1",
+    "defaultDisciplineId": "arabe-audit",
+    "code": "4P",
+    "labelFr": "Primaire 4P — audit isolé",
+    "labelAr": "السنة الثالثة ابتدائي",
+    "ageRangeFr": "6 - 7 ans",
+    "descriptionFr": "Programme experimental 3P",
+    "status": "active"
+  },
+  "activities": [
+    {
+      "id": "audit-alphabet",
+      "disciplineId": "arabe-audit",
+      "enabled": true,
+      "labelFr": "Formes & Syllabes des 28 lettres",
+      "labelAr": "أشكال الحروف والمقاطع",
+      "difficulties": [],
+      "params": {
+        "shortTagFr": "4 positions · 3 voyelles",
+        "quizActivityId": "audit-qcm-lettres"
+      },
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true,
+      "toolId": "lexical-explorer",
+      "mode": "default"
+    },
+    {
+      "id": "audit-alphabet-order",
+      "disciplineId": "arabe-audit",
+      "enabled": true,
+      "labelFr": "Familles de lettres & Ordre",
+      "labelAr": "عائلات الحروف والترتيب",
+      "defaultDifficultyId": "groupe-audit",
+      "difficulties": [
+        {
+          "id": "non-connecting",
+          "labelFr": "6 lettres non-liantes (أ د ذ ر ز و)",
+          "shortLabel": "Non-liantes",
+          "params": {
+            "letterIds": "alif,dal,dhal,ra,zay,waw",
+            "rewardStars": 4
+          }
+        },
+        {
+          "id": "dot-families-1",
+          "labelFr": "Familles à points (ب ت ث · ج ح خ · د ذ · ر ز)",
+          "shortLabel": "Points 1",
+          "params": {
+            "letterIds": "ba,ta,tha,jim,ha,kha,dal,dhal,ra,zay",
+            "rewardStars": 5
+          }
+        },
+        {
+          "id": "dot-families-2",
+          "labelFr": "Familles proches (س ش · ص ض · ط ظ · ع غ · ف ق)",
+          "shortLabel": "Points 2",
+          "params": {
+            "letterIds": "sin,shin,sad,dad,ta_emph,dha_emph,ayn,ghayn,fa,qaf",
+            "rewardStars": 6
+          }
+        },
+        {
+          "id": "full-alphabet",
+          "labelFr": "Les 28 lettres dans l'ordre",
+          "shortLabel": "28 lettres",
+          "params": {
+            "startOrder": 1,
+            "endOrder": 28,
+            "rewardStars": 8
+          }
+        },
+        {
+          "id": "groupe-audit",
+          "labelFr": "Groupe audit",
+          "params": {
+            "letterIds": "alif,ba,ta",
+            "rewardStars": 8
+          }
+        }
+      ],
+      "params": {
+        "shortTagFr": "Non-liantes & familles"
+      },
+      "toolId": "sequence-ordering",
+      "mode": "default"
+    },
+    {
+      "id": "audit-letter-hunt",
+      "disciplineId": "arabe-audit",
+      "enabled": true,
+      "labelFr": "Défi Syllabes & Lettres proches",
+      "labelAr": "تحدي المقاطع والحروف المتشابهة",
+      "difficulties": [],
+      "questionsPerSession": 20,
+      "rewardStars": 2,
+      "params": {
+        "choicesCount": 6,
+        "retryRewardStars": 1,
+        "highScoreThreshold": 8,
+        "highScoreBonusStars": 4,
+        "standardBonusStars": 2,
+        "supportsChapterFilter": true,
+        "focusMode": "syllables-and-forms",
+        "preferConfusableDistractors": true,
+        "shortTagFr": "Voyelles courtes & formes"
+      },
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true,
+      "toolId": "qcm-recognition",
+      "mode": "syllables-and-forms"
+    },
+    {
+      "id": "audit-word-builder",
+      "disciplineId": "arabe-audit",
+      "enabled": true,
+      "labelFr": "Atelier des mots du quotidien",
+      "labelAr": "ورشة الكلمات اليومية",
+      "defaultDifficultyId": "guided",
+      "questionsPerSession": 12,
+      "rewardStars": 2,
+      "difficulties": [
+        {
+          "id": "guided",
+          "labelFr": "Découverte (lettres exactes)",
+          "shortLabel": "Guidé",
+          "params": {
+            "includeDistractors": false,
+            "distractorCount": 0
+          }
+        },
+        {
+          "id": "consolidation",
+          "labelFr": "Consolidation (+2 intrus)",
+          "shortLabel": "+2 intrus",
+          "params": {
+            "includeDistractors": true,
+            "distractorCount": 2
+          }
+        },
+        {
+          "id": "challenge",
+          "labelFr": "Défi lecture (+3 intrus)",
+          "shortLabel": "+3 intrus",
+          "params": {
+            "includeDistractors": true,
+            "distractorCount": 3
+          }
+        }
+      ],
+      "params": {
+        "minWordLetters": 3,
+        "maxWordLetters": 6,
+        "completionBonusStars": 4,
+        "allowedLexicalIds": "lex_ktab_6c9a7a89,lex_qlm_152888e2,lex_dftr_79b8c4ca,lex_krsy_23f7e9d3,lex_saat_76b16d19,lex_zrf_4e617eef,lex_nzart_4c9d821b,lex_labt_ba3779b8,lex_byt_9ca5748b,lex_bab_12a1ced4,lex_fanws_c4fd8af1,lex_sabwn_787d3574,lex_sndwq_6c71115d,lex_hdyt_f0c5277d,lex_thwb_221f5876,lex_khymt_f79ca689,lex_tbl_c8e7f996,lex_shms_eff9c16d,lex_qmr_dfcb5445,lex_njm_653b4e4a,lex_hlal_2b87c017,lex_shab_36481da0,lex_ghymt_3602c57d,lex_mtr_1a0c1d6e,lex_thlj_6210f5b6,lex_shjrt_10a36395,lex_zhrt_092cce7a,lex_wrd_8a8d1c31,lex_ghabt_c88ff1d3,lex_jbl_8bf3a91f,lex_bhr_af335dd3,lex_ard_0b9e9333,lex_tfah_d2440848,lex_mwz_d778c4ea,lex_anb_47254588,lex_lymwn_90eb66e5,lex_rman_b23ccc38,lex_tmr_f44dc109,lex_jzr_4b30379e,lex_tmatm_514dd84a,lex_dhrt_1e6225fa,lex_khbz_f2c4147a,lex_hlyb_04926b64,lex_byd_a8a5876f,lex_asl_6a798afd,lex_wld_6ed9e882,lex_yd_1f118af2,lex_adhn_20c41718,lex_am_a5002e75,lex_ab_c2aa7fb4,lex_akh_c0aa7c8e,lex_akht_184cd2c3,lex_jd_d0334993,lex_jdt_79ff8188,lex_tfl_d02c8d3f,lex_bnt_921f0841,lex_ahmr_cb83d547,lex_azrq_0408588f,lex_akhdr_4da4a60b,lex_asfr_5fb590db,lex_abyd_260cdfcc,lex_aswd_3f70556c,lex_brtqaly_9738472d,lex_wrdy_f32b07fb,lex_ras_aa32dcdc,lex_ayn_94bd1174,lex_anf_67c83af7,lex_fm_d3d4dd59,lex_qdm_85f26f7b,lex_shar_008af21b,lex_wjh_7e27d746,lex_sn_842c31b3,lex_mdrst_cb50e288,lex_malm_3174a704,lex_tawlt_984d84e2,lex_mqlmt_82c27568,lex_hqybt_275fe2c7,lex_sbwrt_2716e3a2,lex_maa_af0e4782,lex_nafdht_3b290ba0,lex_sryr_a353145c,lex_sbah_f87362b0,lex_lyl_99637181,lex_mtbkh_64e8edcd,lex_mthlth_861a047e,lex_sghyr_a6a172ed,lex_mzlt_91af12c2,lex_mqs_a90f0602,lex_dlw_f85b9126",
+        "shortTagFr": "École, maison, nature, aliments"
+      },
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true,
+      "toolId": "tile-assembly",
+      "mode": "default"
+    },
+    {
+      "id": "audit-word-builder-colors",
+      "disciplineId": "arabe-audit",
+      "enabled": true,
+      "labelFr": "Construire les couleurs",
+      "labelAr": "تَرْكِيب كَلِمَات الأَلْوَان",
+      "defaultDifficultyId": "easy",
+      "questionsPerSession": 4,
+      "rewardStars": 2,
+      "difficulties": [
+        {
+          "labelFr": "Sans intrus",
+          "shortLabel": "Facile",
+          "params": {
+            "includeDistractors": false,
+            "distractorCount": 0
+          },
+          "id": "easy"
+        }
+      ],
+      "params": {
+        "minWordLetters": 2,
+        "maxWordLetters": 8,
+        "descriptionFr": "Assembler les mots des couleurs"
+      },
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true,
+      "toolId": "tile-assembly",
+      "mode": "default",
+      "resourceSetId": "set-colors-core"
+    },
+    {
+      "id": "audit-memory",
+      "disciplineId": "arabe-audit",
+      "enabled": true,
+      "labelFr": "Mémoire lexicale thématique",
+      "labelAr": "ذاكرة المفردات اليومية",
+      "difficulties": [],
+      "params": {
+        "pairsCount": 6,
+        "fastMovesThreshold": 12,
+        "fastRewardStars": 5,
+        "standardRewardStars": 3,
+        "allowedLexicalIds": "lex_ktab_6c9a7a89,lex_qlm_152888e2,lex_dftr_79b8c4ca,lex_krsy_23f7e9d3,lex_saat_76b16d19,lex_zrf_4e617eef,lex_nzart_4c9d821b,lex_labt_ba3779b8,lex_byt_9ca5748b,lex_bab_12a1ced4,lex_fanws_c4fd8af1,lex_sabwn_787d3574,lex_sndwq_6c71115d,lex_hdyt_f0c5277d,lex_thwb_221f5876,lex_khymt_f79ca689,lex_tbl_c8e7f996,lex_shms_eff9c16d,lex_qmr_dfcb5445,lex_njm_653b4e4a,lex_hlal_2b87c017,lex_shab_36481da0,lex_ghymt_3602c57d,lex_mtr_1a0c1d6e,lex_thlj_6210f5b6,lex_shjrt_10a36395,lex_zhrt_092cce7a,lex_wrd_8a8d1c31,lex_ghabt_c88ff1d3,lex_jbl_8bf3a91f,lex_bhr_af335dd3,lex_ard_0b9e9333,lex_tfah_d2440848,lex_mwz_d778c4ea,lex_anb_47254588,lex_lymwn_90eb66e5,lex_rman_b23ccc38,lex_tmr_f44dc109,lex_jzr_4b30379e,lex_tmatm_514dd84a,lex_dhrt_1e6225fa,lex_khbz_f2c4147a,lex_hlyb_04926b64,lex_byd_a8a5876f,lex_asl_6a798afd,lex_wld_6ed9e882,lex_yd_1f118af2,lex_adhn_20c41718,lex_am_a5002e75,lex_ab_c2aa7fb4,lex_akh_c0aa7c8e,lex_akht_184cd2c3,lex_jd_d0334993,lex_jdt_79ff8188,lex_tfl_d02c8d3f,lex_bnt_921f0841,lex_ahmr_cb83d547,lex_azrq_0408588f,lex_akhdr_4da4a60b,lex_asfr_5fb590db,lex_abyd_260cdfcc,lex_aswd_3f70556c,lex_brtqaly_9738472d,lex_wrdy_f32b07fb,lex_ras_aa32dcdc,lex_ayn_94bd1174,lex_anf_67c83af7,lex_fm_d3d4dd59,lex_qdm_85f26f7b,lex_shar_008af21b,lex_wjh_7e27d746,lex_sn_842c31b3,lex_mdrst_cb50e288,lex_malm_3174a704,lex_tawlt_984d84e2,lex_mqlmt_82c27568,lex_hqybt_275fe2c7,lex_sbwrt_2716e3a2,lex_maa_af0e4782,lex_nafdht_3b290ba0,lex_sryr_a353145c,lex_sbah_f87362b0,lex_lyl_99637181,lex_mtbkh_64e8edcd,lex_mthlth_861a047e,lex_sghyr_a6a172ed,lex_mzlt_91af12c2,lex_mqs_a90f0602,lex_dlw_f85b9126",
+        "shortTagFr": "6 paires · mots du quotidien"
+      },
+      "usesDynamicEnrichment": false,
+      "consumesDynamicCache": true,
+      "toolId": "pair-matching",
+      "mode": "memory-flip"
+    },
+    {
+      "id": "audit-treasure-chest",
+      "disciplineId": "arabe-audit",
+      "enabled": true,
+      "labelFr": "Coffre du vocabulaire 2P",
+      "labelAr": "كنز المفردات اليومية",
+      "defaultDifficultyId": "thematic",
+      "difficulties": [
+        {
+          "id": "discovery",
+          "labelFr": "4 mots du quotidien",
+          "shortLabel": "4 mots",
+          "params": {
+            "pairsCount": 4
+          }
+        },
+        {
+          "id": "thematic",
+          "labelFr": "6 mots thématiques",
+          "shortLabel": "6 mots",
+          "params": {
+            "pairsCount": 6
+          }
+        },
+        {
+          "id": "mastery",
+          "labelFr": "8 mots à relier",
+          "shortLabel": "8 mots",
+          "params": {
+            "pairsCount": 8
+          }
+        }
+      ],
+      "params": {
+        "rewardStarsMin": 3,
+        "rewardStarsMax": 8,
+        "allowedLexicalIds": "lex_ktab_6c9a7a89,lex_qlm_152888e2,lex_dftr_79b8c4ca,lex_krsy_23f7e9d3,lex_saat_76b16d19,lex_zrf_4e617eef,lex_nzart_4c9d821b,lex_labt_ba3779b8,lex_byt_9ca5748b,lex_bab_12a1ced4,lex_fanws_c4fd8af1,lex_sabwn_787d3574,lex_sndwq_6c71115d,lex_hdyt_f0c5277d,lex_thwb_221f5876,lex_khymt_f79ca689,lex_tbl_c8e7f996,lex_shms_eff9c16d,lex_qmr_dfcb5445,lex_njm_653b4e4a,lex_hlal_2b87c017,lex_shab_36481da0,lex_ghymt_3602c57d,lex_mtr_1a0c1d6e,lex_thlj_6210f5b6,lex_shjrt_10a36395,lex_zhrt_092cce7a,lex_wrd_8a8d1c31,lex_ghabt_c88ff1d3,lex_jbl_8bf3a91f,lex_bhr_af335dd3,lex_ard_0b9e9333,lex_tfah_d2440848,lex_mwz_d778c4ea,lex_anb_47254588,lex_lymwn_90eb66e5,lex_rman_b23ccc38,lex_tmr_f44dc109,lex_jzr_4b30379e,lex_tmatm_514dd84a,lex_dhrt_1e6225fa,lex_khbz_f2c4147a,lex_hlyb_04926b64,lex_byd_a8a5876f,lex_asl_6a798afd,lex_wld_6ed9e882,lex_yd_1f118af2,lex_adhn_20c41718,lex_am_a5002e75,lex_ab_c2aa7fb4,lex_akh_c0aa7c8e,lex_akht_184cd2c3,lex_jd_d0334993,lex_jdt_79ff8188,lex_tfl_d02c8d3f,lex_bnt_921f0841,lex_ahmr_cb83d547,lex_azrq_0408588f,lex_akhdr_4da4a60b,lex_asfr_5fb590db,lex_abyd_260cdfcc,lex_aswd_3f70556c,lex_brtqaly_9738472d,lex_wrdy_f32b07fb,lex_ras_aa32dcdc,lex_ayn_94bd1174,lex_anf_67c83af7,lex_fm_d3d4dd59,lex_qdm_85f26f7b,lex_shar_008af21b,lex_wjh_7e27d746,lex_sn_842c31b3,lex_mdrst_cb50e288,lex_malm_3174a704,lex_tawlt_984d84e2,lex_mqlmt_82c27568,lex_hqybt_275fe2c7,lex_sbwrt_2716e3a2,lex_maa_af0e4782,lex_nafdht_3b290ba0,lex_sryr_a353145c,lex_sbah_f87362b0,lex_lyl_99637181,lex_mtbkh_64e8edcd,lex_mthlth_861a047e,lex_sghyr_a6a172ed,lex_mzlt_91af12c2,lex_mqs_a90f0602,lex_dlw_f85b9126",
+        "shortTagFr": "Associer son, image et mot"
+      },
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true,
+      "toolId": "pair-matching",
+      "mode": "drag-and-drop"
+    },
+    {
+      "id": "audit-draw-animals",
+      "disciplineId": "arabe-audit",
+      "enabled": true,
+      "labelFr": "Atelier du vivant (Animaux)",
+      "labelAr": "رسم الحيوانات",
+      "difficulties": [],
+      "rewardStars": 2,
+      "params": {
+        "shortTagFr": "Vocabulaire du vivant & dessin"
+      },
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true,
+      "toolId": "creative-canvas",
+      "mode": "default"
+    },
+    {
+      "id": "audit-calligraphy",
+      "disciplineId": "arabe-audit",
+      "enabled": true,
+      "labelFr": "Geste graphique des 28 lettres",
+      "labelAr": "إتقان خط الحروف",
+      "difficulties": [],
+      "rewardStars": 2,
+      "params": {
+        "shortTagFr": "Tracé guidé des 28 lettres"
+      },
+      "toolId": "writing-slate",
+      "mode": "isolated-trace"
+    },
+    {
+      "id": "audit-draw-missing-letter",
+      "disciplineId": "arabe-audit",
+      "enabled": true,
+      "labelFr": "Écriture en position médiane & finale",
+      "labelAr": "كتابة الحرف في وسط وآخر الكلمة",
+      "difficulties": [],
+      "rewardStars": 2,
+      "params": {
+        "allowedSlateIds": "sw_ba_2,sw_ta_2,sw_jim_2,sw_ha_3,sw_kha_2,sw_dhal_4,sw_ra_5,sw_sin_2,sw_shin_3,sw_shin_4,sw_sad_2,sw_ta_e_2,sw_dha_e_4,sw_ayn_2,sw_fa_2,sw_qaf_2,sw_mim_2,sw_mim_3,sw_nun_2,sw_ha_r_2,sw_ha_r_3,sw_waw_2,sw_waw_3,sw_ya_2,sw_ya_3,sw_ba_3,sw_ta_3,sw_jim_3,sw_ha_2,sw_dal_2,sw_dal_3,sw_ra_2,sw_ra_3,sw_zay_2,sw_sin_3,sw_dad_2,sw_dad_4,sw_kaf_2,sw_kaf_3,sw_lam_2,sw_lam_3,sw_nun_3",
+        "shortTagFr": "42 mots · médiane & finale"
+      },
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true,
+      "toolId": "writing-slate",
+      "mode": "word-gap-trace"
+    },
+    {
+      "id": "audit-ecriture-lettres",
+      "toolId": "writing-slate",
+      "mode": "practice",
+      "disciplineId": "arabe-audit",
+      "enabled": true,
+      "labelFr": "Écriture des lettres solaires",
+      "resourceSetId": "lettres-solaires",
+      "exerciseType": "guided-trace",
+      "defaultDifficultyId": "decouverte",
+      "difficulties": [
+        {
+          "id": "decouverte",
+          "labelFr": "Découverte"
+        }
+      ],
+      "rewardStars": 2,
+      "questionsPerSession": 3,
+      "params": {
+        "audioEnabled": true,
+        "showGuide": true,
+        "showModel": true
+      }
+    },
+    {
+      "id": "audit-ecriture-mots",
+      "toolId": "writing-slate",
+      "mode": "practice",
+      "disciplineId": "arabe-audit",
+      "enabled": true,
+      "labelFr": "Écriture des animaux",
+      "resourceSetId": "mots-animaux",
+      "exerciseType": "guided-trace",
+      "defaultDifficultyId": "decouverte",
+      "difficulties": [
+        {
+          "id": "decouverte",
+          "labelFr": "Découverte"
+        },
+        {
+          "id": "mots-courts",
+          "labelFr": "Mots courts",
+          "params": {
+            "maxLetters": 3,
+            "questionsPerSession": 1
+          }
+        }
+      ],
+      "rewardStars": 2,
+      "questionsPerSession": 3,
+      "params": {
+        "audioEnabled": true,
+        "showGuide": true,
+        "showModel": true
+      }
+    },
+    {
+      "id": "audit-copie-mots",
+      "toolId": "writing-slate",
+      "mode": "practice",
+      "disciplineId": "arabe-audit",
+      "enabled": true,
+      "labelFr": "Copie de mots",
+      "resourceSetId": "mots-animaux",
+      "exerciseType": "copy",
+      "defaultDifficultyId": "ecriture-audit",
+      "difficulties": [
+        {
+          "id": "decouverte",
+          "labelFr": "Découverte"
+        },
+        {
+          "id": "ecriture-audit",
+          "labelFr": "Un mot au calme",
+          "params": {
+            "questionsPerSession": 1,
+            "rewardStars": 9,
+            "audioEnabled": false,
+            "showModel": true
+          }
+        }
+      ],
+      "rewardStars": 2,
+      "questionsPerSession": 5,
+      "params": {
+        "audioEnabled": true,
+        "showGuide": false,
+        "showModel": true,
+        "questionsPerSession": 4
+      }
+    },
+    {
+      "id": "audit-dictee-mots",
+      "toolId": "writing-slate",
+      "mode": "practice",
+      "disciplineId": "arabe-audit",
+      "enabled": true,
+      "labelFr": "Dictée de mots",
+      "resourceSetId": "mots-animaux",
+      "exerciseType": "dictation",
+      "defaultDifficultyId": "decouverte",
+      "difficulties": [
+        {
+          "id": "decouverte",
+          "labelFr": "Découverte"
+        }
+      ],
+      "rewardStars": 2,
+      "questionsPerSession": 2,
+      "params": {
+        "audioEnabled": true,
+        "showGuide": false
+      }
+    },
+    {
+      "id": "audit-completer-mots",
+      "toolId": "writing-slate",
+      "mode": "practice",
+      "disciplineId": "arabe-audit",
+      "enabled": true,
+      "labelFr": "Compléter un mot",
+      "resourceSetId": "mots-animaux",
+      "exerciseType": "complete",
+      "difficulties": [
+        {
+          "id": "decouverte",
+          "labelFr": "Découverte"
+        }
+      ],
+      "questionsPerSession": 2
+    },
+    {
+      "rewardStars": 1,
+      "params": {
+        "continuousCycles": false,
+        "choicesCount": 4,
+        "descriptionFr": "Apprendre les nombres de 0 à 20"
+      },
+      "labelAr": "الأَعْدَاد",
+      "difficulties": [
+        {
+          "id": "pas-impairs",
+          "labelFr": "Premiers impairs audit",
+          "params": {
+            "min": 1,
+            "max": 7,
+            "choicesCount": 2,
+            "rewardStars": 4
+          }
+        },
+        {
+          "id": "impairs-hauts",
+          "labelFr": "Impairs hauts audit",
+          "params": {
+            "min": 5,
+            "max": 9,
+            "choicesCount": 3,
+            "rewardStars": 6
+          }
+        }
+      ],
+      "toolId": "number-explorer",
+      "mode": "default",
+      "enabled": true,
+      "labelFr": "Nombres de 0 à 20",
+      "defaultDifficultyId": "pas-impairs",
+      "id": "audit-numbers-beginner",
+      "disciplineId": "arabe-audit",
+      "resourceSetId": "audit-nombres-cibles"
+    },
+    {
+      "rewardStars": 2,
+      "params": {
+        "continuousCycles": true,
+        "choicesCount": 4,
+        "descriptionFr": "Apprendre les nombres de 20 à 50"
+      },
+      "labelAr": "الأَعْدَاد",
+      "difficulties": [
+        {
+          "labelFr": "Nombres de 20 à 50",
+          "shortLabel": "20-50",
+          "params": {
+            "titleFr": "Palier Intermédiaire",
+            "min": 20,
+            "choicesCount": 4,
+            "max": 50,
+            "rewardStars": 2,
+            "rangeLabelFr": "20 à 50"
+          },
+          "id": "range-20-50"
+        }
+      ],
+      "toolId": "number-explorer",
+      "mode": "default",
+      "enabled": true,
+      "labelFr": "Nombres de 20 à 50",
+      "defaultDifficultyId": "range-20-50",
+      "id": "audit-numbers-intermediate",
+      "disciplineId": "arabe-audit"
+    },
+    {
+      "id": "audit-vocal",
+      "disciplineId": "arabe-audit",
+      "enabled": true,
+      "labelFr": "Prononciation des lettres",
+      "labelAr": "نطق الحروف العربية",
+      "difficulties": [],
+      "rewardStars": 2,
+      "params": {
+        "targetType": "letter",
+        "shortTagFr": "Élocution des 28 lettres"
+      },
+      "toolId": "pronunciation-studio",
+      "mode": "letter"
+    },
+    {
+      "id": "audit-vocal-lettres",
+      "labelFr": "Prononciation des lettres emphatiques",
+      "resourceSetId": "lettres-emphatiques",
+      "toolId": "pronunciation-studio",
+      "mode": "practice",
+      "exerciseType": "pronounce-letter",
+      "disciplineId": "arabe-audit",
+      "enabled": true,
+      "rewardStars": 2,
+      "questionsPerSession": 3,
+      "defaultDifficultyId": "decouverte",
+      "difficulties": [
+        {
+          "id": "decouverte",
+          "labelFr": "Découverte"
+        }
+      ],
+      "params": {
+        "evaluationCriterion": "letter-identity",
+        "instructionFr": "Prononce la lettre en prenant ton temps.",
+        "maxRecordingMs": 4000,
+        "audioEnabled": true
+      }
+    },
+    {
+      "id": "audit-vocal-syllabes",
+      "labelFr": "Prononciation des syllabes",
+      "resourceSetId": "syllabes-orales",
+      "toolId": "pronunciation-studio",
+      "mode": "practice",
+      "exerciseType": "pronounce-syllable",
+      "disciplineId": "arabe-audit",
+      "enabled": true,
+      "rewardStars": 2,
+      "questionsPerSession": 3,
+      "defaultDifficultyId": "decouverte",
+      "difficulties": [
+        {
+          "id": "decouverte",
+          "labelFr": "Découverte"
+        }
+      ],
+      "params": {
+        "evaluationCriterion": "syllable-vowel",
+        "instructionFr": "Prononce la syllabe en respectant la voyelle courte ou longue.",
+        "maxRecordingMs": 4500,
+        "audioEnabled": true
+      }
+    },
+    {
+      "id": "audit-vocal-mots",
+      "labelFr": "Prononciation des mots d’animaux",
+      "resourceSetId": "mots-animaux",
+      "toolId": "pronunciation-studio",
+      "mode": "practice",
+      "exerciseType": "pronounce-word",
+      "disciplineId": "arabe-audit",
+      "enabled": true,
+      "rewardStars": 2,
+      "questionsPerSession": 3,
+      "defaultDifficultyId": "decouverte",
+      "difficulties": [
+        {
+          "id": "decouverte",
+          "labelFr": "Découverte"
+        }
+      ],
+      "params": {
+        "evaluationCriterion": "word-identity",
+        "instructionFr": "Prononce le mot entier.",
+        "maxRecordingMs": 6000,
+        "audioEnabled": true
+      }
+    },
+    {
+      "id": "audit-vocal-phrases",
+      "labelFr": "Lecture de phrases simples",
+      "resourceSetId": "phrases-simples",
+      "toolId": "pronunciation-studio",
+      "mode": "practice",
+      "exerciseType": "read-sentence",
+      "disciplineId": "arabe-audit",
+      "enabled": true,
+      "rewardStars": 2,
+      "questionsPerSession": 3,
+      "defaultDifficultyId": "decouverte",
+      "difficulties": [
+        {
+          "id": "decouverte",
+          "labelFr": "Découverte"
+        },
+        {
+          "id": "phrases-courtes",
+          "labelFr": "Phrases courtes",
+          "params": {
+            "maxLetters": 12,
+            "maxRecordingMs": 6500,
+            "questionsPerSession": 2
+          }
+        }
+      ],
+      "params": {
+        "evaluationCriterion": "sentence-reading",
+        "instructionFr": "Lis toute la phrase à voix haute.",
+        "maxRecordingMs": 12000,
+        "audioEnabled": true
+      }
+    },
+    {
+      "id": "audit-qcm-lettres",
+      "disciplineId": "arabe-audit",
+      "enabled": true,
+      "labelFr": "Défi Syllabes & Lettres proches",
+      "labelAr": "تحدي المقاطع والحروف المتشابهة",
+      "difficulties": [],
+      "questionsPerSession": 2,
+      "rewardStars": 7,
+      "params": {
+        "choicesCount": 2,
+        "retryRewardStars": 1,
+        "highScoreThreshold": 2,
+        "highScoreBonusStars": 4,
+        "standardBonusStars": 2,
+        "supportsChapterFilter": true,
+        "focusMode": "default",
+        "preferConfusableDistractors": true,
+        "shortTagFr": "Voyelles courtes & formes",
+        "allowedLetterIds": "alif,ba,ta"
+      },
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true,
+      "toolId": "qcm-recognition",
+      "mode": "default"
+    }
+  ],
+  "disciplines": [
+    {
+      "id": "arabe-audit",
+      "labelFr": "Arabe audit",
+      "kind": "language",
+      "languageId": "ar",
+      "enabled": true,
+      "activityIds": [
+        "audit-alphabet",
+        "audit-alphabet-order",
+        "audit-letter-hunt",
+        "audit-word-builder",
+        "audit-word-builder-colors",
+        "audit-memory",
+        "audit-treasure-chest",
+        "audit-draw-animals",
+        "audit-calligraphy",
+        "audit-draw-missing-letter",
+        "audit-ecriture-lettres",
+        "audit-ecriture-mots",
+        "audit-copie-mots",
+        "audit-dictee-mots",
+        "audit-completer-mots",
+        "audit-numbers-beginner",
+        "audit-numbers-intermediate",
+        "audit-vocal",
+        "audit-vocal-lettres",
+        "audit-vocal-syllabes",
+        "audit-vocal-mots",
+        "audit-vocal-phrases",
+        "audit-qcm-lettres"
+      ]
+    }
+  ],
+  "themes": [
+    {
+      "id": "sons",
+      "titleFr": "Sons et ordre",
+      "order": 1,
+      "descriptionFr": "Sons et ordre",
+      "icon": "book-open",
+      "tone": "sky",
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "activityIds": [
+        "audit-alphabet",
+        "audit-alphabet-order",
+        "audit-letter-hunt",
+        "audit-qcm-lettres"
+      ],
+      "target": {
+        "kind": "activity",
+        "activityId": "audit-letter-hunt"
+      }
+    },
+    {
+      "id": "grammaire",
+      "titleFr": "Mots et mémoire",
+      "order": 2,
+      "descriptionFr": "Mots et mémoire",
+      "icon": "book-open",
+      "tone": "sky",
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "activityIds": [
+        "audit-word-builder",
+        "audit-word-builder-colors",
+        "audit-memory",
+        "audit-treasure-chest"
+      ],
+      "target": {
+        "kind": "activity",
+        "activityId": "audit-word-builder",
+        "difficultyId": "guided"
+      }
+    },
+    {
+      "id": "dessin",
+      "titleFr": "Graphisme",
+      "order": 3,
+      "descriptionFr": "Graphisme",
+      "icon": "book-open",
+      "tone": "sky",
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "activityIds": [
+        "audit-draw-animals",
+        "audit-calligraphy",
+        "audit-draw-missing-letter",
+        "audit-ecriture-lettres",
+        "audit-ecriture-mots",
+        "audit-copie-mots",
+        "audit-dictee-mots",
+        "audit-completer-mots"
+      ]
+    },
+    {
+      "id": "calcul",
+      "titleFr": "Quantités et nombres",
+      "order": 4,
+      "descriptionFr": "Quantités et nombres",
+      "icon": "book-open",
+      "tone": "sky",
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "activityIds": [
+        "audit-numbers-beginner",
+        "audit-numbers-intermediate"
+      ],
+      "target": {
+        "kind": "activity",
+        "activityId": "audit-numbers-beginner",
+        "difficultyId": "impairs-hauts"
+      }
+    },
+    {
+      "id": "oral",
+      "titleFr": "Sons et lecture",
+      "order": 5,
+      "descriptionFr": "Sons et lecture",
+      "icon": "book-open",
+      "tone": "sky",
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "activityIds": [
+        "audit-vocal",
+        "audit-vocal-lettres",
+        "audit-vocal-syllabes",
+        "audit-vocal-mots",
+        "audit-vocal-phrases"
+      ]
+    }
+  ],
+  "homePresentation": {
+    "heroTitleFr": "Ateliers 4P audit",
+    "primaryCtaLabelFr": "Explorer",
+    "primaryCtaTarget": {
+      "kind": "category",
+      "categoryId": "sons"
+    },
+    "secondaryCtaLabelFr": "Comparer",
+    "secondaryCtaTarget": {
+      "kind": "category",
+      "categoryId": "calcul"
+    }
+  },
+  "resourceRefs": {
+    "alphabetRef": "src/curriculum/resources/ar/alphabet.json",
+    "numbersRef": "src/curriculum/resources/ar/numbers.json",
+    "animalDrawingRef": "src/curriculum/resources/ar/animal-drawing-bank.json",
+    "wordSlateRef": "src/curriculum/resources/ar/word-slate-bank.json",
+    "wordChallengesRef": "src/curriculum/resources/ar/word-challenges.json",
+    "treasureStickersRef": "src/curriculum/resources/ar/treasure-stickers.json",
+    "animalShapesRef": "src/curriculum/resources/shared/animal-shapes.json",
+    "audioPhrasesRef": "src/curriculum/resources/instructions/fr/audio-phrases.json",
+    "audioManifestRef": "public/audio/manifest.json",
+    "lexicalPackRefs": [
+      "src/curriculum/resources/ar/lexical-pack-p1.json"
+    ],
+    "wordSlatePackRefs": [
+      "src/curriculum/resources/ar/word-slate-pack-p1.json"
+    ],
+    "visualPackRefs": [
+      "src/curriculum/resources/shared/visual-pack-p1.json"
+    ],
+    "audioManifestPackRefs": [
+      "public/audio/p1-manifest.json"
+    ],
+    "sentencePackRefs": [
+      "src/curriculum/resources/ar/sentence-pack-demo.json"
+    ]
+  },
+  "resourceSets": [
+    {
+      "dynamicPolicy": {
+        "includeDynamic": true,
+        "consumesDynamicCache": true
+      },
+      "requireVisual": true,
+      "requireAudio": true,
+      "categories": [
+        "colors"
+      ],
+      "minWordLetters": 2,
+      "maxWordLetters": 8,
+      "labelFr": "Couleurs de base",
+      "contentType": "word",
+      "id": "set-colors-core"
+    },
+    {
+      "id": "lettres-solaires",
+      "labelFr": "Lettres solaires",
+      "contentType": "letter",
+      "itemIds": [
+        "ta",
+        "sin",
+        "form:sin:medial"
+      ]
+    },
+    {
+      "id": "mots-animaux",
+      "labelFr": "Mots d’animaux",
+      "contentType": "word",
+      "itemIds": [
+        "sw_alif_1",
+        "sw_alif_3",
+        "sw_ba_4"
+      ],
+      "minWordLetters": 2,
+      "maxWordLetters": 8
+    },
+    {
+      "id": "phrases-simples",
+      "labelFr": "Phrases simples vocalisées",
+      "contentType": "sentence",
+      "itemIds": [
+        "demo-sent-hadha-asad",
+        "demo-sent-hadha-kitab",
+        "demo-sent-alqittu"
+      ]
+    },
+    {
+      "id": "lettres-emphatiques",
+      "labelFr": "Lettres emphatiques",
+      "contentType": "letter",
+      "itemIds": [
+        "sad",
+        "dad",
+        "ta_emph",
+        "dha_emph"
+      ]
+    },
+    {
+      "id": "syllabes-orales",
+      "labelFr": "Syllabes courtes et longues",
+      "contentType": "syllable",
+      "itemIds": [
+        "syl:ba:fatha",
+        "syl:ba:fatha:long",
+        "syl:ba:kasra:long"
+      ]
+    },
+    {
+      "id": "audit-nombres-cibles",
+      "labelFr": "Impairs 1–9",
+      "contentType": "number",
+      "itemIds": [
+        "num:1",
+        "num:3",
+        "num:5",
+        "num:7",
+        "num:9"
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "entrainer",
+      "titleFr": "Assembler puis recopier"
+    }
+  ],
+  "competencies": [
+    {
+      "id": "assembler-ecrire",
+      "labelFr": "Construire puis écrire",
+      "objectiveId": "entrainer",
+      "activityIds": [
+        "audit-word-builder-colors",
+        "audit-copie-mots"
+      ],
+      "implemented": true,
+      "masteryCriteria": {
+        "minExercises": 1,
+        "requiresMeasurableEvaluation": true
+      }
+    }
+  ],
+  "learningPaths": [
+    {
+      "id": "atelier-audit",
+      "labelFr": "Du mot à la voix",
+      "enabled": true,
+      "competencyIds": [
+        "assembler-ecrire"
+      ],
+      "steps": [
+        {
+          "id": "assembler",
+          "activityId": "audit-word-builder-colors"
+        },
+        {
+          "id": "ecrire",
+          "activityId": "audit-copie-mots",
+          "difficultyId": "ecriture-audit"
+        },
+        {
+          "id": "dire",
+          "activityId": "audit-vocal-mots"
+        }
+      ]
+    }
+  ]
+}

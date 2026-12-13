@@ -1,3 +1,5 @@
+import { useReportPedagogicalExercise } from '../curriculum/ActivePedagogyContext';
+import { createPedagogicalSessionId } from '../curriculum/progressionService';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
@@ -92,11 +94,9 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
 }) => {
   const {
     progress,
-    awardStars,
-    markLetterMastered,
-    incrementGamesPlayed,
     recordPedagogicalEvent,
   } = useProgress();
+  const [progressSessionId] = useState(createPedagogicalSessionId);
   const {
     activeCurriculum,
     activeLanguage,
@@ -139,8 +139,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
       }),
     [activeCurriculum, config.activityId]
   );
-  const scopePrefix =
-    config.activityId === 'draw-animals' ? 'draw' : `${config.activityId}:draw`;
+  const scopePrefix = `${config.schoolLevelId}:${config.activityId}`;
   const letters = config.letters;
   const effectiveAudioMode =
     config.usesDynamicEnrichment || config.consumesDynamicCache
@@ -567,9 +566,6 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
     playSuggestionAudio(currentSuggestion, () => {
       speakFrenchAudio('enc_draw_success', { enabled: progress.soundEnabled });
     });
-    awardStars(config.rewardStars, `Super dessin : ${currentSuggestion.french} !`);
-    markLetterMastered(selectedLetter.id);
-    incrementGamesPlayed();
     const resId = buildLexicalId(normalizeAudioText(currentSuggestion.arabicWord));
     recordPedagogicalEvent({
       type: 'exercise_completed',
@@ -579,8 +575,8 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
       resourceId: resId || selectedLetter.id,
       contentType: 'word',
       measurable: false,
-      dedupeKey: `draw_done_${config.activityId}_${drawingIdentityKey}_${drawSessionNonceRef.current}`,
-    });
+      dedupeKey: `${progressSessionId}:draw_done_${config.activityId}_${drawingIdentityKey}_${drawSessionNonceRef.current}`,
+    }, config.schoolLevelId, { reward: { stars: config.rewardStars, reason: `Super dessin : ${currentSuggestion.french} !`, masteredLetterId: selectedLetter.id, countGame: true } });
   };
 
   const getCanvasPoint = (event: React.PointerEvent<HTMLCanvasElement>) => {
@@ -648,6 +644,10 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
   const canRefresh =
     (effectiveAudioMode === 'gemini-live' && !config.allowedAnimalIds) ||
     localWordsForLetter.length > 1;
+
+  useReportPedagogicalExercise({
+    resourceId: buildLexicalId(normalizeAudioText(currentSuggestion.arabicWord)), contentType: 'word', outcome: finishedRewarded ? 'practiced' : undefined,
+  });
 
   if (isInstanceUnavailable) {
     const errorMessage =

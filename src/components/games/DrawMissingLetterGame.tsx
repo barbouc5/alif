@@ -1,4 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useReportPedagogicalExercise } from '../../curriculum/ActivePedagogyContext';
+import { createPedagogicalSessionId } from '../../curriculum/progressionService';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Eraser,
@@ -48,6 +50,7 @@ import {
 } from '../../utils/soundEngine';
 import { WordVisual } from '../WordVisual';
 import { DrawingSurface } from '../ui/DrawingSurface';
+import { useGuidedTrace } from '../ui/useGuidedTrace';
 import { drawStrokeOnContext, getCanvasCoordinates } from '../ui/drawingInk';
 import { ActivityStage } from '../ui/ActivityStage';
 import { SlidingPanel } from '../ui/SlidingPanel';
@@ -74,11 +77,9 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
 }) => {
   const {
     progress,
-    awardStars,
-    markLetterMastered,
-    incrementGamesPlayed,
     recordPedagogicalEvent,
   } = useProgress();
+  const [progressSessionId] = useState(createPedagogicalSessionId);
   const {
     activeCurriculum,
     activeLanguage,
@@ -122,8 +123,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
       }),
     [activeCurriculum, config.activityId]
   );
-  const scopePrefix =
-    config.activityId === 'draw-missing-letter' ? 'slate' : `${config.activityId}:slate`;
+  const scopePrefix = `${config.schoolLevelId}:${config.activityId}`;
   const letters = config.letters;
   const effectiveAudioMode: AudioMode =
     config.usesDynamicEnrichment || config.consumesDynamicCache
@@ -186,7 +186,6 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
 
   const [showGuide, setShowGuide] = useState(true);
   const [inkHex, setInkHex] = useState(INK_COLORS[0].hex);
-  const [hitWaypoints, setHitWaypoints] = useState<boolean[]>([]);
   const [strokeLength, setStrokeLength] = useState(0);
   const [completed, setCompleted] = useState(false);
   const [isAnimatingDemo, setIsAnimatingDemo] = useState(false);
@@ -268,6 +267,8 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
     normalizeSearchKey,
   ]);
 
+  const trace = useGuidedTrace(activeLetter.tracePoints, activeLetter.traceDots, 15);
+  const { hitWaypoints, reset: resetTrace } = trace;
   const allTargets = useMemo(
     () => [...activeLetter.tracePoints, ...(activeLetter.traceDots || [])],
     [activeLetter]
@@ -287,16 +288,21 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
         ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
     }
-    setHitWaypoints(new Array(allTargets.length).fill(false));
+    resetTrace();
+    if (demoTimerRef.current !== null) {
+      window.clearInterval(demoTimerRef.current);
+      demoTimerRef.current = null;
+    }
+    setIsAnimatingDemo(false);
     setStrokeLength(0);
     setCompleted(false);
     completedRef.current = false;
     setFeedbackHint(null);
     isDrawingRef.current = false;
     lastPointRef.current = null;
-  }, [allTargets.length]);
+  }, [resetTrace]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     clearSlate();
   }, [activeLetter.id, currentWord.id, clearSlate]);
 
@@ -423,9 +429,6 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
     playCurrentWordAudio(currentWord, () => {
       speakFrenchBravo({ enabled: progress.soundEnabled });
     });
-    awardStars(config.rewardStars, `Mot « ${currentWord.french} » complété à la main !`);
-    markLetterMastered(activeLetter.id);
-    incrementGamesPlayed();
     recordPedagogicalEvent({
       type: 'exercise_completed',
       activityId: config.activityId,
@@ -434,20 +437,19 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
       resourceId: buildLexicalId(normalizeAudioText(currentWord.arabicWord)),
       contentType: 'word',
       measurable: false,
-      dedupeKey: `dml_ex_${config.activityId}_${currentWord.arabicWord}_${dmlNonceRef.current}`,
-    });
+      dedupeKey: `${progressSessionId}:dml_ex_${config.activityId}_${currentWord.arabicWord}_${dmlNonceRef.current}`,
+    }, config.schoolLevelId, { reward: { stars: config.rewardStars, reason: `Mot « ${currentWord.french} » complété à la main !`, masteredLetterId: activeLetter.id, countGame: true } });
   }, [
     activeLetter.id,
-    awardStars,
     config.activityId,
     config.rewardStars,
+    config.schoolLevelId,
     currentWord,
-    incrementGamesPlayed,
-    markLetterMastered,
     playCurrentWordAudio,
     progress.soundEnabled,
     recordPedagogicalEvent,
   ]);
+
 
   const handleChooseLetter = (letter: ArabicLetter) => {
     selectionSeqRef.current += 1;
@@ -555,36 +557,10 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
     playCurrentWordAudio,
   ]);
 
-  const checkWaypoints = (normX: number, normY: number) => {
-    if (completedRef.current) return;
-    setHitWaypoints((prev) => {
-      let changed = false;
-      const next = prev.map((alreadyHit, i) => {
-        if (alreadyHit) return true;
-        const pt = allTargets[i];
-        if (!pt) return false;
-        const dist = Math.hypot(normX - pt.x, normY - pt.y);
-        if (dist <= 15) {
-          changed = true;
-          return true;
-        }
-        return false;
-      });
-
-      if (changed) {
-        const hitCount = next.filter(Boolean).length;
-        const threshold = Math.max(1, Math.ceil(allTargets.length * 0.72));
-        if (hitCount >= threshold) {
-          triggerCompletion();
-        }
-      }
-      return changed ? next : prev;
-    });
-  };
-
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (isAnimatingDemo) return;
     const coords = getCanvasCoordinates(e);
+    if (completedRef.current) return;
     if (!coords) return;
     isDrawingRef.current = true;
     lastPointRef.current = { x: coords.px, y: coords.py };
@@ -596,7 +572,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
       drawStrokeOnContext(ctx, { mode: 'pen', color: inkHex, width: 20, points: [{ x: coords.px, y: coords.py }] });
     }
     setStrokeLength((len) => len + 12);
-    checkWaypoints(coords.normX, coords.normY);
+    trace.begin(coords.normX, coords.normY);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -618,20 +594,21 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
     }
 
     lastPointRef.current = { x: coords.px, y: coords.py };
-    checkWaypoints(coords.normX, coords.normY);
+    trace.move(coords.normX, coords.normY);
   };
 
-  const handlePointerUp = () => {
+  const finishPointer = (cancelled: boolean) => {
     isDrawingRef.current = false;
     lastPointRef.current = null;
+    if (trace.finish(cancelled)) triggerCompletion();
   };
 
   const handleManualValidate = () => {
     if (completedRef.current) return;
-    if (strokeLength < 90) {
+    if (!trace.complete()) {
       playSoundEffect('tryAgain', progress.soundEnabled);
       speakFrenchAudio('retry_draw_first', { enabled: progress.soundEnabled });
-      setFeedbackHint('Dessine la lettre sur l’ardoise avant de valider.');
+      setFeedbackHint('Suis le guide jusqu’au bout et ajoute les points de la lettre.');
       return;
     }
     triggerCompletion();
@@ -684,6 +661,11 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
   const hitCount = hitWaypoints.filter(Boolean).length;
   const percentDone =
     allTargets.length > 0 ? Math.min(100, Math.round((hitCount / allTargets.length) * 100)) : 0;
+
+  useReportPedagogicalExercise({
+    resourceId: buildLexicalId(normalizeAudioText(currentWord.arabicWord)), contentType: 'word',
+    interaction: 'word-gap-trace', outcome: completed ? 'practiced' : undefined,
+  });
 
   if (isInstanceUnavailable) {
     const errorMessage =
@@ -1010,7 +992,8 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
               height={600}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
-              onPointerEnd={handlePointerUp}
+              onPointerEnd={() => finishPointer(false)}
+              onPointerAbort={() => finishPointer(true)}
               className="absolute inset-0 h-full w-full cursor-crosshair"
             />
           </DrawingFrame>

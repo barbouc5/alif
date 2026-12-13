@@ -26,6 +26,14 @@ import type {
 export const MAX_TRACKED_RESOURCES_PER_LEVEL = 200;
 export const MAX_RECENT_DEDUPE_KEYS = 64;
 
+let sessionNumber = 0;
+
+/** Scope persisted event keys to a mount, including after a full reload. */
+export function createPedagogicalSessionId(): string {
+  return globalThis.crypto?.randomUUID?.() ??
+    `${Date.now().toString(36)}-${++sessionNumber}-${Math.random().toString(36).slice(2)}`;
+}
+
 export type PedagogicalEventType =
   | 'activity_started'
   | 'question_presented'

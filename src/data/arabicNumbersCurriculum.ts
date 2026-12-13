@@ -73,31 +73,16 @@ export const ARABIC_NUMBER_BY_VALUE: ReadonlyMap<number, ArabicNumberItem> = new
   ARABIC_NUMBERS_CATALOG.map((item) => [item.value, item])
 );
 
-const ONES = [
-  'صِفْر', 'وَاحِد', 'اِثْنَان', 'ثَلَاثَة', 'أَرْبَعَة', 'خَمْسَة', 'سِتَّة', 'سَبْعَة', 'ثَمَانِيَة', 'تِسْعَة', 'عَشَرَة'
-];
-
-const TENS = [
-  '', '', 'عِشْرُونَ', 'ثَلَاثُونَ', 'أَرْبَعُونَ', 'خَمْسُونَ', 'سِتُّونَ', 'سَبْعُونَ', 'ثَمَانُونَ', 'تِسْعُونَ'
-];
+const TENS: Readonly<Record<number, string>> = {
+  2: ARABIC_NUMBER_BY_VALUE.get(20)!.arabicName,
+  3: 'ثَلَاثُونَ', 4: 'أَرْبَعُونَ', 5: 'خَمْسُونَ',
+  6: 'سِتُّونَ', 7: 'سَبْعُونَ', 8: 'ثَمَانُونَ', 9: 'تِسْعُونَ',
+};
 
 export function getArabicNumberName(value: number): string {
   if (value < 0) return `سَالِب ${getArabicNumberName(-value)}`;
-  if (value <= 10) return ONES[value];
-  if (value >= 11 && value <= 19) {
-    const teens: Record<number, string> = {
-      11: 'أَحَدَ عَشَرَ',
-      12: 'اِثْنَا عَشَرَ',
-      13: 'ثَلَاثَةَ عَشَرَ',
-      14: 'أَرْبَعَةَ عَشَرَ',
-      15: 'خَمْسَةَ عَشَرَ',
-      16: 'سِتَّةَ عَشَرَ',
-      17: 'سَبْعَةَ عَشَرَ',
-      18: 'ثَمَانِيَةَ عَشَرَ',
-      19: 'تِسْعَةَ عَشَرَ',
-    };
-    return teens[value] || String(value);
-  }
+  const staticItem = ARABIC_NUMBER_BY_VALUE.get(value);
+  if (staticItem) return staticItem.arabicName;
   if (value === 100) return 'مِئَة';
   if (value > 100) return String(value);
 
@@ -106,7 +91,7 @@ export function getArabicNumberName(value: number): string {
   if (u === 0) {
     return TENS[t] || String(value);
   }
-  const uName = ONES[u] || String(u);
+  const uName = ARABIC_NUMBER_BY_VALUE.get(u)?.arabicName ?? String(u);
   const tName = TENS[t] || '';
   return `${uName} وَ${tName}`;
 }

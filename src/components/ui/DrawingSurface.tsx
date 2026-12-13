@@ -4,14 +4,15 @@ interface DrawingSurfaceProps extends Pick<React.ComponentPropsWithRef<'canvas'>
   onPointerDown: React.PointerEventHandler<HTMLCanvasElement>;
   onPointerMove: React.PointerEventHandler<HTMLCanvasElement>;
   onPointerEnd: React.PointerEventHandler<HTMLCanvasElement>;
+  onPointerAbort?: React.PointerEventHandler<HTMLCanvasElement>;
 }
 
-export function DrawingSurface({ onPointerDown, onPointerMove, onPointerEnd, ...canvas }: DrawingSurfaceProps) {
+export function DrawingSurface({ onPointerDown, onPointerMove, onPointerEnd, onPointerAbort = onPointerEnd, ...canvas }: DrawingSurfaceProps) {
   const pointer = useRef<number | null>(null);
-  const end: React.PointerEventHandler<HTMLCanvasElement> = (event) => {
+  const finish = (event: React.PointerEvent<HTMLCanvasElement>, handler: React.PointerEventHandler<HTMLCanvasElement>) => {
     if (pointer.current !== event.pointerId) return;
     pointer.current = null;
-    onPointerEnd(event);
+    handler(event);
   };
 
   return (
@@ -27,9 +28,9 @@ export function DrawingSurface({ onPointerDown, onPointerMove, onPointerEnd, ...
       onPointerMove={(event) => {
         if (pointer.current === event.pointerId) onPointerMove(event);
       }}
-      onPointerUp={end}
-      onPointerCancel={end}
-      onLostPointerCapture={end}
+      onPointerUp={(event) => finish(event, onPointerEnd)}
+      onPointerCancel={(event) => finish(event, onPointerAbort)}
+      onLostPointerCapture={(event) => finish(event, onPointerAbort)}
     />
   );
 }

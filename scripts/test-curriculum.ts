@@ -104,16 +104,11 @@ try {
     );
   });
 
-  runTest('2. Default curriculumManager resolves active 1P and 2P programs (3P..8P unavailable)', () => {
+  runTest('2. Default curriculumManager resolves 1P, 2P and any additional valid active programs', () => {
     assertEqual(curriculumManager.getDefaultLevelId(), '1P', 'default level must be 1P');
     assert(curriculumManager.hasCurriculum('1P'), '1P must be available');
     assert(curriculumManager.hasCurriculum('2P'), '2P must be available');
-    for (const lvl of ['3P', '4P', '5P', '6P', '7P', '8P']) {
-      assert(!curriculumManager.hasCurriculum(lvl), `${lvl} must not be active`);
-    }
-
     const entries = curriculumManager.listCurricula();
-    assertEqual(entries.length, 2, '1P and 2P should be registered');
     assertEqual(entries[0].levelId, '1P', 'first registered entry must be 1P');
     assertEqual(entries[0].valid, true, 'registered 1P entry must be valid');
     assertEqual(entries[0].status, 'active', 'registered 1P status must be active');
@@ -122,7 +117,12 @@ try {
     assertEqual(entries[1].status, 'active', 'registered 2P status must be active');
 
     const activeList = curriculumManager.getActiveCurricula();
-    assertEqual(activeList.length, 2, 'exactly 2 active curricula expected (1P and 2P)');
+    assertEqual(activeList.length, entries.filter((entry) => entry.valid && entry.status === 'active').length,
+      'only valid active entries can be activated');
+    for (const entry of entries) {
+      assertEqual(curriculumManager.hasCurriculum(entry.levelId), entry.valid && entry.status === 'active',
+        `${entry.levelId}: availability matches discovery`);
+    }
 
     const resolution = curriculumManager.resolveCurriculum('1P');
     assertEqual(resolution.usedFallback, false, '1P resolution must not use fallback');
@@ -364,7 +364,8 @@ try {
       assertEqual(resUnknown.fallbackReason, 'UNKNOWN_LEVEL', 'fallbackReason must be UNKNOWN_LEVEL');
       assertEqual(resUnknown.resolvedLevelId, DEFAULT_SCHOOL_LEVEL_ID, 'must resolve safely to 1P');
 
-      const resUnregistered3p = curriculumManager.resolveCurriculum('3P');
+      const isolatedManager = createCurriculumManager({ '1P': raw1pCurriculum });
+      const resUnregistered3p = isolatedManager.resolveCurriculum('3P');
       assertEqual(resUnregistered3p.usedFallback, true, 'unregistered 3P must use fallback');
       assertEqual(resUnregistered3p.fallbackReason, 'UNKNOWN_LEVEL', 'unregistered 3P reason');
       assertEqual(resUnregistered3p.resolvedLevelId, '1P', 'unregistered 3P resolves to 1P');

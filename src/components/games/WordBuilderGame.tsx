@@ -1,3 +1,5 @@
+import { useReportPedagogicalExercise } from '../../curriculum/ActivePedagogyContext';
+import { createPedagogicalSessionId } from '../../curriculum/progressionService';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
@@ -106,7 +108,7 @@ function createWordDeck(
   dynamicEntries?: readonly AlifWordEntry[]
 ): BuilderWordItem[] {
   const entries = buildSessionWordDeck({
-    scope: config.activityId,
+    scope: `${config.schoolLevelId}:${config.activityId}`,
     count: config.questionsPerSession,
     manifest,
     mode,
@@ -148,7 +150,8 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
   initialDifficultyId,
   onBack,
 }) => {
-  const { progress, awardStars, incrementGamesPlayed, recordPedagogicalEvent } = useProgress();
+  const { progress, recordPedagogicalEvent } = useProgress();
+  const [progressSessionId] = useState(createPedagogicalSessionId);
   const {
     activeCurriculum,
     activeLanguage,
@@ -431,18 +434,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
       initialDifficultyId && config.difficulties.some((d) => d.id === initialDifficultyId)
         ? initialDifficultyId
         : config.defaultDifficultyId;
-    if (prevConfigSignatureRef.current === config.configSignature) {
-      if (initialDifficultyId && targetDiffId !== selectedDifficultyId) {
-        const diff = resolveActiveDifficultyById(
-          config.difficulties,
-          targetDiffId,
-          config.defaultDifficultyId
-        ).difficulty;
-        setSelectedDifficultyId(diff.id);
-        startGame(diff.distractorCount, false);
-      }
-      return;
-    }
+    if (prevConfigSignatureRef.current === config.configSignature) return;
     prevConfigSignatureRef.current = config.configSignature;
     const defaultDiff = resolveActiveDifficultyById(
       config.difficulties,
@@ -451,7 +443,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
     ).difficulty;
     setSelectedDifficultyId(defaultDiff.id);
     startGame(defaultDiff.distractorCount, false);
-  }, [config.configSignature, config.defaultDifficultyId, config.difficulties, initialDifficultyId, selectedDifficultyId, startGame]);
+  }, [config.configSignature, config.defaultDifficultyId, config.difficulties, initialDifficultyId, startGame]);
 
   // Clean reversion when user switches back to offline MP3 mode
   useEffect(() => {
@@ -516,7 +508,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
       );
 
       const { word } = await fetchNextPedagogicalWord({
-        scope: config.activityId,
+        scope: `${config.schoolLevelId}:${config.activityId}`,
         letter: randomLetter,
         manifest: mergedManifest,
         currentArabicWord: currentWord.entry.arabicWord,
@@ -549,7 +541,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
         extractBaseUnits(word.arabicWord).length <= config.maxWordLetters
           ? word
           : buildSessionWordDeck({
-              scope: config.activityId,
+              scope: `${config.schoolLevelId}:${config.activityId}`,
               count: 1,
               manifest: mergedManifest,
               mode: 'mp3',
@@ -630,7 +622,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
         resourceId,
         contentType: 'word',
         measurable: true,
-        dedupeKey: `wb_ex_${config.activityId}_${wbRunIdRef.current}_${idx}`,
+        dedupeKey: `${progressSessionId}:wb_ex_${config.activityId}_${wbRunIdRef.current}_${idx}`,
       });
     } else {
       wbHadWrongRef.current = true;
@@ -693,8 +685,6 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
     if (idx + 1 >= deck.length) {
       const total = earnedStars + config.completionBonusStars;
       setEarnedStars(total);
-      awardStars(total, `Atelier des Mots terminé (${solvedCount}/${deck.length}) !`);
-      incrementGamesPlayed();
       recordPedagogicalEvent({
         type: 'session_completed',
         activityId: config.activityId,
@@ -704,8 +694,8 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
         score: solvedCount,
         total: deck.length,
         measurable: true,
-        dedupeKey: `wb_sess_${config.activityId}_${wbRunIdRef.current}`,
-      });
+        dedupeKey: `${progressSessionId}:wb_sess_${config.activityId}_${wbRunIdRef.current}`,
+      }, config.schoolLevelId, { reward: { stars: total, reason: `Atelier des Mots terminé (${solvedCount}/${deck.length}) !`, countGame: true } });
       playSoundEffect('fanfare', progress.soundEnabled);
       speakFrenchAudio('enc_game_complete', { enabled: progress.soundEnabled });
       setPhase('ROUND_SUMMARY');
@@ -728,6 +718,12 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
     }
     setIsOptionsOpen(false);
   };
+
+  useReportPedagogicalExercise({
+    difficultyId: activeDifficulty.id, contentType: 'word',
+    resourceId: currentWord && buildLexicalId(normalizeAudioText(currentWord.entry.arabicWord)),
+    outcome: status === 'wrong' ? 'incorrect' : status === 'correct' ? 'correct' : undefined,
+  });
 
   if (isInstanceUnavailable) {
     const errorMessage =

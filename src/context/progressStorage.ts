@@ -1069,11 +1069,21 @@ export function applySetSchoolLevel(
  * Records a pedagogical progression event inside `targetLevelId` exclusively
  * without altering any other school level or global media cache.
  */
+export interface PedagogicalEventOptions {
+  readonly pathRequiredStepIds?: readonly string[];
+  readonly reward?: {
+    readonly stars?: number;
+    readonly reason?: string;
+    readonly masteredLetterId?: string;
+    readonly countGame?: boolean;
+  };
+}
+
 export function applyRecordPedagogicalEvent(
   stored: StoredProgressV2,
   event: PedagogicalEvent,
   targetLevelId?: SchoolLevelId,
-  options?: { readonly pathRequiredStepIds?: readonly string[] }
+  options?: PedagogicalEventOptions
 ): StoredProgressV2 {
   const effectiveLevelId = targetLevelId ?? event.schoolLevelId ?? stored.schoolLevelId;
   const currentLevel = getLevelProgress(stored, effectiveLevelId);
@@ -1083,7 +1093,7 @@ export function applyRecordPedagogicalEvent(
     return stored;
   }
 
-  return {
+  let next: StoredProgressV2 = {
     ...stored,
     byLevel: {
       ...stored.byLevel,
@@ -1093,6 +1103,13 @@ export function applyRecordPedagogicalEvent(
       },
     },
   };
+  if (options?.reward) {
+    const { stars, masteredLetterId, countGame } = options.reward;
+    if (stars !== undefined) next = applyAwardStars(next, stars);
+    if (masteredLetterId) next = applyMarkLetterMastered(next, masteredLetterId, effectiveLevelId).next;
+    if (countGame) next = applyIncrementGamesPlayed(next);
+  }
+  return next;
 }
 
 export function applyCompletePathStep(

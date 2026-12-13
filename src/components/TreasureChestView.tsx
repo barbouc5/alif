@@ -1,3 +1,5 @@
+import { useReportPedagogicalExercise } from '../curriculum/ActivePedagogyContext';
+import { createPedagogicalSessionId } from '../curriculum/progressionService';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
@@ -87,7 +89,8 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
   } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
-  const { progress, awardStars, incrementGamesPlayed, recordPedagogicalEvent } = useProgress();
+  const { progress, recordPedagogicalEvent } = useProgress();
+  const [progressSessionId] = useState(createPedagogicalSessionId);
   const audioConfig = useAudioConfig();
 
   const instanceResolution = useMemo(
@@ -169,6 +172,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
       count: initialDiff.pairsCount,
       rewardRange: { min: config.rewardStarsMin, max: config.rewardStarsMax },
       candidates: buildStaticTreasureDeck({
+        scope: `${config.schoolLevelId}:${config.activityId}`,
         difficulty: initialDiff.id,
         count: initialDiff.pairsCount,
         manifest: mergedManifest,
@@ -249,6 +253,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
         tcWrongSlotIdsRef.current = new Set();
         roundCompletedRef.current = false;
         const staticDeck = buildStaticTreasureDeck({
+          scope: `${config.schoolLevelId}:${config.activityId}`,
           difficulty: resolvedDiff.id,
           count: resolvedDiff.pairsCount,
           manifest: activeManifest,
@@ -279,6 +284,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
       setIsPreparingRound(true);
       try {
         const deck = await buildTreasureDeck({
+          scope: `${config.schoolLevelId}:${config.activityId}`,
           difficulty: resolvedDiff.id,
           count: resolvedDiff.pairsCount,
           manifest: activeManifest,
@@ -317,6 +323,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
         tcWrongSlotIdsRef.current = new Set();
         roundCompletedRef.current = false;
         const fallbackDeck = buildStaticTreasureDeck({
+          scope: `${config.schoolLevelId}:${config.activityId}`,
           difficulty: resolvedDiff.id,
           count: resolvedDiff.pairsCount,
           manifest: activeManifest,
@@ -403,6 +410,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
           count: activeDifficulty.pairsCount,
           rewardRange,
           candidates: buildStaticTreasureDeck({
+            scope: `${config.schoolLevelId}:${config.activityId}`,
             difficulty: activeDifficulty.id,
             count: activeDifficulty.pairsCount,
             manifest: mergedManifest,
@@ -496,13 +504,8 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
       setWrongTargetId(null);
       setRecentlyOpenedId(matched.id);
 
-      if (!awardedSlotIdsRef.current.has(matched.id)) {
-        awardedSlotIdsRef.current.add(matched.id);
-        awardStars(
-          result.awardedStars,
-          `Trésor ouvert : ${matched.entry.arabicWord} !`
-        );
-      }
+      const alreadyAwarded = awardedSlotIdsRef.current.has(matched.id);
+      awardedSlotIdsRef.current.add(matched.id);
 
       recordPedagogicalEvent({
         type: 'answer_correct',
@@ -524,15 +527,14 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
         resourceId,
         contentType: 'word',
         measurable: true,
-        dedupeKey: `tc_ex_${config.activityId}_${currentRound.roundId}_${matched.id}`,
-      });
+        dedupeKey: `${progressSessionId}:tc_ex_${config.activityId}_${currentRound.roundId}_${matched.id}`,
+      }, config.schoolLevelId, { reward: { stars: alreadyAwarded ? 0 : result.awardedStars, reason: `Trésor ouvert : ${matched.entry.arabicWord} !` } });
 
       playSoundEffect('unlock', progress.soundEnabled);
       speakSlotWord(matched);
 
       if (result.nextState.completed && !roundCompletedRef.current) {
         roundCompletedRef.current = true;
-        incrementGamesPlayed();
         recordPedagogicalEvent({
           type: 'session_completed',
           activityId: config.activityId,
@@ -542,8 +544,8 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
           score: result.nextState.totalCount,
           total: result.nextState.totalCount,
           measurable: true,
-          dedupeKey: `tc_sess_${config.activityId}_${currentRound.roundId}`,
-        });
+          dedupeKey: `${progressSessionId}:tc_sess_${config.activityId}_${currentRound.roundId}`,
+        }, config.schoolLevelId, { reward: { countGame: true } });
         if (victoryTimerRef.current) window.clearTimeout(victoryTimerRef.current);
         victoryTimerRef.current = window.setTimeout(() => {
           playSoundEffect('fanfare', progress.soundEnabled);
@@ -552,9 +554,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
       }
     },
     [
-      awardStars,
       config.activityId,
-      incrementGamesPlayed,
       progress.soundEnabled,
       recordPedagogicalEvent,
       speakSlotWord,
@@ -690,6 +690,12 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
       : round.totalCount <= 6
       ? 'grid-cols-2 sm:grid-cols-3'
       : 'grid-cols-2 sm:grid-cols-4';
+
+  useReportPedagogicalExercise({
+    difficultyId, interaction: 'match',
+    resourceId: dragState ? buildLexicalId(normalizeAudioText(dragState.arabicWord)) : undefined,
+    contentType: 'word', outcome: round.completed ? 'correct' : undefined,
+  });
 
   if (isInstanceUnavailable) {
     const errorMessage =

@@ -990,8 +990,9 @@ export function validateActivityCurriculumConfig(
         readIntParam(params, 'minWordLetters') ?? 3,
         resolvedSet?.definition.minWordLetters ?? 2
       );
+      const declaredMaxWordLetters = readIntParam(params, 'maxWordLetters') ?? 5;
       const maxWordLetters = Math.min(
-        readIntParam(params, 'maxWordLetters') ?? 5,
+        declaredMaxWordLetters,
         resolvedSet?.definition.maxWordLetters ?? MAX_WORD_BUILDER_LENGTH
       );
       if (!Number.isInteger(minWordLetters) || !Number.isInteger(maxWordLetters) || minWordLetters < 2 || minWordLetters > maxWordLetters) {
@@ -1002,13 +1003,13 @@ export function validateActivityCurriculumConfig(
           path: `$.activities[${id}].params`,
           message: `Bornes minWordLetters..maxWordLetters invalides (${String(minWordLetters)}..${String(maxWordLetters)}).`,
         });
-      } else if (maxWordLetters > MAX_WORD_BUILDER_LENGTH) {
+      } else if (declaredMaxWordLetters > MAX_WORD_BUILDER_LENGTH) {
         issues.push({
           activityId: id,
           scope: 'engine',
           code: 'ENGINE_WORD_LENGTH_UNSUPPORTED',
           path: `$.activities[${id}].params.maxWordLetters`,
-          message: `maxWordLetters=${maxWordLetters} dépasse la limite moteur (${MAX_WORD_BUILDER_LENGTH}).`,
+          message: `maxWordLetters=${declaredMaxWordLetters} dépasse la limite moteur (${MAX_WORD_BUILDER_LENGTH}).`,
         });
       }
       checkNonNegativeInt(id, activity.rewardStars ?? 3, `$.activities[${id}].rewardStars`, 'rewardStars', issues);
@@ -1287,6 +1288,19 @@ export function validateActivityCurriculumConfig(
       for (const diff of activity.difficulties) {
         const diffPath = `$.activities[${id}].difficulties[${diff.id}]`;
         const explicitLetterIds = parseCsvParam(diff.params, 'letterIds');
+        if (rsLetterIds) {
+          const group = explicitLetterIds
+            ? resolveLettersFromIds(explicitLetterIds).letters
+            : ARABIC_LETTERS.filter((letter) =>
+              letter.order >= (readIntParam(diff.params, 'startOrder') ?? Infinity) &&
+              letter.order <= (readIntParam(diff.params, 'endOrder') ?? -Infinity));
+          if (group.filter((letter) => rsLetterIds.includes(letter.id)).length < 2) {
+            issues.push({
+              activityId: id, scope: 'pedagogical', code: 'INVALID_LETTER_RANGE', path: diffPath,
+              message: 'Le lot et la difficulté doivent partager au moins deux lettres.',
+            });
+          }
+        }
         if (explicitLetterIds !== null) {
           const { letters, unknownIds } = resolveLettersFromIds(explicitLetterIds);
           for (const uid of unknownIds) {

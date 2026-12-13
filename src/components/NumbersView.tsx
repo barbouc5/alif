@@ -1,3 +1,5 @@
+import { useReportPedagogicalExercise } from '../curriculum/ActivePedagogyContext';
+import { createPedagogicalSessionId } from '../curriculum/progressionService';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
@@ -18,7 +20,6 @@ import {
 } from '../data/arabicNumbersCurriculum';
 import { useProgress } from '../context/ProgressContext';
 import { useCurriculum } from '../curriculum/CurriculumContext';
-import { getCachedDynamicAudio } from '../utils/dynamicCacheService';
 import { resolveWordAudio } from '../utils/resourceResolverService';
 import {
   type ResolvedNumbersActivityConfig,
@@ -38,6 +39,7 @@ import {
 import {
   getLoadedAudioCatalog,
   playCatalogAudio,
+  playAudioMediaUrl,
   playSoundEffect,
   stopSpeech,
 } from '../utils/soundEngine';
@@ -62,6 +64,7 @@ interface ChoiceQuestionState {
   theme?: CountingThemeDefinition;
   /** Session epoch when this question was created (prevents stale rewards after config switch). */
   epoch: number;
+  id: number;
 }
 
 const MODE_TABS: Array<{
@@ -97,8 +100,9 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
   initialDifficultyId,
   onBack,
 }) => {
-  const { progress, awardStars, incrementGamesPlayed, setNumbersLevel, recordPedagogicalEvent } =
+  const { progress, setNumbersLevel, recordPedagogicalEvent } =
     useProgress();
+  const [progressSessionId] = useState(createPedagogicalSessionId);
   const { activeCurriculum, activeLanguage, activeResources } = useCurriculum();
   const instanceSubnav = useContext(PedagogicalSubnavContext);
   const fontClass = activeLanguage.typography.fontClass;
@@ -200,6 +204,8 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
 
   // Monotonic epoch & timer registry to cancel late audio/rewards on config or mode switch
   const sessionEpochRef = useRef<number>(1);
+  const questionIdRef = useRef(0);
+  const audioRequestRef = useRef<AbortController | null>(null);
   const pendingTimersRef = useRef<Set<number>>(new Set());
   const numbersPresentedKeyRef = useRef<string | null>(null);
   const numbersSessionCompletedRef = useRef<Set<string>>(new Set());
@@ -256,74 +262,36 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
   const speakNumberItem = useCallback(
     async (item: ArabicNumberItem) => {
       if (!soundEnabledRef.current) return;
-      const epoch = sessionEpochRef.current;
+      audioRequestRef.current?.abort();
+      const request = new AbortController();
+      audioRequestRef.current = request;
+      stopSpeech();
       setIsSpeaking(true);
+      const options = {
+        onEnd: () => { if (!request.signal.aborted) setIsSpeaking(false); },
+        onError: () => {
+          if (request.signal.aborted) return;
+          setIsSpeaking(false);
+          fallbackToWebSpeech(item);
+        },
+      };
 
-      // Priority 1: Static audio catalog
       const staticAudio = resolveNumberAudioResource(item.value, getLoadedAudioCatalog());
-      if (staticAudio && staticAudio.path) {
-        void playCatalogAudio(staticAudio.key, {
-          enabled: true,
-          onEnd: () => {
-            if (sessionEpochRef.current === epoch) setIsSpeaking(false);
-          },
-          onError: () => {
-            if (sessionEpochRef.current !== epoch) return;
-            setIsSpeaking(false);
-            fallbackToWebSpeech(item);
-          },
-        });
+      if (staticAudio?.path) {
+        void playCatalogAudio(staticAudio.key, options);
         return;
       }
 
-      // Priority 2: Persistent dynamic cache
-      const cached = await getCachedDynamicAudio(item.arabicName);
-      if (sessionEpochRef.current !== epoch) return;
-      if (cached) {
-        const audio = new Audio(cached.objectUrl);
-        audio.onended = () => {
-          if (sessionEpochRef.current === epoch) setIsSpeaking(false);
-        };
-        audio.onerror = () => {
-          if (sessionEpochRef.current !== epoch) return;
-          setIsSpeaking(false);
-          fallbackToWebSpeech(item);
-        };
-        try {
-          await audio.play();
-          return;
-        } catch {
-          // fall through to live gen
-        }
-      }
-
-      // Priority 3: Live generation
       const resolved = await resolveWordAudio({
         arabicWord: item.arabicName,
         manifest: null,
+        signal: request.signal,
       });
-      if (sessionEpochRef.current !== epoch) return;
-      if (resolved && resolved.audioUrl) {
-        const audio = new Audio(resolved.audioUrl);
-        audio.onended = () => {
-          if (sessionEpochRef.current === epoch) setIsSpeaking(false);
-        };
-        audio.onerror = () => {
-          if (sessionEpochRef.current !== epoch) return;
-          setIsSpeaking(false);
-          fallbackToWebSpeech(item);
-        };
-        try {
-          await audio.play();
-          return;
-        } catch {
-          // fall through
-        }
-      }
-
-      if (sessionEpochRef.current === epoch) {
-        setIsSpeaking(false);
-        fallbackToWebSpeech(item);
+      if (request.signal.aborted) return;
+      if (resolved?.audioUrl) {
+        void playAudioMediaUrl(resolved.audioUrl, `num:${item.value}`, options);
+      } else {
+        options.onError();
       }
     },
     [fallbackToWebSpeech]
@@ -331,6 +299,8 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
 
   const stopAllAudio = useCallback(() => {
     clearPendingTimers();
+    audioRequestRef.current?.abort();
+    audioRequestRef.current = null;
     stopSpeech();
     setIsSpeaking(false);
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -379,6 +349,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
         solved: false,
         feedbackText: null,
         epoch,
+        id: ++questionIdRef.current,
       });
       if (autoPlay) {
         scheduleTimer(() => {
@@ -414,6 +385,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
         feedbackText: null,
         theme,
         epoch,
+        id: ++questionIdRef.current,
       });
     },
     [stopAllAudio]
@@ -499,7 +471,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
     const activeQ =
       mode === 'listen' ? listenQuestion : mode === 'count' ? countQuestion : null;
     if (!activeQ) return;
-    const key = `${mode}:${activeQ.epoch}:${activeQ.target.value}`;
+    const key = `${mode}:${activeQ.id}`;
     if (numbersPresentedKeyRef.current === key) return;
     numbersPresentedKeyRef.current = key;
     recordPedagogicalEvent({
@@ -610,13 +582,6 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
       const resourceId = `num:${listenQuestion.target.value}`;
       const firstTry = listenQuestion.wrongGuesses.length === 0;
       playSoundEffect('success', progress.soundEnabled);
-      if (rewardStars > 0) {
-        awardStars(
-          rewardStars,
-          `Bravo ! ${listenQuestion.target.display} se dit « ${listenQuestion.target.arabicName} » !`
-        );
-      }
-      incrementGamesPlayed();
       recordPedagogicalEvent({
         type: 'answer_correct',
         activityId: numbersConfig.activityId,
@@ -625,6 +590,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
         difficultyId: activeDifficulty.id,
         resourceId,
         contentType: 'number',
+        dedupeKey: `${progressSessionId}:listen-answer:${listenQuestion.id}`,
         firstTry,
         measurable: true,
       });
@@ -637,7 +603,9 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
         resourceId,
         contentType: 'number',
         measurable: true,
-        dedupeKey: `num_listen_ex_${numbersConfig.activityId}_${epoch}_${listenQuestion.target.value}`,
+        dedupeKey: `${progressSessionId}:listen-exercise:${listenQuestion.id}`,
+      }, numbersConfig.schoolLevelId, {
+        reward: { stars: rewardStars, reason: `Bravo ! ${listenQuestion.target.display} se dit « ${listenQuestion.target.arabicName} » !`, countGame: true },
       });
       const sessKey = `${numbersConfig.activityId}|${activeDifficulty.id}|${epoch}`;
       if (!numbersSessionCompletedRef.current.has(sessKey)) {
@@ -649,7 +617,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
           mode: 'default',
           difficultyId: activeDifficulty.id,
           measurable: true,
-          dedupeKey: `num_sess_${numbersConfig.activityId}_${activeDifficulty.id}_${epoch}`,
+          dedupeKey: `${progressSessionId}:num_sess_${numbersConfig.activityId}_${activeDifficulty.id}_${epoch}`,
         });
       }
       setListenQuestion((prev) =>
@@ -707,10 +675,6 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
       const resourceId = `num:${countQuestion.target.value}`;
       const firstTry = countQuestion.wrongGuesses.length === 0;
       playSoundEffect('success', progress.soundEnabled);
-      if (rewardStars > 0) {
-        awardStars(rewardStars, `Bravo ! Il y en a ${countQuestion.target.display} !`);
-      }
-      incrementGamesPlayed();
       recordPedagogicalEvent({
         type: 'answer_correct',
         activityId: numbersConfig.activityId,
@@ -719,6 +683,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
         difficultyId: activeDifficulty.id,
         resourceId,
         contentType: 'number',
+        dedupeKey: `${progressSessionId}:count-answer:${countQuestion.id}`,
         firstTry,
         measurable: true,
       });
@@ -731,7 +696,9 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
         resourceId,
         contentType: 'number',
         measurable: true,
-        dedupeKey: `num_count_ex_${numbersConfig.activityId}_${epoch}_${countQuestion.target.value}`,
+        dedupeKey: `${progressSessionId}:count-exercise:${countQuestion.id}`,
+      }, numbersConfig.schoolLevelId, {
+        reward: { stars: rewardStars, reason: `Bravo ! Il y en a ${countQuestion.target.display} !`, countGame: true },
       });
       const sessKey = `${numbersConfig.activityId}|${activeDifficulty.id}|${epoch}`;
       if (!numbersSessionCompletedRef.current.has(sessKey)) {
@@ -743,7 +710,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
           mode: 'default',
           difficultyId: activeDifficulty.id,
           measurable: true,
-          dedupeKey: `num_sess_${numbersConfig.activityId}_${activeDifficulty.id}_${epoch}`,
+          dedupeKey: `${progressSessionId}:num_sess_${numbersConfig.activityId}_${activeDifficulty.id}_${epoch}`,
         });
       }
       setCountQuestion((prev) =>
@@ -785,6 +752,14 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
       );
     }
   };
+
+  useReportPedagogicalExercise({
+    difficultyId: activeDifficulty.id, interaction: mode, contentType: 'number',
+    resourceId: 'num:' + (mode === 'listen' ? listenQuestion?.target.value ?? selectedItem.value
+      : mode === 'count' ? countQuestion?.target.value ?? selectedItem.value
+      : mode === 'recognize' ? effectiveRecognizeTarget.value : selectedItem.value),
+    outcome: mode === 'listen' && listenQuestion?.solved || mode === 'count' && countQuestion?.solved ? 'correct' : undefined,
+  });
 
   if (isInstanceUnavailable) {
     const errorMessage =

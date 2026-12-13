@@ -6,6 +6,7 @@ import {
 } from './toolRegistry';
 import type {
   ActivityId,
+  ActivityConfig,
   ActivityInstanceId,
   CurriculumHomePresentation,
   CurriculumThemeConfig,
@@ -16,6 +17,29 @@ import type {
   ThemeTone,
   ValidatedCurriculum,
 } from './types';
+
+export const ALPHABET_SHORTCUTS = {
+  traceActivityId: { toolId: 'writing-slate', mode: 'isolated-trace' },
+  quizActivityId: { toolId: 'qcm-recognition' },
+} as const;
+
+export function isAlphabetShortcutDestination(activity: ActivityConfig, shortcut: keyof typeof ALPHABET_SHORTCUTS) {
+  const binding = normalizeActivityToolBinding(activity);
+  const expected = ALPHABET_SHORTCUTS[shortcut];
+  return activity.enabled && binding.valid && binding.toolId === expected.toolId &&
+    (!('mode' in expected) || binding.mode === expected.mode);
+}
+
+export function resolveAlphabetShortcut(
+  curriculum: ValidatedCurriculum, sourceId: string | null, shortcut: keyof typeof ALPHABET_SHORTCUTS,
+) {
+  const source = curriculum.activities.find((activity) => activity.id === sourceId && activity.enabled);
+  if (!source) return undefined;
+  const configured = source.params?.[shortcut];
+  const candidates = curriculum.activities.filter((activity) => isAlphabetShortcutDestination(activity, shortcut));
+  if (configured !== undefined) return candidates.find((activity) => activity.id === configured)?.id;
+  return candidates.length === 1 ? candidates[0].id : undefined;
+}
 
 /**
  * Pure, level-agnostic curriculum navigation & home presentation resolver

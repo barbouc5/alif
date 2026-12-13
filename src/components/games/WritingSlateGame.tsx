@@ -1,3 +1,4 @@
+import { useReportPedagogicalExercise } from '../../curriculum/ActivePedagogyContext';
 import React, { useEffect, useRef, useState } from 'react';
 import { Volume2 } from 'lucide-react';
 import { useProgress } from '../../context/ProgressContext';
@@ -58,6 +59,10 @@ function WritingExercise({ item, config, difficulty, index, total, next, complet
     ? ARABIC_LETTERS.find((letter) => letter.id === item.id && letter.tracePoints.length > 1)
     : undefined;
   const audio = difficulty.audioEnabled && resolveStaticResourceAudio(item.audioKeys, activeResources);
+  useReportPedagogicalExercise({
+    difficultyId: difficulty.id, resourceId: item.id, contentType: item.contentType, outcome: compared ? 'practiced' : undefined,
+  });
+
   const showReference = compared || (!dictation && !gap && difficulty.showModel && (!tracing || Boolean(trajectory)));
   const textOnSlate = tracing && !trajectory && difficulty.showModel;
 

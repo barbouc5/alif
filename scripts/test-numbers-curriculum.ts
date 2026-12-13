@@ -756,13 +756,15 @@ async function main(): Promise<void> {
     // =========================================================================
     // 18E — Preuve de généricité avec configuration de test non publiée
     // =========================================================================
-    await runTest('18E.1 Production registry publishes 1P and 2P only (test-only fixture never published)', () => {
-      assertDeepEqual(
-        Object.keys(DEFAULT_CURRICULUM_SOURCES),
-        ['1P', '2P'],
-        'Production DEFAULT_CURRICULUM_SOURCES must contain 1P and 2P'
-      );
-      assertEqual(curriculumManager.hasCurriculum('3P'), false, '3P must NOT be active in prod');
+    await runTest('18E.1 Discovered programs are valid and the in-memory numbers fixture stays isolated', () => {
+      for (const [levelId, raw] of Object.entries(DEFAULT_CURRICULUM_SOURCES)) {
+        const result = validateCurriculum(raw);
+        assert(result.valid && result.curriculum.metadata.id === levelId, 'Discovered level must be coherent');
+      }
+      assert(curriculumManager.hasCurriculum('1P') && curriculumManager.hasCurriculum('2P'), 'Reference levels remain active');
+      const testFixture = buildTestOnlyCustomNumbersCurriculum();
+      assert(!Object.values(DEFAULT_CURRICULUM_SOURCES).some((raw) => JSON.stringify(raw) === JSON.stringify(testFixture)),
+        'The in-memory fixture must not be registered through discovery');
     });
 
     await runTest('18E.2 Test-only custom curriculum (0..5 c2 r2 + 5..15 c4 r3) validates & resolves purely from config', () => {

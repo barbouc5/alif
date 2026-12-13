@@ -3,7 +3,7 @@ import { useCurriculum } from '../../curriculum/CurriculumContext';
 import { useProgress } from '../../context/ProgressContext';
 import { resolveActiveDifficultyById, resolveToolInstanceConfig } from '../../curriculum/activityConfig';
 import type { PracticeDifficulty, ResolvedPracticeConfig } from '../../curriculum/practiceConfig';
-import type { PedagogicalEvent } from '../../curriculum/progressionService';
+import { createPedagogicalSessionId, type PedagogicalEvent } from '../../curriculum/progressionService';
 import type { PedagogicalResource } from '../../curriculum/pedagogicalResources';
 import { stopSpeech } from '../../utils/soundEngine';
 import { ActivityStage } from './ActivityStage';
@@ -77,11 +77,11 @@ export function PracticeText({ item, compact = false, onSlate = false }: {
 export function usePracticeSession(
   toolId: PracticeTool, config: ResolvedPracticeConfig, difficulty: PracticeDifficulty
 ) {
-  const { recordPedagogicalEvent, awardStars } = useProgress();
+  const { recordPedagogicalEvent } = useProgress();
+  const [sessionId] = useState(createPedagogicalSessionId);
   const [index, setIndex] = useState(0);
   const completed = useRef(new Set<string>());
   const started = useRef(false);
-  const rewarded = useRef(new Set<string>());
   const items = useMemo(() => difficulty.items.slice(0, difficulty.questionsPerSession), [difficulty]);
   const item = items[index];
   const eventContext = { activityId: config.activityId, toolId, mode: 'practice', difficultyId: difficulty.id };
@@ -100,14 +100,14 @@ export function usePracticeSession(
   }
 
   function complete(measurable: boolean, reward: boolean) {
-    if (!item) return;
-    if (reward && !rewarded.current.has(item.id)) {
-      rewarded.current.add(item.id);
-      if (difficulty.rewardStars > 0) awardStars(difficulty.rewardStars, 'Exercice terminé');
-    }
-    if (completed.current.has(item.id)) return;
+    if (!item || completed.current.has(item.id)) return;
     completed.current.add(item.id);
-    record({ type: 'exercise_completed', measurable });
+    recordPedagogicalEvent({
+      ...eventContext, resourceId: item.id, contentType: item.contentType,
+      type: 'exercise_completed', measurable, dedupeKey: `${sessionId}:practice:${item.id}`,
+    }, undefined, {
+      reward: reward ? { stars: difficulty.rewardStars, reason: 'Exercice terminé' } : undefined,
+    });
     if (completed.current.size === items.length) {
       recordPedagogicalEvent({ ...eventContext, type: 'session_completed', measurable: false });
     }

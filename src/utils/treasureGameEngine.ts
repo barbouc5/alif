@@ -240,12 +240,13 @@ export function buildStaticTreasureDeck(params: {
   manifest: AudioManifest | null;
   count?: number;
   allowedEntries?: readonly AlifWordEntry[];
+  scope?: string;
 }): TreasureDeckCandidate[] {
-  const { difficulty, manifest, count: explicitCount, allowedEntries } = params;
+  const { difficulty, manifest, count: explicitCount, allowedEntries, scope = 'treasure-chest' } = params;
   const count = resolveTargetCount(difficulty, explicitCount);
 
   const words = buildSessionWordDeck({
-    scope: 'treasure-chest',
+    scope,
     count,
     manifest,
     mode: 'mp3',
@@ -279,6 +280,7 @@ export async function buildTreasureDeck(params: {
   signal?: AbortSignal;
   count?: number;
   allowedEntries?: readonly AlifWordEntry[];
+  scope?: string;
   allowedLetterIds?: readonly string[] | null;
   enableEnrichment?: boolean;
   consumeDynamicCache?: boolean;
@@ -291,6 +293,7 @@ export async function buildTreasureDeck(params: {
     signal,
     count: explicitCount,
     allowedEntries,
+    scope = 'treasure-chest',
     allowedLetterIds = null,
     enableEnrichment = true,
     consumeDynamicCache = true,
@@ -300,7 +303,7 @@ export async function buildTreasureDeck(params: {
 
   // Strict offline MP3 mode: 100% static baseline, zero dynamic cache reads, zero network calls
   if (mode === 'mp3') {
-    return buildStaticTreasureDeck({ difficulty, manifest, count, allowedEntries });
+    return buildStaticTreasureDeck({ difficulty, manifest, count, allowedEntries, scope });
   }
 
   const chosen: TreasureDeckCandidate[] = [];
@@ -322,7 +325,7 @@ export async function buildTreasureDeck(params: {
   // 1. Mix in ONLY complete, pedagogically compatible cached dynamic words (word + exact visual + exact audio; 0 network wait)
   if (consumeDynamicCache) {
     try {
-      const seen = getSessionSeenWords('treasure-chest');
+      const seen = getSessionSeenWords(scope);
       const compatibleComplete = (await hydrateAllDynamicWords(manifest)).filter((item) => {
         if (!item.isComplete) return false;
         if (allowedLetterSet && !allowedLetterSet.has(item.record.letterId)) return false;
@@ -362,7 +365,7 @@ export async function buildTreasureDeck(params: {
           audioOrigin: item.audioSource === 'static' ? 'static' : 'cache',
         });
         if (added) {
-          markSessionWordSeen('treasure-chest', item.entry.arabicWord);
+          markSessionWordSeen(scope, item.entry.arabicWord);
         }
       }
     } catch {
@@ -383,7 +386,7 @@ export async function buildTreasureDeck(params: {
   // 3. Complete remaining slots with verified non-repeating static baseline entries (guarantees full valid round immediately)
   if (chosen.length < count) {
     const staticFill = buildSessionWordDeck({
-      scope: 'treasure-chest',
+      scope,
       count: count + 6,
       manifest,
       mode: 'mp3',

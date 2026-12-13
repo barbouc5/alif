@@ -1,3 +1,5 @@
+import { useReportPedagogicalExercise } from '../curriculum/ActivePedagogyContext';
+import { createPedagogicalSessionId } from '../curriculum/progressionService';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
@@ -53,7 +55,7 @@ import { SlidingPanel } from './ui/SlidingPanel';
 
 interface AlphabetExplorerProps {
   activityId?: ActivityInstanceId;
-  onPracticeTrace: (letterId: string) => void;
+  onPracticeTrace?: (letterId: string) => void;
   onPlayChapter?: (chapterNumber: number) => void;
   onBack?: () => void;
 }
@@ -64,6 +66,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
   onPlayChapter,
   onBack,
 }) => {
+  const [progressSessionId] = useState(createPedagogicalSessionId);
   const { progress, markLetterMastered, recordPedagogicalEvent } = useProgress();
   const {
     activeCurriculum,
@@ -148,7 +151,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
     return filtered.length > 0 ? filtered : base;
   }, [activeResources, config.allowedLexicalIds, selectedLetter]);
 
-  const scopePrefix = config.activityId === 'alphabet' ? 'alif' : `${config.activityId}:alif`;
+  const scopePrefix = `${config.schoolLevelId}:${config.activityId}`;
   const [activeWord, setActiveWord] = useState<AlifWordEntry>(() => {
     const firstBase = activeResources.getCompleteStaticWordsForLetter(letters[0]);
     const firstFiltered = config.allowedLexicalIds
@@ -395,6 +398,10 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
   // In MP3 mode, disable Refresh if strictly no other local word exists for this letter
   const canRefreshWord =
     effectiveAudioMode === 'gemini-live' ? true : localWordPool.length > 1;
+
+  useReportPedagogicalExercise({
+    resourceId: selectedLetter.id, contentType: 'letter',
+  });
 
   if (isInstanceUnavailable) {
     const errorMessage =
@@ -681,14 +688,14 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
                 </button>
               )}
 
-              <button
+              {onPracticeTrace && <button
                 type="button"
                 onClick={() => onPracticeTrace(selectedLetter.id)}
                 className="min-h-[48px] px-3 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
               >
                 <PenTool className="w-4 h-4 text-[#0284C7] shrink-0" />
                 <span>Tracer</span>
-              </button>
+              </button>}
 
               <button
                 type="button"
@@ -703,7 +710,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
                     resourceId: wordResId || selectedLetter.id,
                     contentType: wordResId ? 'word' : 'letter',
                     measurable: false,
-                    dedupeKey: `alpha_val_${config.activityId}_${selectedLetter.id}_${sessionNonceRef.current}`,
+                    dedupeKey: `${progressSessionId}:alpha_val_${config.activityId}_${selectedLetter.id}_${sessionNonceRef.current}`,
                   });
                 }}
                 disabled={isMastered}

@@ -213,8 +213,9 @@ test('1. Registry uses automatic discovery (zero manual JSON imports) and discov
   const raw2pMeta = raw2pDisk.metadata;
 
   assertEqual(DEFAULT_CURRICULUM_DISCOVERY.issues.length, 0, '0 discovery issues in production');
-  assertEqual(Object.keys(DEFAULT_CURRICULUM_SOURCES), ['1P', '2P'], '1P and 2P discovered in production');
-  assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records.length, 2, '2 discovered records');
+  assertEqual(Object.keys(DEFAULT_CURRICULUM_SOURCES).sort(),
+    DEFAULT_CURRICULUM_DISCOVERY.records.map((record) => record.levelId).sort(),
+    'each discovered record has a registered source');
 
   // Verify discovered records faithfully reflect declared JSON metadata & uniqueness
   assertEqual(DEFAULT_CURRICULUM_DISCOVERY.records[0].levelId, raw1pMeta.id, 'discovered levelId=1P');
@@ -234,13 +235,14 @@ test('1. Registry uses automatic discovery (zero manual JSON imports) and discov
     'Discovered programIds must be unique'
   );
 
-  // Verify no fake 3P..8P directory exists in production src/curriculum/levels and folder names match metadata.id
+  // Verify that every level directory is discovered under its actual identifier.
   const prodDirs = fs
     .readdirSync(path.resolve(ROOT_DIR, 'src/curriculum/levels'), { withFileTypes: true })
     .filter((d) => d.isDirectory())
     .map((d) => d.name)
     .sort();
-  assertEqual(prodDirs, ['1p', '2p'], 'Production src/curriculum/levels contains ONLY 1p and 2p');
+  assertEqual(prodDirs, DEFAULT_CURRICULUM_DISCOVERY.records.map((record) => record.levelId.toLowerCase()).sort(),
+    'every level directory has a matching discovered curriculum');
   assertEqual('1p'.toUpperCase(), raw1pMeta.id, '1p directory matches metadata.id');
   assertEqual('2p'.toUpperCase(), raw2pMeta.id, '2p directory matches metadata.id');
 

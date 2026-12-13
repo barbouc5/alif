@@ -980,9 +980,7 @@ export function buildSessionWordDeck(params: BuildSessionWordDeckParams): AlifWo
 
   const seen = getSessionSeenWords(scope);
   const localWords =
-    staticPoolOverride && staticPoolOverride.length > 0
-      ? [...staticPoolOverride]
-      : getAllStaticWords(manifest);
+    staticPoolOverride ?? getAllStaticWords(manifest);
 
   const allowedLetterSet = allowedLetterIds ? new Set(allowedLetterIds) : null;
   const dynamicCandidates: AlifWordEntry[] = [];

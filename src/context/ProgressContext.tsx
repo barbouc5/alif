@@ -20,6 +20,7 @@ import {
   ProgressLoadStatus,
   StorageAdapter,
   StoredProgressV2,
+  type PedagogicalEventOptions,
   applyAwardStars,
   applyCompletePathStep,
   applyIncrementGamesPlayed,
@@ -60,6 +61,7 @@ export interface ActiveLearningPathContext {
   readonly pathId: string;
   readonly stepId: string;
   readonly activityId: string;
+  readonly difficultyId?: string;
   readonly requiredStepIds: readonly string[];
 }
 
@@ -86,7 +88,7 @@ export interface ProgressContextValue {
   recordPedagogicalEvent: (
     event: PedagogicalEvent,
     targetLevelId?: SchoolLevelId,
-    options?: { readonly pathRequiredStepIds?: readonly string[] }
+    options?: PedagogicalEventOptions
   ) => void;
   completePathStep: (
     pathId: string,
@@ -278,13 +280,23 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
   const recordPedagogicalEvent = (
     event: PedagogicalEvent,
     targetLevelId?: SchoolLevelId,
-    options?: { readonly pathRequiredStepIds?: readonly string[] }
+    options?: PedagogicalEventOptions
   ) => {
     const effectiveLevel = targetLevelId ?? event.schoolLevelId ?? activeSchoolLevelId;
     const currentPathCtx = activePathContextRef.current;
+    const reward = options?.reward;
+    if (reward?.stars && !getLevelProgress(storedRef.current, effectiveLevel)
+      .pedagogical?.recentDedupeKeys.includes(event.dedupeKey ?? '')) {
+      setRewardToast({
+        id: Date.now(),
+        message: reward.reason ?? 'Bravo ! Tu as gagné de nouvelles étoiles !',
+        starsDelta: Math.floor(reward.stars),
+      });
+    }
     const shouldAutoCompleteStep =
       currentPathCtx !== null &&
       currentPathCtx.activityId === event.activityId &&
+      (!currentPathCtx.difficultyId || currentPathCtx.difficultyId === event.difficultyId) &&
       (event.type === 'session_completed' ||
         (event.type === 'exercise_completed' &&
           (event.toolId === 'creative-canvas' || event.toolId === 'lexical-explorer')));
@@ -296,7 +308,7 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
         effectiveLevel,
         options
       );
-      if (shouldAutoCompleteStep && currentPathCtx) {
+      if (next !== prev && shouldAutoCompleteStep && currentPathCtx) {
         next = applyCompletePathStep(
           next,
           currentPathCtx.pathId,

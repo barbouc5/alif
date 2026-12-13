@@ -12,6 +12,7 @@ import type { CurriculumResourceBundle } from './curriculumResourceLoader';
 import { resolveCurriculumLearningPaths, type ResolvedLearningPath } from './learningPaths';
 import {
   buildCommonPedagogicalLibrary,
+  resolveActivityResourceSetId,
   type PedagogicalResource,
 } from './pedagogicalResources';
 import {
@@ -28,6 +29,61 @@ import type {
   SchoolLevelId,
   ValidatedCurriculum,
 } from './types';
+import { normalizeActivityToolBinding, type ToolId } from './toolRegistry';
+
+/** Current exercise facts kept in memory by the activity, independent of the historical snapshot. */
+export interface ActivePedagogicalExercise {
+  readonly difficultyId?: string;
+  readonly resourceId?: string;
+  readonly contentType?: PedagogicalContentType;
+  readonly interaction?: string;
+  readonly outcome?: 'correct' | 'incorrect' | 'practiced' | 'uncertain' | 'not-evaluated' | 'technical';
+}
+
+export interface ActivePedagogicalContext extends ActivePedagogicalExercise {
+  readonly schoolLevelId: SchoolLevelId;
+  readonly languageId: string;
+  readonly disciplineId?: string;
+  readonly activityId: ActivityInstanceId;
+  readonly toolId: ToolId;
+  readonly mode: string;
+  readonly resourceSetId?: string;
+  readonly exerciseType?: string;
+  readonly competencyIds: readonly string[];
+  readonly objectiveIds: readonly string[];
+  readonly path?: { readonly pathId: string; readonly stepId: string; readonly difficultyId?: string };
+}
+
+export function buildActivePedagogicalContext(
+  curriculum: ValidatedCurriculum,
+  activityId: ActivityInstanceId | null,
+  exercise: ActivePedagogicalExercise,
+  path?: { readonly pathId: string; readonly stepId: string; readonly activityId: string; readonly difficultyId?: string } | null,
+): ActivePedagogicalContext | null {
+  const activity = curriculum.activities.find((item) => item.id === activityId && item.enabled);
+  if (!activity) return null;
+  const binding = normalizeActivityToolBinding(activity);
+  if (!binding.valid) return null;
+  const competencies = (curriculum.competencies ?? []).filter((item) =>
+    item.implemented && item.activityIds.includes(activity.id));
+  const discipline = curriculum.disciplines?.find((item) => item.id === activity.disciplineId);
+  return {
+    ...exercise,
+    schoolLevelId: curriculum.metadata.id,
+    languageId: discipline?.languageId ?? curriculum.metadata.languageId ?? 'ar',
+    disciplineId: discipline?.id ?? curriculum.metadata.defaultDisciplineId,
+    activityId: activity.id,
+    toolId: binding.toolId,
+    mode: binding.mode,
+    exerciseType: activity.exerciseType,
+    resourceSetId: resolveActivityResourceSetId(activity),
+    competencyIds: competencies.map((item) => item.id),
+    objectiveIds: [...new Set(competencies.flatMap((item) => item.objectiveId ? [item.objectiveId] : []))],
+    ...(path?.activityId === activity.id ? {
+      path: { pathId: path.pathId, stepId: path.stepId, difficultyId: path.difficultyId },
+    } : {}),
+  };
+}
 
 export interface TutorActivitySummary {
   readonly activityId: ActivityInstanceId;
@@ -139,15 +195,19 @@ export function buildTutorPedagogicalSnapshot(
     ped
   );
 
-  const activities: TutorActivitySummary[] = curriculum.activities.map((act) => ({
-    activityId: act.id,
-    labelFr: act.labelFr,
-    toolId: act.toolId ?? act.id,
-    mode: act.mode ?? 'default',
-    enabled: act.enabled,
-    ...(act.resourceSetId ? { resourceSetId: act.resourceSetId } : {}),
-    stats: ped.byActivity[act.id] ?? null,
-  }));
+  const activities: TutorActivitySummary[] = curriculum.activities.flatMap((act) => {
+    const binding = normalizeActivityToolBinding(act);
+    if (!binding.valid) return [];
+    return [{
+      activityId: act.id,
+      labelFr: act.labelFr,
+      toolId: binding.toolId,
+      mode: binding.mode,
+      enabled: act.enabled,
+      resourceSetId: resolveActivityResourceSetId(act),
+      stats: ped.byActivity[act.id] ?? null,
+    }];
+  });
 
   const learningPaths: TutorLearningPathSummary[] = resolvedPaths.map((rp) => ({
     pathId: rp.config.id,

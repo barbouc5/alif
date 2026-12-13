@@ -1,3 +1,4 @@
+import { useReportPedagogicalExercise } from '../curriculum/ActivePedagogyContext';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Mic, Square, Volume2 } from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
@@ -74,6 +75,10 @@ function VocalExercise({ item, difficulty, session }: {
   const audioRequest = useRef(0);
   const contentType = item.contentType as VocalContentType;
   const duration = getVocalRecordingDuration(contentType, item.baseLetterCount ?? 1, difficulty.maxRecordingMs);
+  useReportPedagogicalExercise({
+    difficultyId: difficulty.id, resourceId: item.id, contentType, outcome: outcome?.status,
+  });
+
   const busy = phase !== 'idle';
 
   const cancel = useCallback(() => {

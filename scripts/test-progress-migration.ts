@@ -16,6 +16,7 @@ import {
   createCurriculumManager,
   curriculumManager,
 } from '../src/curriculum/curriculumRegistry';
+import { validateCurriculum } from '../src/curriculum/curriculumValidator';
 import { CurriculumProvider, useCurriculum } from '../src/curriculum/CurriculumContext';
 import { ProgressProvider, useProgress } from '../src/context/ProgressContext';
 import {
@@ -624,20 +625,27 @@ runTest('12B.9 Privacy: [AlifProgress] logs never contain user mastered letters 
 // ---------------------------------------------------------------------------
 // 12C — Multi-level isolation (1P -> 2P -> 1P) using test-only 2P fixture
 // ---------------------------------------------------------------------------
-runTest('12C.1 Production registry has 1P and 2P active (no fake 3P–8P curricula in prod)', () => {
-  const keys = Object.keys(DEFAULT_CURRICULUM_SOURCES);
-  assertDeepEqual(keys, ['1P', '2P'], 'Production registry must declare 1P and 2P');
-  assert(curriculumManager.hasCurriculum('1P') === true, '1P active in prod');
-  assert(curriculumManager.hasCurriculum('2P') === true, '2P active in prod');
-  assert(curriculumManager.hasCurriculum('3P') === false, '3P must NOT be active in prod');
+const unavailable3pManager = createCurriculumManager({
+  '1P': DEFAULT_CURRICULUM_SOURCES['1P'],
+  '2P': DEFAULT_CURRICULUM_SOURCES['2P'],
 });
 
-runTest('12C.2 Switching to unavailable 3P in prod manager is rejected cleanly without mutating state', () => {
+runTest('12C.1 Registered programs are coherent and 1P and 2P are active', () => {
+  for (const [id, raw] of Object.entries(DEFAULT_CURRICULUM_SOURCES)) {
+    const result = validateCurriculum(raw);
+    assert(result.valid && result.curriculum?.metadata.id === id, id + ' must be a valid discovered program');
+  }
+  assert(curriculumManager.hasCurriculum('1P'), '1P active');
+  assert(curriculumManager.hasCurriculum('2P'), '2P active');
+  assert(!unavailable3pManager.hasCurriculum('3P'), '3P unavailable in the fallback test manager');
+});
+
+runTest('12C.2 Switching to unavailable 3P in an isolated manager is rejected cleanly without mutating state', () => {
   const storage = createMemoryStorage();
-  const initial = loadOrMigrateProgress(storage, curriculumManager).stored;
+  const initial = loadOrMigrateProgress(storage, unavailable3pManager).stored;
 
   const { result, warns } = captureConsoleLogs(() =>
-    applySetSchoolLevel(initial, '3P', curriculumManager)
+    applySetSchoolLevel(initial, '3P', unavailable3pManager)
   );
   assert(result.accepted === false, 'Switch to inactive 3P must be rejected');
   assert(result.next === initial, 'State reference must remain unchanged');
@@ -647,7 +655,7 @@ runTest('12C.2 Switching to unavailable 3P in prod manager is rejected cleanly w
   );
 });
 
-runTest('12C.3 Stored v2 with schoolLevelId="3P" falls back safely to 1P in prod WITHOUT mutating stored preference', () => {
+runTest('12C.3 Stored v2 with schoolLevelId="3P" falls back safely to 1P in an isolated manager WITHOUT mutating stored preference', () => {
   const v2With3p: StoredProgressV2 = {
     schemaVersion: 2,
     schoolLevelId: '3P',
@@ -668,7 +676,7 @@ runTest('12C.3 Stored v2 with schoolLevelId="3P" falls back safely to 1P in prod
   });
 
   const { result, warns } = captureConsoleLogs(() =>
-    loadOrMigrateProgress(storage, curriculumManager)
+    loadOrMigrateProgress(storage, unavailable3pManager)
   );
 
   assert(result.status === 'loaded-v2', `Expected loaded-v2, got ${result.status}`);
@@ -893,7 +901,7 @@ runTest('12D.1 React provider integration: ProgressProvider -> CurriculumProvide
   assert(caseB.observed.letters === 'qaf,kaf', 'Projected letters come from 2P bucket');
   assert(caseB.observed.numbersLevel === 'level-20', 'Projected numbersLevel comes from 2P bucket');
 
-  // Case C: v2 on unavailable 3P with production manager -> both fallback consistently to 1P, stored preference kept
+  // Case C: v2 on unavailable 3P with isolated manager -> both fallback consistently to 1P, stored preference kept
   const v2On3p: StoredProgressV2 = {
     ...v2On2p,
     schoolLevelId: '3P',
@@ -903,7 +911,7 @@ runTest('12D.1 React provider integration: ProgressProvider -> CurriculumProvide
     },
   };
   const storageC = createMemoryStorage({ [PROGRESS_STORAGE_KEY_V2]: JSON.stringify(v2On3p) });
-  const { result: caseC } = captureConsoleLogs(() => renderCase(storageC, curriculumManager));
+  const { result: caseC } = captureConsoleLogs(() => renderCase(storageC, unavailable3pManager));
   assert(caseC.html.includes('1P|1P'), `Expected fallback 1P|1P, got ${caseC.html}`);
   assert(
     caseC.observed.progressLevel === '1P' && caseC.observed.curriculumLevel === '1P',

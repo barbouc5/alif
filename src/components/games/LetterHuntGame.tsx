@@ -1,3 +1,5 @@
+import { useReportPedagogicalExercise } from '../../curriculum/ActivePedagogyContext';
+import { createPedagogicalSessionId } from '../../curriculum/progressionService';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
@@ -325,7 +327,7 @@ function buildQuestions(
     });
 
     const dynamicWord = pickInitialLocalWordForLetter({
-      scope: `letter-hunt:${target.id}`,
+      scope: `${config.schoolLevelId}:${config.activityId}:chapter:${target.id}`,
       letter: target,
       manifest,
       purpose: 'vocabulary',
@@ -377,7 +379,7 @@ function buildQuestions(
       const kind = roundKinds[idx % roundKinds.length];
       if (kind === 'word') {
         const wordEntry = pickInitialLocalWordForLetter({
-          scope: `letter-hunt-word:${target.id}`,
+          scope: `${config.schoolLevelId}:${config.activityId}:word:${target.id}`,
           letter: target,
           manifest,
           purpose: 'vocabulary',
@@ -473,7 +475,7 @@ function buildQuestions(
       config.preferConfusableDistractors
     );
     const hintWord = pickInitialLocalWordForLetter({
-      scope: `${config.activityId}:hint:${target.id}`,
+      scope: `${config.schoolLevelId}:${config.activityId}:hint:${target.id}`,
       letter: target,
       manifest,
       purpose: 'vocabulary',
@@ -512,11 +514,10 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
 }) => {
   const {
     progress,
-    awardStars,
     markLetterMastered,
-    incrementGamesPlayed,
     recordPedagogicalEvent,
   } = useProgress();
+  const [progressSessionId] = useState(createPedagogicalSessionId);
   const {
     activeCurriculum,
     activeLanguage,
@@ -650,8 +651,9 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       };
     }
     if (q.speechStyle === 'vowel') {
+      const vowel = (['fatha', 'kasra', 'damma'] as const).find((key) => q.target.vowels[key] === q.spokenText);
       return {
-        resourceId: `syl:${q.target.id}:${q.spokenText}`,
+        resourceId: `syl:${q.target.id}:${vowel ?? q.spokenText}`,
         contentType: 'syllable' as const,
       };
     }
@@ -819,7 +821,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
 
     try {
       const { word } = await fetchNextPedagogicalWord({
-        scope: `${config.activityId}:${targetLetterAtRequest.id}`,
+        scope: `${config.schoolLevelId}:${config.activityId}:${targetLetterAtRequest.id}`,
         letter: targetLetterAtRequest,
         manifest: mergedManifest,
         currentArabicWord: currentQuestion.spokenText,
@@ -895,8 +897,6 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
           : config.standardBonusStars;
       const totalAward = nextStars + bonus;
       setEarnedStarsInRun(totalAward);
-      awardStars(totalAward, `${config.labelFr} terminée (${nextCorrectCount}/${totalRounds}) !`);
-      incrementGamesPlayed();
       recordPedagogicalEvent({
         type: 'session_completed',
         activityId: config.activityId,
@@ -905,8 +905,8 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
         score: nextCorrectCount,
         total: totalRounds,
         measurable: true,
-        dedupeKey: `lh_sess_${config.activityId}_${roundRunIdRef.current}`,
-      });
+        dedupeKey: `${progressSessionId}:lh_sess_${config.activityId}_${roundRunIdRef.current}`,
+      }, config.schoolLevelId, { reward: { stars: totalAward, reason: `${config.labelFr} terminée (${nextCorrectCount}/${totalRounds}) !`, countGame: true } });
       playSoundEffect('fanfare', progress.soundEnabled);
       speakFrenchAudio('enc_game_complete', { enabled: progress.soundEnabled });
       setPhase('ROUND_SUMMARY');
@@ -956,7 +956,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
         resourceId: meta.resourceId,
         contentType: meta.contentType,
         measurable: true,
-        dedupeKey: `lh_ex_${config.activityId}_${roundRunIdRef.current}_${roundIdx}`,
+        dedupeKey: `${progressSessionId}:lh_ex_${config.activityId}_${roundRunIdRef.current}_${roundIdx}`,
       });
 
       const scheduledSeq = selectionSeqRef.current;
@@ -1008,6 +1008,11 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
       : config.choicesCount === 4
       ? 'grid-cols-2 md:grid-cols-4'
       : 'grid-cols-2 md:grid-cols-3';
+
+  useReportPedagogicalExercise({
+    ...(currentQuestion ? getQuestionResourceMeta(currentQuestion) : {}),
+    outcome: roundStatus === 'wrong' ? 'incorrect' : roundStatus === 'correct' ? 'correct' : undefined,
+  });
 
   if (isInstanceUnavailable) {
     const errorMessage =

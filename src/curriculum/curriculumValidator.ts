@@ -1,5 +1,7 @@
 import { normalizeActivityToolBinding } from './toolRegistry';
 import {
+  ALPHABET_SHORTCUTS,
+  isAlphabetShortcutDestination,
   getTargetRequiredActivityId,
   getThemeActivityIds,
   isHomeTarget,
@@ -2171,6 +2173,22 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
         path: '$.activities',
         message: 'An active curriculum must declare at least one enabled activity.',
       });
+    }
+  }
+
+  for (const activity of validatedActivities) {
+    const binding = normalizeActivityToolBinding(activity);
+    for (const shortcut of Object.keys(ALPHABET_SHORTCUTS) as Array<keyof typeof ALPHABET_SHORTCUTS>) {
+      const targetId = activity.params?.[shortcut];
+      if (targetId === undefined) continue;
+      const target = typeof targetId === 'string' ? activityById.get(targetId) : undefined;
+      if (!binding.valid || binding.toolId !== 'lexical-explorer' || !target || !isAlphabetShortcutDestination(target, shortcut)) {
+        issues.push({
+          code: 'UNKNOWN_TARGET_ACTIVITY',
+          path: `$.activities[${activity.id}].params.${shortcut}`,
+          message: 'Le raccourci de l’abécédaire doit cibler une instance compatible et active du programme.',
+        });
+      }
     }
   }
 

@@ -1,4 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useReportPedagogicalExercise } from '../../curriculum/ActivePedagogyContext';
+import { createPedagogicalSessionId } from '../../curriculum/progressionService';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   ChevronLeft,
@@ -26,6 +28,7 @@ import {
   stopSpeech,
 } from '../../utils/soundEngine';
 import { DrawingSurface } from '../ui/DrawingSurface';
+import { useGuidedTrace } from '../ui/useGuidedTrace';
 import { drawStrokeOnContext, getCanvasCoordinates } from '../ui/drawingInk';
 import { ActivityStage } from '../ui/ActivityStage';
 import { SlidingPanel } from '../ui/SlidingPanel';
@@ -52,11 +55,9 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
 }) => {
   const {
     progress,
-    awardStars,
-    markLetterMastered,
-    incrementGamesPlayed,
     recordPedagogicalEvent,
   } = useProgress();
+  const [progressSessionId] = useState(createPedagogicalSessionId);
   const { activeCurriculum, activeLanguage, activeResources } = useCurriculum();
 
   const instanceResolution = useMemo(
@@ -89,7 +90,6 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
   );
   const [letterIdx, setLetterIdx] = useState(initialIdx);
   const [inkHex, setInkHex] = useState(INK_COLORS[0].hex);
-  const [hitWaypoints, setHitWaypoints] = useState<boolean[]>([]);
   const [completed, setCompleted] = useState(false);
   const [isAnimatingDemo, setIsAnimatingDemo] = useState(false);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
@@ -108,6 +108,8 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
     letters.findIndex((l) => l.id === currentLetter.id)
   );
 
+  const trace = useGuidedTrace(currentLetter.tracePoints, currentLetter.traceDots, 13);
+  const { hitWaypoints, reset: resetTrace } = trace;
   const allTargets = [
     ...currentLetter.tracePoints,
     ...(currentLetter.traceDots || []),
@@ -122,14 +124,19 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
         ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
     }
-    setHitWaypoints(new Array(allTargets.length).fill(false));
+    resetTrace();
+    if (demoTimerRef.current !== null) {
+      window.clearInterval(demoTimerRef.current);
+      demoTimerRef.current = null;
+    }
+    setIsAnimatingDemo(false);
     setCompleted(false);
     completedRef.current = false;
     isDrawingRef.current = false;
     lastPointRef.current = null;
-  }, [allTargets.length]);
+  }, [resetTrace]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     clearSlate();
   }, [letterIdx, clearSlate]);
 
@@ -177,57 +184,34 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
     };
   }, []);
 
-  const checkWaypoints = (normX: number, normY: number) => {
+  const triggerCompletion = () => {
     if (completedRef.current) return;
-    setHitWaypoints((prev) => {
-      let changed = false;
-      const next = prev.map((alreadyHit, i) => {
-        if (alreadyHit) return true;
-        const pt = allTargets[i];
-        if (!pt) return false;
-        const dist = Math.hypot(normX - pt.x, normY - pt.y);
-        if (dist <= 13) {
-          changed = true;
-          return true;
-        }
-        return false;
-      });
-
-      if (changed) {
-        const hitCount = next.filter(Boolean).length;
-        const threshold = Math.max(1, Math.ceil(allTargets.length * 0.75));
-        if (!completedRef.current && hitCount >= threshold) {
-          completedRef.current = true;
-          setCompleted(true);
-          playSoundEffect('success', progress.soundEnabled);
-          speakArabicText(currentLetter.arabicName, {
-            enabled: progress.soundEnabled,
-            style: 'letter',
-            onEnd: () => {
-              speakFrenchBravo({ enabled: progress.soundEnabled });
-            },
-          });
-          awardStars(config.rewardStars, `Tracé réussi pour ${currentLetter.nameFr} !`);
-          markLetterMastered(currentLetter.id);
-          incrementGamesPlayed();
-          recordPedagogicalEvent({
-            type: 'exercise_completed',
-            activityId: config.activityId,
-            toolId: 'writing-slate',
-            mode: 'isolated-trace',
-            resourceId: currentLetter.id,
-            contentType: 'letter',
-            measurable: false,
-            dedupeKey: `cal_ex_${config.activityId}_${currentLetter.id}_${calNonceRef.current}`,
-          });
-        }
-      }
-      return changed ? next : prev;
+    completedRef.current = true;
+    setCompleted(true);
+    playSoundEffect('success', progress.soundEnabled);
+    speakArabicText(currentLetter.arabicName, {
+      enabled: progress.soundEnabled,
+      style: 'letter',
+      onEnd: () => {
+        speakFrenchBravo({ enabled: progress.soundEnabled });
+      },
     });
+    recordPedagogicalEvent({
+      type: 'exercise_completed',
+      activityId: config.activityId,
+      toolId: 'writing-slate',
+      mode: 'isolated-trace',
+      resourceId: currentLetter.id,
+      contentType: 'letter',
+      measurable: false,
+      dedupeKey: `${progressSessionId}:cal_ex_${config.activityId}_${currentLetter.id}_${calNonceRef.current}`,
+    }, config.schoolLevelId, { reward: { stars: config.rewardStars, reason: `Tracé réussi pour ${currentLetter.nameFr} !`, masteredLetterId: currentLetter.id, countGame: true } });
   };
+
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const coords = getCanvasCoordinates(e);
+    if (isAnimatingDemo || completedRef.current) return;
     if (!coords) return;
     isDrawingRef.current = true;
     lastPointRef.current = { x: coords.px, y: coords.py };
@@ -237,7 +221,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
     if (ctx) {
       drawStrokeOnContext(ctx, { mode: 'pen', color: inkHex, width: 20, points: [{ x: coords.px, y: coords.py }] });
     }
-    checkWaypoints(coords.normX, coords.normY);
+    trace.begin(coords.normX, coords.normY);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -254,12 +238,13 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
     }
 
     lastPointRef.current = { x: coords.px, y: coords.py };
-    checkWaypoints(coords.normX, coords.normY);
+    trace.move(coords.normX, coords.normY);
   };
 
-  const handlePointerUp = () => {
+  const finishPointer = (cancelled: boolean) => {
     isDrawingRef.current = false;
     lastPointRef.current = null;
+    if (trace.finish(cancelled)) triggerCompletion();
   };
 
   const playDemoStroke = () => {
@@ -309,6 +294,10 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
   const hitCount = hitWaypoints.filter(Boolean).length;
   const percentDone =
     allTargets.length > 0 ? Math.min(100, Math.round((hitCount / allTargets.length) * 100)) : 0;
+
+  useReportPedagogicalExercise({
+    resourceId: currentLetter.id, contentType: 'letter', interaction: 'isolated-trace', outcome: completed ? 'practiced' : undefined,
+  });
 
   if (isInstanceUnavailable) {
     const errorMessage =
@@ -479,7 +468,8 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
               height={600}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
-              onPointerEnd={handlePointerUp}
+              onPointerEnd={() => finishPointer(false)}
+              onPointerAbort={() => finishPointer(true)}
               className="absolute inset-0 h-full w-full cursor-crosshair"
             />
           </DrawingFrame>
@@ -530,7 +520,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
               >
                 <span className="inline-flex items-center gap-2">
                   <Star className="w-4 h-4 text-[#D97706] shrink-0" />
-                  <span>Pars du point doré et suis les repères jusqu’à 75%.</span>
+                  <span>Pars du point doré, suis le guide jusqu’au bout et ajoute les points indiqués.</span>
                 </span>
                 <Volume2 className="w-4 h-4 text-[#D97706] shrink-0" />
               </button>

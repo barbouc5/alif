@@ -1,3 +1,5 @@
+import { useReportPedagogicalExercise } from '../curriculum/ActivePedagogyContext';
+import { createPedagogicalSessionId } from '../curriculum/progressionService';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
@@ -120,7 +122,8 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
   const speechRecognitionLocale = activeLanguage.audio.speechRecognitionLocale;
-  const { progress, awardStars, markLetterMastered, recordPedagogicalEvent } = useProgress();
+  const { progress, recordPedagogicalEvent } = useProgress();
+  const [progressSessionId] = useState(createPedagogicalSessionId);
   const audioConfig = useAudioConfig();
 
   const instanceResolution = useMemo(
@@ -352,13 +355,17 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
     storeVoiceConsent(granted);
   };
 
+  const appliedAttemptRef = useRef<number | null>(null);
   const applyEvaluationResult = useCallback(
     (result: PronunciationEvaluationResult, targetLetter: ArabicLetter, attemptSeq: number) => {
       if (!mountedRef.current || attemptSeq !== attemptSeqRef.current) return;
+      if (appliedAttemptRef.current === attemptSeq) return;
+      appliedAttemptRef.current = attemptSeq;
       setEvaluation(result);
       setPhase('result');
 
       if (result.status === 'correct') {
+        const firstSuccessForLetter = !sessionSolvedIdsRef.current.has(targetLetter.id);
         playSoundEffect('success', progress.soundEnabled);
         speakFrenchAudio('enc_vocal_success', { enabled: progress.soundEnabled });
         setCorrectCount((prev) => prev + 1);
@@ -381,15 +388,17 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
           resourceId: targetLetter.id,
           contentType: 'letter',
           measurable: true,
-          dedupeKey: `voc_ex_${config.activityId}_${targetLetter.id}_${vocalRunIdRef.current}_${attemptSeq}`,
+          dedupeKey: `${progressSessionId}:voc_ex_${config.activityId}_${targetLetter.id}_${vocalRunIdRef.current}_${attemptSeq}`,
+        }, config.schoolLevelId, {
+          reward: firstSuccessForLetter
+            ? { stars: config.rewardStars, reason: `Prononciation réussie : ${targetLetter.nameFr}`, masteredLetterId: targetLetter.id }
+            : undefined,
         });
-        if (!sessionSolvedIdsRef.current.has(targetLetter.id)) {
+        if (firstSuccessForLetter) {
           sessionSolvedIdsRef.current.add(targetLetter.id);
           setSessionSolvedIds((prev) =>
             prev.includes(targetLetter.id) ? prev : [...prev, targetLetter.id]
           );
-          awardStars(config.rewardStars, `Prononciation réussie : ${targetLetter.nameFr}`);
-          markLetterMastered(targetLetter.id);
         }
       } else if (result.status === 'incorrect') {
         playSoundEffect('tryAgain', progress.soundEnabled);
@@ -414,10 +423,9 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
       }
     },
     [
-      awardStars,
       config.activityId,
       config.rewardStars,
-      markLetterMastered,
+      config.schoolLevelId,
       progress.soundEnabled,
       recordPedagogicalEvent,
     ]
@@ -1452,6 +1460,12 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
   const solvedInCurriculumCount = sessionSolvedIds.filter((id) =>
     letters.some((l) => l.id === id)
   ).length;
+
+  useReportPedagogicalExercise({
+    resourceId: activeLetter.id, contentType: 'letter',
+    outcome: evaluation?.status === 'uncertain' && evaluation.source === 'local'
+      ? 'not-evaluated' : evaluation?.status,
+  });
 
   if (isInstanceUnavailable) {
     const errorMessage =

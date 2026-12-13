@@ -1,3 +1,5 @@
+import { useReportPedagogicalExercise } from '../../curriculum/ActivePedagogyContext';
+import { createPedagogicalSessionId } from '../../curriculum/progressionService';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, HelpCircle, RotateCcw, Star, Volume2 } from 'lucide-react';
 import { useProgress } from '../../context/ProgressContext';
@@ -72,7 +74,7 @@ function createDeck(
   dynamicEntries?: readonly AlifWordEntry[]
 ): MemoryCard[] {
   const chosen = buildSessionWordDeck({
-    scope: config.activityId,
+    scope: `${config.schoolLevelId}:${config.activityId}`,
     count: config.pairsCount,
     manifest,
     mode,
@@ -106,7 +108,8 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
   activityId,
   onBack,
 }) => {
-  const { progress, awardStars, incrementGamesPlayed, recordPedagogicalEvent } = useProgress();
+  const { progress, recordPedagogicalEvent } = useProgress();
+  const [progressSessionId] = useState(createPedagogicalSessionId);
   const { activeCurriculum, activeLanguage, activeResources, mergedManifest } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
@@ -369,7 +372,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
           resourceId,
           contentType: 'word',
           measurable: true,
-          dedupeKey: `mem_ex_${config.activityId}_${memRunIdRef.current}_${first.pairId}`,
+          dedupeKey: `${progressSessionId}:mem_ex_${config.activityId}_${memRunIdRef.current}_${first.pairId}`,
         });
 
         if (nextMatched.length === totalPairs) {
@@ -378,8 +381,6 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
               ? config.fastRewardStars
               : config.standardRewardStars;
           setEarnedStars(stars);
-          awardStars(stars, `Mémo réussi en ${nextMoves} coups !`);
-          incrementGamesPlayed();
           recordPedagogicalEvent({
             type: 'session_completed',
             activityId: config.activityId,
@@ -388,8 +389,8 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
             score: totalPairs,
             total: totalPairs,
             measurable: true,
-            dedupeKey: `mem_sess_${config.activityId}_${memRunIdRef.current}`,
-          });
+            dedupeKey: `${progressSessionId}:mem_sess_${config.activityId}_${memRunIdRef.current}`,
+          }, config.schoolLevelId, { reward: { stars, reason: `Mémo réussi en ${nextMoves} coups !`, countGame: true } });
           timeoutRef.current = window.setTimeout(() => {
             if (sessionSeqRef.current !== scheduledSeq) return;
             playSoundEffect('fanfare', progress.soundEnabled);
@@ -424,6 +425,12 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
       : totalPairs <= 4
       ? 'grid-cols-2 md:grid-cols-4'
       : 'grid-cols-3 md:grid-cols-5';
+
+  const visibleCard = cards.find((card) => card.uid === flippedUids.at(-1));
+  useReportPedagogicalExercise({
+    resourceId: visibleCard && buildLexicalId(normalizeAudioText(visibleCard.entry.arabicWord)), contentType: 'word',
+    interaction: 'match', outcome: phase === 'ROUND_SUMMARY' ? 'correct' : undefined,
+  });
 
   if (isInstanceUnavailable) {
     const errorMessage =
