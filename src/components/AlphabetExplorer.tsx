@@ -1,3 +1,4 @@
+import { useSupervisorSpeech } from './ui/SupervisorContext';
 import { useReportPedagogicalExercise } from '../curriculum/ActivePedagogyContext';
 import { createPedagogicalSessionId } from '../curriculum/progressionService';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -45,7 +46,6 @@ import {
 import {
   preloadArabicSpeech,
   speakArabicText,
-  speakFrenchAudio,
   stopSpeech,
 } from '../utils/soundEngine';
 import { WordVisual } from './WordVisual';
@@ -66,6 +66,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
   onPlayChapter,
   onBack,
 }) => {
+  const { speakFrenchAudio } = useSupervisorSpeech();
   const [progressSessionId] = useState(createPedagogicalSessionId);
   const { progress, markLetterMastered, recordPedagogicalEvent } = useProgress();
   const {

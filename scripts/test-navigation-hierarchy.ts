@@ -180,7 +180,7 @@ test('Fusion sous le titre, plage unique masquée et commandes numériques prés
 
   const grouped = renderNumbers(original.difficulties.slice(0, 1));
   const order = ['<h1', 'aria-label="Activités de la catégorie mixte"', 'aria-label="Choisir un nombre',
-    'aria-label="Modes d&#x27;apprentissage des nombres"'];
+    'aria-label="Changer de mode. Mode actuel : Apprendre"'];
   let previous = -1;
   for (const token of order) {
     const index = grouped.indexOf(token);
@@ -196,8 +196,9 @@ test('Fusion sous le titre, plage unique masquée et commandes numériques prés
   assert.doesNotMatch(standalone, /aria-label="Activités de la catégorie/);
   assert.match(standalone, /aria-label="Niveau des nombres"/);
   for (const html of [grouped, standalone]) {
-    assert.equal((html.match(/aria-haspopup="dialog"/g) ?? []).length, 1);
+    assert.equal((html.match(/aria-haspopup="dialog"/g) ?? []).length, 2);
     assert.match(html, /aria-label="Choisir un nombre[^"]*" aria-haspopup="dialog"/);
+    assert.match(html, /aria-label="Changer de mode\. Mode actuel : Apprendre" aria-haspopup="dialog" aria-expanded="false"/);
     assert.doesNotMatch(html.slice(html.indexOf(order[3])), />0 à 10</);
   }
 });

@@ -20,6 +20,18 @@ import { playSoundEffect, stopSpeech } from '../../utils/soundEngine';
 import { OfflineAudioPackControl } from '../OfflineAudioPackControl';
 import { PWAInstallButton } from '../PWAInstallButton';
 import { SlidingPanel } from './SlidingPanel';
+import type { SupervisorPreference } from '../../context/supervisorPreferences';
+
+const supervisorOptions: readonly [SupervisorPreference, string][] = [
+  ['text', 'Messages textuels'],
+  ['audio', 'Messages audio'],
+  ['animated', 'Animation du lion'],
+  ['congratulations', 'Félicitations automatiques'],
+  ['encouragements', 'Encouragements automatiques'],
+  ['instructions', 'Consignes'],
+  ['assistance', 'Indices et assistance'],
+  ['compact', 'Toujours réduit'],
+];
 
 interface SettingsPanelProps {
   isOpen: boolean;
@@ -48,6 +60,8 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
     resetProgress,
     unsavedProgress,
     retryProgressSave,
+    supervisorPreferences,
+    setSupervisorPreference,
   } = useProgress();
   const { activeCurriculum, availableCurricula, applicationConfig } = useCurriculum();
   const [confirmReset, setConfirmReset] = useState(false);
@@ -79,6 +93,24 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
       widthClass="md:w-[440px]"
     >
       <div className="space-y-4">
+        <details className="rounded-xl border border-slate-200 px-3">
+          <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-bold">Superviseur Alif</summary>
+          <fieldset className="space-y-1 border-t border-slate-200 pb-2">
+            <legend className="sr-only">Préférences du superviseur</legend>
+            <label className="flex min-h-[44px] items-center justify-between gap-2 text-sm font-semibold">
+              Activer le superviseur
+              <input type="checkbox" className="size-5 accent-sky-700" checked={supervisorPreferences.enabled}
+                onChange={(event) => setSupervisorPreference('enabled', event.target.checked)} />
+            </label>
+            {supervisorPreferences.enabled && supervisorOptions.map(([key, label]) => (
+              <label key={key} className="flex min-h-[44px] items-center justify-between gap-2 text-sm">
+                {label}
+                <input type="checkbox" className="size-5 accent-sky-700" checked={supervisorPreferences[key]}
+                  onChange={(event) => setSupervisorPreference(key, event.target.checked)} />
+              </label>
+            ))}
+          </fieldset>
+        </details>
         {/* Progress quick overview */}
         <div className="grid grid-cols-3 gap-2">
           <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-xl p-3">

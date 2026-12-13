@@ -10,6 +10,7 @@ import { practiceInstructions } from '../../curriculum/resources/instructions/fr
 import { playAudioFileUrl } from '../../utils/soundEngine';
 import { PracticeActivity, PracticeText, practiceButton, usePracticeSession } from '../ui/PracticeActivity';
 import { SlateCanvas } from '../ui/SlateCanvas';
+import { PedagogicalFeedback } from '../ui/SupervisorContext';
 
 const instructions: Partial<Record<ResolvedPracticeConfig['exerciseType'], string>> = practiceInstructions.writing;
 
@@ -23,7 +24,7 @@ export function WritingSlateGame(props: { activityId: string; initialDifficultyI
 
 function WritingSession({ config, difficulty }: { config: ResolvedPracticeConfig; difficulty: PracticeDifficulty }) {
   const session = usePracticeSession('writing-slate', config, difficulty);
-  return !session.item ? <p role="status" className="p-4">Séance terminée.</p> : (
+  return !session.item ? <p role="status" className="p-4"><PedagogicalFeedback kind="result" text="Séance terminée." essential /></p> : (
     <WritingExercise key={session.item.id} item={session.item} config={config} difficulty={difficulty}
       index={session.index} total={session.total} next={session.next} complete={() => session.complete(false, true)} />
   );
@@ -92,7 +93,7 @@ function WritingExercise({ item, config, difficulty, index, total, next, complet
             </button>}
             {compared ? (
               <div className="flex flex-wrap items-center justify-center gap-1.5">
-                <p role="status" className="text-xs">Compare avec le modèle.</p>
+                <p role="status" className="text-xs"><PedagogicalFeedback kind="assistance" text="Compare avec le modèle." essential /></p>
                 <button type="button" className={practiceButton} onClick={next}>{index + 1 < total ? 'Suivant' : 'Terminer'}</button>
               </div>
             ) : (

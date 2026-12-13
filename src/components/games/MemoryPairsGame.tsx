@@ -1,3 +1,4 @@
+import { PedagogicalFeedback, useSupervisorSpeech } from '../ui/SupervisorContext';
 import { useReportPedagogicalExercise } from '../../curriculum/ActivePedagogyContext';
 import { createPedagogicalSessionId } from '../../curriculum/progressionService';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -26,7 +27,6 @@ import {
 } from '../../utils/pedagogicalContentService';
 import {
   playSoundEffect,
-  speakFrenchAudio,
   stopSpeech,
 } from '../../utils/soundEngine';
 import { StoryIllustration } from '../StoryIllustration';
@@ -108,6 +108,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
   activityId,
   onBack,
 }) => {
+  const { speakFrenchAudio } = useSupervisorSpeech();
   const { progress, recordPedagogicalEvent } = useProgress();
   const [progressSessionId] = useState(createPedagogicalSessionId);
   const { activeCurriculum, activeLanguage, activeResources, mergedManifest } = useCurriculum();
@@ -495,7 +496,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
             <div>
               <p className="text-xs font-bold text-[#059669] mb-1">Mémo terminé</p>
               <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A]">
-                Quelle mémoire incroyable !
+                <PedagogicalFeedback kind="success" text="Quelle mémoire incroyable !" />
               </h2>
               <p className="text-sm text-[#475569] mt-1">
                 {totalPairs} paires retrouvées en {moves} essais.

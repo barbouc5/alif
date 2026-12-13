@@ -1,6 +1,5 @@
 import React, { useContext } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { PedagogicalCompanion } from './PedagogicalCompanion';
 import { PedagogicalSubnav, PedagogicalSubnavContext } from './PedagogicalSubnav';
 
 interface ActivityStageProps {
@@ -40,7 +39,6 @@ export const ActivityStage: React.FC<ActivityStageProps> = ({
     <section
       className={`h-full w-full ${maxWidthClass} mx-auto px-2.5 sm:px-5 py-2 sm:py-3 flex flex-col min-h-0`}
     >
-      <PedagogicalCompanion renderHeading={(launcher) => (
         <div className={subnav ? 'shrink-0 pb-1' : 'shrink-0 flex flex-wrap items-center justify-between gap-2 pb-2'}>
           <div className="flex items-center gap-2 min-w-0">
             {onBack && (
@@ -64,7 +62,6 @@ export const ActivityStage: React.FC<ActivityStageProps> = ({
                 </p>
               )}
             </div>
-            {launcher}
           </div>
 
           {subnav ? (
@@ -74,8 +71,6 @@ export const ActivityStage: React.FC<ActivityStageProps> = ({
             </div>
           ) : actionButtons}
         </div>
-      )} />
-
       <div className="flex-1 min-h-0 min-w-0 flex flex-col overflow-y-auto overscroll-y-contain">{children}</div>
       {footer && <ActivityFooter>{footer}</ActivityFooter>}
     </section>

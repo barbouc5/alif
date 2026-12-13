@@ -14,6 +14,7 @@ import { startVocalCapture } from '../utils/vocalCapture';
 import { evaluateVocalPractice, getVocalPracticeAccess, type VocalPracticeOutcome } from '../utils/vocalPractice';
 import { readStoredVoiceConsent, storeVoiceConsent, VOICE_CONSENT_STORAGE_KEY } from '../utils/vocalPronunciation';
 import { PracticeActivity, PracticeText, practiceButton, usePracticeSession } from './ui/PracticeActivity';
+import { PedagogicalFeedback } from './ui/SupervisorContext';
 
 function feedback(outcome: VocalPracticeOutcome): string {
   switch (outcome.reason) {
@@ -43,7 +44,7 @@ export function PronunciationStudio(props: { activityId: string; initialDifficul
 
 function VocalSession({ config, difficulty }: { config: ResolvedPracticeConfig; difficulty: PracticeDifficulty }) {
   const session = usePracticeSession('pronunciation-studio', config, difficulty);
-  return !session.item ? <p role="status" className="p-4">Séance terminée.</p> : (
+  return !session.item ? <p role="status" className="p-4"><PedagogicalFeedback kind="result" text="Séance terminée." essential /></p> : (
     <VocalExercise key={session.item.id} item={session.item} difficulty={difficulty} session={session} />
   );
 }
@@ -72,6 +73,7 @@ function VocalExercise({ item, difficulty, session }: {
   const duration = getVocalRecordingDuration(contentType, item.baseLetterCount ?? 1, difficulty.maxRecordingMs);
   useReportPedagogicalExercise({
     difficultyId: difficulty.id, resourceId: item.id, contentType, instructionFr, outcome: outcome?.status,
+    microphoneActive: phase === 'recording',
   });
 
   const busy = phase !== 'idle';
@@ -196,7 +198,12 @@ function VocalExercise({ item, difficulty, session }: {
       {busy && <p role="status">{
         phase === 'opening' ? 'Ouverture du micro…' : phase === 'recording' ? 'Enregistrement en cours…' : 'Évaluation en cours…'
       }</p>}
-      {outcome && <p role="status" className="rounded-xl bg-sky-50 p-3">{feedback(outcome)}</p>}
+      {outcome && <p role="status" className="rounded-xl bg-sky-50 p-3">{
+        outcome.status === 'technical' ? feedback(outcome) :
+          <PedagogicalFeedback kind={outcome.status === 'correct' ? 'success' :
+            outcome.status === 'incorrect' || outcome.status === 'uncertain' ? 'encouragement' : 'result'}
+            text={feedback(outcome)} essential />
+      }</p>}
       {live && outcome?.status === 'technical' && outcome.reason !== 'microphone' && (
         <button type="button" className={practiceButton} onClick={() => setAudioMode('mp3')}>S’entraîner en mode Local</button>
       )}

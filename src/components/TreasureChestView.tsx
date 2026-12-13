@@ -1,3 +1,4 @@
+import { PedagogicalFeedback, useSupervisorSpeech } from './ui/SupervisorContext';
 import { useReportPedagogicalExercise } from '../curriculum/ActivePedagogyContext';
 import { createPedagogicalSessionId } from '../curriculum/progressionService';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -30,7 +31,6 @@ import { useAudioConfig } from '../utils/audioModeConfig';
 import { playPedagogicalWord } from '../utils/pedagogicalContentService';
 import {
   playSoundEffect,
-  speakFrenchBravo,
   stopSpeech,
 } from '../utils/soundEngine';
 import {
@@ -80,6 +80,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
   initialDifficultyId,
   onBack,
 }) => {
+  const { speakFrenchBravo } = useSupervisorSpeech();
   const {
     activeCurriculum,
     activeLanguage,
@@ -831,7 +832,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
                 <span>Tous les trésors sont ouverts !</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A]">
-                Bravo ! +{round.score} étoiles
+                <PedagogicalFeedback kind="success" text={`Bravo ! +${round.score} étoiles`} />
               </h2>
               <p className="text-xs sm:text-sm text-[#475569]">
                 Tu as associé les {round.totalCount} mots arabes avec leurs illustrations.
@@ -955,7 +956,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
                           <ClosedChestBadge />
                           {isWrong && (
                             <span className="text-[10px] font-bold text-[#DC2626]">
-                              Essaie encore
+                              <PedagogicalFeedback kind="encouragement" text="Essaie encore" essential eventKey={slot.id} />
                             </span>
                           )}
                         </>

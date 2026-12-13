@@ -1,3 +1,4 @@
+import { PedagogicalFeedback, useSupervisorSpeech } from './ui/SupervisorContext';
 import { useReportPedagogicalExercise } from '../curriculum/ActivePedagogyContext';
 import { createPedagogicalSessionId } from '../curriculum/progressionService';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -47,8 +48,6 @@ import {
   playSoundEffect,
   preloadArabicSpeech,
   speakArabicText,
-  speakFrenchAudio,
-  speakFrenchRetry,
   stopSpeech,
 } from '../utils/soundEngine';
 import {
@@ -118,6 +117,7 @@ export const TestVocalView: React.FC<TestVocalViewProps> = (props) => {
 };
 
 const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack }) => {
+  const { speakFrenchAudio, speakFrenchRetry } = useSupervisorSpeech();
   const { activeCurriculum, activeLanguage, activeResources } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
@@ -1464,6 +1464,7 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
   useReportPedagogicalExercise({
     resourceId: activeLetter.id, contentType: 'letter',
     instructionAudioBlocked: phase === 'listening' || phase === 'analyzing',
+    microphoneActive: phase === 'listening' && Boolean(streamRef.current?.active),
     outcome: evaluation?.status === 'uncertain' && evaluation.source === 'local'
       ? 'not-evaluated' : evaluation?.status,
   });
@@ -1822,11 +1823,12 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
                       : 'text-[#92400E]'
                   }`}
                 >
-                  {evaluation.status === 'correct'
-                    ? `Bravo ! « ${activeLetter.nameFr} » (+1 point)`
-                    : evaluation.status === 'incorrect'
-                    ? `Essaie encore ! Ce n’était pas « ${activeLetter.nameFr} »`
-                    : 'On recommence ? (aucune erreur comptée)'}
+                  <PedagogicalFeedback kind={evaluation.status === 'correct' ? 'success' : 'encouragement'} essential
+                    text={evaluation.status === 'correct'
+                      ? `Bravo ! « ${activeLetter.nameFr} » (+1 point)`
+                      : evaluation.status === 'incorrect'
+                      ? `Essaie encore ! Ce n’était pas « ${activeLetter.nameFr} »`
+                      : 'On recommence ? (aucune erreur comptée)'} />
                 </h3>
                 {(evaluation.heardSummary || evaluation.tipFr) && (
                   <p className="text-xs text-[#475569] truncate">

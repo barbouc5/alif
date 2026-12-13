@@ -1,3 +1,4 @@
+import { PedagogicalFeedback, useSupervisorSpeech } from '../ui/SupervisorContext';
 import { useReportPedagogicalExercise } from '../../curriculum/ActivePedagogyContext';
 import { createPedagogicalSessionId } from '../../curriculum/progressionService';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -37,8 +38,6 @@ import {
 import {
   playSoundEffect,
   speakArabicText,
-  speakFrenchAudio,
-  speakFrenchRetry,
   stopSpeech,
 } from '../../utils/soundEngine';
 import { StoryIllustration } from '../StoryIllustration';
@@ -512,6 +511,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   initialChapter = 1,
   onBack,
 }) => {
+  const { speakFrenchAudio, speakFrenchRetry } = useSupervisorSpeech();
   const {
     progress,
     markLetterMastered,
@@ -1093,7 +1093,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
             <div>
               <p className="text-xs font-bold text-[#059669] mb-1">{chapterLabel}</p>
               <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A]">
-                Bravo jeune explorateur !
+                <PedagogicalFeedback kind="success" text="Bravo jeune explorateur !" />
               </h2>
             </div>
 
@@ -1252,14 +1252,13 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                 {roundStatus === 'correct' ? (
                   <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] text-xs sm:text-sm font-bold">
                     <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0" />
-                    <span>
-                      Bravo ! C’est {currentQuestion.target.nameFr} ({currentQuestion.target.letter}).
-                    </span>
+                    <PedagogicalFeedback kind="success" essential
+                      text={`Bravo ! C’est ${currentQuestion.target.nameFr} (${currentQuestion.target.letter}).`} />
                   </div>
                 ) : roundStatus === 'wrong' ? (
                   <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-xs sm:text-sm font-medium">
                     <XCircle className="w-5 h-5 text-[#DC2626] shrink-0" />
-                    <span className="truncate">{currentQuestion.target.tipFr}</span>
+                    <PedagogicalFeedback kind="encouragement" text={currentQuestion.target.tipFr} essential />
                   </div>
                 ) : (
                   <button

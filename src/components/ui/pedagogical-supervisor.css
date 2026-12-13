@@ -1,0 +1,47 @@
+.alif-supervisor[data-state="hidden"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.alif-supervisor[data-state="compact"] .alif-supervisor-lion {
+  scale: .88;
+}
+.alif-supervisor[data-state="listening"] {
+  background: #e0f2fe;
+}
+.alif-supervisor-voice {
+  display: none;
+}
+.alif-supervisor[data-state="speaking"][data-animated="true"] .alif-supervisor-voice {
+  position: absolute;
+  bottom: 1px;
+  left: 3px;
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  height: 9px;
+  pointer-events: none;
+}
+.alif-supervisor-voice i {
+  width: 2px;
+  height: 8px;
+  border-radius: 2px;
+  background: #0369a1;
+  animation: alif-voice 570ms ease-in-out infinite alternate;
+}
+.alif-supervisor-voice i:nth-child(2) { animation-delay: 130ms; }
+.alif-supervisor-voice i:nth-child(3) { animation-delay: 260ms; }
+.alif-supervisor[data-animated="true"]:is([data-state="speaking"], [data-state="success"], [data-state="encouragement"], [data-state="assistance"]) .alif-supervisor-lion {
+  animation: alif-expression 360ms ease-out both;
+}
+@keyframes alif-expression {
+  from, to { transform: none; }
+  40% { transform: translateY(-3px) rotate(5deg); }
+}
+@keyframes alif-voice {
+  from { transform: scaleY(.3); }
+  to { transform: scaleY(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alif-supervisor .alif-supervisor-lion,
+  .alif-supervisor-voice i { animation: none !important; }
+}

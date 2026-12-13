@@ -115,7 +115,7 @@ try {
     await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[points[0]]});
     for(const pt of points.slice(1)) await send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[pt]});
   }
-  const win=()=>js('document.querySelector("main").innerText.includes("étoiles gagnées")');
+  const win=()=>js('document.querySelector("[data-supervisor-feedback]")?.innerText.includes("étoiles gagnées") ?? false');
   const guide = JSON.parse(readFileSync('src/curriculum/resources/ar/alphabet.json')).letters;
   const points = letter => letter.tracePoints.map(({x,y})=>[x,y]);
   const end = () => send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
@@ -220,7 +220,7 @@ try {
     return gap?.previousElementSibling ? (gap.nextElementSibling ? 'médiane' : 'finale') : null;
   })()`);
   await until(gapPosition,'position contextuelle du Bâ');
-  const contextWon=()=>js('document.querySelector("main").innerText.includes("Bravo !")');
+  const contextWon=()=>js('document.querySelector("[data-supervisor-feedback]")?.innerText.includes("Bravo !") ?? false');
   const contextPoints=await js(`Array.from(document.querySelectorAll('main svg polyline')).map(x=>x.getAttribute('points')).find(x=>x?.split(' ').length>=3)?.split(' ').map(p=>p.split(',').map(Number))`);
   assert.ok(contextPoints?.length>=3);
   const firstPosition=await gapPosition();

@@ -1,3 +1,4 @@
+import { PedagogicalFeedback, useSupervisorSpeech } from '../ui/SupervisorContext';
 import { useReportPedagogicalExercise } from '../../curriculum/ActivePedagogyContext';
 import { createPedagogicalSessionId } from '../../curriculum/progressionService';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -23,8 +24,6 @@ import type { ActivityInstanceId } from '../../curriculum/types';
 import {
   playSoundEffect,
   speakArabicText,
-  speakFrenchAudio,
-  speakFrenchBravo,
   stopSpeech,
 } from '../../utils/soundEngine';
 import { DrawingSurface } from '../ui/DrawingSurface';
@@ -53,6 +52,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
   initialLetterId,
   onBack,
 }) => {
+  const { speakFrenchAudio, speakFrenchBravo } = useSupervisorSpeech();
   const {
     progress,
     recordPedagogicalEvent,
@@ -479,7 +479,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
           <div className="p-3 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] space-y-2.5">
             <div className="flex items-center gap-2 text-[#065F46] font-bold text-xs sm:text-sm">
               <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0" />
-              <span>Bravo ! +{config.rewardStars} étoiles gagnées.</span>
+              <PedagogicalFeedback kind="success" text={`Bravo ! +${config.rewardStars} étoiles gagnées.`} />
             </div>
             <div className="flex flex-wrap gap-2">
               <button

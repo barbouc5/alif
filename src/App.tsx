@@ -11,7 +11,6 @@ import {
   VolumeX,
   Wifi,
   WifiOff,
-  X,
 } from 'lucide-react';
 import { ProgressProvider, StorageAdapter, useProgress } from './context/ProgressContext';
 import { CurriculumProvider, useCurriculum } from './curriculum/CurriculumContext';
@@ -47,6 +46,8 @@ import { useAudioConfig } from './utils/audioModeConfig';
 import { useEnrichmentStatus } from './utils/dynamicEnrichmentService';
 import { playSoundEffect, stopSpeech, warmAudioManifest } from './utils/soundEngine';
 import { requestAppExit } from './utils/appExit';
+import { PedagogicalSupervisorProvider } from './components/ui/PedagogicalSupervisor';
+import { SupervisorSource, useSupervisor } from './components/ui/SupervisorContext';
 
 const AppShell: React.FC = () => {
   const {
@@ -58,10 +59,9 @@ const AppShell: React.FC = () => {
     activePathContext,
     setActivePathContext,
     completePathStep,
-    rewardToast,
     toggleSound,
-    dismissToast,
   } = useProgress();
+  const supervisor = useSupervisor();
   const { activeCurriculum, getActivityToolBinding } = useCurriculum();
   const audioConfig = useAudioConfig();
   const enrichmentStatus = useEnrichmentStatus();
@@ -265,7 +265,7 @@ const AppShell: React.FC = () => {
     <div className="h-[100dvh] flex flex-col bg-[#F7F9FC] text-[#0F172A] overflow-hidden">
       {/* Compact Utility-Only Top Bar (no duplicated pedagogical menu on any viewport) */}
       <header className="shrink-0 bg-white border-b border-[#E2E8F0]">
-        <div className="max-w-6xl mx-auto px-2 sm:px-3.5 h-[48px] md:h-[52px] flex items-center justify-between gap-2">
+        <div className="max-w-6xl mx-auto px-1 sm:px-3.5 h-[48px] md:h-[52px] flex items-center justify-between gap-1">
           {/* Brand Graphic Logo -> Home */}
           <button
             type="button"
@@ -280,6 +280,9 @@ const AppShell: React.FC = () => {
               className="w-8 h-8 rounded-lg shadow-xs object-cover shrink-0"
             />
           </button>
+          {supervisor?.preferences.enabled && (
+            <div ref={supervisor.setAnchor} className={`h-11 w-11 shrink-0 ${isHomeView ? 'mr-auto' : 'order-last'}`} />
+          )}
 
           {/* Pinned Utility Actions (Stars, Sound, Mode & Online Status, Réglages, Quitter) */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -345,7 +348,7 @@ const AppShell: React.FC = () => {
               ) : (
                 <HardDrive className="w-3.5 h-3.5 shrink-0 text-[#475569]" />
               )}
-              <span>{isOnlinePref ? 'En ligne' : 'Local'}</span>
+              <span className={supervisor?.preferences.enabled ? 'max-[389px]:sr-only' : undefined}>{isOnlinePref ? 'En ligne' : 'Local'}</span>
               {isOnlinePref && (
                 <span className="hidden md:inline-flex items-center gap-1 text-[10px] font-semibold opacity-85 border-l border-current/20 pl-1.5">
                   <span
@@ -388,36 +391,10 @@ const AppShell: React.FC = () => {
           </div>
         </div>
         <OfflineIndicator />
+        {supervisor?.preferences.enabled && supervisor.preferences.text && (
+          <div ref={supervisor.setStatusAnchor} className="mx-auto h-[40px] max-w-6xl overflow-hidden sm:h-[42px]" />
+        )}
       </header>
-
-      {/* Reward Notification Toast */}
-      {rewardToast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-[68px] left-3 right-3 sm:left-auto sm:right-5 z-50 sm:max-w-sm bg-white border border-[#FDE68A] shadow-lg rounded-2xl p-3 flex items-center gap-3"
-        >
-          <div className="w-9 h-9 rounded-xl bg-[#FFFBEB] flex items-center justify-center shrink-0">
-            <Star className="w-5 h-5 fill-[#F59E0B] text-[#D97706]" />
-          </div>
-          <div className="flex-1 min-w-0 text-sm">
-            <p className="font-bold text-[#0F172A] truncate">{rewardToast.message}</p>
-            {rewardToast.starsDelta && (
-              <p className="text-xs font-semibold text-[#D97706] tabular-nums">
-                +{rewardToast.starsDelta} étoiles
-              </p>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={dismissToast}
-            aria-label="Fermer la notification"
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#64748B] hover:bg-[#F1F5F9]"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
 
       {/* Thematic Learning Path Step Banner (only visible when launched from a path) */}
       {resolvedActivePathStep && activePathContext && (
@@ -486,6 +463,7 @@ const AppShell: React.FC = () => {
       {/* Main Content Stage (flex-1 min-h-0 maximizes child activity viewport; keyed on active school level for clean unmount/remount on level switch) */}
       <main key={`${schoolLevelId}:${resetId ?? 'initial'}`} className="flex-1 min-h-0 flex flex-col overflow-hidden">
         <ActivePedagogyProvider key={activityLaunch} curriculum={activeCurriculum} activityId={activeActivityId} path={activePathContext}>
+          <SupervisorSource page={isHomeView ? `home:${schoolLevelId}:${resetId ?? ''}` : `${section}:${activityLaunch}:${resetId ?? ''}`} />
         <PedagogicalSubnavContext.Provider value={activitySubnav}>
           {activeGame === 'letter-hunt' ? (
             <LetterHuntGame
@@ -649,7 +627,9 @@ const ProgressConnectedCurriculumProvider: React.FC<{
   const { schoolLevelId } = useProgress();
   return (
     <CurriculumProvider manager={manager} levelId={schoolLevelId}>
-      <React.Fragment key={schoolLevelId}>{children}</React.Fragment>
+      <PedagogicalSupervisorProvider>
+        <React.Fragment key={schoolLevelId}>{children}</React.Fragment>
+      </PedagogicalSupervisorProvider>
     </CurriculumProvider>
   );
 };

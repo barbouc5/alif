@@ -31,6 +31,7 @@ import {
   applySetNumbersLevel,
   applySetSchoolLevel,
   applyToggleSound,
+  applySupervisorPreference,
   applyUnlockSticker,
   createResetStoredProgressV2,
   getBrowserStorageAdapter,
@@ -41,6 +42,7 @@ import {
   PROGRESS_STORAGE_KEY_V2,
 } from './progressStorage';
 import { createProgressSession, PROGRESS_LOCK } from './progressSession';
+import { readSupervisorPreferences, type SupervisorPreference, type SupervisorPreferences } from './supervisorPreferences';
 
 export type {
   LevelProgress,
@@ -86,6 +88,8 @@ export interface ProgressContextValue {
   setActiveCompanion: (stickerId: string) => void;
   incrementGamesPlayed: () => void;
   toggleSound: () => void;
+  supervisorPreferences: SupervisorPreferences;
+  setSupervisorPreference: (key: SupervisorPreference, value: boolean) => void;
   setNumbersLevel: (level: NumbersDifficultyId, targetLevelId?: SchoolLevelId) => void;
   setSchoolLevelId: (levelId: SchoolLevelId) => boolean;
   recordPedagogicalEvent: (
@@ -170,6 +174,8 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
     () => projectPlayerProgress(storedProgress, activeSchoolLevelId),
     [storedProgress, activeSchoolLevelId]
   );
+  const supervisorPreferences = useMemo(() => readSupervisorPreferences(storedProgress.supervisor),
+    [storedProgress.supervisor]);
 
   useEffect(() => {
     void session.flush();
@@ -351,7 +357,7 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
 
   const resetProgress = () => {
     const cleanV2 = { ...createResetStoredProgressV2(), resetId: createPedagogicalSessionId() };
-    session.update({ reset: true, update: () => cleanV2 });
+    session.update({ reset: true, update: (current) => ({ ...cleanV2, supervisor: current.supervisor }) });
     setRewardToast(null);
   };
 
@@ -380,6 +386,8 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
         setActiveCompanion,
         incrementGamesPlayed,
         toggleSound,
+        supervisorPreferences,
+        setSupervisorPreference: (key, value) => mutateStored((current) => applySupervisorPreference(current, key, value)),
         setNumbersLevel,
         setSchoolLevelId,
         recordPedagogicalEvent,

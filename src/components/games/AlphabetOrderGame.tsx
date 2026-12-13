@@ -1,3 +1,4 @@
+import { PedagogicalFeedback, useSupervisorSpeech } from '../ui/SupervisorContext';
 import { useReportPedagogicalExercise } from '../../curriculum/ActivePedagogyContext';
 import { createPedagogicalSessionId } from '../../curriculum/progressionService';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -25,7 +26,6 @@ import type { ActivityInstanceId } from '../../curriculum/types';
 import {
   playSoundEffect,
   speakArabicText,
-  speakFrenchAudio,
   stopSpeech,
 } from '../../utils/soundEngine';
 import { ActivityStage } from '../ui/ActivityStage';
@@ -58,6 +58,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
   initialDifficultyId,
   onBack,
 }) => {
+  const { speakFrenchAudio } = useSupervisorSpeech();
   const { progress, recordPedagogicalEvent } = useProgress();
   const [progressSessionId] = useState(createPedagogicalSessionId);
   const { activeCurriculum, activeLanguage, activeResources } = useCurriculum();
@@ -429,7 +430,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
             <div className="flex items-center gap-2 min-w-0">
               <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0" />
               <span className="text-xs sm:text-sm font-bold text-[#065F46] truncate">
-                Bravo ! Alphabet rangé en {moves} échanges !
+                <PedagogicalFeedback kind="success" text={`Bravo ! Alphabet rangé en ${moves} échanges !`} />
               </span>
             </div>
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#A7F3D0] text-xs font-bold text-[#D97706] tabular-nums shrink-0">

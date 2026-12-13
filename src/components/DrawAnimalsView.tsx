@@ -1,3 +1,4 @@
+import { PedagogicalFeedback, useSupervisorSpeech } from './ui/SupervisorContext';
 import { useReportPedagogicalExercise } from '../curriculum/ActivePedagogyContext';
 import { createPedagogicalSessionId } from '../curriculum/progressionService';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -49,7 +50,6 @@ import {
 import {
   playSoundEffect,
   speakArabicText,
-  speakFrenchAudio,
   stopSpeech,
 } from '../utils/soundEngine';
 import { WordVisual } from './WordVisual';
@@ -92,6 +92,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
   activityId,
   onBack,
 }) => {
+  const { speakFrenchAudio } = useSupervisorSpeech();
   const {
     progress,
     recordPedagogicalEvent,
@@ -797,7 +798,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
           {finishedRewarded ? (
             <span role="status" className="inline-flex min-h-[44px] items-center gap-1 rounded-xl bg-[#ECFDF5] px-2.5 text-xs font-bold text-[#065F46]">
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              Bravo ! +{config.rewardStars} étoiles.
+              <PedagogicalFeedback kind="success" text={`Bravo ! +${config.rewardStars} étoiles.`} />
             </span>
           ) : (
             <button

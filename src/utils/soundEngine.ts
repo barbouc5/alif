@@ -49,6 +49,7 @@ let activeExtraManifestRefs: readonly string[] = [];
 let activeExtraManifestLoadPromise: Promise<AudioManifest> | null = null;
 let activeSpeechAudio: HTMLAudioElement | null = null;
 let activePlaybackToken = 0;
+let lessonPlaybackToken: number | null = null;
 let finishCancellableAssetPlayback: (() => void) | undefined;
 
 function getAudioContext(): AudioContext | null {
@@ -302,6 +303,7 @@ export function warmAudioManifest(): void {
  */
 export function stopSpeech(): void {
   activePlaybackToken += 1;
+  lessonPlaybackToken = null;
   finishCancellableAssetPlayback?.();
   if (activeSpeechAudio) {
     try {
@@ -350,6 +352,7 @@ function startAssetPlayback(
     const finish = () => {
       if (settled) return;
       settled = true;
+      if (lessonPlaybackToken === token) lessonPlaybackToken = null;
       signal?.removeEventListener('abort', abort);
       if (finishCancellableAssetPlayback === finish) finishCancellableAssetPlayback = undefined;
       if (token === activePlaybackToken) {
@@ -372,10 +375,9 @@ function startAssetPlayback(
     };
 
     audio.onended = () => {
-      if (token === activePlaybackToken) {
-        options.onEnd?.();
-      }
+      const ended = token === activePlaybackToken;
       finish();
+      if (ended) options.onEnd?.();
     };
 
     audio.onerror = () => {
@@ -449,6 +451,7 @@ export function playAudioFileUrl(relativePath: string, options: AudioPlayOptions
   }
   stopSpeech();
   const token = activePlaybackToken;
+  lessonPlaybackToken = token;
   return startAssetPlayback(relativePath, relativePath, options, token, options.signal);
 }
 
@@ -467,6 +470,7 @@ export function playAudioMediaUrl(
   }
   stopSpeech();
   const token = activePlaybackToken;
+  lessonPlaybackToken = token;
   const audio = getReusableSpeechAudio();
   const startedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
   let startReported = false;
@@ -483,6 +487,7 @@ export function playAudioMediaUrl(
     const finish = () => {
       if (settled) return;
       settled = true;
+      if (lessonPlaybackToken === token) lessonPlaybackToken = null;
       if (finishCancellableAssetPlayback === finish) finishCancellableAssetPlayback = undefined;
       if (token === activePlaybackToken) {
         audio.onended = null;
@@ -495,10 +500,9 @@ export function playAudioMediaUrl(
 
     audio.onplaying = () => reportStart();
     audio.onended = () => {
-      if (token === activePlaybackToken) {
-        options.onEnd?.();
-      }
+      const ended = token === activePlaybackToken;
       finish();
+      if (ended) options.onEnd?.();
     };
     audio.onerror = () => {
       if (token === activePlaybackToken) {
@@ -556,7 +560,10 @@ export function playAudioMediaUrl(
   });
 }
 
-function playManifestEntry(key: string, options: AudioPlayOptions = {}): Promise<void> {
+function playManifestEntry(
+  key: string, options: AudioPlayOptions & { signal?: AbortSignal } = {}, supervisor = false,
+): Promise<void> {
+  if (options.signal?.aborted || (supervisor && lessonPlaybackToken !== null)) return Promise.resolve();
   if (options.enabled === false) {
     options.onEnd?.();
     return Promise.resolve();
@@ -564,13 +571,14 @@ function playManifestEntry(key: string, options: AudioPlayOptions = {}): Promise
 
   stopSpeech();
   const token = activePlaybackToken;
+  if (!supervisor) lessonPlaybackToken = token;
 
   // Fast synchronous path inside the user gesture stack (numbers work even before manifest loads;
   // all 275 entries resolve synchronously once manifestCache is warm).
   const warmCatalog = getLoadedAudioCatalog();
   const immediateResource = warmCatalog.resolve(key);
   if (immediateResource && immediateResource.path) {
-    return startAssetPlayback(immediateResource.path, key, options, token);
+    return startAssetPlayback(immediateResource.path, key, options, token, options.signal);
   }
 
   const hasPendingExtraManifests = activeExtraManifestRefs.some(
@@ -578,6 +586,7 @@ function playManifestEntry(key: string, options: AudioPlayOptions = {}): Promise
   );
 
   if (manifestCache && !hasPendingExtraManifests) {
+    if (lessonPlaybackToken === token) lessonPlaybackToken = null;
     emitAudioError(
       {
         code: 'ENTRY_MISSING',
@@ -596,7 +605,7 @@ function playManifestEntry(key: string, options: AudioPlayOptions = {}): Promise
 
   return waitCatalog
     .then((catalog) => {
-      if (token !== activePlaybackToken) return;
+      if (token !== activePlaybackToken || options.signal?.aborted) return;
       const resource = catalog.resolve(key);
       if (!resource || !resource.path) {
         emitAudioError(
@@ -609,7 +618,7 @@ function playManifestEntry(key: string, options: AudioPlayOptions = {}): Promise
         );
         return;
       }
-      return startAssetPlayback(resource.path, key, options, token);
+      return startAssetPlayback(resource.path, key, options, token, options.signal);
     })
     .catch((err) => {
       if (token !== activePlaybackToken) return;
@@ -622,6 +631,8 @@ function playManifestEntry(key: string, options: AudioPlayOptions = {}): Promise
         },
         options.onError
       );
+    }).finally(() => {
+      if (lessonPlaybackToken === token) lessonPlaybackToken = null;
     });
 }
 
@@ -734,12 +745,21 @@ export function speakFrenchAudio(keyId: FrenchAudioKey, options: FrenchSpeakOpti
 const BRAVO_KEYS: FrenchAudioKey[] = ['enc_bravo_1', 'enc_bravo_2', 'enc_bravo_3'];
 const RETRY_KEYS: FrenchAudioKey[] = ['retry_1', 'retry_2'];
 
+export function pickFrenchEncouragement(kind: 'bravo' | 'retry'): FrenchAudioKey {
+  const keys = kind === 'bravo' ? BRAVO_KEYS : RETRY_KEYS;
+  return keys[Math.floor(Math.random() * keys.length)];
+}
+
+export function playSupervisorFrench(key: FrenchAudioKey, options: AudioPlayOptions & { signal: AbortSignal }): Promise<void> {
+  return playManifestEntry(buildFrenchAudioKey(key), options, true);
+}
+
 export function speakFrenchBravo(options: FrenchSpeakOptions = {}): void {
-  const picked = BRAVO_KEYS[Math.floor(Math.random() * BRAVO_KEYS.length)];
+  const picked = pickFrenchEncouragement('bravo');
   speakFrenchAudio(picked, options);
 }
 
 export function speakFrenchRetry(options: FrenchSpeakOptions = {}): void {
-  const picked = RETRY_KEYS[Math.floor(Math.random() * RETRY_KEYS.length)];
+  const picked = pickFrenchEncouragement('retry');
   speakFrenchAudio(picked, options);
 }

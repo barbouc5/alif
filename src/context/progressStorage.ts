@@ -17,6 +17,7 @@ import {
   type PedagogicalEvent,
 } from '../curriculum/progressionService';
 import { SchoolLevelId } from '../curriculum/types';
+import { readSupervisorPreferences, type SupervisorPreference, type SupervisorPreferences } from './supervisorPreferences';
 
 export const PROGRESS_STORAGE_KEY_V1 = 'alif_compagnie_progress_v1';
 export const PROGRESS_STORAGE_KEY_V2 = 'alif_compagnie_progress_v2';
@@ -78,6 +79,7 @@ export interface StoredProgressV2 {
   activeCompanionId: string;
   gamesPlayed: number;
   soundEnabled: boolean;
+  supervisor?: Partial<SupervisorPreferences>;
   byLevel: Partial<Record<SchoolLevelId, LevelProgress>>;
   /**
    * Preserves unexpected historical properties found in v1 during non-destructive migration.
@@ -427,6 +429,7 @@ export function validateStoredProgressV2(raw: unknown): StoredProgressV2Validati
     activeCompanionId: raw.activeCompanionId.trim(),
     gamesPlayed: Math.floor(raw.gamesPlayed),
     soundEnabled: raw.soundEnabled,
+    ...(raw.supervisor !== undefined ? { supervisor: readSupervisorPreferences(raw.supervisor) } : {}),
     byLevel: validatedByLevel,
     ...(legacyExtraFields ? { legacyExtraFields } : {}),
     ...(typeof raw.resetId === 'string' ? { resetId: raw.resetId } : {}),
@@ -1035,6 +1038,14 @@ export function applyToggleSound(stored: StoredProgressV2): StoredProgressV2 {
     ...stored,
     soundEnabled: !stored.soundEnabled,
   };
+}
+
+export function applySupervisorPreference(
+  stored: StoredProgressV2, key: SupervisorPreference, value: boolean,
+): StoredProgressV2 {
+  const preferences = readSupervisorPreferences(stored.supervisor);
+  if (preferences[key] === value) return stored;
+  return { ...stored, supervisor: { ...preferences, [key]: value } };
 }
 
 /**

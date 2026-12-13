@@ -41,6 +41,7 @@ export interface ActivePedagogicalExercise {
   readonly interaction?: string;
   readonly instructionFr?: string;
   readonly instructionAudioBlocked?: boolean;
+  readonly microphoneActive?: boolean;
   readonly outcome?: 'correct' | 'incorrect' | 'practiced' | 'uncertain' | 'not-evaluated' | 'technical';
 }
 

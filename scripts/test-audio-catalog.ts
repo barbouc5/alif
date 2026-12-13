@@ -557,6 +557,29 @@ async function main(): Promise<void> {
       soundEngine.stopSpeech();
       await dynamic;
       assert(getOnEnded() === null, 'Interrupting dynamic playback must also settle the promise');
+
+      const model = soundEngine.playCatalogAudio('ar:number:20');
+      const callsBeforeFeedback = Number(playbackState.playCalls);
+      const feedbackSignal = new AbortController();
+      await soundEngine.playSupervisorFrench('enc_bravo_1', { signal: feedbackSignal.signal });
+      assert(Number(playbackState.playCalls) === callsBeforeFeedback, 'Automatic speech must not preempt the model');
+      getOnEnded()?.();
+      await model;
+      const fetchBeforeFeedback = globalThis.fetch;
+      try {
+        globalThis.fetch = async () => Response.json(manifest);
+        await soundEngine.loadAudioManifest();
+      } finally {
+        globalThis.fetch = fetchBeforeFeedback;
+      }
+      const feedbackAudio = soundEngine.playSupervisorFrench('enc_bravo_1', { signal: feedbackSignal.signal });
+      assert(getLastSrc().includes('enc_bravo_1'), 'The existing static feedback plays when the model is idle');
+      const nextModel = soundEngine.playCatalogAudio('ar:number:20');
+      await feedbackAudio;
+      feedbackSignal.abort();
+      assert(getOnEnded() !== null, 'Cancelling earlier feedback must leave the model playing');
+      getOnEnded()?.();
+      await nextModel;
     } finally {
       soundEngine.stopSpeech();
       (globalThis as { Audio?: unknown }).Audio = origAudio;

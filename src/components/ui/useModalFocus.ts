@@ -1,6 +1,16 @@
 import { useLayoutEffect, useRef } from 'react';
 
 const modalStack: HTMLElement[] = [];
+const modalListeners = new Set<() => void>();
+
+export function subscribeModalLayers(listener: () => void) {
+  modalListeners.add(listener);
+  return () => { modalListeners.delete(listener); };
+}
+
+export function hasExerciseDialog() {
+  return modalStack.some((modal) => modal.id !== 'alif-supervisor-panel');
+}
 
 export function useModalFocus<T extends HTMLElement>(
   open: boolean | string | null, onClose?: () => void, returnFocus?: () => HTMLElement | null,
@@ -14,6 +24,7 @@ export function useModalFocus<T extends HTMLElement>(
     if (!open || !modal) return;
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     modalStack.push(modal);
+    modalListeners.forEach((listener) => listener());
     const stops = () => Array.from(modal.querySelectorAll<HTMLElement>(
       'button, a[href], input, select, textarea, [tabindex]',
     )).filter((element) => element.tabIndex >= 0 && !element.matches(':disabled') &&
@@ -43,6 +54,7 @@ export function useModalFocus<T extends HTMLElement>(
       const index = modalStack.lastIndexOf(modal);
       const wasTop = index === modalStack.length - 1;
       if (index >= 0) modalStack.splice(index, 1);
+      modalListeners.forEach((listener) => listener());
       if (!wasTop) return;
       const target = handlers.current.returnFocus?.() ?? opener;
       if (target?.isConnected && !target.closest('[inert], [aria-hidden="true"]')) {

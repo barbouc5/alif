@@ -1,3 +1,4 @@
+import { PedagogicalFeedback, useSupervisorSpeech } from '../ui/SupervisorContext';
 import { useReportPedagogicalExercise } from '../../curriculum/ActivePedagogyContext';
 import { createPedagogicalSessionId } from '../../curriculum/progressionService';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -46,7 +47,6 @@ import {
 } from '../../utils/pedagogicalContentService';
 import {
   playSoundEffect,
-  speakFrenchAudio,
   stopSpeech,
 } from '../../utils/soundEngine';
 import { StoryIllustration } from '../StoryIllustration';
@@ -150,6 +150,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
   initialDifficultyId,
   onBack,
 }) => {
+  const { speakFrenchAudio } = useSupervisorSpeech();
   const { progress, recordPedagogicalEvent } = useProgress();
   const [progressSessionId] = useState(createPedagogicalSessionId);
   const {
@@ -798,7 +799,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
             <div>
               <p className="text-xs font-bold text-[#059669] mb-1">Atelier terminé</p>
               <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A]">
-                Super constructeur de mots !
+                <PedagogicalFeedback kind="success" text="Super constructeur de mots !" />
               </h2>
               <p className="text-sm text-[#475569] mt-1">
                 {solvedCount} mots assemblés de droite à gauche.
@@ -1021,7 +1022,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
               ) : status === 'wrong' ? (
                 <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#DC2626]">
                   <XCircle className="w-5 h-5 shrink-0" />
-                  <span>Essaie de droite à gauche !</span>
+                  <PedagogicalFeedback kind="encouragement" text="Essaie de droite à gauche !" essential />
                 </div>
               ) : (
                 <span className="text-xs font-medium text-[#64748B]">

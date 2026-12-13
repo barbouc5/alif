@@ -45,6 +45,7 @@ import {
 } from '../utils/soundEngine';
 import { ActivityStage } from './ui/ActivityStage';
 import { ActivityModeSelector } from './ui/ActivityModeSelector';
+import { PedagogicalFeedback } from './ui/SupervisorContext';
 import { PedagogicalSubnavContext } from './ui/PedagogicalSubnav';
 import { SlidingPanel } from './ui/SlidingPanel';
 import { NumberPickerGrid } from './numbers/NumberPickerGrid';
@@ -1109,7 +1110,8 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
                       ) : (
                         <Sparkles className="w-4 h-4 text-[#D97706] shrink-0" />
                       )}
-                      <span>{listenQuestion.feedbackText}</span>
+                      <PedagogicalFeedback kind={listenQuestion.solved ? 'success' : 'encouragement'}
+                        eventKey={`${listenQuestion.id}:${listenQuestion.wrongGuesses.length}`} text={listenQuestion.feedbackText} />
                     </div>
 
                     {listenQuestion.solved && (
@@ -1213,7 +1215,8 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
                       ) : (
                         <Sparkles className="w-4 h-4 text-[#D97706] shrink-0" />
                       )}
-                      <span>{countQuestion.feedbackText}</span>
+                      <PedagogicalFeedback kind={countQuestion.solved ? 'success' : 'encouragement'}
+                        eventKey={`${countQuestion.id}:${countQuestion.wrongGuesses.length}`} text={countQuestion.feedbackText} />
                     </div>
 
                     {countQuestion.solved && (

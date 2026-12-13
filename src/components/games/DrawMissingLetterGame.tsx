@@ -1,3 +1,4 @@
+import { PedagogicalFeedback, useSupervisorSpeech } from '../ui/SupervisorContext';
 import { useReportPedagogicalExercise } from '../../curriculum/ActivePedagogyContext';
 import { createPedagogicalSessionId } from '../../curriculum/progressionService';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -44,8 +45,6 @@ import {
 import {
   playSoundEffect,
   speakArabicText,
-  speakFrenchAudio,
-  speakFrenchBravo,
   stopSpeech,
 } from '../../utils/soundEngine';
 import { WordVisual } from '../WordVisual';
@@ -75,6 +74,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
   activityId,
   onBack,
 }) => {
+  const { speakFrenchAudio, speakFrenchBravo } = useSupervisorSpeech();
   const {
     progress,
     recordPedagogicalEvent,
@@ -896,9 +896,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
             <div className="p-3 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] space-y-2">
               <div className="flex items-center gap-2 text-[#065F46] font-bold text-xs sm:text-sm">
                 <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0" />
-                <span className="truncate">
-                  Bravo ! {currentWord.arabicWord} (+{config.rewardStars} étoiles)
-                </span>
+                <PedagogicalFeedback kind="success" text={`Bravo ! ${currentWord.arabicWord} (+${config.rewardStars} étoiles)`} />
               </div>
               <div className="flex flex-wrap gap-2">
                 {(effectiveAudioMode === 'gemini-live' || localWordsForLetter.length > 1) && (
@@ -923,7 +921,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
             </div>
           ) : feedbackHint ? (
             <p className="text-xs font-bold text-[#D97706] bg-[#FFFBEB] border border-[#FDE68A] rounded-xl px-3 py-2 text-center">
-              {feedbackHint}
+              <PedagogicalFeedback kind="encouragement" text={feedbackHint} essential />
             </p>
           ) : showGuide && (
             <div role="progressbar" aria-label="Tracé guidé" aria-valuenow={percentDone}

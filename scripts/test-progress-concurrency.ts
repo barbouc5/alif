@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { curriculumManager } from '../src/curriculum/curriculumRegistry';
 import { createProgressSession } from '../src/context/progressSession';
 import {
-  applyAwardStars, applyRecordPedagogicalEvent, applySetNumbersLevel, applyToggleSound,
+  applyAwardStars, applyRecordPedagogicalEvent, applySetNumbersLevel, applySupervisorPreference, applyToggleSound,
   createResetStoredProgressV2, loadOrMigrateProgress,
 } from '../src/context/progressStorage';
 
@@ -69,4 +69,21 @@ test('un refus est visible, la reprise rejoue les mutations et une ancienne sess
   assert.equal(shared.load().resetId, 'reset');
   assert.equal(shared.load().stars, createResetStoredProgressV2().stars);
   assert.equal(b.getSnapshot().stored.resetId, 'reset');
+});
+
+test('les préférences du superviseur et les gains coexistent entre sessions', async () => {
+  const shared = fixture();
+  const a = shared.session();
+  const b = shared.session();
+  a.update({ update: (progress) => applyAwardStars(progress, 3) });
+  a.update({ update: (progress) => applySupervisorPreference(progress, 'audio', false) });
+  b.update({ update: (progress) => applySupervisorPreference(progress, 'animated', false) });
+  b.update({ update: (progress) => applySupervisorPreference(progress, 'text', false) });
+  await Promise.all([a.flush(), b.flush()]);
+  const restored = shared.session().getSnapshot().stored;
+  assert.equal(restored.stars, 9);
+  assert.equal(restored.supervisor?.audio, false);
+  assert.equal(restored.supervisor?.animated, false);
+  assert.equal(restored.supervisor?.text, false);
+  assert.equal(restored.supervisor?.enabled, true);
 });
