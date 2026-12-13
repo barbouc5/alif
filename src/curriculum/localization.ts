@@ -13,6 +13,7 @@ export interface UiLocale {
   readonly heritage: MessageCatalog;
   readonly vocabulary: MessageCatalog;
   readonly audio: MessageCatalog;
+  readonly audioVoices?: MessageCatalog;
 }
 
 const empty: MessageCatalog = Object.freeze({});
@@ -30,15 +31,15 @@ const validMap = (value: unknown): value is MessageCatalog => value !== null &&
 
 export function readUiLocale(raw: unknown, folder: string): UiLocale | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-  const { id, name, direction, formatLocale, messages, heritage = {}, vocabulary = {}, audio = {} } = raw as Record<string, unknown>;
+  const { id, name, direction, formatLocale, messages, heritage = {}, vocabulary = {}, audio = {}, audioVoices = {} } = raw as Record<string, unknown>;
   if (id !== folder || typeof id !== 'string' || !localePattern.test(id) ||
       typeof name !== 'string' || !name.trim() ||
       (direction !== 'ltr' && direction !== 'rtl') ||
       typeof formatLocale !== 'string' || !localePattern.test(formatLocale) ||
       !validMap(messages) || !validMap(heritage) || !validMap(vocabulary) ||
-      !validMap(audio) ||
+      !validMap(audio) || !validMap(audioVoices) || !Object.keys(audioVoices).every((key) => Object.hasOwn(audio, key)) ||
       !Object.values(audio).every((path) => /^audio\/[a-zA-Z0-9/_-]+\.mp3$/.test(path))) return null;
-  return { id, name, direction, formatLocale, messages, heritage, vocabulary, audio };
+  return { id, name, direction, formatLocale, messages, heritage, vocabulary, audio, audioVoices };
 }
 
 function discoverUiLocales(): Record<string, unknown> {
@@ -73,6 +74,10 @@ export const resolveUiLocale = (id?: string | null) => availableUiLocales.find((
 const normalize = (value: string) => value.normalize('NFC').replace(/\s+/g, ' ').trim();
 const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const messageParameters = (text: string) => [...text.matchAll(parameters)].map((match) => match[1]).sort();
+
+export function localizedAudioText(locale: UiLocale, id: string) {
+  return locale.messages[`audio.${id}`] ?? locale.messages[id] ?? locale.heritage[id];
+}
 
 export function interpolateMessage(text: string, values: MessageValues = {}) {
   return text.replace(parameters, (whole, key: string) => Object.hasOwn(values, key) ? String(values[key] ?? '') : whole);
@@ -141,6 +146,8 @@ export function createUiTranslator(locale: UiLocale, reference = defaultUiLocale
     word: (arabic: string, fallback: string) =>
       locale.id === reference.id ? fallback : locale.vocabulary[buildLexicalId(arabic)] ?? legacy(fallback),
     audio: (id: string) => locale.audio[id],
+    audioKeyForText: (referenceText: string) => Object.keys(locale.audio).find((id) =>
+      localizedAudioText(reference, id) === referenceText),
     number: (value: number, options?: Intl.NumberFormatOptions) =>
       new Intl.NumberFormat(locale.formatLocale, options).format(value),
     plural: (key: string, count: number, values?: MessageValues) => {

@@ -645,8 +645,8 @@ export function buildCommonPedagogicalLibrary(
       translationFr: num.display,
       categories: ['numbers', num.value <= 10 ? '0-10' : num.value <= 20 ? '11-20' : '21-100'],
       letterIds: [],
-      audioKeys: [`ar:number:${normalizeAudioText(num.arabicName)}`],
-      hasStaticAudio: num.value <= 20,
+      audioKeys: [`ar:number:${num.value}`],
+      hasStaticAudio: num.value <= 20 || hasAudio(`ar:number:${num.value}`),
       hasVisual: true,
       numberValue: num.value,
     };

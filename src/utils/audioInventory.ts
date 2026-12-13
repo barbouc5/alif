@@ -22,13 +22,14 @@ export interface AudioManifestEntry {
   id: string;
   key: string;
   lang: AudioLang;
-  type: AudioItemType;
+  type: AudioItemType | 'sentence' | 'number';
   text: string;
   voice: string;
   file?: string;
   path?: string;
   hash?: string;
   bytes?: number;
+  numericValue?: number;
 }
 
 export function resolveManifestEntryPath(

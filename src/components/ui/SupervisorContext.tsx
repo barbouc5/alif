@@ -17,7 +17,7 @@ export interface SupervisorIntervention {
   readonly text?: string;
   readonly messageKey?: string;
   readonly values?: MessageValues;
-  readonly audio?: FrenchAudioKey;
+  readonly audio?: string;
   readonly silent?: boolean;
   readonly caption?: false;
   readonly detail?: string;

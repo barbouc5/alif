@@ -1,5 +1,6 @@
 import {
   ARABIC_NUMBERS_CATALOG,
+  getArabicNumberItem,
   type ArabicNumberItem,
 } from '../data/arabicNumbersCurriculum';
 import { type FrenchAudioKey } from '../data/frenchAudioPhrases';
@@ -20,6 +21,7 @@ export type AudioContentType =
   | 'vowel'
   | 'word'
   | 'number'
+  | 'sentence'
   | 'instruction'
   | 'encouragement';
 
@@ -34,6 +36,7 @@ const KNOWN_CONTENT_TYPES = new Set<AudioContentType>([
   'vowel',
   'word',
   'number',
+  'sentence',
   'instruction',
   'encouragement',
 ]);
@@ -268,6 +271,7 @@ function mapManifestEntryToResource(entry: AudioManifestEntry): AudioResource {
     path: resolveManifestEntryPath(entry) ?? '',
     sourceKind: 'static-manifest',
     bytes: typeof entry.bytes === 'number' && Number.isFinite(entry.bytes) ? entry.bytes : undefined,
+    numericValue: entry.type === 'number' ? entry.numericValue : undefined,
   };
 }
 
@@ -376,6 +380,14 @@ export function validateAudioResources(
     if (res.contentType === 'number' && typeof res.numericValue === 'number') {
       numberByValue.set(res.numericValue, res);
     }
+    if (res.contentType === 'number' && res.sourceKind === 'static-manifest') {
+      const value = res.numericValue;
+      if (value === undefined || !Number.isInteger(value) || value <= 20 || value > 100 ||
+        res.key !== buildArabicNumberAudioKey(value) ||
+        res.text !== normalizeAudioText(getArabicNumberItem(value).arabicName)) {
+        issues.push({ code: 'INVALID_KEY', resourceId: labelId, message: 'Invalid manifest number audio binding.' });
+      }
+    }
   }
 
   if (requireNumbersCatalog) {
@@ -476,6 +488,7 @@ export function createAudioCatalog(
     vowel: 0,
     word: 0,
     number: 0,
+    sentence: 0,
     instruction: 0,
     encouragement: 0,
   };

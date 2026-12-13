@@ -4,7 +4,6 @@ import { createPortal } from 'react-dom';
 import { Lightbulb, Volume2, X } from 'lucide-react';
 import { useProgress } from '../../context/ProgressContext';
 import { resolvePedagogicalCompanion, type ActivePedagogicalContext } from '../../curriculum/tutorConsultationService';
-import type { FrenchAudioKey } from '../../data/frenchAudioPhrases';
 import companion from '../../curriculum/resources/instructions/fr/companion.json';
 import { playAudioFileUrl } from '../../utils/soundEngine';
 import { FennecHead } from './FennecHead';
@@ -18,7 +17,7 @@ const panelId = 'alif-supervisor-panel';
 const controls = 'min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-sky-900 disabled:opacity-50';
 
 export function PedagogicalSupervisorProvider({ children }: { children: ReactNode }) {
-  const { t: uiTranslate, legacy: uiLegacy, audio, locale, plural } = useUiLocale();
+  const { t: uiTranslate, legacy: uiLegacy, audio, audioKeyForText, locale, plural } = useUiLocale();
   const { supervisorPreferences: preferences, progress, rewardToast } = useProgress();
   const instanceId = useId();
   const [bubble, setBubble] = useState<HTMLDivElement | null>(null);
@@ -81,7 +80,7 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
         previous, { ...event, messageKey, text }, event.text ? 'activity' : 'audio', performance.now(),
       ));
     }
-    const asset = event.audio && resolveAudio(event.audio);
+    const asset = event.audio ? resolveAudio(event.audio) : event.messageKey && resolveAudio(event.messageKey);
     if (!asset || event.silent || !sound || !policy.audio || !allowsIntervention(policy, event.kind) ||
       (blocked && !manual) || recording || document.hidden) return;
     if (playback.current && !manual) return;
@@ -225,7 +224,9 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
   const response = source.context ? resolvePedagogicalCompanion(source.context) : {
     ...companion.fallback, instructionAudio: undefined, encouragementFr: undefined,
   };
-  const instructionAudio = response.instructionAudio as FrenchAudioKey | undefined;
+  const instructionAudio = source.context?.instructionAudioBlocked ? undefined :
+    response.instructionAudio ?? audioKeyForText(response.instructionFr);
+  const hintAudio = showHint ? audioKeyForText(response.hintFr) : undefined;
   const panelNotice = displayed && showsPedagogicalMessage(preferences, displayed.kind) ? displayed : undefined;
   const manualFeedback = (panelNotice ? text : undefined) || (preferences.encouragements ? response.encouragementFr : undefined);
   const home = source.page === 'home' || source.page.startsWith('home:');
@@ -285,6 +286,11 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
                 <Lightbulb className="me-1 inline h-4 w-4" aria-hidden />{showHint ? uiTranslate("screens.pedagogicalSupervisor.text005") : uiTranslate("screens.pedagogicalSupervisor.text006")}
               </button>}
             {preferences.assistance && showHint && <p role="status">{uiLegacy(response.hintFr)}</p>}
+            {preferences.assistance && hintAudio && preferences.audio &&
+              <button type="button" className={controls} disabled={!progress.soundEnabled}
+                onClick={() => publish({ id: `hint:${performance.now()}`, kind: 'hint',
+                  audio: hintAudio, context: source.context }, true)}>
+                <Volume2 className="me-1 inline h-4 w-4" aria-hidden />{uiTranslate('actions.listen')}</button>}
             {preferences.text && manualFeedback && <p className="rounded-lg bg-sky-50 p-2" dir="auto">
               {uiLegacy(manualFeedback)}{panelNotice?.detail && <span className="block">{uiLegacy(panelNotice.detail)}</span>}
             </p>}

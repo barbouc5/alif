@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
-  availableUiLocales, defaultUiLocale, messageParameters, readUiLocale, uiLocaleSources,
+  availableUiLocales, defaultUiLocale, localizedAudioText, messageParameters, readUiLocale, uiLocaleSources,
 } from '../src/curriculum/localization';
 import application from '../src/config/application.json';
 
@@ -63,7 +63,9 @@ for (const [path, value] of Object.entries(uiLocaleSources)) {
     }
   }
   for (const [key, asset] of Object.entries(locale.audio)) {
-    assert(locale.messages[`audio.${key}`], `${id}: missing caption for ${key}`);
+    const caption = localizedAudioText(locale, key);
+    assert(caption && messageParameters(caption).length === 0, `${id}: missing or variable caption for ${key}`);
+    assert(asset.startsWith(`audio/${id}/`), `${id}: wrong language in audio path for ${key}`);
     assert(statSync(resolve('public', asset)).size > 0, `${id}: audio file missing for ${key}`);
   }
 }
