@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { resolveToolInstanceConfig, validateCurriculumActivitiesCompatibility } from '../src/curriculum/activityConfig';
+import { resolveCurriculumRefreshCandidates } from '../src/curriculum/curriculumRefresh';
+import { createCurriculumManager, curriculumManager } from '../src/curriculum/curriculumRegistry';
+import { resolveCurriculumResources } from '../src/curriculum/curriculumResourceLoader';
+import { validateCurriculum } from '../src/curriculum/curriculumValidator';
+import { resolveActivityLaunchTarget, resolveCurriculumNavEntries } from '../src/curriculum/navigationConfig';
+import { resolveStaticResourceAudio } from '../src/curriculum/pedagogicalResources';
+import type { ResolvedPracticeConfig } from '../src/curriculum/practiceConfig';
+import type { AudioManifest } from '../src/utils/audioInventory';
+
+const json = (file: string) => JSON.parse(readFileSync(file, 'utf8'));
+const manifest = json('public/audio/manifest.json') as AudioManifest;
+const baseline = json('src/curriculum/levels/1p/curriculum.json');
+const levels = [3, 4, 5, 6, 7, 8];
+
+for (const level of levels) {
+  test(`${level}P candidat validé et résolu avec les ressources locales`, () => {
+    const key = `${level}P`;
+    const folder = level === 3 ? 'docs/curriculum-candidates' : 'src/curriculum/levels';
+    const raw = json(`${folder}/${level}p/curriculum.json`);
+    const validation = validateCurriculum(raw);
+    assert.ok(validation.curriculum, JSON.stringify(validation.issues));
+    assert.equal(validation.curriculum.metadata.status, 'coming-soon');
+    if (level !== 3) {
+      assert.equal(curriculumManager.hasCurriculum(key), false);
+      assert.equal(curriculumManager.listCurricula().find(({ levelId }) => levelId === key)?.status, 'coming-soon');
+    }
+
+    const candidate = { ...raw, metadata: { ...raw.metadata, status: 'active' } };
+    const manager = createCurriculumManager({ '1P': baseline, [key]: candidate });
+    const { curriculum, resolvedLevelId } = manager.resolveCurriculum(key);
+    assert.equal(resolvedLevelId, key);
+    const resources = resolveCurriculumResources(curriculum, manifest);
+    assert.deepEqual(resources.packValidationIssues, []);
+    assert.deepEqual(validateCurriculumActivitiesCompatibility(curriculum, resources.lexicalCatalog, { resources }).issues, []);
+    assert.equal(resolveCurriculumNavEntries(curriculum, 28).filter(({ activityIds }) => activityIds.length).length, 3);
+    assert.equal(curriculum.learningPaths?.length, 2);
+    assert.ok(curriculum.competencies?.some((competency) => !competency.implemented && !competency.activityIds.length));
+    assert.ok(resolveCurriculumRefreshCandidates(curriculum, resources).length);
+    for (const activity of curriculum.activities) {
+      const route = resolveActivityLaunchTarget(curriculum, activity.id);
+      assert.ok(route.ok, JSON.stringify(route));
+      const tool = resolveToolInstanceConfig(curriculum, activity.id, { resources });
+      assert.ok(tool.ok, JSON.stringify(tool));
+    }
+
+    const dictation = resolveToolInstanceConfig(curriculum, 'dictee', { resources });
+    assert.ok(dictation.ok);
+    const dictationItems = (dictation.config as ResolvedPracticeConfig).difficulties[0].items;
+    assert.ok(dictationItems.length >= 3);
+    for (const item of dictationItems) {
+      const file = resolveStaticResourceAudio(item.audioKeys, resources);
+      assert.ok(file && existsSync('public/' + file.replace(/^\/+/, '')), item.id);
+    }
+    const reading = resolveToolInstanceConfig(curriculum, 'lire', { resources });
+    assert.ok(reading.ok);
+    const readingItems = (reading.config as ResolvedPracticeConfig).difficulties[0].items;
+    assert.equal(readingItems.length, 4);
+    assert.ok(readingItems.every((item) => !item.hasStaticAudio &&
+      /[\u064b-\u0652]/.test(item.text) && item.id.startsWith(`p${level}-`)));
+  });
+}

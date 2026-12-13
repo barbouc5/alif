@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "languageId": "ar",
+  "items": [
+    {
+      "id": "p3-sentence-1",
+      "arabicText": "هَذَا بَيْتٌ.",
+      "translationFr": "C’est une maison.",
+      "categories": [
+        "p3"
+      ]
+    },
+    {
+      "id": "p3-sentence-2",
+      "arabicText": "الْقِطُّ عِنْدَ الْبَابِ.",
+      "translationFr": "Le chat est près de la porte.",
+      "categories": [
+        "p3"
+      ]
+    },
+    {
+      "id": "p3-sentence-3",
+      "arabicText": "هَذَا أَرْنَبٌ صَغِيرٌ.",
+      "translationFr": "C’est un petit lapin.",
+      "categories": [
+        "p3"
+      ]
+    },
+    {
+      "id": "p3-sentence-4",
+      "arabicText": "يَرَى الْأَرْنَبُ الثَّعْلَبَ.",
+      "translationFr": "Le lapin voit le renard.",
+      "categories": [
+        "p3"
+      ]
+    },
+    {
+      "id": "p4-sentence-1",
+      "arabicText": "الْقَلَمُ فَوْقَ الْكِتَابِ.",
+      "translationFr": "Le crayon est sur le livre.",
+      "categories": [
+        "p4"
+      ]
+    },
+    {
+      "id": "p4-sentence-2",
+      "arabicText": "فَتَحَتْ لَيْلَى دَفْتَرَهَا.",
+      "translationFr": "Layla a ouvert son cahier.",
+      "categories": [
+        "p4"
+      ]
+    },
+    {
+      "id": "p4-sentence-3",
+      "arabicText": "وَضَعَ سَامِي الْكِتَابَ فِي الصُّنْدُوقِ.",
+      "translationFr": "Sami a mis le livre dans la boîte.",
+      "categories": [
+        "p4"
+      ]
+    },
+    {
+      "id": "p4-sentence-4",
+      "arabicText": "عِنْدَ السَّاعَةِ الثَّامِنَةِ تَبْدَأُ الدُّرُوسُ.",
+      "translationFr": "Les cours commencent à huit heures.",
+      "categories": [
+        "p4"
+      ]
+    },
+    {
+      "id": "p5-sentence-1",
+      "arabicText": "أَكَلَتْ مَرْيَمُ تُفَّاحَةً حَمْرَاءَ.",
+      "translationFr": "Maryam a mangé une pomme rouge.",
+      "categories": [
+        "p5"
+      ]
+    },
+    {
+      "id": "p5-sentence-2",
+      "arabicText": "شَرِبَ سَامِي الْحَلِيبَ بَعْدَ أَنْ أَكَلَ الْخُبْزَ.",
+      "translationFr": "Sami a bu le lait après avoir mangé le pain.",
+      "categories": [
+        "p5"
+      ]
+    },
+    {
+      "id": "p5-sentence-3",
+      "arabicText": "فِي السَّلَّةِ مَوْزٌ وَعِنَبٌ.",
+      "translationFr": "Il y a des bananes et des raisins dans le panier.",
+      "categories": [
+        "p5"
+      ]
+    },
+    {
+      "id": "p5-sentence-4",
+      "arabicText": "يَضَعُ الطَّاهِي الطَّمَاطِمَ فِي الطَّبَقِ.",
+      "translationFr": "Le cuisinier met les tomates dans l’assiette.",
+      "categories": [
+        "p5"
+      ]
+    },
+    {
+      "id": "p6-sentence-1",
+      "arabicText": "لَمَّا تَوَقَّفَ الْمَطَرُ، خَرَجَتْ لَيْلَى لِتَرَى الشَّجَرَةَ.",
+      "translationFr": "Lorsque la pluie a cessé, Layla est sortie voir l’arbre.",
+      "categories": [
+        "p6"
+      ]
+    },
+    {
+      "id": "p6-sentence-2",
+      "arabicText": "غَطَّى الثَّلْجُ قِمَّةَ الْجَبَلِ، فَبَدَتْ بَيْضَاءَ.",
+      "translationFr": "La neige a couvert le sommet de la montagne, qui est devenu blanc.",
+      "categories": [
+        "p6"
+      ]
+    },
+    {
+      "id": "p6-sentence-3",
+      "arabicText": "ظَهَرَ الْقَمَرُ بَعْدَ أَنْ غَابَتِ الشَّمْسُ.",
+      "translationFr": "La lune est apparue après le coucher du soleil.",
+      "categories": [
+        "p6"
+      ]
+    },
+    {
+      "id": "p6-sentence-4",
+      "arabicText": "لِأَنَّ الْأَرْضَ مُبْتَلَّةٌ، نَمْشِي بِبُطْءٍ.",
+      "translationFr": "Comme le sol est mouillé, nous marchons lentement.",
+      "categories": [
+        "p6"
+      ]
+    },
+    {
+      "id": "p7-sentence-1",
+      "arabicText": "تُحَلِّقُ النَّحْلَةُ مِنْ زَهْرَةٍ إِلَى أُخْرَى لِتَجْمَعَ الرَّحِيقَ.",
+      "translationFr": "L’abeille vole de fleur en fleur pour récolter le nectar.",
+      "categories": [
+        "p7"
+      ]
+    },
+    {
+      "id": "p7-sentence-2",
+      "arabicText": "رَأَيْنَا ضِفْدَعًا بَيْنَ النَّبَاتَاتِ قُرْبَ الْمَاءِ.",
+      "translationFr": "Nous avons vu une grenouille parmi les plantes près de l’eau.",
+      "categories": [
+        "p7"
+      ]
+    },
+    {
+      "id": "p7-sentence-3",
+      "arabicText": "عِنْدَمَا اقْتَرَبْنَا، طَارَ الْعُصْفُورُ مِنَ الْغُصْنِ.",
+      "translationFr": "Quand nous nous sommes approchés, le moineau s’est envolé de la branche.",
+      "categories": [
+        "p7"
+      ]
+    },
+    {
+      "id": "p7-sentence-4",
+      "arabicText": "جَنَاحَا الْفَرَاشَةِ أَعْرَضُ مِنْ جَنَاحَيِ النَّحْلَةِ.",
+      "translationFr": "Les ailes du papillon sont plus larges que celles de l’abeille.",
+      "categories": [
+        "p7"
+      ]
+    },
+    {
+      "id": "p8-sentence-1",
+      "arabicText": "عَلَى الرَّغْمِ مِنْ كَثْرَةِ السَّحَابِ، رَأَيْنَا نَجْمًا فَوْقَ الْبَحْرِ.",
+      "translationFr": "Malgré les nombreux nuages, nous avons vu une étoile au-dessus de la mer.",
+      "categories": [
+        "p8"
+      ]
+    },
+    {
+      "id": "p8-sentence-2",
+      "arabicText": "إِذَا هَبَّتِ الرِّيحُ، نَخْتَارُ مَكَانًا مَحْمِيًّا لِنَنْصِبَ الْخَيْمَةَ.",
+      "translationFr": "Si le vent se lève, nous choisissons un endroit abrité pour monter la tente.",
+      "categories": [
+        "p8"
+      ]
+    },
+    {
+      "id": "p8-sentence-3",
+      "arabicText": "قَبْلَ أَنْ نَصْعَدَ الْجَبَلَ، رَسَمْنَا مَسَارَنَا فِي الدَّفْتَرِ.",
+      "translationFr": "Avant de gravir la montagne, nous avons dessiné notre itinéraire dans le cahier.",
+      "categories": [
+        "p8"
+      ]
+    },
+    {
+      "id": "p8-sentence-4",
+      "arabicText": "كَتَبْتُ فِي الدَّفْتَرِ مَا رَأَيْتُهُ حَتَّى أَتَذَكَّرَهُ عِنْدَ عَوْدَتِي.",
+      "translationFr": "J’ai écrit dans le cahier ce que j’ai vu pour m’en souvenir à mon retour.",
+      "categories": [
+        "p8"
+      ]
+    }
+  ]
+}

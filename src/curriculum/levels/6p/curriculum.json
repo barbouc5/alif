@@ -1,0 +1,425 @@
+{
+  "schemaVersion": 1,
+  "metadata": {
+    "id": "6P",
+    "code": "6P",
+    "programId": "alif-p6-candidat",
+    "version": "1.0.0-candidate",
+    "languageId": "ar",
+    "cycleId": "cycle-2",
+    "defaultDisciplineId": "arabe",
+    "labelFr": "Primaire 6P — Relier les événements",
+    "labelAr": "السَّنَةُ السَّادِسَةُ",
+    "ageRangeFr": "9–10 ans",
+    "descriptionFr": "Lire des phrases organisées par un repère temporel ou une cause.",
+    "status": "coming-soon"
+  },
+  "enrichmentPolicy": {
+    "sessionRefreshLetters": 1,
+    "targetThemes": [
+      "La météo et la nature"
+    ],
+    "minWordLetters": 3,
+    "maxWordLetters": 7,
+    "requireDiacritics": true
+  },
+  "objectives": [
+    {
+      "id": "objectifs-pratiques",
+      "titleFr": "Relier les événements",
+      "descriptionFr": "Lire des phrases organisées par un repère temporel ou une cause.",
+      "perReference": "PER Cycle 2 · L2 21–24 et L2 26, adaptation Alif"
+    },
+    {
+      "id": "objectifs-differes",
+      "titleFr": "Compréhension et expression",
+      "descriptionFr": "Reformuler un passage entendu ou lu et rédiger une courte suite d’événements.",
+      "perReference": "PER Cycle 2 · L2 21–24 et L2 26, adaptation Alif"
+    }
+  ],
+  "competencies": [
+    {
+      "id": "lexique",
+      "labelFr": "Associer et assembler les mots du thème",
+      "objectiveId": "objectifs-pratiques",
+      "implemented": true,
+      "activityIds": [
+        "construire",
+        "memoriser"
+      ],
+      "masteryCriteria": {
+        "minSessions": 2,
+        "minSuccessRate": 0.7,
+        "requiresMeasurableEvaluation": true
+      }
+    },
+    {
+      "id": "pratique-ecrite",
+      "labelFr": "S’exercer à écrire à partir d’un modèle ou d’un son",
+      "objectiveId": "objectifs-pratiques",
+      "implemented": true,
+      "activityIds": [
+        "copier-mots",
+        "dictee",
+        "copier-phrases"
+      ],
+      "masteryCriteria": {
+        "minExercises": 3,
+        "requiresMeasurableEvaluation": false
+      }
+    },
+    {
+      "id": "oral",
+      "labelFr": "Lire les phrases à voix haute",
+      "objectiveId": "objectifs-pratiques",
+      "implemented": true,
+      "activityIds": [
+        "lire"
+      ],
+      "masteryCriteria": {
+        "minExercises": 3,
+        "requiresMeasurableEvaluation": false
+      }
+    },
+    {
+      "id": "expression-comprehension",
+      "labelFr": "Compréhension et production autonomes",
+      "objectiveId": "objectifs-differes",
+      "implemented": false,
+      "activityIds": []
+    }
+  ],
+  "disciplines": [
+    {
+      "id": "arabe",
+      "labelFr": "Arabe",
+      "kind": "language",
+      "languageId": "ar",
+      "enabled": true,
+      "activityIds": [
+        "construire",
+        "memoriser",
+        "copier-mots",
+        "dictee",
+        "copier-phrases",
+        "lire"
+      ]
+    }
+  ],
+  "resourceRefs": {
+    "sentencePackRefs": [
+      "src/curriculum/resources/ar/sentence-pack-primary-candidates.json"
+    ]
+  },
+  "resourceSets": [
+    {
+      "id": "mots",
+      "labelFr": "La météo et la nature",
+      "contentType": "word",
+      "itemIds": [
+        "sw_shin_1",
+        "sw_ghayn_3",
+        "sw_ta_e_2",
+        "sw_tha_3",
+        "sw_ba_2",
+        "sw_shin_2",
+        "sw_dad_2",
+        "sw_qaf_1"
+      ]
+    },
+    {
+      "id": "phrases",
+      "labelFr": "Phrases vocalisées",
+      "contentType": "sentence",
+      "itemIds": [
+        "p6-sentence-1",
+        "p6-sentence-2",
+        "p6-sentence-3",
+        "p6-sentence-4"
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "construire",
+      "labelFr": "Assembler les mots",
+      "toolId": "tile-assembly",
+      "mode": "default",
+      "resourceSetId": "mots",
+      "enabled": true,
+      "disciplineId": "arabe",
+      "rewardStars": 2,
+      "questionsPerSession": 4,
+      "defaultDifficultyId": "autonomie",
+      "difficulties": [
+        {
+          "id": "guide",
+          "labelFr": "Avec modèle",
+          "params": {
+            "includeDistractors": false,
+            "distractorCount": 0
+          }
+        },
+        {
+          "id": "autonomie",
+          "labelFr": "À mon rythme",
+          "params": {
+            "includeDistractors": true,
+            "distractorCount": 3
+          }
+        }
+      ],
+      "params": {
+        "minWordLetters": 2,
+        "maxWordLetters": 8,
+        "completionBonusStars": 2
+      },
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true
+    },
+    {
+      "id": "memoriser",
+      "labelFr": "Associer les mots et les images",
+      "toolId": "pair-matching",
+      "mode": "memory-flip",
+      "resourceSetId": "mots",
+      "enabled": true,
+      "disciplineId": "arabe",
+      "difficulties": [],
+      "params": {
+        "pairsCount": 4,
+        "fastMovesThreshold": 8
+      }
+    },
+    {
+      "id": "copier-mots",
+      "labelFr": "Copier les mots",
+      "toolId": "writing-slate",
+      "mode": "practice",
+      "resourceSetId": "mots",
+      "enabled": true,
+      "disciplineId": "arabe",
+      "exerciseType": "copy",
+      "rewardStars": 0,
+      "questionsPerSession": 3,
+      "defaultDifficultyId": "guide",
+      "difficulties": [
+        {
+          "id": "guide",
+          "labelFr": "Avec modèle"
+        },
+        {
+          "id": "autonomie",
+          "labelFr": "À mon rythme",
+          "params": {
+            "questionsPerSession": 4
+          }
+        }
+      ],
+      "params": {
+        "showGuide": false,
+        "showModel": true,
+        "audioEnabled": true
+      }
+    },
+    {
+      "id": "dictee",
+      "labelFr": "Écouter et écrire les mots",
+      "toolId": "writing-slate",
+      "mode": "practice",
+      "resourceSetId": "mots",
+      "enabled": true,
+      "disciplineId": "arabe",
+      "exerciseType": "dictation",
+      "rewardStars": 0,
+      "questionsPerSession": 3,
+      "defaultDifficultyId": "guide",
+      "difficulties": [
+        {
+          "id": "guide",
+          "labelFr": "Avec modèle"
+        },
+        {
+          "id": "autonomie",
+          "labelFr": "À mon rythme",
+          "params": {
+            "questionsPerSession": 4
+          }
+        }
+      ],
+      "params": {
+        "showGuide": false,
+        "audioEnabled": true
+      }
+    },
+    {
+      "id": "copier-phrases",
+      "labelFr": "Copier les phrases",
+      "toolId": "writing-slate",
+      "mode": "practice",
+      "resourceSetId": "phrases",
+      "enabled": true,
+      "disciplineId": "arabe",
+      "exerciseType": "copy",
+      "rewardStars": 0,
+      "questionsPerSession": 3,
+      "defaultDifficultyId": "guide",
+      "difficulties": [
+        {
+          "id": "guide",
+          "labelFr": "Avec modèle"
+        },
+        {
+          "id": "autonomie",
+          "labelFr": "À mon rythme",
+          "params": {
+            "questionsPerSession": 4
+          }
+        }
+      ],
+      "params": {
+        "showGuide": false,
+        "showModel": true,
+        "audioEnabled": false
+      }
+    },
+    {
+      "id": "lire",
+      "labelFr": "Lire les phrases à voix haute",
+      "toolId": "pronunciation-studio",
+      "mode": "practice",
+      "resourceSetId": "phrases",
+      "enabled": true,
+      "disciplineId": "arabe",
+      "exerciseType": "read-sentence",
+      "rewardStars": 0,
+      "questionsPerSession": 3,
+      "defaultDifficultyId": "guide",
+      "difficulties": [
+        {
+          "id": "guide",
+          "labelFr": "Avec modèle"
+        },
+        {
+          "id": "autonomie",
+          "labelFr": "À mon rythme"
+        }
+      ],
+      "params": {
+        "evaluationCriterion": "sentence-reading",
+        "instructionFr": "Lis toute la phrase à voix haute, puis relis la ponctuation.",
+        "maxRecordingMs": 12000,
+        "audioEnabled": false
+      }
+    }
+  ],
+  "themes": [
+    {
+      "id": "vocabulaire",
+      "titleFr": "Les mots",
+      "descriptionFr": "Mémoriser et assembler les mots du thème.",
+      "icon": "book-open",
+      "tone": "indigo",
+      "order": 1,
+      "activityIds": [
+        "construire",
+        "memoriser"
+      ],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "activity",
+        "activityId": "construire"
+      }
+    },
+    {
+      "id": "ecriture",
+      "titleFr": "Écriture",
+      "descriptionFr": "S’entraîner à écrire des mots et des phrases.",
+      "icon": "pen-tool",
+      "tone": "indigo",
+      "order": 2,
+      "activityIds": [
+        "copier-mots",
+        "dictee",
+        "copier-phrases"
+      ],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "activity",
+        "activityId": "copier-mots"
+      }
+    },
+    {
+      "id": "lecture",
+      "titleFr": "Lecture orale",
+      "descriptionFr": "Lire à voix haute les phrases de l’atelier.",
+      "icon": "mic",
+      "tone": "indigo",
+      "order": 3,
+      "activityIds": [
+        "lire"
+      ],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "activity",
+        "activityId": "lire"
+      }
+    }
+  ],
+  "learningPaths": [
+    {
+      "id": "mots-du-theme",
+      "labelFr": "La météo et la nature",
+      "enabled": true,
+      "resourceSetId": "mots",
+      "competencyIds": [
+        "lexique",
+        "pratique-ecrite"
+      ],
+      "steps": [
+        {
+          "id": "memoriser",
+          "activityId": "memoriser"
+        },
+        {
+          "id": "construire",
+          "activityId": "construire"
+        },
+        {
+          "id": "copier-mots",
+          "activityId": "copier-mots"
+        },
+        {
+          "id": "dictee",
+          "activityId": "dictee"
+        }
+      ]
+    },
+    {
+      "id": "phrases-du-theme",
+      "labelFr": "Lire et écrire des phrases",
+      "enabled": true,
+      "resourceSetId": "phrases",
+      "competencyIds": [
+        "pratique-ecrite",
+        "oral"
+      ],
+      "steps": [
+        {
+          "id": "copier-phrases",
+          "activityId": "copier-phrases"
+        },
+        {
+          "id": "lire",
+          "activityId": "lire"
+        }
+      ]
+    }
+  ]
+}
