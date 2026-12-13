@@ -15,6 +15,7 @@
     "status": "active"
   },
   "enrichmentPolicy": {
+    "sessionRefreshLetters": 1,
     "minWordLetters": 3,
     "maxWordLetters": 6,
     "requireDiacritics": true

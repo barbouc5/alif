@@ -14,6 +14,9 @@
     "descriptionFr": "Découverte de l'alphabet arabe, des voyelles courtes, des premiers mots, des chiffres de 0 à 20 et de la prononciation.",
     "status": "active"
   },
+  "enrichmentPolicy": {
+    "sessionRefreshLetters": 1
+  },
   "objectives": [
     {
       "id": "obj-1p-alphabet",

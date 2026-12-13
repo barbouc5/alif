@@ -311,6 +311,8 @@ export interface CurriculumResourceRefs {
  * Guides contextualized Gemini generation and pedagogical eligibility checks without any level-ID branching.
  */
 export interface CurriculumEnrichmentPolicy {
+  /** Maximum number of letter pools inspected for proactive enrichment per activation (0–4). */
+  readonly sessionRefreshLetters?: number;
   readonly targetThemes?: readonly string[];
   readonly excludedDomains?: readonly string[];
   readonly preferredWordClasses?: readonly string[];

@@ -19,6 +19,7 @@ import {
   getCachedDynamicSvg,
   getCachedDynamicWordsForLetter,
   getDynamicCacheLimitState,
+  hydrateAllDynamicWords,
   hydrateDynamicWordsForLetter,
   isDynamicCacheLimitReached,
   putCachedDynamicAudio,
@@ -607,12 +608,18 @@ async function pumpQueue(): Promise<void> {
     activeLetterId = task.type === 'words' ? task.letter.id : task.letterId;
     emitStatusChange();
 
-    void executeTask(task).finally(() => {
+    const contextEpoch = enrichmentContextEpoch;
+    const cacheEpoch = getCacheEpoch();
+    void executeTask(task).then((paused) => {
       activeCount = Math.max(0, activeCount - 1);
       activeTaskKeys.delete(task.key);
       if (activeCount === 0) {
         activeTaskType = null;
         activeLetterId = null;
+      }
+      if (paused && contextEpoch === enrichmentContextEpoch && cacheEpoch === getCacheEpoch() &&
+          getAudioMode() === 'gemini-live') {
+        enqueueTask(task);
       }
       emitStatusChange();
       if (pendingQueue.length > 0 && !pausedByLifecycle && getAudioMode() === 'gemini-live') {
@@ -622,7 +629,7 @@ async function pumpQueue(): Promise<void> {
   }
 }
 
-async function executeTask(task: EnrichmentTask): Promise<void> {
+async function executeTask(task: EnrichmentTask): Promise<boolean> {
   const epochAtStart = getCacheEpoch();
   const contextEpochAtStart = enrichmentContextEpoch;
   const controller = new AbortController();
@@ -682,6 +689,7 @@ async function executeTask(task: EnrichmentTask): Promise<void> {
     activeControllers.delete(controller);
     unregisterGlobal();
   }
+  return controller.signal.reason === lifecycleAbortReason;
 }
 
 async function runWordBatchTask(
@@ -963,6 +971,51 @@ let lastRequestedLetterContext: {
 } | null = null;
 let lastObservedCacheLimitReached = isDynamicCacheLimitReached();
 const pendingLetterInspections = new Set<string>();
+const lifecycleAbortReason = 'alif-enrichment-paused';
+
+export interface CurriculumRefreshCandidate {
+  readonly letter: ArabicLetter;
+  readonly curriculumContext: CurriculumEnrichmentContext;
+}
+
+/** Runs an inventory only, then hands useful work to the existing bounded queue. */
+export async function refreshCurriculumResources(
+  candidates: readonly CurriculumRefreshCandidate[],
+  manifest: AudioManifest | null,
+  remainingLetters: number,
+  selected: Set<string>,
+  signal: AbortSignal,
+): Promise<void> {
+  const epoch = enrichmentContextEpoch;
+  const permitted = () => !signal.aborted && epoch === enrichmentContextEpoch &&
+    getAudioMode() === 'gemini-live' && !pausedByLifecycle &&
+    (typeof navigator === 'undefined' || navigator.onLine !== false) &&
+    !isDynamicCacheLimitReached() && isBackendConfigured();
+  if (!candidates.length || !remainingLetters || !permitted()) return;
+  const inventory = await hydrateAllDynamicWords(manifest, false);
+  if (!permitted()) return;
+
+  const counts = new Map<string, { complete: number; partial: number }>();
+  for (const item of inventory) {
+    const id = item.record.letterId;
+    const count = counts.get(id) ?? { complete: 0, partial: 0 };
+    if (item.hasAudio && item.hasExactVisual) count.complete += 1;
+    else count.partial += 1;
+    counts.set(id, count);
+  }
+  const needs = candidates
+    .filter(({ letter }) => {
+      const count = counts.get(letter.id);
+      return !selected.has(letter.id) &&
+        ((count?.partial ?? 0) > 0 || (count?.complete ?? 0) < enrichmentConfig.minDynamicWordsTarget);
+    })
+    .sort((a, b) => (counts.get(b.letter.id)?.partial ?? 0) - (counts.get(a.letter.id)?.partial ?? 0)
+      || (counts.get(a.letter.id)?.complete ?? 0) - (counts.get(b.letter.id)?.complete ?? 0));
+  for (const { letter, curriculumContext } of needs.slice(0, remainingLetters)) {
+    selected.add(letter.id);
+    requestLetterEnrichment(letter, manifest, { curriculumContext });
+  }
+}
 
 export function requestLetterEnrichment(
   letter: ArabicLetter,
@@ -1078,7 +1131,7 @@ export function pauseAndAbortEnrichment(reason = 'lifecycle-pause'): number {
   activeControllers.clear();
   for (const ctrl of controllers) {
     try {
-      ctrl.abort();
+      ctrl.abort(lifecycleAbortReason);
     } catch {
       // Ignore
     }

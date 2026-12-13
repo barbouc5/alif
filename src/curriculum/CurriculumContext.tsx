@@ -3,8 +3,11 @@ import { type AudioManifest } from '../utils/audioInventory';
 import {
   getEnrichmentContextEpoch,
   notifyCurriculumContextChanged,
+  refreshCurriculumResources,
   setActiveCurriculumExtraStaticWords,
 } from '../utils/dynamicEnrichmentService';
+import { getAudioMode, subscribeAudioConfig } from '../utils/audioModeConfig';
+import { isDynamicCacheLimitReached, subscribeDynamicCache } from '../utils/dynamicCacheService';
 import { clearSessionSeenWords } from '../utils/pedagogicalContentService';
 import {
   getMergedAudioManifest,
@@ -30,6 +33,7 @@ import {
   resolveLinguisticAdapter,
 } from './languages/linguisticAdapter';
 import { type ToolId } from './toolRegistry';
+import { resolveCurriculumRefreshCandidates } from './curriculumRefresh';
 import {
   ActivityConfig,
   ActivityDifficultyConfig,
@@ -268,6 +272,46 @@ export const CurriculumProvider: React.FC<CurriculumProviderProps> = ({
       setActiveCurriculumExtraStaticWords(value.activeResources.completePackWords);
     }
   }, [value, resolvedLevelId]);
+
+  const activeResources = value?.activeResources;
+  useEffect(() => {
+    const limit = activeCurriculum.enrichmentPolicy?.sessionRefreshLetters ?? 0;
+    if (!limit || !resourcesReady || !activeResources || typeof window === 'undefined') return;
+    const candidates = resolveCurriculumRefreshCandidates(activeCurriculum, activeResources);
+    if (!candidates.length) return;
+    const controller = new AbortController();
+    const selected = new Set<string>();
+    let running = false;
+    const refresh = () => {
+      if (running || selected.size >= limit || document.visibilityState === 'hidden') return;
+      running = true;
+      void refreshCurriculumResources(candidates, mergedManifest, limit - selected.size, selected, controller.signal)
+        .catch(() => { /* The static curriculum remains usable if inventory is unavailable. */ })
+        .finally(() => { running = false; });
+    };
+    let previousMode = getAudioMode();
+    const unsubscribeMode = subscribeAudioConfig(() => {
+      const mode = getAudioMode();
+      if (mode !== previousMode && mode === 'gemini-live') refresh();
+      previousMode = mode;
+    });
+    let wasSaturated = isDynamicCacheLimitReached();
+    const unsubscribeCache = subscribeDynamicCache(() => {
+      const saturated = isDynamicCacheLimitReached();
+      if (wasSaturated && !saturated) refresh();
+      wasSaturated = saturated;
+    });
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('online', refresh);
+    refresh();
+    return () => {
+      controller.abort();
+      unsubscribeMode();
+      unsubscribeCache();
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('online', refresh);
+    };
+  }, [activeCurriculum, activeResources, mergedManifest, resourcesReady]);
 
   if (!languageResolution.supported || value === null) {
     const languageLabel = languageResolution.languageId || 'inconnue';

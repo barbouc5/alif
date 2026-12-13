@@ -37,9 +37,13 @@ import {
 } from '../src/utils/dynamicCacheService';
 import {
   configureDynamicEnrichment,
+  pauseAndAbortEnrichment,
+  refreshCurriculumResources,
   requestLetterEnrichment,
   resetEnrichmentQueue,
+  resumeEnrichment,
   setDynamicEnrichmentTestHooks,
+  waitForEnrichmentIdle,
   type CurriculumEnrichmentContext,
 } from '../src/utils/dynamicEnrichmentService';
 import { buildDynamicWordBatchPrompt } from '../src/utils/firebaseAiService';
@@ -50,6 +54,7 @@ import {
 } from '../src/utils/pedagogicalContentService';
 import { getUnifiedLexicalCatalog } from '../src/utils/staticResourceService';
 import { resolveWordAudio, resolveWordVisual } from '../src/utils/resourceResolverService';
+import { resolveCurriculumRefreshCandidates } from '../src/curriculum/curriculumRefresh';
 import { buildTreasureDeck } from '../src/utils/treasureGameEngine';
 
 let passed = 0;
@@ -768,6 +773,51 @@ async function main(): Promise<void> {
     assert.equal((await resolveWordVisual({ ...params, mode: 'mp3' })).origin, 'static-fallback');
     assert.equal((await resolveWordAudio({ ...params, manifest: null, mode: 'gemini-live' }))?.origin, 'cache');
     assert.equal((await resolveWordVisual({ ...params, mode: 'gemini-live' })).origin, 'cache');
+  });
+
+  await runTest('Proactive refresh is scoped, bounded, interruptible and skips sufficient pools', async () => {
+    await resetAllTestState();
+    const candidates = resolveCurriculumRefreshCandidates(c2p, res2p);
+    assert.ok(candidates.length > 1);
+    assert.ok(candidates.every(({ curriculumContext }) => curriculumContext.levelCode === '2P'));
+    const ba = candidates.find(({ letter }) => letter.id === BA_LETTER.id);
+    assert.ok(ba);
+    configureDynamicEnrichment({ minDynamicWordsTarget: 1, letterBatchCooldownMs: 0 });
+    let calls = 0;
+    let started!: () => void;
+    const firstCall = new Promise<void>((resolve) => { started = resolve; });
+    setDynamicEnrichmentTestHooks({
+      isBackendReady: () => true, isTextServiceAvailable: () => true, isAudioServiceAvailable: () => false,
+      generateWordBatch: async ({ curriculumContext, signal }) => {
+        assert.equal(curriculumContext?.levelId, '2P');
+        calls += 1;
+        if (calls === 1) {
+          started();
+          await new Promise<void>((resolve) => signal.addEventListener('abort', () => resolve(), { once: true }));
+        }
+        return { words: [], rejectedCount: 0, modelUsed: 'mock', durationMs: 1 };
+      },
+    });
+    const selected = new Set<string>();
+    const { signal } = new AbortController();
+    await refreshCurriculumResources([ba], null, 1, selected, signal);
+    assert.equal(selected.size, 0, 'Local schedules no enrichments');
+    setAudioMode('gemini-live');
+    await seedCompleteDynamicWord(BA_LETTER.id, NEW_COMPLETE_BA_WORD, NEW_COMPLETE_BA_FR);
+    await refreshCurriculumResources([ba], null, 1, selected, signal);
+    assert.equal(selected.size, 0, 'A sufficiently varied pool is skipped');
+    const others = candidates.filter(({ letter }) => letter.id !== BA_LETTER.id);
+    await refreshCurriculumResources(others, null, 1, selected, signal);
+    await Promise.race([firstCall, new Promise<never>((_, reject) => {
+      setTimeout(() => reject(new Error('The refresh did not start')), 750).unref();
+    })]);
+    assert.equal(selected.size, 1);
+    pauseAndAbortEnrichment();
+    resumeEnrichment();
+    await waitForEnrichmentIdle();
+    assert.equal(calls, 2, 'Reconnect resumes the interrupted task once');
+    await refreshCurriculumResources(others, null, 0, selected, signal);
+    assert.equal(calls, 2, 'The program limit prevents a second pool in this activation');
   });
 
   await resetAllTestState();

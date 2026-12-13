@@ -321,6 +321,17 @@ function validateEnrichmentPolicy(
   const excludedDomains = validateStringArray('excludedDomains');
   const preferredWordClasses = validateStringArray('preferredWordClasses');
 
+  const refreshLetters = raw.sessionRefreshLetters;
+  if (refreshLetters !== undefined && (typeof refreshLetters !== 'number' ||
+      !Number.isInteger(refreshLetters) || refreshLetters < 0 || refreshLetters > 4)) {
+    issues.push({
+      code: 'INVALID_ENRICHMENT_POLICY',
+      path: '$.enrichmentPolicy.sessionRefreshLetters',
+      message: 'enrichmentPolicy.sessionRefreshLetters must be an integer between 0 and 4.',
+    });
+    hasError = true;
+  }
+
   if (raw.minWordLetters !== undefined && !isPositiveInteger(raw.minWordLetters)) {
     issues.push({
       code: 'INVALID_ENRICHMENT_POLICY',
@@ -379,6 +390,7 @@ function validateEnrichmentPolicy(
     ...(targetThemes !== undefined ? { targetThemes } : {}),
     ...(excludedDomains !== undefined ? { excludedDomains } : {}),
     ...(preferredWordClasses !== undefined ? { preferredWordClasses } : {}),
+    ...(typeof refreshLetters === 'number' ? { sessionRefreshLetters: refreshLetters } : {}),
     ...(raw.minWordLetters !== undefined ? { minWordLetters: raw.minWordLetters as number } : {}),
     ...(raw.maxWordLetters !== undefined ? { maxWordLetters: raw.maxWordLetters as number } : {}),
     ...(raw.requireDiacritics !== undefined
