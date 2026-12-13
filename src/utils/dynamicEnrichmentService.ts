@@ -962,6 +962,7 @@ let lastRequestedLetterContext: {
   options?: { forceBatch?: boolean; curriculumContext?: CurriculumEnrichmentContext };
 } | null = null;
 let lastObservedCacheLimitReached = isDynamicCacheLimitReached();
+const pendingLetterInspections = new Set<string>();
 
 export function requestLetterEnrichment(
   letter: ArabicLetter,
@@ -981,6 +982,9 @@ export function requestLetterEnrichment(
   if (!isBackendConfigured()) return;
 
   const inspectionContextEpoch = enrichmentContextEpoch;
+  const inspectionKey = JSON.stringify([inspectionContextEpoch, letter.id, options]);
+  if (pendingLetterInspections.has(inspectionKey)) return;
+  pendingLetterInspections.add(inspectionKey);
   pendingInspectionCount += 1;
   void (async () => {
     try {
@@ -1057,6 +1061,7 @@ export function requestLetterEnrichment(
     } catch {
       // Never propagate background inspection errors into UI interactions
     } finally {
+      pendingLetterInspections.delete(inspectionKey);
       pendingInspectionCount = Math.max(0, pendingInspectionCount - 1);
     }
   })();

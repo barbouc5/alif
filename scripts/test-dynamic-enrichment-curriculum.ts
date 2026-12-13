@@ -49,6 +49,7 @@ import {
   fetchNextPedagogicalWord,
 } from '../src/utils/pedagogicalContentService';
 import { getUnifiedLexicalCatalog } from '../src/utils/staticResourceService';
+import { resolveWordAudio, resolveWordVisual } from '../src/utils/resourceResolverService';
 import { buildTreasureDeck } from '../src/utils/treasureGameEngine';
 
 let passed = 0;
@@ -749,6 +750,25 @@ async function main(): Promise<void> {
       assert.ok(deck1pOnline.some((w) => w.arabicWord === NEW_COMPLETE_BA_WORD));
     }
   );
+
+  await runTest('Direct resolution uses cached media in Live offline and static only in Local', async () => {
+    await resetAllTestState();
+    await putCachedDynamicAudio({
+      arabicWord: NEW_COMPLETE_BA_WORD, audioBase64: DUMMY_AUDIO_BASE64,
+      mimeType: 'audio/wav', voice: 'Kore',
+    });
+    await putCachedDynamicSvg({
+      arabicWord: NEW_COMPLETE_BA_WORD, french: NEW_COMPLETE_BA_FR, outline: VALID_OUTLINE,
+    });
+    const params = {
+      arabicWord: NEW_COMPLETE_BA_WORD, french: NEW_COMPLETE_BA_FR,
+      fallbackIllustrationId: 'lion' as const,
+    };
+    assert.equal((await resolveWordAudio({ ...params, manifest: null, mode: 'mp3' })), null);
+    assert.equal((await resolveWordVisual({ ...params, mode: 'mp3' })).origin, 'static-fallback');
+    assert.equal((await resolveWordAudio({ ...params, manifest: null, mode: 'gemini-live' }))?.origin, 'cache');
+    assert.equal((await resolveWordVisual({ ...params, mode: 'gemini-live' })).origin, 'cache');
+  });
 
   await resetAllTestState();
   assert.equal(unexpectedFetchCalls, 0, 'Test suite must execute with 0 real network calls');

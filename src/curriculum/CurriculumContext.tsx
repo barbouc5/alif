@@ -170,12 +170,10 @@ export const CurriculumProvider: React.FC<CurriculumProviderProps> = ({
   languageConfig = DEFAULT_ACTIVE_LANGUAGE,
 }) => {
   const effectiveLevelId = levelId ?? initialLevelId;
-  const [mergedManifest, setMergedManifest] = useState<AudioManifest | null>(() =>
-    getMergedAudioManifest()
-  );
-  const [resourcesReady, setResourcesReady] = useState<boolean>(() =>
-    Boolean(getMergedAudioManifest())
-  );
+  const [audioResources, setAudioResources] = useState<{
+    readonly refsKey: string;
+    readonly manifest: AudioManifest | null;
+  } | null>(null);
   const [contextEpoch, setContextEpoch] = useState<number>(() => getEnrichmentContextEpoch());
   const prevLevelIdRef = useRef<string | null>(null);
 
@@ -197,6 +195,8 @@ export const CurriculumProvider: React.FC<CurriculumProviderProps> = ({
   const extraAudioManifestRefsKey = (
     activeCurriculum.resourceRefs?.audioManifestPackRefs ?? []
   ).join('|');
+  const resourcesReady = audioResources?.refsKey === extraAudioManifestRefsKey;
+  const mergedManifest = resourcesReady ? audioResources.manifest : null;
 
   // Load base + curriculum-declared extra static audio manifests whenever the active curriculum changes
   useEffect(() => {
@@ -204,16 +204,14 @@ export const CurriculumProvider: React.FC<CurriculumProviderProps> = ({
     let cancelled = false;
     const extraRefs = activeCurriculum.resourceRefs?.audioManifestPackRefs ?? [];
 
-    setResourcesReady(false);
     void loadAudioManifestsWithExtras(extraRefs)
       .then((manifest) => {
         if (cancelled) return;
-        setMergedManifest(manifest);
-        setResourcesReady(true);
+        setAudioResources({ refsKey: extraAudioManifestRefsKey, manifest });
       })
       .catch(() => {
         if (cancelled) return;
-        setResourcesReady(true);
+        setAudioResources({ refsKey: extraAudioManifestRefsKey, manifest: null });
       });
 
     return () => {

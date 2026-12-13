@@ -552,8 +552,11 @@ async function main(): Promise<void> {
       await closingInstruction;
       assert(getOnEnded() === null, 'Closing the companion must stop its current audio');
 
-      // Avoid unhandled dangling promise reference
-      void playPromise;
+      await playPromise;
+      const dynamic = soundEngine.playAudioMediaUrl('blob:mock');
+      soundEngine.stopSpeech();
+      await dynamic;
+      assert(getOnEnded() === null, 'Interrupting dynamic playback must also settle the promise');
     } finally {
       soundEngine.stopSpeech();
       (globalThis as { Audio?: unknown }).Audio = origAudio;

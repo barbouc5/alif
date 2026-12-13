@@ -231,6 +231,7 @@ export async function resolveWordVisual(params: {
   } = params;
 
   const fallbackVisual: AlifVisualKind = { type: 'story', id: fallbackIllustrationId };
+  const fallback = { visual: fallbackVisual, origin: 'static-fallback', contentSource: 'none' } as const;
 
   // Priority 1: Static compiled SVG illustration (NEVER calls Gemini)
   const staticMatch = findStaticVisualForWord(arabicWord, suggestedVisualToken);
@@ -244,7 +245,9 @@ export async function resolveWordVisual(params: {
   }
 
   // Priority 2: Persistent dynamic SVG cache (NEVER calls Gemini)
+  if (mode === 'mp3' || signal?.aborted) return fallback;
   const cachedSvg = await getCachedDynamicSvg(arabicWord);
+  if (signal?.aborted) return fallback;
   if (cachedSvg) {
     return {
       visual: fallbackVisual,
@@ -312,7 +315,7 @@ export async function resolveWordVisual(params: {
       });
 
       const safeOutline = sanitizeDynamicOutline(rawOutline);
-      if (!safeOutline) {
+      if (controller.signal.aborted || !safeOutline) {
         return { visual: fallbackVisual, origin: 'static-fallback', contentSource: 'none' };
       }
 
@@ -372,7 +375,9 @@ export async function resolveWordAudio(params: {
   }
 
   // Priority 2: Persistent dynamic audio cache (NEVER calls Gemini)
+  if (mode === 'mp3' || signal?.aborted) return null;
   const cachedAudio = await getCachedDynamicAudio(arabicWord);
+  if (signal?.aborted) return null;
   if (cachedAudio) {
     return {
       source: 'gemini-live',
@@ -417,7 +422,7 @@ export async function resolveWordAudio(params: {
         signal: controller.signal,
       });
 
-      if (!generated || typeof generated.audioBase64 !== 'string') {
+      if (controller.signal.aborted || !generated || typeof generated.audioBase64 !== 'string') {
         return null;
       }
 

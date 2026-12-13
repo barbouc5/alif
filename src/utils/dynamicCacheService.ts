@@ -1582,6 +1582,7 @@ export async function clearDynamicCache(options?: {
   let serverCleared = false;
   if (
     options?.clearServerCache !== false &&
+    getAudioMode() === 'gemini-live' &&
     typeof fetch === 'function' &&
     (typeof navigator === 'undefined' || navigator.onLine !== false)
   ) {

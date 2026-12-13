@@ -244,11 +244,8 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
       const nextRoundId = roundSeqRef.current + 1;
       roundSeqRef.current = nextRoundId;
 
-      // Offline MP3 mode: instant synchronous static deck (0 network calls)
-      if (
-        audioConfig.mode === 'mp3' ||
-        (typeof navigator !== 'undefined' && navigator.onLine === false)
-      ) {
+      // Local mode uses the static deck. Live can reuse complete cached pairs offline.
+      if (audioConfig.mode === 'mp3') {
         awardedSlotIdsRef.current = new Set();
         tcWrongSlotIdsRef.current = new Set();
         roundCompletedRef.current = false;

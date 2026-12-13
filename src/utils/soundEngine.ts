@@ -193,6 +193,7 @@ export async function loadAudioManifestsWithExtras(
     )
   );
   activeExtraManifestRefs = normalizedRefs;
+  rebuildActiveManifestAndCatalog();
 
   const task = Promise.all([
     loadAudioManifest(),
@@ -361,8 +362,8 @@ function startAssetPlayback(
     const abort = () => {
       if (token === activePlaybackToken) stopSpeech();
     };
+    finishCancellableAssetPlayback = finish;
     if (signal) {
-      finishCancellableAssetPlayback = finish;
       signal.addEventListener('abort', abort, { once: true });
     }
 
@@ -482,11 +483,15 @@ export function playAudioMediaUrl(
     const finish = () => {
       if (settled) return;
       settled = true;
-      audio.onended = null;
-      audio.onerror = null;
-      audio.onplaying = null;
+      if (finishCancellableAssetPlayback === finish) finishCancellableAssetPlayback = undefined;
+      if (token === activePlaybackToken) {
+        audio.onended = null;
+        audio.onerror = null;
+        audio.onplaying = null;
+      }
       resolve();
     };
+    finishCancellableAssetPlayback = finish;
 
     audio.onplaying = () => reportStart();
     audio.onended = () => {

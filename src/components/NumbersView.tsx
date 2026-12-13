@@ -246,8 +246,14 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
     (item: ArabicNumberItem) => {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         try {
+          const language = ttsLocale.split('-')[0].toLowerCase();
+          const voice = window.speechSynthesis.getVoices().find((candidate) =>
+            candidate.localService && candidate.lang.toLowerCase().split(/[-_]/)[0] === language
+          );
+          if (!voice) return;
           window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(item.arabicName);
+          utter.voice = voice;
           utter.lang = ttsLocale;
           utter.rate = 0.85;
           window.speechSynthesis.speak(utter);

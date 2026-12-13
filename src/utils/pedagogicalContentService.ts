@@ -523,6 +523,8 @@ export async function fetchNextPedagogicalWord(
   const staticPool: AlifWordEntry[] = [];
   const seenStaticKeys = new Set<string>();
   for (const w of rawStaticPool) {
+    if (requiredResources.includes('audio') && !entryHasAudio(w)) continue;
+    if (requiredResources.includes('visual') && w.hasExactVisual === false) continue;
     const k = buildCycleWordKey(w.arabicWord);
     if (!k || seenStaticKeys.has(k)) continue;
     seenStaticKeys.add(k);
@@ -536,14 +538,18 @@ export async function fetchNextPedagogicalWord(
     diag: SelectionDiagContext
   ): FetchNextWordResult => {
     seen.add(buildCycleWordKey(next.arabicWord));
-    const availableResources: ActivityResourceRequirement[] = ['word', 'visual', 'audio'];
+    const availableResources: ActivityResourceRequirement[] = ['word'];
+    const visualSource = next.hasExactVisual === false ? 'none' : 'static';
+    const audioSource = entryHasAudio(next) ? 'static' : 'none';
+    if (visualSource === 'static') availableResources.push('visual');
+    if (audioSource === 'static') availableResources.push('audio');
     const content: AtomicPedagogicalContent = {
       contentId: next.id,
       letterId: letter.id,
       entry: next,
       wordSource: 'static',
-      visualSource: 'static',
-      audioSource: 'static',
+      visualSource,
+      audioSource,
       requiredResources,
       availableResources,
     };
@@ -552,8 +558,8 @@ export async function fetchNextPedagogicalWord(
       context: `${scope}:${letter.id}`,
       contentId: content.contentId,
       wordSource: 'static',
-      visualSource: 'static',
-      audioSource: 'static',
+      visualSource,
+      audioSource,
       requiredResources: requiredStr,
       availableResources: availableResources.join(','),
       completeSelectableCount: diag.completeSelectableCount,
@@ -573,11 +579,11 @@ export async function fetchNextPedagogicalWord(
       word: next,
       content,
       usedFallback,
-      visualOrigin: 'static',
-      audioOrigin: 'static',
+      visualOrigin: visualSource === 'static' ? 'static' : 'static-fallback',
+      audioOrigin: audioSource === 'static' ? 'static' : 'static-fallback',
       wordSource: 'static',
-      visualSource: 'static',
-      audioSource: 'static',
+      visualSource,
+      audioSource,
       completeSelectableCount: diag.completeSelectableCount,
       partialEnrichingCount: diag.partialEnrichingCount,
       eligiblePoolCount: diag.eligiblePoolCount,

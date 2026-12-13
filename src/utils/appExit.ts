@@ -2,6 +2,7 @@ import { stopSpeech } from './soundEngine';
 import { closeAllFirebaseLiveSessions, isFirebaseAiConfigured } from './firebaseAiService';
 import { abortAllDynamicGenerations } from './dynamicCacheService';
 import { pauseAndAbortEnrichment } from './dynamicEnrichmentService';
+import { getAudioMode } from './audioModeConfig';
 
 interface CapacitorAppPlugin {
   exitApp?: () => Promise<void> | void;
@@ -77,7 +78,8 @@ export async function requestAppExit(): Promise<ExitAttemptResult> {
     pauseAndAbortEnrichment('app-exit');
     abortAllDynamicGenerations();
     closeAllFirebaseLiveSessions();
-    if (!isFirebaseAiConfigured() && typeof navigator !== 'undefined' && navigator.onLine) {
+    if (getAudioMode() === 'gemini-live' && !isFirebaseAiConfigured() &&
+        typeof navigator !== 'undefined' && navigator.onLine) {
       if (typeof navigator.sendBeacon === 'function') {
         navigator.sendBeacon('/api/alif-live/close', '');
       } else {
