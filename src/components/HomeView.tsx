@@ -249,7 +249,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <SafeImage
               src="/assets/home/hero-arabic-letters-and-numbers.jpg"
               alt="Lettres de l’alphabet arabe en couleurs et chiffres"
-              className="w-full h-full object-contain"
+              className="w-full h-full object-cover"
               fallbackLabel={applicationConfig.name}
             />
           </div>
