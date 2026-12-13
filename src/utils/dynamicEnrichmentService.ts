@@ -14,6 +14,7 @@ import {
 } from './audioModeConfig';
 import { sanitizeDynamicOutline } from './drawingOutlineShapes';
 import {
+  enforceDynamicCacheLimits,
   getCacheEpoch,
   getCachedDynamicAudio,
   getCachedDynamicSvg,
@@ -992,6 +993,8 @@ export async function refreshCurriculumResources(
     (typeof navigator === 'undefined' || navigator.onLine !== false) &&
     !isDynamicCacheLimitReached() && isBackendConfigured();
   if (!candidates.length || !remainingLetters || !permitted()) return;
+  await enforceDynamicCacheLimits();
+  if (!permitted()) return;
   const inventory = await hydrateAllDynamicWords(manifest, false);
   if (!permitted()) return;
 

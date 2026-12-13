@@ -206,6 +206,8 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
       await setDynamicCacheMaxBytes(nextBytes);
       const fresh = await getDynamicCacheDetailedStats(manifest, audioConfig.mode);
       setCacheStats(fresh);
+    } catch {
+      setClearFeedback('Impossible de modifier la capacité du cache. Vous pouvez réessayer.');
     } finally {
       setIsUpdatingCapacity(false);
     }

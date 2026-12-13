@@ -326,6 +326,17 @@ export async function setDynamicCacheMaxBytes(nextBytes: number): Promise<Dynami
     return getDynamicCacheLimitState();
   }
   const normalizedBytes = Math.round(nextBytes);
+  const db = await openCacheDb();
+  if (db) {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE_INVENTORY, 'readwrite');
+      tx.objectStore(STORE_INVENTORY).put({
+        key: CAPACITY_KEY, id: CAPACITY_KEY, store: '', byteLength: 0, capacity: normalizedBytes,
+      } satisfies InventoryRow);
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
+    });
+  }
   writePersistedMaxTotalBytes(normalizedBytes);
   const previousMax = cacheConfig.maxTotalBytes;
   cacheConfig = {
@@ -339,7 +350,6 @@ export async function setDynamicCacheMaxBytes(nextBytes: number): Promise<Dynami
     blockedAtMaxTotalBytes = null;
     blockedLimitReason = null;
   }
-  const db = await openCacheDb();
   const state = await refreshDynamicCacheLimitState(db);
   emitCacheChange();
   return state;
@@ -500,7 +510,10 @@ interface InventoryRow {
   store: string;
   byteLength: number;
   audio?: AudioInventoryRecord;
+  capacity?: number;
 }
+
+const CAPACITY_KEY = 'settings:capacity';
 
 function describeRecord(store: string, record: CacheRecord): InventoryRow {
   const row: InventoryRow = {
@@ -569,6 +582,12 @@ function bindModeTransitionDiagnostics(): void {
   if (modeObserverBound) return;
   modeObserverBound = true;
   lastObservedAudioMode = getAudioMode();
+  if (typeof window !== 'undefined') {
+    window.addEventListener('storage', (event) => {
+      if (event.key !== MAX_BYTES_STORAGE_KEY) return;
+      void enforceDynamicCacheLimits().catch(() => { /* The next access will retry. */ });
+    });
+  }
 
   subscribeAudioConfig(() => {
     const nextMode = getAudioMode();
@@ -752,11 +771,14 @@ function idbGetAll<T>(db: IDBDatabase, storeName: string): Promise<T[]> {
 function idbClearStores(db: IDBDatabase, storeNames: string[]): Promise<void> {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(storeNames, 'readwrite');
-    for (const name of storeNames) {
-      tx.objectStore(name).clear();
-    }
+    const inventory = tx.objectStore(STORE_INVENTORY);
+    const configuration = inventory.get(CAPACITY_KEY);
+    configuration.onsuccess = () => {
+      for (const name of storeNames) tx.objectStore(name).clear();
+      if (configuration.result) inventory.put(configuration.result);
+    };
     tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
   });
 }
 
@@ -1017,11 +1039,12 @@ function memoryInventory(): InventoryRow[] {
 function countInventory(rows: readonly InventoryRow[]) {
   return rows.reduce((counts, row) => {
     counts.totalBytes += row.byteLength;
+    if (row.key === CAPACITY_KEY) counts.capacity = row.capacity;
     if (row.store === STORE_WORDS) counts.wordCount++;
     if (row.store === STORE_SVGS) counts.svgCount++;
     if (row.store === STORE_AUDIOS) counts.audioCount++;
     return counts;
-  }, { totalBytes: 0, wordCount: 0, svgCount: 0, audioCount: 0 });
+  }, { totalBytes: 0, wordCount: 0, svgCount: 0, audioCount: 0, capacity: undefined as number | undefined });
 }
 
 async function readAllStoreCountsAndBytes(db: IDBDatabase | null) {
@@ -1051,7 +1074,7 @@ async function admitRecord(
     if (!current() || physicalQuotaReached) return false;
     const counts = countInventory(rows);
     const existing = rows.find((item) => item.key === row.key);
-    const limit = configuredCapacity();
+    const limit = counts.capacity ?? configuredCapacity();
     if (counts.totalBytes - (existing?.byteLength ?? 0) + row.byteLength <= limit) return true;
 
     blockedAtMaxTotalBytes = limit;
@@ -1124,9 +1147,9 @@ async function handlePhysicalQuotaExceeded(
 }
 
 async function refreshDynamicCacheLimitState(db: IDBDatabase | null): Promise<DynamicCacheLimitState> {
-  const { wordCount, svgCount, audioCount, totalBytes } = await readAllStoreCountsAndBytes(db);
+  const { wordCount, svgCount, audioCount, totalBytes, capacity } = await readAllStoreCountsAndBytes(db);
 
-  const maxTotalBytes = configuredCapacity();
+  const maxTotalBytes = capacity ?? configuredCapacity();
   const configuredLimitReached =
     totalBytes >= maxTotalBytes ||
     (blockedAtMaxTotalBytes !== null &&
@@ -1553,7 +1576,7 @@ export async function clearDynamicCache(options?: {
 
   cacheEpoch += 1;
   const abortedGenerations = abortAllDynamicGenerations();
-  requestCloseLiveSession();
+  if (getAudioMode() === 'gemini-live') requestCloseLiveSession();
   revokeAllAudioObjectUrls();
 
   memoryWords.clear();
@@ -1573,7 +1596,7 @@ export async function clearDynamicCache(options?: {
     physicalQuotaReached: false,
     reason: null,
     totalBytes: 0,
-    maxTotalBytes: cacheConfig.maxTotalBytes,
+    maxTotalBytes: beforeCounts.capacity ?? configuredCapacity(),
     wordCount: 0,
     svgCount: 0,
     audioCount: 0,
