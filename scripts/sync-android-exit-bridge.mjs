@@ -95,7 +95,9 @@ public class AlifExitPlugin extends Plugin {
 }
 `;
 
-fs.writeFileSync(pluginPath, pluginSource, 'utf8');
+if (!fs.existsSync(pluginPath) || fs.readFileSync(pluginPath, 'utf8') !== pluginSource) {
+  fs.writeFileSync(pluginPath, pluginSource, 'utf8');
+}
 
 // 2. Enregistrer AlifExitPlugin dans MainActivity avant super.onCreate(savedInstanceState)
 const alreadyRegistered =

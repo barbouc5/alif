@@ -5,10 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
-    "start": "NODE_ENV=production node server.ts",
+    "start": "tsx scripts/start-production.mjs",
     "prebuild": "npm run verify:curriculum && npm run verify:audio-catalog && npm run verify:lexical-catalog",
     "build": "vite build",
-    "postbuild": "node scripts/sync-android-icons.mjs --if-present && node scripts/sync-android-exit-bridge.mjs --if-present",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
@@ -17,10 +16,11 @@
     "verify:lexical-catalog": "tsx scripts/verify-lexical-catalog.ts",
     "generate:audio": "tsx scripts/generate-audio-pack.ts",
     "verify:audio": "tsx scripts/generate-audio-pack.ts --check",
-    "generate:poc": "tsx scripts/generate-audio-poc.ts",
     "sync:android-icons": "node scripts/sync-android-icons.mjs",
     "sync:android-exit": "node scripts/sync-android-exit-bridge.mjs",
-    "sync:android": "node scripts/sync-android-icons.mjs && node scripts/sync-android-exit-bridge.mjs"
+    "sync:android": "node scripts/sync-android-icons.mjs && node scripts/sync-android-exit-bridge.mjs",
+    "android:sync": "npm run build && cap sync android && npm run sync:android",
+    "android:apk": "npm run android:sync && node scripts/build-android.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^9.1.0",

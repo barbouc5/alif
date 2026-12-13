@@ -1,0 +1,3 @@
+android/app/capacitor.build.gradle text eol=lf
+android/capacitor.settings.gradle text eol=lf
+android/app/src/main/java/com/alif/compagnie/AlifExitPlugin.java text eol=lf
