@@ -26,7 +26,7 @@ export function useGuidedTrace(
     if (cancelled || stroke.length === 0 || isTraceComplete(progress.current, guide)) return false;
     const next = applyTraceStroke(progress.current, stroke, guide, dots, tolerance);
     progress.current = next;
-    setHitWaypoints([...guide.map((_, i) => i < next.body), ...next.dots]);
+    setHitWaypoints([...next.waypoints, ...next.dots]);
     return isTraceComplete(next, guide);
   }
 

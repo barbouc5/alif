@@ -60,6 +60,66 @@ test('les repères historiques des lettres restent atteignables en plusieurs ges
   }
 });
 
+test('les 28 guides tolèrent un décalage, des courbes irrégulières et les gestes inversés', () => {
+  for (const letter of alphabet.letters) {
+    const trace = fixture(letter.id);
+    const deform = ({ x, y }: (typeof trace.guide)[number], index: number) => ({
+      x: 50 + (x - 50) * 0.94 + 4 + Math.sin(index) * 2.2,
+      y: 50 + (y - 50) * 1.04 - 3 + Math.cos(index) * 1.8,
+    });
+    const drawn = trace.guide.map(deform);
+    const middle = Math.floor(drawn.length / 2);
+    for (const dot of trace.dots.map(deform).reverse()) trace.draw([dot]);
+    trace.draw(drawn.slice(middle).reverse());
+    assert.equal(trace.done(), false, letter.id);
+    trace.draw(drawn.slice(0, middle + 1).reverse());
+    assert.equal(trace.done(), true, letter.id);
+  }
+});
+
+test('un tracé déporté, une succession de zigzags ou une partie structurante omise sont refusés', () => {
+  const alif = fixture('alif');
+  alif.draw(alif.guide.map(({ x, y }) => ({ x: x + 22, y })));
+  assert.equal(alif.done(), false);
+  alif.clear();
+  alif.draw([...alif.guide.slice(0, 3), { x: 50, y: 62 }]);
+  assert.equal(alif.done(), false);
+  alif.clear();
+  alif.draw([{ x: 50, y: 22 }, { x: 27, y: 42 }, { x: 77, y: 53 }, { x: 27, y: 65 }, { x: 50, y: 84 }]);
+  assert.equal(alif.done(), false);
+  alif.clear();
+  alif.draw(alif.guide);
+  assert.ok(alif.done());
+
+  const sin = fixture('sin');
+  sin.draw([sin.guide[0], sin.guide.at(-1)!]);
+  assert.equal(sin.done(), false, 'les dents et la courbure ne peuvent pas être remplacées par un trait');
+});
+
+test('les points nécessaires distinguent les neuf familles visuellement proches', () => {
+  const families = [
+    ['ba', 'ta', 'tha'], ['jim', 'ha', 'kha'], ['dal', 'dhal'], ['ra', 'zay'], ['sin', 'shin'],
+    ['sad', 'dad'], ['ta_emph', 'dha_emph'], ['ayn', 'ghayn'], ['fa', 'qaf'],
+  ];
+  for (const family of families) {
+    for (const expected of family) {
+      for (const actual of family) {
+        if (actual === expected) continue;
+        const trace = fixture(expected, 15);
+        const different = fixture(actual, 15);
+        for (const dot of different.dots) trace.draw([dot]);
+        trace.draw(different.guide);
+        assert.equal(trace.done(), false, `${actual} pris pour ${expected}`);
+      }
+    }
+  }
+  const ba = fixture('ba');
+  ba.draw([{ x: 50, y: 28 }]);
+  ba.draw(ba.guide);
+  ba.draw([ba.dots[0]]);
+  assert.equal(ba.done(), false, 'un point de trop empêche la validation');
+});
+
 test('deux séances sont comptées et une répétition ne redonne ni étoile ni partie', () => {
   const initial = createDefaultStoredProgressV2('1P');
   const event = {

@@ -608,7 +608,9 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
     if (!trace.complete()) {
       playSoundEffect('tryAgain', progress.soundEnabled);
       speakFrenchAudio('retry_draw_first', { enabled: progress.soundEnabled });
-      setFeedbackHint('Suis le guide jusqu’au bout et ajoute les points de la lettre.');
+      setFeedbackHint(activeLetter.traceDots?.length
+        ? 'Compare la forme avec le modèle et vérifie les points de la lettre.'
+        : 'Compare la forme avec le modèle et complète le tracé.');
       return;
     }
     triggerCompletion();
@@ -660,7 +662,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
 
   const hitCount = hitWaypoints.filter(Boolean).length;
   const percentDone =
-    allTargets.length > 0 ? Math.min(100, Math.round((hitCount / allTargets.length) * 100)) : 0;
+    allTargets.length > 0 ? Math.min(trace.complete() ? 100 : 99, Math.round((hitCount / allTargets.length) * 100)) : 0;
 
   useReportPedagogicalExercise({
     resourceId: buildLexicalId(normalizeAudioText(currentWord.arabicWord)), contentType: 'word',

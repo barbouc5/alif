@@ -149,11 +149,13 @@ try {
   assert.equal(await completed(),0);
   assert.equal(await stars(),initialStars);
   await clear();
-  await touch(points(alif).slice(0,3));
+  const imperfect = points(alif).map(([x,y], i)=>[x+4+(i%2 ? 2 : -1),y-3]);
+  await touch(imperfect.slice(2).reverse());
+  await expectNo('Alif décalé et encore incomplet');
   await send('Emulation.setDeviceMetricsOverride',{width:600,height:1024,deviceScaleFactor:1,mobile:true});
   await delay(280);
-  await touch(points(alif).slice(2));
-  await expectYes('Alif complet en deux gestes de part et d’autre du redimensionnement');
+  await touch(imperfect.slice(0,3).reverse());
+  await expectYes('Alif décalé, irrégulier et inversé, en deux gestes avec redimensionnement');
   await until(async()=>await stars()>initialStars,'première attribution persistée');
   const firstStars=await stars();
   assert.ok(firstStars>initialStars);
@@ -212,10 +214,16 @@ try {
   console.log('2P navigation : '+JSON.stringify(await cardLabels()));
   await openCard('Écriture en contexte');
   await until(()=>js('Boolean(document.querySelector("main canvas"))'),'ardoise contextuelle');
+  await js("Array.from(document.querySelectorAll('main button')).find(button=>button.textContent.trim()==='28 lettres').click()");
+  await clickText('[role="dialog"][aria-modal="true"] button','Bâ');
+  const gapPosition=()=>js(`(()=>{const gap=document.querySelector('main [aria-label^="Dessiner la lettre manquante"]');
+    return gap?.previousElementSibling ? (gap.nextElementSibling ? 'médiane' : 'finale') : null;
+  })()`);
+  await until(gapPosition,'position contextuelle du Bâ');
   const contextWon=()=>js('document.querySelector("main").innerText.includes("Bravo !")');
   const contextPoints=await js(`Array.from(document.querySelectorAll('main svg polyline')).map(x=>x.getAttribute('points')).find(x=>x?.split(' ').length>=3)?.split(' ').map(p=>p.split(',').map(Number))`);
   assert.ok(contextPoints?.length>=3);
-  const position = await js('document.querySelector("main").innerText.match(/position.{0,20}/i)?.[0] || ""');
+  const firstPosition=await gapPosition();
   await touch(contextPoints.slice(0,2));
   await clickText('main button','Valider');
   assert.equal(await contextWon(),false,'validation explicite partielle');
@@ -229,7 +237,15 @@ try {
   const contextualDots=await js(`(()=>{const p=Array.from(document.querySelectorAll('main svg polyline')).find(x=>x.getAttribute('points')?.split(' ').length>=3);return Array.from(p.parentElement.querySelectorAll('circle')).slice(${contextPoints.length}).map(c=>[+c.getAttribute('cx'),+c.getAttribute('cy')]);})()`);
   for(const dot of contextualDots) await touch([dot]);
   await until(contextWon,'complément de mot réussi');
-  console.log('PASS 2P complément de mot '+position+' : tracé partiel, Valider et Effacer contrôlés, modèle complet validé.');
+  console.log('PASS 2P position '+firstPosition+' : tracé partiel, Valider et Effacer contrôlés, modèle complet validé.');
+  await clickText('main button','Nouveau mot');
+  await until(async()=>{const position=await gapPosition();return position && position!==firstPosition;},'autre position du Bâ');
+  const secondPosition=await gapPosition();
+  await touch(contextPoints.map(([x,y],index)=>[x+3+(index%2),y-2]).reverse());
+  assert.equal(await contextWon(),false,'la lettre contextuelle reste incomplète sans son point');
+  for(const [x,y] of contextualDots) await touch([[x+3,y-2]]);
+  await until(contextWon,'complément de mot imparfait réussi');
+  console.log('PASS 2P position '+secondPosition+' : corps décalé et inversé, puis point distinct.');
 
   if (existsSync('src/curriculum/levels/3p/curriculum.json')) {
     await selectLevel('3P');

@@ -293,7 +293,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
 
   const hitCount = hitWaypoints.filter(Boolean).length;
   const percentDone =
-    allTargets.length > 0 ? Math.min(100, Math.round((hitCount / allTargets.length) * 100)) : 0;
+    allTargets.length > 0 ? Math.min(trace.complete() ? 100 : 99, Math.round((hitCount / allTargets.length) * 100)) : 0;
 
   useReportPedagogicalExercise({
     resourceId: currentLetter.id, contentType: 'letter', interaction: 'isolated-trace', outcome: completed ? 'practiced' : undefined,
