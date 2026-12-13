@@ -287,7 +287,7 @@ test('A.1-4 Shipped 1P and 2P are active; unregistered levels are disabled', () 
   // HomeView displays discreet active level indicator "1P" and preserves core elements
   assert(homeHtml.includes('Niveau scolaire actif : Primaire 1P'), 'HomeView must carry active level aria-label for 1P');
   assert(homeHtml.includes('>1P<'), 'HomeView must display discreet "1P" badge');
-  assert(homeHtml.includes('hero-lion.webp'), 'HomeView must preserve the lion mascot');
+  assert(homeHtml.includes('hero-arabic-letters-and-numbers.jpg'), 'School level changes preserve the shared home illustration');
   assert(homeHtml.includes('bottom-dunes.webp'), 'HomeView must preserve the dunes backdrop');
   assert(homeHtml.includes('hero-backdrop.webp'), 'HomeView must preserve the hero palms backdrop');
 

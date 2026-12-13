@@ -10,6 +10,7 @@ const protectedZones = [
   'main button', 'main a', 'main [role="button"]', 'main input', 'main select', 'main textarea',
   'main [contenteditable]', 'main canvas', 'main img:not([alt=""])', 'main video',
   'main h1', 'main h2', 'main h3', 'main p', 'main span[dir]', 'main summary', 'main [role="status"]', 'main [role="alert"]',
+  '[data-supervisor-home-label]',
 ].join(',');
 
 function samePosition(first?: Position, second?: Position) {
@@ -47,7 +48,7 @@ export function useSupervisorPlacement(root: HTMLElement | null, bubble: HTMLEle
       const left = gap;
       const right = width - gap - targetSize;
       const brand = header?.querySelector('button')?.getBoundingClientRect();
-      const avatar = withAvatar ? find([
+      const floating = withAvatar ? find([
         { left: right, top: bottom - targetSize - gap },
         { left, top: bottom - targetSize - gap },
         { left: right, top: top + gap },
@@ -55,7 +56,13 @@ export function useSupervisorPlacement(root: HTMLElement | null, bubble: HTMLEle
         // The natural gap next to the logo can fit on dense pages.
         { left: Math.ceil(brand?.right ?? 48) + 2, top: 2 },
       ], targetSize, targetSize) : undefined;
-
+      const slot = withAvatar ? root!.querySelector('[data-supervisor-home-anchor]')?.getBoundingClientRect() : undefined;
+      const anchored = slot && slot.width && slot.top >= top ? find([{
+        left: Math.round(slot.left + (slot.width - targetSize) / 2),
+        top: Math.round(slot.top + (slot.height - targetSize) / 2),
+      }], targetSize, targetSize) : undefined;
+      const floatingAvatar = floating ?? anchored;
+      let adjacent: Position | undefined;
       let message: BubblePosition | undefined;
       if (bubble) {
         const currentWidth = bubble.style.width;
@@ -64,23 +71,33 @@ export function useSupervisorPlacement(root: HTMLElement | null, bubble: HTMLEle
           const { width: w, height: h } = bubble.getBoundingClientRect();
           const end = Math.floor(width - w - gap);
           const lanes = [end, Math.round((width - w) / 2), left];
-          const near = avatar ? [
-            { left: Math.max(left, Math.min(end, avatar.left)), top: avatar.top + targetSize + gap },
-            { left: Math.max(left, Math.min(end, avatar.left)), top: avatar.top - h - gap },
+          const near = floatingAvatar ? [
+            { left: Math.max(left, Math.min(end, floatingAvatar.left)), top: floatingAvatar.top + targetSize + gap },
+            { left: Math.max(left, Math.min(end, floatingAvatar.left)), top: floatingAvatar.top - h - gap },
           ] : [];
           // Try the edges and the gaps between the visible controls.
           const bands = [...new Set([top + gap, bottom - h - gap, ...bounds.flatMap((rect) => [
             Math.ceil(rect.bottom) + gap, Math.floor(rect.top) - h - gap,
           ])])].filter((y) => y >= top && y + h <= bottom);
-          const position = find([...near, ...bands.flatMap((y) => lanes.map((x) => ({ left: x, top: y })))], w, h, avatar);
+          const position = find([...near, ...bands.flatMap((y) => lanes.map((x) => ({ left: x, top: y })))], w, h, floatingAvatar);
           if (position) {
             message = { ...position, width: w };
+            if (anchored) {
+              const { left: x, top: y } = position;
+              adjacent = find([
+                { left: x - targetSize - gap, top: y },
+                { left: x + w + gap, top: y },
+                { left: x, top: y - targetSize - gap },
+                { left: x, top: y + h + gap },
+              ], targetSize, targetSize);
+            }
             break;
           }
         }
         bubble.style.width = currentWidth;
       }
 
+      const avatar = message ? adjacent ?? floatingAvatar : anchored ?? floating;
       setPlacement((previous) => samePosition(previous.avatar, avatar) &&
         samePosition(previous.bubble, message) && previous.bubble?.width === message?.width
         ? previous : { avatar, bubble: message });

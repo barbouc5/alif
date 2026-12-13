@@ -47,8 +47,8 @@ async function js(expression) {
   return res.result.value;
 }
 const nav = 'nav[aria-label="Navigation pédagogique"]';
-const homeMascot = 'main img[src*=hero-lion][alt^="Le lion"]';
-const homeVisible = () => js(`Boolean(document.querySelector(${JSON.stringify(homeMascot)}))`);
+const homeIllustration = 'main img[src$="hero-arabic-letters-and-numbers.jpg"]';
+const homeVisible = () => js(`Boolean(document.querySelector(${JSON.stringify(homeIllustration)}))`);
 const finder = (selector, expected, attr = 'aria-label') =>
   'Array.from(document.querySelectorAll('+JSON.stringify(selector)+')).find(node=>node.getAttribute('+JSON.stringify(attr)+')==='+JSON.stringify(expected)+')';
 async function click(selector,label) {

@@ -23,6 +23,7 @@ import {
 import { SafeImage } from './SafeImage';
 import { StoryIllustration } from './StoryIllustration';
 import { BottomPedagogicalNav } from './ui/BottomPedagogicalNav';
+import { useSupervisor } from './ui/SupervisorContext';
 
 export type GameId =
   | 'letter-hunt'
@@ -57,6 +58,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 }) => {
   const { progress } = useProgress();
   const { activeCurriculum, applicationConfig } = useCurriculum();
+  const supervisorEnabled = useSupervisor()?.preferences.enabled;
   const audioConfig = useAudioConfig();
   const effectiveAudioMode = getEffectiveAudioMode(audioConfig);
   const homeAudioLabel = getHomeAudioLabel(audioConfig);
@@ -104,6 +106,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const activeCompanion =
     TREASURE_STICKERS.find((s) => s.id === progress.activeCompanionId) ||
     TREASURE_STICKERS[0];
+  const showSupervisorAtHome = supervisorEnabled && activeCompanion.illustrationId === 'fox';
 
   return (
     <div className="relative h-full w-full overflow-hidden">
@@ -122,9 +125,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="absolute inset-x-0 top-0 h-[48%] bg-gradient-to-b from-[#F7F9FC] via-[#F7F9FC]/75 to-transparent" />
       </div>
 
-      <div className="relative z-10 h-full max-w-6xl mx-auto px-3 sm:px-5 py-2.5 sm:py-4 flex flex-col justify-between gap-2.5 sm:gap-4 min-h-0 overflow-y-auto md:overflow-hidden">
+      <div className="relative z-10 h-full max-w-6xl mx-auto px-3 sm:px-5 py-2.5 sm:py-4 flex flex-col justify-between gap-2.5 sm:gap-4 min-h-0 overflow-y-auto">
         {/* Compact Hero Launcher Card */}
-        <section className="relative overflow-hidden flex-1 min-h-0 bg-gradient-to-br from-[#E0F2FE] via-[#F0F9FF] to-[#FEF3C7] border border-[#BAE6FD] rounded-2xl sm:rounded-3xl p-4 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+        <section className="relative overflow-hidden grow shrink-0 bg-gradient-to-br from-[#E0F2FE] via-[#F0F9FF] to-[#FEF3C7] border border-[#BAE6FD] rounded-2xl sm:rounded-3xl p-4 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
           {/* Illustrated Blue Sky, Palms & Golden Palace Backdrop */}
           <img
             src="/assets/home/hero-backdrop.webp"
@@ -137,10 +140,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
           <div className="relative z-10 md:col-span-7 flex flex-col justify-center gap-3 sm:gap-4">
             <div className="relative z-10 flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-xl bg-[#F8FAFC]/90 border border-[#E2E8F0] flex items-center justify-center shrink-0 shadow-xs">
-                <StoryIllustration id={activeCompanion.illustrationId} className="w-7 h-7" />
-              </div>
-              <div className="min-w-0 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs sm:text-sm text-[#475569] [text-shadow:0_1px_6px_rgba(255,255,255,0.95),0_0_2px_rgba(255,255,255,0.95)]">
+              {showSupervisorAtHome ? (
+                <div data-supervisor-home-anchor="" aria-hidden="true" className="h-10 w-10 shrink-0" />
+              ) : (
+                <div className="w-10 h-10 rounded-xl bg-[#F8FAFC]/90 border border-[#E2E8F0] flex items-center justify-center shrink-0 shadow-xs">
+                  <StoryIllustration id={activeCompanion.illustrationId} className="w-7 h-7" />
+                </div>
+              )}
+              <div data-supervisor-home-label="" className="min-w-0 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs sm:text-sm text-[#475569] [text-shadow:0_1px_6px_rgba(255,255,255,0.95),0_0_2px_rgba(255,255,255,0.95)]">
                 <span className="font-bold text-[#0F172A]">{activeCompanion.title}</span>
                 <span aria-hidden="true"> · </span>
                 <span className="text-[#0369A1] font-semibold">{rank.title}</span>
@@ -211,7 +218,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleTriggerTarget(homePresentation.secondaryCtaTarget)}
-                  className="min-h-[54px] px-4 sm:px-5 py-3 rounded-2xl bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] whitespace-nowrap"
+                  className="min-h-[54px] px-4 max-[359px]:px-2 sm:px-5 py-3 rounded-2xl bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] whitespace-nowrap"
                 >
                   <Sparkles className="w-5 h-5 text-[#0284C7] shrink-0" />
                   <span>{homePresentation.secondaryCtaLabelFr}</span>
@@ -222,7 +229,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 type="button"
                 onClick={onOpenSettings}
                 aria-label={`Configuration audio : ${homeAudioLabel}`}
-                className={`min-h-[48px] px-3.5 py-2 rounded-2xl border text-xs sm:text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap transition-colors ${
+                className={`min-h-[48px] px-3.5 max-[359px]:px-2 py-2 rounded-2xl border text-xs sm:text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap transition-colors ${
                   isOnlineLiveActive
                     ? 'border-[#7DD3FC] bg-[#F0F9FF] hover:bg-[#E0F2FE] text-[#0369A1]'
                     : 'border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#475569]'
@@ -238,12 +245,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
           </div>
 
-          {/* Mascot Illustration: Smiling Lion with Blue Scarf, Open Arabic Book & Magic Lantern */}
-          <div className="relative z-10 md:col-span-5 h-36 sm:h-48 md:h-full max-h-[290px] rounded-2xl overflow-hidden border border-white/80 bg-[#E0F2FE]/45 shadow-sm">
+          <div className="relative z-10 md:col-span-5 h-36 sm:h-48 md:h-full max-h-[290px] rounded-2xl overflow-hidden border border-white/80 bg-white shadow-sm">
             <SafeImage
-              src="/assets/home/hero-lion.webp"
-              alt="Le lion souriant d'Alif avec son écharpe bleue, son livre ouvert sur la lettre Alif et sa lanterne magique"
-              className="w-full h-full object-cover object-[center_28%]"
+              src="/assets/home/hero-arabic-letters-and-numbers.jpg"
+              alt="Lettres de l’alphabet arabe en couleurs et chiffres"
+              className="w-full h-full object-contain"
               fallbackLabel={applicationConfig.name}
             />
           </div>

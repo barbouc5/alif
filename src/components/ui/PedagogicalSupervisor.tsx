@@ -204,7 +204,8 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
   const award = displayed?.reward;
   const showText = Boolean(!hidden && !microphone && !open &&
     text && displayed && showsPedagogicalMessage(preferences, displayed.kind));
-  const placement = useSupervisorPlacement(document.getElementById('root'), bubble,
+  const portalHost = typeof document === 'undefined' ? null : document.body;
+  const placement = useSupervisorPlacement(portalHost?.querySelector('#root') ?? null, bubble,
     !hidden && (preferences.enabled || showText), preferences.enabled);
   const dismissNotice = () => {
     setNotice(null);
@@ -229,7 +230,7 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
   return (
     <SupervisorContext.Provider value={controller}>
       {children}
-      {(preferences.enabled || showText) && createPortal(
+      {portalHost && (preferences.enabled || showText) && createPortal(
         <div className="pointer-events-none fixed inset-0 z-30" data-supervisor-layer="">
           {preferences.enabled && <button ref={launcher} type="button" aria-label="Superviseur Alif" aria-haspopup="dialog"
             aria-controls={open ? panelId : undefined} aria-expanded={open}
@@ -255,9 +256,9 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
               </button>
             </div>
           )}
-        </div>, document.body
+        </div>, portalHost
       )}
-      {preferences.enabled && open && !hidden && !microphone && createPortal(
+      {portalHost && preferences.enabled && open && !hidden && !microphone && createPortal(
         <SlidingPanel id={panelId} isOpen title="Superviseur Alif" onClose={close} returnFocus={() => launcher.current}>
           <div className="space-y-3">
             {preferences.instructions && <p className="font-semibold">{response.instructionFr}</p>}
@@ -277,7 +278,7 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
             </p>}
             {audioError && <p role="status">Cet audio est indisponible.</p>}
           </div>
-        </SlidingPanel>, document.body
+        </SlidingPanel>, portalHost
       )}
     </SupervisorContext.Provider>
   );

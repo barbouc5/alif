@@ -257,7 +257,7 @@ test('7-9. HomeView identity, school level badge, progress counters, and audio p
   );
 
   // HomeView visual identity preserved untouched
-  assert(html.includes('hero-lion.webp'), 'Lion mascot preserved');
+  assert(html.includes('hero-arabic-letters-and-numbers.jpg'), 'The home illustration remains available locally');
   assert(html.includes('hero-backdrop.webp'), 'Hero palms/palace backdrop preserved');
   assert(html.includes('bottom-dunes.webp'), 'Bottom dunes landscape preserved');
   assert(html.includes('Apprends l’arabe en t’amusant !'), 'Main hero title preserved');

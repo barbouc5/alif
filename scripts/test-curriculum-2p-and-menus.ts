@@ -455,7 +455,7 @@ test('4. Dynamic HomeView and BottomPedagogicalNav strictly obey JSON themes (vi
   assert(html2p.includes('Formes &amp; Syllabes'), '2P theme card Formes & Syllabes rendered');
   assert(html2p.includes('Mots du quotidien'), '2P theme card Mots du quotidien rendered');
   assert(html2p.includes('Écriture en contexte'), '2P theme card Écriture en contexte rendered');
-  assert(html2p.includes('hero-lion.webp'), '2P preserves lion mascot');
+  assert(html2p.includes('hero-arabic-letters-and-numbers.jpg'), '2P uses the shared home illustration');
   assert(html2p.includes('hero-backdrop.webp'), '2P preserves hero backdrop');
   assert(html2p.includes('bottom-dunes.webp'), '2P preserves dunes backdrop');
   assert(html2p.includes('>2P<'), '2P displays active 2P level badge');
