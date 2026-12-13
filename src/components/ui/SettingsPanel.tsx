@@ -46,6 +46,8 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
     toggleSound,
     setSchoolLevelId,
     resetProgress,
+    unsavedProgress,
+    retryProgressSave,
   } = useProgress();
   const { activeCurriculum, availableCurricula, applicationConfig } = useCurriculum();
   const [confirmReset, setConfirmReset] = useState(false);
@@ -101,6 +103,14 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
           </div>
         </div>
 
+        {unsavedProgress && (
+          <div role="status" className="my-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+            La progression de cette session n’est pas sauvegardée.
+            <button type="button" className="ml-2 min-h-[44px] font-semibold underline" onClick={retryProgressSave}>
+              Réessayer
+            </button>
+          </div>
+        )}
         <p className="text-xs font-medium text-[#64748B]">
           Rang actuel : <strong className="text-[#0F172A]">{rank.title}</strong> · {progress.gamesPlayed} parties jouées
         </p>

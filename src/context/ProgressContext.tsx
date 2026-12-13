@@ -1,8 +1,9 @@
-import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ARABIC_LETTERS, TREASURE_STICKERS } from '../data/arabicCurriculum';
 import { CurriculumManager, curriculumManager } from '../curriculum/curriculumRegistry';
 import {
   computeCompetencyProgressReport,
+  createPedagogicalSessionId,
   createEmptyLevelPedagogicalProgress,
   type CompetencyProgressReport,
   type LevelPedagogicalProgress,
@@ -16,7 +17,6 @@ import {
   LevelProgress,
   NumbersDifficultyId,
   PlayerProgress,
-  ProgressLoadResult,
   ProgressLoadStatus,
   StorageAdapter,
   StoredProgressV2,
@@ -36,11 +36,11 @@ import {
   getBrowserStorageAdapter,
   getLevelProgress,
   isValidNumbersDifficultyId,
-  loadOrMigrateProgress,
   projectPlayerProgress,
   resolveActiveSchoolLevel,
-  saveStoredProgressV2,
+  PROGRESS_STORAGE_KEY_V2,
 } from './progressStorage';
+import { createProgressSession, PROGRESS_LOCK } from './progressSession';
 
 export type {
   LevelProgress,
@@ -73,6 +73,9 @@ export interface ProgressContextValue {
   pedagogicalProgress: LevelPedagogicalProgress;
   byLevel: Readonly<Partial<Record<SchoolLevelId, LevelProgress>>>;
   storageStatus: ProgressLoadStatus;
+  unsavedProgress: boolean;
+  retryProgressSave: () => void;
+  resetId?: string;
   usedLevelFallback: boolean;
   rewardToast: RewardToast | null;
   activePathContext: ActiveLearningPathContext | null;
@@ -119,27 +122,25 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
   manager = curriculumManager,
   storage,
 }) => {
-  const resolvedStorage = useMemo<StorageAdapter | null>(
-    () => (storage === undefined ? getBrowserStorageAdapter() : storage),
-    [storage]
+  const session = useMemo(() => createProgressSession(
+    () => storage === undefined ? getBrowserStorageAdapter() : storage,
+    manager,
+    async (write) => {
+      if (storage !== undefined && storage !== getBrowserStorageAdapter()) {
+        write();
+        return;
+      }
+      if (!globalThis.navigator?.locks) throw new Error('Progress storage lock unavailable');
+      await navigator.locks.request(PROGRESS_LOCK, write);
+    },
+  ), [manager, storage]);
+  const { stored: storedProgress, status: storageStatus, unsaved } = useSyncExternalStore(
+    session.subscribe, session.getSnapshot, session.getSnapshot,
   );
-
-  const initialLoadRef = useRef<ProgressLoadResult | null>(null);
-  if (initialLoadRef.current === null) {
-    initialLoadRef.current = loadOrMigrateProgress(resolvedStorage, manager);
-  }
-  const initialLoad = initialLoadRef.current;
-
-  const [storedProgress, setStoredProgress] = useState<StoredProgressV2>(initialLoad.stored);
-  const [storageStatus, setStorageStatus] = useState<ProgressLoadStatus>(initialLoad.status);
   const [rewardToast, setRewardToast] = useState<RewardToast | null>(null);
   const [activePathContext, setActivePathContextState] =
     useState<ActiveLearningPathContext | null>(null);
 
-  // Prevents overwriting corrupt or unsupported stored payloads automatically on mount.
-  const canPersistRef = useRef<boolean>(!initialLoad.preserveStorageOnMount);
-  // Avoids redundant immediate writes when v2 was just loaded or verified during migration.
-  const shouldWriteOnNextEffectRef = useRef<boolean>(initialLoad.status === 'fresh-install');
   const storedRef = useRef<StoredProgressV2>(storedProgress);
   storedRef.current = storedProgress;
   const activePathContextRef = useRef<ActiveLearningPathContext | null>(activePathContext);
@@ -171,12 +172,17 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
   );
 
   useEffect(() => {
-    if (!canPersistRef.current || !shouldWriteOnNextEffectRef.current) {
-      return;
-    }
-    shouldWriteOnNextEffectRef.current = false;
-    saveStoredProgressV2(storedProgress, resolvedStorage);
-  }, [storedProgress, resolvedStorage]);
+    void session.flush();
+    const sync = (event: StorageEvent) => {
+      if (event.key === PROGRESS_STORAGE_KEY_V2 || event.key === null) void session.flush();
+    };
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, [session]);
+
+  useEffect(() => {
+    setActivePathContext(null);
+  }, [storedProgress.resetId]);
 
   useEffect(() => {
     if (!rewardToast) return;
@@ -184,14 +190,8 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
     return () => window.clearTimeout(timer);
   }, [rewardToast]);
 
-  const mutateStored = (updater: (prev: StoredProgressV2) => StoredProgressV2) => {
-    setStoredProgress((prev) => {
-      const next = updater(prev);
-      if (next !== prev) {
-        shouldWriteOnNextEffectRef.current = true;
-      }
-      return next;
-    });
+  const mutateStored = (update: (prev: StoredProgressV2) => StoredProgressV2) => {
+    session.update({ owner: storedProgress.resetId, update });
   };
 
   const awardStars = (amount: number, reason?: string) => {
@@ -350,17 +350,9 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
   };
 
   const resetProgress = () => {
-    const cleanV2 = createResetStoredProgressV2();
-    // Explicit user reset writes a clean valid v2 record so reloads NEVER re-import v1 backup.
-    canPersistRef.current = true;
-    shouldWriteOnNextEffectRef.current = false;
-    saveStoredProgressV2(cleanV2, resolvedStorage);
-    setStoredProgress(cleanV2);
-    setStorageStatus('loaded-v2');
-    setRewardToast({
-      id: Date.now(),
-      message: 'Progression remise à zéro pour une nouvelle aventure.',
-    });
+    const cleanV2 = { ...createResetStoredProgressV2(), resetId: createPedagogicalSessionId() };
+    session.update({ reset: true, update: () => cleanV2 });
+    setRewardToast(null);
   };
 
   const dismissToast = () => setRewardToast(null);
@@ -375,6 +367,9 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
         pedagogicalProgress,
         byLevel: storedProgress.byLevel,
         storageStatus,
+        unsavedProgress: unsaved,
+        retryProgressSave: () => { void session.flush(); },
+        resetId: storedProgress.resetId,
         usedLevelFallback: levelResolution.usedFallback,
         rewardToast,
         activePathContext,

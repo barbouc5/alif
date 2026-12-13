@@ -69,6 +69,7 @@ export interface LevelProgress {
  */
 export interface StoredProgressV2 {
   schemaVersion: typeof PROGRESS_SCHEMA_VERSION;
+  resetId?: string;
   schoolLevelId: SchoolLevelId;
   stars: number;
   totalEarnedStars: number;
@@ -428,6 +429,7 @@ export function validateStoredProgressV2(raw: unknown): StoredProgressV2Validati
     soundEnabled: raw.soundEnabled,
     byLevel: validatedByLevel,
     ...(legacyExtraFields ? { legacyExtraFields } : {}),
+    ...(typeof raw.resetId === 'string' ? { resetId: raw.resetId } : {}),
   };
 
   return { valid: true, data: validated };
@@ -607,7 +609,8 @@ export function saveStoredProgressV2(
  */
 export function loadOrMigrateProgress(
   storage: StorageAdapter | null = getBrowserStorageAdapter(),
-  manager: CurriculumManager = curriculumManager
+  manager: CurriculumManager = curriculumManager,
+  persistMigration = true,
 ): ProgressLoadResult {
   const fallbackDefault = createDefaultStoredProgressV2(DEFAULT_SCHOOL_LEVEL_ID);
 
@@ -792,6 +795,14 @@ export function loadOrMigrateProgress(
       preserveStorageOnMount: true,
       v1BackupPresent: true,
       diagnosticCode: 'CORRUPT_V1_STRUCTURE',
+    };
+  }
+
+  if (!persistMigration) {
+    const level = resolveActiveSchoolLevel(migrated.data.schoolLevelId, manager);
+    return {
+      status: 'migrated-from-v1', stored: migrated.data, activeSchoolLevelId: level.activeSchoolLevelId,
+      usedLevelFallback: level.usedFallback, preserveStorageOnMount: false, v1BackupPresent: true,
     };
   }
 

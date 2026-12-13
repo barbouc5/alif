@@ -51,6 +51,7 @@ import { requestAppExit } from './utils/appExit';
 const AppShell: React.FC = () => {
   const {
     progress,
+    resetId,
     schoolLevelId,
     pedagogicalProgress,
     activePathContext,
@@ -473,7 +474,7 @@ const AppShell: React.FC = () => {
       )}
 
       {/* Main Content Stage (flex-1 min-h-0 maximizes child activity viewport; keyed on active school level for clean unmount/remount on level switch) */}
-      <main key={schoolLevelId} className="flex-1 min-h-0 flex flex-col overflow-hidden">
+      <main key={`${schoolLevelId}:${resetId ?? 'initial'}`} className="flex-1 min-h-0 flex flex-col overflow-hidden">
         <ActivePedagogyProvider key={activityLaunch} curriculum={activeCurriculum} activityId={activeActivityId} path={activePathContext}>
         <PedagogicalSubnavContext.Provider value={activitySubnav}>
           {activeGame === 'letter-hunt' ? (
