@@ -372,7 +372,7 @@ test('3. ttsLocale & speechRecognitionLocale consumed from activeLanguage', () =
     }
   }
 
-  // Verify NumbersView & TestVocalView wire activeLanguage.audio locales explicitly
+  // Audio models still use the configured locale. The test no longer relies on browser speech recognition.
   const numbersSrc = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/NumbersView.tsx'),
     'utf8'
@@ -391,9 +391,9 @@ test('3. ttsLocale & speechRecognitionLocale consumed from activeLanguage', () =
     'NumbersView consumes activeLanguage.audio.ttsLocale without hardcoded ar-SA'
   );
   assert(
-    vocalViewSrc.includes('activeLanguage.audio.speechRecognitionLocale') &&
-      !vocalViewSrc.includes("'ar-SA'"),
-    'TestVocalView passes activeLanguage.audio.speechRecognitionLocale without hardcoded ar-SA'
+    !vocalViewSrc.includes('createOptionalArabicSpeechRecognition') &&
+      vocalViewSrc.includes('evaluatePronunciationViaFirebaseAi'),
+    'TestVocalView cannot substitute browser speech recognition for the controlled vocal assessment'
   );
   assert(
     vocalUtilSrc.includes('DEFAULT_ACTIVE_LANGUAGE.audio.speechRecognitionLocale') &&

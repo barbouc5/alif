@@ -20,7 +20,7 @@ import {
   getGenerativeModel,
   getLiveGenerativeModel,
 } from 'firebase/ai';
-import { arabicLanguageAdapter } from '../curriculum/languages/ar/arabicLanguageAdapter';
+import { assessVocalObservation, buildVocalObservationPrompt, parseVocalObservation, vocalObservationFields, type VocalAssessment } from './vocalAssessment';
 import type { VocalTarget } from '../curriculum/languages/linguisticAdapter';
 import { ArabicLetter } from '../data/arabicCurriculum';
 import {
@@ -210,10 +210,7 @@ export type FirebaseVocalErrorKind =
 
 export type VocalQuotaState = 'available' | 'cooldown' | 'daily-quota' | 'rate-limit';
 
-export interface FirebaseVocalEvaluationResult {
-  status: 'correct' | 'incorrect' | 'uncertain';
-  heardSummary: string;
-  tipFr: string;
+export interface FirebaseVocalEvaluationResult extends VocalAssessment {
   modelUsed: string;
   service: 'firebase-ai';
 }
@@ -2393,18 +2390,6 @@ function recordGeminiVocalServiceSuccess(modelName: string): void {
   emitDiagnosticsChange();
 }
 
-export function buildVocalPracticePrompt(target: VocalTarget): string {
-  return [
-    'Tu aides un enfant à s’entraîner à l’oral en arabe standard. Écoute son enregistrement.',
-    arabicLanguageAdapter.describeVocalTarget(target),
-    'Utilise "correct" si le critère est rempli de façon reconnaissable, même avec un accent ou une hésitation.',
-    'Utilise "incorrect" uniquement si une différence par rapport au critère est claire dans l’audio.',
-    'Utilise "uncertain" si l’audio est trop bref, bruité, ambigu ou insuffisant pour trancher.',
-    'Juge à partir du signal sonore. Une transcription concordante seule ne prouve pas la prononciation.',
-    'Retourne seulement le champ JSON status. Ne retourne aucune transcription, citation de la voix ou note chiffrée.',
-  ].join('\n');
-}
-
 /**
  * Evaluates a short Arabic pronunciation or reading recording via Firebase AI Logic
  * (`GoogleAIBackend`, Spark Free Tier, with Firebase App Check).
@@ -2418,14 +2403,8 @@ export async function evaluatePronunciationViaFirebaseAi(params: {
   mimeType: string;
   signal?: AbortSignal;
   timeoutMs?: number;
-} & ({ target: VocalTarget } | {
-  letter: string;
-  arabicName: string;
-  nameFr: string;
-  phonetic?: string;
-})): Promise<FirebaseVocalEvaluationResult> {
-  const { audioBase64, mimeType, signal, timeoutMs = 15_000 } = params;
-  const target = 'target' in params ? params.target : null;
+} & { target: VocalTarget }): Promise<FirebaseVocalEvaluationResult> {
+  const { audioBase64, mimeType, signal, target, timeoutMs = 15_000 } = params;
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
 
   const modelName = getVocalEvaluationModelName();
@@ -2494,18 +2473,6 @@ export async function evaluatePronunciationViaFirebaseAi(params: {
     });
   }
 
-  const prompt = 'target' in params ? buildVocalPracticePrompt(params.target) : [
-    `Tu es un professeur bienveillant de langue arabe pour enfants.`,
-    `Écoute attentivement l'enregistrement audio d'un élève (souvent une voix d'enfant).`,
-    `La lettre arabe attendue est : "${params.letter}" (nom arabe : "${params.arabicName}", nom français : "${params.nameFr}", son : "[${params.phonetic || ''}]").`,
-    `L'élève peut prononcer le nom complet de la lettre (ex: "${params.arabicName}") ou bien son son isolé (ex: "${params.phonetic || params.nameFr}").`,
-    `Règles d'évaluation strictes et justes :`,
-    `- Réponds status = "uncertain" si l'audio ne contient que du silence, un souffle, un bruit de fond ou un son trop bref/incompréhensible pour juger.`,
-    `- Réponds status = "correct" si l'élève prononce la lettre attendue de façon reconnaissable (sois tolérant sur l'accent ou l'articulation d'un jeune enfant tant que c'est bien cette lettre).`,
-    `- Réponds status = "incorrect" si l'élève prononce clairement une autre lettre ou un autre mot.`,
-    `- Ne conserve aucune donnée et réponds uniquement en JSON français simple pour un enfant.`,
-  ].join('\n');
-
   const audioPart: InlineDataPart = {
     type: 'inlineData',
     inlineData: {
@@ -2515,7 +2482,7 @@ export async function evaluatePronunciationViaFirebaseAi(params: {
   };
   const textPart: TextPart = {
     type: 'text',
-    text: prompt,
+    text: buildVocalObservationPrompt(target.contentType),
   };
 
   const startedAt = nowMs();
@@ -2528,22 +2495,10 @@ export async function evaluatePronunciationViaFirebaseAi(params: {
         responseSchema: {
           type: SchemaType.OBJECT,
           properties: {
-            status: {
-              type: SchemaType.STRING,
-              description: 'Exactement "correct", "incorrect", ou "uncertain".',
-            },
-            ...(!target && {
-              heardSummary: {
-                type: SchemaType.STRING,
-                description: 'Courte phrase bienveillante en français résumant ce qui a été entendu.',
-              },
-              tipFr: {
-                type: SchemaType.STRING,
-                description: 'Court conseil simple pour aider l’enfant si besoin.',
-              },
-            }),
+            quality: { type: SchemaType.STRING, description: vocalObservationFields.quality },
+            heard: { type: SchemaType.STRING, description: vocalObservationFields.heard },
           },
-          required: target ? ['status'] : ['status', 'heardSummary', 'tipFr'],
+          required: ['quality', 'heard'],
         },
       },
     });
@@ -2554,30 +2509,11 @@ export async function evaluatePronunciationViaFirebaseAi(params: {
       signal
     );
 
-    const raw = (result.response.text() ?? '{}').trim();
-    const parsed = JSON.parse(raw) as {
-      status?: string;
-      heardSummary?: string;
-      tipFr?: string;
-    };
-
-    const normalizedStatus =
-      parsed.status === 'correct' ||
-      parsed.status === 'incorrect' ||
-      parsed.status === 'uncertain'
-        ? parsed.status
-        : 'uncertain';
-
+    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+    const assessment = assessVocalObservation(parseVocalObservation(result.response.text() ?? ''), target);
     recordGeminiVocalServiceSuccess(modelName);
-
     return {
-      status: normalizedStatus,
-      heardSummary:
-        !target && typeof parsed.heardSummary === 'string' && parsed.heardSummary.trim()
-          ? parsed.heardSummary.trim()
-          : '',
-      tipFr:
-        !target && typeof parsed.tipFr === 'string' && parsed.tipFr.trim() ? parsed.tipFr.trim() : '',
+      ...assessment,
       modelUsed: modelName,
       service: 'firebase-ai',
     };

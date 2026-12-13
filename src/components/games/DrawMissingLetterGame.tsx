@@ -917,7 +917,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
             </>
           ) : feedbackHint ? (
             <p className="text-xs font-bold text-[#D97706] bg-[#FFFBEB] border border-[#FDE68A] rounded-xl px-3 py-2 text-center">
-              <PedagogicalFeedback kind="encouragement" text={feedbackHint} essential />
+              <PedagogicalFeedback kind="hint" text={feedbackHint} essential />
             </p>
           ) : showGuide && (
             <div role="progressbar" aria-label="Tracé guidé" aria-valuenow={percentDone}

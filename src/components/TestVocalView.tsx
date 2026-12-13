@@ -1,4 +1,6 @@
 import { PedagogicalFeedback, useSupervisorSpeech } from './ui/SupervisorContext';
+import type { VocalTarget } from '../curriculum/languages/linguisticAdapter';
+import { assessVocalObservation, type VocalAssessment } from '../utils/vocalAssessment';
 import { useReportPedagogicalExercise } from '../curriculum/ActivePedagogyContext';
 import { createPedagogicalSessionId } from '../curriculum/progressionService';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -49,9 +51,7 @@ import {
 } from '../utils/soundEngine';
 import {
   blobToBase64,
-  createOptionalArabicSpeechRecognition,
   encodePcm16ToWavBlob,
-  evaluateTranscriptLocally,
   getVocalAudioContextConstructor,
   getVocalRms,
   readStoredVoiceConsent,
@@ -59,16 +59,31 @@ import {
   VOCAL_ACTIVE_FRAME_RMS,
   VOCAL_MIC_CONSTRAINTS,
   PronunciationEvaluationResult,
-  SpeechRecognitionLike,
 } from '../utils/vocalPronunciation';
 import { PronunciationStudio } from './PronunciationStudio';
 import { ActivityStage } from './ui/ActivityStage';
 import { LetterPickerGrid } from './ui/LetterPickerGrid';
 import { SlidingPanel } from './ui/SlidingPanel';
 
+function vocalResult(result: VocalAssessment): PronunciationEvaluationResult {
+  if (result.reason === 'silence') {
+    return {
+      status: 'uncertain', heardSummary: 'Aucun son clair détecté dans le micro.',
+      tipFr: 'Rapproche-toi du micro et prononce bien fort.', source: 'vad',
+    };
+  }
+  if (result.reason === 'invalid-response') {
+    return {
+      status: 'uncertain', heardSummary: 'La réponse du service vocal n’a pas pu être interprétée.',
+      tipFr: 'Aucune erreur comptée ! Réessaie dans un instant.', source: 'local',
+    };
+  }
+  return { status: result.status, heardSummary: '', tipFr: '', source: 'server' };
+}
+
 type VocalPhase = 'idle' | 'listening' | 'analyzing' | 'result';
 type MicPermissionDiag = 'granted' | 'denied' | 'not-found' | 'unsupported' | 'error';
-type EvalServiceDiag = 'firebase-ai' | 'backend-api' | 'browser-speech' | 'local-only' | 'none';
+type EvalServiceDiag = 'firebase-ai' | 'backend-api' | 'local-only' | 'none';
 type VocalErrorKindDiag =
   | 'none'
   | 'mic-access'
@@ -118,7 +133,6 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
   const { activeCurriculum, activeLanguage, activeResources } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
-  const speechRecognitionLocale = activeLanguage.audio.speechRecognitionLocale;
   const { progress, recordPedagogicalEvent } = useProgress();
   const [progressSessionId] = useState(createPedagogicalSessionId);
   const audioConfig = useAudioConfig();
@@ -180,8 +194,6 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
   const recorderChunksRef = useRef<BlobPart[]>([]);
   const pcmChunksRef = useRef<Float32Array[]>([]);
   const scriptNodeRef = useRef<ScriptProcessorNode | null>(null);
-  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
-  const transcriptRef = useRef<string>('');
   const peakRmsRef = useRef<number>(0);
   const activeVoiceFramesRef = useRef<number>(0);
   const recordingStartedAtRef = useRef<number>(0);
@@ -269,14 +281,6 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
         // Ignore
       }
       evalAbortRef.current = null;
-    }
-    if (recognitionRef.current) {
-      try {
-        recognitionRef.current.abort();
-      } catch {
-        // Ignore
-      }
-      recognitionRef.current = null;
     }
     if (scriptNodeRef.current) {
       try {
@@ -435,7 +439,6 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
       attemptSeq: number,
       meta: { durationMs: number; recordingError: string | null }
     ) => {
-      const capturedTranscript = transcriptRef.current.trim();
       const peakRms = peakRmsRef.current;
       const activeFrames = activeVoiceFramesRef.current;
       const blobSizeBytes = recordedBlob?.size ?? 0;
@@ -444,12 +447,12 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
       // Never retain audio buffers after stopping
       recorderChunksRef.current = [];
       pcmChunksRef.current = [];
-      transcriptRef.current = '';
+
 
       if (!mountedRef.current || attemptSeq !== attemptSeqRef.current) return;
 
       // 1. Real recording failure (no usable audio captured and recorder failed)
-      if (meta.recordingError && blobSizeBytes <= 200 && !capturedTranscript) {
+      if (meta.recordingError && blobSizeBytes <= 200) {
         emitVocalDiag('warn', 'Erreur d’enregistrement audio', {
           letterId: targetLetter.id,
           micPermission: 'granted',
@@ -475,7 +478,7 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
       }
 
       // 2. VAD silence / low signal check
-      if ((peakRms < 0.015 || activeFrames < 2) && !capturedTranscript) {
+      if ((peakRms < 0.015 || activeFrames < 2)) {
         emitVocalDiag('info', 'Aucun son clair détecté (VAD)', {
           letterId: targetLetter.id,
           micPermission: 'granted',
@@ -553,36 +556,6 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
 
       // 5. Audio buffer / MIME format compatibility check
       if (!recordedBlob || blobSizeBytes <= 200) {
-        if (capturedTranscript) {
-          const localStatus = evaluateTranscriptLocally(capturedTranscript, targetLetter);
-          emitVocalDiag('info', 'Évaluation via transcription navigateur (blob vide)', {
-            letterId: targetLetter.id,
-            micPermission: 'granted',
-            mimeType: rawMimeType,
-            durationMs: meta.durationMs,
-            sizeBytes: blobSizeBytes,
-            evalService: 'browser-speech',
-            resultStatus: localStatus,
-            errorKind: 'none',
-          });
-          applyEvaluationResult(
-            {
-              status: localStatus,
-              heardSummary:
-                localStatus === 'correct'
-                  ? `Bravo ! Tu as bien prononcé « ${targetLetter.nameFr} ».`
-                  : localStatus === 'incorrect'
-                  ? 'Ce son ressemble à une autre lettre.'
-                  : 'Je n’ai pas bien reconnu la lettre.',
-              tipFr: localStatus === 'correct' ? '' : 'Écoute la lettre puis recommence.',
-              source: 'local',
-            },
-            targetLetter,
-            attemptSeq
-          );
-          return;
-        }
-
         emitVocalDiag('warn', 'Enregistrement audio vide ou trop court', {
           letterId: targetLetter.id,
           micPermission: 'granted',
@@ -636,6 +609,7 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
       const audioBase64 = await blobToBase64(recordedBlob);
       if (!mountedRef.current || attemptSeq !== attemptSeqRef.current) return;
 
+      const target: VocalTarget = { contentType: 'letter', text: targetLetter.letter, criterion: 'letter-identity' };
       const controller = new AbortController();
       evalAbortRef.current = controller;
 
@@ -678,10 +652,7 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
           const result = await evaluatePronunciationViaFirebaseAi({
             audioBase64,
             mimeType: normalizedMime,
-            letter: targetLetter.letter,
-            arabicName: targetLetter.arabicName,
-            nameFr: targetLetter.nameFr,
-            phonetic: targetLetter.phonetic,
+            target,
             signal: controller.signal,
             timeoutMs: 15_000,
           });
@@ -699,16 +670,7 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
             quotaState: 'available',
           });
 
-          applyEvaluationResult(
-            {
-              status: result.status,
-              heardSummary: result.heardSummary,
-              tipFr: result.tipFr,
-              source: 'server',
-            },
-            targetLetter,
-            attemptSeq
-          );
+          applyEvaluationResult(vocalResult(result), targetLetter, attemptSeq);
           return;
         } catch (err) {
           if (!mountedRef.current || attemptSeq !== attemptSeqRef.current) return;
@@ -803,37 +765,6 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
             });
           }
 
-          // Optional browser speech fallback only if available and not a quota block
-          if (capturedTranscript) {
-            const localStatus = evaluateTranscriptLocally(capturedTranscript, targetLetter);
-            emitVocalDiag('info', 'Repli sur transcription navigateur après indisponibilité Gemini', {
-              letterId: targetLetter.id,
-              micPermission: 'granted',
-              mimeType: normalizedMime,
-              durationMs: meta.durationMs,
-              sizeBytes: blobSizeBytes,
-              evalService: 'browser-speech',
-              resultStatus: localStatus,
-              errorKind: 'none',
-            });
-            applyEvaluationResult(
-              {
-                status: localStatus,
-                heardSummary:
-                  localStatus === 'correct'
-                    ? `Bravo ! Tu as bien prononcé « ${targetLetter.nameFr} ».`
-                    : localStatus === 'incorrect'
-                    ? 'Ce son ressemble à une autre lettre.'
-                    : 'Je n’ai pas bien reconnu la lettre.',
-                tipFr: localStatus === 'correct' ? '' : 'Écoute puis recommence.',
-                source: 'local',
-              },
-              targetLetter,
-              attemptSeq
-            );
-            return;
-          }
-
           applyEvaluationResult(
             {
               status: 'uncertain',
@@ -890,24 +821,14 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
             letter: targetLetter.letter,
             arabicName: targetLetter.arabicName,
             nameFr: targetLetter.nameFr,
-            phonetic: targetLetter.phonetic,
+            protocol: 'observation-v1',
           }),
           signal: controller.signal,
         });
 
         if (res.ok) {
-          const data = (await res.json()) as {
-            status?: 'correct' | 'incorrect' | 'uncertain';
-            heardSummary?: string;
-            tipFr?: string;
-            modelUsed?: string;
-          };
-          const normalizedStatus =
-            data.status === 'correct' ||
-            data.status === 'incorrect' ||
-            data.status === 'uncertain'
-              ? data.status
-              : 'uncertain';
+          const data = (await res.json()) as { observation?: unknown; modelUsed?: string } | null;
+          const result = assessVocalObservation(data?.observation, target);
 
           emitVocalDiag('info', 'Évaluation vocale réussie via backend Alif', {
             letterId: targetLetter.id,
@@ -916,22 +837,13 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
             durationMs: meta.durationMs,
             sizeBytes: blobSizeBytes,
             evalService: 'backend-api',
-            model: data.modelUsed || 'gemini-4-hydrogen',
-            resultStatus: normalizedStatus,
+            model: typeof data?.modelUsed === 'string' ? data.modelUsed : 'backend-gemini',
+            resultStatus: result.status,
             errorKind: 'none',
             quotaState: 'available',
           });
 
-          applyEvaluationResult(
-            {
-              status: normalizedStatus,
-              heardSummary: data.heardSummary || '',
-              tipFr: data.tipFr || '',
-              source: 'server',
-            },
-            targetLetter,
-            attemptSeq
-          );
+          applyEvaluationResult(vocalResult(result), targetLetter, attemptSeq);
           return;
         }
 
@@ -1022,36 +934,6 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
         }
       }
 
-      if (capturedTranscript) {
-        const localStatus = evaluateTranscriptLocally(capturedTranscript, targetLetter);
-        emitVocalDiag('info', 'Repli sur transcription navigateur après erreur backend', {
-          letterId: targetLetter.id,
-          micPermission: 'granted',
-          mimeType: normalizedMime,
-          durationMs: meta.durationMs,
-          sizeBytes: blobSizeBytes,
-          evalService: 'browser-speech',
-          resultStatus: localStatus,
-          errorKind: 'none',
-        });
-        applyEvaluationResult(
-          {
-            status: localStatus,
-            heardSummary:
-              localStatus === 'correct'
-                ? `Bravo ! Tu as bien prononcé « ${targetLetter.nameFr} ».`
-                : localStatus === 'incorrect'
-                ? 'Ce son ressemble à une autre lettre.'
-                : 'Résultat vérifié à partir de la transcription navigateur.',
-            tipFr: localStatus === 'correct' ? '' : 'Écoute puis recommence.',
-            source: 'local',
-          },
-          targetLetter,
-          attemptSeq
-        );
-        return;
-      }
-
       applyEvaluationResult(
         {
           status: 'uncertain',
@@ -1086,14 +968,6 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
     if (rafRef.current !== null) {
       window.cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
-    }
-
-    if (recognitionRef.current) {
-      try {
-        recognitionRef.current.stop();
-      } catch {
-        // Ignore
-      }
     }
 
     setPhase('analyzing');
@@ -1167,7 +1041,7 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
     setEvaluation(null);
     recorderChunksRef.current = [];
     pcmChunksRef.current = [];
-    transcriptRef.current = '';
+
     peakRmsRef.current = 0;
     activeVoiceFramesRef.current = 0;
     recordingErrorRef.current = null;
@@ -1339,28 +1213,6 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
         : 'backend-gemini',
     });
 
-    // Optional browser speech recognition ONLY in Online mode with explicit parental consent
-    if (isOnlineMode && voiceConsentGranted) {
-      const recognition = createOptionalArabicSpeechRecognition(speechRecognitionLocale);
-      if (recognition) {
-        recognitionRef.current = recognition;
-        recognition.onresult = (ev) => {
-          try {
-            const first = ev.results?.[0]?.[0]?.transcript;
-            if (first) transcriptRef.current = first;
-          } catch {
-            // Ignore
-          }
-        };
-        recognition.onerror = () => {};
-        try {
-          recognition.start();
-        } catch {
-          recognitionRef.current = null;
-        }
-      }
-    }
-
     stopTimeoutRef.current = window.setTimeout(() => {
       stopRecordingAndAnalyze();
     }, LETTER_RECORDING_MS);
@@ -1368,8 +1220,7 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
     emitVocalDiag,
     isOnlineMode,
     phase,
-    speechRecognitionLocale,
-    stopRecordingAndAnalyze,
+      stopRecordingAndAnalyze,
     voiceConsentGranted,
   ]);
 
@@ -1785,7 +1636,9 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
                 <PedagogicalFeedback kind="success" text={`Bravo ! « ${activeLetter.nameFr} » (+1 point)`}
                   detail={evaluation.heardSummary || evaluation.tipFr} />
               ) : evaluation.status === 'incorrect' ? (
-                <PedagogicalFeedback kind="encouragement" text={`Essaie encore ! Ce n’était pas « ${activeLetter.nameFr} »`} />
+                <PedagogicalFeedback kind="failure" text={`Essaie encore ! Ce n’était pas « ${activeLetter.nameFr} »`} />
+              ) : evaluation.source !== 'local' ? (
+                <PedagogicalFeedback kind="encouragement" text="On recommence ? (aucune erreur comptée)" />
               ) : (
                 <p role="status" className="text-sm font-bold text-amber-900">
                   On recommence ? (aucune erreur comptée)

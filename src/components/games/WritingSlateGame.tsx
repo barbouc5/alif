@@ -24,7 +24,7 @@ export function WritingSlateGame(props: { activityId: string; initialDifficultyI
 
 function WritingSession({ config, difficulty }: { config: ResolvedPracticeConfig; difficulty: PracticeDifficulty }) {
   const session = usePracticeSession('writing-slate', config, difficulty);
-  return !session.item ? <p role="status" className="p-4"><PedagogicalFeedback kind="result" text="Séance terminée." essential /></p> : (
+  return !session.item ? <p role="status" className="p-4"><PedagogicalFeedback kind="information" text="Séance terminée." essential /></p> : (
     <WritingExercise key={session.item.id} item={session.item} config={config} difficulty={difficulty}
       index={session.index} total={session.total} next={session.next} complete={() => session.complete(false, true)} />
   );

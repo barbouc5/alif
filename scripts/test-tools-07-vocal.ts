@@ -16,7 +16,8 @@ import { resolveCurriculumLearningPaths } from '../src/curriculum/learningPaths'
 import type { ResolvedPracticeConfig } from '../src/curriculum/practiceConfig';
 import { getVocalRecordingDuration } from '../src/curriculum/vocalDuration';
 import type { AudioManifest } from '../src/utils/audioInventory';
-import { buildVocalPracticePrompt, FirebaseVocalEvaluationError } from '../src/utils/firebaseAiService';
+import { FirebaseVocalEvaluationError } from '../src/utils/firebaseAiService';
+import { assessVocalObservation, buildVocalObservationPrompt, parseVocalObservation } from '../src/utils/vocalAssessment';
 import { startVocalCapture } from '../src/utils/vocalCapture';
 import { evaluateVocalPractice, type VocalPracticeAccess } from '../src/utils/vocalPractice';
 
@@ -28,14 +29,14 @@ const ready = () => 'ready' as const;
 const audio = { hasVoice: true, audio: new Blob([new Uint8Array(512)], { type: 'audio/wav' }) };
 const word: VocalTarget = { contentType: 'word', text: 'أَسَدٌ', criterion: 'word-identity' };
 const verdict = (status: 'correct' | 'incorrect' | 'uncertain') => ({
-  status, heardSummary: '', tipFr: '', modelUsed: 'mock', service: 'firebase-ai' as const,
+  status, modelUsed: 'mock', service: 'firebase-ai' as const,
 });
 
 test('Chaque cible du POC emploie son critère et transmet uniquement son audio temporaire et sa cible à un mock', async () => {
   const fixtures = [
     ['vocal-lettres', 'letter', /son isolé/],
     ['vocal-syllabes', 'syllable', /durée courte ou longue/],
-    ['vocal-mots', 'word', /mot entier/],
+    ['vocal-mots', 'word', /mot arabe entier/],
     ['vocal-phrases', 'sentence', /mots et leur ordre/],
   ] as const;
   const compatibility = validateCurriculumActivitiesCompatibility(curriculum, undefined, { resources });
@@ -48,10 +49,10 @@ test('Chaque cible du POC emploie son critère et transmet uniquement son audio 
     assert.equal(item.contentType, type);
     assert.equal(preset.evaluationCriterion, VOCAL_CRITERIA[type]);
     const target = { contentType: type, text: item.text, criterion: preset.evaluationCriterion };
-    const prompt = buildVocalPracticePrompt(target);
+    const prompt = buildVocalObservationPrompt(type);
     assert.match(prompt, rule);
-    assert.match(prompt, /seulement le champ JSON status/);
-    assert.ok(prompt.includes(item.text));
+    assert.match(prompt, /le champ heard en caractères arabes/);
+    assert.ok(!prompt.includes(item.text), 'la cible ne doit pas être soufflée au fournisseur');
     const signal = new AbortController().signal;
     const result = await evaluateVocalPractice(audio, target, signal, ready, async (request) => {
       assert.ok('target' in request);
@@ -62,6 +63,52 @@ test('Chaque cible du POC emploie son critère et transmet uniquement son audio 
       return verdict('correct');
     });
     assert.deepEqual(result, { status: 'correct' });
+  }
+});
+
+test('Le contenu entendu détermine le verdict pour les quatre types de ressources', () => {
+  const pairs = [
+    ['letter', 'أ', 'أَلِف', 'correct'],
+    ['letter', 'أ', 'بَاء', 'incorrect'],
+    ['letter', 'ب', 'أَلِف', 'incorrect'],
+    ['letter', 'ب', 'بَاء', 'correct'],
+    ['letter', 'ت', 'ثَاء', 'incorrect'],
+    ['letter', 'س', 'شِين', 'incorrect'],
+    ['letter', 'ح', 'هَاء', 'incorrect'],
+    ['letter', 'ب', 'أنا قلت باء', 'uncertain'],
+    ['syllable', 'بَا', 'با', 'correct'],
+    ['syllable', 'بَ', 'بُ', 'incorrect'],
+    ['syllable', 'بَ', 'ب', 'uncertain'],
+    ['syllable', 'بَا', 'بَ', 'incorrect'],
+    ['word', 'أَسَدٌ', 'أَسَدْ', 'correct'],
+    ['word', 'أَسَدٌ', 'قِطٌّ', 'incorrect'],
+    ['sentence', 'هَذَا أَسَدٌ', 'هَذَا قِطٌّ', 'incorrect'],
+    ['sentence', 'هَذَا أَسَدٌ', 'هذا أسد.', 'correct'],
+  ] as const;
+  for (const [contentType, text, heard, status] of pairs) {
+    const target = { contentType, text, criterion: VOCAL_CRITERIA[contentType] };
+    assert.deepEqual(assessVocalObservation({ quality: 'clear', heard, status: 'correct' }, target), { status },
+      `${contentType} ${text} / ${heard}`);
+  }
+  const alphabet = JSON.parse(readFileSync('src/curriculum/resources/ar/alphabet.json', 'utf8')).letters;
+  for (const letter of alphabet) {
+    const target = { contentType: 'letter', text: letter.letter, criterion: 'letter-identity' } as const;
+    assert.equal(assessVocalObservation({ quality: 'clear', heard: letter.letter }, target).status, 'correct', letter.id);
+    assert.equal(assessVocalObservation({ quality: 'clear', heard: letter.arabicName }, target).status, 'correct', letter.id);
+  }
+});
+
+test('Silence, bruit, réponse incomplète, verdict positif seul et JSON invalide sont non mesurables', async () => {
+  const target = { contentType: 'letter', text: 'أ', criterion: 'letter-identity' } as const;
+  assert.deepEqual(assessVocalObservation({ quality: 'no-speech', heard: '' }, target), { status: 'uncertain', reason: 'silence' });
+  assert.deepEqual(assessVocalObservation({ quality: 'uncertain', heard: '' }, target), { status: 'uncertain' });
+  for (const raw of ['{', 'null', '[]', '{"status":"correct"}', '{"quality":"clear","heard":""}',
+    '{"quality":"clear","heard":3}', '{"quality":"uncertain","heard":"ألف"}']) {
+    const assessment = assessVocalObservation(parseVocalObservation(raw), target);
+    assert.deepEqual(assessment, { status: 'uncertain', reason: 'invalid-response' }, raw);
+    assert.deepEqual(await evaluateVocalPractice(audio, target, new AbortController().signal, ready, async () => ({
+      ...verdict('uncertain'), ...assessment,
+    })), { status: 'technical', reason: 'invalid-response' });
   }
 });
 

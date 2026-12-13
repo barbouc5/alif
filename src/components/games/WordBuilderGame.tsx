@@ -1022,7 +1022,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
               ) : status === 'wrong' ? (
                 <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#DC2626]">
                   <XCircle className="w-5 h-5 shrink-0" />
-                  <PedagogicalFeedback kind="encouragement" text="Essaie de droite à gauche !" essential />
+                  <PedagogicalFeedback kind="instruction" text="Essaie de droite à gauche !" essential />
                 </div>
               ) : (
                 <span className="text-xs font-medium text-[#64748B]">

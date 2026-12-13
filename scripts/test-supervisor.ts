@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readSupervisorPreferences } from '../src/context/supervisorPreferences';
 import { createDefaultStoredProgressV2, validateStoredProgressV2 } from '../src/context/progressStorage';
-import { allowsIntervention, exerciseScope } from '../src/components/ui/SupervisorContext';
+import { allowsIntervention, exerciseScope, showsPedagogicalMessage } from '../src/components/ui/SupervisorContext';
 import { buildActivePedagogicalContext } from '../src/curriculum/tutorConsultationService';
 import { curriculumManager } from '../src/curriculum/curriculumRegistry';
 import { noticeExpiry, SUPERVISOR_MESSAGE_DURATION_MS, updateSupervisorNotice } from '../src/components/ui/supervisorNotice';
@@ -24,7 +24,17 @@ test('chaque famille d’intervention suit la préférence correspondante', () =
   assert.equal(allowsIntervention(options, 'encouragement'), true);
   assert.equal(allowsIntervention(options, 'instruction'), false);
   assert.equal(allowsIntervention(options, 'assistance'), true);
-  assert.equal(allowsIntervention({ ...options, enabled: false }, 'result'), false);
+  assert.equal(allowsIntervention({ ...options, enabled: false }, 'information'), false);
+  assert.equal(allowsIntervention(options, 'technical-error'), false);
+});
+
+test('désactiver le personnage rétablit les retours texte indépendamment des réglages précédents', () => {
+  const audioOnly = readSupervisorPreferences({ text: false, audio: true });
+  for (const kind of ['success', 'failure', 'encouragement', 'reward', 'information', 'warning', 'hint'] as const) {
+    assert.equal(showsPedagogicalMessage(audioOnly, kind), false);
+    assert.equal(showsPedagogicalMessage({ ...audioOnly, enabled: false }, kind), true);
+    assert.equal(allowsIntervention({ ...audioOnly, enabled: false }, kind), false);
+  }
 });
 
 test('le résultat seul garde le même exercice, la navigation invalide un ancien message', () => {

@@ -26,6 +26,7 @@ function feedback(outcome: VocalPracticeOutcome): string {
     case 'microphone': return 'Le micro est indisponible. Vérifie son autorisation et réessaie.';
     case 'recording': return 'Le son a mal été enregistré. Tu peux réessayer.';
     case 'unavailable': return 'Le service d’évaluation est indisponible. Tu peux t’entraîner en mode Local.';
+    case 'invalid-response': return 'La réponse du service vocal n’a pas pu être interprétée. Tu peux réessayer.';
   }
   switch (outcome.status) {
     case 'correct': return 'Bravo, j’ai reconnu ce que tu devais dire !';
@@ -44,7 +45,7 @@ export function PronunciationStudio(props: { activityId: string; initialDifficul
 
 function VocalSession({ config, difficulty }: { config: ResolvedPracticeConfig; difficulty: PracticeDifficulty }) {
   const session = usePracticeSession('pronunciation-studio', config, difficulty);
-  return !session.item ? <p role="status" className="p-4"><PedagogicalFeedback kind="result" text="Séance terminée." essential /></p> : (
+  return !session.item ? <p role="status" className="p-4"><PedagogicalFeedback kind="information" text="Séance terminée." essential /></p> : (
     <VocalExercise key={session.item.id} item={session.item} difficulty={difficulty} session={session} />
   );
 }
@@ -198,8 +199,9 @@ function VocalExercise({ item, difficulty, session }: {
       {busy && <p role="status">{
         phase === 'opening' ? 'Ouverture du micro…' : phase === 'recording' ? 'Enregistrement en cours…' : 'Évaluation en cours…'
       }</p>}
-      {outcome && (outcome.status === 'correct' || outcome.status === 'incorrect' ? (
-        <PedagogicalFeedback kind={outcome.status === 'correct' ? 'success' : 'encouragement'} text={feedback(outcome)} />
+      {outcome && (outcome.status === 'correct' || outcome.status === 'incorrect' || outcome.status === 'uncertain' ? (
+        <PedagogicalFeedback kind={outcome.status === 'correct' ? 'success' : outcome.status === 'incorrect' ? 'failure' : 'encouragement'}
+          text={feedback(outcome)} />
       ) : <p role="status" className="text-sm text-slate-700">{feedback(outcome)}</p>)}
       {live && outcome?.status === 'technical' && outcome.reason !== 'microphone' && (
         <button type="button" className={practiceButton} onClick={() => setAudioMode('mp3')}>S’entraîner en mode Local</button>

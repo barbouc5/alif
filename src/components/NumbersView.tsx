@@ -1110,7 +1110,8 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
                       ) : (
                         <Sparkles className="w-4 h-4 text-[#D97706] shrink-0" />
                       )}
-                      <PedagogicalFeedback kind={listenQuestion.solved ? 'success' : 'encouragement'}
+                      <PedagogicalFeedback kind={listenQuestion.solved ? 'success' : 'failure'}
+                        audio={!listenQuestion.solved ? 'retry_2' : undefined}
                         eventKey={`${listenQuestion.id}:${listenQuestion.wrongGuesses.length}`} text={listenQuestion.feedbackText} />
                     </div>
 
@@ -1215,7 +1216,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
                       ) : (
                         <Sparkles className="w-4 h-4 text-[#D97706] shrink-0" />
                       )}
-                      <PedagogicalFeedback kind={countQuestion.solved ? 'success' : 'encouragement'}
+                      <PedagogicalFeedback kind={countQuestion.solved ? 'success' : 'failure'}
                         eventKey={`${countQuestion.id}:${countQuestion.wrongGuesses.length}`} text={countQuestion.feedbackText} />
                     </div>
 

@@ -8,7 +8,7 @@ import companion from '../../curriculum/resources/instructions/fr/companion.json
 import { playSupervisorFrench } from '../../utils/soundEngine';
 import { FennecHead } from './FennecHead';
 import { SlidingPanel } from './SlidingPanel';
-import { allowsIntervention, exerciseScope, SupervisorContext, type SupervisorIntervention } from './SupervisorContext';
+import { allowsIntervention, exerciseScope, showsPedagogicalMessage, SupervisorContext, type SupervisorIntervention } from './SupervisorContext';
 import { noticeExpiry, updateSupervisorNotice, type SupervisorNotice } from './supervisorNotice';
 import { hasExerciseDialog, subscribeModalLayers } from './useModalFocus';
 import { useSupervisorPlacement } from './useSupervisorPlacement';
@@ -68,18 +68,18 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
 
   const publish = useCallback((event: SupervisorIntervention, manual = false) => {
     const { preferences: policy, sound, hidden: blocked, microphone: recording } = latest.current;
-    if (!allowsIntervention(policy, event.kind)) return;
     if (event.context && exerciseScope(event.context) !== exerciseScope(sourceRef.current.context)) return;
     if (seen.current.has(event.id)) return;
     if (seen.current.size >= 64) seen.current.clear();
     seen.current.add(event.id);
-    if (policy.text && !manual) {
+    if (!manual) {
       const text = event.text ?? (event.caption !== false && event.audio && FRENCH_PHRASE_MAP[event.audio]?.text);
       if (text) setNotice((previous) => updateSupervisorNotice(
         previous, { ...event, text }, event.text ? 'activity' : 'audio', performance.now(),
       ));
     }
-    if (!event.audio || !sound || !policy.audio || (blocked && !manual) || recording || document.hidden) return;
+    if (!event.audio || event.silent || !sound || !policy.audio || !allowsIntervention(policy, event.kind) ||
+      (blocked && !manual) || recording || document.hidden) return;
     if (playback.current && !manual) return;
 
     cancelSpeech();
@@ -103,7 +103,6 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
     if (hidden || microphone || !preferences.enabled || !preferences.audio || !progress.soundEnabled) cancelSpeech();
     if (!preferences.enabled || dialog || microphone) setOpen(false);
     if (!preferences.enabled) {
-      setNotice(null);
       setShowHint(false);
     }
   }, [cancelSpeech, dialog, hidden, microphone, preferences.audio, preferences.enabled, progress.soundEnabled]);
@@ -116,7 +115,10 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
     return () => window.clearTimeout(timer);
   }, [notice, speech, withdraw]);
 
-  const reactionKind = notice?.event.kind;
+  const displayedKind = notice?.event.kind;
+  const reactionKind = displayedKind && allowsIntervention(preferences, displayedKind)
+    ? displayedKind === 'failure' ? 'encouragement' : displayedKind === 'reward' ? 'success' : displayedKind
+    : null;
   const reactionId = notice?.event.id;
   useEffect(() => {
     if (reactionKind !== 'success' && reactionKind !== 'encouragement') {
@@ -191,20 +193,19 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
   useEffect(() => {
     if (!rewardToast || rewardToast.id === lastReward.current) return;
     lastReward.current = rewardToast.id;
-    if (!preferences.text || !allowsIntervention(preferences, 'success')) return;
     setNotice((previous) => updateSupervisorNotice(previous, {
-      id: `reward:${rewardToast.id}`, kind: 'success', context: sourceRef.current.context,
+      id: `reward:${rewardToast.id}`, kind: 'reward', context: sourceRef.current.context,
       text: rewardToast.message, reward: { text: rewardToast.message, stars: rewardToast.starsDelta },
     }, 'reward', performance.now()));
-  }, [preferences, rewardToast]);
+  }, [rewardToast]);
 
   const displayed = notice?.event;
   const text = displayed?.text;
   const award = displayed?.reward;
-  const showText = Boolean(preferences.text && !hidden && !microphone && !open &&
-    text && displayed && allowsIntervention(preferences, displayed.kind));
+  const showText = Boolean(!hidden && !microphone && !open &&
+    text && displayed && showsPedagogicalMessage(preferences, displayed.kind));
   const placement = useSupervisorPlacement(document.getElementById('root'), bubble,
-    preferences.enabled && !hidden);
+    !hidden && (preferences.enabled || showText), preferences.enabled);
   const dismissNotice = () => {
     setNotice(null);
     if (notice && noticeExpiry(notice, speech, performance.now()) === null) cancelSpeech();
@@ -213,7 +214,8 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
     ...companion.fallback, instructionAudio: undefined, encouragementFr: undefined,
   };
   const instructionAudio = response.instructionAudio as keyof typeof FRENCH_PHRASE_MAP | undefined;
-  const manualFeedback = text || (preferences.encouragements ? response.encouragementFr : undefined);
+  const panelNotice = displayed && showsPedagogicalMessage(preferences, displayed.kind) ? displayed : undefined;
+  const manualFeedback = panelNotice?.text || (preferences.encouragements ? response.encouragementFr : undefined);
   const home = source.page === 'home' || source.page.startsWith('home:');
   const state = hidden ? 'hidden' : microphone ? 'listening' : speech ? 'speaking' : open ? 'assistance'
     : reaction ?? (preferences.compact || !home ? 'compact' : 'idle');
@@ -227,9 +229,9 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
   return (
     <SupervisorContext.Provider value={controller}>
       {children}
-      {preferences.enabled && createPortal(
+      {(preferences.enabled || showText) && createPortal(
         <div className="pointer-events-none fixed inset-0 z-30" data-supervisor-layer="">
-          <button ref={launcher} type="button" aria-label="Superviseur Alif" aria-haspopup="dialog"
+          {preferences.enabled && <button ref={launcher} type="button" aria-label="Superviseur Alif" aria-haspopup="dialog"
             aria-controls={open ? panelId : undefined} aria-expanded={open}
             data-alif-supervisor={instanceId} data-state={state} data-animated={preferences.animated}
             data-compact={preferences.compact || !home}
@@ -237,7 +239,7 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
             style={placement.avatar} onClick={() => setOpen(true)}
             className="alif-supervisor absolute h-11 w-11 items-center justify-center rounded-md bg-transparent focus-visible:outline-2 focus-visible:outline-sky-700">
             <FennecHead />
-          </button>
+          </button>}
           {showText && (
             <div ref={setBubble} data-supervisor-bubble={placement.bubble ? 'visible' : 'waiting'}
               style={placement.bubble} className="alif-supervisor-bubble absolute flex flex-wrap items-center justify-end gap-x-1 rounded-2xl border border-sky-200 bg-white py-0.5 pe-0.5 ps-2.5 text-xs text-sky-950 shadow-sm">
@@ -271,7 +273,7 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
               </button>}
             {preferences.assistance && showHint && <p role="status">{response.hintFr}</p>}
             {preferences.text && manualFeedback && <p className="rounded-lg bg-sky-50 p-2" dir="auto">
-              {manualFeedback}{displayed?.detail && <span className="block">{displayed.detail}</span>}
+              {manualFeedback}{panelNotice?.detail && <span className="block">{panelNotice.detail}</span>}
             </p>}
             {audioError && <p role="status">Cet audio est indisponible.</p>}
           </div>

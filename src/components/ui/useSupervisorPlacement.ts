@@ -9,14 +9,14 @@ const protectedZones = [
   'header button', 'header button + div', 'header [role="status"]', 'header [role="alert"]', 'nav',
   'main button', 'main a', 'main [role="button"]', 'main input', 'main select', 'main textarea',
   'main [contenteditable]', 'main canvas', 'main img:not([alt=""])', 'main video',
-  'main h1', 'main h2', 'main h3', 'main p', 'main [dir="rtl"]', 'main summary', 'main [role="status"]', 'main [role="alert"]',
+  'main h1', 'main h2', 'main h3', 'main p', 'main span[dir]', 'main summary', 'main [role="status"]', 'main [role="alert"]',
 ].join(',');
 
 function samePosition(first?: Position, second?: Position) {
   return first?.left === second?.left && first?.top === second?.top;
 }
 
-export function useSupervisorPlacement(root: HTMLElement | null, bubble: HTMLElement | null, enabled: boolean) {
+export function useSupervisorPlacement(root: HTMLElement | null, bubble: HTMLElement | null, enabled: boolean, withAvatar: boolean) {
   const [placement, setPlacement] = useState<Placement>({});
   useLayoutEffect(() => {
     if (!root || !enabled) return;
@@ -47,14 +47,14 @@ export function useSupervisorPlacement(root: HTMLElement | null, bubble: HTMLEle
       const left = gap;
       const right = width - gap - targetSize;
       const brand = header?.querySelector('button')?.getBoundingClientRect();
-      const avatar = find([
+      const avatar = withAvatar ? find([
         { left: right, top: bottom - targetSize - gap },
         { left, top: bottom - targetSize - gap },
         { left: right, top: top + gap },
         { left, top: top + gap },
         // The natural gap next to the logo can fit on dense pages.
         { left: Math.ceil(brand?.right ?? 48) + 2, top: 2 },
-      ], targetSize, targetSize);
+      ], targetSize, targetSize) : undefined;
 
       let message: BubblePosition | undefined;
       if (bubble) {
@@ -104,6 +104,6 @@ export function useSupervisorPlacement(root: HTMLElement | null, bubble: HTMLEle
       window.removeEventListener('resize', schedule);
       document.removeEventListener('scroll', schedule, true);
     };
-  }, [root, bubble, enabled]);
+  }, [root, bubble, enabled, withAvatar]);
   return enabled ? placement : {};
 }

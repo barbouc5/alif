@@ -79,6 +79,7 @@ export interface LinguisticAdapter {
     targetUnit: PronunciationTargetUnit
   ) => PronunciationStatus;
   readonly describeVocalTarget: (target: VocalTarget) => string;
+  readonly compareVocalObservation: (heard: string, target: VocalTarget) => PronunciationStatus;
 }
 
 export type LinguisticAdapterFailureReason =

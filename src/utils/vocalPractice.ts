@@ -12,7 +12,7 @@ import { blobToBase64, readStoredVoiceConsent } from './vocalPronunciation';
 export type VocalPracticeAccess = 'ready' | 'local' | 'consent' | 'offline' | 'quota' | 'unavailable';
 export type VocalPracticeOutcome = {
   readonly status: 'correct' | 'incorrect' | 'uncertain' | 'not-evaluated' | 'technical';
-  readonly reason?: Exclude<VocalPracticeAccess, 'ready'> | 'microphone' | 'silence' | 'recording';
+  readonly reason?: Exclude<VocalPracticeAccess, 'ready'> | 'microphone' | 'silence' | 'recording' | 'invalid-response';
 };
 
 export function getVocalPracticeAccess(): VocalPracticeAccess {
@@ -51,6 +51,8 @@ export async function evaluateVocalPractice(
     if (signal.aborted) return null;
     const finalAccess = getAccess();
     if (finalAccess === 'consent' || finalAccess === 'local') return blockedOutcome(finalAccess);
+    if (result.reason === 'invalid-response') return { status: 'technical', reason: result.reason };
+    if (result.reason === 'silence') return { status: 'uncertain', reason: result.reason };
     return { status: result.status };
   } catch (error) {
     if (signal.aborted || (error instanceof FirebaseVocalEvaluationError && error.kind === 'aborted')) return null;

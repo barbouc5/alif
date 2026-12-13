@@ -306,6 +306,49 @@ Vérifie si le mot entier est reconnaissable à l’écoute. Accepte la prononci
   }
 }
 
+function compareVocalObservation(heard: string, target: VocalTarget): PronunciationStatus {
+  const cleaned = normalizeArabicIdentityText(heard.replace(/[.!?؟،؛«»]/g, ' ').replace(/ـ/g, ''));
+  const expected = normalizeArabicIdentityText(target.text.replace(/[.!?؟،؛«»]/g, ' ').replace(/ـ/g, ''));
+  if (!cleaned || !expected) return 'uncertain';
+
+  if (target.contentType === 'letter') {
+    const evidence = stripArabicDiacritics(cleaned);
+    if (!/^[ء-ي]+$/.test(evidence) || cleaned.includes(' ')) return 'uncertain';
+    const glyph = (value: string) => stripArabicDiacritics(value).replace(/[أإآٱ]/g, 'ا');
+    const candidates = ARABIC_LETTERS.filter((letter) =>
+      glyph(letter.letter) === glyph(evidence) ||
+      normalizeSpeechText(letter.arabicName) === normalizeSpeechText(cleaned) ||
+      LETTER_ALIASES[letter.id]?.some((alias) => /^[ء-ي]+$/.test(alias) &&
+        normalizeSpeechText(alias) === normalizeSpeechText(cleaned)),
+    );
+    if (candidates.length !== 1) return 'uncertain';
+    return glyph(candidates[0].letter) === glyph(expected) ? 'correct' : 'incorrect';
+  }
+
+  const observedWords = cleaned.split(' ');
+  const expectedWords = expected.split(' ');
+  if (!observedWords.every((word) => ARABIC_ALLOWED_WORD_RE.test(word))) return 'uncertain';
+  if (observedWords.length !== expectedWords.length) return 'incorrect';
+  for (const [index, observed] of observedWords.entries()) {
+    const wanted = expectedWords[index];
+    if (stripArabicDiacritics(observed) !== stripArabicDiacritics(wanted)) return 'incorrect';
+    const units = splitArabicWordForHighlight(observed, '');
+    const model = splitArabicWordForHighlight(wanted, '');
+    for (const [position, unit] of units.entries()) {
+      // In words and phrases the final inflection can disappear at a pause.
+      if (target.contentType !== 'syllable' && position === units.length - 1) continue;
+      const heardVowels = unit.cluster.match(/[\u064b-\u0650\u0652]/g);
+      const expectedVowels = model[position].cluster.match(/[\u064b-\u0650\u0652]/g);
+      if (heardVowels && expectedVowels && heardVowels.join('') !== expectedVowels.join('')) return 'incorrect';
+      if (target.contentType === 'syllable' && expectedVowels && !heardVowels) {
+        const longVowel = { 'َ': 'ا', 'ُ': 'و', 'ِ': 'ي' }[expectedVowels.join('')];
+        if (!longVowel || units[position + 1]?.base !== longVowel) return 'uncertain';
+      }
+    }
+  }
+  return 'correct';
+}
+
 export const arabicLanguageAdapter: LinguisticAdapter = {
   id: 'ar-default',
   supportedLanguageIds: ['ar'],
@@ -324,4 +367,5 @@ export const arabicLanguageAdapter: LinguisticAdapter = {
   validateDynamicWord: validateDynamicArabicWord,
   evaluatePronunciationTranscript: evaluateTranscriptLocally,
   describeVocalTarget,
+  compareVocalObservation,
 };

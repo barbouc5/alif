@@ -5,13 +5,16 @@ import type { FrenchAudioKey } from '../../data/frenchAudioPhrases';
 import { pickFrenchEncouragement, speakFrenchAudio } from '../../utils/soundEngine';
 import type { SupervisorPreferences } from '../../context/supervisorPreferences';
 
-export type InterventionKind = 'success' | 'encouragement' | 'instruction' | 'assistance' | 'result';
+export type InterventionKind =
+  | 'success' | 'failure' | 'encouragement' | 'reward' | 'information'
+  | 'instruction' | 'assistance' | 'hint' | 'warning' | 'technical-error';
 
 export interface SupervisorIntervention {
   readonly id: string;
   readonly kind: InterventionKind;
   readonly text?: string;
   readonly audio?: FrenchAudioKey;
+  readonly silent?: boolean;
   readonly caption?: false;
   readonly detail?: string;
   readonly context: ActivePedagogicalContext | null;
@@ -28,12 +31,21 @@ export function exerciseScope(context: ActivePedagogicalContext | null) {
 export function allowsIntervention(prefs: SupervisorPreferences, kind: InterventionKind) {
   if (!prefs.enabled) return false;
   switch (kind) {
-    case 'success': return prefs.congratulations;
-    case 'encouragement': return prefs.encouragements;
+    case 'success':
+    case 'reward': return prefs.congratulations;
+    case 'encouragement':
+    case 'failure': return prefs.encouragements;
     case 'instruction': return prefs.instructions;
-    case 'assistance': return prefs.assistance;
-    case 'result': return true;
+    case 'assistance':
+    case 'hint': return prefs.assistance;
+    case 'information':
+    case 'warning': return true;
+    case 'technical-error': return false;
   }
+}
+
+export function showsPedagogicalMessage(prefs: SupervisorPreferences, kind: InterventionKind) {
+  return !prefs.enabled || (prefs.text && allowsIntervention(prefs, kind));
 }
 
 export interface SupervisorController {
@@ -59,9 +71,10 @@ export function SupervisorSource({ page }: { page: string }) {
 }
 
 /** Essential instructions and corrections belong to the activity. */
-export function PedagogicalFeedback({ text, detail, kind, eventKey, children, essential }: {
+export function PedagogicalFeedback({ text, detail, audio, kind, eventKey, children, essential }: {
   text: string;
   detail?: string;
+  audio?: FrenchAudioKey;
   kind: InterventionKind;
   eventKey?: string | number;
   children?: ReactNode;
@@ -75,9 +88,9 @@ export function PedagogicalFeedback({ text, detail, kind, eventKey, children, es
   const withdraw = supervisor?.withdraw;
   useEffect(() => {
     if (essential || !publish || !text) return;
-    publish({ id, kind, text, detail, context });
+    publish({ id, kind, text, detail, audio, context });
     return () => withdraw?.(id);
-  }, [id, kind, text, detail, essential, publish, withdraw]);
+  }, [id, kind, text, detail, audio, essential, publish, withdraw]);
   if (supervisor && !essential) return null;
   return children ?? text;
 }
@@ -94,17 +107,18 @@ export function useSupervisorSpeech() {
     return () => { mounted.current = false; };
   }, []);
   return useMemo(() => {
-    const say = (key: FrenchAudioKey, { enabled = true }: { enabled?: boolean } = {}, caption?: false) => {
-      if (!enabled) return;
+    const say = (key: FrenchAudioKey, { enabled = true }: { enabled?: boolean } = {}, caption?: false,
+      messageKind?: InterventionKind) => {
       const current = latest.current;
       const manual = key.startsWith('inst_');
       if (!current.supervisor || (!current.supervisor.preferences.enabled && manual)) {
         speakFrenchAudio(key, { enabled });
         return;
       }
-      const kind = manual ? 'instruction' : key.startsWith('enc_') ? 'success' : 'encouragement';
+      const kind = messageKind ?? (manual || key === 'retry_rtl' ? 'instruction' :
+        key === 'retry_draw_first' ? 'warning' : key.startsWith('enc_') ? 'success' : 'encouragement');
       current.supervisor.publish({ id: `${source}:${key}:${performance.now()}`, kind,
-        audio: key, caption, context: current.context }, manual);
+        audio: key, caption, silent: !enabled, context: current.context }, manual);
     };
     return {
       speakFrenchAudio: say,
@@ -117,7 +131,8 @@ export function useSupervisorSpeech() {
           }
         };
       },
-      speakFrenchRetry: (options?: { enabled?: boolean }) => say(pickFrenchEncouragement('retry'), options),
+      speakFrenchRetry: (options?: { enabled?: boolean }) =>
+        say(pickFrenchEncouragement('retry'), options, undefined, 'failure'),
     };
   }, [source]);
 }

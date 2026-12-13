@@ -1055,12 +1055,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
                 </button>
               </div>
 
-              {finishedRewarded ? (
-                <div className="p-3 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] flex items-center gap-2 text-sm font-bold text-[#065F46]">
-                  <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0" />
-                  <span>Bravo ! +{config.rewardStars} étoiles ajoutées.</span>
-                </div>
-              ) : (
+              {!finishedRewarded && (
                 <button
                   type="button"
                   onClick={handleFinishDrawing}
