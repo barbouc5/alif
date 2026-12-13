@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import audioCredits from '../../../public/audio/production-credits.json';
+import audioLicenses from '../../assets/licenses/audio.json';
 import interfaceLicenses from '../../assets/licenses/interface.json';
 import { useCurriculum } from '../../curriculum/CurriculumContext';
 import { useUiLocale } from '../../curriculum/UiLocaleContext';
@@ -73,17 +74,22 @@ export function AlifAbout() {
                   </ul>
                 </section>
               ))}
+              <LicenseTexts notices={audioLicenses} />
               <h3 className="font-bold text-slate-900">{t('about.interfaceCredits')}</h3>
-              {Object.entries(interfaceLicenses).map(([name, text]) => (
-                <details key={name} className="rounded-lg border border-slate-200 px-3">
-                  <summary tabIndex={0} className="min-h-[44px] cursor-pointer content-center font-semibold">{name}</summary>
-                  <pre className="pb-3 text-xs leading-relaxed whitespace-pre-wrap break-words" dir="ltr" lang="en">{text}</pre>
-                </details>
-              ))}
+              <LicenseTexts notices={interfaceLicenses} />
             </div>
           </>
         )}
       </SlidingPanel>
     </>
   );
+}
+
+function LicenseTexts({ notices }: { notices: Record<string, string> }) {
+  return Object.entries(notices).map(([name, text]) => (
+    <details key={name} className="rounded-lg border border-slate-200 px-3">
+      <summary tabIndex={0} className="min-h-[44px] cursor-pointer content-center font-semibold">{name}</summary>
+      <pre className="pb-3 text-xs leading-relaxed whitespace-pre-wrap break-words" dir="ltr" lang="en">{text}</pre>
+    </details>
+  ));
 }
