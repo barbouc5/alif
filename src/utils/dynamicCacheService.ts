@@ -582,7 +582,7 @@ function bindModeTransitionDiagnostics(): void {
   if (modeObserverBound) return;
   modeObserverBound = true;
   lastObservedAudioMode = getAudioMode();
-  if (typeof window !== 'undefined') {
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
     window.addEventListener('storage', (event) => {
       if (event.key !== MAX_BYTES_STORAGE_KEY) return;
       void enforceDynamicCacheLimits().catch(() => { /* The next access will retry. */ });
