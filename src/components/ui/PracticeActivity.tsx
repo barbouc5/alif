@@ -1,3 +1,4 @@
+import { useUiLocale } from '../../curriculum/UiLocaleContext';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useCurriculum } from '../../curriculum/CurriculumContext';
 import { useProgress } from '../../context/ProgressContext';
@@ -19,6 +20,7 @@ export function PracticeActivity({ activityId, toolId, initialDifficultyId, onBa
   onBack?: () => void;
   children: (config: ResolvedPracticeConfig, difficulty: PracticeDifficulty) => React.ReactNode;
 }) {
+  const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
   const { activeCurriculum, activeResources, resourcesReady } = useCurriculum();
   const { activePathContext } = useProgress();
   const activity = activeCurriculum.activities.find((item) => item.id === activityId);
@@ -33,18 +35,18 @@ export function PracticeActivity({ activityId, toolId, initialDifficultyId, onBa
   const waitsForAudio = config?.exerciseType === 'dictation' && !activeResources.hasBaseAudioManifest;
   return (
     <ActivityStage
-      title={activity?.labelFr ?? 'Exercice'}
+      title={activity?.labelFr ?? uiTranslate("screens.practiceActivity.text001")}
       onBack={onBack}
       actions={config && difficulty && config.difficulties.length > 1 && activePathContext?.activityId !== activityId && (
-        <select aria-label="Difficulté" className={practiceButton} value={difficulty.id}
+        <select aria-label={uiTranslate("screens.practiceActivity.text002")} className={practiceButton} value={difficulty.id}
           onChange={(event) => setDifficultyId(event.target.value)}>
-          {config.difficulties.map((preset) => <option key={preset.id} value={preset.id}>{preset.labelFr}</option>)}
+          {config.difficulties.map((preset) => <option key={preset.id} value={preset.id}>{uiLegacy(preset.labelFr)}</option>)}
         </select>
       )}
     >
       {!config?.enabled || !difficulty || waitsForAudio ? (
         <p role="status" className="p-4">
-          {waitsForAudio && !resourcesReady ? 'Chargement des audios…' : 'Cet exercice est indisponible.'}
+          {waitsForAudio && !resourcesReady ? uiTranslate("screens.practiceActivity.text003") : uiTranslate("screens.practiceActivity.text004")}
         </p>
       ) : (
         <div key={difficulty.id + ':' + difficulty.items.slice(0, difficulty.questionsPerSession).map((item) => item.id).join(',')}

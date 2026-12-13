@@ -1,3 +1,4 @@
+import { useUiLocale } from '../../curriculum/UiLocaleContext';
 import { createContext, useCallback, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, LayoutGrid } from 'lucide-react';
@@ -23,6 +24,7 @@ function getButtonLabel(activity: ActivityConfig): string {
 }
 
 export function PedagogicalSubnav({ category, activeActivityId, onSelect }: PedagogicalSubnavProps) {
+  const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
   const { getActivityConfig } = useCurriculum();
   const navigation = useRef<HTMLElement>(null);
   const strip = useRef<HTMLDivElement>(null);
@@ -65,7 +67,7 @@ export function PedagogicalSubnav({ category, activeActivityId, onSelect }: Peda
   if (!hasSubnav) return null;
 
   return (
-    <nav ref={navigation} aria-label={`Activités de la catégorie ${category.label}`} className="relative min-w-0 flex-1">
+    <nav ref={navigation} aria-label={uiTranslate("screens.pedagogicalSubnav.text001", { p0: category.label })} className="relative min-w-0 flex-1">
       <div aria-hidden={isCompact || undefined}
         className={isCompact ? 'invisible pointer-events-none absolute inset-0 overflow-hidden' : 'overflow-hidden'}>
         <div ref={strip} className="flex w-max items-center gap-0.5 rounded-xl bg-[#EEF2F6] px-0.5">
@@ -74,16 +76,17 @@ export function PedagogicalSubnav({ category, activeActivityId, onSelect }: Peda
             return (
               <button
                 key={activity.id}
+                data-activity-id={activity.id}
                 type="button"
-                aria-label={activity.labelFr}
-                title={activity.labelFr}
+                aria-label={uiLegacy(activity.labelFr)}
+                title={uiLegacy(activity.labelFr)}
                 aria-current={selected ? 'page' : undefined}
                 onClick={() => { if (!selected) onSelect(activity.id); }}
                 className={`min-h-[44px] min-w-[44px] shrink-0 whitespace-nowrap rounded-lg px-2.5 text-xs font-bold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-600 sm:text-sm ${
                   selected ? 'bg-[#0284C7] text-white shadow-xs' : 'text-[#334155] hover:bg-[#E2E8F0]'
                 }`}
               >
-                {getButtonLabel(activity)}
+                {uiLegacy(getButtonLabel(activity))}
               </button>
             );
           })}
@@ -94,18 +97,16 @@ export function PedagogicalSubnav({ category, activeActivityId, onSelect }: Peda
           <button ref={opener} type="button" aria-haspopup="dialog" aria-expanded={isPickerOpen}
             aria-controls={isPickerOpen ? pickerId : undefined} onClick={() => setIsPickerOpen(true)}
             className="inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-xl border border-[#BAE6FD] bg-[#E0F2FE] px-2 text-xs font-bold text-[#0369A1] hover:bg-[#BAE6FD]/60">
-            <LayoutGrid className="h-4 w-4 shrink-0" aria-hidden="true" />
-            Activités
-          </button>
+            <LayoutGrid className="h-4 w-4 shrink-0" aria-hidden="true" />{uiTranslate("navigation.activities")}</button>
           {isPickerOpen && createPortal(
-            <SlidingPanel id={pickerId} isOpen onClose={closePicker} title="Choisir une activité" subtitle={category.label}
+            <SlidingPanel id={pickerId} isOpen onClose={closePicker} title={uiTranslate("screens.pedagogicalSubnav.text002")} subtitle={uiLegacy(category.label)}
               returnFocus={returnFocus}>
               <ul className="space-y-2">
                 {activities.map((activity) => {
                   const selected = activeActivityId === activity.id;
                   return (
                     <li key={activity.id}>
-                      <button type="button" aria-current={selected ? 'page' : undefined}
+                      <button type="button" data-activity-id={activity.id} aria-current={selected ? 'page' : undefined}
                         onClick={() => {
                           closePicker();
                           if (!selected) onSelect(activity.id);
@@ -113,7 +114,7 @@ export function PedagogicalSubnav({ category, activeActivityId, onSelect }: Peda
                         className={`flex min-h-[46px] w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-sm font-bold ${
                           selected ? 'border-[#0284C7] bg-[#E0F2FE] text-[#0369A1]' : 'border-[#CBD5E1] bg-white text-[#334155] hover:bg-[#F0F9FF]'
                         }`}>
-                        <span className="min-w-0 [overflow-wrap:anywhere]">{activity.labelFr}</span>
+                        <span className="min-w-0 [overflow-wrap:anywhere]">{uiLegacy(activity.labelFr)}</span>
                         {selected && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
                       </button>
                     </li>

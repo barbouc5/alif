@@ -1,3 +1,4 @@
+import { useUiLocale } from '../curriculum/UiLocaleContext';
 import { useModalFocus } from './ui/useModalFocus';
 import React, { useMemo, useState } from 'react';
 import {
@@ -28,6 +29,7 @@ export const LearningPathsModal: React.FC<LearningPathsModalProps> = ({
   onClose,
   onLaunchPathStep,
 }) => {
+  const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
   const { activeCurriculum } = useCurriculum();
   const { pedagogicalProgress, resetPathProgress } = useProgress();
   const [confirmResetPathId, setConfirmResetPathId] = useState<string | null>(null);
@@ -59,19 +61,15 @@ export const LearningPathsModal: React.FC<LearningPathsModalProps> = ({
               <h2
                 id="learning-paths-title"
                 className="text-base sm:text-lg font-bold text-[#0F172A] truncate"
-              >
-                Parcours thématiques · {activeCurriculum.metadata.code}
-              </h2>
-              <p className="text-xs text-[#64748B] truncate">
-                Avance étape par étape à travers les activités du programme
-              </p>
+              >{uiTranslate("screens.learningPathsModal.text001", { p0: activeCurriculum.metadata.code })}</h2>
+              <p className="text-xs text-[#64748B] truncate">{uiTranslate("screens.learningPathsModal.text002")}</p>
             </div>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fermer les parcours thématiques"
+            aria-label={uiTranslate("screens.learningPathsModal.text008")}
             className="min-w-[44px] min-h-[44px] rounded-xl border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#475569] inline-flex items-center justify-center shrink-0"
           >
             <X className="w-5 h-5" />
@@ -80,9 +78,7 @@ export const LearningPathsModal: React.FC<LearningPathsModalProps> = ({
 
         <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4">
           {paths.length === 0 ? (
-            <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-5 text-center text-sm text-[#475569]">
-              Aucun parcours thématique déclaré pour ce niveau scolaire.
-            </div>
+            <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-5 text-center text-sm text-[#475569]">{uiTranslate("screens.learningPathsModal.text003")}</div>
           ) : (
             paths.map((path) => {
               const targetStep = path.nextStep ?? path.firstAvailableStep;
@@ -96,19 +92,17 @@ export const LearningPathsModal: React.FC<LearningPathsModalProps> = ({
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
                       <h3 className="text-base font-bold text-[#0F172A]">
-                        {path.config.labelFr}
+                        {uiLegacy(path.config.labelFr)}
                       </h3>
                       {path.config.descriptionFr && (
                         <p className="text-xs text-[#475569] mt-0.5">
-                          {path.config.descriptionFr}
+                          {uiLegacy(path.config.descriptionFr)}
                         </p>
                       )}
                     </div>
 
                     <div className="text-right shrink-0">
-                      <span className="inline-block px-2.5 py-1 rounded-lg bg-white border border-[#CBD5E1] text-xs font-bold text-[#0F172A] tabular-nums">
-                        {path.completedRequiredCount}/{path.totalRequiredCount} étapes ({pct}%)
-                      </span>
+                      <span className="inline-block px-2.5 py-1 rounded-lg bg-white border border-[#CBD5E1] text-xs font-bold text-[#0F172A] tabular-nums">{uiTranslate("screens.learningPathsModal.text004", { p0: path.completedRequiredCount, p1: path.totalRequiredCount, p2: pct })}</span>
                     </div>
                   </div>
 
@@ -156,21 +150,19 @@ export const LearningPathsModal: React.FC<LearningPathsModalProps> = ({
                               </span>
                             )}
                             <span className="text-xs sm:text-sm font-bold truncate">
-                              {s.labelFr}
+                              {uiLegacy(s.labelFr)}
                             </span>
                             {s.step.optional && (
-                              <span className="text-[10px] font-semibold text-[#64748B]">
-                                (Optionnel)
-                              </span>
+                              <span className="text-[10px] font-semibold text-[#64748B]">{uiTranslate("screens.learningPathsModal.text005")}</span>
                             )}
                           </span>
 
                           <span className="text-xs font-bold shrink-0">
                             {!s.available
-                              ? 'Indisponible'
+                              ? uiTranslate("screens.learningPathsModal.text009")
                               : s.completed
-                              ? 'Refaire'
-                              : 'Lancer'}
+                              ? uiTranslate("screens.learningPathsModal.text010")
+                              : uiTranslate("screens.learningPathsModal.text011")}
                           </span>
                         </button>
                       </li>
@@ -195,16 +187,14 @@ export const LearningPathsModal: React.FC<LearningPathsModalProps> = ({
                         <Play className="w-4 h-4 shrink-0" />
                         <span>
                           {path.isCompleted
-                            ? 'Recommencer depuis le début'
+                            ? uiTranslate("screens.learningPathsModal.text012")
                             : path.isStarted
-                            ? `Continuer : ${targetStep.labelFr}`
-                            : `Commencer : ${targetStep.labelFr}`}
+                            ? uiTranslate("screens.learningPathsModal.text013", { p0: targetStep.labelFr })
+                            : uiTranslate("screens.learningPathsModal.text014", { p0: targetStep.labelFr })}
                         </span>
                       </button>
                     ) : (
-                      <span className="text-xs font-medium text-[#64748B]">
-                        Aucune étape active disponible
-                      </span>
+                      <span className="text-xs font-medium text-[#64748B]">{uiTranslate("screens.learningPathsModal.text006")}</span>
                     )}
 
                     {path.isStarted &&
@@ -217,16 +207,12 @@ export const LearningPathsModal: React.FC<LearningPathsModalProps> = ({
                               setConfirmResetPathId(null);
                             }}
                             className="min-h-[40px] px-3 rounded-lg bg-[#DC2626] text-white text-xs font-bold"
-                          >
-                            Confirmer
-                          </button>
+                          >{uiTranslate("screens.audioConfigModal.text041")}</button>
                           <button
                             type="button"
                             onClick={() => setConfirmResetPathId(null)}
                             className="min-h-[40px] px-2.5 rounded-lg bg-white border border-[#CBD5E1] text-xs font-bold text-[#475569]"
-                          >
-                            Annuler
-                          </button>
+                          >{uiTranslate("actions.cancel")}</button>
                         </div>
                       ) : (
                         <button
@@ -235,7 +221,7 @@ export const LearningPathsModal: React.FC<LearningPathsModalProps> = ({
                           className="min-h-[44px] px-3 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F1F5F9] text-[#475569] text-xs font-bold inline-flex items-center gap-1.5"
                         >
                           <RotateCcw className="w-3.5 h-3.5 shrink-0" />
-                          <span>Réinitialiser</span>
+                          <span>{uiTranslate("screens.learningPathsModal.text007")}</span>
                         </button>
                       ))}
                   </div>

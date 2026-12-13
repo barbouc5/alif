@@ -1,3 +1,4 @@
+import { useUiLocale } from '../../curriculum/UiLocaleContext';
 import { PedagogicalFeedback, useSupervisorSpeech } from '../ui/SupervisorContext';
 import { useReportPedagogicalExercise } from '../../curriculum/ActivePedagogyContext';
 import { createPedagogicalSessionId } from '../../curriculum/progressionService';
@@ -74,6 +75,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
   activityId,
   onBack,
 }) => {
+  const { t: uiTranslate, legacy: uiLegacy, word } = useUiLocale();
   const { speakFrenchAudio, deferredFrenchBravo } = useSupervisorSpeech();
   const {
     progress,
@@ -674,15 +676,13 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
         : `L'instance « ${activityId} » est désactivée ou indisponible dans ce programme.`;
     return (
       <ActivityStage
-        title="Activité indisponible"
-        subtitle={errorMessage}
+        title={uiTranslate("screens.alphabetExplorer.text009")}
+        subtitle={uiLegacy(errorMessage)}
         onBack={onBack}
       >
         <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
-          <p className="text-base sm:text-lg font-bold text-[#0F172A]">
-            Cette ardoise à compléter n’est pas disponible actuellement.
-          </p>
-          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{errorMessage}</p>
+          <p className="text-base sm:text-lg font-bold text-[#0F172A]">{uiTranslate("screens.drawMissingLetterGame.text001")}</p>
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{uiLegacy(errorMessage)}</p>
         </div>
       </ActivityStage>
     );
@@ -695,7 +695,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
 
   return (
     <ActivityStage
-      title={config.labelFr}
+      title={uiLegacy(config.labelFr)}
       subtitle={stageSubtitle}
       onBack={onBack}
       actions={
@@ -703,11 +703,11 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
           <button
             type="button"
             onClick={handleRandomLetter}
-            aria-label="Lettre au hasard"
+            aria-label={uiTranslate("screens.drawMissingLetterGame.text011")}
             className="min-h-[44px] min-w-[44px] px-2.5 rounded-xl bg-white border border-[#CBD5E1] hover:bg-[#F1F5F9] text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap active:scale-[0.98]"
           >
             <Shuffle className="w-4 h-4 text-[#0284C7] shrink-0" />
-            <span className="hidden sm:inline">Hasard</span>
+            <span className="hidden sm:inline">{uiTranslate("screens.drawMissingLetterGame.text002")}</span>
           </button>
 
           <button
@@ -716,7 +716,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
             className="min-h-[44px] px-3 rounded-xl bg-[#E0F2FE] border border-[#BAE6FD] hover:bg-[#BAE6FD]/60 text-[#0369A1] text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap active:scale-[0.98]"
           >
             <Grid2x2 className="w-4 h-4 shrink-0" />
-            <span>{letters.length} lettres</span>
+            <span>{uiTranslate("screens.alphabetExplorer.text002", { p0: letters.length })}</span>
           </button>
         </>
       }
@@ -728,8 +728,8 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
                 key={c.id}
                 type="button"
                 onClick={() => setInkHex(c.hex)}
-                title={c.label}
-                aria-label={c.label}
+                title={uiLegacy(c.label)}
+                aria-label={uiLegacy(c.label)}
                 aria-pressed={inkHex === c.hex}
                 className={`h-11 w-11 rounded-xl border-2 ${
                   inkHex === c.hex ? 'border-[#0F172A]' : 'border-white'
@@ -741,7 +741,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
           <button
             type="button"
             onClick={() => setShowGuide((g) => !g)}
-            aria-label={showGuide ? 'Masquer le modèle' : 'Afficher le modèle'}
+            aria-label={showGuide ? uiTranslate("screens.drawMissingLetterGame.text012") : uiTranslate("screens.drawMissingLetterGame.text013")}
             className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 px-2 py-2 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] hover:bg-[#EEF2F6] text-[#0F172A] text-xs font-bold transition-colors whitespace-nowrap"
           >
             {showGuide ? (
@@ -749,18 +749,18 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
             ) : (
               <Eye className="w-4 h-4 text-[#0284C7]" />
             )}
-            <span className="hidden sm:inline">Guide</span>
+            <span className="hidden sm:inline">{uiTranslate("screens.drawMissingLetterGame.text003")}</span>
           </button>
 
           <button
             type="button"
             onClick={playDemoStroke}
-            aria-label="Montrer le tracé"
+            aria-label={uiTranslate("screens.drawMissingLetterGame.text014")}
             disabled={isAnimatingDemo}
             className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 px-2 py-2 rounded-xl bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-xs font-bold transition-colors whitespace-nowrap"
           >
             <Play className="w-4 h-4 text-[#D97706]" />
-            <span className="hidden sm:inline">Tracé</span>
+            <span className="hidden sm:inline">{uiTranslate("screens.drawMissingLetterGame.text004")}</span>
           </button>
 
           <button
@@ -769,7 +769,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
             className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 px-1.5 py-2 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-xs font-bold transition-colors whitespace-nowrap"
           >
             <Eraser className="w-4 h-4" />
-            <span>Effacer</span>
+            <span>{uiTranslate("actions.clear")}</span>
           </button>
 
           {!completed && (
@@ -779,7 +779,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
               className="min-h-[44px] inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold transition-colors whitespace-nowrap"
             >
               <CheckCircle2 className="w-4 h-4" />
-              <span>Valider</span>
+              <span>{uiTranslate("actions.check")}</span>
             </button>
           )}
         </>
@@ -801,12 +801,12 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
                   {currentWord.translit ||
                     (currentWord.source === 'gemini-live'
                       ? entryHasAudio(currentWord)
-                        ? 'Voix Kore en ligne'
-                        : 'Nouveau mot · audio en attente'
-                      : activeLetter.nameFr)}
+                        ? uiTranslate("screens.drawMissingLetterGame.text015")
+                        : uiTranslate("screens.drawMissingLetterGame.text016")
+                      : uiLegacy(activeLetter.nameFr))}
                 </p>
                 <p className="text-base sm:text-lg font-bold text-[#0F172A] truncate">
-                  {currentWord.french}
+                  {word(currentWord.arabicWord, currentWord.french)}
                 </p>
               </div>
             </div>
@@ -818,13 +818,13 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
                 disabled={!entryHasAudio(currentWord)}
                 aria-label={
                   entryHasAudio(currentWord)
-                    ? 'Écouter le mot'
-                    : 'Prononciation en attente de génération'
+                    ? uiTranslate("screens.drawMissingLetterGame.text017")
+                    : uiTranslate("screens.alphabetExplorer.text016")
                 }
                 title={
                   entryHasAudio(currentWord)
-                    ? 'Écouter le mot'
-                    : 'Prononciation en attente de génération'
+                    ? uiTranslate("screens.drawMissingLetterGame.text017")
+                    : uiTranslate("screens.alphabetExplorer.text016")
                 }
                 className="min-h-[44px] px-3 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] disabled:bg-[#94A3B8] disabled:cursor-not-allowed text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
               >
@@ -833,15 +833,15 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
                 ) : (
                   <VolumeX className="w-4 h-4" />
                 )}
-                <span>{entryHasAudio(currentWord) ? 'Écouter' : 'Audio…'}</span>
+                <span>{entryHasAudio(currentWord) ? uiTranslate("actions.listen") : uiTranslate("screens.drawAnimalsView.text018")}</span>
               </button>
               {(effectiveAudioMode === 'gemini-live' || localWordsForLetter.length > 1) && (
                 <button
                   type="button"
                   onClick={() => void handleGenerateNewWord()}
                   disabled={isRefreshingWord}
-                  aria-label="Autre mot"
-                  title="Proposer un autre mot avec cette lettre"
+                  aria-label={uiTranslate("screens.alphabetExplorer.text018")}
+                  title={uiTranslate("screens.drawMissingLetterGame.text018")}
                   className="min-w-[44px] min-h-[44px] rounded-xl bg-white border border-[#CBD5E1] hover:bg-[#EEF2F6] disabled:opacity-50 text-[#0F172A] inline-flex items-center justify-center"
                 >
                   {isRefreshingWord ? (
@@ -875,8 +875,8 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
               }`}
               aria-label={
                 completed
-                  ? `Lettre ${activeLetter.nameFr} complétée`
-                  : `Dessiner la lettre manquante ${activeLetter.nameFr}`
+                  ? uiTranslate("screens.drawMissingLetterGame.text019", { p0: activeLetter.nameFr })
+                  : uiTranslate("screens.drawMissingLetterGame.text020", { p0: activeLetter.nameFr })
               }
             >
               {completed ? activeLetter.letter : <PenTool className="w-5 h-5" />}
@@ -894,7 +894,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
             <>
               <PedagogicalFeedback kind="success" text={`Bravo ! ${currentWord.arabicWord} (+${config.rewardStars} étoiles)`} />
               <div className="flex flex-wrap items-center gap-2">
-                <CheckCircle2 aria-label="Tracé réussi" className="w-5 h-5 text-[#059669] shrink-0" />
+                <CheckCircle2 aria-label={uiTranslate("screens.calligraphyTraceGame.text009")} className="w-5 h-5 text-[#059669] shrink-0" />
                 {(effectiveAudioMode === 'gemini-live' || localWordsForLetter.length > 1) && (
                   <button
                     type="button"
@@ -903,16 +903,14 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
                     className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] disabled:opacity-50 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
                   >
                     {isRefreshingWord && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                    <span>Nouveau mot</span>
+                    <span>{uiTranslate("screens.drawMissingLetterGame.text005")}</span>
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={handleRandomLetter}
                   className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#A7F3D0] text-[#065F46] text-xs font-bold hover:bg-[#F0FDF4] transition-colors whitespace-nowrap"
-                >
-                  Autre lettre
-                </button>
+                >{uiTranslate("screens.drawMissingLetterGame.text006")}</button>
               </div>
             </>
           ) : feedbackHint ? (
@@ -920,7 +918,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
               <PedagogicalFeedback kind="hint" text={feedbackHint} essential />
             </p>
           ) : showGuide && (
-            <div role="progressbar" aria-label="Tracé guidé" aria-valuenow={percentDone}
+            <div role="progressbar" aria-label={uiTranslate("screens.calligraphyTraceGame.text010")} aria-valuenow={percentDone}
               className="h-1 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
               <div className="h-full origin-left bg-[#059669] transition-transform duration-150"
                 style={{ transform: `scaleX(${percentDone / 100})` }} />
@@ -983,7 +981,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
 
             <DrawingSurface
               ref={canvasRef}
-              aria-label={`Zone de tracé · ${activeLetter.nameFr}`}
+              aria-label={uiTranslate("screens.drawMissingLetterGame.text021", { p0: activeLetter.nameFr })}
               width={600}
               height={600}
               onPointerDown={handlePointerDown}
@@ -999,8 +997,8 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
       <SlidingPanel
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
-        title={drawerTab === 'letters' ? 'Choisir une lettre' : 'Indice du tracé'}
-        subtitle={`${activeLetter.nameFr} · Son [${activeLetter.phonetic}]`}
+        title={drawerTab === 'letters' ? uiTranslate("screens.drawAnimalsView.text015") : uiTranslate("screens.drawMissingLetterGame.text022")}
+        subtitle={uiTranslate("screens.calligraphyTraceGame.text004", { p0: activeLetter.nameFr, p1: activeLetter.phonetic })}
         placement="bottom-md-right"
         widthClass="md:w-[420px]"
       >
@@ -1014,8 +1012,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
                   ? 'bg-white text-[#0369A1] shadow-xs'
                   : 'text-[#475569] hover:text-[#0F172A]'
               }`}
-            >
-              {letters.length} lettres ({selectedIndex + 1}/{letters.length})
+            >{uiTranslate("screens.drawMissingLetterGame.text007", { p0: letters.length })}{selectedIndex + 1}/{letters.length})
             </button>
             <button
               type="button"
@@ -1025,9 +1022,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
                   ? 'bg-white text-[#0369A1] shadow-xs'
                   : 'text-[#475569] hover:text-[#0F172A]'
               }`}
-            >
-              Indice & Son
-            </button>
+            >{uiTranslate("screens.drawMissingLetterGame.text008")}</button>
           </div>
 
           {drawerTab === 'letters' ? (
@@ -1043,9 +1038,9 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <h3 className="text-xl font-bold text-[#0F172A]">
-                    {activeLetter.nameFr} ({activeLetter.letter})
+                    {uiLegacy(activeLetter.nameFr)} ({activeLetter.letter})
                   </h3>
-                  <p className="text-xs text-[#64748B]">Son [{activeLetter.phonetic}]</p>
+                  <p className="text-xs text-[#64748B]">{uiTranslate("screens.drawAnimalsView.text006", { p0: activeLetter.phonetic })}</p>
                 </div>
                 <button
                   type="button"
@@ -1058,12 +1053,12 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
                   className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0284C7] text-white text-xs font-bold"
                 >
                   <Volume2 className="w-4 h-4" />
-                  <span>Son lettre</span>
+                  <span>{uiTranslate("screens.drawMissingLetterGame.text009")}</span>
                 </button>
               </div>
 
               <p className="text-sm text-[#475569] leading-relaxed bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-3.5">
-                {activeLetter.tipFr}
+                {uiLegacy(activeLetter.tipFr)}
               </p>
 
               <button
@@ -1075,7 +1070,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
               >
                 <span className="inline-flex items-center gap-1.5">
                   <Star className="w-4 h-4 text-[#D97706] shrink-0" />
-                  <span>Dessine « {activeLetter.nameFr} » pour gagner +{config.rewardStars} étoiles.</span>
+                  <span>{uiTranslate("screens.drawMissingLetterGame.text010", { p0: activeLetter.nameFr, p1: config.rewardStars })}</span>
                 </span>
                 <Volume2 className="w-4 h-4 text-[#0284C7] shrink-0" />
               </button>

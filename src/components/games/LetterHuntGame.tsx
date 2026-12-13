@@ -1,3 +1,4 @@
+import { useUiLocale } from '../../curriculum/UiLocaleContext';
 import { PedagogicalFeedback, useSupervisorSpeech } from '../ui/SupervisorContext';
 import { useReportPedagogicalExercise } from '../../curriculum/ActivePedagogyContext';
 import { createPedagogicalSessionId } from '../../curriculum/progressionService';
@@ -511,6 +512,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   initialChapter = 1,
   onBack,
 }) => {
+  const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
   const { speakFrenchAudio, speakFrenchRetry } = useSupervisorSpeech();
   const {
     progress,
@@ -1021,15 +1023,13 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
         : `L'instance « ${activityId} » est désactivée ou indisponible dans ce programme.`;
     return (
       <ActivityStage
-        title="Activité indisponible"
-        subtitle={errorMessage}
+        title={uiTranslate("screens.alphabetExplorer.text009")}
+        subtitle={uiLegacy(errorMessage)}
         onBack={onBack}
       >
         <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
-          <p className="text-base sm:text-lg font-bold text-[#0F172A]">
-            Ce quiz de reconnaissance n’est pas disponible actuellement.
-          </p>
-          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{errorMessage}</p>
+          <p className="text-base sm:text-lg font-bold text-[#0F172A]">{uiTranslate("screens.letterHuntGame.text001")}</p>
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{uiLegacy(errorMessage)}</p>
         </div>
       </ActivityStage>
     );
@@ -1045,7 +1045,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
 
   return (
     <ActivityStage
-      title={config.labelFr}
+      title={uiLegacy(config.labelFr)}
       subtitle={stageSubtitle}
       onBack={onBack}
       actions={
@@ -1064,7 +1064,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
               className="min-h-[44px] px-3 rounded-xl bg-[#E0F2FE] border border-[#BAE6FD] hover:bg-[#BAE6FD]/60 text-[#0369A1] text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap active:scale-[0.98]"
             >
               <BookOpen className="w-4 h-4 shrink-0" />
-              <span>Chapitres</span>
+              <span>{uiTranslate("screens.letterHuntGame.text002")}</span>
               <span dir={readingDir} aria-hidden="true" className={`${fontClass} text-sm text-[#B45309]`}>
                 {activeChapterGlyph}
               </span>
@@ -1074,11 +1074,11 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
           <button
             type="button"
             onClick={() => launchRoundSet(chapterFilter, true)}
-            aria-label="Recommencer la partie"
+            aria-label={uiTranslate("screens.letterHuntGame.text012")}
             className="min-h-[44px] min-w-[44px] px-2.5 rounded-xl bg-white border border-[#CBD5E1] hover:bg-[#F1F5F9] text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap active:scale-[0.98]"
           >
             <RotateCcw className="w-4 h-4 shrink-0" />
-            <span className="hidden sm:inline">Rejouer</span>
+            <span className="hidden sm:inline">{uiTranslate("actions.playAgain")}</span>
           </button>
         </>
       }
@@ -1099,13 +1099,13 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
 
             <div className="grid grid-cols-2 gap-3 max-w-sm mx-auto">
               <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-3">
-                <div className="text-xs text-[#64748B]">Réussite</div>
+                <div className="text-xs text-[#64748B]">{uiTranslate("screens.letterHuntGame.text003")}</div>
                 <div className="text-xl sm:text-2xl font-bold text-[#0F172A] tabular-nums">
                   {correctCount} / {totalRounds}
                 </div>
               </div>
               <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-3">
-                <div className="text-xs text-[#92400E]">Étoiles</div>
+                <div className="text-xs text-[#92400E]">{uiTranslate("screens.letterHuntGame.text004")}</div>
                 <div className="text-xl sm:text-2xl font-bold text-[#D97706] tabular-nums flex items-center justify-center gap-1">
                   <Star className="w-5 h-5 fill-[#F59E0B] text-[#D97706]" />
                   +{earnedStarsInRun}
@@ -1119,25 +1119,19 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                 onClick={() => launchRoundSet(chapterFilter, true)}
                 className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-bold rounded-xl transition-colors whitespace-nowrap"
               >
-                <RotateCcw className="w-4 h-4" />
-                Rejouer
-              </button>
+                <RotateCcw className="w-4 h-4" />{uiTranslate("actions.playAgain")}</button>
               {nextChapterItem && (
                 <button
                   type="button"
                   onClick={() => launchRoundSet(nextChapterItem.id, true)}
                   className="min-h-[48px] px-5 py-2.5 bg-[#059669] hover:bg-[#047857] text-white text-sm font-bold rounded-xl transition-colors whitespace-nowrap"
-                >
-                  Chapitre {nextChapterItem.id}
-                </button>
+                >{uiTranslate("screens.letterHuntGame.text005", { p0: nextChapterItem.id })}</button>
               )}
               <button
                 type="button"
                 onClick={onBack}
                 className="min-h-[48px] px-5 py-2.5 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-sm font-bold rounded-xl transition-colors whitespace-nowrap"
-              >
-                Retour au menu
-              </button>
+              >{uiTranslate("screens.letterHuntGame.text006")}</button>
             </div>
           </div>
         </div>
@@ -1153,9 +1147,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                 }}
               />
             </div>
-            <span className="text-xs font-bold text-[#475569] tabular-nums whitespace-nowrap">
-              Série : {streak}
-            </span>
+            <span className="text-xs font-bold text-[#475569] tabular-nums whitespace-nowrap">{uiTranslate("screens.letterHuntGame.text007", { p0: streak })}</span>
           </div>
 
           {currentQuestion && (
@@ -1164,10 +1156,10 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
               <div className="shrink-0 flex flex-col sm:flex-row items-center justify-between gap-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl px-4 py-3">
                 <div className="text-center sm:text-left min-w-0">
                   <h2 className="text-lg sm:text-2xl font-bold text-[#0F172A] truncate">
-                    {currentQuestion.promptHeading}
+                    {uiLegacy(currentQuestion.promptHeading)}
                   </h2>
                   <p className="text-xs sm:text-sm text-[#475569] truncate">
-                    {currentQuestion.promptDetail}
+                    {uiLegacy(currentQuestion.promptDetail)}
                   </p>
                 </div>
 
@@ -1177,8 +1169,8 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                       type="button"
                       onClick={() => void handleRefreshWordStage()}
                       disabled={roundStatus === 'correct' || isRefreshingWord}
-                      aria-label="Proposer un autre mot"
-                      title="Autre mot pour cette lettre"
+                      aria-label={uiTranslate("screens.letterHuntGame.text013")}
+                      title={uiTranslate("screens.letterHuntGame.text014")}
                       className="min-w-[46px] min-h-[48px] px-3 rounded-2xl border border-[#CBD5E1] bg-white hover:bg-[#F0F9FF] hover:border-[#7DD3FC] disabled:opacity-45 text-[#0369A1] inline-flex items-center justify-center transition-colors active:scale-[0.98]"
                     >
                       {isRefreshingWord ? (
@@ -1194,9 +1186,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                     onClick={() => speakQuestion(currentQuestion)}
                     className="min-h-[48px] px-5 py-2.5 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-bold rounded-2xl inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 active:scale-[0.98]"
                   >
-                    <Volume2 className="w-5 h-5" />
-                    Écouter
-                  </button>
+                    <Volume2 className="w-5 h-5" />{uiTranslate("actions.listen")}</button>
                 </div>
               </div>
 
@@ -1232,14 +1222,12 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                       </span>
                       {showCorrect && (
                         <span className="inline-flex items-center gap-1 text-xs font-bold text-[#059669] mt-1">
-                          <CheckCircle2 className="w-4 h-4" />
-                          Exact !
-                        </span>
+                          <CheckCircle2 className="w-4 h-4" />{uiTranslate("screens.letterHuntGame.text008")}</span>
                       )}
                       {showWrong && (
                         <span className="inline-flex items-center gap-1 text-xs font-bold text-[#DC2626] mt-1">
                           <XCircle className="w-4 h-4" />
-                          {opt.nameFr}
+                          {uiLegacy(opt.nameFr)}
                         </span>
                       )}
                     </button>
@@ -1251,7 +1239,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
               <div className="shrink-0 min-h-[44px] flex items-center justify-center">
                 {roundStatus === 'correct' ? (
                   <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] text-xs sm:text-sm font-bold">
-                    <CheckCircle2 aria-label="Réussie" className="w-5 h-5 text-[#059669] shrink-0" />
+                    <CheckCircle2 aria-label={uiTranslate("screens.letterHuntGame.text015")} className="w-5 h-5 text-[#059669] shrink-0" />
                     <PedagogicalFeedback kind="success"
                       text={`Bravo ! C’est ${currentQuestion.target.nameFr} (${currentQuestion.target.letter}).`} />
                   </div>
@@ -1269,7 +1257,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                     className="inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B] hover:text-[#0369A1] transition-colors"
                   >
                     <Volume2 className="w-3.5 h-3.5 text-[#0284C7]" />
-                    <span>Touche la bonne tuile arabe</span>
+                    <span>{uiTranslate("screens.letterHuntGame.text009")}</span>
                   </button>
                 )}
               </div>
@@ -1282,8 +1270,8 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
         <SlidingPanel
           isOpen={isChapterDrawerOpen}
           onClose={() => setIsChapterDrawerOpen(false)}
-          title="Choisir un chapitre"
-          subtitle={`Une lettre ou les ${availableChapters.length} ensemble`}
+          title={uiTranslate("screens.letterHuntGame.text016")}
+          subtitle={uiTranslate("screens.letterHuntGame.text017", { p0: availableChapters.length })}
           placement="bottom-md-right"
           widthClass="md:w-[420px]"
         >
@@ -1299,9 +1287,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                   ? 'bg-[#0284C7] text-white border-[#0369A1]'
                   : 'bg-[#F8FAFC] text-[#0F172A] border-[#CBD5E1] hover:bg-[#EEF2F6]'
               }`}
-            >
-              Tous les {availableChapters.length} chapitres (Défi mélangé)
-            </button>
+            >{uiTranslate("screens.letterHuntGame.text010", { p0: availableChapters.length })}</button>
 
             <div dir={readingDir} className="grid grid-cols-4 gap-2">
               {availableChapters.map((ch) => {
@@ -1326,9 +1312,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                     <span className={`${fontClass} text-2xl font-bold leading-none mb-0.5`}>
                       {ch.letter}
                     </span>
-                    <span className="text-[10px] font-semibold tabular-nums" dir="ltr">
-                      Ch. {ch.id}
-                    </span>
+                    <span className="text-[10px] font-semibold tabular-nums" dir="ltr">{uiTranslate("screens.letterHuntGame.text011", { p0: ch.id })}</span>
                   </button>
                 );
               })}

@@ -1,3 +1,4 @@
+import { useUiLocale } from '../../curriculum/UiLocaleContext';
 import { PedagogicalFeedback, useSupervisorSpeech } from '../ui/SupervisorContext';
 import { useReportPedagogicalExercise } from '../../curriculum/ActivePedagogyContext';
 import { createPedagogicalSessionId } from '../../curriculum/progressionService';
@@ -150,6 +151,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
   initialDifficultyId,
   onBack,
 }) => {
+  const { t: uiTranslate, legacy: uiLegacy, word } = useUiLocale();
   const { speakFrenchAudio } = useSupervisorSpeech();
   const { progress, recordPedagogicalEvent } = useProgress();
   const [progressSessionId] = useState(createPedagogicalSessionId);
@@ -733,15 +735,13 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
         : `L'instance « ${activityId} » est désactivée ou indisponible dans ce programme.`;
     return (
       <ActivityStage
-        title="Activité indisponible"
-        subtitle={errorMessage}
+        title={uiTranslate("screens.alphabetExplorer.text009")}
+        subtitle={uiLegacy(errorMessage)}
         onBack={onBack}
       >
         <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
-          <p className="text-base sm:text-lg font-bold text-[#0F172A]">
-            Cet atelier d’assemblage de mots n’est pas disponible actuellement.
-          </p>
-          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{errorMessage}</p>
+          <p className="text-base sm:text-lg font-bold text-[#0F172A]">{uiTranslate("screens.wordBuilderGame.text001")}</p>
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{uiLegacy(errorMessage)}</p>
         </div>
       </ActivityStage>
     );
@@ -757,7 +757,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
 
   return (
     <ActivityStage
-      title={config.labelFr}
+      title={uiLegacy(config.labelFr)}
       subtitle={stageSubtitle}
       onBack={onBack}
       actions={
@@ -775,17 +775,17 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
             className="min-h-[44px] px-3 rounded-xl bg-[#E0F2FE] border border-[#BAE6FD] hover:bg-[#BAE6FD]/60 text-[#0369A1] text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap active:scale-[0.98]"
           >
             <SlidersHorizontal className="w-4 h-4 shrink-0" />
-            <span>Options</span>
+            <span>{uiTranslate("actions.options")}</span>
           </button>
 
           <button
             type="button"
             onClick={() => startGame(activeDifficulty.distractorCount)}
-            aria-label="Nouvelle série de mots"
+            aria-label={uiTranslate("screens.wordBuilderGame.text011")}
             className="min-h-[44px] min-w-[44px] px-2.5 rounded-xl bg-white border border-[#CBD5E1] hover:bg-[#F1F5F9] text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap active:scale-[0.98]"
           >
             <RotateCcw className="w-4 h-4 shrink-0" />
-            <span className="hidden sm:inline">Nouveau</span>
+            <span className="hidden sm:inline">{uiTranslate("screens.wordBuilderGame.text002")}</span>
           </button>
         </>
       }
@@ -797,17 +797,15 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
               <StoryIllustration id="book" className="w-12 h-12" />
             </div>
             <div>
-              <p className="text-xs font-bold text-[#059669] mb-1">Atelier terminé</p>
+              <p className="text-xs font-bold text-[#059669] mb-1">{uiTranslate("screens.wordBuilderGame.text003")}</p>
               <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A]">
                 <PedagogicalFeedback kind="success" text="Super constructeur de mots !" />
               </h2>
-              <p className="text-sm text-[#475569] mt-1">
-                {solvedCount} mots assemblés de droite à gauche.
-              </p>
+              <p className="text-sm text-[#475569] mt-1">{uiTranslate("screens.wordBuilderGame.text004", { p0: solvedCount })}</p>
             </div>
 
             <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-3.5 max-w-xs mx-auto">
-              <div className="text-xs text-[#92400E]">Étoiles remportées</div>
+              <div className="text-xs text-[#92400E]">{uiTranslate("screens.wordBuilderGame.text005")}</div>
               <div className="text-2xl font-bold text-[#D97706] tabular-nums flex items-center justify-center gap-1.5">
                 <Star className="w-5 h-5 fill-[#F59E0B] text-[#D97706]" />
                 +{earnedStars}
@@ -820,16 +818,12 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
                 onClick={() => startGame(activeDifficulty.distractorCount)}
                 className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-bold rounded-xl transition-colors whitespace-nowrap"
               >
-                <RotateCcw className="w-4 h-4" />
-                Nouvelle série
-              </button>
+                <RotateCcw className="w-4 h-4" />{uiTranslate("screens.wordBuilderGame.text006")}</button>
               <button
                 type="button"
                 onClick={onBack}
                 className="min-h-[48px] px-5 py-2.5 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-sm font-bold rounded-xl transition-colors whitespace-nowrap"
-              >
-                Retour au menu
-              </button>
+              >{uiTranslate("screens.letterHuntGame.text006")}</button>
             </div>
           </div>
         </div>
@@ -851,12 +845,12 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
                     {currentWord.entry.translit ||
                       (currentWord.entry.source === 'gemini-live'
                         ? entryHasAudio(currentWord.entry)
-                          ? 'Mot en ligne · Voix Kore'
-                          : 'Nouveau mot · Audio en attente'
-                        : `${currentWord.letters.length} lettres`)}
+                          ? uiTranslate("screens.wordBuilderGame.text012")
+                          : uiTranslate("screens.drawAnimalsView.text025")
+                        : uiTranslate("screens.alphabetExplorer.text002", { p0: currentWord.letters.length }))}
                   </p>
                   <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A] truncate">
-                    {currentWord.entry.french}
+                    {word(currentWord.entry.arabicWord, currentWord.entry.french)}
                   </h2>
                 </div>
               </div>
@@ -866,8 +860,8 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
                   type="button"
                   onClick={() => void handleRefreshCurrentWord()}
                   disabled={status === 'correct' || isRefreshingWord}
-                  aria-label="Changer ce mot"
-                  title="Proposer un autre mot sans perdre ta série"
+                  aria-label={uiTranslate("screens.wordBuilderGame.text013")}
+                  title={uiTranslate("screens.wordBuilderGame.text014")}
                   className="min-w-[46px] min-h-[48px] px-3 rounded-2xl border border-[#CBD5E1] bg-white hover:bg-[#F0F9FF] hover:border-[#7DD3FC] disabled:opacity-45 text-[#0369A1] inline-flex items-center justify-center transition-colors active:scale-[0.98]"
                 >
                   {isRefreshingWord ? (
@@ -883,8 +877,8 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
                   disabled={!entryHasAudio(currentWord.entry)}
                   title={
                     entryHasAudio(currentWord.entry)
-                      ? 'Écouter le mot'
-                      : 'Prononciation en attente de génération'
+                      ? uiTranslate("screens.drawMissingLetterGame.text017")
+                      : uiTranslate("screens.alphabetExplorer.text016")
                   }
                   className="min-h-[48px] inline-flex items-center gap-2 px-4 py-2 bg-[#0284C7] hover:bg-[#0369A1] disabled:bg-[#94A3B8] disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold rounded-2xl transition-colors whitespace-nowrap shrink-0 active:scale-[0.98]"
                 >
@@ -915,8 +909,8 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
                 <Volume2 className="w-3.5 h-3.5 text-[#0284C7]" />
                 <span>
                   {writingDir === 'rtl'
-                    ? 'Sens arabe : de droite à gauche (←)'
-                    : 'Sens d’écriture : de gauche à droite (→)'}
+                    ? uiTranslate("screens.wordBuilderGame.text015")
+                    : uiTranslate("screens.wordBuilderGame.text016")}
                 </span>
               </button>
               <div
@@ -953,9 +947,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
 
             {/* Letter Tile Bank */}
             <div className="flex flex-[1_0_auto] flex-col items-center justify-center gap-2">
-              <p className="text-xs font-medium text-[#475569]">
-                Touche les lettres dans l’ordre :
-              </p>
+              <p className="text-xs font-medium text-[#475569]">{uiTranslate("screens.wordBuilderGame.text007")}</p>
               <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
                 {bank.map((tile) => {
                   const isUsed = usedUids.has(tile.uid);
@@ -989,18 +981,14 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
                   disabled={placed.length === 0 || status === 'correct'}
                   className="min-h-[46px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] disabled:opacity-40 text-xs sm:text-sm font-bold text-[#0F172A] transition-colors whitespace-nowrap"
                 >
-                  <Delete className="w-4 h-4" />
-                  Effacer
-                </button>
+                  <Delete className="w-4 h-4" />{uiTranslate("actions.clear")}</button>
                 <button
                   type="button"
                   onClick={handleHint}
                   disabled={status === 'correct' || placed.length >= currentWord.letters.length}
                   className="min-h-[46px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFFBEB] hover:bg-[#FEF3C7] disabled:opacity-40 text-xs sm:text-sm font-bold text-[#92400E] border border-[#FDE68A] transition-colors whitespace-nowrap"
                 >
-                  <Lightbulb className="w-4 h-4 text-[#D97706]" />
-                  Indice
-                </button>
+                  <Lightbulb className="w-4 h-4 text-[#D97706]" />{uiTranslate("actions.hint")}</button>
               </div>
 
               {status === 'correct' ? (
@@ -1016,7 +1004,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
                     onClick={handleNextWord}
                     className="min-h-[46px] px-4 py-2 bg-[#059669] hover:bg-[#047857] text-white text-xs sm:text-sm font-bold rounded-xl transition-colors whitespace-nowrap"
                   >
-                    {idx + 1 >= deck.length ? 'Récompense' : 'Mot suivant'}
+                    {idx + 1 >= deck.length ? uiTranslate("screens.wordBuilderGame.text017") : uiTranslate("screens.wordBuilderGame.text018")}
                   </button>
                 </div>
               ) : status === 'wrong' ? (
@@ -1025,9 +1013,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
                   <PedagogicalFeedback kind="instruction" text="Essaie de droite à gauche !" essential />
                 </div>
               ) : (
-                <span className="text-xs font-medium text-[#64748B]">
-                  {currentWord.letters.length} lettres à poser
-                </span>
+                <span className="text-xs font-medium text-[#64748B]">{uiTranslate("screens.wordBuilderGame.text008", { p0: currentWord.letters.length })}</span>
               )}
             </div>
           </div>
@@ -1037,14 +1023,14 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
       <SlidingPanel
         isOpen={isOptionsOpen}
         onClose={() => setIsOptionsOpen(false)}
-        title="Options & Aide"
-        subtitle="Niveau de difficulté"
+        title={uiTranslate("screens.wordBuilderGame.text019")}
+        subtitle={uiTranslate("screens.wordBuilderGame.text020")}
         placement="bottom-md-right"
         widthClass="md:w-[360px]"
       >
         <div className="space-y-4">
           <div className="space-y-2">
-            <p className="text-xs font-bold text-[#64748B] uppercase tracking-wide">Mode de jeu</p>
+            <p className="text-xs font-bold text-[#64748B] uppercase tracking-wide">{uiTranslate("screens.wordBuilderGame.text009")}</p>
             {config.difficulties.map((diff) => {
               const isSelected = activeDifficulty.id === diff.id;
               const desc =
@@ -1064,16 +1050,14 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
                       : 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A] hover:bg-[#EEF2F6]'
                   }`}
                 >
-                  <div className="text-sm font-bold">{diff.labelFr}</div>
-                  <div className="text-xs opacity-80">{desc}</div>
+                  <div className="text-sm font-bold">{uiLegacy(diff.labelFr)}</div>
+                  <div className="text-xs opacity-80">{uiLegacy(desc)}</div>
                 </button>
               );
             })}
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#475569] leading-relaxed">
-            Écoute le mot arabe, regarde le dessin puis touche chaque lettre en commençant par la droite.
-          </div>
+          <div className="p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#475569] leading-relaxed">{uiTranslate("screens.wordBuilderGame.text010")}</div>
         </div>
       </SlidingPanel>
     </ActivityStage>

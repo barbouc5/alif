@@ -1,3 +1,4 @@
+import { useUiLocale } from '../curriculum/UiLocaleContext';
 import { useReportPedagogicalExercise } from '../curriculum/ActivePedagogyContext';
 import { createPedagogicalSessionId } from '../curriculum/progressionService';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -102,6 +103,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
   initialDifficultyId,
   onBack,
 }) => {
+  const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
   const { progress, setNumbersLevel, recordPedagogicalEvent } =
     useProgress();
   const [progressSessionId] = useState(createPedagogicalSessionId);
@@ -791,15 +793,13 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
         : `L'instance « ${activityId} » est désactivée ou indisponible dans ce programme.`;
     return (
       <ActivityStage
-        title="Activité indisponible"
-        subtitle={errorMessage}
+        title={uiTranslate("screens.alphabetExplorer.text009")}
+        subtitle={uiLegacy(errorMessage)}
         onBack={onBack}
       >
         <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
-          <p className="text-base sm:text-lg font-bold text-[#0F172A]">
-            Cette activité des nombres n’est pas disponible actuellement.
-          </p>
-          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{errorMessage}</p>
+          <p className="text-base sm:text-lg font-bold text-[#0F172A]">{uiTranslate("screens.numbersView.text001")}</p>
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{uiLegacy(errorMessage)}</p>
         </div>
       </ActivityStage>
     );
@@ -819,7 +819,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
 
   return (
     <ActivityStage
-      title={numbersConfig.title}
+      title={uiLegacy(numbersConfig.title)}
       subtitle={stageSubtitle}
       onBack={onBack}
       actions={(showDifficultySelector || mode === 'learn') && (
@@ -827,7 +827,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
           {showDifficultySelector && (
             <div
               role="radiogroup"
-              aria-label="Niveau des nombres"
+              aria-label={uiTranslate("screens.numbersView.text011")}
               className="inline-flex items-center p-1 rounded-xl bg-[#EEF2F6] border border-[#CBD5E1] shrink-0"
             >
               {numbersConfig.difficulties.map((diff) => {
@@ -846,7 +846,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
                     }`}
                   >
                     <span dir="ltr" className="tabular-nums [unicode-bidi:isolate]">
-                      {diff.rangeLabelFr}
+                      {uiLegacy(diff.rangeLabelFr)}
                     </span>
                   </button>
                 );
@@ -858,13 +858,13 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
             <button
               type="button"
               onClick={() => setIsPickerOpen(true)}
-              aria-label={`Choisir un nombre (nombre actuel : ${selectedItem.display})`}
+              aria-label={uiTranslate("screens.numbersView.text012", { p0: selectedItem.display })}
               aria-haspopup="dialog"
               aria-expanded={isPickerOpen}
               className="min-h-[44px] px-3 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
             >
               <LayoutGrid className="w-4 h-4 text-[#0284C7] shrink-0" />
-              <span className="hidden sm:inline">Nombres</span>
+              <span className="hidden sm:inline">{uiTranslate("screens.numbersView.text002")}</span>
               <span
                 dir="ltr"
                 className="font-extrabold text-[#B45309] tabular-nums [unicode-bidi:isolate]"
@@ -882,11 +882,11 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
           <ActivityModeSelector modes={MODE_TABS} activeId={mode} onSelect={handleSelectMode} />
           {audioStatus && (
             <p role="status" className="min-w-0 text-xs font-medium text-slate-600">
-              {audioStatus === 'preparing' ? 'Audio en préparation…' :
-                audioStatus === 'quota' ? 'Quota audio atteint. Réessaie plus tard.' :
-                audioStatus === 'offline' ? 'Audio indisponible hors ligne.' :
-                audioStatus === 'missing' ? 'Audio indisponible en mode Local.' :
-                'Audio temporairement indisponible.'}
+              {audioStatus === 'preparing' ? uiTranslate("screens.numbersView.text013") :
+                audioStatus === 'quota' ? uiTranslate("screens.numbersView.text014") :
+                audioStatus === 'offline' ? uiTranslate("screens.numbersView.text015") :
+                audioStatus === 'missing' ? uiTranslate("screens.numbersView.text016") :
+                uiTranslate("screens.numbersView.text017")}
             </p>
           )}
         </div>
@@ -901,7 +901,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
                 <button
                   type="button"
                   onClick={() => speakNumberItem(selectedItem)}
-                  aria-label={`Écouter le nombre ${selectedItem.display} en arabe`}
+                  aria-label={uiTranslate("screens.numbersView.text018", { p0: selectedItem.display })}
                   className="w-full max-w-md rounded-3xl bg-[#F0F9FF] border-2 border-[#BAE6FD] hover:border-[#0284C7] px-5 py-4 sm:py-5 flex flex-col items-center justify-center gap-1.5 transition-colors active:scale-[0.98]"
                 >
                   <span
@@ -918,7 +918,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
                   </span>
                   <span className="mt-1 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#0284C7] text-white text-xs sm:text-sm font-bold shadow-xs">
                     <Volume2 className={`w-4 h-4 shrink-0 ${isSpeaking ? 'animate-pulse' : ''}`} />
-                    <span>Écouter</span>
+                    <span>{uiTranslate("actions.listen")}</span>
                   </span>
                 </button>
 
@@ -939,7 +939,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
                   className="min-h-[48px] px-1 sm:px-3 rounded-xl bg-[#F8FAFC] hover:bg-[#EEF2F6] border border-[#CBD5E1] text-[#0F172A] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1 transition-colors active:scale-[0.98]"
                 >
                   <ChevronLeft className="w-4 h-4 shrink-0" />
-                  <span>Précédent</span>
+                  <span>{uiTranslate("actions.previous")}</span>
                 </button>
 
                 <button
@@ -948,7 +948,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
                   className="min-h-[48px] px-1 sm:px-3 rounded-xl bg-[#FFFBEB] hover:bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1 transition-colors active:scale-[0.98]"
                 >
                   <Shuffle className="w-4 h-4 text-[#D97706] shrink-0" />
-                  <span>Aléatoire</span>
+                  <span>{uiTranslate("screens.numbersView.text003")}</span>
                 </button>
 
                 <button
@@ -956,7 +956,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
                   onClick={() => handleStepLearn(1)}
                   className="min-h-[48px] px-1 sm:px-3 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1 transition-colors active:scale-[0.98]"
                 >
-                  <span>Suivant</span>
+                  <span>{uiTranslate("actions.next")}</span>
                   <ChevronRight className="w-4 h-4 shrink-0" />
                 </button>
               </div>
@@ -967,9 +967,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
           {mode === 'recognize' && (
             <>
               <div className="flex flex-[1_0_auto] flex-col items-center justify-center gap-3 py-2 text-center sm:gap-4">
-                <p className="text-sm sm:text-base font-bold text-[#475569]">
-                  Quel est ce nombre en arabe ?
-                </p>
+                <p className="text-sm sm:text-base font-bold text-[#475569]">{uiTranslate("screens.numbersView.text004")}</p>
 
                 <div className="w-full max-w-sm rounded-3xl bg-[#F8FAFC] border-2 border-[#CBD5E1] px-6 py-6 sm:py-8 flex flex-col items-center justify-center gap-2">
                   <span
@@ -993,7 +991,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
                         className="min-h-[44px] px-4 rounded-xl bg-[#E0F2FE] hover:bg-[#BAE6FD] text-[#0369A1] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors"
                       >
                         <Volume2 className="w-4 h-4 shrink-0" />
-                        <span>Réécouter</span>
+                        <span>{uiTranslate("actions.listenAgain")}</span>
                       </button>
                     </div>
                   )}
@@ -1021,12 +1019,12 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
                   {recognizeRevealed ? (
                     <>
                       <Volume2 className="w-5 h-5 shrink-0" />
-                      <span>Réécouter la réponse</span>
+                      <span>{uiTranslate("screens.numbersView.text005")}</span>
                     </>
                   ) : (
                     <>
                       <Eye className="w-5 h-5 shrink-0" />
-                      <span>Vérifier</span>
+                      <span>{uiTranslate("screens.numbersView.text006")}</span>
                     </>
                   )}
                 </button>
@@ -1036,7 +1034,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
                   onClick={() => startNextRecognize(activeDifficulty, false)}
                   className="min-h-[52px] px-4 rounded-2xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 transition-colors active:scale-[0.98]"
                 >
-                  <span>Suivant</span>
+                  <span>{uiTranslate("actions.next")}</span>
                   <ChevronRight className="w-5 h-5 shrink-0" />
                 </button>
               </div>
@@ -1048,16 +1046,14 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
             <>
               <div className="flex flex-[1_0_auto] flex-col items-center justify-center gap-3 py-2 text-center sm:gap-4">
                 <div className="flex flex-col items-center gap-2.5">
-                  <p className="text-sm sm:text-base font-bold text-[#334155]">
-                    Écoute et trouve le bon nombre.
-                  </p>
+                  <p className="text-sm sm:text-base font-bold text-[#334155]">{uiTranslate("screens.numbersView.text007")}</p>
                   <button
                     type="button"
                     onClick={() => speakNumberItem(listenQuestion.target)}
                     className="min-h-[56px] px-6 py-3 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2.5 shadow-sm transition-transform active:scale-[0.97]"
                   >
                     <Volume2 className={`w-5 h-5 shrink-0 ${isSpeaking ? 'animate-pulse' : ''}`} />
-                    <span>Écouter le nombre</span>
+                    <span>{uiTranslate("screens.numbersView.text008")}</span>
                   </button>
                 </div>
 
@@ -1111,6 +1107,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
                         <Sparkles className="w-4 h-4 text-[#D97706] shrink-0" />
                       )}
                       <PedagogicalFeedback kind={listenQuestion.solved ? 'success' : 'failure'}
+                        messageKey={listenQuestion.solved ? 'feedback.numberListenCorrect' : 'feedback.numberListenWrong'}
                         audio={!listenQuestion.solved ? 'retry_2' : undefined}
                         eventKey={`${listenQuestion.id}:${listenQuestion.wrongGuesses.length}`} text={listenQuestion.feedbackText} />
                     </div>
@@ -1141,7 +1138,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
                   onClick={() => startNextListen(activeDifficulty, true, false)}
                   className="w-full sm:w-auto min-h-[50px] px-6 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 transition-colors active:scale-[0.98]"
                 >
-                  <span>Question suivante</span>
+                  <span>{uiTranslate("screens.numbersView.text009")}</span>
                   <ChevronRight className="w-5 h-5 shrink-0" />
                 </button>
               </div>
@@ -1154,8 +1151,8 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
               <div className="flex flex-[1_0_auto] flex-col items-center justify-center gap-3 py-1 text-center sm:gap-4">
                 <p className="text-sm sm:text-base font-bold text-[#334155]">
                   {countQuestion.target.quantity === 0
-                    ? countQuestion.theme?.zeroQuestionFr || 'Combien y a-t-il d’objets dans le panier ?'
-                    : countQuestion.theme?.questionFr || 'Combien y a-t-il d’objets ?'}
+                    ? countQuestion.theme?.zeroQuestionFr || uiTranslate("screens.numbersView.text019")
+                    : countQuestion.theme?.questionFr || uiTranslate("screens.numbersView.text020")}
                 </p>
 
                 {/* Exact Unambiguous Quantity Illustration (no spoilers before solving) */}
@@ -1217,6 +1214,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
                         <Sparkles className="w-4 h-4 text-[#D97706] shrink-0" />
                       )}
                       <PedagogicalFeedback kind={countQuestion.solved ? 'success' : 'failure'}
+                        messageKey={countQuestion.solved ? 'feedback.numberCountCorrect' : 'feedback.numberCountWrong'}
                         eventKey={`${countQuestion.id}:${countQuestion.wrongGuesses.length}`} text={countQuestion.feedbackText} />
                     </div>
 
@@ -1231,11 +1229,11 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
                         <button
                           type="button"
                           onClick={() => speakNumberItem(countQuestion.target)}
-                          aria-label={`Réécouter ${countQuestion.target.display} en arabe`}
+                          aria-label={uiTranslate("screens.numbersView.text021", { p0: countQuestion.target.display })}
                           className="min-h-[40px] px-3 rounded-xl bg-white border border-[#A7F3D0] hover:bg-[#D1FAE5] text-[#047857] text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
                         >
                           <Volume2 className="w-4 h-4 shrink-0" />
-                          <span>Écouter</span>
+                          <span>{uiTranslate("actions.listen")}</span>
                         </button>
                       </div>
                     )}
@@ -1249,7 +1247,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
                   onClick={() => startNextCount(activeDifficulty, false)}
                   className="w-full sm:w-auto min-h-[50px] px-6 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 transition-colors active:scale-[0.98]"
                 >
-                  <span>Exercice suivant</span>
+                  <span>{uiTranslate("screens.numbersView.text010")}</span>
                   <ChevronRight className="w-5 h-5 shrink-0" />
                 </button>
               </div>
@@ -1262,8 +1260,8 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
       <SlidingPanel
         isOpen={isPickerOpen}
         onClose={() => setIsPickerOpen(false)}
-        title={`Les nombres (${activeDifficulty.rangeLabelFr})`}
-        subtitle="Touche un nombre pour l’écouter"
+        title={uiTranslate("screens.numbersView.text022", { p0: activeDifficulty.rangeLabelFr })}
+        subtitle={uiTranslate("screens.numbersView.text023")}
         placement="bottom-md-right"
         widthClass="md:w-[420px]"
       >

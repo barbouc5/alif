@@ -1,3 +1,4 @@
+import { useUiLocale } from '../../curriculum/UiLocaleContext';
 import React, { useEffect, useRef, useState } from 'react';
 import { Undo2 } from 'lucide-react';
 import { ActivityFooter } from './ActivityStage';
@@ -18,6 +19,7 @@ export function SlateCanvas({ children, prompt, controls, onInkChange, square }:
   onInkChange: (hasInk: boolean) => void;
   square: boolean;
 }) {
+  const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const strokes = useRef<DrawingStroke[]>([]);
   const current = useRef<DrawingStroke | null>(null);
@@ -90,7 +92,7 @@ export function SlateCanvas({ children, prompt, controls, onInkChange, square }:
         <div className="shrink-0 space-y-1">{prompt}</div>
         <DrawingFrame format={square ? 'square' : 'wide'} className="rounded-2xl border border-slate-300 bg-white">
           {children}
-          <DrawingSurface ref={canvasRef} aria-label="Zone d’écriture" className="absolute inset-0 h-full w-full cursor-crosshair"
+          <DrawingSurface ref={canvasRef} aria-label={uiTranslate("screens.slateCanvas.text004")} className="absolute inset-0 h-full w-full cursor-crosshair"
             onPointerDown={(event) => {
               const at = getCanvasCoordinates(event);
               if (!at) return;
@@ -121,26 +123,26 @@ export function SlateCanvas({ children, prompt, controls, onInkChange, square }:
       <ActivityFooter>
         <DrawingOptions>
             {palette.map(([label, hex]) => (
-              <button key={hex} type="button" aria-label={label} aria-pressed={!eraser && color === hex}
+              <button key={hex} type="button" aria-label={uiLegacy(label)} aria-pressed={!eraser && color === hex}
                 className={`${practiceButton} min-w-[44px] aria-pressed:ring-2 aria-pressed:ring-sky-600`}
                 onClick={() => { setColor(hex); setEraser(false); }}>
                 <span className="block h-5 w-5 rounded-full" style={{ background: hex }} />
               </button>
             ))}
-            <select aria-label="Épaisseur" className={practiceButton} value={width}
+            <select aria-label={uiTranslate("screens.slateCanvas.text005")} className={practiceButton} value={width}
               onChange={(event) => setWidth(Number(event.target.value))}>
-              <option value={3}>Fin</option><option value={6}>Moyen</option><option value={10}>Épais</option>
+              <option value={3}>{uiTranslate("screens.slateCanvas.text001")}</option><option value={6}>{uiTranslate("screens.slateCanvas.text002")}</option><option value={10}>{uiTranslate("screens.slateCanvas.text003")}</option>
             </select>
         </DrawingOptions>
         <button type="button" className={`${practiceButton} aria-pressed:bg-sky-100`} aria-pressed={eraser}
-          onClick={() => setEraser(!eraser)}>Gomme</button>
-        <button type="button" aria-label="Annuler le dernier tracé" title="Annuler le dernier tracé"
+          onClick={() => setEraser(!eraser)}>{uiTranslate("screens.drawAnimalsView.text010")}</button>
+        <button type="button" aria-label={uiTranslate("screens.slateCanvas.text006")} title={uiTranslate("screens.slateCanvas.text006")}
           className={`${practiceButton} min-w-[44px]`} disabled={!strokeCount} onClick={() => {
           strokes.current.pop();
           redraw();
           updateHistory();
         }}><Undo2 className="h-4 w-4" aria-hidden="true" /></button>
-        <button type="button" className={practiceButton} disabled={!strokeCount} onClick={clear}>Effacer</button>
+        <button type="button" className={practiceButton} disabled={!strokeCount} onClick={clear}>{uiTranslate("actions.clear")}</button>
         {controls}
       </ActivityFooter>
     </>

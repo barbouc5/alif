@@ -1,3 +1,4 @@
+import { useUiLocale } from '../../curriculum/UiLocaleContext';
 import { PedagogicalFeedback, useSupervisorSpeech } from '../ui/SupervisorContext';
 import { useReportPedagogicalExercise } from '../../curriculum/ActivePedagogyContext';
 import { createPedagogicalSessionId } from '../../curriculum/progressionService';
@@ -58,6 +59,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
   initialDifficultyId,
   onBack,
 }) => {
+  const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
   const { speakFrenchAudio } = useSupervisorSpeech();
   const { progress, recordPedagogicalEvent } = useProgress();
   const [progressSessionId] = useState(createPedagogicalSessionId);
@@ -364,15 +366,13 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
         : `L'instance « ${activityId} » est désactivée ou indisponible dans ce programme.`;
     return (
       <ActivityStage
-        title="Activité indisponible"
-        subtitle={errorMessage}
+        title={uiTranslate("screens.alphabetExplorer.text009")}
+        subtitle={uiLegacy(errorMessage)}
         onBack={onBack}
       >
         <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
-          <p className="text-base sm:text-lg font-bold text-[#0F172A]">
-            Ce jeu d’ordre n’est pas disponible actuellement.
-          </p>
-          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{errorMessage}</p>
+          <p className="text-base sm:text-lg font-bold text-[#0F172A]">{uiTranslate("screens.alphabetOrderGame.text001")}</p>
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{uiLegacy(errorMessage)}</p>
         </div>
       </ActivityStage>
     );
@@ -385,7 +385,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
 
   return (
     <ActivityStage
-      title={config.labelFr}
+      title={uiLegacy(config.labelFr)}
       subtitle={stageSubtitle}
       onBack={onBack}
       actions={
@@ -396,7 +396,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
             className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold rounded-xl transition-colors whitespace-nowrap active:scale-[0.98]"
           >
             <Shuffle className="w-4 h-4 shrink-0" />
-            <span>Mélanger</span>
+            <span>{uiTranslate("screens.alphabetOrderGame.text002")}</span>
           </button>
 
           {boardState === 'SHUFFLED' && (
@@ -406,7 +406,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
               className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-xs font-bold rounded-xl transition-colors whitespace-nowrap active:scale-[0.98]"
             >
               <Lightbulb className="w-4 h-4 text-[#D97706] shrink-0" />
-              <span className="hidden sm:inline">Indice</span>
+              <span className="hidden sm:inline">{uiTranslate("actions.hint")}</span>
             </button>
           )}
 
@@ -418,7 +418,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
             className="min-h-[44px] px-3 rounded-xl bg-[#E0F2FE] border border-[#BAE6FD] hover:bg-[#BAE6FD]/60 text-[#0369A1] text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap active:scale-[0.98]"
           >
             <SlidersHorizontal className="w-4 h-4 shrink-0" />
-            <span>Plages</span>
+            <span>{uiTranslate("screens.alphabetOrderGame.text003")}</span>
           </button>
         </>
       }
@@ -450,10 +450,10 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
             </div>
             <span className="text-xs font-bold text-[#475569] tabular-nums whitespace-nowrap">
               {boardState === 'ORDERED'
-                ? 'Touche « Mélanger » pour jouer'
+                ? uiTranslate("screens.alphabetOrderGame.text006")
                 : selectedIdx !== null
-                ? `Choisis la 2e case (${tiles[selectedIdx]?.nameFr})`
-                : `${progressPercent}% · ${moves} échanges`}
+                ? uiTranslate("screens.alphabetOrderGame.text007", { p0: tiles[selectedIdx]?.nameFr })
+                : uiTranslate("screens.alphabetOrderGame.text008", { p0: progressPercent, p1: moves })}
             </span>
           </div>
         )}
@@ -511,7 +511,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
                     {expectedLetter?.order}
                   </span>
                   {showCorrectHighlight && (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#059669]" aria-label="Bien placée" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#059669]" aria-label={uiTranslate("screens.alphabetOrderGame.text009")} />
                   )}
                 </div>
 
@@ -523,7 +523,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
                   className="text-[10px] sm:text-[11px] font-semibold truncate max-w-full text-[#475569] leading-none"
                   dir="ltr"
                 >
-                  {showNames ? tile.nameFr : isSelected ? 'Choisie' : '···'}
+                  {showNames ? uiLegacy(tile.nameFr) : isSelected ? uiTranslate("screens.alphabetOrderGame.text010") : '···'}
                 </span>
               </button>
             );
@@ -534,16 +534,14 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
       <SlidingPanel
         isOpen={isOptionsOpen}
         onClose={() => setIsOptionsOpen(false)}
-        title="Plages & Options"
-        subtitle={`De droite à gauche (${activeGroup.startOrder} à ${activeGroup.endOrder})`}
+        title={uiTranslate("screens.alphabetOrderGame.text011")}
+        subtitle={uiTranslate("screens.alphabetOrderGame.text012", { p0: activeGroup.startOrder, p1: activeGroup.endOrder })}
         placement="bottom-md-right"
         widthClass="md:w-[360px]"
       >
         <div className="space-y-4">
           <div className="space-y-2">
-            <p className="text-xs font-bold text-[#64748B] uppercase tracking-wide">
-              Choisir les lettres
-            </p>
+            <p className="text-xs font-bold text-[#64748B] uppercase tracking-wide">{uiTranslate("screens.alphabetOrderGame.text004")}</p>
             <div className="grid grid-cols-1 gap-2">
               {config.difficulties.map((opt) => (
                 <button
@@ -556,7 +554,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
                       : 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A] hover:bg-[#EEF2F6]'
                   }`}
                 >
-                  {opt.labelFr}
+                  {uiLegacy(opt.labelFr)}
                 </button>
               ))}
             </div>
@@ -568,7 +566,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
               onClick={() => setShowNames((s) => !s)}
               className="w-full min-h-[46px] px-4 py-2 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] hover:bg-[#EEF2F6] text-sm font-bold text-[#0F172A] flex items-center justify-between"
             >
-              <span>{showNames ? 'Masquer les noms' : 'Afficher les noms'}</span>
+              <span>{showNames ? uiTranslate("screens.alphabetOrderGame.text013") : uiTranslate("screens.alphabetOrderGame.text014")}</span>
               {showNames ? (
                 <EyeOff className="w-4 h-4 text-[#64748B]" />
               ) : (
@@ -582,7 +580,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
               className="w-full min-h-[46px] px-4 py-2 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-sm font-bold text-[#0F172A] flex items-center justify-center gap-2"
             >
               <RotateCcw className="w-4 h-4" />
-              <span>Voir dans l’ordre</span>
+              <span>{uiTranslate("screens.alphabetOrderGame.text005")}</span>
             </button>
 
             <button
@@ -593,7 +591,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
               className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-[#E0F2FE] hover:bg-[#BAE6FD] text-xs font-bold text-[#0369A1] flex items-center justify-center gap-2"
             >
               <Volume2 className="w-4 h-4" />
-              <span>Écouter la consigne</span>
+              <span>{uiTranslate("screens.drawAnimalsView.text011")}</span>
             </button>
           </div>
         </div>

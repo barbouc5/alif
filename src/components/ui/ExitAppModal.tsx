@@ -1,3 +1,4 @@
+import { useUiLocale } from '../../curriculum/UiLocaleContext';
 import { useModalFocus } from './useModalFocus';
 import React from 'react';
 import { LogOut, Play, Power, X } from 'lucide-react';
@@ -20,6 +21,7 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
   onConfirmExit,
   onReopen,
 }) => {
+  const { t: uiTranslate } = useUiLocale();
   const { applicationConfig } = useCurriculum();
   const modal = useModalFocus<HTMLDivElement>(mode, mode === 'closed' ? onReopen : onCancel);
   if (!mode) return null;
@@ -44,12 +46,8 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
             <h2
               id="exit-closed-title"
               className="font-display text-2xl font-bold text-[#0F172A]"
-            >
-              À bientôt !
-            </h2>
-            <p className="text-sm text-[#475569] leading-relaxed">
-              Tu peux maintenant fermer l’onglet ou appuyer sur le bouton Accueil de la tablette.
-            </p>
+            >{uiTranslate("screens.exitAppModal.text001")}</h2>
+            <p className="text-sm text-[#475569] leading-relaxed">{uiTranslate("screens.exitAppModal.text002")}</p>
           </div>
           <button
             type="button"
@@ -57,7 +55,7 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
             className="w-full min-h-[50px] px-5 py-3 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-colors active:scale-[0.98]"
           >
             <Play className="w-4 h-4 fill-current shrink-0" />
-            <span>Rouvrir {applicationConfig.name}</span>
+            <span>{uiTranslate("screens.exitAppModal.text003", { p0: applicationConfig.name })}</span>
           </button>
         </div>
       </div>
@@ -81,7 +79,7 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
         <button
           type="button"
           onClick={onCancel}
-          aria-label="Annuler"
+          aria-label={uiTranslate("actions.cancel")}
           className="absolute top-3 right-3 min-w-[44px] min-h-[44px] rounded-xl text-[#64748B] hover:bg-[#F1F5F9] flex items-center justify-center transition-colors"
         >
           <X className="w-5 h-5" />
@@ -102,13 +100,9 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
           <h2
             id="exit-confirm-title"
             className="font-display text-xl font-bold text-[#0F172A]"
-          >
-            Quitter {applicationConfig.name} ?
-          </h2>
+          >{uiTranslate("screens.exitAppModal.text004", { p0: applicationConfig.name })}</h2>
           {saveFailed && (
-            <p role="alert" className="text-sm text-[#9F1239]">
-              La sauvegarde a échoué. Vous pouvez revenir à l’activité ou fermer l’application.
-            </p>
+            <p role="alert" className="text-sm text-[#9F1239]">{uiTranslate("screens.exitAppModal.text005")}</p>
           )}
         </div>
 
@@ -117,9 +111,7 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
             type="button"
             onClick={onCancel}
             className="flex-1 min-h-[48px] px-4 py-2.5 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold text-sm transition-colors active:scale-[0.98]"
-          >
-            Continuer
-          </button>
+          >{uiTranslate("screens.exitAppModal.text006")}</button>
           <button
             type="button"
             onClick={onConfirmExit}
@@ -127,7 +119,7 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
             className="flex-1 min-h-[48px] px-4 py-2.5 rounded-2xl bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] text-[#DC2626] font-bold text-sm inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.98]"
           >
             <LogOut className="w-4 h-4 shrink-0" />
-            <span>{saveFailed ? 'Fermer quand même' : 'Fermer'}</span>
+            <span>{saveFailed ? uiTranslate("screens.exitAppModal.text007") : uiTranslate("actions.close")}</span>
           </button>
         </div>
       </div>

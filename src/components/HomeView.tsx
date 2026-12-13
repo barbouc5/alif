@@ -1,3 +1,4 @@
+import { useUiLocale } from '../curriculum/UiLocaleContext';
 import React, { useEffect, useMemo } from 'react';
 import {
   Award,
@@ -56,6 +57,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onOpenSettings,
   onOpenCategory,
 }) => {
+  const { t: uiTranslate, legacy: uiLegacy, heritage } = useUiLocale();
   const { progress } = useProgress();
   const { activeCurriculum, applicationConfig } = useCurriculum();
   const supervisorEnabled = useSupervisor()?.preferences.enabled;
@@ -71,6 +73,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
     () => resolveHomePresentation(activeCurriculum),
     [activeCurriculum]
   );
+  const homeText = (key: keyof typeof homePresentation, fallback: string) =>
+    heritage(`curricula.${activeCurriculum.metadata.id}.homePresentation.${key}`, fallback);
 
   const handleTriggerTarget = (target: CurriculumThemeTarget) => {
     if (target.kind === 'category') {
@@ -148,12 +152,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </div>
               )}
               <div data-supervisor-home-label="" className="min-w-0 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs sm:text-sm text-[#475569] [text-shadow:0_1px_6px_rgba(255,255,255,0.95),0_0_2px_rgba(255,255,255,0.95)]">
-                <span className="font-bold text-[#0F172A]">{activeCompanion.title}</span>
+                <span className="font-bold text-[#0F172A]">{uiLegacy(activeCompanion.title)}</span>
                 <span aria-hidden="true"> · </span>
-                <span className="text-[#0369A1] font-semibold">{rank.title}</span>
+                <span className="text-[#0369A1] font-semibold">{uiLegacy(rank.title)}</span>
                 <span
-                  aria-label={`Niveau scolaire actif : ${activeCurriculum.metadata.labelFr}`}
-                  title={`Niveau scolaire : ${activeCurriculum.metadata.labelFr}`}
+                  aria-label={uiTranslate("screens.homeView.text004", { p0: activeCurriculum.metadata.labelFr })}
+                  title={uiTranslate("screens.homeView.text005", { p0: activeCurriculum.metadata.labelFr })}
                   className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-white/90 border border-[#BAE6FD] text-[11px] font-extrabold text-[#0369A1] leading-none [text-shadow:none]"
                 >
                   {activeCurriculum.metadata.code}
@@ -163,7 +167,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
             <div className="relative z-10 flex flex-col gap-1.5">
               <h1 className="relative text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F172A] tracking-tight leading-[1.12] max-w-lg [text-shadow:0_2px_10px_rgba(255,255,255,0.95),0_0_3px_rgba(255,255,255,0.95)]">
-                {homePresentation.heroTitleFr}
+                {homeText('heroTitleFr', homePresentation.heroTitleFr)}
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 180 12"
@@ -180,7 +184,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </h1>
               {homePresentation.heroSubtitleFr && (
                 <p className="text-xs sm:text-sm font-semibold text-[#334155] max-w-lg pt-1 [text-shadow:0_1px_6px_rgba(255,255,255,0.96),0_0_2px_rgba(255,255,255,0.96)]">
-                  {homePresentation.heroSubtitleFr}
+                  {homeText('heroSubtitleFr', homePresentation.heroSubtitleFr)}
                 </p>
               )}
             </div>
@@ -188,17 +192,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
             {/* Unboxed inline progress counters */}
             <div className="relative z-10 flex flex-wrap items-center gap-4 sm:gap-6 text-xs sm:text-sm font-semibold text-[#334155] [text-shadow:0_1px_6px_rgba(255,255,255,0.98),0_0_2px_rgba(255,255,255,0.98)]">
               <span className="inline-flex items-center gap-1.5 text-[#B45309] tabular-nums">
-                <Star className="w-4 h-4 fill-[#F59E0B] text-[#D97706] drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]" />
-                {progress.stars} étoiles
-              </span>
+                <Star className="w-4 h-4 fill-[#F59E0B] text-[#D97706] drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]" />{uiTranslate("screens.homeView.text001", { p0: progress.stars })}</span>
               <span className="inline-flex items-center gap-1.5 text-[#0369A1] tabular-nums">
-                <BookOpen className="w-4 h-4 text-[#0284C7] drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]" />
-                {progress.masteredLetterIds.length} / {activeAlphabetCount} lettres
-              </span>
+                <BookOpen className="w-4 h-4 text-[#0284C7] drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]" />{uiTranslate("screens.homeView.text002", { p0: progress.masteredLetterIds.length, p1: activeAlphabetCount })}</span>
               <span className="inline-flex items-center gap-1.5 text-[#047857] tabular-nums">
-                <Award className="w-4 h-4 text-[#059669] drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]" />
-                {progress.gamesPlayed} parties
-              </span>
+                <Award className="w-4 h-4 text-[#059669] drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]" />{uiTranslate("screens.homeView.text003", { p0: progress.gamesPlayed })}</span>
             </div>
 
             {/* Big Primary Action Buttons for children */}
@@ -210,7 +208,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   className="min-h-[54px] px-5 sm:px-6 py-3 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2.5 shadow-sm transition-transform active:scale-[0.98] whitespace-nowrap"
                 >
                   <Play className="w-5 h-5 fill-white shrink-0" />
-                  <span>{homePresentation.primaryCtaLabelFr}</span>
+                  <span>{homeText('primaryCtaLabelFr', homePresentation.primaryCtaLabelFr)}</span>
                 </button>
               )}
 
@@ -221,14 +219,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   className="min-h-[54px] px-4 max-[359px]:px-2 sm:px-5 py-3 rounded-2xl bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] whitespace-nowrap"
                 >
                   <Sparkles className="w-5 h-5 text-[#0284C7] shrink-0" />
-                  <span>{homePresentation.secondaryCtaLabelFr}</span>
+                  <span>{homeText('secondaryCtaLabelFr', homePresentation.secondaryCtaLabelFr)}</span>
                 </button>
               )}
 
               <button
                 type="button"
                 onClick={onOpenSettings}
-                aria-label={`Configuration audio : ${homeAudioLabel}`}
+                aria-label={uiTranslate("screens.homeView.text006", { p0: homeAudioLabel })}
                 className={`min-h-[48px] px-3.5 max-[359px]:px-2 py-2 rounded-2xl border text-xs sm:text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap transition-colors ${
                   isOnlineLiveActive
                     ? 'border-[#7DD3FC] bg-[#F0F9FF] hover:bg-[#E0F2FE] text-[#0369A1]'
@@ -240,7 +238,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 ) : (
                   <HardDrive className="w-4 h-4 text-[#64748B] shrink-0" />
                 )}
-                <span>{homeAudioLabel}</span>
+                <span>{uiLegacy(homeAudioLabel)}</span>
               </button>
             </div>
           </div>
@@ -248,7 +246,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <div className="relative z-10 md:col-span-5 h-36 sm:h-48 md:h-full max-h-[290px] rounded-2xl overflow-hidden border border-white/80 bg-white shadow-sm">
             <SafeImage
               src="/assets/home/hero-arabic-letters-and-numbers.jpg"
-              alt="Lettres de l’alphabet arabe en couleurs et chiffres"
+              alt={uiTranslate("screens.homeView.text007")}
               className="w-full h-full object-cover"
               fallbackLabel={applicationConfig.name}
             />

@@ -1,3 +1,4 @@
+import { useUiLocale } from '../curriculum/UiLocaleContext';
 import { PedagogicalFeedback, useSupervisorSpeech } from './ui/SupervisorContext';
 import { useReportPedagogicalExercise } from '../curriculum/ActivePedagogyContext';
 import { createPedagogicalSessionId } from '../curriculum/progressionService';
@@ -92,6 +93,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
   activityId,
   onBack,
 }) => {
+  const { t: uiTranslate, legacy: uiLegacy, word } = useUiLocale();
   const { speakFrenchAudio } = useSupervisorSpeech();
   const {
     progress,
@@ -657,15 +659,13 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
         : `L'instance « ${activityId} » est désactivée ou indisponible dans ce programme.`;
     return (
       <ActivityStage
-        title="Activité indisponible"
-        subtitle={errorMessage}
+        title={uiTranslate("screens.alphabetExplorer.text009")}
+        subtitle={uiLegacy(errorMessage)}
         onBack={onBack}
       >
         <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
-          <p className="text-base sm:text-lg font-bold text-[#0F172A]">
-            Cet atelier de dessin n’est pas disponible actuellement.
-          </p>
-          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{errorMessage}</p>
+          <p className="text-base sm:text-lg font-bold text-[#0F172A]">{uiTranslate("screens.drawAnimalsView.text001")}</p>
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{uiLegacy(errorMessage)}</p>
         </div>
       </ActivityStage>
     );
@@ -673,7 +673,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
 
   const stageTitle =
     config.activityId === 'draw-animals'
-      ? `Dessiner · ${currentSuggestion.french}`
+      ? uiTranslate("draw.title", { word: word(currentSuggestion.arabicWord, currentSuggestion.french) })
       : `${config.labelFr} · ${currentSuggestion.french}`;
   const baseSubtitle = `Lettre ${selectedLetter.nameFr} (${selectedLetter.letter}) · ${selectedIndex + 1}/${letters.length}`;
   const stageSubtitle = config.descriptionFr
@@ -699,24 +699,24 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
               aria-hidden="true"
             />
             <SlidersHorizontal className="w-3.5 h-3.5 text-[#0284C7] shrink-0" />
-            <span>Outils</span>
+            <span>{uiTranslate("screens.drawAnimalsView.text002")}</span>
           </button>
 
           <button
             type="button"
             onClick={() => togglePanel('animal')}
-            aria-label="Mot et dessin"
+            aria-label={uiTranslate("screens.drawAnimalsView.text014")}
             aria-expanded={openPanel === 'animal'}
             className="min-h-[44px] px-2.5 sm:px-3 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <BookOpen className="w-3.5 h-3.5 text-[#059669] shrink-0" />
-            <span className="hidden sm:inline">Mot</span>
+            <span className="hidden sm:inline">{uiTranslate("screens.drawAnimalsView.text003")}</span>
           </button>
 
           <button
             type="button"
             onClick={() => togglePanel('letters')}
-            aria-label="Choisir une lettre"
+            aria-label={uiTranslate("screens.drawAnimalsView.text015")}
             aria-expanded={openPanel === 'letters'}
             className="min-h-[44px] px-2.5 sm:px-3 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
@@ -733,8 +733,8 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
             type="button"
             onClick={() => void handleRefreshSuggestion()}
             disabled={isRefreshingSuggestion || !canRefresh}
-            aria-label="Proposer un autre dessin pour cette lettre"
-            title="Proposer un autre dessin pour cette lettre"
+            aria-label={uiTranslate("screens.drawAnimalsView.text016")}
+            title={uiTranslate("screens.drawAnimalsView.text016")}
             className="min-w-[44px] min-h-[44px] px-2.5 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F0F9FF] hover:border-[#7DD3FC] disabled:opacity-45 text-[#0369A1] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
           >
             {isRefreshingSuggestion ? (
@@ -742,7 +742,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
             ) : (
               <RefreshCw className="w-4 h-4 shrink-0" />
             )}
-            <span className="hidden md:inline">Autre idée</span>
+            <span className="hidden md:inline">{uiTranslate("screens.drawAnimalsView.text004")}</span>
           </button>
 
           <button
@@ -751,13 +751,13 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
             disabled={!entryHasAudio(currentSuggestion)}
             aria-label={
               entryHasAudio(currentSuggestion)
-                ? `Écouter ${currentSuggestion.french}`
-                : `Audio en attente pour ${currentSuggestion.french}`
+                ? uiTranslate("screens.alphabetExplorer.text015", { p0: word(currentSuggestion.arabicWord, currentSuggestion.french) })
+                : uiTranslate("screens.alphabetExplorer.text014", { p0: word(currentSuggestion.arabicWord, currentSuggestion.french) })
             }
             title={
               entryHasAudio(currentSuggestion)
-                ? `Écouter ${currentSuggestion.french}`
-                : 'Audio en attente de génération'
+                ? uiTranslate("screens.alphabetExplorer.text015", { p0: word(currentSuggestion.arabicWord, currentSuggestion.french) })
+                : uiTranslate("screens.drawAnimalsView.text017")
             }
             className="min-h-[44px] px-3 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] disabled:bg-[#94A3B8] disabled:cursor-not-allowed text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
@@ -767,7 +767,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
               <VolumeX className="w-4 h-4 shrink-0" />
             )}
             <span className="hidden sm:inline">
-              {entryHasAudio(currentSuggestion) ? 'Écouter' : 'Audio…'}
+              {entryHasAudio(currentSuggestion) ? uiTranslate("actions.listen") : uiTranslate("screens.drawAnimalsView.text018")}
             </span>
           </button>
         </>
@@ -780,9 +780,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
             disabled={strokes.length === 0}
             className="min-h-[44px] px-2.5 rounded-xl border border-[#CBD5E1] bg-white disabled:opacity-45 inline-flex items-center justify-center gap-2 text-xs font-bold text-[#0F172A]"
           >
-            <Undo2 className="w-4 h-4" />
-            Annuler
-          </button>
+            <Undo2 className="w-4 h-4" />{uiTranslate("actions.cancel")}</button>
           <button
             type="button"
             onClick={() => {
@@ -792,9 +790,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
             disabled={strokes.length === 0}
             className="min-h-[44px] px-2.5 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#FEF2F2] hover:text-[#B91C1C] disabled:opacity-45 inline-flex items-center justify-center gap-2 text-xs font-bold text-[#0F172A]"
           >
-            <Trash2 className="w-4 h-4" />
-            Effacer
-          </button>
+            <Trash2 className="w-4 h-4" />{uiTranslate("actions.clear")}</button>
           {finishedRewarded ? (
             <span role="status" className="inline-flex min-h-[44px] items-center gap-1 rounded-xl bg-[#ECFDF5] px-2.5 text-xs font-bold text-[#065F46]">
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -807,9 +803,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
               disabled={strokes.length === 0}
               className="min-h-[44px] px-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] disabled:opacity-45 text-white text-xs font-bold inline-flex items-center justify-center gap-2"
             >
-              <Star className="w-4 h-4 fill-white" />
-              J’ai fini ! (+{config.rewardStars} ★)
-            </button>
+              <Star className="w-4 h-4 fill-white" />{uiTranslate("screens.drawAnimalsView.text005", { p0: config.rewardStars })}</button>
           )}
         </>
       }
@@ -819,7 +813,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
         <DrawingFrame format="paper" className="rounded-xl border border-[#CBD5E1] bg-white shadow-sm">
           <div className="absolute top-2 inset-x-3 z-0 flex items-center justify-between gap-2 pointer-events-none">
             <span className="text-xs sm:text-sm font-bold text-[#475569] truncate">
-              {currentSuggestion.french}
+              {word(currentSuggestion.arabicWord, currentSuggestion.french)}
             </span>
             <span
               className={`${fontClass} text-xl sm:text-2xl font-bold text-[#0F172A]/85 shrink-0`}
@@ -844,7 +838,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
             <svg
               viewBox="0 0 210 297"
               className="absolute inset-0 w-full h-full pointer-events-none z-0"
-              aria-label={`Contour : ${currentSuggestion.french}`}
+              aria-label={uiTranslate("screens.drawAnimalsView.text019", { p0: word(currentSuggestion.arabicWord, currentSuggestion.french) })}
             >
               <g
                 fill="none"
@@ -877,7 +871,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
               {/* Gentle centered tracing watermark */}
               <div
                 className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none opacity-[0.18] p-12"
-                aria-label={`Modèle : ${currentSuggestion.french}`}
+                aria-label={uiTranslate("screens.drawAnimalsView.text020", { p0: word(currentSuggestion.arabicWord, currentSuggestion.french) })}
               >
                 <WordVisual visual={currentSuggestion.visual} className="w-48 h-48 sm:w-64 sm:h-64" />
               </div>
@@ -888,7 +882,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
             ref={canvasRef}
             width={CANVAS_WIDTH}
             height={CANVAS_HEIGHT}
-            aria-label="Zone de dessin"
+            aria-label={uiTranslate("screens.drawAnimalsView.text021")}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerEnd={handlePointerUp}
@@ -928,7 +922,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
                     : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
-                {tab.label}
+                {uiLegacy(tab.label)}
               </button>
             ))}
           </div>
@@ -952,11 +946,9 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
                   </button>
                   <div>
                     <div className="text-sm font-bold text-[#0F172A]">
-                      {selectedLetter.nameFr}
+                      {uiLegacy(selectedLetter.nameFr)}
                     </div>
-                    <div className="text-xs text-[#92400E]">
-                      Son [{selectedLetter.phonetic}]
-                    </div>
+                    <div className="text-xs text-[#92400E]">{uiTranslate("screens.drawAnimalsView.text006", { p0: selectedLetter.phonetic })}</div>
                   </div>
                 </div>
                 <button
@@ -969,13 +961,11 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
                   }
                   className="min-h-[44px] px-3 rounded-xl bg-white border border-[#FDE68A] text-[#92400E] text-xs font-bold inline-flex items-center gap-1.5"
                 >
-                  <Volume2 className="w-4 h-4" />
-                  Écouter
-                </button>
+                  <Volume2 className="w-4 h-4" />{uiTranslate("actions.listen")}</button>
               </div>
 
               <div>
-                <p className="text-xs font-bold text-[#64748B] mb-2">Couleurs</p>
+                <p className="text-xs font-bold text-[#64748B] mb-2">{uiTranslate("screens.drawAnimalsView.text007")}</p>
                 <div className="grid grid-cols-4 gap-2">
                   {COLOR_PALETTE.map((c) => {
                     const isActive = toolMode === 'pen' && activeColor === c.hex;
@@ -997,7 +987,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
                           className="w-4 h-4 rounded-full shrink-0 border border-black/10"
                           style={{ backgroundColor: c.hex }}
                         />
-                        <span className="truncate">{c.label}</span>
+                        <span className="truncate">{uiLegacy(c.label)}</span>
                       </button>
                     );
                   })}
@@ -1005,7 +995,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
               </div>
 
               <div>
-                <p className="text-xs font-bold text-[#64748B] mb-2">Taille du crayon</p>
+                <p className="text-xs font-bold text-[#64748B] mb-2">{uiTranslate("screens.drawAnimalsView.text008")}</p>
                 <div className="grid grid-cols-3 gap-2">
                   {BRUSH_SIZES.map((b) => (
                     <button
@@ -1022,7 +1012,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
                         className="rounded-full bg-current shrink-0"
                         style={{ width: b.dotPx, height: b.dotPx }}
                       />
-                      <span>{b.label}</span>
+                      <span>{uiLegacy(b.label)}</span>
                     </button>
                   ))}
                 </div>
@@ -1038,9 +1028,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
                       : 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A]'
                   }`}
                 >
-                  <PenTool className="w-4 h-4" />
-                  Crayon
-                </button>
+                  <PenTool className="w-4 h-4" />{uiTranslate("screens.drawAnimalsView.text009")}</button>
                 <button
                   type="button"
                   onClick={() => setToolMode('eraser')}
@@ -1050,9 +1038,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
                       : 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A]'
                   }`}
                 >
-                  <Eraser className="w-4 h-4" />
-                  Gomme
-                </button>
+                  <Eraser className="w-4 h-4" />{uiTranslate("screens.drawAnimalsView.text010")}</button>
               </div>
 
               {!finishedRewarded && (
@@ -1062,9 +1048,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
                   disabled={strokes.length === 0}
                   className="w-full min-h-[50px] px-4 rounded-xl bg-[#059669] hover:bg-[#047857] disabled:opacity-45 text-white text-sm font-bold inline-flex items-center justify-center gap-2"
                 >
-                  <Star className="w-4 h-4 fill-white" />
-                  J’ai fini ! (+{config.rewardStars} ★)
-                </button>
+                  <Star className="w-4 h-4 fill-white" />{uiTranslate("screens.drawAnimalsView.text005", { p0: config.rewardStars })}</button>
               )}
 
               <button
@@ -1075,7 +1059,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
                 className="w-full min-h-[44px] px-4 rounded-xl bg-[#E0F2FE] hover:bg-[#BAE6FD] text-[#0369A1] text-xs font-bold inline-flex items-center justify-center gap-1.5"
               >
                 <Volume2 className="w-4 h-4 shrink-0" />
-                <span>Écouter la consigne</span>
+                <span>{uiTranslate("screens.drawAnimalsView.text011")}</span>
               </button>
             </div>
           )}
@@ -1092,7 +1076,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-lg font-bold text-[#0F172A] truncate">
-                    {currentSuggestion.french}
+                    {word(currentSuggestion.arabicWord, currentSuggestion.french)}
                   </div>
                   {currentSuggestion.translit ? (
                     <div className="text-xs font-medium text-[#64748B]">
@@ -1101,14 +1085,14 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
                   ) : currentSuggestion.customOutline ? (
                     <div className="text-[11px] font-semibold text-[#0284C7]">
                       {entryHasAudio(currentSuggestion)
-                        ? 'Contour généré · Voix Kore'
-                        : 'Contour généré · Audio en attente'}
+                        ? uiTranslate("screens.drawAnimalsView.text022")
+                        : uiTranslate("screens.drawAnimalsView.text023")}
                     </div>
                   ) : currentSuggestion.source === 'gemini-live' ? (
                     <div className="text-[11px] font-semibold text-[#0284C7]">
                       {entryHasAudio(currentSuggestion)
-                        ? 'Suggestion en ligne (Kore)'
-                        : 'Nouveau mot · Audio en attente'}
+                        ? uiTranslate("screens.drawAnimalsView.text024")
+                        : uiTranslate("screens.drawAnimalsView.text025")}
                     </div>
                   ) : null}
                 </div>
@@ -1140,12 +1124,12 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
                 {entryHasAudio(currentSuggestion) ? (
                   <>
                     <Volume2 className="w-5 h-5" />
-                    Écouter « {currentSuggestion.french} »
+                    {uiTranslate("draw.listenWord", { word: word(currentSuggestion.arabicWord, currentSuggestion.french) })}
                   </>
                 ) : (
                   <>
                     <VolumeX className="w-5 h-5" />
-                    Audio en attente pour « {currentSuggestion.french} »
+                    {uiTranslate("draw.pendingAudio", { word: word(currentSuggestion.arabicWord, currentSuggestion.french) })}
                   </>
                 )}
               </button>
@@ -1161,11 +1145,9 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
                 ) : (
                   <RefreshCw className="w-4 h-4 text-[#0284C7]" />
                 )}
-                <span>Autre idée de dessin</span>
+                <span>{uiTranslate("screens.drawAnimalsView.text012")}</span>
               </button>
-              <p className="text-[11px] text-[#64748B] text-center">
-                Changer de modèle garde la lettre {selectedLetter.nameFr} et prépare une nouvelle feuille propre.
-              </p>
+              <p className="text-[11px] text-[#64748B] text-center">{uiTranslate("screens.drawAnimalsView.text013", { p0: selectedLetter.nameFr })}</p>
 
               <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#E2E8F0]">
                 <button
@@ -1173,16 +1155,12 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
                   onClick={() => selectLetterByIndex(letterIdx - 1)}
                   className="min-h-[46px] px-3 rounded-xl bg-white border border-[#CBD5E1] text-xs font-bold text-[#0F172A] inline-flex items-center justify-center gap-1"
                 >
-                  <ChevronLeft className="w-4 h-4" />
-                  Précédente
-                </button>
+                  <ChevronLeft className="w-4 h-4" />{uiTranslate("actions.previousFeminine")}</button>
                 <button
                   type="button"
                   onClick={() => selectLetterByIndex(letterIdx + 1)}
                   className="min-h-[46px] px-3 rounded-xl bg-white border border-[#CBD5E1] text-xs font-bold text-[#0F172A] inline-flex items-center justify-center gap-1"
-                >
-                  Suivante
-                  <ChevronRight className="w-4 h-4" />
+                >{uiTranslate("actions.nextFeminine")}<ChevronRight className="w-4 h-4" />
                 </button>
               </div>
             </div>

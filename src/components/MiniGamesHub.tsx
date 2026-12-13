@@ -1,3 +1,4 @@
+import { useUiLocale } from '../curriculum/UiLocaleContext';
 import React, { useMemo } from 'react';
 import {
   BookOpen,
@@ -82,6 +83,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
   onStartActivity,
   onOpenLearningPaths,
 }) => {
+  const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
   const { activeCurriculum, activeLanguage, activeResources } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
@@ -406,8 +408,8 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
 
   return (
     <ActivityStage
-      title="Salle de jeux"
-      subtitle={`Choisis une activité (${activeCurriculum.metadata.labelFr}) pour gagner des étoiles`}
+      title={uiTranslate("screens.miniGamesHub.text005")}
+      subtitle={uiTranslate("screens.miniGamesHub.text006", { p0: activeCurriculum.metadata.labelFr })}
       actions={
         hasLearningPaths && onOpenLearningPaths ? (
           <button
@@ -416,7 +418,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
             className="min-h-[44px] px-3 rounded-xl bg-[#E0F2FE] border border-[#BAE6FD] hover:bg-[#BAE6FD]/70 text-[#0369A1] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Compass className="w-4 h-4 shrink-0" />
-            <span>Parcours thématiques</span>
+            <span>{uiTranslate("screens.miniGamesHub.text001")}</span>
           </button>
         ) : undefined
       }
@@ -433,9 +435,9 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
                   {game.imageSrc ? (
                     <SafeImage
                       src={game.imageSrc}
-                      alt={game.title}
+                      alt={uiLegacy(game.title)}
                       className="w-full h-full object-cover"
-                      fallbackLabel={game.title}
+                      fallbackLabel={uiLegacy(game.title)}
                     />
                   ) : game.gameId === 'alphabet-order' ? (
                     <div className="flex items-center gap-1.5 px-3" dir={readingDir}>
@@ -475,14 +477,14 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
                       <div className="w-12 h-12 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] flex items-center justify-center">
                         <Palette className="w-6 h-6" />
                       </div>
-                      <span className="text-[11px] font-bold text-[#047857]">Ardoise & modèles</span>
+                      <span className="text-[11px] font-bold text-[#047857]">{uiTranslate("screens.miniGamesHub.text002")}</span>
                     </div>
                   ) : game.sectionId === 'vocal' ? (
                     <div className="flex flex-col items-center gap-1.5 text-[#DC2626]">
                       <div className="w-12 h-12 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center">
                         <Mic className="w-6 h-6" />
                       </div>
-                      <span className="text-[11px] font-bold text-[#B91C1C]">Écoute & voix</span>
+                      <span className="text-[11px] font-bold text-[#B91C1C]">{uiTranslate("screens.miniGamesHub.text003")}</span>
                     </div>
                   ) : game.kind === 'activity' && game.activityId && game.sectionId === 'numbers' ? (
                     <div className="flex flex-col items-center gap-1.5 text-[#B45309]">
@@ -510,7 +512,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
                       </div>
                       <div className="w-16 h-20 rounded-xl bg-white border border-[#CBD5E1] flex flex-col items-center justify-center">
                         <StoryIllustration id="star" className="w-9 h-9" />
-                        <span className="text-[10px] font-bold text-[#0F172A]">Étoile</span>
+                        <span className="text-[10px] font-bold text-[#0F172A]">{uiTranslate("screens.miniGamesHub.text004")}</span>
                       </div>
                     </div>
                   )}
@@ -518,7 +520,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
 
                 <div className="p-3 sm:p-3.5">
                   <p className="text-[11px] font-medium text-[#64748B] truncate">{game.shortTag}</p>
-                  <h2 className="text-base font-bold text-[#0F172A] line-clamp-2">{game.title}</h2>
+                  <h2 className="text-base font-bold text-[#0F172A] line-clamp-2">{uiLegacy(game.title)}</h2>
                 </div>
               </div>
 
@@ -526,7 +528,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
                 <button
                   type="button"
                   onClick={() => handleOpenCard(game)}
-                  aria-label={game.title}
+                  aria-label={uiLegacy(game.title)}
                   className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 py-2 px-3 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-bold rounded-xl transition-transform active:scale-[0.98] whitespace-nowrap"
                 >
                   {game.key === 'challenge-all' ? (
@@ -552,7 +554,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
                   ) : (
                     <Play className="w-4 h-4 shrink-0" />
                   )}
-                  <span>{game.buttonLabel || 'Jouer'}</span>
+                  <span>{game.buttonLabel || uiTranslate("screens.miniGamesHub.text007")}</span>
                 </button>
               </div>
             </div>

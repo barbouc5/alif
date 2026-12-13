@@ -1,3 +1,4 @@
+import { useUiLocale } from './curriculum/UiLocaleContext';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
@@ -48,8 +49,10 @@ import { playSoundEffect, stopSpeech, warmAudioManifest } from './utils/soundEng
 import { requestAppExit } from './utils/appExit';
 import { PedagogicalSupervisorProvider } from './components/ui/PedagogicalSupervisor';
 import { SupervisorSource } from './components/ui/SupervisorContext';
+import { UiLocaleProvider } from './curriculum/UiLocaleContext';
 
 const AppShell: React.FC = () => {
+  const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
   const {
     progress,
     resetId,
@@ -269,13 +272,13 @@ const AppShell: React.FC = () => {
           <button
             type="button"
             onClick={() => handleNavigate('home')}
-            aria-label="Accueil"
-            title="Accueil"
+            aria-label={uiTranslate("navigation.home")}
+            title={uiTranslate("navigation.home")}
             className="min-w-[44px] min-h-[44px] rounded-xl shrink-0 inline-flex items-center justify-center hover:bg-[#F8FAFC] transition-colors active:scale-[0.97]"
           >
             <img
               src="/alif-mba-icon-144.png"
-              alt="Logo"
+              alt={uiTranslate("screens.app.text005")}
               className="w-8 h-8 rounded-lg shadow-xs object-cover shrink-0"
             />
           </button>
@@ -298,7 +301,7 @@ const AppShell: React.FC = () => {
                   stopSpeech();
                 }
               }}
-              aria-label={progress.soundEnabled ? 'Couper le son' : 'Activer le son'}
+              aria-label={progress.soundEnabled ? uiTranslate("screens.app.text006") : uiTranslate("screens.app.text007")}
               className={`min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center shrink-0 transition-colors active:scale-[0.97] ${
                 progress.soundEnabled
                   ? 'bg-[#E0F2FE] border-[#BAE6FD] text-[#0369A1]'
@@ -317,15 +320,13 @@ const AppShell: React.FC = () => {
               onClick={() => setIsAudioConfigOpen(true)}
               aria-label={
                 isOnlinePref
-                  ? `Mode En ligne — enrichissement ${enrichmentStatus.label}. Ouvrir la configuration`
-                  : 'Mode Local (hors ligne) — ouvrir la configuration'
+                  ? uiTranslate("screens.app.text008", { p0: enrichmentStatus.label })
+                  : uiTranslate("screens.app.text009")
               }
               title={
                 isOnlinePref
-                  ? `En ligne · enrichissement ${enrichmentStatus.label}${
-                      enrichmentStatus.detail ? ` (${enrichmentStatus.detail})` : ''
-                    }`
-                  : 'Mode Local (hors ligne · catalogue statique uniquement)'
+                  ? uiTranslate("screens.app.text010", { p0: enrichmentStatus.label, p1: enrichmentStatus.detail ? ` (${enrichmentStatus.detail})` : '' })
+                  : uiTranslate("screens.app.text011")
               }
               className={`min-h-[44px] px-2 sm:px-2.5 rounded-xl border text-[11px] font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors active:scale-[0.97] ${
                 isOnlinePref
@@ -344,7 +345,7 @@ const AppShell: React.FC = () => {
               ) : (
                 <HardDrive className="w-3.5 h-3.5 shrink-0 text-[#475569]" />
               )}
-              <span className="max-[389px]:sr-only">{isOnlinePref ? 'En ligne' : 'Local'}</span>
+              <span className="max-[389px]:sr-only">{isOnlinePref ? uiTranslate("screens.app.text012") : uiTranslate("screens.app.text013")}</span>
               {isOnlinePref && (
                 <span className="hidden md:inline-flex items-center gap-1 text-[10px] font-semibold opacity-85 border-l border-current/20 pl-1.5">
                   <span
@@ -359,7 +360,7 @@ const AppShell: React.FC = () => {
                     }`}
                     aria-hidden="true"
                   />
-                  <span>{enrichmentStatus.label}</span>
+                  <span>{uiLegacy(enrichmentStatus.label)}</span>
                 </span>
               )}
             </button>
@@ -367,19 +368,19 @@ const AppShell: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsSettingsOpen(true)}
-              aria-label="Réglages et mode hors ligne"
-              title="Réglages"
+              aria-label={uiTranslate("screens.app.text014")}
+              title={uiTranslate("settings.title")}
               className="min-h-[44px] min-w-[44px] px-2 sm:px-2.5 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors active:scale-[0.97]"
             >
               <SlidersHorizontal className="w-4 h-4 text-[#0284C7] shrink-0" />
-              <span className="hidden sm:inline">Réglages</span>
+              <span className="hidden sm:inline">{uiTranslate("settings.title")}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setExitModalMode('confirm')}
-              aria-label="Quitter l'application"
-              title="Quitter l'application"
+              aria-label={uiTranslate("screens.app.text015")}
+              title={uiTranslate("screens.app.text015")}
               className="min-h-[44px] min-w-[44px] rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#FEF2F2] hover:border-[#FECACA] text-[#475569] hover:text-[#DC2626] inline-flex items-center justify-center shrink-0 transition-colors active:scale-[0.97]"
             >
               <Power className="w-4 h-4 shrink-0" />
@@ -395,11 +396,10 @@ const AppShell: React.FC = () => {
           <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <Compass className="w-4 h-4 text-[#0284C7] shrink-0" />
-              <span className="text-xs font-bold text-[#0369A1] truncate">
-                {resolvedActivePathStep.path.config.labelFr} · Étape{' '}
+              <span className="text-xs font-bold text-[#0369A1] truncate">{uiTranslate("screens.app.text001", { p0: resolvedActivePathStep.path.config.labelFr })}{' '}
                 {resolvedActivePathStep.step.index + 1}/
                 {resolvedActivePathStep.path.steps.length} :{' '}
-                {resolvedActivePathStep.step.labelFr}
+                {uiLegacy(resolvedActivePathStep.step.labelFr)}
               </span>
             </div>
 
@@ -419,7 +419,7 @@ const AppShell: React.FC = () => {
                   className="min-h-[34px] px-2.5 rounded-lg bg-white border border-[#7DD3FC] hover:bg-[#F0F9FF] text-[#0369A1] text-xs font-bold inline-flex items-center gap-1"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Valider l’étape</span>
+                  <span>{uiTranslate("screens.app.text002")}</span>
                 </button>
               ) : (
                 nextAvailablePathStep && (
@@ -435,7 +435,7 @@ const AppShell: React.FC = () => {
                     }
                     className="min-h-[34px] px-2.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold inline-flex items-center gap-1"
                   >
-                    <span>Étape suivante</span>
+                    <span>{uiTranslate("screens.app.text003")}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 )
@@ -445,9 +445,7 @@ const AppShell: React.FC = () => {
                 type="button"
                 onClick={() => setIsLearningPathsOpen(true)}
                 className="min-h-[34px] px-2.5 rounded-lg bg-white/90 border border-[#BAE6FD] hover:bg-white text-[#0F172A] text-xs font-bold"
-              >
-                Parcours
-              </button>
+              >{uiTranslate("screens.app.text004")}</button>
             </div>
           </div>
         </div>
@@ -617,13 +615,15 @@ const ProgressConnectedCurriculumProvider: React.FC<{
   children: React.ReactNode;
   manager?: CurriculumManager;
 }> = ({ children, manager = curriculumManager }) => {
-  const { schoolLevelId } = useProgress();
+  const { schoolLevelId, uiLocaleId, setUiLocale } = useProgress();
   return (
-    <CurriculumProvider manager={manager} levelId={schoolLevelId}>
-      <PedagogicalSupervisorProvider>
-        <React.Fragment key={schoolLevelId}>{children}</React.Fragment>
-      </PedagogicalSupervisorProvider>
-    </CurriculumProvider>
+    <UiLocaleProvider id={uiLocaleId} selectLocale={setUiLocale}>
+      <CurriculumProvider manager={manager} levelId={schoolLevelId}>
+        <PedagogicalSupervisorProvider>
+          <React.Fragment key={schoolLevelId}>{children}</React.Fragment>
+        </PedagogicalSupervisorProvider>
+      </CurriculumProvider>
+    </UiLocaleProvider>
   );
 };
 

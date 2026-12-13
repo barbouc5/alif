@@ -1,3 +1,4 @@
+import { useUiLocale } from '../curriculum/UiLocaleContext';
 import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -104,6 +105,7 @@ function formatServiceStatus(status: PerServiceHealthStatus): {
 }
 
 export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onClose }) => {
+  const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
   const audioConfig = useAudioConfig();
   const enrichmentStatus = useEnrichmentStatus();
   const [manifest, setManifest] = useState<AudioManifest | null>(null);
@@ -355,8 +357,8 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
     <SlidingPanel
       isOpen={isOpen}
       onClose={onClose}
-      title="Configuration en ligne & cache"
-      subtitle="Mode choisi, enrichissement arrière-plan et diagnostic"
+      title={uiTranslate("screens.audioConfigModal.text051")}
+      subtitle={uiTranslate("screens.audioConfigModal.text052")}
       placement="bottom-md-right"
       widthClass="md:w-[540px]"
     >
@@ -369,14 +371,12 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
         >
           <div className="mt-0.5">{statusBadge.icon}</div>
           <div className="min-w-0 flex-1 space-y-1">
-            <p className="text-xs font-extrabold">{statusBadge.label}</p>
-            <p className="text-[11px] leading-relaxed opacity-90">{statusBadge.detail}</p>
+            <p className="text-xs font-extrabold">{uiLegacy(statusBadge.label)}</p>
+            <p className="text-[11px] leading-relaxed opacity-90">{uiLegacy(statusBadge.detail)}</p>
             <div className="pt-1.5 mt-1.5 border-t border-current/15 flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
-              <span>
-                Préférence : <strong>{requestedModeLabel}</strong>
+              <span>{uiTranslate("screens.audioConfigModal.text001") + " "}<strong>{uiLegacy(requestedModeLabel)}</strong>
               </span>
-              <span>
-                Enrichissement : <strong>{enrichmentStatus.label}</strong>
+              <span>{uiTranslate("screens.audioConfigModal.text002") + " "}<strong>{uiLegacy(enrichmentStatus.label)}</strong>
               </span>
             </div>
           </div>
@@ -384,9 +384,7 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
 
         {/* Exclusive mode selector */}
         <fieldset className="space-y-2.5">
-          <legend className="text-xs font-bold text-[#64748B] mb-1">
-            Mode de fonctionnement (choix persistant)
-          </legend>
+          <legend className="text-xs font-bold text-[#64748B] mb-1">{uiTranslate("screens.audioConfigModal.text003")}</legend>
 
           {/* Option 1: MP3 offline (default) */}
           <button
@@ -413,15 +411,10 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <HardDrive className="w-4 h-4 text-[#0369A1] shrink-0" />
-                <span className="text-sm font-extrabold text-[#0F172A]">
-                  Local — Hors connexion
-                </span>
-                <span className="text-[11px] font-bold text-[#059669]">Par défaut</span>
+                <span className="text-sm font-extrabold text-[#0F172A]">{uiTranslate("screens.audioConfigModal.text004")}</span>
+                <span className="text-[11px] font-bold text-[#059669]">{uiTranslate("screens.audioConfigModal.text005")}</span>
               </div>
-              <p className="text-xs text-[#475569] leading-relaxed">
-                Utilise exclusivement les ressources statiques embarquées ({staticSummary.staticWords} mots,
-                {' '}{staticSummary.staticSvgs} SVG, {staticSummary.staticAudioFiles} MP3). Aucun appel réseau.
-              </p>
+              <p className="text-xs text-[#475569] leading-relaxed">{uiTranslate("screens.audioConfigModal.text006", { p0: staticSummary.staticWords })}{' '}{uiTranslate("screens.audioConfigModal.text007", { p0: staticSummary.staticSvgs, p1: staticSummary.staticAudioFiles })}</p>
             </div>
           </button>
 
@@ -450,14 +443,9 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <Radio className="w-4 h-4 text-[#B45309] shrink-0" />
-                <span className="text-sm font-extrabold text-[#0F172A]">
-                  En ligne — Enrichissement dynamique (Kore)
-                </span>
+                <span className="text-sm font-extrabold text-[#0F172A]">{uiTranslate("screens.audioConfigModal.text008")}</span>
               </div>
-              <p className="text-xs text-[#475569] leading-relaxed">
-                Affichage immédiat sans attente réseau. Génère en arrière-plan 6 nouveaux mots par lettre active,
-                puis complète séparément les SVG et audios <strong>Kore</strong> manquants (Spark gratuit uniquement).
-              </p>
+              <p className="text-xs text-[#475569] leading-relaxed">{uiTranslate("screens.audioConfigModal.text009") + " "}<strong>{uiTranslate("screens.audioConfigModal.text011")}</strong>{" " + uiTranslate("screens.audioConfigModal.text010")}</p>
             </div>
           </button>
         </fieldset>
@@ -471,9 +459,7 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Database className="w-4 h-4 text-[#0284C7] shrink-0" />
-                <h3 id="dynamic-cache-heading" className="text-xs font-extrabold text-[#0F172A]">
-                  Catalogues &amp; cache dynamique
-                </h3>
+                <h3 id="dynamic-cache-heading" className="text-xs font-extrabold text-[#0F172A]">{uiTranslate("screens.audioConfigModal.text012")}</h3>
               </div>
               <span className="text-[11px] font-bold text-[#0F172A] tabular-nums">
                 {formatByteSize(cacheStats.totalBytes)} / {formatByteSize(cacheStats.maxTotalBytes)}
@@ -483,7 +469,7 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
             <div
               className="h-2 w-full rounded-full bg-[#E2E8F0] overflow-hidden"
               role="progressbar"
-              aria-label="Occupation du cache dynamique"
+              aria-label={uiTranslate("screens.audioConfigModal.text053")}
               aria-valuemin={0}
               aria-valuemax={cacheStats.maxTotalBytes}
               aria-valuenow={Math.min(cacheStats.totalBytes, cacheStats.maxTotalBytes)}
@@ -501,26 +487,21 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
             </div>
 
             {browserStorage.supported && browserStorage.quotaBytes !== null && (
-              <p className="text-[10px] text-[#64748B] tabular-nums">
-                Estimation navigateur (origine complète) :{' '}
-                <strong>{formatByteSize(browserStorage.usageBytes ?? 0)}</strong> utilisés /{' '}
-                <strong>{formatByteSize(browserStorage.quotaBytes)}</strong> disponibles
-              </p>
+              <p className="text-[10px] text-[#64748B] tabular-nums">{uiTranslate("screens.audioConfigModal.text013")}{' '}
+                <strong>{formatByteSize(browserStorage.usageBytes ?? 0)}</strong>{" " + uiTranslate("screens.audioConfigModal.text014")}{' '}
+                <strong>{formatByteSize(browserStorage.quotaBytes)}</strong>{" " + uiTranslate("screens.audioConfigModal.text015")}</p>
             )}
           </div>
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold text-[#475569]">
-                Capacité maximale du cache dynamique
-              </span>
-              <span className="text-[11px] font-semibold text-[#0284C7] tabular-nums">
-                Plafond : {formatByteSize(cacheStats.maxTotalBytes)}
+              <span className="text-[11px] font-bold text-[#475569]">{uiTranslate("screens.audioConfigModal.text016")}</span>
+              <span className="text-[11px] font-semibold text-[#0284C7] tabular-nums">{uiTranslate("screens.audioConfigModal.text017") + " "}{formatByteSize(cacheStats.maxTotalBytes)}
               </span>
             </div>
             <div
               role="radiogroup"
-              aria-label="Capacité maximale du cache dynamique"
+              aria-label={uiTranslate("screens.audioConfigModal.text016")}
               className="grid grid-cols-3 sm:grid-cols-5 gap-1.5"
             >
               {DYNAMIC_CACHE_CAPACITY_PRESETS.map((preset) => {
@@ -539,16 +520,13 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
                         : 'border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#334155]'
                     }`}
                   >
-                    {preset.label}
+                    {uiLegacy(preset.label)}
                   </button>
                 );
               })}
             </div>
             {cacheStats.totalBytes > cacheStats.maxTotalBytes && (
-              <p className="text-[10px] text-[#92400E] leading-relaxed">
-                Les données déjà enregistrées ({formatByteSize(cacheStats.totalBytes)}) sont conservées
-                sans suppression ; l’enrichissement reste en pause tant que l’usage dépasse ce plafond.
-              </p>
+              <p className="text-[10px] text-[#92400E] leading-relaxed">{uiTranslate("screens.audioConfigModal.text018")}{formatByteSize(cacheStats.totalBytes)}{uiTranslate("screens.audioConfigModal.text019")}</p>
             )}
           </div>
 
@@ -556,7 +534,7 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
             <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-2">
               <div className="flex items-center gap-1 text-[10px] font-bold text-[#64748B]">
                 <HardDrive className="w-3 h-3 text-[#475569] shrink-0" />
-                <span>Mots statiques</span>
+                <span>{uiTranslate("screens.audioConfigModal.text020")}</span>
               </div>
               <p className="mt-0.5 text-base font-extrabold text-[#0F172A] tabular-nums">
                 {staticSummary.staticWords}
@@ -566,7 +544,7 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
             <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-2">
               <div className="flex items-center gap-1 text-[10px] font-bold text-[#64748B]">
                 <BookOpen className="w-3 h-3 text-[#0284C7] shrink-0" />
-                <span>Mots dynamiques</span>
+                <span>{uiTranslate("screens.audioConfigModal.text021")}</span>
               </div>
               <p className="mt-0.5 text-base font-extrabold text-[#0F172A] tabular-nums">
                 {cacheStats.wordCount}
@@ -576,7 +554,7 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
             <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-2">
               <div className="flex items-center gap-1 text-[10px] font-bold text-[#64748B]">
                 <Shapes className="w-3 h-3 text-[#7C3AED] shrink-0" />
-                <span>SVG enregistrés</span>
+                <span>{uiTranslate("screens.audioConfigModal.text022")}</span>
               </div>
               <p className="mt-0.5 text-base font-extrabold text-[#0F172A] tabular-nums">
                 {cacheStats.svgCount}
@@ -586,7 +564,7 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
             <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-2">
               <div className="flex items-center gap-1 text-[10px] font-bold text-[#64748B]">
                 <Volume2 className="w-3 h-3 text-[#D97706] shrink-0" />
-                <span>Audios Kore</span>
+                <span>{uiTranslate("screens.audioConfigModal.text023")}</span>
               </div>
               <p className="mt-0.5 text-base font-extrabold text-[#0F172A] tabular-nums">
                 {cacheStats.audioCount}
@@ -596,16 +574,15 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
 
           <div className="grid grid-cols-2 gap-2 text-[11px]">
             <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 flex items-center justify-between gap-2">
-              <span className="text-[#475569]">Contenus complets</span>
+              <span className="text-[#475569]">{uiTranslate("screens.audioConfigModal.text024")}</span>
               <strong className="text-[#059669] tabular-nums">{cacheStats.completeWordCount}</strong>
             </div>
             <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 flex items-center justify-between gap-2">
-              <span className="text-[#475569]">Contenus partiels</span>
+              <span className="text-[#475569]">{uiTranslate("screens.audioConfigModal.text025")}</span>
               <strong className="text-[#0284C7] tabular-nums">{cacheStats.partialWordCount}</strong>
             </div>
             <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 flex items-center justify-between gap-2">
-              <span className="text-[#475569]">
-                Éligibles maintenant{audioConfig.mode === 'mp3' ? ' (Local)' : ''}
+              <span className="text-[#475569]">{uiTranslate("screens.audioConfigModal.text026")}{audioConfig.mode === 'mp3' ? uiTranslate("screens.audioConfigModal.text054") : ''}
               </span>
               <strong
                 className={`tabular-nums ${
@@ -616,7 +593,7 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
               </strong>
             </div>
             <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 flex items-center justify-between gap-2">
-              <span className="text-[#475569]">En attente SVG / audio</span>
+              <span className="text-[#475569]">{uiTranslate("screens.audioConfigModal.text027")}</span>
               <strong className="text-[#D97706] tabular-nums">
                 {cacheStats.pendingVisualCount} / {cacheStats.pendingAudioCount}
               </strong>
@@ -627,11 +604,7 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
             <div
               role="status"
               className="rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] px-3 py-2 text-[11px] text-[#0369A1] leading-relaxed"
-            >
-              Votre cache dynamique ({cacheStats.wordCount} mots, {cacheStats.svgCount} SVG,{' '}
-              {cacheStats.audioCount} audios Kore) est <strong>conservé intact</strong> sur
-              l’appareil et sera réutilisé immédiatement dès le retour en mode En ligne.
-            </div>
+            >{uiTranslate("screens.audioConfigModal.text028", { p0: cacheStats.wordCount, p1: cacheStats.svgCount })}{' '}{uiTranslate("screens.audioConfigModal.text029", { p0: cacheStats.audioCount }) + " "}<strong>{uiTranslate("screens.audioConfigModal.text031")}</strong>{" " + uiTranslate("screens.audioConfigModal.text030")}</div>
           )}
 
           {cacheStats.physicalQuotaReached && (
@@ -641,10 +614,7 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
             >
               <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
               <span>
-                <strong>Capacité physique du navigateur insuffisante :</strong> l’appareil n’a plus
-                assez de stockage disponible pour enregistrer de nouveaux contenus. Aucun contenu
-                existant n’a été supprimé.
-              </span>
+                <strong>{uiTranslate("screens.audioConfigModal.text033")}</strong>{" " + uiTranslate("screens.audioConfigModal.text032")}</span>
             </div>
           )}
 
@@ -655,20 +625,12 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
             >
               <AlertTriangle className="w-4 h-4 text-[#D97706] shrink-0 mt-0.5" />
               <span>
-                <strong>Capacité maximale configurée atteinte :</strong>{' '}
-                {formatByteSize(cacheStats.totalBytes)} / {formatByteSize(cacheStats.maxTotalBytes)}.
-                Aucun contenu existant n’a été supprimé ; augmentez le plafond ci-dessus ou videz le
-                cache pour reprendre l’enrichissement.
-              </span>
+                <strong>{uiTranslate("screens.audioConfigModal.text035")}</strong>{' '}
+                {formatByteSize(cacheStats.totalBytes)} / {formatByteSize(cacheStats.maxTotalBytes)}{uiTranslate("screens.audioConfigModal.text034")}</span>
             </div>
           )}
 
-          <p className="text-[11px] text-[#64748B] leading-relaxed">
-            Stockage persistant ({cacheStats.persistentBackend === 'indexeddb' ? 'IndexedDB local' : 'mémoire'}).
-            Les mots validés, leurs SVG et leurs audios Kore sont conservés durablement sans suppression
-            automatique, et affichés ensemble dès qu’ils sont complets. Les ressources statiques, la
-            progression, les dessins et vos réglages ne sont jamais supprimés.
-          </p>
+          <p className="text-[11px] text-[#64748B] leading-relaxed">{uiTranslate("screens.audioConfigModal.text036")}{cacheStats.persistentBackend === 'indexeddb' ? uiTranslate("screens.audioConfigModal.text055") : uiTranslate("screens.audioConfigModal.text056")}{uiTranslate("screens.audioConfigModal.text037")}</p>
 
           {clearFeedback && (
             <div
@@ -690,21 +652,18 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
               className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#FECACA] bg-[#FEF2F2] hover:bg-[#FEE2E2] disabled:opacity-45 disabled:bg-[#F8FAFC] disabled:border-[#E2E8F0] disabled:text-[#64748B] text-xs font-extrabold text-[#B91C1C] inline-flex items-center justify-center gap-2 transition-colors"
             >
               <Trash2 className="w-4 h-4 shrink-0" />
-              <span>Vider le cache dynamique</span>
+              <span>{uiTranslate("screens.audioConfigModal.text038")}</span>
             </button>
           ) : (
             <div
               role="alertdialog"
-              aria-label="Confirmation de suppression du cache dynamique"
+              aria-label={uiTranslate("screens.audioConfigModal.text057")}
               className="rounded-xl border border-[#FCA5A5] bg-[#FEF2F2] p-3 space-y-2.5"
             >
               <div className="flex items-start gap-2">
                 <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
                 <p className="text-[11px] text-[#7F1D1D] leading-relaxed">
-                  <strong>Confirmer la suppression ?</strong> Seuls les mots, SVG et audios générés
-                  dynamiquement seront supprimés et les requêtes en cours seront annulées. Le pack
-                  statique, les dessins de l’enfant, la progression et les préférences restent intacts.
-                </p>
+                  <strong>{uiTranslate("screens.audioConfigModal.text040")}</strong>{" " + uiTranslate("screens.audioConfigModal.text039")}</p>
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -712,9 +671,7 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
                   onClick={() => setConfirmingClear(false)}
                   disabled={isClearing}
                   className="flex-1 min-h-[40px] rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-xs font-bold text-[#334155] transition-colors"
-                >
-                  Annuler
-                </button>
+                >{uiTranslate("actions.cancel")}</button>
                 <button
                   type="button"
                   onClick={() => void handleConfirmClearCache()}
@@ -726,7 +683,7 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
                   ) : (
                     <Trash2 className="w-3.5 h-3.5" />
                   )}
-                  <span>Confirmer</span>
+                  <span>{uiTranslate("screens.audioConfigModal.text041")}</span>
                 </button>
               </div>
             </div>
@@ -741,31 +698,27 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Activity className="w-4 h-4 text-[#0284C7] shrink-0" />
-              <h3 id="gemini-services-heading" className="text-xs font-extrabold text-[#0F172A]">
-                Diagnostic des services Gemini
-              </h3>
+              <h3 id="gemini-services-heading" className="text-xs font-extrabold text-[#0F172A]">{uiTranslate("screens.audioConfigModal.text042")}</h3>
             </div>
-            <span className="text-[11px] font-semibold text-[#64748B] tabular-nums">
-              File : {enrichmentStatus.queuedTasks}
-            </span>
+            <span className="text-[11px] font-semibold text-[#64748B] tabular-nums">{uiTranslate("screens.audioConfigModal.text043", { p0: enrichmentStatus.queuedTasks })}</span>
           </div>
 
           {/* Request counters */}
           <div className="grid grid-cols-3 gap-2 text-center">
             <div className="rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] px-2 py-2">
-              <div className="text-[10px] font-bold text-[#047857]">Réussies</div>
+              <div className="text-[10px] font-bold text-[#047857]">{uiTranslate("screens.audioConfigModal.text044")}</div>
               <div className="text-base font-extrabold text-[#065F46] tabular-nums">
                 {fbDiag.requests.succeeded}
               </div>
             </div>
             <div className="rounded-xl bg-[#FEF2F2] border border-[#FECACA] px-2 py-2">
-              <div className="text-[10px] font-bold text-[#B91C1C]">Échouées</div>
+              <div className="text-[10px] font-bold text-[#B91C1C]">{uiTranslate("screens.audioConfigModal.text045")}</div>
               <div className="text-base font-extrabold text-[#991B1B] tabular-nums">
                 {fbDiag.requests.failed}
               </div>
             </div>
             <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-2 py-2">
-              <div className="text-[10px] font-bold text-[#475569]">Annulées</div>
+              <div className="text-[10px] font-bold text-[#475569]">{uiTranslate("screens.audioConfigModal.text046")}</div>
               <div className="text-base font-extrabold text-[#0F172A] tabular-nums">
                 {fbDiag.requests.cancelled}
               </div>
@@ -782,7 +735,7 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
                   className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 flex items-center justify-between gap-2"
                 >
                   <div className="min-w-0">
-                    <p className="text-[11px] font-bold text-[#0F172A] truncate">{row.label}</p>
+                    <p className="text-[11px] font-bold text-[#0F172A] truncate">{uiLegacy(row.label)}</p>
                     {row.meta && (
                       <p className="text-[10px] text-[#64748B] truncate">{row.meta}</p>
                     )}
@@ -790,7 +743,7 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
                   <span
                     className={`shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-lg border ${badge.tone}`}
                   >
-                    {badge.label}
+                    {uiLegacy(badge.label)}
                   </span>
                 </div>
               );
@@ -802,12 +755,12 @@ export const AudioConfigModal: React.FC<AudioConfigModalProps> = ({ isOpen, onCl
         <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] p-3.5 space-y-2">
           <div className="flex items-center gap-2 text-xs font-bold text-[#0F172A]">
             <ShieldCheck className="w-4 h-4 text-[#0284C7] shrink-0" />
-            <span>Sécurité et périmètre</span>
+            <span>{uiTranslate("screens.audioConfigModal.text047")}</span>
           </div>
           <ul className="text-[11px] text-[#475569] leading-relaxed space-y-1 list-disc pl-4">
-            <li>Forfait gratuit Spark uniquement — aucun basculement automatique vers un modèle payant.</li>
-            <li>Aucune clé secrète ni jeton de débogage permanent embarqué ; aucun audio micro envoyé.</li>
-            <li>SVG dynamiques assainis (aucun script, événement ou ressource externe autorisé).</li>
+            <li>{uiTranslate("screens.audioConfigModal.text048")}</li>
+            <li>{uiTranslate("screens.audioConfigModal.text049")}</li>
+            <li>{uiTranslate("screens.audioConfigModal.text050")}</li>
           </ul>
         </div>
       </div>

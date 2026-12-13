@@ -1,3 +1,4 @@
+import { useUiLocale } from '../../curriculum/UiLocaleContext';
 import { useReportPedagogicalExercise } from '../../curriculum/ActivePedagogyContext';
 import React, { useEffect, useRef, useState } from 'react';
 import { Volume2 } from 'lucide-react';
@@ -39,6 +40,7 @@ function WritingExercise({ item, config, difficulty, index, total, next, complet
   next: () => void;
   complete: () => void;
 }) {
+  const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
   const { activeResources } = useCurriculum();
   const { progress } = useProgress();
   const [hasInk, setHasInk] = useState(false);
@@ -70,18 +72,18 @@ function WritingExercise({ item, config, difficulty, index, total, next, complet
       <SlateCanvas onInkChange={setHasInk} square={item.contentType === 'letter' || Boolean(gap)}
         prompt={
           <>
-            <p className="text-sm font-semibold">{index + 1} / {total} · {instructionFr}</p>
-            {dictation && !progress.soundEnabled && !heard && <p role="status">Active le son pour écouter la dictée.</p>}
-            {audioError && <p role="status">Impossible de lire cet audio.</p>}
+            <p className="text-sm font-semibold">{index + 1} / {total} · {uiLegacy(instructionFr)}</p>
+            {dictation && !progress.soundEnabled && !heard && <p role="status">{uiTranslate("screens.writingSlateGame.text001")}</p>}
+            {audioError && <p role="status">{uiTranslate("screens.writingSlateGame.text002")}</p>}
             {gap && !compared && <PracticeText compact item={{ ...item, text: gap.beforeGap + ' □ ' + gap.afterGap }} />}
             {showReference && <PracticeText compact item={item} />}
-            {textOnSlate && !compared && <p className="text-sm text-slate-600">Modèle à reproduire</p>}
+            {textOnSlate && !compared && <p className="text-sm text-slate-600">{uiTranslate("screens.writingSlateGame.text003")}</p>}
           </>
         }
         controls={
           <>
             {audio && <button type="button" className={`${practiceButton} min-w-[44px]`}
-              aria-label={heard ? 'Réécouter' : 'Écouter'} disabled={!progress.soundEnabled} onClick={() => {
+              aria-label={heard ? uiTranslate("actions.listenAgain") : uiTranslate("actions.listen")} disabled={!progress.soundEnabled} onClick={() => {
               const request = ++audioRequest.current;
               setAudioError(false);
               void playAudioFileUrl(audio, {
@@ -89,18 +91,18 @@ function WritingExercise({ item, config, difficulty, index, total, next, complet
                 onError: () => { if (request === audioRequest.current) setAudioError(true); },
               }).catch(() => { if (request === audioRequest.current) setAudioError(true); });
             }}><Volume2 className="inline h-4 w-4 sm:mr-1" aria-hidden />
-              <span className="hidden sm:inline">{heard ? 'Réécouter' : 'Écouter'}</span>
+              <span className="hidden sm:inline">{heard ? uiTranslate("actions.listenAgain") : uiTranslate("actions.listen")}</span>
             </button>}
             {compared ? (
               <div className="flex flex-wrap items-center justify-center gap-1.5">
                 <p role="status" className="text-xs"><PedagogicalFeedback kind="assistance" text="Compare avec le modèle." essential /></p>
-                <button type="button" className={practiceButton} onClick={next}>{index + 1 < total ? 'Suivant' : 'Terminer'}</button>
+                <button type="button" className={practiceButton} onClick={next}>{index + 1 < total ? uiTranslate("actions.next") : uiTranslate("screens.writingSlateGame.text005")}</button>
               </div>
             ) : (
               <div className="flex flex-wrap justify-center gap-2">
                 <button type="button" className={practiceButton} disabled={!hasInk || (dictation && !heard)}
-                  onClick={() => { complete(); setCompared(true); }}>{dictation || gap ? 'Révéler le modèle' : 'Comparer'}</button>
-                {dictation && audioError && !heard && <button type="button" className={practiceButton} onClick={next}>Passer</button>}
+                  onClick={() => { complete(); setCompared(true); }}>{dictation || gap ? uiTranslate("screens.writingSlateGame.text006") : uiTranslate("screens.writingSlateGame.text007")}</button>
+                {dictation && audioError && !heard && <button type="button" className={practiceButton} onClick={next}>{uiTranslate("screens.writingSlateGame.text004")}</button>}
               </div>
             )}
           </>

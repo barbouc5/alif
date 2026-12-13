@@ -1,3 +1,4 @@
+import { useUiLocale } from '../../curriculum/UiLocaleContext';
 import { PedagogicalFeedback, useSupervisorSpeech } from '../ui/SupervisorContext';
 import { useReportPedagogicalExercise } from '../../curriculum/ActivePedagogyContext';
 import { createPedagogicalSessionId } from '../../curriculum/progressionService';
@@ -108,6 +109,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
   activityId,
   onBack,
 }) => {
+  const { t: uiTranslate, legacy: uiLegacy, word } = useUiLocale();
   const { speakFrenchAudio } = useSupervisorSpeech();
   const { progress, recordPedagogicalEvent } = useProgress();
   const [progressSessionId] = useState(createPedagogicalSessionId);
@@ -440,15 +442,13 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
         : `L'instance « ${activityId} » est désactivée ou indisponible dans ce programme.`;
     return (
       <ActivityStage
-        title="Activité indisponible"
-        subtitle={errorMessage}
+        title={uiTranslate("screens.alphabetExplorer.text009")}
+        subtitle={uiLegacy(errorMessage)}
         onBack={onBack}
       >
         <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
-          <p className="text-base sm:text-lg font-bold text-[#0F172A]">
-            Ce jeu de mémoire n’est pas disponible actuellement.
-          </p>
-          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{errorMessage}</p>
+          <p className="text-base sm:text-lg font-bold text-[#0F172A]">{uiTranslate("screens.memoryPairsGame.text001")}</p>
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{uiLegacy(errorMessage)}</p>
         </div>
       </ActivityStage>
     );
@@ -461,7 +461,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
 
   return (
     <ActivityStage
-      title={config.labelFr}
+      title={uiLegacy(config.labelFr)}
       subtitle={stageSubtitle}
       onBack={onBack}
       actions={
@@ -469,11 +469,11 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
           <button
             type="button"
             onClick={() => setIsHelpOpen(true)}
-            aria-label="Comment jouer au Mémo"
+            aria-label={uiTranslate("screens.memoryPairsGame.text007")}
             className="min-h-[44px] min-w-[44px] px-2.5 rounded-xl bg-white border border-[#CBD5E1] hover:bg-[#F1F5F9] text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap active:scale-[0.98]"
           >
             <HelpCircle className="w-4 h-4 text-[#0284C7] shrink-0" />
-            <span className="hidden sm:inline">Aide</span>
+            <span className="hidden sm:inline">{uiTranslate("actions.help")}</span>
           </button>
 
           <button
@@ -482,7 +482,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
             className="min-h-[44px] px-3 rounded-xl bg-[#E0F2FE] border border-[#BAE6FD] hover:bg-[#BAE6FD]/60 text-[#0369A1] text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap active:scale-[0.98]"
           >
             <RotateCcw className="w-4 h-4 shrink-0" />
-            <span>Mélanger</span>
+            <span>{uiTranslate("screens.alphabetOrderGame.text002")}</span>
           </button>
         </>
       }
@@ -494,17 +494,15 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
               <StoryIllustration id="crown" className="w-12 h-12" />
             </div>
             <div>
-              <p className="text-xs font-bold text-[#059669] mb-1">Mémo terminé</p>
+              <p className="text-xs font-bold text-[#059669] mb-1">{uiTranslate("screens.memoryPairsGame.text002")}</p>
               <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A]">
                 <PedagogicalFeedback kind="success" text="Quelle mémoire incroyable !" />
               </h2>
-              <p className="text-sm text-[#475569] mt-1">
-                {totalPairs} paires retrouvées en {moves} essais.
-              </p>
+              <p className="text-sm text-[#475569] mt-1">{uiTranslate("screens.memoryPairsGame.text003", { p0: totalPairs, p1: moves })}</p>
             </div>
 
             <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-3.5 max-w-xs mx-auto">
-              <div className="text-xs text-[#92400E]">Étoiles gagnées</div>
+              <div className="text-xs text-[#92400E]">{uiTranslate("screens.memoryPairsGame.text004")}</div>
               <div className="text-2xl font-bold text-[#D97706] tabular-nums flex items-center justify-center gap-1.5">
                 <Star className="w-5 h-5 fill-[#F59E0B] text-[#D97706]" />
                 +{earnedStars}
@@ -517,16 +515,12 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
                 onClick={startGame}
                 className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-bold rounded-xl transition-colors whitespace-nowrap"
               >
-                <RotateCcw className="w-4 h-4" />
-                Rejouer
-              </button>
+                <RotateCcw className="w-4 h-4" />{uiTranslate("actions.playAgain")}</button>
               <button
                 type="button"
                 onClick={onBack}
                 className="min-h-[48px] px-5 py-2.5 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-sm font-bold rounded-xl transition-colors whitespace-nowrap"
-              >
-                Retour au menu
-              </button>
+              >{uiTranslate("screens.letterHuntGame.text006")}</button>
             </div>
           </div>
         </div>
@@ -553,7 +547,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
                 {!isRevealed ? (
                   <span
                     className={`${fontClass} text-3xl sm:text-4xl opacity-90`}
-                    aria-label="Carte cachée"
+                    aria-label={uiTranslate("screens.memoryPairsGame.text008")}
                   >
                     ؟
                   </span>
@@ -580,7 +574,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
                       className="w-10 h-10 sm:w-12 sm:h-12"
                     />
                     <span className="text-xs sm:text-sm font-bold leading-tight text-center">
-                      {card.entry.french}
+                      {word(card.entry.arabicWord, card.entry.french)}
                     </span>
                     {isMatched && <CheckCircle2 className="w-4 h-4 text-[#059669]" />}
                   </div>
@@ -594,8 +588,8 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
       <SlidingPanel
         isOpen={isHelpOpen}
         onClose={() => setIsHelpOpen(false)}
-        title="Règle du Mémo"
-        subtitle={`${totalPairs} paires à retrouver`}
+        title={uiTranslate("screens.memoryPairsGame.text009")}
+        subtitle={uiTranslate("screens.memoryPairsGame.text010", { p0: totalPairs })}
         placement="bottom-md-right"
         widthClass="md:w-[340px]"
       >
@@ -609,12 +603,10 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
             </div>
             <div className="h-22 rounded-xl bg-white border border-[#CBD5E1] flex flex-col items-center justify-center p-2">
               <StoryIllustration id="moon" className="w-10 h-10" />
-              <span className="text-xs font-bold text-[#0F172A] mt-1">Lune</span>
+              <span className="text-xs font-bold text-[#0F172A] mt-1">{uiTranslate("screens.memoryPairsGame.text005")}</span>
             </div>
           </div>
-          <p className="text-sm text-[#475569] leading-relaxed">
-            Retourne deux cartes pour associer chaque mot arabe à son dessin en français. En touchant une carte arabe, tu entends sa prononciation.
-          </p>
+          <p className="text-sm text-[#475569] leading-relaxed">{uiTranslate("screens.memoryPairsGame.text006")}</p>
           <button
             type="button"
             onClick={() =>
@@ -623,7 +615,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
             className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-[#E0F2FE] hover:bg-[#BAE6FD] text-[#0369A1] text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors"
           >
             <Volume2 className="w-4 h-4 shrink-0" />
-            <span>Écouter la consigne</span>
+            <span>{uiTranslate("screens.drawAnimalsView.text011")}</span>
           </button>
         </div>
       </SlidingPanel>

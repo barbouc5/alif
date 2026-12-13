@@ -1,3 +1,4 @@
+import { useUiLocale } from '../curriculum/UiLocaleContext';
 import { PedagogicalFeedback, useSupervisorSpeech } from './ui/SupervisorContext';
 import type { VocalTarget } from '../curriculum/languages/linguisticAdapter';
 import { assessVocalObservation, type VocalAssessment } from '../utils/vocalAssessment';
@@ -129,6 +130,7 @@ export const TestVocalView: React.FC<TestVocalViewProps> = (props) => {
 };
 
 const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack }) => {
+  const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
   const { speakFrenchAudio, speakFrenchRetry } = useSupervisorSpeech();
   const { activeCurriculum, activeLanguage, activeResources } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
@@ -1324,15 +1326,13 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
         : `L'instance « ${activityId} » est désactivée ou indisponible dans ce programme.`;
     return (
       <ActivityStage
-        title="Activité indisponible"
-        subtitle={errorMessage}
+        title={uiTranslate("screens.alphabetExplorer.text009")}
+        subtitle={uiLegacy(errorMessage)}
         onBack={onBack}
       >
         <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
-          <p className="text-base sm:text-lg font-bold text-[#0F172A]">
-            Ce studio vocal n’est pas disponible actuellement.
-          </p>
-          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{errorMessage}</p>
+          <p className="text-base sm:text-lg font-bold text-[#0F172A]">{uiTranslate("screens.testVocalView.text001")}</p>
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{uiLegacy(errorMessage)}</p>
         </div>
       </ActivityStage>
     );
@@ -1345,7 +1345,7 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
 
   return (
     <ActivityStage
-      title={config.labelFr}
+      title={uiLegacy(config.labelFr)}
       subtitle={stageSubtitle}
       onBack={onBack}
       actions={
@@ -1361,11 +1361,11 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
             type="button"
             onClick={handleResetScore}
             disabled={correctCount === 0 && attemptsCount === 0}
-            aria-label="Réinitialiser le score"
+            aria-label={uiTranslate("screens.testVocalView.text002")}
             className="min-h-[44px] px-2.5 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] disabled:opacity-45 text-xs font-bold text-[#334155] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <RotateCcw className="w-4 h-4 shrink-0" />
-            <span className="hidden sm:inline">Réinitialiser le score</span>
+            <span className="hidden sm:inline">{uiTranslate("screens.testVocalView.text002")}</span>
           </button>
 
           <button
@@ -1376,8 +1376,7 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
             className="min-h-[44px] px-3 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <LayoutGrid className="w-4 h-4 text-[#0284C7] shrink-0" />
-            <span>
-              Choisir ({safeSelectedIndex + 1}/{letters.length})
+            <span>{uiTranslate("screens.testVocalView.text003")}{safeSelectedIndex + 1}/{letters.length})
             </span>
             <span
               className={`${fontClass} text-base leading-none text-[#B45309]`}
@@ -1399,7 +1398,7 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
             className="min-h-[44px] px-3 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] hover:bg-[#EEF2F6] text-xs sm:text-sm font-bold text-[#0F172A] inline-flex items-center gap-1 transition-colors"
           >
             <ChevronLeft className="w-4 h-4 shrink-0" />
-            <span>Précédente</span>
+            <span>{uiTranslate("actions.previousFeminine")}</span>
           </button>
 
           <div className="text-center text-xs sm:text-sm font-bold text-[#475569] tabular-nums">
@@ -1408,9 +1407,7 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
             </span>
             {sessionSolvedIds.includes(activeLetter.id) && (
               <span className="ml-2 inline-flex items-center gap-1 text-[#059669]">
-                <Star className="w-3.5 h-3.5 fill-[#10B981] text-[#10B981]" />
-                Réussie
-              </span>
+                <Star className="w-3.5 h-3.5 fill-[#10B981] text-[#10B981]" />{uiTranslate("screens.letterHuntGame.text015")}</span>
             )}
           </div>
 
@@ -1419,7 +1416,7 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
             onClick={() => handleStepLetter(1)}
             className="min-h-[44px] px-3 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] hover:bg-[#EEF2F6] text-xs sm:text-sm font-bold text-[#0F172A] inline-flex items-center gap-1 transition-colors"
           >
-            <span>Suivante</span>
+            <span>{uiTranslate("actions.nextFeminine")}</span>
             <ChevronRight className="w-4 h-4 shrink-0" />
           </button>
         </div>
@@ -1431,7 +1428,7 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
               type="button"
               onClick={handleListenModel}
               className="w-24 h-24 sm:w-36 sm:h-36 rounded-3xl bg-[#E0F2FE]/45 border-2 border-[#BAE6FD] hover:border-[#0284C7] flex items-center justify-center shadow-xs transition-transform active:scale-[0.97]"
-              aria-label={`Écouter ${activeLetter.nameFr}`}
+              aria-label={uiTranslate("screens.alphabetExplorer.text015", { p0: activeLetter.nameFr })}
             >
               <span
                 className={`${fontClass} text-7xl sm:text-8xl font-bold text-[#0F172A] leading-none`}
@@ -1444,15 +1441,13 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
             <div className="flex flex-col items-center sm:items-start gap-1.5">
               <div className="flex items-center gap-2.5">
                 <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A]">
-                  {activeLetter.nameFr}
+                  {uiLegacy(activeLetter.nameFr)}
                 </h2>
                 <span className={`${fontClass} text-2xl font-bold text-[#0284C7]`} dir={readingDir}>
                   {activeLetter.arabicName}
                 </span>
               </div>
-              <p className="text-xs sm:text-sm font-semibold text-[#64748B]">
-                Son [{activeLetter.phonetic}]
-              </p>
+              <p className="text-xs sm:text-sm font-semibold text-[#64748B]">{uiTranslate("screens.drawAnimalsView.text006", { p0: activeLetter.phonetic })}</p>
 
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
                 <button
@@ -1461,7 +1456,7 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
                   className="min-h-[46px] px-4 rounded-xl bg-[#E0F2FE] hover:bg-[#BAE6FD] text-[#0369A1] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5"
                 >
                   <Volume2 className="w-4 h-4 shrink-0" />
-                  <span>Écouter</span>
+                  <span>{uiTranslate("actions.listen")}</span>
                 </button>
                 <button
                   type="button"
@@ -1469,7 +1464,7 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
                   className="min-h-[46px] px-3.5 rounded-xl bg-[#F8FAFC] hover:bg-[#EEF2F6] border border-[#CBD5E1] text-[#334155] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5"
                 >
                   <RotateCcw className="w-4 h-4 shrink-0" />
-                  <span>Recommencer</span>
+                  <span>{uiTranslate("actions.restart")}</span>
                 </button>
               </div>
             </div>
@@ -1481,10 +1476,7 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
               className="w-full bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-3.5 flex items-start gap-2.5 text-left text-xs sm:text-sm text-[#92400E]"
             >
               <MicOff className="w-5 h-5 text-[#D97706] shrink-0 mt-0.5" />
-              <p>
-                Le microphone n’est pas pris en charge sur cet appareil ou ce navigateur. Tu peux
-                toujours choisir chaque lettre et écouter sa prononciation de référence.
-              </p>
+              <p>{uiTranslate("screens.testVocalView.text004")}</p>
             </div>
           )}
 
@@ -1496,37 +1488,25 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
             >
               <Info className="w-5 h-5 text-[#0284C7] shrink-0 mt-0.5" />
               <p>
-                <strong className="font-bold text-[#0F172A]">Mode Local :</strong> aucun
-                enregistrement vocal n’est transmis en ligne. Tu peux écouter les lettres et
-                t’entraîner au micro localement, ou{' '}
+                <strong className="font-bold text-[#0F172A]">{uiTranslate("screens.testVocalView.text007")}</strong>{" " + uiTranslate("screens.testVocalView.text005")}{' '}
                 <button
                   type="button"
                   onClick={() => setAudioMode('gemini-live')}
                   className="font-bold text-[#0369A1] underline hover:text-[#075985]"
-                >
-                  passer en mode En ligne
-                </button>{' '}
-                pour activer l’évaluation Gemini.
-              </p>
+                >{uiTranslate("screens.testVocalView.text008")}</button>{' '}{uiTranslate("screens.testVocalView.text006")}</p>
             </div>
           )}
 
           {micApiAvailable && requiresParentalConsent && (
             <div
               role="region"
-              aria-label="Autorisation d’analyse vocale en ligne"
+              aria-label={uiTranslate("screens.testVocalView.text020")}
               className="w-full bg-[#F0F9FF] border border-[#BAE6FD] rounded-2xl p-3.5 flex flex-col gap-2.5 text-left text-xs sm:text-sm text-[#0C4A6E]"
             >
               <div className="flex items-start gap-2.5">
                 <ShieldCheck className="w-5 h-5 text-[#0284C7] shrink-0 mt-0.5" />
                 <p>
-                  <strong className="font-bold text-[#0F172A]">
-                    Autorisation parentale requise (mode En ligne) :
-                  </strong>{' '}
-                  le Test Vocal transmet temporairement la voix au service Gemini (via Firebase AI
-                  Logic ou le serveur Alif) pour évaluer la prononciation. Aucun enregistrement
-                  n’est conservé dans l’application.
-                </p>
+                  <strong className="font-bold text-[#0F172A]">{uiTranslate("screens.testVocalView.text010")}</strong>{' '}{uiTranslate("screens.testVocalView.text009")}</p>
               </div>
               <label className="inline-flex items-center gap-2.5 cursor-pointer select-none font-bold text-[#0369A1] pl-0.5">
                 <input
@@ -1535,7 +1515,7 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
                   onChange={(e) => handleToggleVoiceConsent(e.target.checked)}
                   className="w-4 h-4 rounded border-[#0284C7] text-[#0284C7] focus:ring-[#0284C7]"
                 />
-                <span>J’autorise l’envoi temporaire de la voix pour le Test Vocal en ligne</span>
+                <span>{uiTranslate("screens.testVocalView.text011")}</span>
               </label>
             </div>
           )}
@@ -1546,7 +1526,7 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
               className="w-full bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-3 flex items-center gap-2.5 text-left text-xs sm:text-sm text-[#92400E]"
             >
               <MicOff className="w-5 h-5 text-[#D97706] shrink-0" />
-              <span>{micNotice}</span>
+              <span>{uiLegacy(micNotice)}</span>
             </div>
           )}
 
@@ -1569,42 +1549,40 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
             {!micApiAvailable ? (
               <>
                 <MicOff className="w-5 h-5 shrink-0" />
-                <span>Micro non pris en charge</span>
+                <span>{uiTranslate("screens.testVocalView.text012")}</span>
               </>
             ) : requiresParentalConsent ? (
               <>
                 <MicOff className="w-5 h-5 shrink-0" />
-                <span>Autorisation requise</span>
+                <span>{uiTranslate("screens.testVocalView.text013")}</span>
               </>
             ) : phase === 'listening' ? (
               <>
                 <Square className="w-5 h-5 fill-white shrink-0" />
-                <span>J’écoute… Arrêter</span>
+                <span>{uiTranslate("screens.testVocalView.text014")}</span>
               </>
             ) : phase === 'analyzing' ? (
               <>
                 <Mic className="w-5 h-5 animate-pulse shrink-0" />
-                <span>Analyse…</span>
+                <span>{uiTranslate("screens.testVocalView.text015")}</span>
               </>
             ) : (
               <>
                 <Mic className="w-6 h-6 shrink-0" />
-                <span>{phase === 'result' && evaluation?.status !== 'correct' ? 'Réessayer' : 'Parler au micro'}</span>
+                <span>{phase === 'result' && evaluation?.status !== 'correct' ? uiTranslate("actions.retry") : uiTranslate("screens.testVocalView.text021")}</span>
               </>
             )}
           </button>
 
           {micApiAvailable && isOnlineMode && voiceConsentGranted && phase === 'idle' && !micNotice && (
             <div className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] sm:text-xs text-[#64748B]">
-              <span>Analyse vocale en ligne active (audio non enregistré)</span>
+              <span>{uiTranslate("screens.testVocalView.text016")}</span>
               <span aria-hidden="true">·</span>
               <button
                 type="button"
                 onClick={() => handleToggleVoiceConsent(false)}
                 className="font-semibold text-[#0369A1] hover:underline"
-              >
-                Retirer l’autorisation
-              </button>
+              >{uiTranslate("screens.testVocalView.text017")}</button>
             </div>
           )}
 
@@ -1615,9 +1593,7 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
               aria-live="polite"
               className="w-full max-w-sm bg-[#FEF2F2] border border-[#FECACA] rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3"
             >
-              <span className="text-xs font-bold text-[#B91C1C]">
-                Micro actif · Prononce « {activeLetter.nameFr} »
-              </span>
+              <span className="text-xs font-bold text-[#B91C1C]">{uiTranslate("screens.testVocalView.text018", { p0: activeLetter.nameFr })}</span>
               <div className="flex items-end gap-1 h-7" aria-hidden="true">
                 {audioBars.map((level, idx) => (
                   <span
@@ -1633,20 +1609,20 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
           {phase === 'result' && evaluation && (
             <>
               {evaluation.status === 'correct' ? (
-                <PedagogicalFeedback kind="success" text={`Bravo ! « ${activeLetter.nameFr} » (+1 point)`}
+                <PedagogicalFeedback kind="success" messageKey="feedback.vocalCorrect" values={{ letter: activeLetter.nameFr }}
+                  text={`Bravo ! « ${activeLetter.nameFr} » (+1 point)`}
                   detail={evaluation.heardSummary || evaluation.tipFr} />
               ) : evaluation.status === 'incorrect' ? (
-                <PedagogicalFeedback kind="failure" text={`Essaie encore ! Ce n’était pas « ${activeLetter.nameFr} »`} />
+                <PedagogicalFeedback kind="failure" messageKey="feedback.vocalIncorrect" values={{ letter: activeLetter.nameFr }}
+                  text={`Essaie encore ! Ce n’était pas « ${activeLetter.nameFr} »`} />
               ) : evaluation.source !== 'local' ? (
                 <PedagogicalFeedback kind="encouragement" text="On recommence ? (aucune erreur comptée)" />
               ) : (
-                <p role="status" className="text-sm font-bold text-amber-900">
-                  On recommence ? (aucune erreur comptée)
-                </p>
+                <p role="status" className="text-sm font-bold text-amber-900">{uiTranslate("screens.testVocalView.text019")}</p>
               )}
               {evaluation.status !== 'correct' && (evaluation.heardSummary || evaluation.tipFr) && (
                 <p role="status" className="text-xs text-[#475569]">
-                  {evaluation.heardSummary || evaluation.tipFr}
+                  {evaluation.heardSummary || uiLegacy(evaluation.tipFr)}
                 </p>
               )}
             </>
@@ -1657,8 +1633,8 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
       <SlidingPanel
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
-        title={`Choisir une lettre (${letters.length})`}
-        subtitle={`${solvedInCurriculumCount}/${letters.length} réussies`}
+        title={uiTranslate("screens.testVocalView.text022", { p0: letters.length })}
+        subtitle={uiTranslate("screens.testVocalView.text023", { p0: solvedInCurriculumCount, p1: letters.length })}
         placement="bottom-md-right"
         widthClass="md:w-[400px]"
       >

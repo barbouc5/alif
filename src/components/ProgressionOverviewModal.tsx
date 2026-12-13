@@ -1,3 +1,4 @@
+import { useUiLocale } from '../curriculum/UiLocaleContext';
 import { useModalFocus } from './ui/useModalFocus';
 import React, { useMemo } from 'react';
 import { BarChart3, CheckCircle2, HelpCircle, Target, X } from 'lucide-react';
@@ -35,6 +36,7 @@ export const ProgressionOverviewModal: React.FC<ProgressionOverviewModalProps> =
   isOpen,
   onClose,
 }) => {
+  const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
   const { progress, levelProgress } = useProgress();
   const { activeCurriculum, activeResources } = useCurriculum();
 
@@ -78,19 +80,15 @@ export const ProgressionOverviewModal: React.FC<ProgressionOverviewModalProps> =
               <h2
                 id="progression-overview-title"
                 className="text-base sm:text-lg font-bold text-[#0F172A] truncate"
-              >
-                Suivi pédagogique · {snapshot.curriculumCode} ({snapshot.curriculumLabelFr})
-              </h2>
-              <p className="text-xs text-[#64748B] truncate">
-                Bilan détaillé par compétence, activité et notion — calculé hors ligne sur l’appareil
-              </p>
+              >{uiTranslate("screens.progressionOverviewModal.text001", { p0: snapshot.curriculumCode, p1: snapshot.curriculumLabelFr })}</h2>
+              <p className="text-xs text-[#64748B] truncate">{uiTranslate("screens.progressionOverviewModal.text002")}</p>
             </div>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fermer le suivi pédagogique"
+            aria-label={uiTranslate("screens.progressionOverviewModal.text015")}
             className="min-w-[44px] min-h-[44px] rounded-xl border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#475569] inline-flex items-center justify-center shrink-0"
           >
             <X className="w-5 h-5" />
@@ -101,36 +99,28 @@ export const ProgressionOverviewModal: React.FC<ProgressionOverviewModalProps> =
           {/* Summary metrics */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3">
-              <span className="text-[11px] font-medium text-[#64748B] block">
-                Séances terminées
-              </span>
+              <span className="text-[11px] font-medium text-[#64748B] block">{uiTranslate("screens.progressionOverviewModal.text003")}</span>
               <span className="text-xl font-bold text-[#0F172A] tabular-nums">
                 {snapshot.globalSummary.totalSessionsCompleted}
               </span>
             </div>
 
             <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3">
-              <span className="text-[11px] font-medium text-[#64748B] block">
-                Essais évalués
-              </span>
+              <span className="text-[11px] font-medium text-[#64748B] block">{uiTranslate("screens.progressionOverviewModal.text004")}</span>
               <span className="text-xl font-bold text-[#0F172A] tabular-nums">
                 {snapshot.globalSummary.totalAttemptsCount}
               </span>
             </div>
 
             <div className="bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl p-3">
-              <span className="text-[11px] font-medium text-[#065F46] block">
-                Réussite mesurée
-              </span>
+              <span className="text-[11px] font-medium text-[#065F46] block">{uiTranslate("screens.progressionOverviewModal.text005")}</span>
               <span className="text-xl font-bold text-[#047857] tabular-nums">
                 {successPercent !== null ? `${successPercent}%` : '—'}
               </span>
             </div>
 
             <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3">
-              <span className="text-[11px] font-medium text-[#64748B] block">
-                Compétences acquises
-              </span>
+              <span className="text-[11px] font-medium text-[#64748B] block">{uiTranslate("screens.progressionOverviewModal.text006")}</span>
               <span className="text-xl font-bold text-[#0F172A] tabular-nums">
                 {snapshot.strengthsAndNeeds.masteredCompetenciesCount}/
                 {snapshot.competencies.length}
@@ -142,15 +132,11 @@ export const ProgressionOverviewModal: React.FC<ProgressionOverviewModalProps> =
           <section className="space-y-2.5">
             <div className="flex items-center gap-2">
               <Target className="w-4 h-4 text-[#0284C7] shrink-0" />
-              <h3 className="text-sm font-bold text-[#0F172A]">
-                Compétences du programme
-              </h3>
+              <h3 className="text-sm font-bold text-[#0F172A]">{uiTranslate("screens.progressionOverviewModal.text007")}</h3>
             </div>
 
             {snapshot.competencies.length === 0 ? (
-              <p className="text-xs text-[#64748B] bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3">
-                Aucune compétence déclarée dans ce programme.
-              </p>
+              <p className="text-xs text-[#64748B] bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3">{uiTranslate("screens.progressionOverviewModal.text008")}</p>
             ) : (
               <div className="space-y-2">
                 {snapshot.competencies.map((comp) => (
@@ -160,9 +146,9 @@ export const ProgressionOverviewModal: React.FC<ProgressionOverviewModalProps> =
                   >
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-bold text-[#0F172A]">
-                        {comp.labelFr}
+                        {uiLegacy(comp.labelFr)}
                       </div>
-                      <p className="text-xs text-[#475569] mt-0.5">{comp.reasonFr}</p>
+                      <p className="text-xs text-[#475569] mt-0.5">{uiLegacy(comp.reasonFr)}</p>
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
@@ -188,9 +174,7 @@ export const ProgressionOverviewModal: React.FC<ProgressionOverviewModalProps> =
           {/* Learning paths (if declared in this curriculum) */}
           {snapshot.learningPaths.length > 0 && (
             <section className="space-y-2.5">
-              <h3 className="text-sm font-bold text-[#0F172A]">
-                Parcours thématiques
-              </h3>
+              <h3 className="text-sm font-bold text-[#0F172A]">{uiTranslate("screens.miniGamesHub.text001")}</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {snapshot.learningPaths.map((lp) => (
                   <div
@@ -199,7 +183,7 @@ export const ProgressionOverviewModal: React.FC<ProgressionOverviewModalProps> =
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-bold text-[#0F172A] truncate">
-                        {lp.titleFr}
+                        {uiLegacy(lp.titleFr)}
                       </span>
                       <span className="text-xs font-bold text-[#0284C7] tabular-nums shrink-0">
                         {lp.completedRequiredCount}/{lp.totalRequiredCount}
@@ -207,10 +191,10 @@ export const ProgressionOverviewModal: React.FC<ProgressionOverviewModalProps> =
                     </div>
                     <p className="text-xs text-[#475569]">
                       {lp.isCompleted
-                        ? 'Parcours terminé'
+                        ? uiTranslate("screens.progressionOverviewModal.text016")
                         : lp.nextStepLabelFr
-                        ? `Prochaine étape : ${lp.nextStepLabelFr}`
-                        : 'En attente'}
+                        ? uiTranslate("screens.progressionOverviewModal.text017", { p0: lp.nextStepLabelFr })
+                        : uiTranslate("screens.progressionOverviewModal.text018")}
                     </p>
                   </div>
                 ))}
@@ -225,10 +209,10 @@ export const ProgressionOverviewModal: React.FC<ProgressionOverviewModalProps> =
               <div className="bg-[#ECFDF5]/60 border border-[#A7F3D0] rounded-xl p-3 space-y-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-[#065F46]">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>Notions réussies du premier coup</span>
+                  <span>{uiTranslate("screens.progressionOverviewModal.text009")}</span>
                 </div>
                 {snapshot.strengthsAndNeeds.masteredResources.length === 0 ? (
-                  <p className="text-xs text-[#475569]">Aucune pour le moment.</p>
+                  <p className="text-xs text-[#475569]">{uiTranslate("screens.progressionOverviewModal.text010")}</p>
                 ) : (
                   <ul className="space-y-1">
                     {snapshot.strengthsAndNeeds.masteredResources.slice(0, 6).map((r) => (
@@ -237,7 +221,7 @@ export const ProgressionOverviewModal: React.FC<ProgressionOverviewModalProps> =
                         className="text-xs text-[#0F172A] flex items-center justify-between gap-2"
                       >
                         <span className="truncate font-medium">
-                          {r.labelFr}
+                          {uiLegacy(r.labelFr)}
                           {r.text && r.text !== r.labelFr ? ` · ${r.text}` : ''}
                         </span>
                         <span className="text-[11px] font-bold text-[#047857] tabular-nums shrink-0">
@@ -252,10 +236,10 @@ export const ProgressionOverviewModal: React.FC<ProgressionOverviewModalProps> =
               <div className="bg-[#FFFBEB]/70 border border-[#FDE68A] rounded-xl p-3 space-y-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-[#92400E]">
                   <HelpCircle className="w-4 h-4 shrink-0" />
-                  <span>À consolider</span>
+                  <span>{uiTranslate("screens.progressionOverviewModal.text011")}</span>
                 </div>
                 {snapshot.strengthsAndNeeds.resourcesToConsolidate.length === 0 ? (
-                  <p className="text-xs text-[#475569]">Aucun point bloquant détecté.</p>
+                  <p className="text-xs text-[#475569]">{uiTranslate("screens.progressionOverviewModal.text012")}</p>
                 ) : (
                   <ul className="space-y-1">
                     {snapshot.strengthsAndNeeds.resourcesToConsolidate.slice(0, 6).map((r) => (
@@ -264,12 +248,10 @@ export const ProgressionOverviewModal: React.FC<ProgressionOverviewModalProps> =
                         className="text-xs text-[#0F172A] flex items-center justify-between gap-2"
                       >
                         <span className="truncate font-medium">
-                          {r.labelFr}
+                          {uiLegacy(r.labelFr)}
                           {r.text && r.text !== r.labelFr ? ` · ${r.text}` : ''}
                         </span>
-                        <span className="text-[11px] font-bold text-[#B45309] tabular-nums shrink-0">
-                          {r.stats.errorsCount} erreur(s)
-                        </span>
+                        <span className="text-[11px] font-bold text-[#B45309] tabular-nums shrink-0">{uiTranslate("screens.progressionOverviewModal.text013", { p0: r.stats.errorsCount })}</span>
                       </li>
                     ))}
                   </ul>
@@ -280,9 +262,7 @@ export const ProgressionOverviewModal: React.FC<ProgressionOverviewModalProps> =
 
           {/* Activities breakdown */}
           <section className="space-y-2.5">
-            <h3 className="text-sm font-bold text-[#0F172A]">
-              Détail par activité
-            </h3>
+            <h3 className="text-sm font-bold text-[#0F172A]">{uiTranslate("screens.progressionOverviewModal.text014")}</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {snapshot.activities
                 .filter((a) => a.enabled)
@@ -295,12 +275,12 @@ export const ProgressionOverviewModal: React.FC<ProgressionOverviewModalProps> =
                     >
                       <div className="min-w-0">
                         <div className="text-xs font-bold text-[#0F172A] truncate">
-                          {act.labelFr}
+                          {uiLegacy(act.labelFr)}
                         </div>
                         <div className="text-[11px] text-[#64748B] truncate">
                           {s
-                            ? `${s.sessionsCompleted} séance(s) · ${s.exercisesCompleted} exercice(s)`
-                            : 'Pas encore pratiquée'}
+                            ? uiTranslate("screens.progressionOverviewModal.text019", { p0: s.sessionsCompleted, p1: s.exercisesCompleted })
+                            : uiTranslate("screens.progressionOverviewModal.text020")}
                         </div>
                       </div>
                       {s && s.attemptsCount > 0 && (

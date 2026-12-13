@@ -1,3 +1,4 @@
+import { useUiLocale } from '../../curriculum/UiLocaleContext';
 import { PedagogicalFeedback, useSupervisorSpeech } from '../ui/SupervisorContext';
 import { useReportPedagogicalExercise } from '../../curriculum/ActivePedagogyContext';
 import { createPedagogicalSessionId } from '../../curriculum/progressionService';
@@ -52,6 +53,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
   initialLetterId,
   onBack,
 }) => {
+  const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
   const { speakFrenchAudio, deferredFrenchBravo } = useSupervisorSpeech();
   const {
     progress,
@@ -304,15 +306,13 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
         : `L'instance « ${activityId} » est désactivée ou indisponible dans ce programme.`;
     return (
       <ActivityStage
-        title="Activité indisponible"
-        subtitle={errorMessage}
+        title={uiTranslate("screens.alphabetExplorer.text009")}
+        subtitle={uiLegacy(errorMessage)}
         onBack={onBack}
       >
         <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
-          <p className="text-base sm:text-lg font-bold text-[#0F172A]">
-            Cet atelier de calligraphie n’est pas disponible actuellement.
-          </p>
-          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{errorMessage}</p>
+          <p className="text-base sm:text-lg font-bold text-[#0F172A]">{uiTranslate("screens.calligraphyTraceGame.text001")}</p>
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{uiLegacy(errorMessage)}</p>
         </div>
       </ActivityStage>
     );
@@ -325,7 +325,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
 
   return (
     <ActivityStage
-      title={config.labelFr}
+      title={uiLegacy(config.labelFr)}
       subtitle={stageSubtitle}
       onBack={onBack}
       actions={
@@ -333,7 +333,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
           <button
             type="button"
             onClick={() => setLetterIdx((i) => (i - 1 + letters.length) % letters.length)}
-            aria-label="Lettre précédente"
+            aria-label={uiTranslate("screens.calligraphyTraceGame.text006")}
             className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white border border-[#CBD5E1] hover:bg-[#F1F5F9] text-[#0F172A] active:scale-[0.97]"
           >
             <ChevronLeft className="w-5 h-5" />
@@ -345,13 +345,13 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
             className="min-h-[44px] px-3 rounded-xl bg-[#E0F2FE] border border-[#BAE6FD] hover:bg-[#BAE6FD]/60 text-[#0369A1] text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap active:scale-[0.98]"
           >
             <Grid2x2 className="w-4 h-4 shrink-0" />
-            <span>{letters.length} lettres</span>
+            <span>{uiTranslate("screens.alphabetExplorer.text002", { p0: letters.length })}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setLetterIdx((i) => (i + 1) % letters.length)}
-            aria-label="Lettre suivante"
+            aria-label={uiTranslate("screens.calligraphyTraceGame.text007")}
             className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white border border-[#CBD5E1] hover:bg-[#F1F5F9] text-[#0F172A] active:scale-[0.97]"
           >
             <ChevronRight className="w-5 h-5" />
@@ -366,8 +366,8 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
                 key={c.id}
                 type="button"
                 onClick={() => setInkHex(c.hex)}
-                title={c.label}
-                aria-label={c.label}
+                title={uiLegacy(c.label)}
+                aria-label={uiLegacy(c.label)}
                 aria-pressed={inkHex === c.hex}
                 className={`h-11 w-11 rounded-xl border-2 ${
                   inkHex === c.hex ? 'border-[#0F172A]' : 'border-white'
@@ -383,7 +383,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
             className="min-h-[44px] inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-xs font-bold transition-colors whitespace-nowrap"
           >
             <Play className="w-4 h-4 text-[#D97706]" />
-            <span>Modèle</span>
+            <span>{uiTranslate("screens.calligraphyTraceGame.text002")}</span>
           </button>
           <button
             type="button"
@@ -391,7 +391,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
             className="min-h-[44px] inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-xs font-bold transition-colors whitespace-nowrap"
           >
             <Eraser className="w-4 h-4" />
-            <span>Effacer</span>
+            <span>{uiTranslate("actions.clear")}</span>
           </button>
           <button
             type="button"
@@ -403,9 +403,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
             }
             className="min-h-[44px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold active:scale-[0.98]"
           >
-            <Volume2 className="w-4 h-4" />
-            Écouter
-          </button>
+            <Volume2 className="w-4 h-4" />{uiTranslate("actions.listen")}</button>
         </>
       }
     >
@@ -461,7 +459,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
 
             <DrawingSurface
               ref={canvasRef}
-              aria-label="Zone de tracé"
+              aria-label={uiTranslate("screens.calligraphyTraceGame.text008")}
               width={600}
               height={600}
               onPointerDown={handlePointerDown}
@@ -475,38 +473,33 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
 
         {completed ? (
           <>
-            <PedagogicalFeedback kind="success" text={`Bravo ! +${config.rewardStars} étoiles gagnées.`} />
+            <PedagogicalFeedback kind="success" messageKey="feedback.tracePassed" values={{ count: config.rewardStars }}
+              text={`Bravo ! +${config.rewardStars} étoiles gagnées.`} />
             <div className="flex shrink-0 flex-wrap items-center gap-2">
-              <CheckCircle2 aria-label="Tracé réussi" className="w-5 h-5 text-[#059669] shrink-0" />
+              <CheckCircle2 aria-label={uiTranslate("screens.calligraphyTraceGame.text009")} className="w-5 h-5 text-[#059669] shrink-0" />
               <button
                 type="button"
                 onClick={() => setLetterIdx((i) => (i + 1) % letters.length)}
                 className="min-h-[44px] px-4 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap"
-              >
-                Suivante
-              </button>
+              >{uiTranslate("actions.nextFeminine")}</button>
               <button
                 type="button"
                 onClick={clearSlate}
                 className="min-h-[44px] px-4 py-2 rounded-xl bg-white border border-[#A7F3D0] text-[#065F46] text-xs sm:text-sm font-bold hover:bg-[#F0FDF4] transition-colors whitespace-nowrap"
-              >
-                Recommencer
-              </button>
+              >{uiTranslate("actions.restart")}</button>
             </div>
           </>
         ) : (
           <details className="shrink-0 rounded-2xl border border-[#E2E8F0] bg-white px-3">
-            <summary className="min-h-[44px] cursor-pointer py-3 text-xs font-bold text-[#334155]">
-              Tracé guidé · {percentDone}% · Aide
-              <span role="progressbar" aria-label="Tracé guidé" aria-valuenow={percentDone}
+            <summary className="min-h-[44px] cursor-pointer py-3 text-xs font-bold text-[#334155]">{uiTranslate("screens.calligraphyTraceGame.text003", { p0: percentDone })}<span role="progressbar" aria-label={uiTranslate("screens.calligraphyTraceGame.text010")} aria-valuenow={percentDone}
                 className="ml-2 inline-block h-1 w-16 overflow-hidden rounded-full bg-[#E2E8F0] align-middle">
                 <span className="block h-full origin-left bg-[#059669] transition-transform duration-150"
                   style={{ transform: `scaleX(${percentDone / 100})` }} />
               </span>
             </summary>
             <div className="space-y-2 pb-3 text-xs text-[#475569]">
-              <p className="font-semibold">{currentLetter.nameFr} · Son [{currentLetter.phonetic}]</p>
-              <p>{currentLetter.tipFr}</p>
+              <p className="font-semibold">{uiTranslate("screens.calligraphyTraceGame.text004", { p0: currentLetter.nameFr, p1: currentLetter.phonetic })}</p>
+              <p>{uiLegacy(currentLetter.tipFr)}</p>
               <button
                 type="button"
                 onClick={() =>
@@ -516,7 +509,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
               >
                 <span className="inline-flex items-center gap-2">
                   <Star className="w-4 h-4 text-[#D97706] shrink-0" />
-                  <span>Pars du point doré, suis le guide jusqu’au bout et ajoute les points indiqués.</span>
+                  <span>{uiTranslate("screens.calligraphyTraceGame.text005")}</span>
                 </span>
                 <Volume2 className="w-4 h-4 text-[#D97706] shrink-0" />
               </button>
@@ -528,8 +521,8 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
       <SlidingPanel
         isOpen={isPickerOpen}
         onClose={() => setIsPickerOpen(false)}
-        title="Choisir une lettre"
-        subtitle={`${letters.length} lettres arabes à tracer`}
+        title={uiTranslate("screens.drawAnimalsView.text015")}
+        subtitle={uiTranslate("screens.calligraphyTraceGame.text011", { p0: letters.length })}
         placement="bottom-md-right"
         widthClass="md:w-[420px]"
       >

@@ -1,3 +1,4 @@
+import { useUiLocale } from '../../curriculum/UiLocaleContext';
 import React, { useMemo } from 'react';
 import {
   BookOpen,
@@ -276,6 +277,7 @@ export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
   onStartGame,
   onStartActivity,
 }) => {
+  const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
   const { activeCurriculum } = useCurriculum();
   const activeAlphabetCount = useMemo(
     () => resolveAlphabetConfig(activeCurriculum).letters.length,
@@ -306,7 +308,7 @@ export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
 
   if (variant === 'cards') {
     return (
-      <nav aria-label="Navigation pédagogique" className="shrink-0">
+      <nav aria-label={uiTranslate("screens.bottomPedagogicalNav.text001")} className="shrink-0">
         <div className={getCardGridClass(items.length)}>
           {items.map((item) => {
             const Icon = item.icon;
@@ -320,10 +322,11 @@ export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
             return (
               <button
                 key={item.key}
+                data-category-id={item.key}
                 type="button"
                 onClick={() => handleSelect(item)}
                 aria-current={isActive ? 'page' : undefined}
-                aria-label={`${item.label} — ${item.sublabel}`}
+                aria-label={`${uiLegacy(item.label)} — ${uiLegacy(item.sublabel)}`}
                 className={`min-h-[68px] sm:min-h-[76px] lg:min-h-[82px] p-2 sm:p-2.5 rounded-2xl border backdrop-blur-[2px] flex flex-col items-center justify-center text-center gap-1 transition-transform active:scale-[0.97] ${
                   isActive
                     ? `${item.activeBg} ${item.activeBorder} ring-2 ring-[#0284C7]/40 shadow-xs`
@@ -332,10 +335,10 @@ export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
               >
                 <Icon className={`w-6 h-6 sm:w-7 sm:h-7 ${item.iconColor} shrink-0`} />
                 <span className="text-xs sm:text-[13px] font-bold text-[#0F172A] leading-tight truncate max-w-full">
-                  {item.label}
+                  {uiLegacy(item.label)}
                 </span>
                 <span className="text-[10px] sm:text-[11px] font-medium text-[#64748B] truncate max-w-full">
-                  {item.sublabel}
+                  {uiLegacy(item.sublabel)}
                 </span>
               </button>
             );
@@ -347,7 +350,7 @@ export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
 
   return (
     <nav
-      aria-label="Navigation pédagogique"
+      aria-label={uiTranslate("screens.bottomPedagogicalNav.text001")}
       className="shrink-0 bg-white border-t border-[#E2E8F0]"
     >
       <div className="max-w-6xl mx-auto sm:px-3 py-1 flex items-center sm:gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -363,11 +366,12 @@ export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
           return (
             <button
               key={item.key}
+              data-category-id={item.key}
               type="button"
               onClick={() => handleSelect(item)}
               aria-current={isActive ? 'page' : undefined}
-              aria-label={item.label}
-              title={item.label}
+              aria-label={uiLegacy(item.label)}
+              title={uiLegacy(item.label)}
               className={`flex-1 min-w-[44px] sm:min-w-0 min-h-[46px] sm:min-h-[48px] px-1.5 sm:px-2 py-1 rounded-xl border flex flex-col lg:flex-row items-center justify-center gap-0.5 lg:gap-1.5 shrink-0 transition-colors active:scale-[0.97] ${
                 isActive
                   ? `${item.activeBg} ${item.activeBorder} ${item.activeText}`
@@ -378,7 +382,7 @@ export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
                 className={`w-[18px] h-[18px] lg:w-4 lg:h-4 shrink-0 ${item.iconColor}`}
               />
               <span className="lg:hidden max-w-full truncate text-[10px] sm:text-[11px] font-bold leading-tight">
-                {item.shortLabel}
+                {uiLegacy(item.shortLabel)}
               </span>
               <span className="hidden lg:inline min-w-0 truncate text-xs font-bold leading-tight">
                 {item.dockLabel}

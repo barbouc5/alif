@@ -2,8 +2,10 @@ import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, 
 import { useActivePedagogicalContext } from '../../curriculum/ActivePedagogyContext';
 import type { ActivePedagogicalContext } from '../../curriculum/tutorConsultationService';
 import type { FrenchAudioKey } from '../../data/frenchAudioPhrases';
-import { pickFrenchEncouragement, speakFrenchAudio } from '../../utils/soundEngine';
+import { pickFrenchEncouragement, playAudioFileUrl } from '../../utils/soundEngine';
 import type { SupervisorPreferences } from '../../context/supervisorPreferences';
+import { useUiLocale } from '../../curriculum/UiLocaleContext';
+import type { MessageValues } from '../../curriculum/localization';
 
 export type InterventionKind =
   | 'success' | 'failure' | 'encouragement' | 'reward' | 'information'
@@ -13,6 +15,8 @@ export interface SupervisorIntervention {
   readonly id: string;
   readonly kind: InterventionKind;
   readonly text?: string;
+  readonly messageKey?: string;
+  readonly values?: MessageValues;
   readonly audio?: FrenchAudioKey;
   readonly silent?: boolean;
   readonly caption?: false;
@@ -71,8 +75,10 @@ export function SupervisorSource({ page }: { page: string }) {
 }
 
 /** Essential instructions and corrections belong to the activity. */
-export function PedagogicalFeedback({ text, detail, audio, kind, eventKey, children, essential }: {
+export function PedagogicalFeedback({ text, messageKey, values, detail, audio, kind, eventKey, children, essential }: {
   text: string;
+  messageKey?: string;
+  values?: MessageValues;
   detail?: string;
   audio?: FrenchAudioKey;
   kind: InterventionKind;
@@ -81,26 +87,28 @@ export function PedagogicalFeedback({ text, detail, audio, kind, eventKey, child
   essential?: boolean;
 }) {
   const supervisor = useSupervisor();
+  const { t, legacy } = useUiLocale();
   const context = useActivePedagogicalContext();
   const instance = useId();
-  const id = JSON.stringify([instance, exerciseScope(context), eventKey, text, detail]);
+  const id = JSON.stringify([instance, exerciseScope(context), eventKey, messageKey, values, text, detail]);
   const publish = supervisor?.publish;
   const withdraw = supervisor?.withdraw;
   useEffect(() => {
     if (essential || !publish || !text) return;
-    publish({ id, kind, text, detail, audio, context });
+    publish({ id, kind, text, messageKey, values, detail, audio, context });
     return () => withdraw?.(id);
-  }, [id, kind, text, detail, audio, essential, publish, withdraw]);
+  }, [id, kind, text, messageKey, values, detail, audio, essential, publish, withdraw]);
   if (supervisor && !essential) return null;
-  return children ?? text;
+  return children ?? (messageKey ? t(messageKey, values, text) : legacy(text));
 }
 
 export function useSupervisorSpeech() {
   const supervisor = useSupervisor();
   const context = useActivePedagogicalContext();
+  const localization = useUiLocale();
   const source = useId();
-  const latest = useRef({ supervisor, context });
-  latest.current = { supervisor, context };
+  const latest = useRef({ supervisor, context, localization });
+  latest.current = { supervisor, context, localization };
   const mounted = useRef(false);
   useLayoutEffect(() => {
     mounted.current = true;
@@ -112,7 +120,8 @@ export function useSupervisorSpeech() {
       const current = latest.current;
       const manual = key.startsWith('inst_');
       if (!current.supervisor || (!current.supervisor.preferences.enabled && manual)) {
-        speakFrenchAudio(key, { enabled });
+        const asset = current.localization.audio(key);
+        if (asset) void playAudioFileUrl(asset, { enabled });
         return;
       }
       const kind = messageKind ?? (manual || key === 'retry_rtl' ? 'instruction' :
@@ -125,8 +134,9 @@ export function useSupervisorSpeech() {
       speakFrenchBravo: (options?: { enabled?: boolean }) => say(pickFrenchEncouragement('bravo'), options),
       deferredFrenchBravo: (options?: { enabled?: boolean }) => {
         const scope = exerciseScope(latest.current.context);
+        const locale = latest.current.localization.locale.id;
         return () => {
-          if (mounted.current && exerciseScope(latest.current.context) === scope) {
+          if (mounted.current && exerciseScope(latest.current.context) === scope && latest.current.localization.locale.id === locale) {
             say(pickFrenchEncouragement('bravo'), options, false);
           }
         };

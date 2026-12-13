@@ -1,3 +1,4 @@
+import { useUiLocale } from '../curriculum/UiLocaleContext';
 import { useReportPedagogicalExercise } from '../curriculum/ActivePedagogyContext';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Mic, Square, Volume2 } from 'lucide-react';
@@ -55,6 +56,7 @@ function VocalExercise({ item, difficulty, session }: {
   difficulty: PracticeDifficulty;
   session: ReturnType<typeof usePracticeSession>;
 }) {
+  const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
   const { activeResources } = useCurriculum();
   const { progress } = useProgress();
   const live = useAudioConfig().mode === 'gemini-live';
@@ -160,7 +162,7 @@ function VocalExercise({ item, difficulty, session }: {
   const nextLabel = session.index + 1 < session.total ? 'Suivant' : 'Terminer';
   return (
     <div className="mx-auto flex max-w-2xl flex-col items-center gap-3 p-2 text-center">
-      <p className="text-sm font-semibold">{session.index + 1} / {session.total} · {instructionFr}</p>
+      <p className="text-sm font-semibold">{session.index + 1} / {session.total} · {uiLegacy(instructionFr)}</p>
       <PracticeText item={item} />
       {audio ? (
         <button type="button" className={practiceButton} disabled={busy || !progress.soundEnabled} onClick={() => {
@@ -168,51 +170,50 @@ function VocalExercise({ item, difficulty, session }: {
           setAudioError(false);
           const fail = () => { if (request === audioRequest.current) setAudioError(true); };
           void playAudioFileUrl(audio, { onError: fail }).catch(fail);
-        }}><Volume2 className="mr-1 inline h-4 w-4" aria-hidden />Écouter le modèle</button>
-      ) : difficulty.audioEnabled && <p className="text-sm text-slate-600">Modèle audio indisponible.</p>}
-      {audioError && <p role="status">Impossible de lire cet audio.</p>}
+        }}><Volume2 className="mr-1 inline h-4 w-4" aria-hidden />{uiTranslate("screens.pronunciationStudio.text001")}</button>
+      ) : difficulty.audioEnabled && <p className="text-sm text-slate-600">{uiTranslate("screens.pronunciationStudio.text002")}</p>}
+      {audioError && <p role="status">{uiTranslate("screens.writingSlateGame.text002")}</p>}
 
       {live ? (
         <div className="space-y-2 text-sm">
-          {!consent && <p>En mode Live, l’enregistrement est envoyé à Gemini pour évaluation après autorisation parentale.</p>}
+          {!consent && <p>{uiTranslate("screens.pronunciationStudio.text003")}</p>}
           <button type="button" className={practiceButton} onClick={() => {
             cancel();
             storeVoiceConsent(!consent);
             setConsent(!consent);
-          }}>{consent ? 'Retirer l’autorisation Live' : 'Autoriser en tant que parent'}</button>
-          {!consent && <button type="button" className={practiceButton} onClick={() => setAudioMode('mp3')}>S’entraîner en mode Local</button>}
+          }}>{consent ? uiTranslate("screens.pronunciationStudio.text006") : uiTranslate("screens.pronunciationStudio.text007")}</button>
+          {!consent && <button type="button" className={practiceButton} onClick={() => setAudioMode('mp3')}>{uiTranslate("screens.pronunciationStudio.text004")}</button>}
         </div>
-      ) : <p className="text-sm text-slate-600">Mode Local · Entraînement sans évaluation en ligne.</p>}
+      ) : <p className="text-sm text-slate-600">{uiTranslate("screens.pronunciationStudio.text005")}</p>}
 
       <div className="flex flex-wrap justify-center gap-2">
         {phase === 'recording' ? (
           <button type="button" className={practiceButton} onClick={() => finish.current?.()}>
-            <Square className="mr-1 inline h-4 w-4" aria-hidden />Arrêter
-          </button>
+            <Square className="mr-1 inline h-4 w-4" aria-hidden />{uiTranslate("actions.stop")}</button>
         ) : (
           <button type="button" className={practiceButton} disabled={busy || (live && !consent)} onClick={() => void start()}>
-            <Mic className="mr-1 inline h-4 w-4" aria-hidden />{outcome ? 'Réessayer' : 'Enregistrer'}
+            <Mic className="mr-1 inline h-4 w-4" aria-hidden />{outcome ? uiTranslate("actions.retry") : uiTranslate("screens.pronunciationStudio.text008")}
           </button>
         )}
-        {busy && <button type="button" className={practiceButton} onClick={cancel}>Annuler</button>}
+        {busy && <button type="button" className={practiceButton} onClick={cancel}>{uiTranslate("actions.cancel")}</button>}
       </div>
       {busy && <p role="status">{
-        phase === 'opening' ? 'Ouverture du micro…' : phase === 'recording' ? 'Enregistrement en cours…' : 'Évaluation en cours…'
+        phase === 'opening' ? uiTranslate("screens.pronunciationStudio.text009") : phase === 'recording' ? uiTranslate("screens.pronunciationStudio.text010") : uiTranslate("screens.pronunciationStudio.text011")
       }</p>}
       {outcome && (outcome.status === 'correct' || outcome.status === 'incorrect' || outcome.status === 'uncertain' ? (
         <PedagogicalFeedback kind={outcome.status === 'correct' ? 'success' : outcome.status === 'incorrect' ? 'failure' : 'encouragement'}
           text={feedback(outcome)} />
       ) : <p role="status" className="text-sm text-slate-700">{feedback(outcome)}</p>)}
       {live && outcome?.status === 'technical' && outcome.reason !== 'microphone' && (
-        <button type="button" className={practiceButton} onClick={() => setAudioMode('mp3')}>S’entraîner en mode Local</button>
+        <button type="button" className={practiceButton} onClick={() => setAudioMode('mp3')}>{uiTranslate("screens.pronunciationStudio.text004")}</button>
       )}
       {(participated || outcome?.status === 'technical') && (
         <button type="button" className={practiceButton} disabled={busy} onClick={() => {
           if (participated) session.complete(measuredAttempts.current > 0, succeeded.current);
           session.next();
         }}>
-          {succeeded.current && <CheckCircle2 aria-label="Réussie" className="me-1 inline h-4 w-4 text-emerald-700" />}
-          {participated ? nextLabel : 'Passer'}
+          {succeeded.current && <CheckCircle2 aria-label={uiTranslate("screens.letterHuntGame.text015")} className="me-1 inline h-4 w-4 text-emerald-700" />}
+          {participated ? nextLabel : uiTranslate("screens.writingSlateGame.text004")}
         </button>
       )}
     </div>

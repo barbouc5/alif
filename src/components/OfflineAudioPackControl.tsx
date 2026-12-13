@@ -1,3 +1,4 @@
+import { useUiLocale } from '../curriculum/UiLocaleContext';
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Loader2, Sliders, Volume2 } from 'lucide-react';
 import {
@@ -6,7 +7,7 @@ import {
   AudioPlaybackError,
   getAudioPackStatus,
   speakArabicText,
-  speakFrenchAudio,
+  playAudioFileUrl,
 } from '../utils/soundEngine';
 import {
   getEffectiveAudioMode,
@@ -22,6 +23,8 @@ interface OfflineAudioPackControlProps {
 export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = ({
   variant = 'banner',
 }) => {
+  const { t: uiTranslate, audio, legacy } = useUiLocale();
+  const encouragementAudio = audio('enc_bravo_1');
   const audioConfig = useAudioConfig();
   const [status, setStatus] = useState<AudioPackStatus>({
     ready: false,
@@ -70,18 +73,14 @@ export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = (
     if (status.loading) {
       return (
         <span className="inline-flex items-center gap-1.5 text-[#64748B] font-medium whitespace-nowrap">
-          <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0284C7]" />
-          Vérification audio...
-        </span>
+          <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0284C7]" />{uiTranslate("screens.offlineAudioPackControl.text001")}</span>
       );
     }
 
     if (!status.ready) {
       return (
         <span className="inline-flex items-center gap-1.5 text-[#B91C1C] font-medium whitespace-nowrap">
-          <AlertTriangle className="w-3.5 h-3.5" />
-          Pack audio incomplet
-        </span>
+          <AlertTriangle className="w-3.5 h-3.5" />{uiTranslate("screens.offlineAudioPackControl.text002")}</span>
       );
     }
 
@@ -95,7 +94,7 @@ export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = (
 
   return (
     <section
-      aria-label="Configuration audio et pack hors ligne"
+      aria-label={uiTranslate("screens.offlineAudioPackControl.text008")}
       className="bg-white border border-[#E2E8F0] rounded-2xl p-4 flex flex-col gap-3"
     >
       <div className="flex items-start gap-3">
@@ -121,28 +120,26 @@ export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = (
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-sm font-bold text-[#0F172A]">
               {status.loading
-                ? 'Vérification des voix hors ligne...'
+                ? uiTranslate("screens.offlineAudioPackControl.text009")
                 : status.ready
-                ? 'Voix autonomes 100 % hors ligne'
-                : 'Pack audio hors ligne indisponible'}
+                ? uiTranslate("screens.offlineAudioPackControl.text010")
+                : uiTranslate("screens.offlineAudioPackControl.text011")}
             </h3>
             {status.ready && (
-              <span className="text-xs font-semibold text-[#059669] tabular-nums">
-                {totalCount} fichiers MP3{totalMb ? ` · ${totalMb} Mo` : ''}
+              <span className="text-xs font-semibold text-[#059669] tabular-nums">{uiTranslate("screens.offlineAudioPackControl.text003", { p0: totalCount })}{totalMb ? uiTranslate("screens.offlineAudioPackControl.text012", { p0: totalMb }) : ''}
               </span>
             )}
           </div>
 
-          <p className="text-xs text-[#475569] leading-relaxed">
-            Mode actif : <strong className="text-[#0F172A]">{activeModeLabel}</strong>.
+          <p className="text-xs text-[#475569] leading-relaxed">{uiTranslate("screens.offlineAudioPackControl.text004") + " "}<strong className="text-[#0F172A]">{activeModeLabel}</strong>.
             {audioConfig.mode === 'mp3'
-              ? ' Toutes les activités et consignes fonctionnent sans Internet.'
-              : ' Contenus pédagogiques dynamiques avec voix Kore sur Alif, Dessiner et les jeux de mots (repli MP3 automatique).'}
+              ? uiTranslate("screens.offlineAudioPackControl.text013")
+              : uiTranslate("screens.offlineAudioPackControl.text014")}
           </p>
 
           {playbackError && (
             <p role="alert" className="text-xs font-medium text-[#B91C1C]">
-              {playbackError}
+              {legacy(playbackError)}
             </p>
           )}
         </div>
@@ -160,19 +157,19 @@ export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = (
               className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#E0F2FE] hover:bg-[#BAE6FD] text-[#0369A1] text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
             >
               <Volume2 className="w-4 h-4 shrink-0" />
-              <span>Tester Arabe</span>
+              <span>{uiTranslate("screens.offlineAudioPackControl.text005")}</span>
             </button>
-            <button
+            {encouragementAudio ? <button
               type="button"
               onClick={() => {
                 setPlaybackError(null);
-                speakFrenchAudio('enc_bravo_1', { enabled: true });
+                void playAudioFileUrl(encouragementAudio);
               }}
               className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
             >
               <Volume2 className="w-4 h-4 text-[#0284C7] shrink-0" />
-              <span>Tester Français</span>
-            </button>
+              <span>{uiTranslate("screens.offlineAudioPackControl.text006")}</span>
+            </button> : <span className="text-xs text-slate-600">{uiTranslate('audio.enc_bravo_1')}</span>}
           </>
         )}
         <button
@@ -181,7 +178,7 @@ export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = (
           className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#92400E] text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
         >
           <Sliders className="w-4 h-4 shrink-0" />
-          <span>Configuration audio</span>
+          <span>{uiTranslate("screens.offlineAudioPackControl.text007")}</span>
         </button>
       </div>
 

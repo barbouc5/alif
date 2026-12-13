@@ -1,3 +1,4 @@
+import { useUiLocale } from '../curriculum/UiLocaleContext';
 import { useSupervisorSpeech } from './ui/SupervisorContext';
 import { useReportPedagogicalExercise } from '../curriculum/ActivePedagogyContext';
 import { createPedagogicalSessionId } from '../curriculum/progressionService';
@@ -66,6 +67,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
   onPlayChapter,
   onBack,
 }) => {
+  const { t: uiTranslate, legacy: uiLegacy, word } = useUiLocale();
   const { speakFrenchAudio } = useSupervisorSpeech();
   const [progressSessionId] = useState(createPedagogicalSessionId);
   const { progress, markLetterMastered, recordPedagogicalEvent } = useProgress();
@@ -411,15 +413,13 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
         : `L'instance « ${activityId} » est désactivée ou indisponible dans ce programme.`;
     return (
       <ActivityStage
-        title="Activité indisponible"
-        subtitle={errorMessage}
+        title={uiTranslate("screens.alphabetExplorer.text009")}
+        subtitle={uiLegacy(errorMessage)}
         onBack={onBack}
       >
         <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
-          <p className="text-base sm:text-lg font-bold text-[#0F172A]">
-            Cette activité de découverte n’est pas disponible actuellement.
-          </p>
-          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{errorMessage}</p>
+          <p className="text-base sm:text-lg font-bold text-[#0F172A]">{uiTranslate("screens.alphabetExplorer.text001")}</p>
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{uiLegacy(errorMessage)}</p>
         </div>
       </ActivityStage>
     );
@@ -444,20 +444,20 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
           <button
             type="button"
             onClick={() => stepChapter(-1)}
-            aria-label="Chapitre précédent"
+            aria-label={uiTranslate("screens.alphabetExplorer.text010")}
             className="min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-white border border-[#CBD5E1] hover:bg-[#F1F5F9] text-xs font-bold text-[#0F172A] inline-flex items-center justify-center gap-1 transition-colors"
           >
             <ChevronLeft className="w-4 h-4 shrink-0" />
-            <span className="hidden lg:inline">Précédent</span>
+            <span className="hidden lg:inline">{uiTranslate("actions.previous")}</span>
           </button>
 
           <button
             type="button"
             onClick={() => stepChapter(1)}
-            aria-label="Chapitre suivant"
+            aria-label={uiTranslate("screens.alphabetExplorer.text011")}
             className="min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-white border border-[#CBD5E1] hover:bg-[#F1F5F9] text-xs font-bold text-[#0F172A] inline-flex items-center justify-center gap-1 transition-colors"
           >
-            <span className="hidden lg:inline">Suivant</span>
+            <span className="hidden lg:inline">{uiTranslate("actions.next")}</span>
             <ChevronRight className="w-4 h-4 shrink-0" />
           </button>
 
@@ -472,19 +472,19 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
             className="min-h-[44px] px-3.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
           >
             <Volume2 className="w-4 h-4 shrink-0" />
-            <span>Écouter</span>
+            <span>{uiTranslate("actions.listen")}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setIsChaptersOpen(true)}
-            aria-label={`Ouvrir les ${letters.length} chapitres`}
+            aria-label={uiTranslate("screens.alphabetExplorer.text012", { p0: letters.length })}
             aria-haspopup="dialog"
             aria-expanded={isChaptersOpen}
             className="min-h-[44px] px-3 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
           >
             <LayoutGrid className="w-4 h-4 text-[#0284C7] shrink-0" />
-            <span className="hidden sm:inline">{letters.length} lettres</span>
+            <span className="hidden sm:inline">{uiTranslate("screens.alphabetExplorer.text002", { p0: letters.length })}</span>
             <span
               className={`${fontClass} text-base leading-none text-[#B45309]`}
               dir={readingDir}
@@ -518,9 +518,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
                   {selectedLetter.letter}
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0369A1]">
-                  <Volume2 className="w-3.5 h-3.5" />
-                  Écouter
-                </span>
+                  <Volume2 className="w-3.5 h-3.5" />{uiTranslate("actions.listen")}</span>
               </button>
 
               {/* Dynamic Associated Word Card with Letter Highlight & Refresh Button */}
@@ -531,13 +529,13 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
                   disabled={!entryHasAudio(activeWord)}
                   aria-label={
                     entryHasAudio(activeWord)
-                      ? `Écouter le mot ${activeWord.french}`
-                      : `Audio en attente pour ${activeWord.french}`
+                      ? uiTranslate("screens.alphabetExplorer.text013", { p0: word(activeWord.arabicWord, activeWord.french) })
+                      : uiTranslate("screens.alphabetExplorer.text014", { p0: word(activeWord.arabicWord, activeWord.french) })
                   }
                   title={
                     entryHasAudio(activeWord)
-                      ? `Écouter ${activeWord.french}`
-                      : 'Prononciation en attente de génération'
+                      ? uiTranslate("screens.alphabetExplorer.text015", { p0: word(activeWord.arabicWord, activeWord.french) })
+                      : uiTranslate("screens.alphabetExplorer.text016")
                   }
                   className="flex-1 w-full p-3 pt-4 flex flex-col items-center justify-center text-center rounded-2xl active:scale-[0.98] disabled:active:scale-100 disabled:cursor-default transition-transform"
                 >
@@ -569,7 +567,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
                     ) : (
                       <VolumeX className="w-3 h-3 text-[#94A3B8] shrink-0" aria-hidden="true" />
                     )}
-                    <span className="truncate">{activeWord.french}</span>
+                    <span className="truncate">{word(activeWord.arabicWord, activeWord.french)}</span>
                   </span>
                 </button>
 
@@ -578,11 +576,11 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
                   type="button"
                   onClick={() => void handleRefreshWord()}
                   disabled={!canRefreshWord || isRefreshingWord}
-                  aria-label="Afficher un autre mot avec cette lettre"
+                  aria-label={uiTranslate("screens.alphabetExplorer.text017")}
                   title={
                     canRefreshWord
-                      ? 'Autre mot'
-                      : 'Un seul mot disponible pour cette lettre'
+                      ? uiTranslate("screens.alphabetExplorer.text018")
+                      : uiTranslate("screens.alphabetExplorer.text019")
                   }
                   className="absolute top-1.5 right-1.5 w-9 h-9 rounded-xl bg-white/95 border border-[#CBD5E1] hover:border-[#0284C7] hover:text-[#0284C7] disabled:opacity-40 disabled:cursor-not-allowed text-[#475569] inline-flex items-center justify-center shadow-xs transition-colors active:scale-95"
                 >
@@ -604,7 +602,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
               }
               className="text-left text-xs sm:text-sm text-[#475569] leading-snug bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 transition-colors"
             >
-              <span>{selectedLetter.tipFr}</span>
+              <span>{uiLegacy(selectedLetter.tipFr)}</span>
               <Volume2 className="w-4 h-4 text-[#0284C7] shrink-0" aria-hidden="true" />
             </button>
           </div>
@@ -613,9 +611,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
           <div className="md:col-span-7 flex flex-col justify-between gap-2.5 sm:gap-3">
             {activeLanguage.capabilities.shortVowelDiacritics && (
               <div>
-                <p className="text-xs font-bold text-[#64748B] mb-1.5">
-                  Voyelles (touche pour écouter)
-                </p>
+                <p className="text-xs font-bold text-[#64748B] mb-1.5">{uiTranslate("screens.alphabetExplorer.text003")}</p>
                 <div className="grid grid-cols-3 gap-2">
                   {[
                     { label: 'a · Fatha', glyph: selectedLetter.vowels.fatha },
@@ -640,7 +636,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
                         {v.glyph}
                       </span>
                       <span className="block text-[11px] text-[#0369A1] font-semibold mt-0.5">
-                        {v.label}
+                        {uiLegacy(v.label)}
                       </span>
                     </button>
                   ))}
@@ -650,7 +646,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
 
             {activeLanguage.capabilities.contextualForms && (
               <div>
-                <p className="text-xs font-bold text-[#64748B] mb-1.5">Formes dans un mot</p>
+                <p className="text-xs font-bold text-[#64748B] mb-1.5">{uiTranslate("screens.alphabetExplorer.text004")}</p>
                 <div className="grid grid-cols-3 gap-2 text-center">
                   {[
                     { label: 'Début', glyph: selectedLetter.forms.initial },
@@ -668,7 +664,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
                         {f.glyph}
                       </span>
                       <span className="block text-[11px] text-[#64748B] font-semibold">
-                        {f.label}
+                        {uiLegacy(f.label)}
                       </span>
                     </div>
                   ))}
@@ -685,7 +681,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
                   className="min-h-[48px] px-3 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                 >
                   <Gamepad2 className="w-4 h-4 shrink-0" />
-                  <span>Jouer ({selectedLetter.chapter})</span>
+                  <span>{uiTranslate("screens.alphabetExplorer.text005", { p0: selectedLetter.chapter })}</span>
                 </button>
               )}
 
@@ -695,7 +691,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
                 className="min-h-[48px] px-3 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
               >
                 <PenTool className="w-4 h-4 text-[#0284C7] shrink-0" />
-                <span>Tracer</span>
+                <span>{uiTranslate("screens.alphabetExplorer.text006")}</span>
               </button>}
 
               <button
@@ -724,12 +720,12 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
                 {isMastered ? (
                   <>
                     <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0" />
-                    <span>Acquise</span>
+                    <span>{uiTranslate("screens.alphabetExplorer.text007")}</span>
                   </>
                 ) : (
                   <>
                     <Star className="w-4 h-4 text-[#D97706] shrink-0" />
-                    <span>Valider (+2 ★)</span>
+                    <span>{uiTranslate("screens.alphabetExplorer.text008")}</span>
                   </>
                 )}
               </button>
@@ -741,8 +737,8 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
       <SlidingPanel
         isOpen={isChaptersOpen}
         onClose={() => setIsChaptersOpen(false)}
-        title={`Les ${letters.length} chapitres`}
-        subtitle="De droite à gauche · Touche une lettre"
+        title={uiTranslate("screens.alphabetExplorer.text020", { p0: letters.length })}
+        subtitle={uiTranslate("screens.alphabetExplorer.text021")}
         placement="bottom-md-right"
         widthClass="md:w-[420px]"
       >

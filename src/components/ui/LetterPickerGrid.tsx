@@ -1,3 +1,4 @@
+import { useUiLocale } from '../../curriculum/UiLocaleContext';
 import React, { useMemo, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { ARABIC_LETTERS, ArabicLetter } from '../../data/arabicCurriculum';
@@ -20,6 +21,7 @@ export const LetterPickerGrid: React.FC<LetterPickerGridProps> = ({
   showFilterTabs = false,
   letters = ARABIC_LETTERS,
 }) => {
+  const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
   const { activeLanguage } = useCurriculum();
   const [filter, setFilter] = useState<LetterFilter>('all');
 
@@ -55,16 +57,14 @@ export const LetterPickerGrid: React.FC<LetterPickerGridProps> = ({
                   : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
-              {tab.label}
+              {uiLegacy(tab.label)}
             </button>
           ))}
         </div>
       )}
 
       {items.length === 0 ? (
-        <div className="py-8 text-center text-sm text-[#64748B]">
-          Aucune lettre dans cette catégorie.
-        </div>
+        <div className="py-8 text-center text-sm text-[#64748B]">{uiTranslate("screens.letterPickerGrid.text001")}</div>
       ) : (
         <div className="grid grid-cols-4 gap-2" dir={activeLanguage.readingDirection}>
           {items.map(({ letter, index }) => {
@@ -87,7 +87,7 @@ export const LetterPickerGrid: React.FC<LetterPickerGridProps> = ({
                   {letter.letter}
                 </span>
                 <span className="text-[11px] font-semibold truncate max-w-full" dir="ltr">
-                  {letter.nameFr}
+                  {uiLegacy(letter.nameFr)}
                 </span>
                 {isCompleted && (
                   <CheckCircle2

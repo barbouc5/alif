@@ -1,3 +1,4 @@
+import { useUiLocale } from './UiLocaleContext';
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { type AudioManifest } from '../utils/audioInventory';
 import {
@@ -173,6 +174,7 @@ export const CurriculumProvider: React.FC<CurriculumProviderProps> = ({
   applicationConfig = DEFAULT_APPLICATION_CONFIG,
   languageConfig = DEFAULT_ACTIVE_LANGUAGE,
 }) => {
+  const { t: uiTranslate } = useUiLocale();
   const effectiveLevelId = levelId ?? initialLevelId;
   const [audioResources, setAudioResources] = useState<{
     readonly refsKey: string;
@@ -322,18 +324,12 @@ export const CurriculumProvider: React.FC<CurriculumProviderProps> = ({
         className="min-h-screen bg-[#F7F9FC] text-[#0F172A] flex items-center justify-center p-6"
       >
         <div className="w-full max-w-md bg-white border border-[#E2E8F0] rounded-3xl shadow-sm p-6 text-center space-y-3">
-          <h1 className="font-display text-xl font-bold text-[#0F172A]">
-            Langue non prise en charge
-          </h1>
-          <p className="text-sm text-[#475569] leading-relaxed">
-            La configuration linguistique « {languageLabel} » (script :{' '}
-            {languageConfig.script || 'inconnu'}) n’est pas compatible avec cette version de{' '}
+          <h1 className="font-display text-xl font-bold text-[#0F172A]">{uiTranslate("screens.curriculumContext.text001")}</h1>
+          <p className="text-sm text-[#475569] leading-relaxed">{uiTranslate("screens.curriculumContext.text002", { p0: languageLabel })}{' '}
+            {languageConfig.script || uiTranslate("screens.curriculumContext.text005")}{uiTranslate("screens.curriculumContext.text003")}{' '}
             {applicationConfig.name}.
           </p>
-          <p className="text-xs text-[#64748B]">
-            Les activités pédagogiques sont désactivées pour éviter tout affichage incohérent.
-            Votre progression et vos données enregistrées restent intactes.
-          </p>
+          <p className="text-xs text-[#64748B]">{uiTranslate("screens.curriculumContext.text004")}</p>
         </div>
       </div>
     );

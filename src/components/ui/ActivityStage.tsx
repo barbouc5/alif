@@ -1,3 +1,4 @@
+import { useUiLocale } from '../../curriculum/UiLocaleContext';
 import React, { useContext } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { PedagogicalSubnav, PedagogicalSubnavContext } from './PedagogicalSubnav';
@@ -27,6 +28,7 @@ export const ActivityStage: React.FC<ActivityStageProps> = ({
   children,
   maxWidthClass = 'max-w-6xl',
 }) => {
+  const { legacy: uiLegacy } = useUiLocale();
   const subnav = useContext(PedagogicalSubnavContext);
   const actionButtons = actions && (
     <div className={subnav
@@ -54,11 +56,11 @@ export const ActivityStage: React.FC<ActivityStageProps> = ({
             )}
             <div className="min-w-0">
               <h1 className="text-base sm:text-lg lg:text-xl font-bold text-[#0F172A] break-words leading-tight">
-                {title}
+                {uiLegacy(title)}
               </h1>
               {subtitle && (
                 <p className="text-[11px] sm:text-xs font-medium text-[#64748B] truncate leading-tight">
-                  {subtitle}
+                  {uiLegacy(subtitle)}
                 </p>
               )}
             </div>

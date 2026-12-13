@@ -443,15 +443,16 @@ function startAssetPlayback(
  * Plays a specific relative MP3 asset path (e.g. "audio/ar/word-bayt.mp3")
  * using the exact shared low-latency WebView audio element.
  */
-export function playAudioFileUrl(relativePath: string, options: AudioPlayOptions & { signal?: AbortSignal } = {}): Promise<void> {
-  if (options.signal?.aborted) return Promise.resolve();
+export function playAudioFileUrl(relativePath: string, options: AudioPlayOptions & { signal?: AbortSignal } = {},
+  supervisor = false): Promise<void> {
+  if (options.signal?.aborted || (supervisor && lessonPlaybackToken !== null)) return Promise.resolve();
   if (options.enabled === false) {
     options.onEnd?.();
     return Promise.resolve();
   }
   stopSpeech();
   const token = activePlaybackToken;
-  lessonPlaybackToken = token;
+  if (!supervisor) lessonPlaybackToken = token;
   return startAssetPlayback(relativePath, relativePath, options, token, options.signal);
 }
 

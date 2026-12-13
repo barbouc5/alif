@@ -1,3 +1,4 @@
+import { useUiLocale } from '../../curriculum/UiLocaleContext';
 import { useId, useRef, useState, type ComponentType } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import { createPortal } from 'react-dom';
@@ -15,6 +16,7 @@ export function ActivityModeSelector<Id extends string>({ modes, activeId, onSel
   activeId: Id;
   onSelect: (id: Id) => void;
 }) {
+  const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
   const opener = useRef<HTMLButtonElement>(null);
   const id = useId();
   const [isOpen, setIsOpen] = useState(false);
@@ -26,7 +28,7 @@ export function ActivityModeSelector<Id extends string>({ modes, activeId, onSel
       <button
         ref={opener}
         type="button"
-        aria-label={`Changer de mode. Mode actuel : ${active.label}`}
+        aria-label={uiTranslate("screens.activityModeSelector.text001", { p0: active.label })}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-controls={isOpen ? id : undefined}
@@ -34,13 +36,13 @@ export function ActivityModeSelector<Id extends string>({ modes, activeId, onSel
         className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 text-sm font-bold text-sky-800"
       >
         <Icon className="h-4 w-4 shrink-0" />
-        <span>{active.shortLabel ?? active.label}</span>
+        <span>{uiLegacy(active.shortLabel ?? active.label)}</span>
         <ChevronDown className="h-4 w-4 shrink-0" aria-hidden />
       </button>
       {isOpen && createPortal(
         <SlidingPanel
           id={id}
-          title="Choisir un mode"
+          title={uiTranslate("screens.activityModeSelector.text002")}
           isOpen
           onClose={() => setIsOpen(false)}
           returnFocus={() => opener.current}
@@ -60,7 +62,7 @@ export function ActivityModeSelector<Id extends string>({ modes, activeId, onSel
                 }`}
               >
                 <ModeIcon className="h-5 w-5 shrink-0" />
-                <span className="flex-1">{label}</span>
+                <span className="flex-1">{uiLegacy(label)}</span>
                 {id === activeId && <Check className="h-4 w-4 shrink-0" aria-hidden />}
               </button>
             ))}

@@ -1,3 +1,4 @@
+import { useUiLocale } from '../../curriculum/UiLocaleContext';
 import { useModalFocus } from './useModalFocus';
 import React, { useRef } from 'react';
 import { X } from 'lucide-react';
@@ -29,6 +30,7 @@ export const SlidingPanel: React.FC<SlidingPanelProps> = ({
   headerExtra,
   children,
 }) => {
+  const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
   const panelRef = useModalFocus<HTMLElement>(isOpen, onClose, returnFocus);
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -108,7 +110,7 @@ export const SlidingPanel: React.FC<SlidingPanelProps> = ({
         tabIndex={-1}
         role="dialog"
         aria-modal={isOpen}
-        aria-label={title}
+        aria-label={uiLegacy(title)}
         aria-hidden={!isOpen}
         inert={!isOpen}
         className={`fixed z-50 bg-white border-[#CBD5E1] shadow-2xl flex flex-col transition-transform duration-200 ease-out ${positionClasses} ${transformClasses}`}
@@ -127,9 +129,9 @@ export const SlidingPanel: React.FC<SlidingPanelProps> = ({
 
           <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-[#E2E8F0]">
             <div className="min-w-0">
-              <h2 className="text-base font-bold text-[#0F172A] truncate">{title}</h2>
+              <h2 className="text-base font-bold text-[#0F172A] truncate">{uiLegacy(title)}</h2>
               {subtitle && (
-                <p className="text-xs text-[#64748B] truncate">{subtitle}</p>
+                <p className="text-xs text-[#64748B] truncate">{uiLegacy(subtitle)}</p>
               )}
             </div>
 
@@ -138,11 +140,11 @@ export const SlidingPanel: React.FC<SlidingPanelProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label={`Fermer ${title}`}
+                aria-label={uiTranslate("screens.slidingPanel.text001", { p0: title })}
                 className="min-w-[44px] min-h-[44px] px-3 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.98]"
               >
                 <X className="w-4 h-4 shrink-0" />
-                <span>Fermer</span>
+                <span>{uiTranslate("actions.close")}</span>
               </button>
             </div>
           </div>

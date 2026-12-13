@@ -1,3 +1,4 @@
+import { useUiLocale } from '../curriculum/UiLocaleContext';
 import { PedagogicalFeedback, useSupervisorSpeech } from './ui/SupervisorContext';
 import { useReportPedagogicalExercise } from '../curriculum/ActivePedagogyContext';
 import { createPedagogicalSessionId } from '../curriculum/progressionService';
@@ -80,6 +81,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
   initialDifficultyId,
   onBack,
 }) => {
+  const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
   const { speakFrenchBravo } = useSupervisorSpeech();
   const {
     activeCurriculum,
@@ -702,15 +704,13 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
         : `L'instance « ${activityId} » est désactivée ou indisponible dans ce programme.`;
     return (
       <ActivityStage
-        title="Activité indisponible"
-        subtitle={errorMessage}
+        title={uiTranslate("screens.alphabetExplorer.text009")}
+        subtitle={uiLegacy(errorMessage)}
         onBack={onBack}
       >
         <div className="flex-1 min-h-0 bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
-          <p className="text-base sm:text-lg font-bold text-[#0F172A]">
-            Ce jeu d’association n’est pas disponible actuellement.
-          </p>
-          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{errorMessage}</p>
+          <p className="text-base sm:text-lg font-bold text-[#0F172A]">{uiTranslate("screens.treasureChestView.text001")}</p>
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-md">{uiLegacy(errorMessage)}</p>
         </div>
       </ActivityStage>
     );
@@ -723,7 +723,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
 
   return (
     <ActivityStage
-      title={config.labelFr}
+      title={uiLegacy(config.labelFr)}
       subtitle={stageSubtitle}
       onBack={onBack}
       actions={
@@ -731,7 +731,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
           {/* Difficulty segmented buttons */}
           <div
             role="group"
-            aria-label="Niveau de difficulté"
+            aria-label={uiTranslate("screens.wordBuilderGame.text020")}
             className="inline-flex items-center p-0.5 rounded-xl bg-[#EEF2F6] border border-[#E2E8F0]"
           >
             {config.difficulties.map((cfg) => {
@@ -748,7 +748,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
                       : 'text-[#475569] hover:text-[#0F172A]'
                   }`}
                 >
-                  <span className="hidden sm:inline">{cfg.shortLabel}</span>
+                  <span className="hidden sm:inline">{uiLegacy(cfg.shortLabel)}</span>
                   <span className="sm:hidden">{cfg.pairsCount}</span>
                 </button>
               );
@@ -762,17 +762,17 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
               void startNewRound(activeDifficulty.id, mergedManifest);
             }}
             disabled={isPreparingRound}
-            aria-label="Nouvelle partie"
+            aria-label={uiTranslate("screens.treasureChestView.text006")}
             className="min-w-[44px] min-h-[44px] px-2.5 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-[0.97]"
           >
             <RotateCcw className={`w-4 h-4 shrink-0 ${isPreparingRound ? 'animate-spin' : ''}`} />
-            <span className="hidden lg:inline">Rejouer</span>
+            <span className="hidden lg:inline">{uiTranslate("actions.playAgain")}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setIsHelpOpen(true)}
-            aria-label="Règles du jeu"
+            aria-label={uiTranslate("screens.treasureChestView.text019")}
             className="min-w-[44px] min-h-[44px] rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[#475569] flex items-center justify-center"
           >
             <HelpCircle className="w-4 h-4" />
@@ -785,29 +785,25 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
         <div className="flex items-center gap-2.5 min-w-0">
           <SafeImage
             src="/src/assets/images/reward_treasure_chest_1796453063653.jpg"
-            alt="Coffre aux Trésors"
+            alt={uiTranslate("screens.treasureChestView.text020")}
             className="w-8 h-8 rounded-lg object-cover shrink-0 bg-[#FFFBEB]"
-            fallbackLabel="Trésors"
+            fallbackLabel={uiTranslate("screens.treasureChestView.text021")}
           />
           <div className="flex items-center gap-2.5 text-xs sm:text-sm font-bold tabular-nums">
             <span className="inline-flex items-center gap-1 text-[#D97706]">
-              <Star className="w-4 h-4 fill-[#F59E0B] text-[#D97706] shrink-0" />
-              {round.score} étoiles
-            </span>
+              <Star className="w-4 h-4 fill-[#F59E0B] text-[#D97706] shrink-0" />{uiTranslate("screens.homeView.text001", { p0: round.score })}</span>
             <span className="text-[#CBD5E1]" aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1 text-[#0369A1]">
-              <Gem className="w-4 h-4 text-[#0284C7] shrink-0" />
-              {round.solvedCount} / {round.totalCount} ouverts
-            </span>
+              <Gem className="w-4 h-4 text-[#0284C7] shrink-0" />{uiTranslate("screens.treasureChestView.text002", { p0: round.solvedCount, p1: round.totalCount })}</span>
           </div>
         </div>
 
         <p className="text-[11px] sm:text-xs font-medium text-[#64748B] truncate">
           {isPreparingRound
-            ? 'Préparation des nouveaux trésors…'
+            ? uiTranslate("screens.treasureChestView.text022")
             : selectedWordId
-            ? 'Touche maintenant l’illustration correspondante !'
-            : 'Glisse un mot arabe (ou touche-le) vers son image'}
+            ? uiTranslate("screens.treasureChestView.text023")
+            : uiTranslate("screens.treasureChestView.text024")}
         </p>
       </div>
 
@@ -815,28 +811,26 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
       {isPreparingRound ? (
         <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-3 bg-white border border-[#E2E8F0] rounded-3xl p-6 text-center">
           <Loader2 className="w-8 h-8 text-[#D97706] animate-spin" />
-          <p className="text-sm font-bold text-[#0F172A]">Préparation des trésors…</p>
+          <p className="text-sm font-bold text-[#0F172A]">{uiTranslate("screens.treasureChestView.text003")}</p>
         </div>
       ) : round.completed ? (
         <div className="flex-1 min-h-0 overflow-y-auto flex items-center justify-center">
           <div className="w-full max-w-xl bg-white border border-[#FDE68A] rounded-3xl p-5 sm:p-7 text-center space-y-4 animate-treasure-pop">
             <SafeImage
               src="/src/assets/images/reward_treasure_chest_1796453063653.jpg"
-              alt="Coffre ouvert"
+              alt={uiTranslate("screens.treasureChestView.text025")}
               className="w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-2xl object-cover bg-[#FFFBEB] border border-[#FDE68A]"
-              fallbackLabel="Bravo"
+              fallbackLabel={uiTranslate("screens.treasureChestView.text026")}
             />
             <div className="space-y-1">
               <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#059669]">
                 <Sparkles className="w-4 h-4 shrink-0" />
-                <span>Tous les trésors sont ouverts !</span>
+                <span>{uiTranslate("screens.treasureChestView.text004")}</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A]">
                 <PedagogicalFeedback kind="success" text={`Bravo ! +${round.score} étoiles`} />
               </h2>
-              <p className="text-xs sm:text-sm text-[#475569]">
-                Tu as associé les {round.totalCount} mots arabes avec leurs illustrations.
-              </p>
+              <p className="text-xs sm:text-sm text-[#475569]">{uiTranslate("screens.treasureChestView.text005", { p0: round.totalCount })}</p>
             </div>
 
             {/* Mini recap of opened treasures */}
@@ -876,7 +870,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
                 className="min-h-[50px] px-6 py-2.5 rounded-2xl bg-[#D97706] hover:bg-[#B45309] text-white text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] whitespace-nowrap"
               >
                 <RotateCcw className="w-4 h-4 shrink-0" />
-                <span>Nouvelle partie</span>
+                <span>{uiTranslate("screens.treasureChestView.text006")}</span>
               </button>
             </div>
           </div>
@@ -885,16 +879,13 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
         <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 gap-2.5 sm:gap-3.5 overflow-hidden">
           {/* Bloc 1 — Les trésors à découvrir */}
           <section
-            aria-label="Les trésors à découvrir"
+            aria-label={uiTranslate("screens.treasureChestView.text027")}
             className="md:col-span-8 min-h-0 flex flex-col bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-2.5 sm:p-3.5 overflow-y-auto"
           >
             <div className="shrink-0 flex items-center justify-between gap-2 mb-2 px-0.5">
-              <h2 className="text-xs sm:text-sm font-extrabold text-[#0F172A]">
-                1. Les trésors à découvrir
-              </h2>
+              <h2 className="text-xs sm:text-sm font-extrabold text-[#0F172A]">{uiTranslate("screens.treasureChestView.text007")}</h2>
               <span className="text-[11px] text-[#64748B] tabular-nums">
-                {round.totalCount - round.solvedCount} restant
-                {round.totalCount - round.solvedCount > 1 ? 's' : ''}
+                {round.totalCount - round.solvedCount}{" " + uiTranslate("screens.treasureChestView.text008")}{round.totalCount - round.solvedCount > 1 ? uiTranslate("screens.treasureChestView.text028") : ''}
               </span>
             </div>
 
@@ -916,8 +907,8 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
                     tabIndex={0}
                     aria-label={
                       slot.solved
-                        ? `Trésor ouvert : ${slot.entry.arabicWord}, ${slot.rewardStars} étoiles`
-                        : 'Trésor fermé à associer'
+                        ? uiTranslate("screens.treasureChestView.text029", { p0: slot.entry.arabicWord, p1: slot.rewardStars })
+                        : uiTranslate("screens.treasureChestView.text030")
                     }
                     onClick={() => handleTreasureCardTap(slot)}
                     onKeyDown={(e) => {
@@ -990,10 +981,10 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
                         }`}
                       >
                         {isHovered
-                          ? 'Relâche ici'
+                          ? uiTranslate("screens.treasureChestView.text031")
                           : isTapCandidate
-                          ? 'Touche ici'
-                          : 'Mot arabe ?'}
+                          ? uiTranslate("screens.treasureChestView.text032")
+                          : uiTranslate("screens.treasureChestView.text033")}
                       </div>
                     )}
                   </div>
@@ -1004,15 +995,12 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
 
           {/* Bloc 2 — Les mots arabes */}
           <section
-            aria-label="Les mots arabes à placer"
+            aria-label={uiTranslate("screens.treasureChestView.text034")}
             className="md:col-span-4 min-h-0 flex flex-col bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-2.5 sm:p-3.5 overflow-y-auto"
           >
             <div className="shrink-0 flex items-center justify-between gap-2 mb-2 px-0.5">
-              <h2 className="text-xs sm:text-sm font-extrabold text-[#0F172A]">
-                2. Les mots arabes
-              </h2>
-              <span className="text-[11px] text-[#64748B] tabular-nums">
-                {remainingWordSlots.length} mot{remainingWordSlots.length > 1 ? 's' : ''}
+              <h2 className="text-xs sm:text-sm font-extrabold text-[#0F172A]">{uiTranslate("screens.treasureChestView.text009")}</h2>
+              <span className="text-[11px] text-[#64748B] tabular-nums">{uiTranslate("screens.treasureChestView.text010", { p0: remainingWordSlots.length })}{remainingWordSlots.length > 1 ? uiTranslate("screens.treasureChestView.text028") : ''}
               </span>
             </div>
 
@@ -1028,7 +1016,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
                     role="button"
                     tabIndex={0}
                     aria-pressed={isSelected}
-                    aria-label={`Mot arabe ${slot.entry.arabicWord}. Glisser vers son illustration ou toucher pour sélectionner.`}
+                    aria-label={uiTranslate("screens.treasureChestView.text035", { p0: slot.entry.arabicWord })}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
@@ -1054,7 +1042,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
                         e.stopPropagation();
                         speakSlotWord(slot);
                       }}
-                      aria-label={`Écouter ${slot.entry.arabicWord}`}
+                      aria-label={uiTranslate("screens.alphabetExplorer.text015", { p0: slot.entry.arabicWord })}
                       className="min-w-[44px] min-h-[44px] rounded-xl bg-white border border-[#E2E8F0] hover:border-[#0284C7] text-[#0284C7] flex items-center justify-center shrink-0 active:scale-[0.95]"
                     >
                       <Volume2 className="w-5 h-5" />
@@ -1102,35 +1090,26 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
       <SlidingPanel
         isOpen={isHelpOpen}
         onClose={() => setIsHelpOpen(false)}
-        title={`Comment jouer au ${config.labelFr} ?`}
+        title={uiTranslate("screens.treasureChestView.text036", { p0: config.labelFr })}
       >
         <div className="space-y-3 text-sm text-[#334155]">
-          <p>
-            Chaque illustration cache une récompense mystère de{' '}
-            <strong>
-              {config.rewardStarsMin} à {config.rewardStarsMax} étoiles
-            </strong>{' '}
+          <p>{uiTranslate("screens.treasureChestView.text011")}{' '}
+            <strong>{uiTranslate("screens.treasureChestView.text012", { p0: config.rewardStarsMin, p1: config.rewardStarsMax })}</strong>{' '}
             !
           </p>
           <ul className="list-disc pl-5 space-y-1.5">
+            <li>{uiTranslate("screens.treasureChestView.text013")}</li>
             <li>
-              Touche le haut-parleur à côté d’un mot arabe pour écouter sa prononciation.
+              <strong>{uiTranslate("screens.treasureChestView.text015")}</strong>{" " + uiTranslate("screens.treasureChestView.text014")}{' '}
+              <strong>{uiTranslate("screens.treasureChestView.text016")}</strong>).
             </li>
-            <li>
-              <strong>Glisse le mot arabe</strong> sur l’illustration correspondante (ou{' '}
-              <strong>touche le mot puis l’illustration</strong>).
-            </li>
-            <li>
-              Si l’association est bonne, le trésor s’ouvre et tu gagnes ses étoiles ! En cas
-              d’erreur, aucune étoile n’est retirée : tu peux réessayer librement.
-            </li>
-            <li>
-              Choisis ton niveau en haut :{' '}
+            <li>{uiTranslate("screens.treasureChestView.text017")}</li>
+            <li>{uiTranslate("screens.treasureChestView.text018")}{' '}
               {config.difficulties.map((d, idx) => (
                 <React.Fragment key={d.id}>
-                  {idx > 0 && (idx === config.difficulties.length - 1 ? ' ou ' : ', ')}
+                  {idx > 0 && (idx === config.difficulties.length - 1 ? uiTranslate("screens.treasureChestView.text037") : ', ')}
                   <strong>
-                    {d.shortLabel} ({d.pairsCount})
+                    {uiLegacy(d.shortLabel)} ({d.pairsCount})
                   </strong>
                 </React.Fragment>
               ))}

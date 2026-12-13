@@ -1,3 +1,4 @@
+import { useUiLocale } from '../../curriculum/UiLocaleContext';
 import React from 'react';
 
 export type CountingThemeId = 'apple' | 'chick' | 'star' | 'fish' | 'butterfly' | 'flower';
@@ -242,6 +243,7 @@ export const NumberQuantityVisual: React.FC<NumberQuantityVisualProps> = ({
   compact = false,
   showCountHints = true,
 }) => {
+  const { t: uiTranslate } = useUiLocale();
   const safeQuantity = Math.max(0, Math.min(100, Math.floor(quantity)));
   const themeDef = getCountingTheme(theme);
 
@@ -272,13 +274,11 @@ export const NumberQuantityVisual: React.FC<NumberQuantityVisualProps> = ({
         className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] ${
           compact ? 'px-4 py-2.5' : 'px-5 py-4'
         }`}
-        aria-label="Panier vide, quantité zéro"
+        aria-label={uiTranslate("screens.numberQuantityVisual.text003")}
       >
         <EmptyBasketSvg className={compact ? 'w-14 h-12' : 'w-20 h-18 sm:w-24 sm:h-20'} />
         {showCountHints && (
-          <span className="text-xs sm:text-sm font-bold text-[#64748B]">
-            Panier vide · aucun objet
-          </span>
+          <span className="text-xs sm:text-sm font-bold text-[#64748B]">{uiTranslate("screens.numberQuantityVisual.text001")}</span>
         )}
       </div>
     );
@@ -294,7 +294,7 @@ export const NumberQuantityVisual: React.FC<NumberQuantityVisualProps> = ({
         className={`flex flex-col items-center justify-center gap-2 sm:gap-2.5 rounded-2xl border ${themeDef.accentBorder} ${themeDef.accentBg} ${
           compact ? 'px-3.5 py-2.5' : 'px-4 py-3.5 sm:px-6 sm:py-4'
         }`}
-        aria-label={showCountHints ? `${safeQuantity} ${themeDef.labelPluralFr}` : 'Collection à compter'}
+        aria-label={showCountHints ? `${safeQuantity} ${themeDef.labelPluralFr}` : uiTranslate("screens.numberQuantityVisual.text004")}
       >
         {renderRowOfFive(firstRow, 'row1')}
         {secondRow > 0 && renderRowOfFive(secondRow, 'row2')}
@@ -311,7 +311,7 @@ export const NumberQuantityVisual: React.FC<NumberQuantityVisualProps> = ({
     return (
       <div
         className="flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-4 w-full"
-        aria-label={showCountHints ? `${safeQuantity} ${themeDef.labelPluralFr}` : 'Collection à compter'}
+        aria-label={showCountHints ? `${safeQuantity} ${themeDef.labelPluralFr}` : uiTranslate("screens.numberQuantityVisual.text004")}
       >
         {/* Group of 10 (2 rows of 5) */}
         <div
@@ -323,9 +323,7 @@ export const NumberQuantityVisual: React.FC<NumberQuantityVisualProps> = ({
             <span
               dir="ltr"
               className={`text-[11px] font-extrabold tracking-tight ${themeDef.tenGroupLabelColor} tabular-nums`}
-            >
-              1 dizaine (10)
-            </span>
+            >{uiTranslate("screens.numberQuantityVisual.text002")}</span>
           )}
           {renderRowOfFive(5, 'ten_r1')}
           {renderRowOfFive(5, 'ten_r2')}
@@ -343,8 +341,8 @@ export const NumberQuantityVisual: React.FC<NumberQuantityVisualProps> = ({
               className="text-[11px] font-bold text-[#475569] tabular-nums"
             >
               {remaining === 10
-                ? '+ 1 dizaine (10)'
-                : `+ ${remaining} ${remaining > 1 ? 'unités' : 'unité'}`}
+                ? uiTranslate("screens.numberQuantityVisual.text005")
+                : `+ ${remaining} ${remaining > 1 ? uiTranslate("screens.numberQuantityVisual.text006") : uiTranslate("screens.numberQuantityVisual.text007")}`}
             </span>
           )}
           {renderRowOfFive(remRow1, 'unit_r1')}
@@ -361,7 +359,7 @@ export const NumberQuantityVisual: React.FC<NumberQuantityVisualProps> = ({
   return (
     <div
       className="flex flex-col items-center justify-center gap-3 w-full"
-      aria-label={showCountHints ? `${safeQuantity} ${themeDef.labelPluralFr}` : 'Collection à compter'}
+      aria-label={showCountHints ? `${safeQuantity} ${themeDef.labelPluralFr}` : uiTranslate("screens.numberQuantityVisual.text004")}
     >
       <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
         {Array.from({ length: tensCount }).map((_, tIdx) => (
@@ -395,7 +393,7 @@ export const NumberQuantityVisual: React.FC<NumberQuantityVisualProps> = ({
               dir="ltr"
               className="text-[10px] sm:text-[11px] font-bold text-[#475569] tabular-nums"
             >
-              + {unitsCount} {unitsCount > 1 ? 'unités' : 'unité'}
+              + {unitsCount} {unitsCount > 1 ? uiTranslate("screens.numberQuantityVisual.text006") : uiTranslate("screens.numberQuantityVisual.text007")}
             </span>
           )}
           {renderRowOfFive(Math.min(5, unitsCount), 'units_r1')}
