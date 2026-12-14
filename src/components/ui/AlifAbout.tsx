@@ -59,16 +59,20 @@ export function AlifAbout() {
                   </h4>
                   {language === 'ar' && <p>{t('about.arabicAudioProcessing')}</p>}
                   <ul className="space-y-2">
-                    {sources.map(({ title, credit, source, license }) => (
-                      <li key={source}>
-                        <a href={source} target="_blank" rel="noreferrer" className={linkClass}>{title}</a>
-                        <p>{credit}</p>
-                        {license === 'Public domain' ? (
+                    {sources.map((source) => (
+                      <li key={source.source}>
+                        <a href={source.source} target="_blank" rel="noreferrer" className={linkClass}>{source.title}</a>
+                        <p>{source.credit}</p>
+                        {'terms' in source ? (
+                          <a href={source.terms} target="_blank" rel="noreferrer" className={linkClass}>
+                            {t('about.audioTerms')}
+                          </a>
+                        ) : source.license === 'Public domain' ? (
                           <p>{t('about.publicDomain')}</p>
                         ) : (
-                          <a href={license} target="_blank" rel="noreferrer" className={linkClass}>
-                            {license === 'https://creativecommons.org/licenses/by/4.0/' ? t('about.ccBy') :
-                              license === 'https://creativecommons.org/publicdomain/zero/1.0/' ? 'CC0 1.0' : license}
+                          <a href={source.license} target="_blank" rel="noreferrer" className={linkClass}>
+                            {source.license === 'https://creativecommons.org/licenses/by/4.0/' ? t('about.ccBy') :
+                              source.license === 'https://creativecommons.org/publicdomain/zero/1.0/' ? 'CC0 1.0' : source.license}
                           </a>
                         )}
                       </li>

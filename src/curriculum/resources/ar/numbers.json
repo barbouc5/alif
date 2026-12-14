@@ -29,7 +29,8 @@
       "display": "0",
       "arabicName": "صِفْر",
       "slug": "sifr",
-      "audioFile": "audio/ar/numbers/ar_number_00_sifr.mp3"
+      "audioFile": "audio/ar/production/tts_33f2a60a942fe2edebef2feeda9b08fbd0405b0a93d7c7c7a017273168d26ef7.mp3",
+      "audioVoice": "Kore"
     },
     {
       "id": "num_01",
@@ -37,7 +38,8 @@
       "display": "1",
       "arabicName": "وَاحِد",
       "slug": "wahid",
-      "audioFile": "audio/ar/numbers/ar_number_01_wahid.mp3"
+      "audioFile": "audio/ar/production/tts_59bbb69aac0cec40143485f81ddbcc084f817c175ef7aafbe07e74fa28ca53a0.mp3",
+      "audioVoice": "Kore"
     },
     {
       "id": "num_02",
@@ -45,7 +47,8 @@
       "display": "2",
       "arabicName": "اِثْنَان",
       "slug": "ithnan",
-      "audioFile": "audio/ar/numbers/ar_number_02_ithnan.mp3"
+      "audioFile": "audio/ar/production/tts_1380f80dde3ea57a281efa45446cd888d79c2ce8345349260605edfd8b2b71ff.mp3",
+      "audioVoice": "Kore"
     },
     {
       "id": "num_03",
@@ -53,7 +56,8 @@
       "display": "3",
       "arabicName": "ثَلَاثَة",
       "slug": "thalatha",
-      "audioFile": "audio/ar/numbers/ar_number_03_thalatha.mp3"
+      "audioFile": "audio/ar/production/tts_199adb68f5d83c04249573e2508f582dcf85b4191c306831bede582f64b776e2.mp3",
+      "audioVoice": "Kore"
     },
     {
       "id": "num_04",
@@ -61,7 +65,8 @@
       "display": "4",
       "arabicName": "أَرْبَعَة",
       "slug": "arbaa",
-      "audioFile": "audio/ar/numbers/ar_number_04_arbaa.mp3"
+      "audioFile": "audio/ar/production/tts_eb2027994550f23e94131b7031f4043a95e811234c03d1eae787161c86356f7b.mp3",
+      "audioVoice": "Kore"
     },
     {
       "id": "num_05",
@@ -69,7 +74,8 @@
       "display": "5",
       "arabicName": "خَمْسَة",
       "slug": "khamsa",
-      "audioFile": "audio/ar/numbers/ar_number_05_khamsa.mp3"
+      "audioFile": "audio/ar/production/tts_7edb218d40e487af1c4c92b2f43c9b0e64de7a00111b77866c643530659e16ae.mp3",
+      "audioVoice": "Kore"
     },
     {
       "id": "num_06",
@@ -77,7 +83,8 @@
       "display": "6",
       "arabicName": "سِتَّة",
       "slug": "sitta",
-      "audioFile": "audio/ar/numbers/ar_number_06_sitta.mp3"
+      "audioFile": "audio/ar/production/tts_3f610b7482258416b9ed31fe83d1d76aae21acc6bfb97911266aea8d06e92634.mp3",
+      "audioVoice": "Kore"
     },
     {
       "id": "num_07",
@@ -85,7 +92,8 @@
       "display": "7",
       "arabicName": "سَبْعَة",
       "slug": "saba",
-      "audioFile": "audio/ar/numbers/ar_number_07_saba.mp3"
+      "audioFile": "audio/ar/production/tts_c9418dbcc948df0b013d2dc50f4b8dd1329685a58ff929bd13d39563f2dc2adc.mp3",
+      "audioVoice": "Kore"
     },
     {
       "id": "num_08",
@@ -93,7 +101,8 @@
       "display": "8",
       "arabicName": "ثَمَانِيَة",
       "slug": "thamaniya",
-      "audioFile": "audio/ar/numbers/ar_number_08_thamaniya.mp3"
+      "audioFile": "audio/ar/production/tts_d9da58e02eabc774fcd5c77b99cf84a5192304c9eba860306d2023fab3a572ec.mp3",
+      "audioVoice": "Kore"
     },
     {
       "id": "num_09",
@@ -101,7 +110,8 @@
       "display": "9",
       "arabicName": "تِسْعَة",
       "slug": "tisa",
-      "audioFile": "audio/ar/numbers/ar_number_09_tisa.mp3"
+      "audioFile": "audio/ar/production/tts_0b2e6017514e76010975cb8f299cfc588f43d986a643e5d47f163cb7915359ad.mp3",
+      "audioVoice": "Kore"
     },
     {
       "id": "num_10",
@@ -109,7 +119,8 @@
       "display": "10",
       "arabicName": "عَشَرَة",
       "slug": "ashara",
-      "audioFile": "audio/ar/numbers/ar_number_10_ashara.mp3"
+      "audioFile": "audio/ar/production/tts_4bee75d5c621d33d28ded6651734685e928b61cc202ebc80d9465683b7919c1c.mp3",
+      "audioVoice": "Kore"
     },
     {
       "id": "num_11",
@@ -117,7 +128,8 @@
       "display": "11",
       "arabicName": "أَحَدَ عَشَرَ",
       "slug": "ahada_ashar",
-      "audioFile": "audio/ar/numbers/ar_number_11_ahada_ashar.mp3"
+      "audioFile": "audio/ar/production/tts_36624210009aef41bb8430d3716592cfc8dfd4c40d156c2bb0e7a08e2214b085.mp3",
+      "audioVoice": "Kore"
     },
     {
       "id": "num_12",
@@ -125,7 +137,8 @@
       "display": "12",
       "arabicName": "اِثْنَا عَشَرَ",
       "slug": "ithna_ashar",
-      "audioFile": "audio/ar/numbers/ar_number_12_ithna_ashar.mp3"
+      "audioFile": "audio/ar/production/tts_8aacb512ed8888df7a225db4ca4bf4b0a27de6a36c8ee21272ba783433ba1a9e.mp3",
+      "audioVoice": "Kore"
     },
     {
       "id": "num_13",
@@ -133,7 +146,8 @@
       "display": "13",
       "arabicName": "ثَلَاثَةَ عَشَرَ",
       "slug": "thalathata_ashar",
-      "audioFile": "audio/ar/numbers/ar_number_13_thalathata_ashar.mp3"
+      "audioFile": "audio/ar/production/tts_5f3bcc96a49dfaa62c8bc2e58f3474e14f7078562661026b30e43651a62d687e.mp3",
+      "audioVoice": "Kore"
     },
     {
       "id": "num_14",
@@ -141,7 +155,8 @@
       "display": "14",
       "arabicName": "أَرْبَعَةَ عَشَرَ",
       "slug": "arbaata_ashar",
-      "audioFile": "audio/ar/numbers/ar_number_14_arbaata_ashar.mp3"
+      "audioFile": "audio/ar/production/tts_5486cdb8dfeb5de63ea7dd2c15f6f3cbb61edcbf2bb7b5f3d60ce0c1c157719e.mp3",
+      "audioVoice": "Kore"
     },
     {
       "id": "num_15",
@@ -149,7 +164,8 @@
       "display": "15",
       "arabicName": "خَمْسَةَ عَشَرَ",
       "slug": "khamsata_ashar",
-      "audioFile": "audio/ar/numbers/ar_number_15_khamsata_ashar.mp3"
+      "audioFile": "audio/ar/production/tts_7f8494dba4dc37e70b1dcb3aa0dd0ee48ac00c6b1203e69700474cabf6446dd2.mp3",
+      "audioVoice": "Kore"
     },
     {
       "id": "num_16",
@@ -157,7 +173,8 @@
       "display": "16",
       "arabicName": "سِتَّةَ عَشَرَ",
       "slug": "sittata_ashar",
-      "audioFile": "audio/ar/numbers/ar_number_16_sittata_ashar.mp3"
+      "audioFile": "audio/ar/production/tts_389adba01265721aeeb72462e150ccc2bd8b70a0bd8183280e19a609aee16b15.mp3",
+      "audioVoice": "Kore"
     },
     {
       "id": "num_17",
@@ -165,7 +182,8 @@
       "display": "17",
       "arabicName": "سَبْعَةَ عَشَرَ",
       "slug": "sabata_ashar",
-      "audioFile": "audio/ar/numbers/ar_number_17_sabata_ashar.mp3"
+      "audioFile": "audio/ar/production/tts_0868da07fdfe3963354988d43c49b9cf14ba65e9d871f15b2a9f006c655a31c7.mp3",
+      "audioVoice": "Kore"
     },
     {
       "id": "num_18",
@@ -173,7 +191,8 @@
       "display": "18",
       "arabicName": "ثَمَانِيَةَ عَشَرَ",
       "slug": "thamaniyata_ashar",
-      "audioFile": "audio/ar/numbers/ar_number_18_thamaniyata_ashar.mp3"
+      "audioFile": "audio/ar/production/tts_f1dea5852e32083f14c770ad0210872c94a00c0af2ab5e63d6052a77bcde9b64.mp3",
+      "audioVoice": "Kore"
     },
     {
       "id": "num_19",
@@ -181,7 +200,8 @@
       "display": "19",
       "arabicName": "تِسْعَةَ عَشَرَ",
       "slug": "tisata_ashar",
-      "audioFile": "audio/ar/numbers/ar_number_19_tisata_ashar.mp3"
+      "audioFile": "audio/ar/production/tts_fe499da495e2bde1a61a5e0c344d18732a965d7c7d2a2cbab3300cbd6338fb44.mp3",
+      "audioVoice": "Kore"
     },
     {
       "id": "num_20",
@@ -189,7 +209,8 @@
       "display": "20",
       "arabicName": "عِشْرُونَ",
       "slug": "ishrun",
-      "audioFile": "audio/ar/numbers/ar_number_20_ishrun.mp3"
+      "audioFile": "audio/ar/production/tts_6087ac21daa497ada9ae53e5c06e3b2313135aaf5ce2c6ec3be837a593c6c8f1.mp3",
+      "audioVoice": "Kore"
     }
   ]
 }

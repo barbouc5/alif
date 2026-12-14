@@ -249,25 +249,30 @@ function buildNumberAudioResources(
     language: 'ar',
     contentType: 'number',
     text: normalizeAudioText(item.arabicName),
-    voiceId: UNKNOWN_VOICE_ID,
-    voiceProvenance: 'unknown',
+    ...resolveVoiceProvenance(item.audioVoice),
     path: item.audioFile,
     sourceKind: 'static-numbers',
     numericValue: item.value,
   }));
 }
 
-function mapManifestEntryToResource(entry: AudioManifestEntry): AudioResource {
-  const rawVoice = typeof entry.voice === 'string' ? entry.voice.trim() : '';
+function resolveVoiceProvenance(voice: string | undefined): Pick<AudioResource, 'voiceId' | 'voiceProvenance'> {
+  const rawVoice = typeof voice === 'string' ? voice.trim() : '';
   const hasKnownVoice = rawVoice.length > 0 && rawVoice.toLowerCase() !== UNKNOWN_VOICE_ID;
+  return {
+    voiceId: hasKnownVoice ? rawVoice : UNKNOWN_VOICE_ID,
+    voiceProvenance: hasKnownVoice ? 'known' : 'unknown',
+  };
+}
+
+function mapManifestEntryToResource(entry: AudioManifestEntry): AudioResource {
   return {
     id: entry.id,
     key: entry.key,
     language: entry.lang,
     contentType: entry.type,
     text: normalizeAudioText(entry.text),
-    voiceId: hasKnownVoice ? rawVoice : UNKNOWN_VOICE_ID,
-    voiceProvenance: hasKnownVoice ? 'known' : 'unknown',
+    ...resolveVoiceProvenance(entry.voice),
     path: resolveManifestEntryPath(entry) ?? '',
     sourceKind: 'static-manifest',
     bytes: typeof entry.bytes === 'number' && Number.isFinite(entry.bytes) ? entry.bytes : undefined,
@@ -420,7 +425,7 @@ export function validateAudioResources(
 /**
  * Builds a unified, read-only static audio catalog directly from the two existing static sources:
  *   1. `public/audio/manifest.json` (letters, vowels, words, French instructions & encouragements)
- *   2. `ARABIC_NUMBERS_CATALOG` (21 embedded number MP3s 0..20, voice provenance marked "unknown")
+ *   2. `ARABIC_NUMBERS_CATALOG` (21 embedded number MP3s 0..20, with declared voice provenance)
  *
  * Zero duplicate lists, zero network I/O, zero IndexedDB touch, zero generation triggers.
  */

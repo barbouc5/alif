@@ -8,6 +8,8 @@
 
 Après qualification, le socle statique devient permanent. Alif Curriculum Studio réutilise d’abord cette bibliothèque et configure les besoins d’enrichissement Live. L’ajout d’un curriculum JSON ne déclenche aucune génération statique. Les scripts ci-dessous servent à l’audit et à la maintenance exceptionnelle autorisée par le pilote. Les contenus Live restent dans le cache dynamique, sans publication automatique dans la bibliothèque.
 
+Le socle arabe approuvé de 1P et 2P compte 285 enregistrements Kore. Les nombres de 0 à 20 déclarent leur fichier et leur voix dans le catalogue embarqué `src/curriculum/resources/ar/numbers.json`, utilisé également avant le chargement du manifeste. Le manifeste commun référence les autres enregistrements du socle.
+
 L’outil lit les curricula découverts, leurs ensembles de ressources, le catalogue arabe et les messages réellement proposés par le superviseur. Les voix de l’interface sont résolues dans le `locale.json` actif. La langue de l’interface ne change ni le texte arabe, ni l’identité de son audio. Le cache dynamique continue de servir le mode Live.
 
 ## Inventorier

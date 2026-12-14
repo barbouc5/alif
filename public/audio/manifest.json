@@ -1,18 +1,20 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-14T08:29:38.997Z",
+  "generatedAt": "2026-12-14T13:29:54.222Z",
   "voices": {
     "ar": {
       "engine": "gemini-tts",
-      "model": "gemini-3.8-flash-lite-tts",
-      "fallbackModels": [],
+      "model": "gemini-3.8-flash-tts",
+      "fallbackModels": [
+        "gemini-3.8-flash-lite-tts"
+      ],
       "voice": "Kore",
       "lang": "ar-XA",
       "rate": "natural",
       "pitch": "default",
       "volume": "-19.5dB-rms",
       "outputFormat": "mp3-24khz-128kbps-mono",
-      "processing": "ffmpeg-rms-trim-52dB-pad-25-60ms-norm-19.5dB"
+      "processing": "historical originals and pilot-approved FFmpeg segments"
     },
     "fr": {
       "engine": "edge-tts",
@@ -31,7 +33,7 @@
     "arWords": 122,
     "frInstructions": 9,
     "frEncouragements": 11,
-    "totalBytes": 4014360
+    "totalBytes": 4990119
   },
   "entries": {
     "ar:letter:أَلِف": {
@@ -568,10 +570,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "رُ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_ddc25bf892ad6a72354e329ed568e3eb60be42951d84f54cebab7122190944cf.mp3",
-      "hash": "tts_ddc25bf892ad6a72354e329ed568e3eb60be42951d84f54cebab7122190944cf",
-      "bytes": 6957
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_b301ce8cd608dc618caccdfea2ffce9f4f2b4f243eebacbd412245310010520f.mp3",
+      "hash": "tts_b301ce8cd608dc618caccdfea2ffce9f4f2b4f243eebacbd412245310010520f",
+      "bytes": 8064,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "f19c5931cceec766eee2486f008d23c47b03889f2168205b1d881848a83403ae"
     },
     "ar:word:رُمَّان": {
       "id": "ar_word_10_fruit_rouge",
@@ -579,10 +583,12 @@
       "lang": "ar",
       "type": "word",
       "text": "رُمَّان",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_1b7bbf8ebcb30b18e08dd7c2626b8d436ad3953fdf359d3ec914386bcd4f2052.mp3",
-      "hash": "tts_1b7bbf8ebcb30b18e08dd7c2626b8d436ad3953fdf359d3ec914386bcd4f2052",
-      "bytes": 12717
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_a81cebf20279fdea4c63bb0e93858743c14f724a9b73c4005037ab0bfa6027c2.mp3",
+      "hash": "tts_a81cebf20279fdea4c63bb0e93858743c14f724a9b73c4005037ab0bfa6027c2",
+      "bytes": 20352,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "601f3b74bbb870a237502f435603e8af53922a21390b3ec96bd3df5ee2149f2c"
     },
     "ar:letter:زَاي": {
       "id": "ar_letter_11_zay",
@@ -623,10 +629,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "زُ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_30f98938c517c50d0c2d16e776651326e25afbdbdb8b1298f5cff1e04af76c16.mp3",
-      "hash": "tts_30f98938c517c50d0c2d16e776651326e25afbdbdb8b1298f5cff1e04af76c16",
-      "bytes": 6957
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_fea2eac265d29096fd59b26c152701c627060af39314054e145e46e631042899.mp3",
+      "hash": "tts_fea2eac265d29096fd59b26c152701c627060af39314054e145e46e631042899",
+      "bytes": 9600,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "8d9e42e38974cd3ddc0242a38767f5b217d152ba724e2e97dfa49a31f32247c8"
     },
     "ar:word:زَهْرَة": {
       "id": "ar_word_11_fleur",
@@ -634,10 +642,12 @@
       "lang": "ar",
       "type": "word",
       "text": "زَهْرَة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_1ce46d4d15e051847cb6224935b2e3a665bfc48b6adfc72a77236ef3a0bdeed0.mp3",
-      "hash": "tts_1ce46d4d15e051847cb6224935b2e3a665bfc48b6adfc72a77236ef3a0bdeed0",
-      "bytes": 11181
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_1a5167a61e8eaa45dd36e99323bd83f9723b811e79bfe8c9c30fe496f8c1fc9f.mp3",
+      "hash": "tts_1a5167a61e8eaa45dd36e99323bd83f9723b811e79bfe8c9c30fe496f8c1fc9f",
+      "bytes": 15744,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "a7bfac44eb16d570cb150bf4148522ec2a86147f413bc83ca55d06f1e49e124b"
     },
     "ar:letter:سِين": {
       "id": "ar_letter_12_sin",
@@ -645,10 +655,12 @@
       "lang": "ar",
       "type": "letter",
       "text": "سِين",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_d8d4966453968854bb02409c2a8dedfb8bb4ec78ca5eca3b6250801d08e27eba.mp3",
-      "hash": "tts_d8d4966453968854bb02409c2a8dedfb8bb4ec78ca5eca3b6250801d08e27eba",
-      "bytes": 5805
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_3352bbbf8c0c65bfa1b2f1621e676970df78aebcf65ca2eda4b74738ea390694.mp3",
+      "hash": "tts_3352bbbf8c0c65bfa1b2f1621e676970df78aebcf65ca2eda4b74738ea390694",
+      "bytes": 16512,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "6eb566e0ca988bbe19948438ba39411882b341750db52a4b469dee13c13fd462"
     },
     "ar:vowel:سَ": {
       "id": "ar_vowel_12_sin_fatha",
@@ -656,10 +668,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "سَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_36fdc3c20fee5fccb1f15a5c08fcd0611a4ddc7e6f1d1549b18655fdea399934.mp3",
-      "hash": "tts_36fdc3c20fee5fccb1f15a5c08fcd0611a4ddc7e6f1d1549b18655fdea399934",
-      "bytes": 6573
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_86c0dfaed1fccf3b7f2d8205ad43c4d72574fc5ad81be914950e813c0dd5e708.mp3",
+      "hash": "tts_86c0dfaed1fccf3b7f2d8205ad43c4d72574fc5ad81be914950e813c0dd5e708",
+      "bytes": 10368,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "f5e83ee894158e2343127d1443e4240dc1fa3ecb971c0aefa07fc03b09b7f88c"
     },
     "ar:vowel:سِ": {
       "id": "ar_vowel_12_sin_kasra",
@@ -667,10 +681,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "سِ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_eeef6e403fdf88d93447384a625eed249a0352af0602c50351ff7d24b442733d.mp3",
-      "hash": "tts_eeef6e403fdf88d93447384a625eed249a0352af0602c50351ff7d24b442733d",
-      "bytes": 6573
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_c4458a29a3211d4fd7dc371cfd5c77ad8f1b4db5c6ac6242606b8c954c435ab8.mp3",
+      "hash": "tts_c4458a29a3211d4fd7dc371cfd5c77ad8f1b4db5c6ac6242606b8c954c435ab8",
+      "bytes": 10368,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "55ba20ed944546ab511bf934d7e842074790961e9a600288bc18c11856f7d7d2"
     },
     "ar:vowel:سُ": {
       "id": "ar_vowel_12_sin_damma",
@@ -678,10 +694,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "سُ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_0a6b335efbd81339955d45fd64a84bee59ac81216226a799c6caa90b1190422d.mp3",
-      "hash": "tts_0a6b335efbd81339955d45fd64a84bee59ac81216226a799c6caa90b1190422d",
-      "bytes": 8493
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_601a8b195b7d8eb2764c4206c5ab1569898600eea7cb521c2a91967576e5694c.mp3",
+      "hash": "tts_601a8b195b7d8eb2764c4206c5ab1569898600eea7cb521c2a91967576e5694c",
+      "bytes": 9600,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "96e60ea9aacad6383f3043f32ebc26e1772649d047bf1f69b8027a2a6a899675"
     },
     "ar:word:سَمَك": {
       "id": "ar_word_12_poisson",
@@ -689,10 +707,12 @@
       "lang": "ar",
       "type": "word",
       "text": "سَمَك",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_48e3c731a813492522e044a1a23e6cc2da6a53d17c9d2dff3866bcaacdb527e5.mp3",
-      "hash": "tts_48e3c731a813492522e044a1a23e6cc2da6a53d17c9d2dff3866bcaacdb527e5",
-      "bytes": 10413
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_056fb1029f86fd6bb65657c5e18b3e87120acae9e29ba00bb56d8b63a770b7fb.mp3",
+      "hash": "tts_056fb1029f86fd6bb65657c5e18b3e87120acae9e29ba00bb56d8b63a770b7fb",
+      "bytes": 16128,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "c06b8cbd43af389b1027a571e84ad2a9b672a8c31fe00567b379da8658938bf5"
     },
     "ar:letter:شِين": {
       "id": "ar_letter_13_shin",
@@ -700,10 +720,12 @@
       "lang": "ar",
       "type": "letter",
       "text": "شِين",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_adfd64065549ef9d5c08459366e409c6aeda9d7aa93e968fda5b91a10e8bda32.mp3",
-      "hash": "tts_adfd64065549ef9d5c08459366e409c6aeda9d7aa93e968fda5b91a10e8bda32",
-      "bytes": 11949
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_52ab8316761ab7ecc9f86801315068c6dbb0828d4b3e95e8ee0d18356d6daa22.mp3",
+      "hash": "tts_52ab8316761ab7ecc9f86801315068c6dbb0828d4b3e95e8ee0d18356d6daa22",
+      "bytes": 17280,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "3cf35b6352eb555352a3710a50002826157a3de19a066f8b02c37164b3d3d139"
     },
     "ar:vowel:شَ": {
       "id": "ar_vowel_13_shin_fatha",
@@ -711,10 +733,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "شَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_c4b8225a511db898c3da7020f30e95aa0640606fadc5a2f988f2382468f4d5c0.mp3",
-      "hash": "tts_c4b8225a511db898c3da7020f30e95aa0640606fadc5a2f988f2382468f4d5c0",
-      "bytes": 8877
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_c45649cc17d2acbf55e920549821c42838cf2a31e216d7ab5fdc2107c193cad3.mp3",
+      "hash": "tts_c45649cc17d2acbf55e920549821c42838cf2a31e216d7ab5fdc2107c193cad3",
+      "bytes": 9984,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "bb0a45816158a43467737c0c5bd50ed7af70e0b69c629e9ced7700817c27f252"
     },
     "ar:vowel:شِ": {
       "id": "ar_vowel_13_shin_kasra",
@@ -722,10 +746,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "شِ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_ec90e4fc65705ce4ba91e21b16df96304244ee21484f81d6377e25530f6b4717.mp3",
-      "hash": "tts_ec90e4fc65705ce4ba91e21b16df96304244ee21484f81d6377e25530f6b4717",
-      "bytes": 8493
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_c167718304bfe22155d6e9f25de57ec9c354ce1af807f5a16c0824f95ceca602.mp3",
+      "hash": "tts_c167718304bfe22155d6e9f25de57ec9c354ce1af807f5a16c0824f95ceca602",
+      "bytes": 9984,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "11df560055faa6b7b7a04450a78217fa7cb970fb1c35c003086e850f063525aa"
     },
     "ar:vowel:شُ": {
       "id": "ar_vowel_13_shin_damma",
@@ -733,10 +759,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "شُ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_98a9e3138dc063bcccc1604c55ae986969ea24d42bc66856eac72cd5cdd0ad47.mp3",
-      "hash": "tts_98a9e3138dc063bcccc1604c55ae986969ea24d42bc66856eac72cd5cdd0ad47",
-      "bytes": 11949
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_d45a0e1e23d02c89c529564734544b9c6b4ae1864d9644a9968d3ed2a9cc5f63.mp3",
+      "hash": "tts_d45a0e1e23d02c89c529564734544b9c6b4ae1864d9644a9968d3ed2a9cc5f63",
+      "bytes": 9216,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "611f735964e6fb33c77b90881d133cab934c81bfcf84be2abcd6edde95dbdaa5"
     },
     "ar:word:شَمْس": {
       "id": "ar_word_13_soleil",
@@ -744,10 +772,11 @@
       "lang": "ar",
       "type": "word",
       "text": "شَمْس",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_4cb93563d422b990616065ea486d1e64d79bde294e0641cd637199a43d155073.mp3",
-      "hash": "tts_4cb93563d422b990616065ea486d1e64d79bde294e0641cd637199a43d155073",
-      "bytes": 10797
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_f55f0599e2fcf91ca105d4b84b32921341756cdf2513cff1c8cd36823492fb84.mp3",
+      "hash": "tts_f55f0599e2fcf91ca105d4b84b32921341756cdf2513cff1c8cd36823492fb84",
+      "bytes": 23040,
+      "sha256": "738178110f37225f249fa535bc7c9f8925be540f54702be4d139797501a5c90c"
     },
     "ar:letter:صَاد": {
       "id": "ar_letter_14_sad",
@@ -755,10 +784,12 @@
       "lang": "ar",
       "type": "letter",
       "text": "صَاد",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_2a719cb43239d33eb0450d1898947e1a15a4eab121248a925430608783fbe5c1.mp3",
-      "hash": "tts_2a719cb43239d33eb0450d1898947e1a15a4eab121248a925430608783fbe5c1",
-      "bytes": 13101
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_91f0bb88f75765c2d2f70bbbb6aa1d94dec331c9aeabaa0d5ae4fdb781f2e2b1.mp3",
+      "hash": "tts_91f0bb88f75765c2d2f70bbbb6aa1d94dec331c9aeabaa0d5ae4fdb781f2e2b1",
+      "bytes": 18432,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "a1958c32e7b5c3fab8a312f4c97db211e85176c1ed6e747c095797a1b91d3ba3"
     },
     "ar:vowel:صَ": {
       "id": "ar_vowel_14_sad_fatha",
@@ -766,10 +797,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "صَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_50cc30360e8f8af7314855f7e5f8fc70de6fa2d4b9ac8cafc439422b882317dc.mp3",
-      "hash": "tts_50cc30360e8f8af7314855f7e5f8fc70de6fa2d4b9ac8cafc439422b882317dc",
-      "bytes": 10029
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_dad414af6ab00ad4602e6c7b968d4bc145a1747ac1af0f768f0a23aef480e116.mp3",
+      "hash": "tts_dad414af6ab00ad4602e6c7b968d4bc145a1747ac1af0f768f0a23aef480e116",
+      "bytes": 11520,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "0981655f5543995979d327d29b1c41c231f159b9fff9d8f83d5dedfc2557e8b5"
     },
     "ar:vowel:صِ": {
       "id": "ar_vowel_14_sad_kasra",
@@ -777,10 +810,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "صِ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_5ae00666348cc402cc54aa64e37b7a3fa07b64595904bb6ae338f4f20aaa308f.mp3",
-      "hash": "tts_5ae00666348cc402cc54aa64e37b7a3fa07b64595904bb6ae338f4f20aaa308f",
-      "bytes": 6573
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_11881988a06d17b201cb68271e493bdb33e4b4d09dc8a21b94d0a21f7ecf5ddb.mp3",
+      "hash": "tts_11881988a06d17b201cb68271e493bdb33e4b4d09dc8a21b94d0a21f7ecf5ddb",
+      "bytes": 10752,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "b6ad3f6b9a8c7ce1b18b55c0131aa0074d7fb9da9f2f5966ec88381d91ffdb91"
     },
     "ar:vowel:صُ": {
       "id": "ar_vowel_14_sad_damma",
@@ -788,10 +823,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "صُ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_1f47197eeb5f71532cb34eb236dbc9db0ecc1e5faadeaef2bac7f66d369dfd3f.mp3",
-      "hash": "tts_1f47197eeb5f71532cb34eb236dbc9db0ecc1e5faadeaef2bac7f66d369dfd3f",
-      "bytes": 9261
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_decea904da0d80ebc30cc1c5a8849e0a1bba4283a448fc7b739775c95ecd28ea.mp3",
+      "hash": "tts_decea904da0d80ebc30cc1c5a8849e0a1bba4283a448fc7b739775c95ecd28ea",
+      "bytes": 12672,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "6648cfbfdcaa1ccc91d8025d0bb834992bf3206748f0ce17fb6ceaf91c91355c"
     },
     "ar:word:صَقْر": {
       "id": "ar_word_14_oiseau_du_desert",
@@ -799,10 +836,12 @@
       "lang": "ar",
       "type": "word",
       "text": "صَقْر",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_a07d4d4423c64e15cb5e520721730ffb3d2b75039dccd579ef786f6a85561124.mp3",
-      "hash": "tts_a07d4d4423c64e15cb5e520721730ffb3d2b75039dccd579ef786f6a85561124",
-      "bytes": 15021
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_f0f816e1155dfdaf36db4bb6bb9e6067f4d028bd25894efb2ea60c3a9b97eb23.mp3",
+      "hash": "tts_f0f816e1155dfdaf36db4bb6bb9e6067f4d028bd25894efb2ea60c3a9b97eb23",
+      "bytes": 13440,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "6d3335ab47f38ca8b0639888b30c93c5e7f3248e81b2b519b3b1d3eabb3db8c0"
     },
     "ar:letter:ضَاد": {
       "id": "ar_letter_15_dad",
@@ -810,10 +849,11 @@
       "lang": "ar",
       "type": "letter",
       "text": "ضَاد",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_2cb571fa843cdd6b890ea63cee62f51d6a5ef471bd14809f7347bf846fc5806b.mp3",
-      "hash": "tts_2cb571fa843cdd6b890ea63cee62f51d6a5ef471bd14809f7347bf846fc5806b",
-      "bytes": 10413
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_b2778aef067bdb1cad0b2e098f38f1d2339541e6856f2392fed4a89bad8aa5f9.mp3",
+      "hash": "tts_b2778aef067bdb1cad0b2e098f38f1d2339541e6856f2392fed4a89bad8aa5f9",
+      "bytes": 23424,
+      "sha256": "f4a7a54b5dc964b2cc6b598edd9b221b9ca6b8b5c9b496f6f8b0d8fe8c7f2a49"
     },
     "ar:vowel:ضَ": {
       "id": "ar_vowel_15_dad_fatha",
@@ -821,10 +861,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "ضَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_e35d004f6ad2f0ae34b8c3a8b12eec40b8b1f45f4ff0147bf684614e308b41b9.mp3",
-      "hash": "tts_e35d004f6ad2f0ae34b8c3a8b12eec40b8b1f45f4ff0147bf684614e308b41b9",
-      "bytes": 11565
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_11a4b5e57b2a3517d65d5f1c772529c2e4b92cff54ccb64223cebf86d303cd6b.mp3",
+      "hash": "tts_11a4b5e57b2a3517d65d5f1c772529c2e4b92cff54ccb64223cebf86d303cd6b",
+      "bytes": 10752,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "ef6595d034a2c06004ecbc6ad16160d260294e3a3c413c3e297f0139c04ee364"
     },
     "ar:vowel:ضِ": {
       "id": "ar_vowel_15_dad_kasra",
@@ -832,10 +874,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "ضِ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_a2848e588408a421e62ba8c4e6c92bf32260ccd81425ae6e633de2de432b0ab6.mp3",
-      "hash": "tts_a2848e588408a421e62ba8c4e6c92bf32260ccd81425ae6e633de2de432b0ab6",
-      "bytes": 8493
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_8568020cd94963f90963eb9d540b1c29426ef2267a2d02b32d996a4431ef2c3e.mp3",
+      "hash": "tts_8568020cd94963f90963eb9d540b1c29426ef2267a2d02b32d996a4431ef2c3e",
+      "bytes": 9984,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "16d3fce0ea94d4070914c449d28b15f82c2718d25be79e53b3c4b2778ceb9aeb"
     },
     "ar:vowel:ضُ": {
       "id": "ar_vowel_15_dad_damma",
@@ -843,10 +887,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "ضُ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_f6fcf3f01c4bd286565fdcd736bed245c83d40e4ad40db43dc604a8a2554742b.mp3",
-      "hash": "tts_f6fcf3f01c4bd286565fdcd736bed245c83d40e4ad40db43dc604a8a2554742b",
-      "bytes": 10029
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_15e0bc9142c1ff77a8634aeb2b86d98a3764d638bc9d9dbf33917e1897447a19.mp3",
+      "hash": "tts_15e0bc9142c1ff77a8634aeb2b86d98a3764d638bc9d9dbf33917e1897447a19",
+      "bytes": 8448,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "296648dcaa0e3841d823071c94bf36002694a088b603c5c5e8d2b81480e8f692"
     },
     "ar:word:ضَوْء": {
       "id": "ar_word_15_lumiere",
@@ -854,10 +900,12 @@
       "lang": "ar",
       "type": "word",
       "text": "ضَوْء",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_7e81f234d6422e9479e13756763f7247ed1f19e92da4dac63718911563d1f291.mp3",
-      "hash": "tts_7e81f234d6422e9479e13756763f7247ed1f19e92da4dac63718911563d1f291",
-      "bytes": 12717
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_b728e0a1fcc96271876d531c2bedbc75f90e679ee73df99fbd75967d7f5a0327.mp3",
+      "hash": "tts_b728e0a1fcc96271876d531c2bedbc75f90e679ee73df99fbd75967d7f5a0327",
+      "bytes": 14592,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "561ad6547f729f114e171465e410d59ca4301c498a369d38de7b1ab5ba16fddb"
     },
     "ar:letter:طَاء": {
       "id": "ar_letter_16_ta_emph",
@@ -865,10 +913,12 @@
       "lang": "ar",
       "type": "letter",
       "text": "طَاء",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_57375370afb1bdfab3d05ffa0ce3125302c567bb661fe031104b07d556391771.mp3",
-      "hash": "tts_57375370afb1bdfab3d05ffa0ce3125302c567bb661fe031104b07d556391771",
-      "bytes": 9645
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_0227f006f343fddb690ec326ab9c4345b4c6e1620f3afe059c76dc1687b7740a.mp3",
+      "hash": "tts_0227f006f343fddb690ec326ab9c4345b4c6e1620f3afe059c76dc1687b7740a",
+      "bytes": 13440,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "4ffedbbac65a385e3e3abf1ebd018e7a56388fc6df135d1a878b04fa3c772e60"
     },
     "ar:vowel:طَ": {
       "id": "ar_vowel_16_ta_emph_fatha",
@@ -876,10 +926,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "طَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_f0462b0a593bf96753ccdf4efd4022cb323bcd4b5947bcf166d3f57065bd4250.mp3",
-      "hash": "tts_f0462b0a593bf96753ccdf4efd4022cb323bcd4b5947bcf166d3f57065bd4250",
-      "bytes": 9645
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_9bf9c7af88c29705d05f1348670b1d918579a609aafc5a0cd80671186131fd08.mp3",
+      "hash": "tts_9bf9c7af88c29705d05f1348670b1d918579a609aafc5a0cd80671186131fd08",
+      "bytes": 11136,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "e90a4e36c36fbb619846ea0a068e889ee878e9b51183224ba86a788585143ee6"
     },
     "ar:vowel:طِ": {
       "id": "ar_vowel_16_ta_emph_kasra",
@@ -887,10 +939,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "طِ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_100e55938e4b06c88146e197f51188313526755f1601adec629afc7cfc0b6cc1.mp3",
-      "hash": "tts_100e55938e4b06c88146e197f51188313526755f1601adec629afc7cfc0b6cc1",
-      "bytes": 8877
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_65952c89ff326646fd89f31e4367cd2bb2a197cfeea35a839959ffd5a8495e20.mp3",
+      "hash": "tts_65952c89ff326646fd89f31e4367cd2bb2a197cfeea35a839959ffd5a8495e20",
+      "bytes": 12288,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "67ee84f172982055c605928763be599e11fc4327756cb26bc4ee05db9810ceb5"
     },
     "ar:vowel:طُ": {
       "id": "ar_vowel_16_ta_emph_damma",
@@ -898,10 +952,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "طُ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_1968d260730b0fc0543feaeb77fd3bcd3b70f838213298b96ecc7b205227b78e.mp3",
-      "hash": "tts_1968d260730b0fc0543feaeb77fd3bcd3b70f838213298b96ecc7b205227b78e",
-      "bytes": 11181
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_edc463c085737264db00d5b8de21c78f3064b791de0d0412d61de4f5cce0f9d4.mp3",
+      "hash": "tts_edc463c085737264db00d5b8de21c78f3064b791de0d0412d61de4f5cce0f9d4",
+      "bytes": 6912,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "8123c2f9c30f1d61fcf042a3eaac28b2620b97852ce7ddd7e4b1b9d2148638f7"
     },
     "ar:word:طَيْر": {
       "id": "ar_word_16_oiseau",
@@ -909,10 +965,12 @@
       "lang": "ar",
       "type": "word",
       "text": "طَيْر",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_15a996176c03bf796f9fffc7693699498fef5273b06b4b9342f82cb7af153266.mp3",
-      "hash": "tts_15a996176c03bf796f9fffc7693699498fef5273b06b4b9342f82cb7af153266",
-      "bytes": 9645
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_2c6cce6348e898915a711ad5745f49f8f180fcc2867441cafd01d03a5a679085.mp3",
+      "hash": "tts_2c6cce6348e898915a711ad5745f49f8f180fcc2867441cafd01d03a5a679085",
+      "bytes": 13440,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "5c1acc37112c878fd1ac19a97878df7ff23f0f126704f4090f064e149b51d069"
     },
     "ar:letter:ظَاء": {
       "id": "ar_letter_17_dha_emph",
@@ -920,10 +978,12 @@
       "lang": "ar",
       "type": "letter",
       "text": "ظَاء",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_f5b93525bec39970fce8ad13de1ade750adbc5d746cd5fe0c339f753f47365a7.mp3",
-      "hash": "tts_f5b93525bec39970fce8ad13de1ade750adbc5d746cd5fe0c339f753f47365a7",
-      "bytes": 8493
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_f3d7e8172e9f6b8b946391e8be932e35bd752c574d9b203e8928d03f82994a0a.mp3",
+      "hash": "tts_f3d7e8172e9f6b8b946391e8be932e35bd752c574d9b203e8928d03f82994a0a",
+      "bytes": 14592,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "3854fe931de9fc974508981219f3c06b9910a8c1d4dbb2c6d26fcd3f43e52a71"
     },
     "ar:vowel:ظَ": {
       "id": "ar_vowel_17_dha_emph_fatha",
@@ -931,10 +991,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "ظَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_47d30d936922cdd422e40b93003ffc45d3b0d2ff1ad81e449b27576243799b6f.mp3",
-      "hash": "tts_47d30d936922cdd422e40b93003ffc45d3b0d2ff1ad81e449b27576243799b6f",
-      "bytes": 18477
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_324bed91e0e11bd2a3bf529e669066cee4a44639a1aa2ca629d51ff7a9e9f798.mp3",
+      "hash": "tts_324bed91e0e11bd2a3bf529e669066cee4a44639a1aa2ca629d51ff7a9e9f798",
+      "bytes": 14976,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "3bfe35095de122cb4facea2d3789d13a65b9ff7362acd41c7bfd6cbeec503662"
     },
     "ar:vowel:ظِ": {
       "id": "ar_vowel_17_dha_emph_kasra",
@@ -942,10 +1004,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "ظِ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_9225d1a8a43c28f9a35be89c91d5035d5c3c74b9a0c4c5bb6bc571b51fb140a5.mp3",
-      "hash": "tts_9225d1a8a43c28f9a35be89c91d5035d5c3c74b9a0c4c5bb6bc571b51fb140a5",
-      "bytes": 8877
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_9d67dc07e26f300f1d55402ad805430cb34cc8d15ddb3ec35ff2cc2416074eac.mp3",
+      "hash": "tts_9d67dc07e26f300f1d55402ad805430cb34cc8d15ddb3ec35ff2cc2416074eac",
+      "bytes": 9984,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "8d51ccf6135f9d6527fde201124758fdc57bec0380faa3ed6accd956690ae42a"
     },
     "ar:vowel:ظُ": {
       "id": "ar_vowel_17_dha_emph_damma",
@@ -953,10 +1017,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "ظُ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_e722b662f06e6146bc7fe0bc6872d1d1f95fdbf4b87b35969e0280a0c5e4fe58.mp3",
-      "hash": "tts_e722b662f06e6146bc7fe0bc6872d1d1f95fdbf4b87b35969e0280a0c5e4fe58",
-      "bytes": 7725
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_eda21e1f564694a398afed5d1e3ab8bbb460c81de7b4b97d20f70d7c11a8cade.mp3",
+      "hash": "tts_eda21e1f564694a398afed5d1e3ab8bbb460c81de7b4b97d20f70d7c11a8cade",
+      "bytes": 6912,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "6bdf08037057e83fed663f21c6c91017bd0e41acc68c7e2c45ddbf008c0aba2e"
     },
     "ar:word:ظَرْف": {
       "id": "ar_word_17_carnet",
@@ -964,10 +1030,12 @@
       "lang": "ar",
       "type": "word",
       "text": "ظَرْف",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_2a1483454e13a699e449051b357a3797abe74ac3caa1440bbf9a5c565ecec344.mp3",
-      "hash": "tts_2a1483454e13a699e449051b357a3797abe74ac3caa1440bbf9a5c565ecec344",
-      "bytes": 10797
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_33fc06b15ed013d98617d683e91ff849077083a490c2bed0df0688329034ffef.mp3",
+      "hash": "tts_33fc06b15ed013d98617d683e91ff849077083a490c2bed0df0688329034ffef",
+      "bytes": 16512,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "b60940f529d3bed0d2a30ec482659a9492e7715e34f61d414539ca4d6a5f7ffc"
     },
     "ar:letter:عَيْن": {
       "id": "ar_letter_18_ayn",
@@ -975,10 +1043,11 @@
       "lang": "ar",
       "type": "letter",
       "text": "عَيْن",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_ed44d11ce5012dc65103fb07dfb005d69706f3d595a8b899368452c24729729e.mp3",
-      "hash": "tts_ed44d11ce5012dc65103fb07dfb005d69706f3d595a8b899368452c24729729e",
-      "bytes": 11181
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_cf9b4270792989f219b0764a83bb0d488c6f81b1e2d7f8cdbb3ea6591e23856e.mp3",
+      "hash": "tts_cf9b4270792989f219b0764a83bb0d488c6f81b1e2d7f8cdbb3ea6591e23856e",
+      "bytes": 22656,
+      "sha256": "c2e927e8c1557e0f468ad776215e85c552c9a7e49bb16d6b6a2ab6e2bc1ec8b1"
     },
     "ar:vowel:عَ": {
       "id": "ar_vowel_18_ayn_fatha",
@@ -986,10 +1055,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "عَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_2f5d91b15065d76b4856e3f05c76fcb402142a5ba525885266c7b78dee39de1c.mp3",
-      "hash": "tts_2f5d91b15065d76b4856e3f05c76fcb402142a5ba525885266c7b78dee39de1c",
-      "bytes": 7341
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_ce693757661792df843057d331e0a0697fb746933787cc1c70cf29fcc90b500c.mp3",
+      "hash": "tts_ce693757661792df843057d331e0a0697fb746933787cc1c70cf29fcc90b500c",
+      "bytes": 9600,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "7a0c19c0c29ac5406a1ce90c43aae0843c4d0a1e3170684e806d090054382df5"
     },
     "ar:vowel:عِ": {
       "id": "ar_vowel_18_ayn_kasra",
@@ -997,10 +1068,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "عِ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_3e93cd1c3956e1e26619fdaef1d919b86e836e66cb6a0de8021a16ca168172ea.mp3",
-      "hash": "tts_3e93cd1c3956e1e26619fdaef1d919b86e836e66cb6a0de8021a16ca168172ea",
-      "bytes": 5805
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_74bd5a5469fd369b64f56010b0e076e3439aa390858530b7a7b1c1f0a8e5b31a.mp3",
+      "hash": "tts_74bd5a5469fd369b64f56010b0e076e3439aa390858530b7a7b1c1f0a8e5b31a",
+      "bytes": 16128,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "adac11ce44e1faff01fa810d9e059bed19536bc72f0c2c12552d3da4344c2ed0"
     },
     "ar:vowel:عُ": {
       "id": "ar_vowel_18_ayn_damma",
@@ -1008,10 +1081,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "عُ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_5b52f36c67b6ee774586840dd594c70d54f6e547f9b3c9b9685679d142fecfcf.mp3",
-      "hash": "tts_5b52f36c67b6ee774586840dd594c70d54f6e547f9b3c9b9685679d142fecfcf",
-      "bytes": 8493
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_9516d47ac1268dce5cceb7e5f64a61f66d47fb594cc8b6f8e2d041117d1804b5.mp3",
+      "hash": "tts_9516d47ac1268dce5cceb7e5f64a61f66d47fb594cc8b6f8e2d041117d1804b5",
+      "bytes": 10368,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "3cc8994839994464bccb63196e88d768e6fb90d71abc8a62c9e1bb99c9d1b798"
     },
     "ar:word:عَسَل": {
       "id": "ar_word_18_miel_dore",
@@ -1019,10 +1094,12 @@
       "lang": "ar",
       "type": "word",
       "text": "عَسَل",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_9059f029c4c7d070e42dbb2d2dc5ebec000222a8e01eb9e5b580924ceefb5799.mp3",
-      "hash": "tts_9059f029c4c7d070e42dbb2d2dc5ebec000222a8e01eb9e5b580924ceefb5799",
-      "bytes": 14637
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_e0849692d6533b5fcb74ef530d82ccff29aa90048c2d996fc90bc26b173e071e.mp3",
+      "hash": "tts_e0849692d6533b5fcb74ef530d82ccff29aa90048c2d996fc90bc26b173e071e",
+      "bytes": 16896,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "a379649710ced24fce2e91263a620c84adcef051d0204273768890b8b2395348"
     },
     "ar:letter:غَيْن": {
       "id": "ar_letter_19_ghayn",
@@ -1030,10 +1107,12 @@
       "lang": "ar",
       "type": "letter",
       "text": "غَيْن",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_76af941d33ab34563eac9614ee62b2821953b15298e443c6f97d151940844f82.mp3",
-      "hash": "tts_76af941d33ab34563eac9614ee62b2821953b15298e443c6f97d151940844f82",
-      "bytes": 11565
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_6dc65b2336c21752ba5fc90b2fa6a5c413cffa9bce6a4997d74f2c4edd17f19b.mp3",
+      "hash": "tts_6dc65b2336c21752ba5fc90b2fa6a5c413cffa9bce6a4997d74f2c4edd17f19b",
+      "bytes": 17664,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "bc3e05ac6188cdc84a8350fe0719ad9ffb5668e5ae40445c321adcd8333375c5"
     },
     "ar:vowel:غَ": {
       "id": "ar_vowel_19_ghayn_fatha",
@@ -1041,10 +1120,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "غَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_37bedd1dd28206e5f51ea5330ad20ff5f58683146314c5eb9860f7a9bd8ebbab.mp3",
-      "hash": "tts_37bedd1dd28206e5f51ea5330ad20ff5f58683146314c5eb9860f7a9bd8ebbab",
-      "bytes": 6573
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_9ce4e585f8256b61c799c6efc2d526425d02bbca9118cb200554b9f3d5c52f8e.mp3",
+      "hash": "tts_9ce4e585f8256b61c799c6efc2d526425d02bbca9118cb200554b9f3d5c52f8e",
+      "bytes": 11520,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "f98f096ef1d169b352c9f032ac620994f9faad3a9a8d270dd888eb9a23d7b04f"
     },
     "ar:vowel:غِ": {
       "id": "ar_vowel_19_ghayn_kasra",
@@ -1052,10 +1133,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "غِ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_9f1d55bbdfd0baa11ede583efaad16a387c50db9a712c050af925fb48b5d63d5.mp3",
-      "hash": "tts_9f1d55bbdfd0baa11ede583efaad16a387c50db9a712c050af925fb48b5d63d5",
-      "bytes": 6573
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_fa2e408944547f7192c9100ae5c3ea8f8d3fb5abd832b40e94bc7392ad1350f8.mp3",
+      "hash": "tts_fa2e408944547f7192c9100ae5c3ea8f8d3fb5abd832b40e94bc7392ad1350f8",
+      "bytes": 10368,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "65c31f205918258ed0b90d845015fdf5c7acdb3a295e103c8f439b6b5e7cd598"
     },
     "ar:vowel:غُ": {
       "id": "ar_vowel_19_ghayn_damma",
@@ -1063,10 +1146,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "غُ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_fe768268ee50d95156c9104d4de6fa791faa40c7c697864e2bdc7a09bacaa153.mp3",
-      "hash": "tts_fe768268ee50d95156c9104d4de6fa791faa40c7c697864e2bdc7a09bacaa153",
-      "bytes": 7725
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_e5cd5235e5345cd533ab421aa5ce70d889b9bf138f790f236bc178aec226062b.mp3",
+      "hash": "tts_e5cd5235e5345cd533ab421aa5ce70d889b9bf138f790f236bc178aec226062b",
+      "bytes": 10752,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "a0bf80fcd7262bb3037edb4454e206ffd15a33343461d065942769447f3d20d7"
     },
     "ar:word:غَابَة": {
       "id": "ar_word_19_foret",
@@ -1074,10 +1159,12 @@
       "lang": "ar",
       "type": "word",
       "text": "غَابَة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_31d730e43d4696ff80e66c4edc6a44f5d07f8afbee2a87e2ea09a5dff8e544d1.mp3",
-      "hash": "tts_31d730e43d4696ff80e66c4edc6a44f5d07f8afbee2a87e2ea09a5dff8e544d1",
-      "bytes": 11949
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_78938cd4fd85adf51f75d0942607b8869f12e18ff4011fe8280bd0f7c3ebb4f2.mp3",
+      "hash": "tts_78938cd4fd85adf51f75d0942607b8869f12e18ff4011fe8280bd0f7c3ebb4f2",
+      "bytes": 16512,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "31edc061a38f2949b2120ac1b47608d2af74781e9e3e01400e840077efc8493f"
     },
     "ar:letter:فَاء": {
       "id": "ar_letter_20_fa",
@@ -1085,10 +1172,12 @@
       "lang": "ar",
       "type": "letter",
       "text": "فَاء",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_2c282c1c07b581c2d84d8f9395d87f74055db03cfeb607cddb62e6741c9fe305.mp3",
-      "hash": "tts_2c282c1c07b581c2d84d8f9395d87f74055db03cfeb607cddb62e6741c9fe305",
-      "bytes": 9261
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_ef37fa34cca3947b9865a9cda65aa583133914f31a4a0658a801f565e5df569c.mp3",
+      "hash": "tts_ef37fa34cca3947b9865a9cda65aa583133914f31a4a0658a801f565e5df569c",
+      "bytes": 14976,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "3ffb649c497ec112d67b77a581c14bc27fec8a0825c0a6647ac89541aa75cc32"
     },
     "ar:vowel:فَ": {
       "id": "ar_vowel_20_fa_fatha",
@@ -1096,10 +1185,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "فَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_03f2d031bc8056a14f00fdc801aed1714c8b718bdb5b217ec52b386f9285d39d.mp3",
-      "hash": "tts_03f2d031bc8056a14f00fdc801aed1714c8b718bdb5b217ec52b386f9285d39d",
-      "bytes": 12717
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_7aa5484bdcddf042ece97f3ee2d319bc7947c05599c7da6306713fd3614abd27.mp3",
+      "hash": "tts_7aa5484bdcddf042ece97f3ee2d319bc7947c05599c7da6306713fd3614abd27",
+      "bytes": 11136,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "ed1b2a9f71bdf4ae7e8abab76381f3f77a5bed3246a2d769572b7b8a7b1b0696"
     },
     "ar:vowel:فِ": {
       "id": "ar_vowel_20_fa_kasra",
@@ -1107,10 +1198,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "فِ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_408391c2750e0c192a39a94054b4cc01f8c5771022a0d391e61f42785920999e.mp3",
-      "hash": "tts_408391c2750e0c192a39a94054b4cc01f8c5771022a0d391e61f42785920999e",
-      "bytes": 8109
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_32d1c45408e5406ef035b75d73537a6a351cf8650d7eb6558e915701be5e6387.mp3",
+      "hash": "tts_32d1c45408e5406ef035b75d73537a6a351cf8650d7eb6558e915701be5e6387",
+      "bytes": 11520,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "aaedc9b9911e636e6d029016dbb86208f19a266ddd867fc7c325615370560d34"
     },
     "ar:vowel:فُ": {
       "id": "ar_vowel_20_fa_damma",
@@ -1118,10 +1211,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "فُ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_aa144da2cc714515e137b8db6b6ac60c3b245d29be903740b9c7ca052641b33b.mp3",
-      "hash": "tts_aa144da2cc714515e137b8db6b6ac60c3b245d29be903740b9c7ca052641b33b",
-      "bytes": 9261
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_b4ca15451cdf96fe8533475cf20fcd6be9cb9b5bdd2d60338acfc1ea0eb160fb.mp3",
+      "hash": "tts_b4ca15451cdf96fe8533475cf20fcd6be9cb9b5bdd2d60338acfc1ea0eb160fb",
+      "bytes": 10368,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "38913d4bf05965ad3562ef398abb686974b335ec2b652133530d941516e1c1fc"
     },
     "ar:word:فَانُوس": {
       "id": "ar_word_20_lanterne",
@@ -1129,10 +1224,12 @@
       "lang": "ar",
       "type": "word",
       "text": "فَانُوس",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_bdf333eadb14c740600971b8467ec0c18c1932564c21832e23cc980782a98fd4.mp3",
-      "hash": "tts_bdf333eadb14c740600971b8467ec0c18c1932564c21832e23cc980782a98fd4",
-      "bytes": 13869
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_640007b1c09bcf61cf02e55fa0ce751be25830e3dce5d7d381fd8de4bf73ebcc.mp3",
+      "hash": "tts_640007b1c09bcf61cf02e55fa0ce751be25830e3dce5d7d381fd8de4bf73ebcc",
+      "bytes": 22272,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "a5fbc1fc819515eca98f00bc5c458b87ea5f6ac1549ee10794198ab939893790"
     },
     "ar:letter:قَاف": {
       "id": "ar_letter_21_qaf",
@@ -1140,10 +1237,11 @@
       "lang": "ar",
       "type": "letter",
       "text": "قَاف",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_9932ff61be7d4a7e34e0749b16c524ed5d9d22e69071a8057579347ef9893a94.mp3",
-      "hash": "tts_9932ff61be7d4a7e34e0749b16c524ed5d9d22e69071a8057579347ef9893a94",
-      "bytes": 10029
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_68a0c694fbea4e21608c97eea22433d103328a1ce0e5a1220668016d8419367c.mp3",
+      "hash": "tts_68a0c694fbea4e21608c97eea22433d103328a1ce0e5a1220668016d8419367c",
+      "bytes": 15744,
+      "sha256": "2d502cf7c9503cfa1705ba03c5cd04c34304edf57100b5c6a166403364c5f5a3"
     },
     "ar:vowel:قَ": {
       "id": "ar_vowel_21_qaf_fatha",
@@ -1151,10 +1249,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "قَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_bee1effa766a2d74fb0f1d4b22f03b9c4604ea823ffd67dec7d1e5bd1697656f.mp3",
-      "hash": "tts_bee1effa766a2d74fb0f1d4b22f03b9c4604ea823ffd67dec7d1e5bd1697656f",
-      "bytes": 7725
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_f0251c043766f7345306bbcfc87633974e5a099ae4c0b862958fb20d89df245f.mp3",
+      "hash": "tts_f0251c043766f7345306bbcfc87633974e5a099ae4c0b862958fb20d89df245f",
+      "bytes": 7296,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "aa2f7e8919038f3ea03d7f04410288d63fd7188fbe8e672462f4ba0e28b755d9"
     },
     "ar:vowel:قِ": {
       "id": "ar_vowel_21_qaf_kasra",
@@ -1162,10 +1262,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "قِ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_92209525a2265129de4fbf099f97902e91f3792d1fcaeb78910ce992135ee2da.mp3",
-      "hash": "tts_92209525a2265129de4fbf099f97902e91f3792d1fcaeb78910ce992135ee2da",
-      "bytes": 8493
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_09e598be5c5edbbcc655f4058224a87a7c2f0985149df754f3b8b07fc71a467a.mp3",
+      "hash": "tts_09e598be5c5edbbcc655f4058224a87a7c2f0985149df754f3b8b07fc71a467a",
+      "bytes": 7680,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "a0b0e9191c3a05346ea47109c22780f46b26862f554dcae371694244649f8a72"
     },
     "ar:vowel:قُ": {
       "id": "ar_vowel_21_qaf_damma",
@@ -1173,10 +1275,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "قُ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_fd4119c172e58e78c479feb48cf1f7eb1b685b54939e3dfb77c0212f2b56dceb.mp3",
-      "hash": "tts_fd4119c172e58e78c479feb48cf1f7eb1b685b54939e3dfb77c0212f2b56dceb",
-      "bytes": 8877
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_fb4bd596aaad32b61ee778d516640e0038f232b3ef8be5b8314218d93337b214.mp3",
+      "hash": "tts_fb4bd596aaad32b61ee778d516640e0038f232b3ef8be5b8314218d93337b214",
+      "bytes": 11904,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "171be21875d51dbc0e3e21bb4fc5f0af082dba94bd908f8f5eef48e0197dcbd0"
     },
     "ar:word:قَمَر": {
       "id": "ar_word_21_lune",
@@ -1184,10 +1288,11 @@
       "lang": "ar",
       "type": "word",
       "text": "قَمَر",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_bcff4cc5b403c01fe69502ffffb3af832d37883754d1fe1891e0c3593c006e5f.mp3",
-      "hash": "tts_bcff4cc5b403c01fe69502ffffb3af832d37883754d1fe1891e0c3593c006e5f",
-      "bytes": 12717
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_994bfad0c7044dab610ec507bb27751a4591cb666d1fdd2e4ed96a4ddc56cc9d.mp3",
+      "hash": "tts_994bfad0c7044dab610ec507bb27751a4591cb666d1fdd2e4ed96a4ddc56cc9d",
+      "bytes": 17664,
+      "sha256": "d0e44905d3859620450820bdb22e07340d0e8300a079ffa42122314fce3d68b2"
     },
     "ar:letter:كَاف": {
       "id": "ar_letter_22_kaf",
@@ -1195,10 +1300,12 @@
       "lang": "ar",
       "type": "letter",
       "text": "كَاف",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_986b74f340bbf34ed05ae8e5e073c9efccaaf96cb1912eac7f9e5c58c670ffe8.mp3",
-      "hash": "tts_986b74f340bbf34ed05ae8e5e073c9efccaaf96cb1912eac7f9e5c58c670ffe8",
-      "bytes": 8109
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_dc7facbdae9399302a0c0b2c0504cd29a5934f7177e98441f31d3c255925ceec.mp3",
+      "hash": "tts_dc7facbdae9399302a0c0b2c0504cd29a5934f7177e98441f31d3c255925ceec",
+      "bytes": 14976,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "dd7d478cf408bf7d115a1acaa8aae456f8d67a150ef415a997b2ffdeee9cdb62"
     },
     "ar:vowel:كَ": {
       "id": "ar_vowel_22_kaf_fatha",
@@ -1206,10 +1313,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "كَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_864da948af8c9a473cd4a2f91da16114a358c137bebd823a3e80881b63373798.mp3",
-      "hash": "tts_864da948af8c9a473cd4a2f91da16114a358c137bebd823a3e80881b63373798",
-      "bytes": 6189
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_ffa0298355ca5204fc72fc3099d0cb3888b08ca2c6b7f34f2e1cfaa66cf90015.mp3",
+      "hash": "tts_ffa0298355ca5204fc72fc3099d0cb3888b08ca2c6b7f34f2e1cfaa66cf90015",
+      "bytes": 8064,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "ca51d15e995df031f50dc7edf01d539458cfe6db1dd4d549db619b396a6ed456"
     },
     "ar:vowel:كِ": {
       "id": "ar_vowel_22_kaf_kasra",
@@ -1217,10 +1326,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "كِ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_b09f23c48a49893cdf489ff8093c7b5c1f4089f9be513d5f110234489d36c35c.mp3",
-      "hash": "tts_b09f23c48a49893cdf489ff8093c7b5c1f4089f9be513d5f110234489d36c35c",
-      "bytes": 5037
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_7018a30b84d8d323b2ecff6849c9d521870aeb9ca8dc228744f44c1805e2cb1d.mp3",
+      "hash": "tts_7018a30b84d8d323b2ecff6849c9d521870aeb9ca8dc228744f44c1805e2cb1d",
+      "bytes": 8448,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "2f3fd1c0b80ca9eb60cd547ca14e24d317d4e29b0a207519959429d88121d3d9"
     },
     "ar:vowel:كُ": {
       "id": "ar_vowel_22_kaf_damma",
@@ -1228,10 +1339,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "كُ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_faae4ab6b5219e53148a14c6028aa910bc5d6424a5ed81cbf61d82a20a076f65.mp3",
-      "hash": "tts_faae4ab6b5219e53148a14c6028aa910bc5d6424a5ed81cbf61d82a20a076f65",
-      "bytes": 5421
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_06915853d869370fc85cf4ce74e6d6005dc05452831f56c400ee9cfa695510b8.mp3",
+      "hash": "tts_06915853d869370fc85cf4ce74e6d6005dc05452831f56c400ee9cfa695510b8",
+      "bytes": 13056,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "d2517dfe52528f4f314446196e7d5570d7158555613f8e5f2ae19e18d77867ad"
     },
     "ar:word:كِتَاب": {
       "id": "ar_word_22_livre",
@@ -1239,10 +1352,11 @@
       "lang": "ar",
       "type": "word",
       "text": "كِتَاب",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_494e26799f34b9ba67625aa2d463df7b364fb41921b7ef758091315b87923a80.mp3",
-      "hash": "tts_494e26799f34b9ba67625aa2d463df7b364fb41921b7ef758091315b87923a80",
-      "bytes": 12717
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_f335b1f2da5b0be2c03565bc98cd1244d21cce0d7d4e2fde647001bb5c139f1b.mp3",
+      "hash": "tts_f335b1f2da5b0be2c03565bc98cd1244d21cce0d7d4e2fde647001bb5c139f1b",
+      "bytes": 21504,
+      "sha256": "7d1dd66081a8464ba4918242d51bcef62effc4bc7aae54486294674b2c9df878"
     },
     "ar:letter:لَام": {
       "id": "ar_letter_23_lam",
@@ -1250,10 +1364,12 @@
       "lang": "ar",
       "type": "letter",
       "text": "لَام",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_e21b9db1048248cd4213bde596020a54abf2f7b3f2ec0b15ce7ff1ced980a152.mp3",
-      "hash": "tts_e21b9db1048248cd4213bde596020a54abf2f7b3f2ec0b15ce7ff1ced980a152",
-      "bytes": 8493
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_80ddac497eb14b993f6b422e53fcb6a33d002ceeb4c96e99d0c1590d6a852b9f.mp3",
+      "hash": "tts_80ddac497eb14b993f6b422e53fcb6a33d002ceeb4c96e99d0c1590d6a852b9f",
+      "bytes": 16128,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "18c4a54e984c745840c3b59e077c48d36835f38acb38c502a1caef3bef652328"
     },
     "ar:vowel:لَ": {
       "id": "ar_vowel_23_lam_fatha",
@@ -1261,10 +1377,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "لَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_a13994c8d491179218682bc00f5248d7153e6a39cfdf6b31e2572002d88d9c8c.mp3",
-      "hash": "tts_a13994c8d491179218682bc00f5248d7153e6a39cfdf6b31e2572002d88d9c8c",
-      "bytes": 9261
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_fe109b86a788edb50c6bc7266bd63d5d8935fb87e1124f1e7dc315bb55ceedd7.mp3",
+      "hash": "tts_fe109b86a788edb50c6bc7266bd63d5d8935fb87e1124f1e7dc315bb55ceedd7",
+      "bytes": 9600,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "5e1e08cd7d1ad61b392dfba11e9fd6d7352c933bde2e85b8b517368aaf4da61e"
     },
     "ar:vowel:لِ": {
       "id": "ar_vowel_23_lam_kasra",
@@ -1272,10 +1390,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "لِ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_24e058cca1df1cea5ea2e76d7fa5e1ead0f350d88f5a801837bcd81d312c61d0.mp3",
-      "hash": "tts_24e058cca1df1cea5ea2e76d7fa5e1ead0f350d88f5a801837bcd81d312c61d0",
-      "bytes": 8493
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_a6d5c8bd8f8cbf74c7ea346d13cbb466f953c45702140af959317ca74b17e16f.mp3",
+      "hash": "tts_a6d5c8bd8f8cbf74c7ea346d13cbb466f953c45702140af959317ca74b17e16f",
+      "bytes": 12288,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "52ffe43493d03c1ab41e80bf499e04462d6b64bedfff70e048e75f99b3c2986b"
     },
     "ar:vowel:لُ": {
       "id": "ar_vowel_23_lam_damma",
@@ -1283,10 +1403,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "لُ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_574d63171ab39bc33645d19ba4590443dd3d6dd169a06f93ca52da44a5f3aa85.mp3",
-      "hash": "tts_574d63171ab39bc33645d19ba4590443dd3d6dd169a06f93ca52da44a5f3aa85",
-      "bytes": 8877
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_9045f68461f7429a199ff128dc76c99c99c8b031ac465a2a13971d61d914eb60.mp3",
+      "hash": "tts_9045f68461f7429a199ff128dc76c99c99c8b031ac465a2a13971d61d914eb60",
+      "bytes": 9600,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "418c15f58bd19a5ec4102049ed91b0099eeb4e36aee100b80e63602f73f793fd"
     },
     "ar:word:لَيْمُون": {
       "id": "ar_word_23_citron_fruit",
@@ -1294,10 +1416,12 @@
       "lang": "ar",
       "type": "word",
       "text": "لَيْمُون",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_19422b4954228691eb06c96c84b2562d24a2ef63eb6800f7b7e4769f2ee7419a.mp3",
-      "hash": "tts_19422b4954228691eb06c96c84b2562d24a2ef63eb6800f7b7e4769f2ee7419a",
-      "bytes": 16941
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_7789d31344ab589da234f67626708a9f86574526c46082bc7482183af8d65b3c.mp3",
+      "hash": "tts_7789d31344ab589da234f67626708a9f86574526c46082bc7482183af8d65b3c",
+      "bytes": 21504,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "3d471d3d3086fa3ddd9ea93df8585d9c7d0c040dfaac3d636b21dbb8d37b57fc"
     },
     "ar:letter:مِيم": {
       "id": "ar_letter_24_mim",
@@ -1305,10 +1429,12 @@
       "lang": "ar",
       "type": "letter",
       "text": "مِيم",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_79aa186ddd6877714b7f8e68ec00733404c66c7614d7a772678aef3b8950e3b7.mp3",
-      "hash": "tts_79aa186ddd6877714b7f8e68ec00733404c66c7614d7a772678aef3b8950e3b7",
-      "bytes": 8109
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_3d6199056efb7d1e9f67f04f47c5a178d804ee1fd7c98e2d861f5175329b8470.mp3",
+      "hash": "tts_3d6199056efb7d1e9f67f04f47c5a178d804ee1fd7c98e2d861f5175329b8470",
+      "bytes": 16128,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "896293d565964e6dd2752cf0bd47cbd255ea339654c89638e25386eea59089d0"
     },
     "ar:vowel:مَ": {
       "id": "ar_vowel_24_mim_fatha",
@@ -1316,10 +1442,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "مَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_22d08900794096d9263741f882ab9f0c78d305b8edd56b6d3bcb3b15fa64c5f9.mp3",
-      "hash": "tts_22d08900794096d9263741f882ab9f0c78d305b8edd56b6d3bcb3b15fa64c5f9",
-      "bytes": 8109
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_3e136cdbea5ff37ec9c6c745bc14c1d6a9dc3aaa203bafd8b9158f9746995e50.mp3",
+      "hash": "tts_3e136cdbea5ff37ec9c6c745bc14c1d6a9dc3aaa203bafd8b9158f9746995e50",
+      "bytes": 9600,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "b1b303eb64499e161be02a53f497884903fbc72715d81a722f9c25929750b411"
     },
     "ar:vowel:مِ": {
       "id": "ar_vowel_24_mim_kasra",
@@ -1327,10 +1455,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "مِ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_29ac2be3a02b3ebde690b483523ae75d38907f2831829a4609710c7ecae078d1.mp3",
-      "hash": "tts_29ac2be3a02b3ebde690b483523ae75d38907f2831829a4609710c7ecae078d1",
-      "bytes": 5805
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_43f6bd88768305410e5f6b6acd68352bae56141dd841e15d1e240e5b135e04a9.mp3",
+      "hash": "tts_43f6bd88768305410e5f6b6acd68352bae56141dd841e15d1e240e5b135e04a9",
+      "bytes": 8832,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "e1bb2f4398845a0c05c34aba7e04762af8cbea9c7b63a1d4d64006b946dfa58a"
     },
     "ar:vowel:مُ": {
       "id": "ar_vowel_24_mim_damma",
@@ -1338,10 +1468,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "مُ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_8d7291c24eec1741bfe8698f23b6b9f3249db036aff70638d02ed6e3ee8923e5.mp3",
-      "hash": "tts_8d7291c24eec1741bfe8698f23b6b9f3249db036aff70638d02ed6e3ee8923e5",
-      "bytes": 5805
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_c03df0bd30fce86983ea1b0bc0e006fe3a4187fac37381c07cbf14254d4c19bd.mp3",
+      "hash": "tts_c03df0bd30fce86983ea1b0bc0e006fe3a4187fac37381c07cbf14254d4c19bd",
+      "bytes": 8832,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "845243f9f2c8da5c66dcfa6f2a2c2d598ba4a9974f55832c7aa70273e760f6d2"
     },
     "ar:word:مَلِك": {
       "id": "ar_word_24_roi_couronne",
@@ -1349,10 +1481,12 @@
       "lang": "ar",
       "type": "word",
       "text": "مَلِك",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_4f9f8c452340eac250fc2deef01375c65e45e7ff961729935ba89a6bc7c1898b.mp3",
-      "hash": "tts_4f9f8c452340eac250fc2deef01375c65e45e7ff961729935ba89a6bc7c1898b",
-      "bytes": 11181
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_eda40aed9e7ebb8d77a0d157efc6d716f26edea96fab9f2bce5744fe1e5c985a.mp3",
+      "hash": "tts_eda40aed9e7ebb8d77a0d157efc6d716f26edea96fab9f2bce5744fe1e5c985a",
+      "bytes": 16896,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "b1327805674180baa2364ca0b3c9b21f8c1158abf90ded03854766554f0f7723"
     },
     "ar:letter:نُون": {
       "id": "ar_letter_25_nun",
@@ -1360,10 +1494,12 @@
       "lang": "ar",
       "type": "letter",
       "text": "نُون",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_fa61fc5fb32ef9740d0722751c12335f0cb29f09466dcc7b5eb1e8adfd4f097e.mp3",
-      "hash": "tts_fa61fc5fb32ef9740d0722751c12335f0cb29f09466dcc7b5eb1e8adfd4f097e",
-      "bytes": 10413
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_c6949f39f3eafb639602aac5809aeaecb03a10344c0390276cd610ab966aae35.mp3",
+      "hash": "tts_c6949f39f3eafb639602aac5809aeaecb03a10344c0390276cd610ab966aae35",
+      "bytes": 16512,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "5caf86c85cccd4459a3cb2b73a382905a5e70216f625e3160c02ca7a4b1ec165"
     },
     "ar:vowel:نَ": {
       "id": "ar_vowel_25_nun_fatha",
@@ -1371,10 +1507,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "نَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_f21a735544d2a1a0a8ee9dfbae9b6bb83c0d00093e39a9e0b044461ff1e9c040.mp3",
-      "hash": "tts_f21a735544d2a1a0a8ee9dfbae9b6bb83c0d00093e39a9e0b044461ff1e9c040",
-      "bytes": 11181
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_51534325fedd423633d60059485743ea415db4b15a5d164f01edb6d238e08882.mp3",
+      "hash": "tts_51534325fedd423633d60059485743ea415db4b15a5d164f01edb6d238e08882",
+      "bytes": 10368,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "9e559e46d74eba15a7a997b95ab72c83e752d4f703e6c5f9a7e4d44f37e6c5b1"
     },
     "ar:vowel:نِ": {
       "id": "ar_vowel_25_nun_kasra",
@@ -1382,10 +1520,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "نِ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_201d8d9d0d3d9a1768cff611aed49cd54df2cd43d913f788864093b12df5ebdc.mp3",
-      "hash": "tts_201d8d9d0d3d9a1768cff611aed49cd54df2cd43d913f788864093b12df5ebdc",
-      "bytes": 7341
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_701960fdf9a8ed517a39fa4067e76c49aecf466bc9de2897f8168d72f5846459.mp3",
+      "hash": "tts_701960fdf9a8ed517a39fa4067e76c49aecf466bc9de2897f8168d72f5846459",
+      "bytes": 9984,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "3420a335525aab7b29b8ca92e5a6ec484ab6859ba37b675240937c342b77dd38"
     },
     "ar:vowel:نُ": {
       "id": "ar_vowel_25_nun_damma",
@@ -1393,10 +1533,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "نُ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_9732d392706eef3469efaa55d6f859afa4adcee3449128d651d09ed0cd85d8bd.mp3",
-      "hash": "tts_9732d392706eef3469efaa55d6f859afa4adcee3449128d651d09ed0cd85d8bd",
-      "bytes": 6573
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_c742343c14473df000ba83ff3898249bfb66739497be8b1e80cba0b31970cd64.mp3",
+      "hash": "tts_c742343c14473df000ba83ff3898249bfb66739497be8b1e80cba0b31970cd64",
+      "bytes": 11520,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "c7b25c557f78834e7ce046c23abd4a78fda087a14e129c09db96fb039714679e"
     },
     "ar:word:نَجْم": {
       "id": "ar_word_25_etoile",
@@ -1404,10 +1546,12 @@
       "lang": "ar",
       "type": "word",
       "text": "نَجْم",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_6fb1f9e5c63bd02a79fb3175d7d81adf423f057681fc6a1d53342dffdcb8602f.mp3",
-      "hash": "tts_6fb1f9e5c63bd02a79fb3175d7d81adf423f057681fc6a1d53342dffdcb8602f",
-      "bytes": 11181
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_3de025336a030da1dbd26b8002de04c3e9ee35a132b090bc228287c8399fca40.mp3",
+      "hash": "tts_3de025336a030da1dbd26b8002de04c3e9ee35a132b090bc228287c8399fca40",
+      "bytes": 14592,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "6c6fc884a37642a91964c0a25917c2749124d3c697ddb2890ba718b945557809"
     },
     "ar:letter:هَاء": {
       "id": "ar_letter_26_ha_round",
@@ -1415,10 +1559,12 @@
       "lang": "ar",
       "type": "letter",
       "text": "هَاء",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_0a24b79ccb5755d1a326001fb210ba3a8a006855667930e2a5b13036ce0675ef.mp3",
-      "hash": "tts_0a24b79ccb5755d1a326001fb210ba3a8a006855667930e2a5b13036ce0675ef",
-      "bytes": 10413
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_88f803a52dd4fd2a342c0db3aa9810b912f9b654cbb96f7cefcaa0476d0ead5d.mp3",
+      "hash": "tts_88f803a52dd4fd2a342c0db3aa9810b912f9b654cbb96f7cefcaa0476d0ead5d",
+      "bytes": 14592,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "6622d3d6c1644452b469accf6ea77db81fa649f4c89c8c9e445ae635a448f220"
     },
     "ar:vowel:هَ": {
       "id": "ar_vowel_26_ha_round_fatha",
@@ -1426,10 +1572,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "هَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_8fe24491ce24eb24f4e1d76025d6bf880bb0b1d5b2a822e5cd8a3c477cf75633.mp3",
-      "hash": "tts_8fe24491ce24eb24f4e1d76025d6bf880bb0b1d5b2a822e5cd8a3c477cf75633",
-      "bytes": 9261
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_5bab07afbecfaa28fde8de45c5bc744fb85411cc2d953941302d3f2416da36b8.mp3",
+      "hash": "tts_5bab07afbecfaa28fde8de45c5bc744fb85411cc2d953941302d3f2416da36b8",
+      "bytes": 9600,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "149057b698cba83b277ebbc1720d1e18010e355033b4aafcafdec714b82b0c7d"
     },
     "ar:vowel:هِ": {
       "id": "ar_vowel_26_ha_round_kasra",
@@ -1437,10 +1585,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "هِ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_c64e303c9cc8883cdab30d72881a00cb3363e69c1f1c957117a86d1a51cd6afb.mp3",
-      "hash": "tts_c64e303c9cc8883cdab30d72881a00cb3363e69c1f1c957117a86d1a51cd6afb",
-      "bytes": 7725
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_9e0239aa28d22928feff91ab53a8d526f80db1d723247384e833ebff808728d0.mp3",
+      "hash": "tts_9e0239aa28d22928feff91ab53a8d526f80db1d723247384e833ebff808728d0",
+      "bytes": 9600,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "46072e57dff718821071dfab1314655d5814aba0629fb7988218f291abcddb33"
     },
     "ar:vowel:هُ": {
       "id": "ar_vowel_26_ha_round_damma",
@@ -1448,10 +1598,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "هُ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_4dcd992ba952175db29df82856f3c1abc01b9c0d89a0d7fcf14b8e6862b95b18.mp3",
-      "hash": "tts_4dcd992ba952175db29df82856f3c1abc01b9c0d89a0d7fcf14b8e6862b95b18",
-      "bytes": 8877
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_b7aae098c1c7f4662cca0fdd418f9ed0cdba222a78968453fd2643fbacb548b9.mp3",
+      "hash": "tts_b7aae098c1c7f4662cca0fdd418f9ed0cdba222a78968453fd2643fbacb548b9",
+      "bytes": 9216,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "efe7f3c58c7aca520e71c226a8679ae3823ab7ebd88b7f794fc9edd688d76f08"
     },
     "ar:word:هِلَال": {
       "id": "ar_word_26_croissant_de_lune",
@@ -1459,10 +1611,12 @@
       "lang": "ar",
       "type": "word",
       "text": "هِلَال",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_8e5cee046521c708835b1fed3be134d3254d87fd4722f369b8265db98f56b67e.mp3",
-      "hash": "tts_8e5cee046521c708835b1fed3be134d3254d87fd4722f369b8265db98f56b67e",
-      "bytes": 12717
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_b9a74951d10c135445696b168a8251efa7ee9b14ded09347b9bfabd51e227705.mp3",
+      "hash": "tts_b9a74951d10c135445696b168a8251efa7ee9b14ded09347b9bfabd51e227705",
+      "bytes": 21504,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "ba2b872cff9b579087491d9b5043a48051d21d010c22a65bfec1f97d6651bccf"
     },
     "ar:letter:وَاو": {
       "id": "ar_letter_27_waw",
@@ -1470,10 +1624,12 @@
       "lang": "ar",
       "type": "letter",
       "text": "وَاو",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_02a6726fbcf9146c5a975fa353bc17621fe62509e9b8e9766c4d1941799fa57d.mp3",
-      "hash": "tts_02a6726fbcf9146c5a975fa353bc17621fe62509e9b8e9766c4d1941799fa57d",
-      "bytes": 6573
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_dff59af300d72af86bd67050722a2f5bb3ffcfe374b82a3219fae864a9e52d33.mp3",
+      "hash": "tts_dff59af300d72af86bd67050722a2f5bb3ffcfe374b82a3219fae864a9e52d33",
+      "bytes": 14208,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "e4fc00a9339ad0ef35db08393195230cdcbcbe329dcb3c077741b59877361d7a"
     },
     "ar:vowel:وَ": {
       "id": "ar_vowel_27_waw_fatha",
@@ -1481,10 +1637,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "وَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_e8f98fb5ce2b32e1e59bc878583645ae02e4ed552458982d158881ea9ce08270.mp3",
-      "hash": "tts_e8f98fb5ce2b32e1e59bc878583645ae02e4ed552458982d158881ea9ce08270",
-      "bytes": 6957
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_4e7228d72c9c8df8c31eaecc971cc8f8221459452658b10d52f9d2a78030ba0e.mp3",
+      "hash": "tts_4e7228d72c9c8df8c31eaecc971cc8f8221459452658b10d52f9d2a78030ba0e",
+      "bytes": 9600,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "48d3305690714b9c09299444cee46880e2f90e3fdd1cc4d01c15f886cdf7e791"
     },
     "ar:vowel:وِ": {
       "id": "ar_vowel_27_waw_kasra",
@@ -1492,10 +1650,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "وِ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_c1c8a4795292c12e03aa92d4e088e592435cdfd0f6fd7eee51e4ca379b9a283c.mp3",
-      "hash": "tts_c1c8a4795292c12e03aa92d4e088e592435cdfd0f6fd7eee51e4ca379b9a283c",
-      "bytes": 5037
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_10da8aff82460f0c8edf0913bef1c620004f56db93c8f3f23943dd86825111c4.mp3",
+      "hash": "tts_10da8aff82460f0c8edf0913bef1c620004f56db93c8f3f23943dd86825111c4",
+      "bytes": 9984,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "fafb25971a6b51f9e9fa12b97fc36d1d8a67fbc79a5ed10c0cc45d9fe536ecd1"
     },
     "ar:vowel:وُ": {
       "id": "ar_vowel_27_waw_damma",
@@ -1503,10 +1663,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "وُ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_abc74423480799f5f02f1a512cbb5fcb4adcfe07b612a9fc686ddc1b07d7eedb.mp3",
-      "hash": "tts_abc74423480799f5f02f1a512cbb5fcb4adcfe07b612a9fc686ddc1b07d7eedb",
-      "bytes": 8493
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_cc07914c4e1daaa2060776a839cefb181905a275b0d236f99e9c768425132088.mp3",
+      "hash": "tts_cc07914c4e1daaa2060776a839cefb181905a275b0d236f99e9c768425132088",
+      "bytes": 8448,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "dfa2c1912e57ee2bbbc0b349e40652c04220fa3ff6c313e53494b445c93ce8f2"
     },
     "ar:word:وَرْد": {
       "id": "ar_word_27_rose",
@@ -1514,10 +1676,12 @@
       "lang": "ar",
       "type": "word",
       "text": "وَرْد",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_53d142e0235f9031e77029d83f3a8cf0430da751bc2345686711c628a1964f82.mp3",
-      "hash": "tts_53d142e0235f9031e77029d83f3a8cf0430da751bc2345686711c628a1964f82",
-      "bytes": 11181
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_f14e30a55aca56a344a938cf9d1fcf5fc90420c9ff76b504123256dcdeddaecd.mp3",
+      "hash": "tts_f14e30a55aca56a344a938cf9d1fcf5fc90420c9ff76b504123256dcdeddaecd",
+      "bytes": 16128,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "4e32704df5684de9e9bf660e20ea8a492ce9e0b30c5fb7d6ee961dc0780f3b0b"
     },
     "ar:letter:يَاء": {
       "id": "ar_letter_28_ya",
@@ -1525,10 +1689,12 @@
       "lang": "ar",
       "type": "letter",
       "text": "يَاء",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_bd8e160d86cd8e4e28089a9d8f6201fbb75b58a05b8c63879cd4b277e109d924.mp3",
-      "hash": "tts_bd8e160d86cd8e4e28089a9d8f6201fbb75b58a05b8c63879cd4b277e109d924",
-      "bytes": 8109
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_72c3b86af96083c5361ef75bfa1b9ff0ccb8ceb0dc9a9128a686dcc16171aed9.mp3",
+      "hash": "tts_72c3b86af96083c5361ef75bfa1b9ff0ccb8ceb0dc9a9128a686dcc16171aed9",
+      "bytes": 13824,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "251cd4d2662de09b208beb5f9d58232a9a78a879f1a85267267dcbb70dcda662"
     },
     "ar:vowel:يَ": {
       "id": "ar_vowel_28_ya_fatha",
@@ -1536,10 +1702,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "يَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_bb9c76a3aadc7588ff08438001cda8f1e4895c46db3f527d668d4a928c338e94.mp3",
-      "hash": "tts_bb9c76a3aadc7588ff08438001cda8f1e4895c46db3f527d668d4a928c338e94",
-      "bytes": 7725
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_e03e7438b00bd420cfee8101505f2b3780ff6eea964a484611027a712c51f8d7.mp3",
+      "hash": "tts_e03e7438b00bd420cfee8101505f2b3780ff6eea964a484611027a712c51f8d7",
+      "bytes": 9216,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "fe6e95b68deedb134432674b9a6f346ef9cbaf4901fd0d8567af1fb540df4eaf"
     },
     "ar:vowel:يِ": {
       "id": "ar_vowel_28_ya_kasra",
@@ -1547,10 +1715,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "يِ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_64c7047df30a6a646571e47d359e7d84184c90cf0cd9a71d48b87ec0f1e1e6d6.mp3",
-      "hash": "tts_64c7047df30a6a646571e47d359e7d84184c90cf0cd9a71d48b87ec0f1e1e6d6",
-      "bytes": 6573
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_56ff967210556db99fca3f470a6464f25113e6bd90324778d2073c0402a90119.mp3",
+      "hash": "tts_56ff967210556db99fca3f470a6464f25113e6bd90324778d2073c0402a90119",
+      "bytes": 9984,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "15e2ff6ecad317a6d6b8018b87254e59ffeb9d6291d36db9cad166e5df647fcc"
     },
     "ar:vowel:يُ": {
       "id": "ar_vowel_28_ya_damma",
@@ -1558,10 +1728,12 @@
       "lang": "ar",
       "type": "vowel",
       "text": "يُ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_27ac5faf9439cf7873040bb13f348ed25b7ac5f478923bf3cc4e88d2760e3e9d.mp3",
-      "hash": "tts_27ac5faf9439cf7873040bb13f348ed25b7ac5f478923bf3cc4e88d2760e3e9d",
-      "bytes": 9645
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_327f65b71604e5d8897982e66f745f1d694c59b4ff6ff70a167b3ef283cd32ca.mp3",
+      "hash": "tts_327f65b71604e5d8897982e66f745f1d694c59b4ff6ff70a167b3ef283cd32ca",
+      "bytes": 8832,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "6c88e9b09279d105146a11961d8a0b401797bb5b46961abbbc08b132d7941dae"
     },
     "ar:word:يَاسَمِين": {
       "id": "ar_word_28_jasmin",
@@ -1569,10 +1741,12 @@
       "lang": "ar",
       "type": "word",
       "text": "يَاسَمِين",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_d5fbbb4a3dfdf59d36d857e795e83c045a80a3a67d59162ee122c3b0c77bfce7.mp3",
-      "hash": "tts_d5fbbb4a3dfdf59d36d857e795e83c045a80a3a67d59162ee122c3b0c77bfce7",
-      "bytes": 18861
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_79c6be1952f5107cb654dd033e4c0566dcb133411e208694ca3dd68efa727809.mp3",
+      "hash": "tts_79c6be1952f5107cb654dd033e4c0566dcb133411e208694ca3dd68efa727809",
+      "bytes": 27648,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "a26be6224c76ef5ccde2b94970894d3d1aa1bc81830fd2cd8159b75648c5b041"
     },
     "ar:word:جَبَل": {
       "id": "ar_word_ch_w_jabal",
@@ -1580,10 +1754,12 @@
       "lang": "ar",
       "type": "word",
       "text": "جَبَل",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_cddee3a6674a420aedb6689b8ea7476f6a8ccd6194eb675d5b1c302fbc0810c7.mp3",
-      "hash": "tts_cddee3a6674a420aedb6689b8ea7476f6a8ccd6194eb675d5b1c302fbc0810c7",
-      "bytes": 13869
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_cc018f384a62f05458f38d6e4f1d45fe36427b670394c9dbea223320e3b915f4.mp3",
+      "hash": "tts_cc018f384a62f05458f38d6e4f1d45fe36427b670394c9dbea223320e3b915f4",
+      "bytes": 14976,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "23ea61a003c4ed817c5847d3ffe8526702f95f48441bc767007bf4ac52cc7809"
     },
     "ar:word:نَجْمَة": {
       "id": "ar_word_tr_stk_star",
@@ -1591,10 +1767,12 @@
       "lang": "ar",
       "type": "word",
       "text": "نَجْمَة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_054574fbec1f3badefbd1eb12c7803d432e4a4299277b139185874d0c4aee5fe.mp3",
-      "hash": "tts_054574fbec1f3badefbd1eb12c7803d432e4a4299277b139185874d0c4aee5fe",
-      "bytes": 13485
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_8b5d2a65b691d2493330ef31672e74359b66dbbb0ad505caee0de312206dd6f8.mp3",
+      "hash": "tts_8b5d2a65b691d2493330ef31672e74359b66dbbb0ad505caee0de312206dd6f8",
+      "bytes": 15360,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "4cb29d3cf3ae4fd74e7672f026646e94c247d55567b924da8edabdb773bf16ad"
     },
     "ar:word:تَاج": {
       "id": "ar_word_tr_stk_crown",
@@ -1602,10 +1780,12 @@
       "lang": "ar",
       "type": "word",
       "text": "تَاج",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_ced4d16dcbcbaee75a8ad0af2fd45878b70275345391a3459697d9f578be3159.mp3",
-      "hash": "tts_ced4d16dcbcbaee75a8ad0af2fd45878b70275345391a3459697d9f578be3159",
-      "bytes": 12717
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_674f1400ba0e3ae9ed662b52385041f1acb736ac030a8d6f30874a7d2a9bbe62.mp3",
+      "hash": "tts_674f1400ba0e3ae9ed662b52385041f1acb736ac030a8d6f30874a7d2a9bbe62",
+      "bytes": 15744,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "f5c93465d9eb7fe23958017e570f5a8bf88c07a426af705e309e4e1040523a25"
     },
     "ar:word:أَمِير": {
       "id": "ar_word_sl_sw_alif_2",
@@ -1613,10 +1793,12 @@
       "lang": "ar",
       "type": "word",
       "text": "أَمِير",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_7239a50a60e140ef3ccd013aaa725621f353b770ea7d9c4f4f46c7899d07969c.mp3",
-      "hash": "tts_7239a50a60e140ef3ccd013aaa725621f353b770ea7d9c4f4f46c7899d07969c",
-      "bytes": 15021
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_2462c65731f8007a1307d113a2ee735a8e1c4fc06c84a422e11b055536380359.mp3",
+      "hash": "tts_2462c65731f8007a1307d113a2ee735a8e1c4fc06c84a422e11b055536380359",
+      "bytes": 20736,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "32b4419a10a19f57ca30079cea4a60ce70d5e2503501c53534b624538bef68d6"
     },
     "ar:word:أَرْنَب": {
       "id": "ar_word_sl_sw_alif_3",
@@ -1624,10 +1806,12 @@
       "lang": "ar",
       "type": "word",
       "text": "أَرْنَب",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_106dfd0511c341e4ee57725bb3ccd60ed4878dc4d2079e96b0ba9ab37aa0b646.mp3",
-      "hash": "tts_106dfd0511c341e4ee57725bb3ccd60ed4878dc4d2079e96b0ba9ab37aa0b646",
-      "bytes": 13869
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_0d6ff076d5e7fc841d678bbdd5c0f09c14aae167d11cdd6cb2ddae46c8a6e913.mp3",
+      "hash": "tts_0d6ff076d5e7fc841d678bbdd5c0f09c14aae167d11cdd6cb2ddae46c8a6e913",
+      "bytes": 22656,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "67fccf6faa9f9629c62866512c6fda7af74b448a65472ef4385da5054bb13b5a"
     },
     "ar:word:أَنَانَاس": {
       "id": "ar_word_sl_sw_alif_4",
@@ -1635,10 +1819,12 @@
       "lang": "ar",
       "type": "word",
       "text": "أَنَانَاس",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_b4a282adb5afafd6044050b03c69a03fc7a5a6f6c8f34e18711573e3db65c5e2.mp3",
-      "hash": "tts_b4a282adb5afafd6044050b03c69a03fc7a5a6f6c8f34e18711573e3db65c5e2",
-      "bytes": 14637
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_7d50ab6ef484016472fd55d8410832653929cb6d678a13f991b8f49513d24763.mp3",
+      "hash": "tts_7d50ab6ef484016472fd55d8410832653929cb6d678a13f991b8f49513d24763",
+      "bytes": 23424,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "8c426e42edeed5b2a7864a05cafcdfc4fb0cb9e1a89c847803621b1451e18556"
     },
     "ar:word:بَاب": {
       "id": "ar_word_sl_sw_ba_4",
@@ -1646,10 +1832,12 @@
       "lang": "ar",
       "type": "word",
       "text": "بَاب",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_f10c768ec14d933626a210f5eea0334b8d8147c1028b3b633bba9c654b8865ab.mp3",
-      "hash": "tts_f10c768ec14d933626a210f5eea0334b8d8147c1028b3b633bba9c654b8865ab",
-      "bytes": 6957
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_80640ab80add317ca57d50dc66ac7c786e9f7b9b460ba594d45386f79c1dc110.mp3",
+      "hash": "tts_80640ab80add317ca57d50dc66ac7c786e9f7b9b460ba594d45386f79c1dc110",
+      "bytes": 17280,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "d58ab11328f33686e49b914fee2f700485de819a6f9aeca3842928abc3dd9b0f"
     },
     "ar:word:بَحْر": {
       "id": "ar_word_sl_sw_ba_5",
@@ -1657,10 +1845,12 @@
       "lang": "ar",
       "type": "word",
       "text": "بَحْر",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_5d5bc59e2b9f688a0413c80bfee424229d0a389b930ba21a60f1b76830c28ba7.mp3",
-      "hash": "tts_5d5bc59e2b9f688a0413c80bfee424229d0a389b930ba21a60f1b76830c28ba7",
-      "bytes": 10797
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_c1c8c1860a71bf3c9f9bedcc1b3b927a5d98cfd5a8c685b0c26b5606b7ad3804.mp3",
+      "hash": "tts_c1c8c1860a71bf3c9f9bedcc1b3b927a5d98cfd5a8c685b0c26b5606b7ad3804",
+      "bytes": 15744,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "47df1f5a4db9075def811da4b1be93daea26fc753d4cd368ac2697e6a909baba"
     },
     "ar:word:تَمْر": {
       "id": "ar_word_sl_sw_ta_5",
@@ -1668,10 +1858,12 @@
       "lang": "ar",
       "type": "word",
       "text": "تَمْر",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_37430cba953f14733f7fed349d704d88df61c41aac6d43804bc3a236da7f97b9.mp3",
-      "hash": "tts_37430cba953f14733f7fed349d704d88df61c41aac6d43804bc3a236da7f97b9",
-      "bytes": 8109
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_871c3c83ad584dc2f6986cd1d82a0a65585917b63d1eba6845b3852218e97e78.mp3",
+      "hash": "tts_871c3c83ad584dc2f6986cd1d82a0a65585917b63d1eba6845b3852218e97e78",
+      "bytes": 17664,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "424790d08d21a3d52b21310fbecc4377a7d4a5bd2ee078885e39431b9c19583b"
     },
     "ar:word:ثَمَر": {
       "id": "ar_word_sl_sw_tha_2",
@@ -1679,10 +1871,12 @@
       "lang": "ar",
       "type": "word",
       "text": "ثَمَر",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_68a0d3604f91c150b83b0e5120f4afc5be55d75f57fcc7ce8bfda58e00622bfe.mp3",
-      "hash": "tts_68a0d3604f91c150b83b0e5120f4afc5be55d75f57fcc7ce8bfda58e00622bfe",
-      "bytes": 10029
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_29e5c3208b0dea3566c58aaf09e643c1aa4b7323d9afa1cf583b3025a1793710.mp3",
+      "hash": "tts_29e5c3208b0dea3566c58aaf09e643c1aa4b7323d9afa1cf583b3025a1793710",
+      "bytes": 16128,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "f3bfd8fd2915f410e5446fe8236a3fe63267da5069da3f72dc8172386480ae5a"
     },
     "ar:word:ثَلْج": {
       "id": "ar_word_sl_sw_tha_3",
@@ -1690,10 +1884,12 @@
       "lang": "ar",
       "type": "word",
       "text": "ثَلْج",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_a06346c503f124a8f3f834b5cbec4c7276d12b45bbc9a083e9afba65fde342d0.mp3",
-      "hash": "tts_a06346c503f124a8f3f834b5cbec4c7276d12b45bbc9a083e9afba65fde342d0",
-      "bytes": 8109
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_785c14b12c8dd3bb6dca43685cf3021897692c8e9bc23cb1c850688847e94463.mp3",
+      "hash": "tts_785c14b12c8dd3bb6dca43685cf3021897692c8e9bc23cb1c850688847e94463",
+      "bytes": 24576,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "eea887799d6119dcfe935ab191a8cb4de22e49dacb1cb7b24bf3e04214fb1e54"
     },
     "ar:word:ثَوْب": {
       "id": "ar_word_sl_sw_tha_4",
@@ -1701,10 +1897,12 @@
       "lang": "ar",
       "type": "word",
       "text": "ثَوْب",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_5723d5af1b9dc84f0da8ff085186fe05200e8c84cf550836f060daf06b22be0b.mp3",
-      "hash": "tts_5723d5af1b9dc84f0da8ff085186fe05200e8c84cf550836f060daf06b22be0b",
-      "bytes": 10797
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_6c64ab4afe34446d106d622b20a7a268a10a1e81e5f11576436fad8fda54196d.mp3",
+      "hash": "tts_6c64ab4afe34446d106d622b20a7a268a10a1e81e5f11576436fad8fda54196d",
+      "bytes": 17280,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "85457ed449c0588f19adcadf566597a5b948c7e7248dca63f6f3ba9780a04263"
     },
     "ar:word:جَزَر": {
       "id": "ar_word_sl_sw_jim_5",
@@ -1712,10 +1910,12 @@
       "lang": "ar",
       "type": "word",
       "text": "جَزَر",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_2351bb532304854732146b66529a4599e5bce3cb04166b564f65500413169a1b.mp3",
-      "hash": "tts_2351bb532304854732146b66529a4599e5bce3cb04166b564f65500413169a1b",
-      "bytes": 12717
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_bd56b7d6c2f2bd829cf74872493e136004aa649033a4cd7e9ebcd05a29bb7ed2.mp3",
+      "hash": "tts_bd56b7d6c2f2bd829cf74872493e136004aa649033a4cd7e9ebcd05a29bb7ed2",
+      "bytes": 14592,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "47038ab204f4bc9f1ea4a7fabe2642a41fd9dd458e70ab5cfae9217537249180"
     },
     "ar:word:حِصَان": {
       "id": "ar_word_sl_sw_ha_4",
@@ -1723,10 +1923,12 @@
       "lang": "ar",
       "type": "word",
       "text": "حِصَان",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_65870d0c7594d048894ce6066b4aa69e095853d5867d0fd3cda0a33ca4f1eda5.mp3",
-      "hash": "tts_65870d0c7594d048894ce6066b4aa69e095853d5867d0fd3cda0a33ca4f1eda5",
-      "bytes": 15789
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_4cd0c003a2a492703d43250335bca0ae7c5d8c15c06bdf5210e017ea80ba6c2a.mp3",
+      "hash": "tts_4cd0c003a2a492703d43250335bca0ae7c5d8c15c06bdf5210e017ea80ba6c2a",
+      "bytes": 21888,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "92aac2ae2235e22b5d84a549264ec646f5bd3e2430e4c7cb9c7da0289869c2e4"
     },
     "ar:word:حَلِيب": {
       "id": "ar_word_sl_sw_ha_5",
@@ -1734,10 +1936,12 @@
       "lang": "ar",
       "type": "word",
       "text": "حَلِيب",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_4460edea4220486adead16f4f6815d8239934e7f377cce7d7a768f946447a47b.mp3",
-      "hash": "tts_4460edea4220486adead16f4f6815d8239934e7f377cce7d7a768f946447a47b",
-      "bytes": 14637
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_e2987fb78cb6c9fd0012344373c5802546ef4e471eb3a4d54a963bea629d6e3a.mp3",
+      "hash": "tts_e2987fb78cb6c9fd0012344373c5802546ef4e471eb3a4d54a963bea629d6e3a",
+      "bytes": 27648,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "6015e37a4152586c21e28471361def37c1add72257db2799d888d0e1b8c72047"
     },
     "ar:word:نَخْلَة": {
       "id": "ar_word_sl_sw_kha_2",
@@ -1745,10 +1949,12 @@
       "lang": "ar",
       "type": "word",
       "text": "نَخْلَة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_bf61557f6e213ba9eac68364562a37eb8fe0ba7b7d1c77d80faf20844642cf17.mp3",
-      "hash": "tts_bf61557f6e213ba9eac68364562a37eb8fe0ba7b7d1c77d80faf20844642cf17",
-      "bytes": 14253
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_bced505d4b11af8c80b22193a4444b622288c11c99b898a2f043b3b0edc768ff.mp3",
+      "hash": "tts_bced505d4b11af8c80b22193a4444b622288c11c99b898a2f043b3b0edc768ff",
+      "bytes": 15360,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "a17286c8af3ddc75fe9e2e64754652f3d1fdb3cb86c9a29859a2145c2c966ee7"
     },
     "ar:word:خُبْز": {
       "id": "ar_word_sl_sw_kha_3",
@@ -1756,10 +1962,12 @@
       "lang": "ar",
       "type": "word",
       "text": "خُبْز",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_9820ac01c2f0ea334b0814ed8aef0c2ab6059a14c1a0657ea93dba8305d253bc.mp3",
-      "hash": "tts_9820ac01c2f0ea334b0814ed8aef0c2ab6059a14c1a0657ea93dba8305d253bc",
-      "bytes": 10797
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_a95bd6ac1229dabd1a999ccc73df82832de32cdc5963a4fec0a4ef3b78c41a5e.mp3",
+      "hash": "tts_a95bd6ac1229dabd1a999ccc73df82832de32cdc5963a4fec0a4ef3b78c41a5e",
+      "bytes": 16896,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "e613131e7307147b0c2ba1ae4cd25cb6105c4b32456d0d74e95699d4dd986cd9"
     },
     "ar:word:خَيْمَة": {
       "id": "ar_word_sl_sw_kha_4",
@@ -1767,10 +1975,12 @@
       "lang": "ar",
       "type": "word",
       "text": "خَيْمَة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_a813e1de31b3a1a93bcd1a281f7f70205d0aaaffd5bafc9aba2d7e62baf89a0e.mp3",
-      "hash": "tts_a813e1de31b3a1a93bcd1a281f7f70205d0aaaffd5bafc9aba2d7e62baf89a0e",
-      "bytes": 11565
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_50becedec6b9278a68a84dd5e7de3252639c8f98a6c404e1659e61d0a4967437.mp3",
+      "hash": "tts_50becedec6b9278a68a84dd5e7de3252639c8f98a6c404e1659e61d0a4967437",
+      "bytes": 15744,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "0ab710c0350971ce4cdb24f59589e8b6d2d076397f91a9b96353eea3f078a97d"
     },
     "ar:word:دَفْتَر": {
       "id": "ar_word_sl_sw_dal_4",
@@ -1778,10 +1988,12 @@
       "lang": "ar",
       "type": "word",
       "text": "دَفْتَر",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_d372e8f63a3d20b8c08c1d65e2ed18e70c7fe7807c966178a23e4d610adb14a5.mp3",
-      "hash": "tts_d372e8f63a3d20b8c08c1d65e2ed18e70c7fe7807c966178a23e4d610adb14a5",
-      "bytes": 8877
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_78f587090b283c3371ace0ef1334447703212f897a7896eebafc4f3b60037e5f.mp3",
+      "hash": "tts_78f587090b283c3371ace0ef1334447703212f897a7896eebafc4f3b60037e5f",
+      "bytes": 18048,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "b6b213b4816ef99dbe1b70fd2d5f95b740a819ad34c26396a9baf131dad35556"
     },
     "ar:word:دُبّ": {
       "id": "ar_word_sl_sw_dal_5",
@@ -1789,10 +2001,12 @@
       "lang": "ar",
       "type": "word",
       "text": "دُبّ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_6da7b494ca335a670a526aa5580d8aec335f35a04963c18f174c2ed566de738f.mp3",
-      "hash": "tts_6da7b494ca335a670a526aa5580d8aec335f35a04963c18f174c2ed566de738f",
-      "bytes": 11565
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_2f98922f66140ddf9936b3fc6f8d38d54937968360c7db3e5a6ec447fd61b22b.mp3",
+      "hash": "tts_2f98922f66140ddf9936b3fc6f8d38d54937968360c7db3e5a6ec447fd61b22b",
+      "bytes": 15360,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "2bae177048599bb2059f1d71653dabd0b630f00f8ef740153ebdccdd7fa7e4fc"
     },
     "ar:word:ذِئْب": {
       "id": "ar_word_sl_sw_dhal_2",
@@ -1800,10 +2014,12 @@
       "lang": "ar",
       "type": "word",
       "text": "ذِئْب",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_653ae20c5b1b1f0fdddf139a253542aa391f24896eca32e894b946a3dee6702d.mp3",
-      "hash": "tts_653ae20c5b1b1f0fdddf139a253542aa391f24896eca32e894b946a3dee6702d",
-      "bytes": 11565
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_84e5fdea39842b980bc8caba85ecca9940b59341ab8b531adcf89e9e5045a948.mp3",
+      "hash": "tts_84e5fdea39842b980bc8caba85ecca9940b59341ab8b531adcf89e9e5045a948",
+      "bytes": 15360,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "578adc038b86177b80a5179b649424287b28d8358ed2798a099898fc95258bac"
     },
     "ar:word:ذُرَة": {
       "id": "ar_word_sl_sw_dhal_3",
@@ -1811,10 +2027,12 @@
       "lang": "ar",
       "type": "word",
       "text": "ذُرَة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_42e5ff800cef99dd31d3cad1aeca484eafc215f7fbc40b08e11de32d295297f6.mp3",
-      "hash": "tts_42e5ff800cef99dd31d3cad1aeca484eafc215f7fbc40b08e11de32d295297f6",
-      "bytes": 8109
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_b3fb4c8274ba47305e9a7f823db413217d7b0943e4bf643d35fda504bbf74730.mp3",
+      "hash": "tts_b3fb4c8274ba47305e9a7f823db413217d7b0943e4bf643d35fda504bbf74730",
+      "bytes": 12288,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "65f2ca839816a0a9fbb52a081e6080721072f76e29b5a922147d763c662605af"
     },
     "ar:word:أُذُن": {
       "id": "ar_word_sl_sw_dhal_4",
@@ -1822,10 +2040,12 @@
       "lang": "ar",
       "type": "word",
       "text": "أُذُن",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_051113c578bcc09b811727614660435af656fcd7700db47e785c814bb8cccf89.mp3",
-      "hash": "tts_051113c578bcc09b811727614660435af656fcd7700db47e785c814bb8cccf89",
-      "bytes": 13101
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_89902c7647f826942d3f1e9f2105e22dbbda982a4b92693a828e91e6f1ffd1e0.mp3",
+      "hash": "tts_89902c7647f826942d3f1e9f2105e22dbbda982a4b92693a828e91e6f1ffd1e0",
+      "bytes": 18816,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "c47d3be74fed7ae6e3d026d5cbda0edabf21b67db89a2be2c53ee78fab046312"
     },
     "ar:word:رِيشَة": {
       "id": "ar_word_sl_sw_ra_4",
@@ -1833,10 +2053,12 @@
       "lang": "ar",
       "type": "word",
       "text": "رِيشَة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_70019e623f454fca50f316db09be640a2d4129bc8f1441e6e365a485055f9fab.mp3",
-      "hash": "tts_70019e623f454fca50f316db09be640a2d4129bc8f1441e6e365a485055f9fab",
-      "bytes": 11565
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_7301795c0daec3ae4713c28888d3aecc823206871a6972e2f208b0e8c9875db8.mp3",
+      "hash": "tts_7301795c0daec3ae4713c28888d3aecc823206871a6972e2f208b0e8c9875db8",
+      "bytes": 14976,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "f5660e30428fc1e280e766bf61001d2649b8b69384f854bb7fd5ec96cb78d82b"
     },
     "ar:word:كَنْز": {
       "id": "ar_word_sl_sw_zay_2",
@@ -1844,10 +2066,12 @@
       "lang": "ar",
       "type": "word",
       "text": "كَنْز",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_0520d11e2c4b417e5e1586797467bb20fd0a23a34ca93a558abdc20ed86857d1.mp3",
-      "hash": "tts_0520d11e2c4b417e5e1586797467bb20fd0a23a34ca93a558abdc20ed86857d1",
-      "bytes": 11181
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_04f9e391f99a4a4065e1b09a4545711540b5652e99b765481f84ce1fae12bebb.mp3",
+      "hash": "tts_04f9e391f99a4a4065e1b09a4545711540b5652e99b765481f84ce1fae12bebb",
+      "bytes": 13824,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "d180b2ad187cbfce1bda8e5ab238a410d78defdd2819ac73fff0366cf1219c29"
     },
     "ar:word:زَرَافَة": {
       "id": "ar_word_sl_sw_zay_3",
@@ -1855,10 +2079,12 @@
       "lang": "ar",
       "type": "word",
       "text": "زَرَافَة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_0be8cf7f9a0916a17e36ffae9a2da2ee74c6981e85a3b16945b2d83f953c815b.mp3",
-      "hash": "tts_0be8cf7f9a0916a17e36ffae9a2da2ee74c6981e85a3b16945b2d83f953c815b",
-      "bytes": 16173
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_2bb0427e8509048be11b04fc2c1fc459bbf9a3d732e09c3ba91f2e8b74e53629.mp3",
+      "hash": "tts_2bb0427e8509048be11b04fc2c1fc459bbf9a3d732e09c3ba91f2e8b74e53629",
+      "bytes": 18432,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "560b995a3d1f1458820e3e57bdfdcbedd68216d58ba6c1f3051dc7ceab744305"
     },
     "ar:word:زَيْتُون": {
       "id": "ar_word_sl_sw_zay_4",
@@ -1866,10 +2092,12 @@
       "lang": "ar",
       "type": "word",
       "text": "زَيْتُون",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_ff96a0dc6bdd79e3f361e7c51a9542d95dbba1d510e4dcf99acde3cc0ffecaac.mp3",
-      "hash": "tts_ff96a0dc6bdd79e3f361e7c51a9542d95dbba1d510e4dcf99acde3cc0ffecaac",
-      "bytes": 16173
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_7792cdc1946644b05e8b2d8ab4047b933ea1c57dbe0a9b623f5cde8713fbbc93.mp3",
+      "hash": "tts_7792cdc1946644b05e8b2d8ab4047b933ea1c57dbe0a9b623f5cde8713fbbc93",
+      "bytes": 18816,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "bbe19ad043e1d663ec3b223556236635890d3a26403b0902f8db1298e78878b4"
     },
     "ar:word:سَحَاب": {
       "id": "ar_word_sl_sw_sin_4",
@@ -1877,10 +2105,12 @@
       "lang": "ar",
       "type": "word",
       "text": "سَحَاب",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_34e9b65e6fd84d1dfca3fdb19db05d0bf737993a03c85487a01a20fe29b3ccf6.mp3",
-      "hash": "tts_34e9b65e6fd84d1dfca3fdb19db05d0bf737993a03c85487a01a20fe29b3ccf6",
-      "bytes": 13101
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_eb730358cabc7e625833f6968cb0c271450f62015ddf8df64cfb28034caa12eb.mp3",
+      "hash": "tts_eb730358cabc7e625833f6968cb0c271450f62015ddf8df64cfb28034caa12eb",
+      "bytes": 21888,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "875f67465a8b7e744df1ee9b1d928d3eb01c7302ed3e31873d42d68c62509d4a"
     },
     "ar:word:سَاعَة": {
       "id": "ar_word_sl_sw_sin_5",
@@ -1888,10 +2118,12 @@
       "lang": "ar",
       "type": "word",
       "text": "سَاعَة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_45d93438a49e371e5640d946ac92985d7f1def994502e46b1fbfe7fb478de353.mp3",
-      "hash": "tts_45d93438a49e371e5640d946ac92985d7f1def994502e46b1fbfe7fb478de353",
-      "bytes": 8109
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_27d284cd459166cc7aea5044dbda67e89d5d34e7796ac0cd10092a2d16c51275.mp3",
+      "hash": "tts_27d284cd459166cc7aea5044dbda67e89d5d34e7796ac0cd10092a2d16c51275",
+      "bytes": 15744,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "beb0fba9f29d81c4911cecc919489bde7e6257162ee412c505136d81a7898e92"
     },
     "ar:word:شَجَرَة": {
       "id": "ar_word_sl_sw_shin_2",
@@ -1899,10 +2131,12 @@
       "lang": "ar",
       "type": "word",
       "text": "شَجَرَة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_07e6058b72837bf9037509bd6f0c474e3985ddd74c9b89cecb3e86c3362876ac.mp3",
-      "hash": "tts_07e6058b72837bf9037509bd6f0c474e3985ddd74c9b89cecb3e86c3362876ac",
-      "bytes": 10029
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_c6855dbdf67ad6a0cdfe0951dce7540cb544772abe18a1a93b7c29af42ac7566.mp3",
+      "hash": "tts_c6855dbdf67ad6a0cdfe0951dce7540cb544772abe18a1a93b7c29af42ac7566",
+      "bytes": 16896,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "a33e0cbca7c5725d6dbb9f2fc566176e16d483a53490063ce1ea2a3202e5eb8d"
     },
     "ar:word:فَرَاشَة": {
       "id": "ar_word_sl_sw_shin_4",
@@ -1910,10 +2144,12 @@
       "lang": "ar",
       "type": "word",
       "text": "فَرَاشَة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_ab145c691396ec146684e029ed7ad69e64cff1dd58ff09ef348f9f0b893051cc.mp3",
-      "hash": "tts_ab145c691396ec146684e029ed7ad69e64cff1dd58ff09ef348f9f0b893051cc",
-      "bytes": 16173
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_d9bc20edd8593b0624ef879529cdc759bdb62abd916f8b8e07933088651a1f28.mp3",
+      "hash": "tts_d9bc20edd8593b0624ef879529cdc759bdb62abd916f8b8e07933088651a1f28",
+      "bytes": 19200,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "fa7518c3d4103b811930a341bc6a9b6ca9770c63ec055d6e8f826f815ed5569d"
     },
     "ar:word:قَصْر": {
       "id": "ar_word_sl_sw_sad_2",
@@ -1921,10 +2157,12 @@
       "lang": "ar",
       "type": "word",
       "text": "قَصْر",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_7577b9da3cb2b5182f27792637a6f925f75408a73b56a8a6905f7a07df556183.mp3",
-      "hash": "tts_7577b9da3cb2b5182f27792637a6f925f75408a73b56a8a6905f7a07df556183",
-      "bytes": 13485
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_cc88bfe8d426e9198b69b5d921314459ba71ca122eb9e1a05c7100520ec5ac4f.mp3",
+      "hash": "tts_cc88bfe8d426e9198b69b5d921314459ba71ca122eb9e1a05c7100520ec5ac4f",
+      "bytes": 16128,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "1b41f5e9e9ca52c6b41c2f28b1724c4ffbfa42e51d09bf3e03a64eb081a2c7aa"
     },
     "ar:word:صَابُون": {
       "id": "ar_word_sl_sw_sad_3",
@@ -1932,10 +2170,12 @@
       "lang": "ar",
       "type": "word",
       "text": "صَابُون",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_97c61f0c56a1eec8c33e6ed8c7b83541ebf0c36c86489e9e96a3f804e4ad2596.mp3",
-      "hash": "tts_97c61f0c56a1eec8c33e6ed8c7b83541ebf0c36c86489e9e96a3f804e4ad2596",
-      "bytes": 13869
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_7dbdd77beb8255402b9327a9b0814598330928ea97fa541b288335ee6a140a23.mp3",
+      "hash": "tts_7dbdd77beb8255402b9327a9b0814598330928ea97fa541b288335ee6a140a23",
+      "bytes": 21504,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "575fe882ea0be54e708db5a810c45964ca58fea7b92dbf4a43ae2a77311bff30"
     },
     "ar:word:صُنْدُوق": {
       "id": "ar_word_sl_sw_sad_4",
@@ -1943,10 +2183,12 @@
       "lang": "ar",
       "type": "word",
       "text": "صُنْدُوق",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_d0b75b5b89a5661a63523e1155931ed2f541897dfc1949d8cba7b4270dc3d9b2.mp3",
-      "hash": "tts_d0b75b5b89a5661a63523e1155931ed2f541897dfc1949d8cba7b4270dc3d9b2",
-      "bytes": 13869
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_e40fdc3825b9a1c9d09e6c1e40ac9c0c09384e0bda4eaece319976cefd57d07f.mp3",
+      "hash": "tts_e40fdc3825b9a1c9d09e6c1e40ac9c0c09384e0bda4eaece319976cefd57d07f",
+      "bytes": 21120,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "01e57dc1f3574020fabaa8eedf89566e83562039f653617b9e7f4ab13d6b9b49"
     },
     "ar:word:أَرْض": {
       "id": "ar_word_sl_sw_dad_2",
@@ -1954,10 +2196,12 @@
       "lang": "ar",
       "type": "word",
       "text": "أَرْض",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_63acec77b20659edd06844a96aa552bd480bb64c3162f9d2ce6863739db30cc8.mp3",
-      "hash": "tts_63acec77b20659edd06844a96aa552bd480bb64c3162f9d2ce6863739db30cc8",
-      "bytes": 10413
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_789fc1487919f43f415b3c8975235e9a0bf4a88ae4f12628de9aaeb4cb99da11.mp3",
+      "hash": "tts_789fc1487919f43f415b3c8975235e9a0bf4a88ae4f12628de9aaeb4cb99da11",
+      "bytes": 20736,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "7ed5c59e670a622b43e8e19f756dcee0de434455dd5bd383bdb132a52c32988a"
     },
     "ar:word:ضِفْدَع": {
       "id": "ar_word_sl_sw_dad_3",
@@ -1965,10 +2209,12 @@
       "lang": "ar",
       "type": "word",
       "text": "ضِفْدَع",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_1732d14a589441f6c7a11b4d2d223b3d6630a34c1ba3336a0750a903d0ee906c.mp3",
-      "hash": "tts_1732d14a589441f6c7a11b4d2d223b3d6630a34c1ba3336a0750a903d0ee906c",
-      "bytes": 12717
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_abd729ed8d57f96ae47b9c1de9da929db6f57b2fb12e8759c0a931bb9bb8ee30.mp3",
+      "hash": "tts_abd729ed8d57f96ae47b9c1de9da929db6f57b2fb12e8759c0a931bb9bb8ee30",
+      "bytes": 16896,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "53ee8200d47f1610b6d88b76d36f9feff02aceeadc809bc50de3fad3de0c5e0b"
     },
     "ar:word:بَيْض": {
       "id": "ar_word_sl_sw_dad_4",
@@ -1976,10 +2222,12 @@
       "lang": "ar",
       "type": "word",
       "text": "بَيْض",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_435a539ae887908164553ef315cb3b9ee4977dee45c9078885e630fbfcad03d8.mp3",
-      "hash": "tts_435a539ae887908164553ef315cb3b9ee4977dee45c9078885e630fbfcad03d8",
-      "bytes": 10029
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_a6efe022dbba652c57f8ca9e63a24b447c2769306170f2a312e122f6b176f02e.mp3",
+      "hash": "tts_a6efe022dbba652c57f8ca9e63a24b447c2769306170f2a312e122f6b176f02e",
+      "bytes": 17280,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "a6942e8a11a99e54da488634234526522ec5a579d8e2cac19e094e19b826bf9d"
     },
     "ar:word:مَطَر": {
       "id": "ar_word_sl_sw_ta_e_2",
@@ -1987,10 +2235,12 @@
       "lang": "ar",
       "type": "word",
       "text": "مَطَر",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_c5b723f0168d8c327528cf5b21aa7b26ce8287096ddd9477fcc59730b9595bf8.mp3",
-      "hash": "tts_c5b723f0168d8c327528cf5b21aa7b26ce8287096ddd9477fcc59730b9595bf8",
-      "bytes": 13869
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_fc8bb5838386e1d0a7ffadcb4b07356540d2bb546beb48912f17b19ae351364e.mp3",
+      "hash": "tts_fc8bb5838386e1d0a7ffadcb4b07356540d2bb546beb48912f17b19ae351364e",
+      "bytes": 15744,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "e6b2ed7554dc7a03b6999a72d4aace8a28ed1caddc1623e272a8fc6bd29d1b20"
     },
     "ar:word:طَمَاطِم": {
       "id": "ar_word_sl_sw_ta_e_3",
@@ -1998,10 +2248,12 @@
       "lang": "ar",
       "type": "word",
       "text": "طَمَاطِم",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_1a47fec9bf6361a1cc4f76dc03fc20f827aaf38857c1432d3ea1fae1b8b42aeb.mp3",
-      "hash": "tts_1a47fec9bf6361a1cc4f76dc03fc20f827aaf38857c1432d3ea1fae1b8b42aeb",
-      "bytes": 15789
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_4d98de367d49f7a778f83971d44df073fed1ddd6fec3ad172dbf224dca2cfb02.mp3",
+      "hash": "tts_4d98de367d49f7a778f83971d44df073fed1ddd6fec3ad172dbf224dca2cfb02",
+      "bytes": 18048,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "2b31b9bde4ab03e6e31fd600847b215b98c181d4ce82ba29a599b4f1956c76c5"
     },
     "ar:word:طَبْل": {
       "id": "ar_word_sl_sw_ta_e_4",
@@ -2009,10 +2261,12 @@
       "lang": "ar",
       "type": "word",
       "text": "طَبْل",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_3400e3cc9bd23e142ba4462ed84b40f5fcf622356145dab8d2e6ecb8b3baeea8.mp3",
-      "hash": "tts_3400e3cc9bd23e142ba4462ed84b40f5fcf622356145dab8d2e6ecb8b3baeea8",
-      "bytes": 13485
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_b1cfe61c8e01d5b2a7c2ed542b02272c6712c59ac916b17780fa9590fad9a0da.mp3",
+      "hash": "tts_b1cfe61c8e01d5b2a7c2ed542b02272c6712c59ac916b17780fa9590fad9a0da",
+      "bytes": 11520,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "6f9090b51ffc26b98ee24ece5c9fbd9800ef0d6844330a4e2b288a81992311ec"
     },
     "ar:word:ظِلّ": {
       "id": "ar_word_sl_sw_dha_e_2",
@@ -2020,10 +2274,12 @@
       "lang": "ar",
       "type": "word",
       "text": "ظِلّ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_8f6bb99d479350cb95dfd87b547747ceebad2660e912e94929e3b6c1a686eda4.mp3",
-      "hash": "tts_8f6bb99d479350cb95dfd87b547747ceebad2660e912e94929e3b6c1a686eda4",
-      "bytes": 8877
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_1073843288eeacfdfe8f7640f9a5862a18dceebd56f512d4317900f25dc7d92f.mp3",
+      "hash": "tts_1073843288eeacfdfe8f7640f9a5862a18dceebd56f512d4317900f25dc7d92f",
+      "bytes": 15360,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "96e12de80e873500f60e49219d172b630e255cf5abc512cd5caa3b7291341ec7"
     },
     "ar:word:ظَبْي": {
       "id": "ar_word_sl_sw_dha_e_3",
@@ -2031,10 +2287,12 @@
       "lang": "ar",
       "type": "word",
       "text": "ظَبْي",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_2a5b80e7701dd695836b3dba585e2f2dfb7e67311cb2d119f99950ea33ad90fa.mp3",
-      "hash": "tts_2a5b80e7701dd695836b3dba585e2f2dfb7e67311cb2d119f99950ea33ad90fa",
-      "bytes": 11565
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_65e289e90e1663cf9370023a0a726e3dfe1cf59e8a2252eaccfc2503797412ae.mp3",
+      "hash": "tts_65e289e90e1663cf9370023a0a726e3dfe1cf59e8a2252eaccfc2503797412ae",
+      "bytes": 12672,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "5502f518218c35d27711b6d2ad41474b8d8c1bcc2835165d1f047939295a93bc"
     },
     "ar:word:نَظَّارَة": {
       "id": "ar_word_sl_sw_dha_e_4",
@@ -2042,10 +2300,12 @@
       "lang": "ar",
       "type": "word",
       "text": "نَظَّارَة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_00950a3d154daec9305d30dd020be67b2b29d07a20772d48fad18f3f06532d42.mp3",
-      "hash": "tts_00950a3d154daec9305d30dd020be67b2b29d07a20772d48fad18f3f06532d42",
-      "bytes": 15021
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_f55a854b45e06a02dfaa97cd4fccd659ad6ff00f8ead273edef839168a778b86.mp3",
+      "hash": "tts_f55a854b45e06a02dfaa97cd4fccd659ad6ff00f8ead273edef839168a778b86",
+      "bytes": 19968,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "437cabe8aba4f968dc6331ebf87c146a75b08f9d0e6db2ec510db2ab67f3e4ba"
     },
     "ar:word:عِنَب": {
       "id": "ar_word_sl_sw_ayn_3",
@@ -2053,10 +2313,12 @@
       "lang": "ar",
       "type": "word",
       "text": "عِنَب",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_5e5d11d1e6685f62179cc478b12cf0b43ed6db3656dd5d730ab10e2b72b223c3.mp3",
-      "hash": "tts_5e5d11d1e6685f62179cc478b12cf0b43ed6db3656dd5d730ab10e2b72b223c3",
-      "bytes": 14253
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_f0fed8c94afbcd4e3a0d2bfdf25eaece47264dbde4dc9042ec769105a858757b.mp3",
+      "hash": "tts_f0fed8c94afbcd4e3a0d2bfdf25eaece47264dbde4dc9042ec769105a858757b",
+      "bytes": 15744,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "25509c43f9599a57357c389b87e8fed0199a3c62f4149618bb02e74f27a03338"
     },
     "ar:word:عُصْفُور": {
       "id": "ar_word_sl_sw_ayn_4",
@@ -2064,10 +2326,12 @@
       "lang": "ar",
       "type": "word",
       "text": "عُصْفُور",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_673b8aee15588ea047a419fcc45212c90756a577e380ae60f1c353f60065a206.mp3",
-      "hash": "tts_673b8aee15588ea047a419fcc45212c90756a577e380ae60f1c353f60065a206",
-      "bytes": 14637
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_08c44fd5d3c64f14329bc0e7334c1b6a2900e8c24299c4e70d43cda3f09fab8d.mp3",
+      "hash": "tts_08c44fd5d3c64f14329bc0e7334c1b6a2900e8c24299c4e70d43cda3f09fab8d",
+      "bytes": 20736,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "fd5c4ee7813283cdc67cf742de1bbd1da1f024b223e4877d03f4d68778be81d7"
     },
     "ar:word:غَزَال": {
       "id": "ar_word_sl_sw_ghayn_2",
@@ -2075,10 +2339,12 @@
       "lang": "ar",
       "type": "word",
       "text": "غَزَال",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_02a571780d85b4f75d7ca1b4fe959ef47f0b2e4275b9a51f846f10a8c4a69bdc.mp3",
-      "hash": "tts_02a571780d85b4f75d7ca1b4fe959ef47f0b2e4275b9a51f846f10a8c4a69bdc",
-      "bytes": 12333
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_380a9735c8ba968d7bfa17eae976dee4c3020e479dc0056006b11645f5865a60.mp3",
+      "hash": "tts_380a9735c8ba968d7bfa17eae976dee4c3020e479dc0056006b11645f5865a60",
+      "bytes": 19584,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "d516c68eae08909cb525c404f6f3023534421810672d292c7231ab77742a0f8e"
     },
     "ar:word:غَيْمَة": {
       "id": "ar_word_sl_sw_ghayn_3",
@@ -2086,10 +2352,12 @@
       "lang": "ar",
       "type": "word",
       "text": "غَيْمَة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_42f4f144be51e3603954c24b6b3e49faeca0095f5f26edef0ef0dd6538240f4f.mp3",
-      "hash": "tts_42f4f144be51e3603954c24b6b3e49faeca0095f5f26edef0ef0dd6538240f4f",
-      "bytes": 12333
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_b89da52edcccd19ecbe700db1c505968c3d8c8e6f88f5cead5c8c8bc035a118b.mp3",
+      "hash": "tts_b89da52edcccd19ecbe700db1c505968c3d8c8e6f88f5cead5c8c8bc035a118b",
+      "bytes": 16896,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "299b2a6439b2f49798ed871d2496cc09fe00aa8fbad10a14db524718625bc29b"
     },
     "ar:word:غُصْن": {
       "id": "ar_word_sl_sw_ghayn_4",
@@ -2097,10 +2365,12 @@
       "lang": "ar",
       "type": "word",
       "text": "غُصْن",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_7fdcb9dac7065a3322f8ca6ed207677e3aea32bcdb3022fb33b03f97ff12b624.mp3",
-      "hash": "tts_7fdcb9dac7065a3322f8ca6ed207677e3aea32bcdb3022fb33b03f97ff12b624",
-      "bytes": 10413
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_28d7bdcf6b7ed6d61a73667b548f587c37acc46aae2d7aa343067fee7b42575e.mp3",
+      "hash": "tts_28d7bdcf6b7ed6d61a73667b548f587c37acc46aae2d7aa343067fee7b42575e",
+      "bytes": 13440,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "6bc4c6ced982be9326a698b6285187d9f0c0d2cc844a24eeb500f80a58a5abec"
     },
     "ar:word:فِيل": {
       "id": "ar_word_sl_sw_fa_3",
@@ -2108,10 +2378,12 @@
       "lang": "ar",
       "type": "word",
       "text": "فِيل",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_f5f408beec0e2256bda41acbdcc7adb6bf0f1cce1462ff81578287c2fc31dc24.mp3",
-      "hash": "tts_f5f408beec0e2256bda41acbdcc7adb6bf0f1cce1462ff81578287c2fc31dc24",
-      "bytes": 7725
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_994eb97a42ac0d66bc688434a2af39c928ebbed4ea2093d544f035ecc3a056b5.mp3",
+      "hash": "tts_994eb97a42ac0d66bc688434a2af39c928ebbed4ea2093d544f035ecc3a056b5",
+      "bytes": 15744,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "c31f57d03ca0593c3dde208825868f67d2f1ec1e1b7f1ac79d8bdbcd697d9dac"
     },
     "ar:word:قَلَم": {
       "id": "ar_word_sl_sw_qaf_3",
@@ -2119,10 +2391,12 @@
       "lang": "ar",
       "type": "word",
       "text": "قَلَم",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_267f0440bb252b3a4afc221446b735d0d28d8534ca9e37272d58b93045273f17.mp3",
-      "hash": "tts_267f0440bb252b3a4afc221446b735d0d28d8534ca9e37272d58b93045273f17",
-      "bytes": 11949
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_135d333cf5ed424ec19253cfb1ff6e2c6e0ce680af892eb1081b83d4aebad01f.mp3",
+      "hash": "tts_135d333cf5ed424ec19253cfb1ff6e2c6e0ce680af892eb1081b83d4aebad01f",
+      "bytes": 13056,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "b63206fc80dbeb8c62e4b7a4dfd2e2da1b772f2ad31991d2291e854d5ea33c38"
     },
     "ar:word:قِطّ": {
       "id": "ar_word_sl_sw_qaf_4",
@@ -2130,10 +2404,12 @@
       "lang": "ar",
       "type": "word",
       "text": "قِطّ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_fd113c08ae0b55c598098b3222be338c846aa51498823c1d24b53a8793d935c9.mp3",
-      "hash": "tts_fd113c08ae0b55c598098b3222be338c846aa51498823c1d24b53a8793d935c9",
-      "bytes": 12333
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_252d340d2e737a12d5affb114ecf7064c114320992559b09c4a426f125dc524a.mp3",
+      "hash": "tts_252d340d2e737a12d5affb114ecf7064c114320992559b09c4a426f125dc524a",
+      "bytes": 11904,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "758d1531c723116694fcc73899541a4e257da01fb1d6d377da249b2a09386977"
     },
     "ar:word:كُرْسِي": {
       "id": "ar_word_sl_sw_kaf_4",
@@ -2141,10 +2417,12 @@
       "lang": "ar",
       "type": "word",
       "text": "كُرْسِي",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_c3f3df39e602a49d603e528ef4a78976373bea2573c91517204791cac2ba53ba.mp3",
-      "hash": "tts_c3f3df39e602a49d603e528ef4a78976373bea2573c91517204791cac2ba53ba",
-      "bytes": 16557
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_3005594f9819b59797b0b42b1c5fc143a443e9e4d97a56615a5d8654957ce06d.mp3",
+      "hash": "tts_3005594f9819b59797b0b42b1c5fc143a443e9e4d97a56615a5d8654957ce06d",
+      "bytes": 16896,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "6830882fbcfba830c1a3cc41f473dc3204b4250413d982b493b1273da3e26362"
     },
     "ar:word:لُعْبَة": {
       "id": "ar_word_sl_sw_lam_4",
@@ -2152,10 +2430,12 @@
       "lang": "ar",
       "type": "word",
       "text": "لُعْبَة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_96fbb6050432fc0b9d238a0127083ec170f5bf54a162d4f4640b5b6eef81b62c.mp3",
-      "hash": "tts_96fbb6050432fc0b9d238a0127083ec170f5bf54a162d4f4640b5b6eef81b62c",
-      "bytes": 13869
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_c942403cfb61f9fea574f3c6a780521fba2f8067984a41656fcb3ff4d493506e.mp3",
+      "hash": "tts_c942403cfb61f9fea574f3c6a780521fba2f8067984a41656fcb3ff4d493506e",
+      "bytes": 16128,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "32852ed56f4eeeee19187858f474f872a8ffbbe4dfe329435326e0b99d56a780"
     },
     "ar:word:مَوْز": {
       "id": "ar_word_sl_sw_mim_4",
@@ -2163,10 +2443,12 @@
       "lang": "ar",
       "type": "word",
       "text": "مَوْز",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_58c290c508ea66fba30a16a3ff2c01e4e0ce75e9fc617ef99d6b7f3bb4cc6b39.mp3",
-      "hash": "tts_58c290c508ea66fba30a16a3ff2c01e4e0ce75e9fc617ef99d6b7f3bb4cc6b39",
-      "bytes": 10029
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_0ea35e3d77b46f66e91215b7ecdee6dec86cb7fff3ac2ba6f14355b83aef6cfb.mp3",
+      "hash": "tts_0ea35e3d77b46f66e91215b7ecdee6dec86cb7fff3ac2ba6f14355b83aef6cfb",
+      "bytes": 16128,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "227385aff6c6c970f88a07c793977277a1af88c9abab5c68622869aeaa4dfe5d"
     },
     "ar:word:نَحْلَة": {
       "id": "ar_word_sl_sw_nun_4",
@@ -2174,10 +2456,12 @@
       "lang": "ar",
       "type": "word",
       "text": "نَحْلَة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_4396a940652e7d1d1b281b44279e92fa76b7e75735bd9b9540fdf86a1e22544e.mp3",
-      "hash": "tts_4396a940652e7d1d1b281b44279e92fa76b7e75735bd9b9540fdf86a1e22544e",
-      "bytes": 14253
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_b60def1c2ab2745e3df005bf0c5c64575ab80381d67d845d565943fc1460fe72.mp3",
+      "hash": "tts_b60def1c2ab2745e3df005bf0c5c64575ab80381d67d845d565943fc1460fe72",
+      "bytes": 15360,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "ed4cbcf87159656f19409660e269617977046cec0d42beb69e23006df1ed387b"
     },
     "ar:word:هَدِيَّة": {
       "id": "ar_word_sl_sw_ha_r_4",
@@ -2185,10 +2469,12 @@
       "lang": "ar",
       "type": "word",
       "text": "هَدِيَّة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_616b44bd1e8779140ed98972a38e3b108d2134323a8862f80a22479ddc107129.mp3",
-      "hash": "tts_616b44bd1e8779140ed98972a38e3b108d2134323a8862f80a22479ddc107129",
-      "bytes": 16557
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_052760b64ef2d282c9fd69350cb3ac9abaafa88d0d1bafaa4a7fa99320172287.mp3",
+      "hash": "tts_052760b64ef2d282c9fd69350cb3ac9abaafa88d0d1bafaa4a7fa99320172287",
+      "bytes": 17664,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "07a7a4904d6acc5a47f1d17332412de4bedb3cb0200ff28f631cdc0b9f162403"
     },
     "ar:word:هَرَم": {
       "id": "ar_word_sl_sw_ha_r_5",
@@ -2196,10 +2482,12 @@
       "lang": "ar",
       "type": "word",
       "text": "هَرَم",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_bee2211d7911dc485df8ba1642487e50c8d5256c73ea986533dcba8bba20c5e8.mp3",
-      "hash": "tts_bee2211d7911dc485df8ba1642487e50c8d5256c73ea986533dcba8bba20c5e8",
-      "bytes": 11565
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_275bdfb86c719c59b3a9c9788fdc39cb15791441673352223297e1733ccd2a89.mp3",
+      "hash": "tts_275bdfb86c719c59b3a9c9788fdc39cb15791441673352223297e1733ccd2a89",
+      "bytes": 12672,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "4216a4fbb9d06b304d685424a3d40d1bd7eb8333e7ea5600d1062e78f41da9f9"
     },
     "ar:word:وَلَد": {
       "id": "ar_word_sl_sw_waw_4",
@@ -2207,10 +2495,12 @@
       "lang": "ar",
       "type": "word",
       "text": "وَلَد",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_16bf485c4b54517911e3b9177600d5c588c9caff8b2c8f676319e94a255b99b9.mp3",
-      "hash": "tts_16bf485c4b54517911e3b9177600d5c588c9caff8b2c8f676319e94a255b99b9",
-      "bytes": 10413
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_26b5cbc95e6a31f81734912f2639cc8e4585dbdddff2f45422a53e8558dfbaf3.mp3",
+      "hash": "tts_26b5cbc95e6a31f81734912f2639cc8e4585dbdddff2f45422a53e8558dfbaf3",
+      "bytes": 16896,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "d1ad623670485f29fdd3db2fb7b5dbbcba63eca41a919bb63c708ccf1f3e28c0"
     },
     "ar:word:يَد": {
       "id": "ar_word_sl_sw_ya_4",
@@ -2218,10 +2508,12 @@
       "lang": "ar",
       "type": "word",
       "text": "يَد",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_2212c2bab7ad461e7af881ecd8b1395470122a8233bbc9e97581d07368ab4c84.mp3",
-      "hash": "tts_2212c2bab7ad461e7af881ecd8b1395470122a8233bbc9e97581d07368ab4c84",
-      "bytes": 8493
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_dd07f3085299b68d808ea54153a72b57e78134a0bbc97bd936ce460318f15445.mp3",
+      "hash": "tts_dd07f3085299b68d808ea54153a72b57e78134a0bbc97bd936ce460318f15445",
+      "bytes": 14208,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "5d0071e595483e227ea3ada728e3b4ab6099cb70926918b9fc02d9943c14b6cb"
     },
     "ar:word:أَخْطَبُوط": {
       "id": "ar_word_an_an_alif_3",
@@ -2229,10 +2521,12 @@
       "lang": "ar",
       "type": "word",
       "text": "أَخْطَبُوط",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_4c644b0c9fc4db71cde46f732142ca19ccdda6a160903d96ed67f8361bd2c7ae.mp3",
-      "hash": "tts_4c644b0c9fc4db71cde46f732142ca19ccdda6a160903d96ed67f8361bd2c7ae",
-      "bytes": 19245
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_9bfe84d42b8f59b67db307d2ff4e04eb67ec71b2c99bad443d283693998998ee.mp3",
+      "hash": "tts_9bfe84d42b8f59b67db307d2ff4e04eb67ec71b2c99bad443d283693998998ee",
+      "bytes": 26112,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "cd6fdc1c2cbe824d1b69afc2a0b5d4226e8409090a04991d300aa29af2b035f8"
     },
     "ar:word:بَقَرَة": {
       "id": "ar_word_an_an_ba_1",
@@ -2240,10 +2534,12 @@
       "lang": "ar",
       "type": "word",
       "text": "بَقَرَة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_0e02418a6928f22be3331cdff7c866e15d5c8a2dc3be32803f98da6fa5657ce9.mp3",
-      "hash": "tts_0e02418a6928f22be3331cdff7c866e15d5c8a2dc3be32803f98da6fa5657ce9",
-      "bytes": 15405
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_3cd7069e10af4c3de61b42da03503f4e015871cd1c3961ce8ec4a2b297de4f12.mp3",
+      "hash": "tts_3cd7069e10af4c3de61b42da03503f4e015871cd1c3961ce8ec4a2b297de4f12",
+      "bytes": 16512,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "45dd130b7e0214df510913f56ac7080e36fd35000ba5bdf907e4bf047ddd723c"
     },
     "ar:word:بَطَّة": {
       "id": "ar_word_an_an_ba_2",
@@ -2251,10 +2547,12 @@
       "lang": "ar",
       "type": "word",
       "text": "بَطَّة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_48502ddeaed97aa80ed0b26b9d773268af045a0cf4831a3d6e04c3b4e77f39fc.mp3",
-      "hash": "tts_48502ddeaed97aa80ed0b26b9d773268af045a0cf4831a3d6e04c3b4e77f39fc",
-      "bytes": 12333
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_55b948f7ba5dc04f4d59d812b04568a5f2d49b4bd0b0f3dbd8dfe7e4531fe601.mp3",
+      "hash": "tts_55b948f7ba5dc04f4d59d812b04568a5f2d49b4bd0b0f3dbd8dfe7e4531fe601",
+      "bytes": 17664,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "48278dfbec3c0542ba31132a09cbe824c2097e95a3ac37c5002990432ac6625a"
     },
     "ar:word:بُومَة": {
       "id": "ar_word_an_an_ba_3",
@@ -2262,10 +2560,12 @@
       "lang": "ar",
       "type": "word",
       "text": "بُومَة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_ca3b4884c3b151123e79d2188d89f659e73e9a6b693785096fd5c3039a786361.mp3",
-      "hash": "tts_ca3b4884c3b151123e79d2188d89f659e73e9a6b693785096fd5c3039a786361",
-      "bytes": 10413
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_2711f13acc08d4855b85560b03f2a5d2a4b3555fbcd795e5e6d1d8e38855f8c5.mp3",
+      "hash": "tts_2711f13acc08d4855b85560b03f2a5d2a4b3555fbcd795e5e6d1d8e38855f8c5",
+      "bytes": 16512,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "25791b74c3323280e98b0e95d546ad59c288fad757ba13bf891061e0cb6bdb5d"
     },
     "ar:word:تِمْسَاح": {
       "id": "ar_word_an_an_ta_1",
@@ -2273,10 +2573,12 @@
       "lang": "ar",
       "type": "word",
       "text": "تِمْسَاح",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_5b6ec025876ac015f271e5b703c2cbb485e82eaafd777e82d041edc9b1083790.mp3",
-      "hash": "tts_5b6ec025876ac015f271e5b703c2cbb485e82eaafd777e82d041edc9b1083790",
-      "bytes": 18093
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_f66d6a7453f4ff5d41f803f4a0e9b4accecf387f4583f2474efe373737c1c028.mp3",
+      "hash": "tts_f66d6a7453f4ff5d41f803f4a0e9b4accecf387f4583f2474efe373737c1c028",
+      "bytes": 22656,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "96065a4c3feebb509e84315e8f152829593e504a11d3720ad9544f1298e9c435"
     },
     "ar:word:عَنْكَبُوت": {
       "id": "ar_word_an_an_ta_3",
@@ -2284,10 +2586,12 @@
       "lang": "ar",
       "type": "word",
       "text": "عَنْكَبُوت",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_fe9fa1d780ea92451ab5e5695b03f97bbc10eedb124b0c0509cd651f638a2678.mp3",
-      "hash": "tts_fe9fa1d780ea92451ab5e5695b03f97bbc10eedb124b0c0509cd651f638a2678",
-      "bytes": 16941
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_bf01401f89b15666ea6f583454a7dbc6cf79161edf5b7055be2fe119881e8ecc.mp3",
+      "hash": "tts_bf01401f89b15666ea6f583454a7dbc6cf79161edf5b7055be2fe119881e8ecc",
+      "bytes": 22656,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "1311373716422a8b1e7a80369bd11e148d310ea46839a27c6252e09681a33012"
     },
     "ar:word:ثُعْبَان": {
       "id": "ar_word_an_an_tha_2",
@@ -2295,10 +2599,12 @@
       "lang": "ar",
       "type": "word",
       "text": "ثُعْبَان",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_368c5031aa8af6fe66cecf51964a1699f6ce3b56a86713c51080c5135eb8f631.mp3",
-      "hash": "tts_368c5031aa8af6fe66cecf51964a1699f6ce3b56a86713c51080c5135eb8f631",
-      "bytes": 10413
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_ecb03ae6a04f412585fd58a08013a0887752532c7cb0283169402b7144471c8f.mp3",
+      "hash": "tts_ecb03ae6a04f412585fd58a08013a0887752532c7cb0283169402b7144471c8f",
+      "bytes": 22272,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "56145a51ca84ed49992527bc9d417866a4e1fb17ae7b845d1d48e4b161f09598"
     },
     "ar:word:دَجَاجَة": {
       "id": "ar_word_an_an_jim_2",
@@ -2306,10 +2612,12 @@
       "lang": "ar",
       "type": "word",
       "text": "دَجَاجَة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_42c5f5d7020527d7b21b09ee1ea55be1217d4dc30af89ae1635abf0867e9ddb8.mp3",
-      "hash": "tts_42c5f5d7020527d7b21b09ee1ea55be1217d4dc30af89ae1635abf0867e9ddb8",
-      "bytes": 12333
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_5dd18632ebf194907a044bfaf80fb6e7ee514cff74d624fa41aedbf71da4a5e1.mp3",
+      "hash": "tts_5dd18632ebf194907a044bfaf80fb6e7ee514cff74d624fa41aedbf71da4a5e1",
+      "bytes": 18432,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "2d6645b8db3b86e707369efa24572d0ebab80f6b56f2392177ec9d582b414dc4"
     },
     "ar:word:حَمَامَة": {
       "id": "ar_word_an_an_ha_3",
@@ -2317,10 +2625,12 @@
       "lang": "ar",
       "type": "word",
       "text": "حَمَامَة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_83062cf2bff53e5c05ed3ef45b1bb3c16187fd4894f4508182a60cb3c4731c18.mp3",
-      "hash": "tts_83062cf2bff53e5c05ed3ef45b1bb3c16187fd4894f4508182a60cb3c4731c18",
-      "bytes": 14253
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_b1e76ae2d23472a698b21ca5a62207ffce0c6b392a8831599104355d921da123.mp3",
+      "hash": "tts_b1e76ae2d23472a698b21ca5a62207ffce0c6b392a8831599104355d921da123",
+      "bytes": 19968,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "68b8ffc693d501dcfc04736570acee3a14950e7d748a1d6cd6c752cec24b55f6"
     },
     "ar:word:خَرُوف": {
       "id": "ar_word_an_an_kha_1",
@@ -2328,10 +2638,12 @@
       "lang": "ar",
       "type": "word",
       "text": "خَرُوف",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_7bf96de04ff0406612e53d09b3a257b35c245f8bb585b05698e83064817a2dba.mp3",
-      "hash": "tts_7bf96de04ff0406612e53d09b3a257b35c245f8bb585b05698e83064817a2dba",
-      "bytes": 8877
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_90b125a189627ad7a1410d4d2e35fe72fdfbb775479a52c968e10971233b3462.mp3",
+      "hash": "tts_90b125a189627ad7a1410d4d2e35fe72fdfbb775479a52c968e10971233b3462",
+      "bytes": 20352,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "32698f1187efc8998eed55fd872f829d8e5fd936e2e5d4b82e0efeac79bb3d64"
     },
     "ar:word:خُنْفُسَاء": {
       "id": "ar_word_an_an_kha_2",
@@ -2339,10 +2651,12 @@
       "lang": "ar",
       "type": "word",
       "text": "خُنْفُسَاء",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_91a33929a495b196f0f370ad828d99dcf4e9c22a59ea65949fc24a69d50abb81.mp3",
-      "hash": "tts_91a33929a495b196f0f370ad828d99dcf4e9c22a59ea65949fc24a69d50abb81",
-      "bytes": 19245
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_72a00ba1e6741ffc5626ae4c2464f4f33d8f398eb6b8b4d6268e7b754dc05d1d.mp3",
+      "hash": "tts_72a00ba1e6741ffc5626ae4c2464f4f33d8f398eb6b8b4d6268e7b754dc05d1d",
+      "bytes": 23040,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "975064e9b4454fcacfbfb472fd044c268a7f99e29544ddffc61eac4a7806303a"
     },
     "ar:word:دُلْفِين": {
       "id": "ar_word_an_an_dal_3",
@@ -2350,10 +2664,12 @@
       "lang": "ar",
       "type": "word",
       "text": "دُلْفِين",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_868139525b496529fcd5ba1ce691a5d3eaf16ee6e4a35808c0ab24f306e1e200.mp3",
-      "hash": "tts_868139525b496529fcd5ba1ce691a5d3eaf16ee6e4a35808c0ab24f306e1e200",
-      "bytes": 15789
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_e004557bc456ec1079c957f879f4c46ffa05871c6908fe066c2aa8e204deea54.mp3",
+      "hash": "tts_e004557bc456ec1079c957f879f4c46ffa05871c6908fe066c2aa8e204deea54",
+      "bytes": 21120,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "94eb1adf51c97e33415ba0d81b578afa5c07d973f5b498c947a9506adc7c55a2"
     },
     "ar:word:قُنْفُذ": {
       "id": "ar_word_an_an_dhal_2",
@@ -2361,10 +2677,12 @@
       "lang": "ar",
       "type": "word",
       "text": "قُنْفُذ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_be559cd0fd97e12cc70682b5abc1f938861815b3f33cf5c18394fa54b95cac51.mp3",
-      "hash": "tts_be559cd0fd97e12cc70682b5abc1f938861815b3f33cf5c18394fa54b95cac51",
-      "bytes": 14253
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_0ceee6bd000b772ee4835b6a4a72ed81cac4d18adbe526f8bebdd0c603454924.mp3",
+      "hash": "tts_0ceee6bd000b772ee4835b6a4a72ed81cac4d18adbe526f8bebdd0c603454924",
+      "bytes": 16128,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "f0f41ba11d4ad5d30caec0199a0a133f42a467c16faccd9620973b37caf6dbd4"
     },
     "ar:word:رَنَّة": {
       "id": "ar_word_an_an_ra_1",
@@ -2372,10 +2690,12 @@
       "lang": "ar",
       "type": "word",
       "text": "رَنَّة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_22fada20f82ab6e7b05b34297fce96948a9ec9b86182bfab277d724161749e54.mp3",
-      "hash": "tts_22fada20f82ab6e7b05b34297fce96948a9ec9b86182bfab277d724161749e54",
-      "bytes": 13101
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_7350956cf168eb1fd628ccd9bd9e24b7297d16fb9f9d61613db3db0ab62adf66.mp3",
+      "hash": "tts_7350956cf168eb1fd628ccd9bd9e24b7297d16fb9f9d61613db3db0ab62adf66",
+      "bytes": 14592,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "4eef499b8dfd5cb661f7a7650a365a58da483543c246c50c5deb60f0339a1ece"
     },
     "ar:word:فَأْر": {
       "id": "ar_word_an_an_ra_2",
@@ -2383,10 +2703,12 @@
       "lang": "ar",
       "type": "word",
       "text": "فَأْر",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_966a92d12d0b73f5a7a29e8ec3a069652a2227f735d8b5d5a3d858c546c58cb4.mp3",
-      "hash": "tts_966a92d12d0b73f5a7a29e8ec3a069652a2227f735d8b5d5a3d858c546c58cb4",
-      "bytes": 9645
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_b25110637bf5d362de94c4d60e2ba2e63e3a3014ee9527ea865de566479d6003.mp3",
+      "hash": "tts_b25110637bf5d362de94c4d60e2ba2e63e3a3014ee9527ea865de566479d6003",
+      "bytes": 14976,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "e9d6b8082ff5f3db6d7d373548f9bc5bba40ff95e964b8ab38c4f47f433094c3"
     },
     "ar:word:نَمِر": {
       "id": "ar_word_an_an_ra_3",
@@ -2394,10 +2716,12 @@
       "lang": "ar",
       "type": "word",
       "text": "نَمِر",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_60e04c5e407120c9ff2796e10758ba49c49d3d9ec9f56107b008f9f087c81feb.mp3",
-      "hash": "tts_60e04c5e407120c9ff2796e10758ba49c49d3d9ec9f56107b008f9f087c81feb",
-      "bytes": 14637
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_6fd6b1131fb3b8cdd0eae7cbf3819669c0ad8dfe2aa845f508479dbda7610b2d.mp3",
+      "hash": "tts_6fd6b1131fb3b8cdd0eae7cbf3819669c0ad8dfe2aa845f508479dbda7610b2d",
+      "bytes": 14592,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "03d6dfbd5ac87c3913b8c02e6a8cd615ac14537d166440cb818fedd420d71e9e"
     },
     "ar:word:وَزَّة": {
       "id": "ar_word_an_an_zay_3",
@@ -2405,10 +2729,12 @@
       "lang": "ar",
       "type": "word",
       "text": "وَزَّة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_bd71946a9c7691d992689b2fb66171db2aee569868cb8903c82f2eb47913fed0.mp3",
-      "hash": "tts_bd71946a9c7691d992689b2fb66171db2aee569868cb8903c82f2eb47913fed0",
-      "bytes": 14253
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_a472c6d47775b6d983de3ee05c41af1a98632f2cd275fa1c8ac880e332a3fc91.mp3",
+      "hash": "tts_a472c6d47775b6d983de3ee05c41af1a98632f2cd275fa1c8ac880e332a3fc91",
+      "bytes": 15360,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "d4ad38913ba8f8de3051f4d08e8216d02f7b43ac4b2138a3b780a9936cd3a572"
     },
     "ar:word:سَمَكَة": {
       "id": "ar_word_an_an_sin_1",
@@ -2416,10 +2742,12 @@
       "lang": "ar",
       "type": "word",
       "text": "سَمَكَة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_d65f6a233f27fb8076a114c72671b5ed41fb3e94a3073e5688cdc858908bdcd0.mp3",
-      "hash": "tts_d65f6a233f27fb8076a114c72671b5ed41fb3e94a3073e5688cdc858908bdcd0",
-      "bytes": 14253
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_dce630c32a2c75928f836b20c9020431014269bd8eee0aa448e5943df7fdf32c.mp3",
+      "hash": "tts_dce630c32a2c75928f836b20c9020431014269bd8eee0aa448e5943df7fdf32c",
+      "bytes": 15744,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "3c62f030bdda5a5fe2d81ff248ddcf72cecb47a948a6e22ea5ea7fdee19684e5"
     },
     "ar:word:سُلَحْفَاة": {
       "id": "ar_word_an_an_sin_2",
@@ -2427,10 +2755,12 @@
       "lang": "ar",
       "type": "word",
       "text": "سُلَحْفَاة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_6c4824306f6a5d39e131d50b296d4bc643fe6e4b3e2433884028482d8980f863.mp3",
-      "hash": "tts_6c4824306f6a5d39e131d50b296d4bc643fe6e4b3e2433884028482d8980f863",
-      "bytes": 15021
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_30bff6e28a464ca82811e96566501ff1e1d82c5b8c4b1523eced2cacd40c17d8.mp3",
+      "hash": "tts_30bff6e28a464ca82811e96566501ff1e1d82c5b8c4b1523eced2cacd40c17d8",
+      "bytes": 24960,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "32e8f9dbe06cde768a2e37748e85238be13aa700a284d5865395f5b1d95e9fff"
     },
     "ar:word:سِنْجَاب": {
       "id": "ar_word_an_an_sin_3",
@@ -2438,10 +2768,12 @@
       "lang": "ar",
       "type": "word",
       "text": "سِنْجَاب",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_bf62b9f6415c7d214b51a8b081cef75eaa64aa6551b6142b60484af76fc4f526.mp3",
-      "hash": "tts_bf62b9f6415c7d214b51a8b081cef75eaa64aa6551b6142b60484af76fc4f526",
-      "bytes": 14253
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_3cea1a4158609286db987c6f97859ae3def60aacc577ce68926429740341e027.mp3",
+      "hash": "tts_3cea1a4158609286db987c6f97859ae3def60aacc577ce68926429740341e027",
+      "bytes": 20736,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "0a77400b5111f662066a45d49626cb45922bdb1d56f30f9a76ff596b5d51311f"
     },
     "ar:word:شِبْل": {
       "id": "ar_word_an_an_shin_1",
@@ -2449,10 +2781,12 @@
       "lang": "ar",
       "type": "word",
       "text": "شِبْل",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_8f95999567712656aede2701ac91ffcbb0aaf76da2d992d3f6ab1e41a678c925.mp3",
-      "hash": "tts_8f95999567712656aede2701ac91ffcbb0aaf76da2d992d3f6ab1e41a678c925",
-      "bytes": 10797
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_e9882e1030de52d8d5d8f31d460a1f87acf6bb931c9990f2cf8a42ed297e0627.mp3",
+      "hash": "tts_e9882e1030de52d8d5d8f31d460a1f87acf6bb931c9990f2cf8a42ed297e0627",
+      "bytes": 15744,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "7a33b1ce65af73a77e47691e176f9c8d2cb5132d55394b6154a10d7ab2b4c10d"
     },
     "ar:word:قِرْش": {
       "id": "ar_word_an_an_shin_3",
@@ -2460,10 +2794,12 @@
       "lang": "ar",
       "type": "word",
       "text": "قِرْش",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_d64d8653a594a2114da16619325e9fa458d4ad75917780b7942d27a2630f27c0.mp3",
-      "hash": "tts_d64d8653a594a2114da16619325e9fa458d4ad75917780b7942d27a2630f27c0",
-      "bytes": 8877
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_155b9c172f0e1832d3cf006daece37ebd6b44585b397c6154ad02d6e6a44d883.mp3",
+      "hash": "tts_155b9c172f0e1832d3cf006daece37ebd6b44585b397c6154ad02d6e6a44d883",
+      "bytes": 13440,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "d188ceb90551fea5c2318c4a948277c854001e6c601453b7ccbb4674604cb6f5"
     },
     "ar:word:ضَبْع": {
       "id": "ar_word_an_an_dad_2",
@@ -2471,10 +2807,12 @@
       "lang": "ar",
       "type": "word",
       "text": "ضَبْع",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_5f0e1d6886775a8cd27f88d07996f4c95f7c6f405192f17a9bcd7245026722ca.mp3",
-      "hash": "tts_5f0e1d6886775a8cd27f88d07996f4c95f7c6f405192f17a9bcd7245026722ca",
-      "bytes": 14253
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_9afef2c9e3b47457681ed56aeb6c984f58d7946c8bb3876d4dda0ac76f74f022.mp3",
+      "hash": "tts_9afef2c9e3b47457681ed56aeb6c984f58d7946c8bb3876d4dda0ac76f74f022",
+      "bytes": 14976,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "266e74eb0498523a8d0e45a8e4c674bb9b1ec7b839540ed6fe9821e78311ec2a"
     },
     "ar:word:طَاوُوس": {
       "id": "ar_word_an_an_ta_e_1",
@@ -2482,10 +2820,12 @@
       "lang": "ar",
       "type": "word",
       "text": "طَاوُوس",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_bb8e9d1c0c3644e0f3e8c2552fc201ab21521852af2f740b5a4e671370098d12.mp3",
-      "hash": "tts_bb8e9d1c0c3644e0f3e8c2552fc201ab21521852af2f740b5a4e671370098d12",
-      "bytes": 11949
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_59af387f85d38749f299ee9a11ce68ddf2fe1750ed8890f583b9f8b10e8d9727.mp3",
+      "hash": "tts_59af387f85d38749f299ee9a11ce68ddf2fe1750ed8890f583b9f8b10e8d9727",
+      "bytes": 18048,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "4b91c64b9d6619f43e50e6d5ff5d7311f73618b830779fcb1e360d8302d36699"
     },
     "ar:word:طَائِر": {
       "id": "ar_word_an_an_ta_e_2",
@@ -2493,10 +2833,12 @@
       "lang": "ar",
       "type": "word",
       "text": "طَائِر",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_8f98a2f8fe49782a6421c1ae83d47633d276414534f6fdc6e21c624d1d263355.mp3",
-      "hash": "tts_8f98a2f8fe49782a6421c1ae83d47633d276414534f6fdc6e21c624d1d263355",
-      "bytes": 12717
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_d81e301158278e2487addbb3310defc4459539a54050f4dbea6246b28a9a26be.mp3",
+      "hash": "tts_d81e301158278e2487addbb3310defc4459539a54050f4dbea6246b28a9a26be",
+      "bytes": 14208,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "c74b0c61eee3ce012244ecfb7a477d2ba66b79fe44028c90abdc68a66556fd23"
     },
     "ar:word:عَظَايَة": {
       "id": "ar_word_an_an_dha_e_2",
@@ -2504,10 +2846,12 @@
       "lang": "ar",
       "type": "word",
       "text": "عَظَايَة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_8284101bab542f6b3d01511d7b2026e83f755b24af0ddf8a35ab90ee04caf83f.mp3",
-      "hash": "tts_8284101bab542f6b3d01511d7b2026e83f755b24af0ddf8a35ab90ee04caf83f",
-      "bytes": 13869
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_450a46ea94042416d7027e5c207cc8d870945f84803cc03b7c3c0408514ae9a3.mp3",
+      "hash": "tts_450a46ea94042416d7027e5c207cc8d870945f84803cc03b7c3c0408514ae9a3",
+      "bytes": 17664,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "867b1e4a4a2af99a78228c208fc37a74651f9e87417216ab6a5f740ee9ef738f"
     },
     "ar:word:غُرَاب": {
       "id": "ar_word_an_an_ghayn_2",
@@ -2515,10 +2859,12 @@
       "lang": "ar",
       "type": "word",
       "text": "غُرَاب",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_248ebc04a7e4cd889a2d1ddf07f3f10ea71d75548a394592490c485040b87764.mp3",
-      "hash": "tts_248ebc04a7e4cd889a2d1ddf07f3f10ea71d75548a394592490c485040b87764",
-      "bytes": 11565
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_b70f19d879af31d1fe483bf4ae828f922e34b233f3c6b97320244bfca35cd5f4.mp3",
+      "hash": "tts_b70f19d879af31d1fe483bf4ae828f922e34b233f3c6b97320244bfca35cd5f4",
+      "bytes": 18048,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "ae408f511b36d5011bde1aa9d7d6d06d37ec4354e24a366c3df28140abc2825b"
     },
     "ar:word:قِرْد": {
       "id": "ar_word_an_an_qaf_2",
@@ -2526,10 +2872,12 @@
       "lang": "ar",
       "type": "word",
       "text": "قِرْد",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_b2b3e00863b15de86f7dba566451c9d72a639b02775b85aca40af90f318d3dae.mp3",
-      "hash": "tts_b2b3e00863b15de86f7dba566451c9d72a639b02775b85aca40af90f318d3dae",
-      "bytes": 8877
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_ea24c9ce58bcaf21c35beb8fb125fc6ce87212414a3d1c668ce048336e1975b8.mp3",
+      "hash": "tts_ea24c9ce58bcaf21c35beb8fb125fc6ce87212414a3d1c668ce048336e1975b8",
+      "bytes": 9984,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "3271d6b7e87a2f5c0688c1c507f2c253fed4c7da8c139cb71467c60948f95678"
     },
     "ar:word:كَلْب": {
       "id": "ar_word_an_an_kaf_1",
@@ -2537,10 +2885,12 @@
       "lang": "ar",
       "type": "word",
       "text": "كَلْب",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_ab0c7c0dc6802ee347ffd556f62b700edeb0aabee6f2dc46b669e0be7212b112.mp3",
-      "hash": "tts_ab0c7c0dc6802ee347ffd556f62b700edeb0aabee6f2dc46b669e0be7212b112",
-      "bytes": 9645
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_c97c6caf0d9a2a0eae9012435cc328a4477d5dd65a04092c8f095d1bf5eec6b3.mp3",
+      "hash": "tts_c97c6caf0d9a2a0eae9012435cc328a4477d5dd65a04092c8f095d1bf5eec6b3",
+      "bytes": 13440,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "1e3b0091f3bb8c14cdd92692176a4a90d8c1b5beacab1fcc7388e8be2138ffee"
     },
     "ar:word:لَقْلَق": {
       "id": "ar_word_an_an_lam_1",
@@ -2548,10 +2898,12 @@
       "lang": "ar",
       "type": "word",
       "text": "لَقْلَق",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_7756bcd4157fc382dc93c261c772608518007bc2b2faa3cae10cc492e559d169.mp3",
-      "hash": "tts_7756bcd4157fc382dc93c261c772608518007bc2b2faa3cae10cc492e559d169",
-      "bytes": 10797
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_7f77760e99d7b20ca8e18922d79f90e1afc68f3e540bda52a9fa64d8f3569ddf.mp3",
+      "hash": "tts_7f77760e99d7b20ca8e18922d79f90e1afc68f3e540bda52a9fa64d8f3569ddf",
+      "bytes": 18048,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "d7013d76af53d94d5a62c8c497a892a338e5356d166878beaa6a32f2edc857e0"
     },
     "ar:word:مَاعِز": {
       "id": "ar_word_an_an_mim_1",
@@ -2559,10 +2911,12 @@
       "lang": "ar",
       "type": "word",
       "text": "مَاعِز",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_c9871f08f2c9779316dd9872441fccf9bb608fcd6e272daa18ee09df2586e404.mp3",
-      "hash": "tts_c9871f08f2c9779316dd9872441fccf9bb608fcd6e272daa18ee09df2586e404",
-      "bytes": 14637
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_2deb6185d632f77b9e1de299b854e422c795abb5175bfb543d8c3030f73af229.mp3",
+      "hash": "tts_2deb6185d632f77b9e1de299b854e422c795abb5175bfb543d8c3030f73af229",
+      "bytes": 20352,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "f098cf9f39341b030f358de951ba13d9dbd574edac9b06c3abbb7a73bb31c107"
     },
     "ar:word:هِرَّة": {
       "id": "ar_word_an_an_ha_r_1",
@@ -2570,10 +2924,12 @@
       "lang": "ar",
       "type": "word",
       "text": "هِرَّة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_8411ff57544861a89af96fb1afffd9a517ec3693c11178b2603a2e68917d1a90.mp3",
-      "hash": "tts_8411ff57544861a89af96fb1afffd9a517ec3693c11178b2603a2e68917d1a90",
-      "bytes": 11565
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_449914ebe62dceca0254f001d01cd1d7b170542a1651a091fbe06e12dadfc616.mp3",
+      "hash": "tts_449914ebe62dceca0254f001d01cd1d7b170542a1651a091fbe06e12dadfc616",
+      "bytes": 16896,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "2d74d69c6ec1130815d0780532ef548dca6205eeb34c807be5b8ed3c94d67e4f"
     },
     "ar:word:هُدْهُد": {
       "id": "ar_word_an_an_ha_r_2",
@@ -2581,10 +2937,12 @@
       "lang": "ar",
       "type": "word",
       "text": "هُدْهُد",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_864660f8154f53329c8303426ee7ee94ccdf724d845a26621192cf191e6c62f9.mp3",
-      "hash": "tts_864660f8154f53329c8303426ee7ee94ccdf724d845a26621192cf191e6c62f9",
-      "bytes": 10413
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_d2f99df927efb92cb6af83eea2ed2cc4ca5715ea51a0333d2ca54d93a557bc0a.mp3",
+      "hash": "tts_d2f99df927efb92cb6af83eea2ed2cc4ca5715ea51a0333d2ca54d93a557bc0a",
+      "bytes": 18816,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "2d4b09414eb48534aaef253b349ac40a768254e62e3de947cb707ff4b7b38915"
     },
     "ar:word:يَمَامَة": {
       "id": "ar_word_an_an_ya_1",
@@ -2592,10 +2950,12 @@
       "lang": "ar",
       "type": "word",
       "text": "يَمَامَة",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_be788ebf45580d725d05c30d7106a7d0014da05e3921cd5fd4f3f4c414a62da6.mp3",
-      "hash": "tts_be788ebf45580d725d05c30d7106a7d0014da05e3921cd5fd4f3f4c414a62da6",
-      "bytes": 11949
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_3bff9bad59a071f7e2413be4a42af41ca48fdab4438e0037d9bbf72c514069d9.mp3",
+      "hash": "tts_3bff9bad59a071f7e2413be4a42af41ca48fdab4438e0037d9bbf72c514069d9",
+      "bytes": 19584,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "bafae052c88ed2ec753107a845609c497ab8107485ce1c9b058b7258df008d02"
     },
     "ar:word:يَعْسُوب": {
       "id": "ar_word_an_an_ya_2",
@@ -2603,10 +2963,12 @@
       "lang": "ar",
       "type": "word",
       "text": "يَعْسُوب",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_3674104c930aaaa5467b4ecfd7e07a03cf247467dea862e6582ab0ecf6488ab5.mp3",
-      "hash": "tts_3674104c930aaaa5467b4ecfd7e07a03cf247467dea862e6582ab0ecf6488ab5",
-      "bytes": 11181
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_e83eb670a7eb613ba9bf76bacb3ca3e4e841f8e7c801a134c11b7952209dc204.mp3",
+      "hash": "tts_e83eb670a7eb613ba9bf76bacb3ca3e4e841f8e7c801a134c11b7952209dc204",
+      "bytes": 23424,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "33ab5dee02b05a78808a7f2f6b8f0b66329f18185366796cd6027bf3730d49eb"
     },
     "fr:inst_letter_hunt": {
       "id": "fr_inst_letter_hunt",
@@ -2834,11 +3196,13 @@
       "lang": "ar",
       "type": "number",
       "text": "وَاحِد وَعِشْرُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_8ab4d6154c133aaf85c35dabc5a426aa8b4fa79eed2d9f2966450622f5d8c1ce.mp3",
-      "hash": "tts_8ab4d6154c133aaf85c35dabc5a426aa8b4fa79eed2d9f2966450622f5d8c1ce",
-      "bytes": 28461,
-      "numericValue": 21
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_a527b9111861295c1042b07bc7c6798ef3974654236c93282ad35aa2d3d678dd.mp3",
+      "hash": "tts_a527b9111861295c1042b07bc7c6798ef3974654236c93282ad35aa2d3d678dd",
+      "bytes": 31872,
+      "numericValue": 21,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "a8cadcd0286ecf301c9315641902b22e6f267bf65bc8758a0f8377eecdf23c4e"
     },
     "ar:number:22": {
       "id": "tts_273b2f4744436576fdc8c72248d1cf9ef3768690ed5ffe4c52c375a2c57de8fd",
@@ -2846,11 +3210,13 @@
       "lang": "ar",
       "type": "number",
       "text": "اِثْنَان وَعِشْرُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_273b2f4744436576fdc8c72248d1cf9ef3768690ed5ffe4c52c375a2c57de8fd.mp3",
-      "hash": "tts_273b2f4744436576fdc8c72248d1cf9ef3768690ed5ffe4c52c375a2c57de8fd",
-      "bytes": 25773,
-      "numericValue": 22
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_c2c4f1011644c204140cc8cf1a73443b6cef5c97c38e05d1deebcd06cd720f95.mp3",
+      "hash": "tts_c2c4f1011644c204140cc8cf1a73443b6cef5c97c38e05d1deebcd06cd720f95",
+      "bytes": 29568,
+      "numericValue": 22,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "35c04e767e10c149dffd1af84c98ecf5e01651ae1e4351e45e8721b95342c65c"
     },
     "ar:number:23": {
       "id": "tts_eb0d02fba8deaebd9b6506bc8dfa14db3bf87bb2910b09c568cb1f99c33b509c",
@@ -2858,11 +3224,13 @@
       "lang": "ar",
       "type": "number",
       "text": "ثَلَاثَة وَعِشْرُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_eb0d02fba8deaebd9b6506bc8dfa14db3bf87bb2910b09c568cb1f99c33b509c.mp3",
-      "hash": "tts_eb0d02fba8deaebd9b6506bc8dfa14db3bf87bb2910b09c568cb1f99c33b509c",
-      "bytes": 29613,
-      "numericValue": 23
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_b6084fd12f9ee8cc458258cd92f39bbc6c9d639925001a883931c4797cb98c8c.mp3",
+      "hash": "tts_b6084fd12f9ee8cc458258cd92f39bbc6c9d639925001a883931c4797cb98c8c",
+      "bytes": 33792,
+      "numericValue": 23,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "50ab36a1d1bf6c82be18c9a9281d8e0daba16eec52b6b35327f1b1fa9b0ca555"
     },
     "ar:number:24": {
       "id": "tts_cf31eaecc08632709c74b14937b7a3c678228939cb606371c461dba55fd0b617",
@@ -2870,11 +3238,13 @@
       "lang": "ar",
       "type": "number",
       "text": "أَرْبَعَة وَعِشْرُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_cf31eaecc08632709c74b14937b7a3c678228939cb606371c461dba55fd0b617.mp3",
-      "hash": "tts_cf31eaecc08632709c74b14937b7a3c678228939cb606371c461dba55fd0b617",
-      "bytes": 29997,
-      "numericValue": 24
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_c1113780d4d7da3336e095cf75b0df2ccc8668598157254a66aa0042a5446b9f.mp3",
+      "hash": "tts_c1113780d4d7da3336e095cf75b0df2ccc8668598157254a66aa0042a5446b9f",
+      "bytes": 31872,
+      "numericValue": 24,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "6864c505b2d7b9189892174d4e8845cafcc59241d8b36c69f2702b3664ca2a64"
     },
     "ar:number:25": {
       "id": "tts_578d0fc1599227f56ee83122343b6d536bb49b4296430a96fb735f83cee3afaf",
@@ -2882,11 +3252,13 @@
       "lang": "ar",
       "type": "number",
       "text": "خَمْسَة وَعِشْرُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_578d0fc1599227f56ee83122343b6d536bb49b4296430a96fb735f83cee3afaf.mp3",
-      "hash": "tts_578d0fc1599227f56ee83122343b6d536bb49b4296430a96fb735f83cee3afaf",
-      "bytes": 28077,
-      "numericValue": 25
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_dccd3dfcf3f2ad9e66706b3fce10ef3aff21afe71bed432328052dc3de6e0958.mp3",
+      "hash": "tts_dccd3dfcf3f2ad9e66706b3fce10ef3aff21afe71bed432328052dc3de6e0958",
+      "bytes": 32640,
+      "numericValue": 25,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "8bedf3b9178c62a8d23cd09e309623a80c07761be603485148810f514cd49459"
     },
     "ar:number:26": {
       "id": "tts_79edd7d4a92a1ccf392b8ed9c6fad751e9b400439a13eaf2bc61389b5cbf4c27",
@@ -2894,11 +3266,13 @@
       "lang": "ar",
       "type": "number",
       "text": "سِتَّة وَعِشْرُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_79edd7d4a92a1ccf392b8ed9c6fad751e9b400439a13eaf2bc61389b5cbf4c27.mp3",
-      "hash": "tts_79edd7d4a92a1ccf392b8ed9c6fad751e9b400439a13eaf2bc61389b5cbf4c27",
-      "bytes": 28461,
-      "numericValue": 26
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_b9eb3fe6b3f7078fad20bfd19bd8b6d04f68bf4ef5e8615c19cab79dcf7c3c20.mp3",
+      "hash": "tts_b9eb3fe6b3f7078fad20bfd19bd8b6d04f68bf4ef5e8615c19cab79dcf7c3c20",
+      "bytes": 31872,
+      "numericValue": 26,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "6bb3ed9c7b72172baf58cf06f463ef6e339de00edf9d14d61317be7f8854ab06"
     },
     "ar:number:27": {
       "id": "tts_616ef1df5295e33a3e51310e6a9b7590ccede37a6bf0064715907a1a500ae60a",
@@ -2906,11 +3280,13 @@
       "lang": "ar",
       "type": "number",
       "text": "سَبْعَة وَعِشْرُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_616ef1df5295e33a3e51310e6a9b7590ccede37a6bf0064715907a1a500ae60a.mp3",
-      "hash": "tts_616ef1df5295e33a3e51310e6a9b7590ccede37a6bf0064715907a1a500ae60a",
-      "bytes": 27309,
-      "numericValue": 27
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_2b5100b9cb117276db0656680196411625b58df7babc823a29361d69a200c326.mp3",
+      "hash": "tts_2b5100b9cb117276db0656680196411625b58df7babc823a29361d69a200c326",
+      "bytes": 38784,
+      "numericValue": 27,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "9167fcd40366f5e9812616c83ddab2594f99694f756daf299992e8fac175a28a"
     },
     "ar:number:28": {
       "id": "tts_29f5dceaf4ef451da4b502cf30ea6c9780c95e6c58fb739eaacc73eb925cb386",
@@ -2918,11 +3294,13 @@
       "lang": "ar",
       "type": "number",
       "text": "ثَمَانِيَة وَعِشْرُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_29f5dceaf4ef451da4b502cf30ea6c9780c95e6c58fb739eaacc73eb925cb386.mp3",
-      "hash": "tts_29f5dceaf4ef451da4b502cf30ea6c9780c95e6c58fb739eaacc73eb925cb386",
-      "bytes": 26925,
-      "numericValue": 28
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_1b540e2864add4463fc540dbdd5909aeb8d5c611c1351ab9f3bb74fcfc794728.mp3",
+      "hash": "tts_1b540e2864add4463fc540dbdd5909aeb8d5c611c1351ab9f3bb74fcfc794728",
+      "bytes": 34176,
+      "numericValue": 28,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "a733948e493fe680d7b188b844eeccd6462d2c0b13d7eeae7a11d628a122e024"
     },
     "ar:number:29": {
       "id": "tts_949ec0566c426c29f67cc1e7f2209ce3d004a992b8311f0964d92b964887d25a",
@@ -2930,11 +3308,13 @@
       "lang": "ar",
       "type": "number",
       "text": "تِسْعَة وَعِشْرُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_949ec0566c426c29f67cc1e7f2209ce3d004a992b8311f0964d92b964887d25a.mp3",
-      "hash": "tts_949ec0566c426c29f67cc1e7f2209ce3d004a992b8311f0964d92b964887d25a",
-      "bytes": 28461,
-      "numericValue": 29
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_f11d821f176fa0b918c47a03380f4213fb072ec9827f08cd07185ab75a1ee8d8.mp3",
+      "hash": "tts_f11d821f176fa0b918c47a03380f4213fb072ec9827f08cd07185ab75a1ee8d8",
+      "bytes": 28416,
+      "numericValue": 29,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "c93aa6f4cc4f7d1f6595f7e9a7dd2232a8f57b88eff1c952d4bb88c169327f60"
     },
     "ar:number:30": {
       "id": "tts_0d299c59a5ffc21c87f07b5037bc40d81ec96a12eaa5d847f262aaf083dcf285",
@@ -2942,11 +3322,13 @@
       "lang": "ar",
       "type": "number",
       "text": "ثَلَاثُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_0d299c59a5ffc21c87f07b5037bc40d81ec96a12eaa5d847f262aaf083dcf285.mp3",
-      "hash": "tts_0d299c59a5ffc21c87f07b5037bc40d81ec96a12eaa5d847f262aaf083dcf285",
-      "bytes": 18093,
-      "numericValue": 30
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_b80d3f81d7b00e9cb0a71a4756996142667d61e4d36bd82d64c0055934224ac5.mp3",
+      "hash": "tts_b80d3f81d7b00e9cb0a71a4756996142667d61e4d36bd82d64c0055934224ac5",
+      "bytes": 23040,
+      "numericValue": 30,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "d9036370614bb162f667a92654e6cf1e1d4be5450b81370d0e43ab73bf3b6600"
     },
     "ar:number:31": {
       "id": "tts_6a88f95677fa4c655379b52cda011eb8d7117d98971f52314317ef9b6016bfb6",
@@ -2954,11 +3336,13 @@
       "lang": "ar",
       "type": "number",
       "text": "وَاحِد وَثَلَاثُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_6a88f95677fa4c655379b52cda011eb8d7117d98971f52314317ef9b6016bfb6.mp3",
-      "hash": "tts_6a88f95677fa4c655379b52cda011eb8d7117d98971f52314317ef9b6016bfb6",
-      "bytes": 26541,
-      "numericValue": 31
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_16452476c35f31062d8030c957e44f7fdef1d3e1b0d75f7fdcc3f4f2d698342f.mp3",
+      "hash": "tts_16452476c35f31062d8030c957e44f7fdef1d3e1b0d75f7fdcc3f4f2d698342f",
+      "bytes": 33792,
+      "numericValue": 31,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "43a925632b84923e4c47f88b9726180b03b88acd8c0ff2809e1867807977665b"
     },
     "ar:number:32": {
       "id": "tts_937f83e68a5d34fcaabd4f496d398ce088ccb4dfa6be3e9cae81973245deb0c1",
@@ -2966,11 +3350,13 @@
       "lang": "ar",
       "type": "number",
       "text": "اِثْنَان وَثَلَاثُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_937f83e68a5d34fcaabd4f496d398ce088ccb4dfa6be3e9cae81973245deb0c1.mp3",
-      "hash": "tts_937f83e68a5d34fcaabd4f496d398ce088ccb4dfa6be3e9cae81973245deb0c1",
-      "bytes": 27309,
-      "numericValue": 32
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_9aec2c898d87adcdfda73c14643b0c86a691d364419167901cb0e5960cfab06b.mp3",
+      "hash": "tts_9aec2c898d87adcdfda73c14643b0c86a691d364419167901cb0e5960cfab06b",
+      "bytes": 32640,
+      "numericValue": 32,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "e71b415238a7772346f87329dfc9ac7affc552c1a89a8630c2dccd09c1537bea"
     },
     "ar:number:33": {
       "id": "tts_46639b69b09df4c7e6ec7e4eeb882b386e760bde43531fdb07becd5db8a04cf8",
@@ -2978,11 +3364,13 @@
       "lang": "ar",
       "type": "number",
       "text": "ثَلَاثَة وَثَلَاثُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_46639b69b09df4c7e6ec7e4eeb882b386e760bde43531fdb07becd5db8a04cf8.mp3",
-      "hash": "tts_46639b69b09df4c7e6ec7e4eeb882b386e760bde43531fdb07becd5db8a04cf8",
-      "bytes": 25005,
-      "numericValue": 33
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_b329ea1616aeaab828cf735243a06095bbf4ed5cbe294b7ada2d0acc7aa6b585.mp3",
+      "hash": "tts_b329ea1616aeaab828cf735243a06095bbf4ed5cbe294b7ada2d0acc7aa6b585",
+      "bytes": 34560,
+      "numericValue": 33,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "e468dc6a247b95493f940b370b32aef3323993ac1f412124127bab5787a032c3"
     },
     "ar:number:34": {
       "id": "tts_20b8da08a3c6c5dc9f1d09c8c20c1cb35246d2c3679bd4b76386701883a21fc8",
@@ -2990,11 +3378,13 @@
       "lang": "ar",
       "type": "number",
       "text": "أَرْبَعَة وَثَلَاثُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_20b8da08a3c6c5dc9f1d09c8c20c1cb35246d2c3679bd4b76386701883a21fc8.mp3",
-      "hash": "tts_20b8da08a3c6c5dc9f1d09c8c20c1cb35246d2c3679bd4b76386701883a21fc8",
-      "bytes": 25389,
-      "numericValue": 34
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_04f1b384f9690b25c67e074bfd8c3fcd1b531688eabd4fd9cf0b1b6ef35caa7e.mp3",
+      "hash": "tts_04f1b384f9690b25c67e074bfd8c3fcd1b531688eabd4fd9cf0b1b6ef35caa7e",
+      "bytes": 34560,
+      "numericValue": 34,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "6d2d15d0da5dac706af5dc80230ce523ff613375cf782cc73852ae1cbe86562b"
     },
     "ar:number:35": {
       "id": "tts_2db8e3e9c5b7b33129d3cadeb8310490c11771ae45ec74eca6bd96503f69c781",
@@ -3002,11 +3392,13 @@
       "lang": "ar",
       "type": "number",
       "text": "خَمْسَة وَثَلَاثُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_2db8e3e9c5b7b33129d3cadeb8310490c11771ae45ec74eca6bd96503f69c781.mp3",
-      "hash": "tts_2db8e3e9c5b7b33129d3cadeb8310490c11771ae45ec74eca6bd96503f69c781",
-      "bytes": 29229,
-      "numericValue": 35
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_57698f1836ac483fd864d3ff8c84342fee6df3de203327c85f3a5286db1e0072.mp3",
+      "hash": "tts_57698f1836ac483fd864d3ff8c84342fee6df3de203327c85f3a5286db1e0072",
+      "bytes": 33408,
+      "numericValue": 35,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "1cfc1111c9e3c39f4164b756ad4ae567ca550ff7fd4036878ac89d1570544fd8"
     },
     "ar:number:36": {
       "id": "tts_fc9ecfc59d7ff22c322ce0edbb4e47c6498d86bcf9f9fac95dc65727b2649b47",
@@ -3014,11 +3406,13 @@
       "lang": "ar",
       "type": "number",
       "text": "سِتَّة وَثَلَاثُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_fc9ecfc59d7ff22c322ce0edbb4e47c6498d86bcf9f9fac95dc65727b2649b47.mp3",
-      "hash": "tts_fc9ecfc59d7ff22c322ce0edbb4e47c6498d86bcf9f9fac95dc65727b2649b47",
-      "bytes": 26925,
-      "numericValue": 36
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_564c583ba04c971668bfc7c024f836a05fe32774d2161f0cabcdf8d960eb4bc4.mp3",
+      "hash": "tts_564c583ba04c971668bfc7c024f836a05fe32774d2161f0cabcdf8d960eb4bc4",
+      "bytes": 31104,
+      "numericValue": 36,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "5b96e97a2f60c43d954235f34109bb314dcd1fb2a2f84461d28402a5ecd1cd04"
     },
     "ar:number:37": {
       "id": "tts_4964da5f570fcab89f5c1abd2bed566acb610141477c768f1833e56e2d6822e3",
@@ -3026,11 +3420,13 @@
       "lang": "ar",
       "type": "number",
       "text": "سَبْعَة وَثَلَاثُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_4964da5f570fcab89f5c1abd2bed566acb610141477c768f1833e56e2d6822e3.mp3",
-      "hash": "tts_4964da5f570fcab89f5c1abd2bed566acb610141477c768f1833e56e2d6822e3",
-      "bytes": 28461,
-      "numericValue": 37
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_177efac0ca66b93d290eb7346766875f62ce516edecc0897a302947dfe6a717c.mp3",
+      "hash": "tts_177efac0ca66b93d290eb7346766875f62ce516edecc0897a302947dfe6a717c",
+      "bytes": 32640,
+      "numericValue": 37,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "144b4f80785ce6decd5d6c706f0cafc744b1c7564bf66c5f014f62a98d8badad"
     },
     "ar:number:38": {
       "id": "tts_b0aea31d2412ced4da418d600bdf1725a535d2a7d9c6f8e0e9682de381224bca",
@@ -3038,11 +3434,13 @@
       "lang": "ar",
       "type": "number",
       "text": "ثَمَانِيَة وَثَلَاثُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_b0aea31d2412ced4da418d600bdf1725a535d2a7d9c6f8e0e9682de381224bca.mp3",
-      "hash": "tts_b0aea31d2412ced4da418d600bdf1725a535d2a7d9c6f8e0e9682de381224bca",
-      "bytes": 30381,
-      "numericValue": 38
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_7660d298ef38ee1eb5e22f29fa4843ab179d40ad9eb4a4819148847deb891a2b.mp3",
+      "hash": "tts_7660d298ef38ee1eb5e22f29fa4843ab179d40ad9eb4a4819148847deb891a2b",
+      "bytes": 38400,
+      "numericValue": 38,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "85e72fee5699a7f63dd23874b3e7bb36fa44d2a1472c2e00ceb18b1168152c31"
     },
     "ar:number:39": {
       "id": "tts_d0acd2d5e1cfda466f9fcd7711c1f298a3eeba63b9386a2d185b98f89df5fbde",
@@ -3050,11 +3448,13 @@
       "lang": "ar",
       "type": "number",
       "text": "تِسْعَة وَثَلَاثُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_d0acd2d5e1cfda466f9fcd7711c1f298a3eeba63b9386a2d185b98f89df5fbde.mp3",
-      "hash": "tts_d0acd2d5e1cfda466f9fcd7711c1f298a3eeba63b9386a2d185b98f89df5fbde",
-      "bytes": 21933,
-      "numericValue": 39
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_8d7f2369a3d1c797866d49f1da49c6e2047d0fcd83e4be945d1bc9e1144975a7.mp3",
+      "hash": "tts_8d7f2369a3d1c797866d49f1da49c6e2047d0fcd83e4be945d1bc9e1144975a7",
+      "bytes": 29568,
+      "numericValue": 39,
+      "model": "gemini-3.8-flash-tts",
+      "sha256": "d4cc41571516ab7259e11ed635540508418d98e20695a65e66100cd5481f9f9d"
     },
     "ar:number:40": {
       "id": "tts_747b70d67cc704a7778c3d97e71e8ef534efc710316847385f754a9b25d4807a",
@@ -3062,11 +3462,13 @@
       "lang": "ar",
       "type": "number",
       "text": "أَرْبَعُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_747b70d67cc704a7778c3d97e71e8ef534efc710316847385f754a9b25d4807a.mp3",
-      "hash": "tts_747b70d67cc704a7778c3d97e71e8ef534efc710316847385f754a9b25d4807a",
-      "bytes": 16941,
-      "numericValue": 40
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_3992c22aa7a9a384a1d6e65179f8690cb5bcaf5636c6c6d9c89c54a40e071f01.mp3",
+      "hash": "tts_3992c22aa7a9a384a1d6e65179f8690cb5bcaf5636c6c6d9c89c54a40e071f01",
+      "bytes": 18048,
+      "numericValue": 40,
+      "model": "gemini-3.8-flash-lite-tts",
+      "sha256": "00e3143d91428401a6d5b4f9965cc30c9562a0f24a6c501c821c5366b4297c80"
     },
     "ar:number:41": {
       "id": "tts_fdad13393ad5dc71d51537d87a48980c666780b715045c8cbc42d619e4644987",
@@ -3074,11 +3476,13 @@
       "lang": "ar",
       "type": "number",
       "text": "وَاحِد وَأَرْبَعُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_fdad13393ad5dc71d51537d87a48980c666780b715045c8cbc42d619e4644987.mp3",
-      "hash": "tts_fdad13393ad5dc71d51537d87a48980c666780b715045c8cbc42d619e4644987",
-      "bytes": 28845,
-      "numericValue": 41
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_54c1ead8cabaf5d31c96ff5be085ae3622c09940f2961b67ef305d2685f5f376.mp3",
+      "hash": "tts_54c1ead8cabaf5d31c96ff5be085ae3622c09940f2961b67ef305d2685f5f376",
+      "bytes": 34176,
+      "numericValue": 41,
+      "model": "gemini-3.8-flash-lite-tts",
+      "sha256": "7b183d8eb39227b6086854429b00986b95e21efd776281f4a7674dd76bc437a8"
     },
     "ar:number:42": {
       "id": "tts_efe36336a532e219a48a738c311ce402f1bf80b7f4d0285bf4401f0411a9be95",
@@ -3086,11 +3490,13 @@
       "lang": "ar",
       "type": "number",
       "text": "اِثْنَان وَأَرْبَعُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_efe36336a532e219a48a738c311ce402f1bf80b7f4d0285bf4401f0411a9be95.mp3",
-      "hash": "tts_efe36336a532e219a48a738c311ce402f1bf80b7f4d0285bf4401f0411a9be95",
-      "bytes": 27309,
-      "numericValue": 42
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_ac8686bb3764ae110a9397a6d12ed88a478248e657bb3d547acdb3f37dccf43f.mp3",
+      "hash": "tts_ac8686bb3764ae110a9397a6d12ed88a478248e657bb3d547acdb3f37dccf43f",
+      "bytes": 34560,
+      "numericValue": 42,
+      "model": "gemini-3.8-flash-lite-tts",
+      "sha256": "d7ddeb31d42b3411d46312a0b0f2d99ebed3785d4e5b69f512ef31f721934fd7"
     },
     "ar:number:43": {
       "id": "tts_674001e2554c874d96e828491f4c2ea0c2446fbe2cc6351d7e306a888b6e65c0",
@@ -3098,11 +3504,13 @@
       "lang": "ar",
       "type": "number",
       "text": "ثَلَاثَة وَأَرْبَعُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_674001e2554c874d96e828491f4c2ea0c2446fbe2cc6351d7e306a888b6e65c0.mp3",
-      "hash": "tts_674001e2554c874d96e828491f4c2ea0c2446fbe2cc6351d7e306a888b6e65c0",
-      "bytes": 28461,
-      "numericValue": 43
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_3d756f6cd02723b21f37ac335ca280c11018c013a340b2a23bcb1e09d695a73f.mp3",
+      "hash": "tts_3d756f6cd02723b21f37ac335ca280c11018c013a340b2a23bcb1e09d695a73f",
+      "bytes": 38400,
+      "numericValue": 43,
+      "model": "gemini-3.8-flash-lite-tts",
+      "sha256": "577637730a2cca9cea101798ad57dec0c1ab01fcca164ed6d19a27fdbb5cc53e"
     },
     "ar:number:44": {
       "id": "tts_f51469c3065539046ad385b6cd6c1deeb33f6c0afef192e745f3e9496395f110",
@@ -3110,11 +3518,13 @@
       "lang": "ar",
       "type": "number",
       "text": "أَرْبَعَة وَأَرْبَعُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_f51469c3065539046ad385b6cd6c1deeb33f6c0afef192e745f3e9496395f110.mp3",
-      "hash": "tts_f51469c3065539046ad385b6cd6c1deeb33f6c0afef192e745f3e9496395f110",
-      "bytes": 24237,
-      "numericValue": 44
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_f3a4d180ab0fd410aab7231d97b910d671e7a9b81b1f9cc9722892285a866dec.mp3",
+      "hash": "tts_f3a4d180ab0fd410aab7231d97b910d671e7a9b81b1f9cc9722892285a866dec",
+      "bytes": 37632,
+      "numericValue": 44,
+      "model": "gemini-3.8-flash-lite-tts",
+      "sha256": "da536ea4635f7c59f13673d313475d4597bb4fc997b240f9ccf17dc887cb27c8"
     },
     "ar:number:45": {
       "id": "tts_32e17bac6d39bfeba06600b10c4ac74fc550b8b0138d4da5f124cec49776f4ea",
@@ -3122,11 +3532,13 @@
       "lang": "ar",
       "type": "number",
       "text": "خَمْسَة وَأَرْبَعُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_32e17bac6d39bfeba06600b10c4ac74fc550b8b0138d4da5f124cec49776f4ea.mp3",
-      "hash": "tts_32e17bac6d39bfeba06600b10c4ac74fc550b8b0138d4da5f124cec49776f4ea",
-      "bytes": 27693,
-      "numericValue": 45
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_859357d623623cd56c1e65171e562adc4c5d6cc6289accd6f79b644e552ebf6f.mp3",
+      "hash": "tts_859357d623623cd56c1e65171e562adc4c5d6cc6289accd6f79b644e552ebf6f",
+      "bytes": 37632,
+      "numericValue": 45,
+      "model": "gemini-3.8-flash-lite-tts",
+      "sha256": "fe785d0d4b69f8f47135dc783c6d68c4f192ba9bdf0837f7f19027b87c2cddee"
     },
     "ar:number:46": {
       "id": "tts_5160ccc777be7d0293cf7d271e64d1a822dc6e70fa1a96219382747c620ffc4a",
@@ -3134,11 +3546,13 @@
       "lang": "ar",
       "type": "number",
       "text": "سِتَّة وَأَرْبَعُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_5160ccc777be7d0293cf7d271e64d1a822dc6e70fa1a96219382747c620ffc4a.mp3",
-      "hash": "tts_5160ccc777be7d0293cf7d271e64d1a822dc6e70fa1a96219382747c620ffc4a",
-      "bytes": 28845,
-      "numericValue": 46
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_f15a14bc5741745e6abc50cb6633718af393185a115094c7e56eed06fa91751b.mp3",
+      "hash": "tts_f15a14bc5741745e6abc50cb6633718af393185a115094c7e56eed06fa91751b",
+      "bytes": 35328,
+      "numericValue": 46,
+      "model": "gemini-3.8-flash-lite-tts",
+      "sha256": "dc91463f1ed66a44be6fd599b8240e6621fa324ae78b63b399d816ed9e915ed7"
     },
     "ar:number:47": {
       "id": "tts_a409f36dfd8885c8d4faff9029b3160a2630f72c8bec9c5a0e9eb02753a19f9f",
@@ -3146,11 +3560,13 @@
       "lang": "ar",
       "type": "number",
       "text": "سَبْعَة وَأَرْبَعُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_a409f36dfd8885c8d4faff9029b3160a2630f72c8bec9c5a0e9eb02753a19f9f.mp3",
-      "hash": "tts_a409f36dfd8885c8d4faff9029b3160a2630f72c8bec9c5a0e9eb02753a19f9f",
-      "bytes": 21933,
-      "numericValue": 47
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_7339748c4a6e8e075610c61a811a5eee8c24cb2f8bff31f87436447ffaac9d9c.mp3",
+      "hash": "tts_7339748c4a6e8e075610c61a811a5eee8c24cb2f8bff31f87436447ffaac9d9c",
+      "bytes": 34176,
+      "numericValue": 47,
+      "model": "gemini-3.8-flash-lite-tts",
+      "sha256": "b816323647420d7154dcfe386575b931ac26bdc9de923620c030ab97b2ab18a8"
     },
     "ar:number:48": {
       "id": "tts_a5cd0d6973c04e9dad47c4e046f671aec7c96f439f2fb9b61df7344a4c2eff21",
@@ -3158,11 +3574,13 @@
       "lang": "ar",
       "type": "number",
       "text": "ثَمَانِيَة وَأَرْبَعُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_a5cd0d6973c04e9dad47c4e046f671aec7c96f439f2fb9b61df7344a4c2eff21.mp3",
-      "hash": "tts_a5cd0d6973c04e9dad47c4e046f671aec7c96f439f2fb9b61df7344a4c2eff21",
-      "bytes": 31533,
-      "numericValue": 48
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_18b521dde5a5641334b7b3a3e48584739494da1be3b4d8f0320e0105216164df.mp3",
+      "hash": "tts_18b521dde5a5641334b7b3a3e48584739494da1be3b4d8f0320e0105216164df",
+      "bytes": 41472,
+      "numericValue": 48,
+      "model": "gemini-3.8-flash-lite-tts",
+      "sha256": "bfdfea881bb6e2f21e83b4a30f006389c15b75aceb7fa71cb7a46e63ad9ad533"
     },
     "ar:number:49": {
       "id": "tts_552876550327aeb4144cc7d661372871682b8639fb7b48aaa6b3ef925eabd4d5",
@@ -3170,11 +3588,13 @@
       "lang": "ar",
       "type": "number",
       "text": "تِسْعَة وَأَرْبَعُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_552876550327aeb4144cc7d661372871682b8639fb7b48aaa6b3ef925eabd4d5.mp3",
-      "hash": "tts_552876550327aeb4144cc7d661372871682b8639fb7b48aaa6b3ef925eabd4d5",
-      "bytes": 26925,
-      "numericValue": 49
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_2c599d02de5bcdde2fad95c6a74ac889c4281cf2dae024682d42e1d048d6ca2f.mp3",
+      "hash": "tts_2c599d02de5bcdde2fad95c6a74ac889c4281cf2dae024682d42e1d048d6ca2f",
+      "bytes": 33024,
+      "numericValue": 49,
+      "model": "gemini-3.8-flash-lite-tts",
+      "sha256": "17c07d86bb235cf859934f0bcffdf47d6bf74495d237a8356b72aae6428b54f0"
     },
     "ar:number:50": {
       "id": "tts_5bf512bf5caf76d028fc2ba4e237095509aae726ccf6a7f32e089add92876213",
@@ -3182,11 +3602,21 @@
       "lang": "ar",
       "type": "number",
       "text": "خَمْسُونَ",
-      "voice": "ar_JO-clartts-medium",
-      "file": "audio/ar/production/tts_5bf512bf5caf76d028fc2ba4e237095509aae726ccf6a7f32e089add92876213.mp3",
-      "hash": "tts_5bf512bf5caf76d028fc2ba4e237095509aae726ccf6a7f32e089add92876213",
-      "bytes": 18861,
-      "numericValue": 50
+      "voice": "Kore",
+      "file": "audio/ar/production/tts_6526f8cee3051f7d3070c4ba43d7203a1f92e89dcb747ce377ab78ed4c99341e.mp3",
+      "hash": "tts_6526f8cee3051f7d3070c4ba43d7203a1f92e89dcb747ce377ab78ed4c99341e",
+      "bytes": 18816,
+      "numericValue": 50,
+      "model": "gemini-3.8-flash-lite-tts",
+      "sha256": "55ea469967d99430b4ab7c49e3dc53c0a006df7da94ba330ba9adef8daab6334"
+    }
+  },
+  "provenance": {
+    "ar": {
+      "project": "ALIF-AUDIO-AR-02",
+      "voice": "Kore",
+      "productionArchiveSha256": "b94094c2df364e6810db1d493d3ba1f4b6c1df2fa0de881555eb5491bc596f13",
+      "pilotListeningApproved": true
     }
   }
 }

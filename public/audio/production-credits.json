@@ -19,23 +19,17 @@
     "processing": "New speech synthesized from Alif text using Piper 1.9.1, trimmed, normalized and encoded as MP3 with FFmpeg."
   },
   "ar": {
-    "voice": "ar_JO-clartts-medium",
-    "model": "https://huggingface.co/rhasspy/piper-voices/tree/613b6e5ad36ddca4e70e171957291483dc244d9f/ar/ar_JO/clartts/medium",
+    "voice": "Kore",
+    "model": "https://aistudio.google.com/docs/speech-generation#voices",
     "sources": [
       {
-        "title": "ClArTTS: An Open-Source Classical Arabic Text-to-Speech Corpus",
-        "credit": "Ajinkya Kulkarni, Atharva Kulkarni, Sara Abedalmon’em Mohammad Shatnawi, Hanan Aldarmaki",
-        "source": "https://huggingface.co/datasets/MBZUAI/ClArTTS",
-        "license": "https://creativecommons.org/licenses/by/4.0/"
-      },
-      {
-        "title": "Piper rdh base voice",
-        "credit": "Piper Voices, nl_BE-rdh-medium",
-        "source": "https://huggingface.co/rhasspy/piper-voices/tree/613b6e5ad36ddca4e70e171957291483dc244d9f/nl/nl_BE/rdh/medium",
-        "license": "https://creativecommons.org/publicdomain/zero/1.0/"
+        "title": "Google Gemini TTS",
+        "credit": "Google · Kore",
+        "source": "https://aistudio.google.com/docs/speech-generation",
+        "terms": "https://aistudio.google.com/docs/terms#use-generated"
       }
     ],
-    "processing": "New static Arabic speech synthesized from vocalized Alif text using Piper 1.9.1 with automatic diacritization disabled, then trimmed, normalized and encoded with FFmpeg."
+    "processing": "Static speech from the vocalized Alif curriculum, synthesized with Kore and encoded as MP3. It is available offline."
   },
   "en": {
     "voice": "en_US-ljspeech-medium",

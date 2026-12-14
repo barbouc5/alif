@@ -185,6 +185,7 @@ export interface NumberEntryResourceItem {
   arabicName: string;
   slug: string;
   audioFile: string;
+  audioVoice?: string;
 }
 
 export interface NumbersResource {
@@ -899,6 +900,9 @@ export function validateNumbersResource(
     } else if (options?.fileExists && !options.fileExists(`public/${entry.audioFile}`)) {
       pushIssue(issues, resource, `${p}.audioFile`, 'MISSING_AUDIO_FILE', `Fichier audio introuvable sur disque : "public/${entry.audioFile}".`);
     }
+    if (entry.audioVoice !== undefined && !isNonEmptyString(entry.audioVoice)) {
+      pushIssue(issues, resource, `${p}.audioVoice`, 'MISSING_STRING', 'audioVoice doit être une chaîne non vide.');
+    }
 
     if (issues.length === 0) {
       numbers.push({
@@ -908,6 +912,7 @@ export function validateNumbersResource(
         arabicName: entry.arabicName as string,
         slug: entry.slug as string,
         audioFile: entry.audioFile as string,
+        ...(typeof entry.audioVoice === 'string' ? { audioVoice: entry.audioVoice.trim() } : {}),
       });
     }
   });

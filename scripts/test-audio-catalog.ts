@@ -149,13 +149,12 @@ async function main(): Promise<void> {
     assert(staticMatch !== null && staticMatch.entry.id === 'ar_word_02_maison', 'Trailing case tolerance preserved');
   });
 
-  // 5. All 21 numbers resolution & unknown voice provenance
-  await runTest('5. Intégration complète des 21 audios des nombres (0..20) avec provenance vocale "unknown"', () => {
+  await runTest('5. Résolution des nombres 0 à 50 avec les enregistrements Kore', () => {
     const numbers = catalog.listByType('number');
     assert(numbers.length === 51, `Expected 51 number audios, got ${numbers.length}`);
     for (let value = 21; value <= 50; value++) {
       const number = catalog.resolveNumber(value);
-      assert(number?.voiceId === 'ar_JO-clartts-medium', `Missing Piper recording for ${value}`);
+      assert(number?.voiceId === 'Kore', `Missing Kore recording for ${value}`);
       assert(diskPaths.has(number.path), `Physical MP3 missing for ${value}`);
     }
 
@@ -175,19 +174,17 @@ async function main(): Promise<void> {
       assert(byDigit?.id === expectedId, `Expected digit lookup for ${num.value}`);
       assert(byVal.path === num.audioFile, `Path mismatch for number ${num.value}`);
       assert(diskPaths.has(byVal.path), `Physical MP3 missing on disk: ${byVal.path}`);
-      assert(byVal.voiceId === UNKNOWN_VOICE_ID, `Voice must be "${UNKNOWN_VOICE_ID}", never guessed as Kore`);
-      assert(byVal.voiceProvenance === 'unknown', 'voiceProvenance must be "unknown"');
+      assert(byVal.voiceId === 'Kore' && num.audioVoice === 'Kore', 'Voice must be declared in the number catalogue');
+      assert(byVal.voiceProvenance === 'known', 'Kore provenance must be known');
       assert(byVal.sourceKind === 'static-numbers', 'sourceKind must be "static-numbers"');
     }
 
-    assert(
-      catalog.getById('ar_number_00_sifr')?.path === 'audio/ar/numbers/ar_number_00_sifr.mp3',
-      'Exact path for 0'
-    );
-    assert(
-      catalog.getById('ar_number_20_ishrun')?.path === 'audio/ar/numbers/ar_number_20_ishrun.mp3',
-      'Exact path for 20'
-    );
+    const beforeManifest = createAudioCatalog();
+    for (const num of ARABIC_NUMBERS_CATALOG) {
+      const resource = beforeManifest.resolveNumber(num.value);
+      assert(resource?.path === num.audioFile && resource.voiceId === 'Kore',
+        `Expected the same Kore path before manifest load for ${num.value}`);
+    }
   });
 
   // 6. French instructions & encouragements
@@ -205,14 +202,14 @@ async function main(): Promise<void> {
   });
 
   // 7. Preservation of linguistic variants (خُرُوف vs خَرُوف)
-  await runTest('7. Préservation stricte des variantes linguistiques (خُرُوف Kore et خَرُوف Piper)', () => {
+  await runTest('7. Préservation stricte des variantes linguistiques خُرُوف et خَرُوف', () => {
     const damma = catalog.resolveArabic('خُرُوف', 'word');
     const fatha = catalog.resolveArabic('خَرُوف', 'word');
     assert(damma !== null && fatha !== null, 'Both vocalized variants must resolve');
     assert(damma.id !== fatha.id, 'Variants must NOT be merged');
     assert(damma.path !== fatha.path, 'Variants must preserve their separate MP3 paths');
     assert(damma.voiceId === 'Kore', 'خُرُوف must retain Kore voice');
-    assert(fatha.voiceId === 'ar_JO-clartts-medium', 'خَرُوف must resolve to its Piper recording');
+    assert(fatha.voiceId === 'Kore', 'خَرُوف must resolve to its distinct Kore recording');
 
     // Exact search does not confuse them
     assert(catalog.findByText('خُرُوف').length === 1, 'Exact search for خُرُوف returns only 1');
@@ -228,12 +225,12 @@ async function main(): Promise<void> {
   });
 
   // 8. Protected voices and the active static Arabic pack
-  await runTest('8. Voix protégées et lot arabe Piper du socle statique', () => {
-    assert(catalog.stats.byVoice['Kore'] === 51, 'Expected 51 Kore entries');
-    assert(catalog.stats.byVoice['ar_JO-clartts-medium'] === 213, 'Expected 213 Piper Arabic entries');
+  await runTest('8. Voix du socle statique et couverture Kore', () => {
+    assert(catalog.stats.byVoice['Kore'] === 285, 'Expected 285 Kore entries');
+    assert(!catalog.stats.byVoice['ar_JO-clartts-medium'], 'No Piper references in the Arabic catalog');
     assert(!catalog.stats.byVoice['ar-JO-SanaNeural'], 'No Sana references in the current catalog');
     assert(catalog.stats.byVoice['fr-FR-YvetteNeural'] === 20, 'Expected 20 Yvette entries');
-    assert(catalog.stats.unknownVoiceCount === 21, 'Expected 21 unknown-provenance number entries');
+    assert(catalog.stats.unknownVoiceCount === 0, 'All voices must have documented provenance');
     assert(
       diskPaths.size >= catalog.size,
       `Expected physical files for all active catalog entries, got ${diskPaths.size}`
@@ -503,7 +500,7 @@ async function main(): Promise<void> {
 
       assert(playbackState.playCalls === 1, 'Expected 1 play call');
       assert(
-        getLastSrc() === '/audio/ar/numbers/ar_number_00_sifr.mp3',
+        getLastSrc() === `/${ARABIC_NUMBERS_CATALOG[0].audioFile}`,
         `Expected number MP3 URL, got ${getLastSrc()}`
       );
 
@@ -526,7 +523,7 @@ async function main(): Promise<void> {
         },
       });
       assert(
-        getLastSrc() === '/audio/ar/numbers/ar_number_20_ishrun.mp3',
+        getLastSrc() === `/${ARABIC_NUMBERS_CATALOG[20].audioFile}`,
         'Resolved via canonical key ar:number:20'
       );
       getOnEnded()?.();

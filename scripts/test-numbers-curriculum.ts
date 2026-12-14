@@ -709,7 +709,7 @@ async function main(): Promise<void> {
         stopSpeech();
         await Promise.race([p1, new Promise((r) => setTimeout(r, 10))]);
         assert(
-          playLog.srcs.some((s) => s.endsWith('audio/ar/numbers/ar_number_07_saba.mp3')),
+          playLog.srcs.some((s) => s.endsWith(getArabicNumberItem(7).audioFile)),
           `Expected resolved number 7 MP3 path, got ${JSON.stringify(playLog.srcs)}`
         );
         assert(playLog.pauseCount >= 1, 'stopSpeech must pause active audio element');

@@ -9,7 +9,7 @@ import { resolveNumbersInstanceConfig } from '../src/curriculum/numbersConfig';
 import { getToolContentCompatibility, resolveActivityResourceSetId, resolveResourceSet } from '../src/curriculum/pedagogicalResources';
 import { normalizeActivityToolBinding } from '../src/curriculum/toolRegistry';
 import companion from '../src/curriculum/resources/instructions/fr/companion.json';
-import { buildArabicNumberAudioKey, createAudioCatalog, isValidStaticAudioPath } from '../src/utils/audioCatalog';
+import { buildArabicNumberAudioKey, createAudioCatalog, isValidStaticAudioPath, type AudioResource } from '../src/utils/audioCatalog';
 import { buildPedagogicalAudioInventory, normalizeAudioText, resolveManifestEntryPath, type AudioManifest, type AudioManifestEntry } from '../src/utils/audioInventory';
 
 export type AudioKind = 'letter' | 'syllable' | 'word' | 'number' | 'sentence' | 'instruction' |
@@ -130,13 +130,13 @@ export function collectProductionInventory(voices: Readonly<Record<string, strin
   const demands: Demand[] = [];
   const selectedVoice = (locale: string) => voices[locale] ?? targetVoices[locale] ?? 'unassigned';
   const addArabic = (key: string, text: string, kind: AudioKind, usage: Omit<AudioUsage, 'key'>,
-    entry?: AudioManifestEntry, bundledNumber?: string) => {
-    const file = availableFile(bundledNumber ?? resolveManifestEntryPath(entry));
+    entry?: AudioManifestEntry, bundledNumber?: AudioResource | null) => {
+    const file = availableFile(bundledNumber?.path ?? resolveManifestEntryPath(entry));
     const recordedId = file?.match(productionFile)?.[1];
     const target = selectedVoice('ar');
     const replaceFile = Boolean(file && !bundledNumber && replaceArabicKeys.has(key) &&
       canReplaceArabicVoice(entry?.voice, target));
-    const voice = bundledNumber ? 'unknown' : replaceFile ? target : entry?.voice || target;
+    const voice = bundledNumber?.voiceId ?? (replaceFile ? target : entry?.voice || target);
     const pronunciation = kind === 'letter' ? 'letter-name' : kind === 'syllable' ? 'syllable' :
       kind === 'sentence' ? 'connected-speech' : kind === 'number' ? 'cardinal' : 'standard';
     demands.push({ ...usage, key, locale: 'ar', text, kind, pronunciation, voice, file, recordedId, replaceFile });
@@ -163,7 +163,7 @@ export function collectProductionInventory(voices: Readonly<Record<string, strin
           numbers.map((item) => [item.value, item]))).values()) {
           const key = buildArabicNumberAudioKey(item.value);
           addArabic(key, item.arabicName, 'number', {...usage, numericValue: item.value},
-            manifest.entries[key], item.value <= 20 ? item.audioFile : undefined);
+            manifest.entries[key], item.value <= 20 ? mainCatalog.resolveNumber(item.value) : undefined);
         }
         continue;
       }

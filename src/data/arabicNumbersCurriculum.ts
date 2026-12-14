@@ -36,6 +36,7 @@ export interface ArabicNumberItem {
   slug: string;
   /** Relative path under public/ for offline local MP3 playback. */
   audioFile: string;
+  audioVoice?: string;
   quantity: number;
   tens: number;
   units: number;
@@ -63,6 +64,7 @@ export const ARABIC_NUMBERS_CATALOG: readonly ArabicNumberItem[] = VALIDATED_NUM
     arabicName: item.arabicName,
     slug: item.slug,
     audioFile: item.audioFile,
+    ...(item.audioVoice ? { audioVoice: item.audioVoice } : {}),
     quantity: item.value,
     tens: Math.floor(item.value / 10),
     units: item.value % 10,

@@ -105,7 +105,7 @@ import { TreasureChestView } from '../src/components/TreasureChestView.tsx';
 
 const ROOT_DIR = path.resolve(process.cwd());
 
-// Historical resource fingerprints with audio-dependent values updated for the approved static Piper pack.
+// Historical resource fingerprints with audio-dependent values for the approved static Kore pack.
 const RESOURCE_HASHES = {
   ARABIC_LETTERS: '2d8f299a412bd33094b483e5a857ea71fad60df4e9e838e0f27b037cf8ff3728',
   CHAPTERS: '7f79c322eeb5057ea6bfc3dd5eb2f5310e0bb337406c3f03d1db6e6adf7aca8a',
@@ -115,11 +115,11 @@ const RESOURCE_HASHES = {
   ANIMAL_DRAWING_BANK: '7843415311cd77e7b83793709254ff603ce734f7d125c6102ba76864f67c27c8',
   SLATE_WORDS_BANK: '70c1312f138b1f7200aa39b498e9c9b3e9b4d179b01b2aee1d358a84291d3753',
   NUMBER_LEVELS: '766502659ebd4e45001edd953b54cb7719a7ca6fad55b95ed7b9f3aab62cff01',
-  ARABIC_NUMBERS_CATALOG: 'de2fca5ca2768c6fd66dfcb754bef7fcf6d7c4408836c3ebe596bde6da3488e2',
-  ARABIC_NUMBER_BY_VALUE: 'c0bfa5cf7c851e90d3a4b4080d577916749b5bdb923fa6f390905b3d4f496113',
+  ARABIC_NUMBERS_CATALOG: '060361b73bba3b281e3b8a813114cfd419e4fdcdbac5eb5ac94a49784375ee28',
+  ARABIC_NUMBER_BY_VALUE: '15b29bcb4ed7d8281437270aa1bc4734fe9caa7424c1a53b857aa0e39c82a596',
   FRENCH_AUDIO_PHRASES: '77a43f883d1b5ba1847dfe6297e192283a21a4f8613271963a33c7dfbee4b7b5',
   FRENCH_PHRASE_MAP: 'ce467893f0a99278bff52c3435a29250ddf7cd59f8a49465fca87c798e5711c1',
-  audioCatalogAll: '4209faaaf04767a630a0801ace8571ac56d51c16212315edf608cafaddf4688a',
+  audioCatalogAll: '8abde57b77f9cf1f77a02931a73b1baa8c2eaf4120b08c996ce34a75d74b26d7',
   lexicalEntriesAll: '7a544001ed72a699ed31c454dcc1837def6bd7c0a1b23dbc3b909761603ee4f6',
   lexicalOccurrencesAll: '17705e8c49d3ce1855a3d16e7d6a6180fff8e8b070f1c6d7c07fd64bd13bd495',
   lexicalLetterAssociations: 'dc84f9f25dc7eda16adfde4f5275d8dbe5b97d7e7a3e2da409f8f69c03149ed2',
@@ -129,7 +129,7 @@ const RESOURCE_HASHES = {
   perLetterLocalWords: '9b368cb97324bd7177d01d5208b3d5b935cc7c4be9ae8af2767d3f7d2dea98c5',
   perLetterAnimals: '61d7a5271ae946a7c4cdc8419b67d89db62b5cc619f32659c40205600b42ff54',
   perLetterSlate: '2a419a3b5b291bcad4e2ce984c805d1dd77e098e58a34f39e3c9e4dfc2fd53ff',
-  numbersByLevel: 'f9c48a4694205c22d4a6c825d0bc0a4bf10419a7ec90b86e64670b1567166725',
+  numbersByLevel: 'cff006f75359702c88fabbed2e79bbac2e49bd38906dbf86177c8300da28e29a',
   explorerRanks: 'd5c3ab39b206738866c2751f162de9dd45cdf00e78db4c19a0a85091c152b624',
 } as const;
 

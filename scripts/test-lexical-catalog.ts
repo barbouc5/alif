@@ -334,20 +334,18 @@ test('20C.17 Resolves AudioCatalog resources for 122/122 static lexical entries'
   }
 });
 
-test('20C.18 Preserves distinct recordings (Kore and Piper) for خُرُوف and خَرُوف', () => {
+test('20C.18 Preserves distinct Kore recordings for خُرُوف and خَرُوف', () => {
   const dammaBundle = catalog.getResourcesForEntry('خُرُوف')!;
   const fathaBundle = catalog.getResourcesForEntry('خَرُوف')!;
 
   assert.equal(dammaBundle.audioResources[0].voiceId, 'Kore');
-  assert.equal(fathaBundle.audioResources[0].voiceId, 'ar_JO-clartts-medium');
+  assert.equal(fathaBundle.audioResources[0].voiceId, 'Kore');
   assert.notEqual(dammaBundle.audioResources[0].path, fathaBundle.audioResources[0].path);
 
   // Both variants exposed cleanly via audioVariants without merging
   assert.equal(dammaBundle.audioVariants.length, 2);
   assert.equal(fathaBundle.audioVariants.length, 2);
-  const voices = new Set(dammaBundle.audioVariants.map((r) => r.voiceId));
-  assert.ok(voices.has('Kore'));
-  assert.ok(voices.has('ar_JO-clartts-medium'));
+  assert.ok(dammaBundle.audioVariants.every((recording) => recording.voiceId === 'Kore'));
 });
 
 test('20C.19 Preserves all distinct visual representations per word without merging', () => {
