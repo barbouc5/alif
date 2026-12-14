@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { classifyProductionQuota, produceAudio, readStagedRecording, stagePublicFile, verifyProductionMp3,
   withProductionLock } from './audioProduction';
-import { audioProductionId, collectProductionInventory, groupAudioDemands } from './audioProductionInventory';
+import { audioProductionId, canReplaceArabicVoice, collectProductionInventory, groupAudioDemands } from './audioProductionInventory';
 import { createUiTranslator, defaultUiLocale, resolveUiLocale } from '../src/curriculum/localization';
 import { getArabicNumberItem } from '../src/data/arabicNumbersCurriculum';
 import { createAudioCatalog } from '../src/utils/audioCatalog';
@@ -20,6 +20,9 @@ assert.equal(inventory.jobs.filter(({locale, status}) => locale === 'fr' && stat
 assert.notEqual(audioProductionId('ar', 'بَ', 'Kore', 'syllable'), audioProductionId('ar', 'بِ', 'Kore', 'syllable'));
 assert.notEqual(audioProductionId('ar', 'بَ', 'Kore', 'letter-name'), audioProductionId('ar', 'بَ', 'Kore', 'syllable'));
 assert.equal(audioProductionId('en', ' Hello! ', 'reader', 'standard'), audioProductionId('en', 'Hello!', 'reader', 'standard'));
+assert.equal(canReplaceArabicVoice('Kore', 'ar_JO-clartts-medium'), false);
+assert.equal(canReplaceArabicVoice('unknown', 'ar_JO-clartts-medium'), false);
+assert.equal(canReplaceArabicVoice('ar-JO-SanaNeural', 'ar_JO-clartts-medium'), true);
 
 const hello = {key: 'a', locale: 'en', text: 'Hello!', kind: 'instruction', pronunciation: 'standard', voice: 'reader',
   source: 'fixture', level: '1P', activity: 'test', priority: 1} as const;
@@ -27,6 +30,9 @@ const [changed] = groupAudioDemands([{...hello, text: 'New version', file: 'old.
   recordedId: audioProductionId('en', hello.text, 'reader', 'standard')}]);
 assert.equal(changed.status, 'changed');
 assert.deepEqual(changed.previousFiles, ['old.mp3']);
+const [replaced] = groupAudioDemands([{...hello, file: 'old.mp3', replaceFile: true}]);
+assert.equal(replaced.status, 'changed');
+assert.deepEqual(replaced.previousFiles, ['old.mp3']);
 const jobs = groupAudioDemands([hello, {...hello, key: 'alias', level: '2P'}, {...hello, key: 'b', text: 'Try again!'},
   {...hello, key: 'c', text: 'Well done!'}]);
 assert.equal(jobs.length, 3);
@@ -69,6 +75,10 @@ assert(!existsSync(join(stage, '.production.lock')));
 const {mp3, record} = readStagedRecording(stage, jobs[0])!;
 assert(record.duration > 0);
 const target = join(stage, 'approved.mp3');
+const silent = join(stage, 'silent.mp3');
+execFileSync('ffmpeg', ['-loglevel', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=24000:cl=mono', '-t', '0.3', silent],
+  {stdio: 'pipe'});
+assert.throws(() => verifyProductionMp3(silent), /no usable signal/);
 stagePublicFile(mp3, target, record);
 stagePublicFile(mp3, target, record);
 assert.equal(verifyProductionMp3(target).sha256, record.sha256);

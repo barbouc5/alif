@@ -741,14 +741,14 @@ async function main(): Promise<void> {
       fetchCallCount = 0;
     });
 
-    await runTest('18D.3 SoundEngine non-regression: unified catalog holds all 254 manifest + 21 number resources (275 total)', () => {
+    await runTest('18D.3 SoundEngine non-regression: unified catalog holds all 284 manifest + 21 number resources (305 total)', () => {
       const manifestRaw = fs.readFileSync(path.join(ROOT_DIR, 'public/audio/manifest.json'), 'utf8');
       const manifest = JSON.parse(manifestRaw) as AudioManifest;
       const fullCatalog = createAudioCatalog(manifest);
 
-      assertEqual(fullCatalog.stats.manifestEntriesCount, 254, '254 manifest entries intact');
+      assertEqual(fullCatalog.stats.manifestEntriesCount, 284, '284 manifest entries intact');
       assertEqual(fullCatalog.stats.numbersEntriesCount, 21, '21 number entries intact');
-      assertEqual(fullCatalog.size, 275, '275 total unified static audio entries');
+      assertEqual(fullCatalog.size, 305, '305 total unified static audio entries');
       assert(fullCatalog.resolveArabic('أَلِف', 'letter') !== null, 'Letters still resolve');
       assert(fullCatalog.resolveFrench('enc_bravo_1') !== null, 'French audio still resolves');
       assert(fullCatalog.resolveNumber(0) !== null && fullCatalog.resolveNumber(20) !== null, 'Numbers 0..20 resolve');
@@ -939,7 +939,7 @@ async function main(): Promise<void> {
 
       const manifestRaw = fs.readFileSync(path.join(ROOT_DIR, 'public/audio/manifest.json'), 'utf8');
       const manifest = JSON.parse(manifestRaw) as AudioManifest;
-      assertEqual(Object.keys(manifest.entries).length, 254, 'manifest.json must keep all 254 entries');
+      assertEqual(Object.keys(manifest.entries).length, 284, 'manifest.json must keep all 284 entries');
     });
 
     await runTest('18F.3 Zero network requests across entire offline suite', () => {

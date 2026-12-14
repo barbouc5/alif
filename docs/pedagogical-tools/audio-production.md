@@ -6,7 +6,7 @@
 2. **Enrichissement arabe Live**. Gemini et Kore continuent à créer de nouvelles ressources en arrière-plan. Le cache persistant conserve les ressources générées, les sert hors ligne en mode Live et laisse le socle statique disponible en permanence. La publication d’une nouvelle ressource ne remplace pas l’exercice en cours.
 3. **Parole de l’interface et du Fennec**. La voix suit la langue de l’interface. Les MP3 français et anglais sont fabriqués avant le build avec Piper. La lecture suit le texte exact. Les résultats à paramètres libres restent textuels sauf lorsqu’une formulation fixe correspond exactement au résultat communiqué. Les crédits sont distribués dans `public/audio/production-credits.json`.
 
-Alif Curriculum Studio doit maintenir des inventaires et commandes distincts pour ces trois usages, avec un socle statique obligatoire et la possibilité d’enrichir ses contenus sans les dupliquer.
+Après qualification, le socle statique devient permanent. Alif Curriculum Studio réutilise d’abord cette bibliothèque et configure les besoins d’enrichissement Live. L’ajout d’un curriculum JSON ne déclenche aucune génération statique. Les scripts ci-dessous servent à l’audit et à la maintenance exceptionnelle autorisée par le pilote. Les contenus Live restent dans le cache dynamique, sans publication automatique dans la bibliothèque.
 
 L’outil lit les curricula découverts, leurs ensembles de ressources, le catalogue arabe et les messages réellement proposés par le superviseur. Les voix de l’interface sont résolues dans le `locale.json` actif. La langue de l’interface ne change ni le texte arabe, ni l’identité de son audio. Le cache dynamique continue de servir le mode Live.
 
@@ -32,6 +32,8 @@ npm run audio:production -- verify --locale en --voice en_US-ljspeech-medium --s
 ```
 
 Lancer de nouveau la même commande pour reprendre. Une entrée terminée contient un MP3 décodé et un reçu avec son identité, son empreinte SHA-256, sa taille et sa durée. Les entrées déjà disponibles ou vérifiées ne déclenchent pas d’appel. Le verrou du dossier protège une génération concurrente. Après un arrêt forcé, vérifier que le PID indiqué par `.production.lock` a réellement disparu avant de retirer ce verrou. Les répertoires temporaires commençant par un point sont ignorés à la reprise.
+
+Pour une correction du socle arabe approuvée, sélectionner les clés explicitement. Réutiliser les enregistrements Kore ou Piper dont le texte vocalisé et la variante correspondent. La voix qualifiée est `ar_JO-clartts-medium`, avec `--piper-preserve-diacritics` au moment de la génération pour désactiver la vocalisation automatique. `--replace-reference` permet de traiter une référence arabe à voix non Kore documentée. Après écoute et sauvegarde externe, publier avec les mêmes clés, la même voix, `--replace-reference` et `--listening-approved`. Retirer de `public/audio` uniquement les fichiers déjà archivés dont aucune référence ne dépend encore.
 
 Pour Kore uniquement, le script réutilise le service TTS Gemini historique. Après confirmation du tarif applicable au projet et autorisation correspondante, fournir `GEMINI_API_KEY` dans l’environnement protégé du poste, avec `GEMINI_TTS_MODEL` si nécessaire.
 

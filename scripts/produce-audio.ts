@@ -1,8 +1,10 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { audioProductionId, collectProductionInventory, localeForProduction, type AudioProductionJob } from './audioProductionInventory';
+import { audioProductionId, canReplaceArabicVoice, collectProductionInventory, localeForProduction, STATIC_ARABIC_PIPER_VOICE,
+  type AudioProductionJob } from './audioProductionInventory';
 import { produceAudio, readStagedRecording, stagePublicFile, verifyProductionMp3, withProductionLock,
   writeJsonAtomic, type AudioSynthesizer } from './audioProduction';
 import { GEMINI_DEFAULT_MODELS, GEMINI_VOICE_NAME, synthesizeGeminiWav } from './audioTtsShared';
@@ -26,15 +28,21 @@ function list(jobs: AudioProductionJob[]) {
   }));
 }
 
-function providerFor(options: { provider?: string; model?: string; voice?: string; locale?: string; authorizeGemini?: boolean }): AudioSynthesizer {
+function providerFor(options: { provider?: string; model?: string; voice?: string; locale?: string; authorizeGemini?: boolean;
+  preserveArabicDiacritics?: boolean }): AudioSynthesizer {
   if (options.provider === 'piper') {
     if (!options.locale || !options.voice || !options.model || basename(options.model) !== options.voice + '.onnx' ||
       !existsSync(options.model) || !existsSync(options.model + '.json')) {
       throw new Error('Piper requires --locale, --voice and a matching local --model plus its .onnx.json.');
     }
     const model = resolve(options.model);
+    const arabicHelper = fileURLToPath(new URL('./piper_arabic.py', import.meta.url));
+    const preserveDiacritics = options.preserveArabicDiacritics ||
+      (options.locale === 'ar' && options.voice === STATIC_ARABIC_PIPER_VOICE);
     return async (job, wav) => {
-      execFileSync('python', ['-m', 'piper', '-m', model, '-f', wav], {
+      const args = preserveDiacritics ? [arabicHelper, model, wav] :
+        ['-m', 'piper', '-m', model, '-f', wav];
+      execFileSync('python', args, {
         input: job.text + '\n', env: {...process.env, PYTHONUTF8: '1'}, timeout: 60_000, stdio: 'pipe',
       });
     };
@@ -75,6 +83,9 @@ async function publish(jobs: AudioProductionJob[], folder: string, locale: strin
         const [key] = keys;
         const entries = (document as AudioManifest).entries;
         const existing = entries[key];
+        if (existing && !canReplaceArabicVoice(existing.voice)) {
+          throw new Error(`Refusing to replace protected Arabic voice: ${key}`);
+        }
         if ((existing || inventory.jobs.some((item) => item.files.length &&
           item.usages.some((usage) => usage.key === key))) && !replace) throw new Error(`Existing reference: ${key}`);
         const type = job.kind === 'syllable' ? 'vowel' : job.kind as AudioManifestEntry['type'];
@@ -124,6 +135,7 @@ async function main() {
       'missing-only': {type: 'boolean'},
       'authorize-gemini': {type: 'boolean'}, 'dry-run': {type: 'boolean'},
       'replace-reference': {type: 'boolean'}, 'listening-approved': {type: 'boolean'},
+      'piper-preserve-diacritics': {type: 'boolean'},
     },
   });
   const command = positionals[0] ?? 'plan';
@@ -133,13 +145,22 @@ async function main() {
   const locale = values.locale;
   if (locale && locale !== 'ar' && !localeForProduction(locale)) throw new Error(`Unknown locale: ${locale}`);
   if (values.voice && !locale) throw new Error('--voice requires --locale.');
-  const inventory = collectProductionInventory(locale && values.voice ? {[locale]: values.voice} : {});
+  if (values['piper-preserve-diacritics'] && (locale !== 'ar' || values.provider !== 'piper')) {
+    throw new Error('--piper-preserve-diacritics requires Arabic Piper production.');
+  }
+  const explicitKeys = values.key ?? [];
+  const replacingArabic = locale === 'ar' && values['replace-reference'];
+  if (replacingArabic && (!values.voice || !explicitKeys.length)) {
+    throw new Error('Arabic replacements require explicit --voice and --key.');
+  }
+  const requestedVoice = values.voice ?? (locale === 'ar' && values.provider === 'gemini' ? GEMINI_VOICE_NAME : undefined);
+  const inventory = collectProductionInventory(locale && requestedVoice ? {[locale]: requestedVoice} : {},
+    replacingArabic ? new Set(explicitKeys) : undefined);
   const jobs = inventory.jobs.filter((job) =>
     (!values['missing-only'] || job.status !== 'available') &&
     (!locale || job.locale === locale) && (!values.type || job.kinds.includes(values.type as AudioProductionJob['kind'])) &&
     job.usages.some((usage) => (!values.level || usage.level === values.level.toUpperCase()) &&
       (!values.key?.length || values.key.includes(usage.key))));
-  const explicitKeys = values.key ?? [];
   if (explicitKeys.some((key) => !jobs.some((job) => job.usages.some((usage) => usage.key === key)))) {
     throw new Error('Some requested keys were not found in the selected catalogue.');
   }
@@ -172,7 +193,9 @@ async function main() {
   const folder = resolve(values.stage);
   if (command === 'generate') {
     if (!limit) throw new Error('Provide an explicit --limit.');
-    const result = await produceAudio(jobs, folder, providerFor({...values, authorizeGemini: values['authorize-gemini']}), limit);
+    const eligible = requestedVoice ? jobs.filter(({voice}) => voice === requestedVoice) : jobs;
+    const result = await produceAudio(eligible, folder, providerFor({...values, authorizeGemini: values['authorize-gemini'],
+      preserveArabicDiacritics: values['piper-preserve-diacritics']}), limit);
     console.log(JSON.stringify(result, null, 2));
     if (result.quota || result.failures.length) process.exitCode = 1;
     return;

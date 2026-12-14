@@ -334,12 +334,12 @@ test('20C.17 Resolves AudioCatalog resources for 122/122 static lexical entries'
   }
 });
 
-test('20C.18 Preserves distinct audio voices (Kore vs Sana) for خُرُوف and خَرُوف', () => {
+test('20C.18 Preserves distinct recordings (Kore and Piper) for خُرُوف and خَرُوف', () => {
   const dammaBundle = catalog.getResourcesForEntry('خُرُوف')!;
   const fathaBundle = catalog.getResourcesForEntry('خَرُوف')!;
 
   assert.equal(dammaBundle.audioResources[0].voiceId, 'Kore');
-  assert.equal(fathaBundle.audioResources[0].voiceId, 'ar-JO-SanaNeural');
+  assert.equal(fathaBundle.audioResources[0].voiceId, 'ar_JO-clartts-medium');
   assert.notEqual(dammaBundle.audioResources[0].path, fathaBundle.audioResources[0].path);
 
   // Both variants exposed cleanly via audioVariants without merging
@@ -347,7 +347,7 @@ test('20C.18 Preserves distinct audio voices (Kore vs Sana) for خُرُوف and
   assert.equal(fathaBundle.audioVariants.length, 2);
   const voices = new Set(dammaBundle.audioVariants.map((r) => r.voiceId));
   assert.ok(voices.has('Kore'));
-  assert.ok(voices.has('ar-JO-SanaNeural'));
+  assert.ok(voices.has('ar_JO-clartts-medium'));
 });
 
 test('20C.19 Preserves all distinct visual representations per word without merging', () => {
@@ -435,11 +435,11 @@ test('20C.22 Validator succeeds with 0 blocking issues and reports historical an
 });
 
 test('20C.23 Zero physical file creation/duplication (manifest & static assets untouched)', () => {
-  assert.equal(audioCatalog.stats.manifestEntriesCount, 254);
-  assert.equal(audioCatalog.size, 275);
+  assert.equal(audioCatalog.stats.manifestEntriesCount, 284);
+  assert.equal(audioCatalog.size, 305);
   const summary = getStaticResourceSummary(manifest);
   assert.equal(summary.staticSvgs, 89);
-  assert.equal(summary.staticAudioFiles, 254);
+  assert.equal(summary.staticAudioFiles, 284);
 });
 
 // ============================================================================
@@ -567,7 +567,7 @@ test('20E.31 Existing staticResourceService & audioCatalog public APIs remain no
   const audioMatch = findStaticAudioForWord('خُرُوف', manifest);
   assert.equal(audioMatch?.entry.voice, 'Kore');
   const unifiedAudio = getUnifiedStaticAudioCatalog(manifest);
-  assert.equal(unifiedAudio.size, 275);
+  assert.equal(unifiedAudio.size, 305);
 });
 
 test('20E.32 Zero network requests executed during catalog build, queries, and validation', () => {

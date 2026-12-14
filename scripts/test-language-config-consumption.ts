@@ -695,7 +695,7 @@ test('7. Zero stray hardcoded Arabic UI constants, .font-arabic CSS preserved, h
   const lexicalCatalog = createLexicalCatalog(audioCatalog);
 
   assertEqual(ARABIC_LETTERS.length, 28, '28 Arabic letters preserved');
-  assertEqual(audioCatalog.size, 275, '275 static audio resources preserved');
+  assertEqual(audioCatalog.size, 305, '305 static audio resources preserved');
   assertEqual(lexicalCatalog.size, 122, '122 lexical entries preserved');
   assertEqual(lexicalCatalog.stats.totalOccurrences, 243, '243 lexical occurrences preserved');
   assertEqual(lexicalCatalog.stats.totalLetterAssociations, 408, '408 letter associations preserved');

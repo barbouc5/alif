@@ -105,8 +105,8 @@ import { TreasureChestView } from '../src/components/TreasureChestView.tsx';
 
 const ROOT_DIR = path.resolve(process.cwd());
 
-// Pre-migration deterministic SHA-256 baseline captured BEFORE modifying any src/data/*.ts file
-const PRE_MIGRATION_HASHES = {
+// Historical resource fingerprints with audio-dependent values updated for the approved static Piper pack.
+const RESOURCE_HASHES = {
   ARABIC_LETTERS: '2d8f299a412bd33094b483e5a857ea71fad60df4e9e838e0f27b037cf8ff3728',
   CHAPTERS: '7f79c322eeb5057ea6bfc3dd5eb2f5310e0bb337406c3f03d1db6e6adf7aca8a',
   WORD_CHALLENGES: '203ea4b79135c35bf3db29cdd50a337ab4c9787e76309fb16c65cc6063fb927e',
@@ -119,7 +119,7 @@ const PRE_MIGRATION_HASHES = {
   ARABIC_NUMBER_BY_VALUE: 'c0bfa5cf7c851e90d3a4b4080d577916749b5bdb923fa6f390905b3d4f496113',
   FRENCH_AUDIO_PHRASES: '77a43f883d1b5ba1847dfe6297e192283a21a4f8613271963a33c7dfbee4b7b5',
   FRENCH_PHRASE_MAP: 'ce467893f0a99278bff52c3435a29250ddf7cd59f8a49465fca87c798e5711c1',
-  audioCatalogAll: '5348b9a59698d9b03368ea09ead16a298eda24fc74e21e9d1e43561928519ee6',
+  audioCatalogAll: '4209faaaf04767a630a0801ace8571ac56d51c16212315edf608cafaddf4688a',
   lexicalEntriesAll: '7a544001ed72a699ed31c454dcc1837def6bd7c0a1b23dbc3b909761603ee4f6',
   lexicalOccurrencesAll: '17705e8c49d3ce1855a3d16e7d6a6180fff8e8b070f1c6d7c07fd64bd13bd495',
   lexicalLetterAssociations: 'dc84f9f25dc7eda16adfde4f5275d8dbe5b97d7e7a3e2da409f8f69c03149ed2',
@@ -185,7 +185,7 @@ const manifest = JSON.parse(
   fs.readFileSync(path.resolve(ROOT_DIR, 'public/audio/manifest.json'), 'utf8')
 ) as AudioManifest;
 
-test('1. Bit-for-bit SHA-256 parity across all 24 pre-migration baseline fingerprints', () => {
+test('1. Bit-for-bit SHA-256 parity across all 24 reference fingerprints', () => {
   const audioCat = createAudioCatalog(manifest);
   const lexCat = createLexicalCatalog(audioCat);
 
@@ -218,9 +218,10 @@ test('1. Bit-for-bit SHA-256 parity across all 24 pre-migration baseline fingerp
     explorerRanks: sha256([0, 14, 15, 34, 35, 59, 60].map((s) => getExplorerRank(s))),
   };
 
-  for (const [key, expected] of Object.entries(PRE_MIGRATION_HASHES)) {
-    assertEqual(currentHashes[key], expected, `SHA-256 parity for ${key}`);
-  }
+  const differences = Object.entries(RESOURCE_HASHES)
+    .filter(([key, expected]) => currentHashes[key] !== expected)
+    .map(([key, expected]) => `${key}: expected ${expected}, actual ${currentHashes[key]}`);
+  assert(differences.length === 0, differences.join('\n'));
 });
 
 test('2. Exact historical counts & pedagogical invariants preserved (100% Arabic 1P parity)', () => {
@@ -250,7 +251,7 @@ test('2. Exact historical counts & pedagogical invariants preserved (100% Arabic
     11,
     'FR encouragements count'
   );
-  assertEqual(audioCat.getAll().length, 275, 'AudioCatalog active resources');
+  assertEqual(audioCat.getAll().length, 305, 'AudioCatalog active resources');
   assertEqual(lexStats.totalOccurrences, 243, 'LexicalCatalog total occurrences');
   assertEqual(lexStats.distinctVocalizedEntries, 122, 'LexicalCatalog vocalized entries');
   assertEqual(lexStats.distinctUnvocalizedForms, 121, 'LexicalCatalog unvocalized forms');

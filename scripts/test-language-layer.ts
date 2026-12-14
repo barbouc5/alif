@@ -306,7 +306,7 @@ test('7. Empty edge cases & historical IDs, audio keys, and dynamic cache keys s
 
   // Exact historical counts preserved
   assertEqual(ARABIC_LETTERS.length, 28, '28 Arabic letters');
-  assertEqual(audioCatalog.size, 275, '275 static audio resources');
+  assertEqual(audioCatalog.size, 305, '305 static audio resources');
   assertEqual(lexicalCatalog.size, 122, '122 lexical entries');
   assertEqual(lexicalCatalog.stats.totalOccurrences, 243, '243 historical occurrences');
   assertEqual(lexicalCatalog.stats.totalLetterAssociations, 408, '408 letter associations');

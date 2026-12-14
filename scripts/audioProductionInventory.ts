@@ -32,6 +32,7 @@ interface Demand extends AudioUsage {
   voice: string;
   file?: string;
   recordedId?: string;
+  replaceFile?: boolean;
 }
 
 export interface AudioProductionJob {
@@ -56,7 +57,7 @@ export function audioProductionId(locale: string, text: string, voice: string, p
 
 export function groupAudioDemands(demands: readonly Demand[]): AudioProductionJob[] {
   const groups = new Map<string, AudioProductionJob>();
-  for (const {locale, voice, text, pronunciation, kind, file, recordedId, ...usage} of demands) {
+  for (const {locale, voice, text, pronunciation, kind, file, recordedId, replaceFile, ...usage} of demands) {
     const id = audioProductionId(locale, text, voice, pronunciation);
     let job = groups.get(id);
     if (!job) {
@@ -71,7 +72,7 @@ export function groupAudioDemands(demands: readonly Demand[]): AudioProductionJo
       item.level === usage.level && item.activity === usage.activity)) job.usages.push(usage);
     job.priority = Math.min(job.priority, usage.priority);
     if (file) {
-      const files = recordedId && recordedId !== id ? job.previousFiles : job.files;
+      const files = replaceFile || (recordedId && recordedId !== id) ? job.previousFiles : job.files;
       if (!files.includes(file)) files.push(file);
     }
   }
@@ -84,7 +85,10 @@ export function groupAudioDemands(demands: readonly Demand[]): AudioProductionJo
 const readManifest = () => JSON.parse(readFileSync('public/audio/manifest.json', 'utf8')) as AudioManifest;
 const compatibility = /^(lexical-explorer|qcm-recognition|tile-assembly|pair-matching|sequence-ordering|writing-slate|creative-canvas|number-explorer|pronunciation-studio)$/;
 const productionFile = /\/(tts_[a-f0-9]{64})\.mp3$/;
-const targetVoices: Record<string, string> = { ar: 'Kore', fr: 'fr-FR-YvetteNeural', en: 'en_US-ljspeech-medium' };
+export const STATIC_ARABIC_PIPER_VOICE = 'ar_JO-clartts-medium';
+const targetVoices: Record<string, string> = {
+  ar: STATIC_ARABIC_PIPER_VOICE, fr: 'fr-FR-YvetteNeural', en: 'en_US-ljspeech-medium',
+};
 
 function availableFile(path: string | undefined | null) {
   if (!path || !isValidStaticAudioPath(path)) return undefined;
@@ -111,7 +115,13 @@ const companionCaption = /^resources\.companion\.(?:fallback\.(?:instructionFr|h
 const configuredInstruction = /^(?:curricula\..*\.instructionFr|legacy\.shared\.(takeTime|syllableInstruction|wholeWord|wholeSentence))$/;
 export const localeForProduction = (id: string) => availableUiLocales.find((locale) => locale.id === id);
 
-export function collectProductionInventory(voices: Readonly<Record<string, string>> = {}) {
+export function canReplaceArabicVoice(previous: string | undefined, next?: string) {
+  const normalized = previous?.trim().toLowerCase();
+  return Boolean(normalized && !['kore', 'unknown'].includes(normalized) && normalized !== next?.toLowerCase());
+}
+
+export function collectProductionInventory(voices: Readonly<Record<string, string>> = {},
+  replaceArabicKeys: ReadonlySet<string> = new Set()) {
   const manifest = readManifest();
   const mainCatalog = createAudioCatalog(manifest);
   const discovery = discoverDefaultCurricula();
@@ -123,10 +133,13 @@ export function collectProductionInventory(voices: Readonly<Record<string, strin
     entry?: AudioManifestEntry, bundledNumber?: string) => {
     const file = availableFile(bundledNumber ?? resolveManifestEntryPath(entry));
     const recordedId = file?.match(productionFile)?.[1];
-    const voice = bundledNumber ? 'unknown' : (recordedId && voices.ar) || entry?.voice || selectedVoice('ar');
+    const target = selectedVoice('ar');
+    const replaceFile = Boolean(file && !bundledNumber && replaceArabicKeys.has(key) &&
+      canReplaceArabicVoice(entry?.voice, target));
+    const voice = bundledNumber ? 'unknown' : replaceFile ? target : entry?.voice || target;
     const pronunciation = kind === 'letter' ? 'letter-name' : kind === 'syllable' ? 'syllable' :
       kind === 'sentence' ? 'connected-speech' : kind === 'number' ? 'cardinal' : 'standard';
-    demands.push({ ...usage, key, locale: 'ar', text, kind, pronunciation, voice, file, recordedId });
+    demands.push({ ...usage, key, locale: 'ar', text, kind, pronunciation, voice, file, recordedId, replaceFile });
   };
 
   for (const raw of Object.values(discovery.sources)) {

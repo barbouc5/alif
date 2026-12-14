@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import {
   closeSync, constants, copyFileSync, existsSync, fsyncSync, linkSync, mkdirSync, openSync, readFileSync,
   renameSync, rmdirSync, rmSync, statSync, writeFileSync,
@@ -53,9 +53,14 @@ export function verifyProductionMp3(file: string) {
   const duration = Number(format?.duration);
   if (streams?.length !== 1 || streams[0].codec_name !== 'mp3' || format?.format_name !== 'mp3' ||
     !Number.isFinite(duration) || duration <= 0) throw new Error('Invalid MP3 format or duration');
-  execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-xerror', '-i', file,
-    '-map', '0:a:0', '-f', 'null', '-'], {stdio: 'pipe'});
-  return {bytes, duration, sha256: createHash('sha256').update(readFileSync(file)).digest('hex')};
+  const decoded = spawnSync('ffmpeg', ['-hide_banner', '-xerror', '-i', file,
+    '-map', '0:a:0', '-af', 'volumedetect', '-f', 'null', '-'], {encoding: 'utf8', stdio: 'pipe'});
+  if (decoded.error) throw decoded.error;
+  if (decoded.status !== 0) throw new Error('MP3 decoding failed');
+  const peakDb = Number(decoded.stderr.match(/max_volume:\s*(-?[\d.]+) dB/)?.[1]);
+  const meanDb = Number(decoded.stderr.match(/mean_volume:\s*(-?[\d.]+) dB/)?.[1]);
+  if (!Number.isFinite(peakDb) || !Number.isFinite(meanDb) || peakDb <= -50) throw new Error('MP3 has no usable signal');
+  return {bytes, duration, peakDb, meanDb, sha256: createHash('sha256').update(readFileSync(file)).digest('hex')};
 }
 
 export interface StagedRecording {

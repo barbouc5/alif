@@ -87,10 +87,10 @@ async function main(): Promise<void> {
   const catalog = createAudioCatalog(manifest);
 
   // 1. Static audio inventory & physical disk presence
-  await runTest('1. Catalogue unifié agrège les 254 entrées du manifeste + 21 nombres = 275 ressources valides', () => {
+  await runTest('1. Catalogue unifié agrège les 284 entrées du manifeste + 21 nombres = 305 ressources valides', () => {
     assert(catalog.manifestLoaded === true, 'manifestLoaded must be true');
-    assert(catalog.size === 275, `Expected 275 active resources, got ${catalog.size}`);
-    assert(catalog.stats.manifestEntriesCount === 254, 'Expected 254 manifest entries');
+    assert(catalog.size === 305, `Expected 305 active resources, got ${catalog.size}`);
+    assert(catalog.stats.manifestEntriesCount === 284, 'Expected 284 manifest entries');
     assert(catalog.stats.numbersEntriesCount === 21, 'Expected 21 number entries');
 
     const validation = catalog.validate({ existingPaths: diskPaths, requireNumbersCatalog: true });
@@ -98,7 +98,7 @@ async function main(): Promise<void> {
       validation.valid,
       `Expected valid catalog, got issues: ${validation.issues.map((i) => i.message).join('; ')}`
     );
-    assert(validation.checkedCount === 275, 'All 275 entries must be validated');
+    assert(validation.checkedCount === 305, 'All 305 entries must be validated');
   });
 
   // 2. Letters resolution
@@ -152,7 +152,12 @@ async function main(): Promise<void> {
   // 5. All 21 numbers resolution & unknown voice provenance
   await runTest('5. Intégration complète des 21 audios des nombres (0..20) avec provenance vocale "unknown"', () => {
     const numbers = catalog.listByType('number');
-    assert(numbers.length === 21, `Expected 21 number audios, got ${numbers.length}`);
+    assert(numbers.length === 51, `Expected 51 number audios, got ${numbers.length}`);
+    for (let value = 21; value <= 50; value++) {
+      const number = catalog.resolveNumber(value);
+      assert(number?.voiceId === 'ar_JO-clartts-medium', `Missing Piper recording for ${value}`);
+      assert(diskPaths.has(number.path), `Physical MP3 missing for ${value}`);
+    }
 
     for (const num of ARABIC_NUMBERS_CATALOG) {
       const expectedId = buildArabicNumberAudioId(num);
@@ -200,14 +205,14 @@ async function main(): Promise<void> {
   });
 
   // 7. Preservation of linguistic variants (خُرُوف vs خَرُوف)
-  await runTest('7. Préservation stricte des variantes linguistiques (خُرُوف Kore vs خَرُوف Sana)', () => {
+  await runTest('7. Préservation stricte des variantes linguistiques (خُرُوف Kore et خَرُوف Piper)', () => {
     const damma = catalog.resolveArabic('خُرُوف', 'word');
     const fatha = catalog.resolveArabic('خَرُوف', 'word');
     assert(damma !== null && fatha !== null, 'Both vocalized variants must resolve');
     assert(damma.id !== fatha.id, 'Variants must NOT be merged');
     assert(damma.path !== fatha.path, 'Variants must preserve their separate MP3 paths');
     assert(damma.voiceId === 'Kore', 'خُرُوف must retain Kore voice');
-    assert(fatha.voiceId === 'ar-JO-SanaNeural', 'خَرُوف must retain Sana voice');
+    assert(fatha.voiceId === 'ar_JO-clartts-medium', 'خَرُوف must resolve to its Piper recording');
 
     // Exact search does not confuse them
     assert(catalog.findByText('خُرُوف').length === 1, 'Exact search for خُرُوف returns only 1');
@@ -222,15 +227,16 @@ async function main(): Promise<void> {
     );
   });
 
-  // 8. Historical preservation (voices + all 326 physical MP3s intact on disk)
-  await runTest('8. Conservation intégrale du patrimoine vocal et des 326 MP3 physiques sur disque', () => {
+  // 8. Protected voices and the active static Arabic pack
+  await runTest('8. Voix protégées et lot arabe Piper du socle statique', () => {
     assert(catalog.stats.byVoice['Kore'] === 51, 'Expected 51 Kore entries');
-    assert(catalog.stats.byVoice['ar-JO-SanaNeural'] === 183, 'Expected 183 Sana entries');
+    assert(catalog.stats.byVoice['ar_JO-clartts-medium'] === 213, 'Expected 213 Piper Arabic entries');
+    assert(!catalog.stats.byVoice['ar-JO-SanaNeural'], 'No Sana references in the current catalog');
     assert(catalog.stats.byVoice['fr-FR-YvetteNeural'] === 20, 'Expected 20 Yvette entries');
     assert(catalog.stats.unknownVoiceCount === 21, 'Expected 21 unknown-provenance number entries');
     assert(
-      diskPaths.size >= 326,
-      `Expected at least 326 historical MP3 files preserved on disk, got ${diskPaths.size}`
+      diskPaths.size >= catalog.size,
+      `Expected physical files for all active catalog entries, got ${diskPaths.size}`
     );
   });
 
@@ -273,7 +279,7 @@ async function main(): Promise<void> {
     assert(catalog.getByKey('ar:word:كلمة_غير_موجودة') === null, 'getByKey() must return null');
     assert(catalog.resolve('') === null, 'Empty string returns null');
     assert(catalog.resolveNumber(-1) === null, 'Negative number returns null');
-    assert(catalog.resolveNumber(21) === null, 'Out-of-range number 21 returns null');
+    assert(catalog.resolveNumber(51) === null, 'Out-of-range number 51 returns null');
     assert(catalog.resolveNumber(1.5) === null, 'Non-integer number returns null');
     assert(catalog.resolveFrench('inst_does_not_exist') === null, 'Unknown French key returns null');
   });
@@ -326,7 +332,7 @@ async function main(): Promise<void> {
   });
 
   // 13. Zero physical path duplication among active resources
-  await runTest('13. Absence de duplication physique parmi les 275 ressources actives', () => {
+  await runTest('13. Absence de duplication physique parmi les 305 ressources actives', () => {
     const paths = catalog.getAll().map((r) => r.path);
     const uniquePaths = new Set(paths);
     assert(paths.length === uniquePaths.size, 'Every active catalog resource must map to a unique MP3 path');
@@ -344,7 +350,7 @@ async function main(): Promise<void> {
 
     try {
       const cat = getUnifiedStaticAudioCatalog(manifest);
-      assert(cat.size === 275, 'Memoized unified catalog resolves 275 resources offline');
+      assert(cat.size === 305, 'Memoized unified catalog resolves 305 resources offline');
       assert(getUnifiedStaticAudioCatalog(manifest) === cat, 'WeakMap memoization returns identical instance');
 
       // Existing dynamic resolution order preserved: static hit returns origin='static' with 0 gen calls
@@ -378,9 +384,9 @@ async function main(): Promise<void> {
       assert(fetchCalls === 0, `Expected 0 fetch calls, got ${fetchCalls}`);
       assert(generateCalls === 0, `Expected 0 generateAudio calls, got ${generateCalls}`);
 
-      // Existing UI summary preserved unchanged (254 manifest entries)
+      // UI summary reflects all manifest entries.
       const summary = getStaticResourceSummary(manifest);
-      assert(summary.staticAudioFiles === 254, 'Existing UI summary count must remain backwards-compatible');
+      assert(summary.staticAudioFiles === 284, 'Existing UI summary count must remain backwards-compatible');
     } finally {
       globalThis.fetch = origFetch;
     }

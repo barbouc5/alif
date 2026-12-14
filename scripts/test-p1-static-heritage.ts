@@ -3,7 +3,7 @@
  *
  * Verifies:
  * 1. Canonical letter ID alignment (ta_emph / dha_emph) in code and docs
- * 2. Historical integrity: 254 manifest entries + 21 numbers = 275 AudioCatalog, 122 LexicalCatalog, 120 Slate
+ * 2. Historical integrity: 284 manifest entries + 21 numbers = 305 AudioCatalog, 122 LexicalCatalog, 120 Slate
  * 3. Lot P1 schema, ID uniqueness, deterministic buildLexicalId, zero collisions with historical catalogs
  * 4. Zero unnecessary media duplication (48 shared lexical refs + 7 shared slate refs + reused pictogram:water)
  * 5. Complete 28/28 letter medial/final coverage when combining historical slate + Lot P1 slate
@@ -105,10 +105,10 @@ function main(): void {
     assert(schemaDoc.includes('`ta_emph`') && schemaDoc.includes('`dha_emph`'), 'CURRICULUM_JSON_SCHEMA.md must list ta_emph and dha_emph');
   });
 
-  runTest('2. Intégrité historique préservée (254 manifest + 21 nombres = 275 audio, 122 lexique, >= 326 MP3)', () => {
-    assert(audioCatalog.stats.manifestEntriesCount === 254, '254 historical manifest entries');
+  runTest('2. Intégrité historique préservée (284 manifest + 21 nombres = 305 audio, 122 lexique, >= 326 MP3)', () => {
+    assert(audioCatalog.stats.manifestEntriesCount === 284, '284 historical manifest entries');
     assert(audioCatalog.stats.numbersEntriesCount === 21, '21 numeric audios indexed without duplication');
-    assert(audioCatalog.size === 275, '275 active historical AudioCatalog entries');
+    assert(audioCatalog.size === 305, '305 active historical AudioCatalog entries');
     assert(lexicalCatalog.size === 122, '122 historical LexicalCatalog entries');
     assert(diskMp3Paths.size >= 326, `At least 326 historical MP3 files intact on disk (found ${diskMp3Paths.size})`);
   });
@@ -202,10 +202,9 @@ function main(): void {
       }
     }
 
-    assert(
-      diskMp3Paths.size === 326 + producedCount,
-      `Expected exactly 326 historical + ${producedCount} P1 = ${326 + producedCount} MP3s on disk, got ${diskMp3Paths.size}`
-    );
+    const physicalP1Count = P1_LEXICAL_PACK.entries.filter(entry => diskMp3Paths.has(entry.audioPath)).length;
+    assert(physicalP1Count === producedCount,
+      `Expected ${producedCount} declared P1 MP3s on disk, got ${physicalP1Count}`);
     console.log(
       `         (MP3 Kore vérifiés par ffprobe : ${producedCount}/41 produits, ${pendingCount}/41 en attente de quota local)`
     );

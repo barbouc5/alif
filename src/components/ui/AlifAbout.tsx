@@ -52,11 +52,12 @@ export function AlifAbout() {
             <div id="alif-about-credits" hidden={!creditsOpen} className="mt-4 space-y-4 text-sm text-slate-700">
               <h3 className="font-bold text-slate-900">{t('about.audioCredits')}</h3>
               <p>{t('about.audioProcessing')}</p>
-              {Object.values(audioCredits).map(({ voice, model, sources }) => (
+              {Object.entries(audioCredits).map(([language, { voice, model, sources }]) => (
                 <section key={voice} className="space-y-2 rounded-xl border border-slate-200 p-3">
                   <h4 className="font-semibold">
                     <a href={model} target="_blank" rel="noreferrer" className={linkClass}>{voice}</a>
                   </h4>
+                  {language === 'ar' && <p>{t('about.arabicAudioProcessing')}</p>}
                   <ul className="space-y-2">
                     {sources.map(({ title, credit, source, license }) => (
                       <li key={source}>
@@ -66,7 +67,8 @@ export function AlifAbout() {
                           <p>{t('about.publicDomain')}</p>
                         ) : (
                           <a href={license} target="_blank" rel="noreferrer" className={linkClass}>
-                            {license === 'https://creativecommons.org/licenses/by/4.0/' ? t('about.ccBy') : license}
+                            {license === 'https://creativecommons.org/licenses/by/4.0/' ? t('about.ccBy') :
+                              license === 'https://creativecommons.org/publicdomain/zero/1.0/' ? 'CC0 1.0' : license}
                           </a>
                         )}
                       </li>
