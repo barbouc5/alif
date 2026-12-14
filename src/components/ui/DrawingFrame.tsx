@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
 const formats = {
   square: 'aspect-square w-[min(100cqw,100cqh,390px)]',
@@ -6,15 +6,44 @@ const formats = {
   paper: 'aspect-[70/99] w-[min(100cqw,calc(100cqh*70/99),680px)]',
 };
 
+const legacySizes = {
+  square: { ratio: 1, maxWidth: 390 },
+  wide: { ratio: 2, maxWidth: Number.POSITIVE_INFINITY },
+  paper: { ratio: 70 / 99, maxWidth: 680 },
+};
+
 export function DrawingFrame({ format = 'square', className = '', children }: {
   format?: keyof typeof formats;
   className?: string;
   children: ReactNode;
 }) {
+  const workspaceRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const useLegacySize = typeof CSS !== 'undefined' &&
+    (!CSS.supports('aspect-ratio', '1') || !CSS.supports('width', '1cqw'));
+
+  useLayoutEffect(() => {
+    const workspace = workspaceRef.current;
+    const frame = frameRef.current;
+    if (!useLegacySize || !workspace || !frame || typeof ResizeObserver !== 'function') return;
+
+    const { ratio, maxWidth } = legacySizes[format];
+    const sizeFrame = () => {
+      const width = Math.floor(Math.min(workspace.clientWidth, workspace.clientHeight * ratio, maxWidth));
+      frame.style.width = `${width}px`;
+      frame.style.height = `${Math.floor(width / ratio)}px`;
+    };
+
+    sizeFrame();
+    const observer = new ResizeObserver(sizeFrame);
+    observer.observe(workspace);
+    return () => observer.disconnect();
+  }, [format, useLegacySize]);
+
   return (
     // The workspace has a usable minimum. The stage scrolls if its other content needs more room.
-    <div className="grid flex-1 min-h-36 min-w-0 place-items-center [container-type:size]">
-      <div className={`@container relative overflow-hidden select-none ${formats[format]} ${className}`}>
+    <div ref={workspaceRef} style={useLegacySize ? { contain: 'size' } : undefined} className="grid flex-1 min-h-36 min-w-0 place-items-center [container-type:size]">
+      <div ref={frameRef} className={`@container relative overflow-hidden select-none ${formats[format]} ${className}`}>
         {children}
       </div>
     </div>

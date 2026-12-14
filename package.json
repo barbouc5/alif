@@ -22,7 +22,8 @@
     "sync:android-exit": "node scripts/sync-android-exit-bridge.mjs",
     "sync:android": "node scripts/sync-android-icons.mjs && node scripts/sync-android-exit-bridge.mjs",
     "android:sync": "npm run build && cap sync android && npm run sync:android",
-    "android:apk": "npm run android:sync && node scripts/build-android.mjs"
+    "android:apk": "npm run android:sync && node scripts/build-android.mjs",
+    "android:apk:fireos5": "npm run prebuild && vite build --config android-fireos5/web/vite.config.ts --mode fireos5 && node scripts/build-android-fireos5.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^9.1.0",

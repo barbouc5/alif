@@ -1,0 +1,47 @@
+plugins {
+    id 'com.android.application' version '8.13.0'
+}
+
+def standardAndroid = file('../android/app/build.gradle').text
+def standardVersionCode = (standardAndroid =~ /(?m)^\s*versionCode\s+(\d+)/)
+def standardVersionName = (standardAndroid =~ /(?m)^\s*versionName\s+["']([^"']+)["']/)
+if (!standardVersionCode.find() || !standardVersionName.find()) {
+    throw new GradleException('Cannot read the Alif version from android/app/build.gradle')
+}
+
+android {
+    namespace 'com.alif.compagnie.fireos5'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.alif.compagnie.fireos5'
+        minSdk 22
+        targetSdk 36
+        versionCode standardVersionCode.group(1).toInteger()
+        versionName standardVersionName.group(1)
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    sourceSets.main.assets.srcDir layout.buildDirectory.dir('web')
+    sourceSets.main.res.srcDir layout.buildDirectory.dir('launcher-res')
+}
+
+tasks.register('prepareFireOsResources', Copy) {
+    from('../public/alif-mba-icon-192.png') {
+        rename { 'ic_launcher.png' }
+    }
+    into layout.buildDirectory.dir('launcher-res/drawable-nodpi')
+}
+
+tasks.named('preBuild') {
+    dependsOn 'prepareFireOsResources'
+    doLast {
+        if (!layout.buildDirectory.file('web/alif/index.html').get().asFile.isFile()) {
+            throw new GradleException('Run npm run android:apk:fireos5 to generate the Fire OS web assets')
+        }
+    }
+}

@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
-export default defineConfig(() => {
+export function createAlifViteConfig({pwa = true} = {}) {
   const gradle = readFileSync(new URL('./android/app/build.gradle', import.meta.url), 'utf8');
   const appVersion = gradle.match(/^\s*versionName\s+["']([^"']+)["']/m)?.[1];
   if (!appVersion) throw new Error('Missing Android versionName in android/app/build.gradle');
@@ -16,6 +16,7 @@ export default defineConfig(() => {
       react(),
       tailwindcss(),
       VitePWA({
+        disable: !pwa,
         registerType: 'autoUpdate',
         includeAssets: [
           'favicon.ico',
@@ -143,4 +144,6 @@ export default defineConfig(() => {
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
   };
-});
+}
+
+export default defineConfig(() => createAlifViteConfig());
