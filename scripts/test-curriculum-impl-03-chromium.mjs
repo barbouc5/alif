@@ -65,7 +65,10 @@ const from = (placement,id) => `${placement==='home'?'main nav':'#root > div nav
 const dock = id => `[data-category-id="${id}"][title]`;
 const menu = (placement,id) => click(placement==='home'?from(placement,id):dock(id));
 const back = () => click(modal+' button[aria-label="Retour"]');
-const close = () => click(modal+' button[aria-label="Fermer"]');
+async function close() {
+  for (let level = 0; level < 4 && await js(`Boolean(${node(modal)})`); level++) await back();
+  await expectClosed();
+}
 const settings = 'header button[aria-label="Réglages et mode hors ligne"]';
 const stored = "JSON.parse(localStorage.getItem('alif_compagnie_progress_v2'))";
 const annualSteps = () => js(`${stored}?.byLevel?.['6P']?.pedagogical?.byPath?.['annual-assessments']?.completedStepIds ?? []`);
@@ -116,12 +119,30 @@ try {
   async function start(label = 'S’entraîner') {
     await byText(modal+' button',label);
   }
+  const arabicKeys = '[aria-label="Clavier arabe Alif"]';
+  const letters = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
+  const marks = 'ًٌٍَُِّْٰ';
+  const variants = 'أإآءؤئةىٱ';
   async function textValue(value, selector = modal+' input[type=text]') {
     await until(()=>js(`Boolean(${node(selector)})`),selector);
-    await js(`(()=>{const e=${node(selector)};const proto=e.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;
-      Object.getOwnPropertyDescriptor(proto,'value').set.call(e,${j(value)});
-      e.dispatchEvent(new Event('input',{bubbles:true}));
-    })()`);
+    assert.equal(await js(`${node(selector)}.inputMode`), 'none');
+    assert.equal(await js(`${node(selector)}.readOnly`), true);
+    const before = await js(`${node(selector)}.value`);
+    for (const _ of [...before]) await click(arabicKeys+' [aria-label="Effacer avant le curseur"]');
+    let group = await js(`${node(arabicKeys+' [aria-pressed=true]')}?.textContent`);
+    for (const char of value) {
+      if (char===' ') {
+        await click(arabicKeys+' [aria-label="Espace"]');
+        continue;
+      }
+      const target = letters.includes(char) ? 'Lettres' : marks.includes(char) ? 'Signes' : variants.includes(char) ? 'Variantes' : 'Ponctuation';
+      if (target!==group) {
+        await byText(arabicKeys+' button',target);
+        group=target;
+      }
+      await click(arabicKeys+' button[data-arabic-key='+j(char)+']');
+    }
+    assert.equal(await js(`${node(selector)}.value`),value);
   }
   async function written(value, expected = 'Bravo !') {
     assert.equal(await js(`${node(modal+' input[type=text]')}?.dir`),'rtl');
@@ -144,6 +165,9 @@ try {
   async function arrange(tokens) {
     assert.equal(await js("document.querySelector('[aria-label=\"Ton ordre\"]')?.dir"),'rtl');
     for(const token of tokens) await byText(modal+' button',token);
+    if (await js("Boolean(document.querySelector('[aria-label=\"Mot assemblé\"]'))")) {
+      assert.equal(await js("document.querySelector('[aria-label=\"Mot assemblé\"] p').textContent"), tokens.join(''));
+    }
     await byText(modal+' button','Vérifier l’ordre');
     await until(()=>js(`${node(modal+' [role=status]')}?.textContent==='Bravo !'`),'ordre correct');
     await confirm();
@@ -167,8 +191,11 @@ try {
     for(const [id, heading] of cards[code]){
       await menu('home',id);
       await expectTitle(heading);
+      assert.equal(await js(`Boolean(document.querySelector('main ${modal}'))`),true);
+      assert.equal(await js(`${node(modal)}.closest('[role=dialog]') === null`),true);
+      assert.equal(await js(`${node(dock(id))}.getAttribute('aria-current')`),'page');
       await back(); await expectClosed();
-      assert.equal(await js(`document.activeElement===${node(from('home',id))}`),true);
+      await until(()=>js(`document.activeElement===${node(from('home',id))}`),'focus carte d’origine');
       await byText('main button','Les ateliers');
       await menu('dock',id);
       await expectTitle(heading);
@@ -176,7 +203,7 @@ try {
       await menu('dock','home');
     }
   }
-  entry('02','six entrées directes, cartes, dock et restauration du focus depuis l’accueil');
+  entry('02','six entrées directes dans main, aucune boîte de dialogue, dock actif et retour du focus');
 
   await level('3P');
   await menu('home','3p-syllabes');
@@ -226,6 +253,52 @@ try {
   assert.equal((await taskEvidence('3P','ecriture-pratique')).attempts,2);
   await close();
   entry('05','dictée masquée, deux sons statiques, graphie et signes corrigés, reprise aidée persistée');
+
+  await menu('home','3p-dictee');
+  await start();
+  await listen();
+  await textValue('با');
+  await click(arabicKeys+' [aria-label="Caractère précédent"]');
+  await byText(arabicKeys+' button','ت');
+  assert.equal(await js(`${node(modal+' input[type=text]')}.value`),'بتا');
+  await click(arabicKeys+' [aria-label="Effacer avant le curseur"]');
+  assert.equal(await js(`${node(modal+' input[type=text]')}.value`),'با');
+  await byText(arabicKeys+' button','Clavier système');
+  assert.equal(await js(`${node(modal+' input[type=text]')}.readOnly`),false);
+  await byText(modal+' button','Revenir au clavier Alif');
+  assert.equal(await js(`${node(modal+' input[type=text]')}.readOnly`),true);
+  await byText(modal+' button','Ardoise');
+  const slate = modal+' canvas';
+  const stroke = async () => {
+    const {x,y,w,h} = await js(`(()=>{ const c=${node(slate)}; c.scrollIntoView({block:'center'});
+      const r=c.getBoundingClientRect(); return {x:r.left,y:r.top,w:r.width,h:r.height}; })()`);
+    assert.ok(w>=220 && h>=105, JSON.stringify({x,y,w,h}));
+    await send('Input.dispatchMouseEvent',{type:'mousePressed',x:x+w*.25,y:y+h*.3,button:'left',buttons:1,clickCount:1});
+    await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:x+w*.6,y:y+h*.55,button:'left',buttons:1});
+    await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:x+w*.6,y:y+h*.55,button:'left',buttons:0,clickCount:1});
+  };
+  const hasInk = () => js(`(()=>{const c=${node(slate)}; return c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>0);})()`);
+  await stroke();
+  await until(hasInk,'encre sur ardoise');
+  const widthBefore = await js(`${node(slate)}.width`);
+  await send('Emulation.setDeviceMetricsOverride',{width:730,height:820,deviceScaleFactor:1,mobile:true});
+  await until(async()=> (await js(`${node(slate)}.width`)) !== widthBefore && await hasInk(), 'ardoise redimensionnée, encre conservée');
+  await click(modal+' button[aria-label="Annuler le dernier tracé"]');
+  assert.equal(await hasInk(),false);
+  await stroke();
+  await byText(modal+' button','Effacer');
+  assert.equal(await hasInk(),false);
+  await stroke();
+  await byText(modal+' button','Comparer au modèle');
+  await byText(modal+' button','Terminer sans évaluation');
+  await confirm();
+  await until(async()=> (await taskEvidence('3P','ecriture-pratique'))?.participations===1,'participation manuscrite enregistrée');
+  const manuscript = await taskEvidence('3P','ecriture-pratique');
+  assert.equal(manuscript.attempts,2);
+  assert.equal(manuscript.participations,1);
+  await close();
+  await send('Emulation.setDeviceMetricsOverride',{width:fire?600:390,height:fire?1024:844,deviceScaleFactor:1,mobile:true});
+  entry('05b','clavier intégré et édition du curseur, ardoise redimensionnée, annulation, effacement et preuve de participation');
 
   await level('6P');
   await menu('home','6p-lire');

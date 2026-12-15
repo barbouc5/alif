@@ -103,9 +103,11 @@ function Manuscript({ task, compared, onCompare, onAnswer }: {
 }) {
   const [ink, setInk] = useState(false);
   return <div className="space-y-3" data-pedagogical-tool="writing-slate">
-    <SlateCanvas square={false} onInkChange={setInk}
-      prompt={<p>Écris ta réponse sur l’ardoise, puis compare-la au modèle.</p>}
-      controls={<button type="button" className={annualButton} disabled={!ink || compared} onClick={onCompare}>Comparer au modèle</button>} />
+    <div className="flex h-[275px] flex-col sm:h-[350px]">
+      <SlateCanvas square={false} onInkChange={setInk}
+        prompt={<p>Écris ta réponse sur l’ardoise, puis compare-la au modèle.</p>}
+        controls={<button type="button" className={annualButton} disabled={!ink || compared} onClick={onCompare}>Comparer au modèle</button>} />
+    </div>
     {compared && <>
       <div className="rounded-xl bg-sky-50 p-3">
         <ArabicText text={task.answersAr[0]} />

@@ -87,7 +87,7 @@ export function ArabicInput({ label, value, onChange, maxLength, multiline = fal
                 aria-pressed={group === index} onClick={() => setGroup(index)}>{label}</button>
             ))}
           </div>
-          <div dir="rtl" lang={activeLanguage.bcp47} className={`grid grid-cols-6 gap-1 min-[400px]:grid-cols-7 sm:grid-cols-8 ${activeLanguage.typography.fontClass}`}>
+          <div dir={activeLanguage.writingDirection} lang={activeLanguage.bcp47} className={`grid grid-cols-6 gap-1 min-[400px]:grid-cols-7 sm:grid-cols-8 ${activeLanguage.typography.fontClass}`}>
             {selectedGroup.keys.map((character) => (
               <button key={character} type="button" className={`${keyStyle} text-xl sm:text-2xl`}
                 aria-label={signNames[character] ?? character} data-arabic-key={character}
