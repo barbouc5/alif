@@ -133,6 +133,13 @@
       "objectiveId": "obj-annual-journal",
       "implemented": true,
       "activityIds": []
+    },
+    {
+      "id": "comp-annual-accord",
+      "labelFr": "Accorder un nom et son adjectif au duel",
+      "objectiveId": "obj-annual-metiers",
+      "implemented": true,
+      "activityIds": []
     }
   ],
   "disciplines": [
@@ -382,60 +389,51 @@
   ],
   "themes": [
     {
-      "id": "vocabulaire",
-      "titleFr": "Les mots",
-      "descriptionFr": "Mémoriser et assembler les mots du thème.",
+      "id": "6p-lire",
+      "titleFr": "Lire et vérifier",
+      "descriptionFr": "Lis un passage et justifie avec un indice.",
       "icon": "book-open",
       "tone": "indigo",
       "order": 1,
-      "activityIds": [
-        "construire",
-        "memoriser"
-      ],
+      "activityIds": [],
       "enabled": true,
       "showOnHome": true,
       "showInNav": true,
       "target": {
-        "kind": "activity",
-        "activityId": "construire"
+        "kind": "annual-lesson",
+        "lessonId": "documentaire"
       }
     },
     {
-      "id": "ecriture",
-      "titleFr": "Écriture",
-      "descriptionFr": "S’entraîner à écrire des mots et des phrases.",
-      "icon": "pen-tool",
+      "id": "6p-transformer",
+      "titleFr": "Transformer une phrase",
+      "descriptionFr": "Change le temps ou l’accord et garde le sens.",
+      "icon": "puzzle",
       "tone": "indigo",
       "order": 2,
-      "activityIds": [
-        "copier-mots",
-        "dictee",
-        "copier-phrases"
-      ],
+      "activityIds": [],
       "enabled": true,
       "showOnHome": true,
       "showInNav": true,
       "target": {
-        "kind": "activity",
-        "activityId": "copier-mots"
+        "kind": "annual-lesson",
+        "lessonId": "temps"
       }
     },
     {
-      "id": "lecture",
-      "titleFr": "Lecture orale",
-      "descriptionFr": "Lire à voix haute les phrases de l’atelier.",
-      "icon": "mic",
+      "id": "6p-reviser",
+      "titleFr": "Rédiger et relire",
+      "descriptionFr": "Écris puis améliore ton texte.",
+      "icon": "pen-tool",
       "tone": "indigo",
       "order": 3,
-      "activityIds": [
-        "lire"
-      ],
+      "activityIds": [],
       "enabled": true,
       "showOnHome": true,
       "showInNav": true,
       "target": {
-        "kind": "activity",
-        "activityId": "lire"
+        "kind": "annual-lesson",
+        "lessonId": "paragraphe"
       }
     }
   ],
@@ -517,16 +515,16 @@
             "lessons": [
               {
                 "id": "documentaire",
-                "titleFr": "Repérer une information",
-                "titleAr": "أَبْحَثُ عَنْ مَعْلُومَةٍ",
+                "titleFr": "Trouver un indice dans le passage",
+                "titleAr": "أَبْحَثُ عَنْ دَلِيلٍ",
                 "domains": [
                   "reading",
                   "text-comprehension",
                   "vocabulary"
                 ],
-                "modelAr": "تَخْرُجُ النَّحْلَةُ مِنَ الْخَلِيَّةِ. تَنْتَقِلُ بَيْنَ الْأَزْهَارِ وَتَجْمَعُ الرَّحِيقَ. ثُمَّ تَعُودُ إِلَى الْخَلِيَّةِ.",
-                "instructionFr": "Lis une première fois pour le sujet, une seconde pour trouver le mot qui répond à la question.",
-                "remediationFr": "Lis avec trois pictogrammes imagés sur papier : ruche, fleur, retour. Relie chaque phrase à une étape.",
+                "modelAr": "أَيْنَ؟ لِمَاذَا؟",
+                "instructionFr": "Anticipe d’après le titre. Lis pour trouver le lieu et relis pour expliquer la décision.",
+                "remediationFr": "Retrouve d’abord le lieu. Relis la phrase qui explique ce que Leïla a remarqué, puis relie ce fait à son action.",
                 "referenceIds": [
                   "ma-advanced",
                   "jo-5",
@@ -536,39 +534,83 @@
                 "practice": {
                   "id": "documentaire-pratique",
                   "competencyId": "comp-annual-documentaire",
-                  "kind": "choice",
-                  "promptFr": "مَاذَا تَجْمَعُ النَّحْلَةُ؟",
-                  "options": [
-                    "الْأَوْرَاقَ",
-                    "الْمَاءَ",
-                    "الرَّحِيقَ"
+                  "kind": "short-answer",
+                  "promptFr": "Où était le pot au début ? Réponds en deux ou trois mots.",
+                  "answersAr": [
+                    "قرب الباب",
+                    "بالقرب من الباب",
+                    "كان قرب الباب"
                   ],
-                  "feedbackFr": "Le complément de تَجْمَعُ figure dans la deuxième phrase.",
-                  "textAr": "تَنْتَقِلُ النَّحْلَةُ بَيْنَ الْأَزْهَارِ وَتَجْمَعُ الرَّحِيقَ.",
-                  "promptAr": "اِقْرَأْ وَاخْتَرْ.",
-                  "correctIndex": 2
+                  "diacritics": "ignore",
+                  "feedbackFr": "Le premier emplacement est près de la porte.",
+                  "supportRef": "jardin-ecole",
+                  "hintFr": "Relis la phrase qui commence par فِي البِدَايَةِ."
                 },
                 "assessment": {
-                  "id": "documentaire-formatif",
-                  "minCorrect": 1,
+                  "id": "documentaire-formatif-v2",
                   "tasks": [
                     {
-                      "id": "documentaire-item-formatif",
+                      "id": "affiche-lieu-transfert",
                       "competencyId": "comp-annual-documentaire",
-                      "kind": "choice",
-                      "promptFr": "Où l’abeille retourne-t-elle ?",
-                      "options": [
-                        "إِلَى الْخَلِيَّةِ",
-                        "إِلَى الْأَزْهَارِ",
-                        "إِلَى الشَّجَرَةِ"
+                      "kind": "short-answer",
+                      "promptFr": "Où était l’affiche au début ? Réponds en deux ou trois mots.",
+                      "answersAr": [
+                        "خلف الباب",
+                        "وراء الباب",
+                        "كانت خلف الباب"
                       ],
-                      "feedbackFr": "La destination suit تَعُودُ.",
-                      "textAr": "تَخْرُجُ النَّحْلَةُ مِنَ الْخَلِيَّةِ. تَجْمَعُ الرَّحِيقَ. ثُمَّ تَعُودُ إِلَى الْخَلِيَّةِ.",
-                      "promptAr": "إِلَى أَيْنَ تَعُودُ النَّحْلَةُ؟",
-                      "correctIndex": 0
+                      "diacritics": "ignore",
+                      "feedbackFr": "L’affiche était derrière la porte.",
+                      "supportRef": "affiche-club",
+                      "evidenceRole": "transfer"
+                    },
+                    {
+                      "id": "affiche-indice-transfert",
+                      "competencyId": "comp-annual-documentaire",
+                      "kind": "short-answer",
+                      "promptFr": "Cite les mots qui montrent que les visiteurs ne pouvaient pas voir l’affiche.",
+                      "answersAr": [
+                        "لم تكن اللوحة ظاهرة",
+                        "لم تكن ظاهرة"
+                      ],
+                      "diacritics": "ignore",
+                      "feedbackFr": "La phrase indique que l’affiche était cachée lorsque la porte s’ouvrait.",
+                      "supportRef": "affiche-club",
+                      "evidenceRole": "transfer"
                     }
-                  ]
-                }
+                  ],
+                  "minCorrect": 2
+                },
+                "activityIds": [
+                  "lire"
+                ],
+                "practiceFollowUps": [
+                  {
+                    "id": "jardin-indice-lumiere",
+                    "competencyId": "comp-annual-documentaire",
+                    "kind": "short-answer",
+                    "promptFr": "Copie le groupe de mots qui indique que le lieu manque de lumière.",
+                    "answersAr": [
+                      "المكان قليل الضوء",
+                      "أن المكان قليل الضوء",
+                      "قليل الضوء"
+                    ],
+                    "diacritics": "ignore",
+                    "feedbackFr": "Le peu de lumière est le fait que Leïla remarque avant de déplacer le pot.",
+                    "supportRef": "jardin-ecole"
+                  },
+                  {
+                    "id": "jardin-justification-ouverte",
+                    "competencyId": "comp-annual-documentaire",
+                    "kind": "observation",
+                    "promptFr": "Explique avec une phrase en arabe pourquoi le pot a été déplacé.",
+                    "criteriaFr": [
+                      "Le manque de lumière est repris.",
+                      "L’explication relie cet indice au déplacement."
+                    ],
+                    "supportRef": "jardin-ecole"
+                  }
+                ]
               }
             ]
           },
@@ -738,17 +780,17 @@
             "lessons": [
               {
                 "id": "temps",
-                "titleFr": "Raconter ce qui s’est passé",
-                "titleAr": "الْمَاضِي وَالْمُضَارِعُ",
+                "titleFr": "Changer le temps et l’accord",
+                "titleAr": "أُغَيِّرُ الزَّمَنَ وَأُطَابِقُ",
                 "domains": [
                   "morphology",
                   "grammar",
                   "writing",
                   "speaking"
                 ],
-                "modelAr": "أَمْسِ أَصْلَحَ رَامِي الدَّرَّاجَةَ. الْآنَ يُصْلِحُ الْبَابَ.",
-                "instructionFr": "Situe l’action hier ou maintenant, puis choisis la forme du verbe qui convient.",
-                "remediationFr": "Place les deux phrases sur une frise hier / maintenant. Change un seul verbe à la fois.",
+                "modelAr": "أَمْسِ زَرَعَتْ. الآنَ تَزْرَعُ.",
+                "instructionFr": "Change le temps sans changer le sujet. Dans un second exercice, accorde ensemble le nom et l’adjectif au duel.",
+                "remediationFr": "Cherche d’abord le sujet. Quand le nombre change, vérifie séparément la fin du nom et celle de l’adjectif.",
                 "referenceIds": [
                   "ma-advanced",
                   "jo-5",
@@ -759,46 +801,83 @@
                 "practice": {
                   "id": "temps-pratique",
                   "competencyId": "comp-annual-temps",
-                  "kind": "choice",
-                  "promptFr": "Complète avec la forme qui convient à أَمْسِ.",
-                  "options": [
-                    "أَصْلَحَ",
-                    "يُصْلِحُ",
-                    "سَيُصْلِحُ"
+                  "kind": "ordering",
+                  "promptFr": "Reconstruis la phrase au présent.",
+                  "tokens": [
+                    "تَزْرَعُ",
+                    "لَيْلَى",
+                    "البُذُورَ."
                   ],
-                  "feedbackFr": "أَصْلَحَ correspond ici à une action passée.",
-                  "textAr": "أَمْسِ ___ رَامِي الدَّرَّاجَةَ.",
-                  "promptAr": "أَكْمِلِ الْجُمْلَةَ.",
-                  "correctIndex": 0
+                  "feedbackFr": "Leïla reste le sujet. Le présent s’écrit تَزْرَعُ.",
+                  "supportRef": "phrase-jardin"
                 },
                 "assessment": {
-                  "id": "temps-formatif",
-                  "minCorrect": 1,
+                  "id": "temps-formatif-v2",
                   "tasks": [
                     {
-                      "id": "temps-item-formatif",
+                      "id": "lecture-verbe-transfert",
                       "competencyId": "comp-annual-temps",
-                      "kind": "choice",
-                      "promptFr": "Complète avec la forme qui convient à الْآنَ.",
-                      "options": [
-                        "يَكْتُبُ",
-                        "كَتَبَ",
-                        "سَيَكْتُبُ"
+                      "kind": "short-answer",
+                      "promptFr": "Transforme le verbe au présent et écris seulement ce verbe.",
+                      "answersAr": [
+                        "تقرأ"
                       ],
-                      "feedbackFr": "يَكْتُبُ est le présent de l’action en cours.",
-                      "textAr": "الْآنَ ___ سَامِرٌ رِسَالَةً.",
-                      "promptAr": "أَكْمِلِ الْجُمْلَةَ.",
-                      "correctIndex": 0
+                      "diacritics": "ignore",
+                      "feedbackFr": "Avec مريم comme sujet, la forme est تَقْرَأُ et garde sa hamza.",
+                      "textAr": "قَرَأَتْ مَرْيَمُ الكِتَابَ.",
+                      "evidenceRole": "transfer"
+                    },
+                    {
+                      "id": "accord-duel-transfert",
+                      "competencyId": "comp-annual-accord",
+                      "kind": "short-answer",
+                      "promptFr": "Écris la phrase au duel. Le point final est facultatif.",
+                      "answersAr": [
+                        "الحقيبتان ثقيلتان",
+                        "الحقيبتان ثقيلتان."
+                      ],
+                      "diacritics": "ignore",
+                      "feedbackFr": "Les deux mots prennent la marque du duel : الحَقِيبَتَانِ ثَقِيلَتَانِ.",
+                      "textAr": "الحَقِيبَةُ ثَقِيلَةٌ.",
+                      "evidenceRole": "transfer"
                     }
-                  ]
-                }
+                  ],
+                  "minCorrect": 2
+                },
+                "practiceFollowUps": [
+                  {
+                    "id": "affiche-verbe-present",
+                    "competencyId": "comp-annual-temps",
+                    "kind": "short-answer",
+                    "promptFr": "Transforme la phrase au présent. Écris seulement le verbe.",
+                    "answersAr": [
+                      "يعلق"
+                    ],
+                    "diacritics": "ignore",
+                    "feedbackFr": "Avec سامر au présent, on écrit يُعَلِّقُ.",
+                    "supportRef": "phrase-affiche",
+                    "hintFr": "La forme commence par ي."
+                  },
+                  {
+                    "id": "affiche-duel-modele",
+                    "competencyId": "comp-annual-accord",
+                    "kind": "ordering",
+                    "promptFr": "Construis la phrase qui décrit deux petites affiches.",
+                    "tokens": [
+                      "اللَّوْحَتَانِ",
+                      "صَغِيرَتَانِ."
+                    ],
+                    "feedbackFr": "Le nom et l’adjectif marquent tous deux le duel.",
+                    "supportRef": "accord-affiche"
+                  }
+                ]
               }
             ]
           }
         ],
         "assessment": {
-          "id": "metiers-bilan",
-          "minCorrect": 2,
+          "id": "metiers-bilan-v2",
+          "minCorrect": 3,
           "tasks": [
             {
               "id": "agent-transfert",
@@ -825,6 +904,19 @@
                 "La seconde met le verbe au présent"
               ],
               "promptAr": "اُكْتُبْ جُمْلَتَيْنِ عَنْ مِهْنَةٍ."
+            },
+            {
+              "id": "accord-bilan-metiers",
+              "competencyId": "comp-annual-accord",
+              "kind": "short-answer",
+              "promptFr": "Écris cette phrase pour deux fenêtres. Le point final est facultatif.",
+              "answersAr": [
+                "النافذتان مفتوحتان",
+                "النافذتان مفتوحتان."
+              ],
+              "diacritics": "ignore",
+              "feedbackFr": "Le nom et l’adjectif passent au duel.",
+              "textAr": "النَّافِذَةُ مَفْتُوحَةٌ."
             }
           ]
         }
@@ -1234,16 +1326,16 @@
             "lessons": [
               {
                 "id": "paragraphe",
-                "titleFr": "Rédiger un bref compte rendu",
-                "titleAr": "أَكْتُبُ مَا حَدَثَ",
+                "titleFr": "Préparer et améliorer un compte rendu",
+                "titleAr": "أَكْتُبُ تَقْرِيرًا وَأُرَاجِعُهُ",
                 "domains": [
                   "writing",
                   "communication",
                   "assessment"
                 ],
-                "modelAr": "زُرْنَا الْمَكْتَبَةَ. أَوَّلًا اخْتَرْنَا كُتُبًا. ثُمَّ جَلَسْنَا لِنَقْرَأَ.",
-                "instructionFr": "Après un titre, donne le lieu, deux faits et leur ordre. Relis à voix haute.",
-                "remediationFr": "Prépare trois cases lieu, action 1 et action 2. Lis le brouillon avant de recopier.",
+                "modelAr": "فِي البِدَايَةِ … لِأَنَّ … ثُمَّ …",
+                "instructionFr": "Présente la situation, explique la cause et raconte la décision. Écris ton brouillon, puis précise un lien en relisant.",
+                "remediationFr": "Cherche une phrase trop vague. Ajoute la cause du déplacement avec لِأَنَّ, puis relis les deux versions.",
                 "referenceIds": [
                   "ma-advanced",
                   "jo-5",
@@ -1253,32 +1345,51 @@
                 "practice": {
                   "id": "paragraphe-pratique",
                   "competencyId": "comp-annual-paragraphe",
-                  "kind": "observation",
-                  "promptFr": "Rédige trois phrases pour une visite fictive.",
-                  "criteriaFr": [
-                    "Donne le lieu et deux actions",
-                    "Utilise au moins un connecteur d’ordre"
+                  "kind": "ordering",
+                  "promptFr": "Range les étapes d’un compte rendu du jardin.",
+                  "tokens": [
+                    "أَذْكُرُ المَكَانَ.",
+                    "أَشْرَحُ السَّبَبَ.",
+                    "أَذْكُرُ مَا تَغَيَّرَ."
                   ],
-                  "promptAr": "اُكْتُبْ ثَلَاثَ جُمَلٍ عَنْ زِيَارَةٍ."
+                  "feedbackFr": "Présente le lieu, explique la raison et termine par ce qui a changé."
                 },
                 "assessment": {
-                  "id": "paragraphe-formatif",
-                  "minCorrect": 1,
+                  "id": "paragraphe-formatif-v2",
                   "tasks": [
                     {
-                      "id": "paragraphe-item-formatif",
+                      "id": "coin-lecture-revision-transfert",
                       "competencyId": "comp-annual-paragraphe",
-                      "kind": "observation",
-                      "promptFr": "Raconte la préparation d’une exposition en trois phrases, puis relis.",
+                      "kind": "revision",
+                      "promptFr": "Rédige puis révise un compte rendu pour la classe. Explique pourquoi le coffre a été déplacé.",
+                      "supportRef": "coin-lecture",
+                      "evidenceRole": "transfer",
                       "criteriaFr": [
-                        "Le lieu ou le but est clair",
-                        "Deux actions s’enchaînent",
-                        "Les phrases sont délimitées"
-                      ],
-                      "promptAr": "اُكْتُبْ ثَلَاثَ جُمَلٍ عَنْ مَعْرِضٍ."
+                        "Le texte commence par le lieu ou la situation.",
+                        "La cause et la décision sont reliées.",
+                        "Une retouche améliore la clarté."
+                      ]
                     }
-                  ]
-                }
+                  ],
+                  "minCorrect": 1
+                },
+                "activityIds": [
+                  "copier-phrases"
+                ],
+                "practiceFollowUps": [
+                  {
+                    "id": "jardin-revision-texte",
+                    "competencyId": "comp-annual-paragraphe",
+                    "kind": "revision",
+                    "promptFr": "Rédige trois phrases sur le déplacement du pot. Relis et rends la cause plus claire.",
+                    "supportRef": "jardin-ecole",
+                    "criteriaFr": [
+                      "Le lieu et le déplacement sont clairs.",
+                      "La cause reprend un indice du texte.",
+                      "La nouvelle version apporte une précision visible."
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -1396,6 +1507,35 @@
           "promptAr": "اِقْرَأْ وَتَوَقَّفْ فِي مَكَانٍ مُنَاسِبٍ."
         }
       ]
-    }
+    },
+    "supports": [
+      {
+        "id": "jardin-ecole",
+        "titleFr": "Le jardin de l’école",
+        "textAr": "زَرَعَتْ لَيْلَى البُذُورَ فِي فِنَاءِ المَدْرَسَةِ. فِي البِدَايَةِ، وَضَعَتِ الأَصِيصَ قُرْبَ البَابِ. لَاحَظَتْ أَنَّ المَكَانَ قَلِيلُ الضَّوْءِ، فَنَقَلَتِ الأَصِيصَ إِلَى جَانِبِ النَّافِذَةِ. بَعْدَ أُسْبُوعٍ، ظَهَرَتْ وَرَقَتَانِ خَضْرَاوَانِ."
+      },
+      {
+        "id": "affiche-club",
+        "titleFr": "L’affiche du club",
+        "textAr": "عَلَّقَ سَامِرٌ لَوْحَةَ النَّادِي خَلْفَ البَابِ. عِنْدَمَا فُتِحَ البَابُ، لَمْ تَكُنِ اللَّوْحَةُ ظَاهِرَةً. فَنَقَلَهَا سَامِرٌ إِلَى الجِدَارِ قُرْبَ المَدْخَلِ. بَعْدَ ذَلِكَ، قَرَأَهَا الزُّوَّارُ."
+      },
+      {
+        "id": "coin-lecture",
+        "titleFr": "Le coin lecture",
+        "textAr": "كَانَ صُنْدُوقُ الكُتُبِ بَعِيدًا عَنِ البِسَاطِ. لَاحَظَتْ مَرْيَمُ أَنَّ الأَطْفَالَ يَقْطَعُونَ الغُرْفَةَ لِكُلِّ كِتَابٍ. فَوَضَعَتِ الصُّنْدُوقَ بِجَانِبِ البِسَاطِ. أَصْبَحَ اخْتِيَارُ الكُتُبِ أَسْهَلَ."
+      },
+      {
+        "id": "phrase-jardin",
+        "textAr": "زَرَعَتْ لَيْلَى البُذُورَ."
+      },
+      {
+        "id": "phrase-affiche",
+        "textAr": "عَلَّقَ سَامِرٌ اللَّوْحَةَ."
+      },
+      {
+        "id": "accord-affiche",
+        "textAr": "اللَّوْحَةُ صَغِيرَةٌ."
+      }
+    ]
   }
 }

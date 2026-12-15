@@ -1323,12 +1323,6 @@
     "curricula.6P.activities.lire.difficulties.guide.labelFr": "Avec modèle",
     "curricula.6P.activities.lire.difficulties.autonomie.labelFr": "À mon rythme",
     "curricula.6P.activities.lire.params.instructionFr": "Lis toute la phrase à voix haute, puis relis la ponctuation.",
-    "curricula.6P.themes.vocabulaire.titleFr": "Les mots",
-    "curricula.6P.themes.vocabulaire.descriptionFr": "Mémoriser et assembler les mots du thème.",
-    "curricula.6P.themes.ecriture.titleFr": "Écriture",
-    "curricula.6P.themes.ecriture.descriptionFr": "S’entraîner à écrire des mots et des phrases.",
-    "curricula.6P.themes.lecture.titleFr": "Lecture orale",
-    "curricula.6P.themes.lecture.descriptionFr": "Lire à voix haute les phrases de l’atelier.",
     "curricula.7P.objectives.objectifs-pratiques.titleFr": "Lire avec des indices",
     "curricula.7P.objectives.objectifs-pratiques.descriptionFr": "Lire des phrases descriptives et repérer les indices de lieu, de cause et de comparaison.",
     "curricula.7P.objectives.objectifs-differes.titleFr": "Compréhension et expression",
@@ -1953,7 +1947,13 @@
     "curricula.3P.themes.3p-mots.titleFr": "Fabriquer des mots",
     "curricula.3P.themes.3p-mots.descriptionFr": "Assemble les lettres et lis le mot obtenu.",
     "curricula.3P.themes.3p-dictee.titleFr": "Écouter et écrire",
-    "curricula.3P.themes.3p-dictee.descriptionFr": "Écoute le mot, écris-le puis vérifie."
+    "curricula.3P.themes.3p-dictee.descriptionFr": "Écoute le mot, écris-le puis vérifie.",
+    "curricula.6P.themes.6p-lire.titleFr": "Lire et vérifier",
+    "curricula.6P.themes.6p-lire.descriptionFr": "Lis un passage et justifie avec un indice.",
+    "curricula.6P.themes.6p-transformer.titleFr": "Transformer une phrase",
+    "curricula.6P.themes.6p-transformer.descriptionFr": "Change le temps ou l’accord et garde le sens.",
+    "curricula.6P.themes.6p-reviser.titleFr": "Rédiger et relire",
+    "curricula.6P.themes.6p-reviser.descriptionFr": "Écris puis améliore ton texte."
   },
   "vocabulary": {
     "lex_asd_ea1dca7a": "Lion",
