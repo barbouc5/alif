@@ -1,0 +1,36 @@
+# Pourquoi les trois mêmes menus réapparaissent de 3P à 8P
+
+Les trois catégories sont **Les mots**, **Écriture** et **Lecture orale**. Elles proviennent des déclarations `themes[]` des six JSON. Leur nombre, leur ordre et leurs activités sont des choix de configuration hérités des programmes candidats. Les programmes annuels ajoutés au POC constituent une seconde entrée et ne redéfinissent pas ces catégories. Le constat du pilote correspond donc aux données effectivement consommées par l’interface.
+
+| Menu | ID et données | Entrée par défaut | Autres choix dans la catégorie | Route exécutée |
+| --- | --- | --- | --- | --- |
+| Les mots | `vocabulaire`, ordre 1, icône livre | `construire` à tous les niveaux 3P–8P | `memoriser` | `tile-assembly/default` → WordBuilderGame, puis `pair-matching/memory-flip` → MemoryPairsGame |
+| Écriture | `ecriture`, ordre 2, icône plume | `syllabes` en 3P. `copier-mots` en 4P–8P. | `copier-mots`, `dictee`, `copier-phrases` selon le premier choix | `writing-slate/practice` → WritingSlateGame, avec `guided-trace`, `copy` ou `dictation` |
+| Lecture orale | `lecture`, ordre 3, icône micro | `lire` à tous les niveaux 3P–8P | Un seul membre, donc aucun sous-menu supplémentaire | `pronunciation-studio/practice` → TestVocalView / PronunciationStudio, exercice `read-sentence` |
+
+Les six ensembles déclarent `enabled`, `showOnHome` et `showInNav` à `true` sur ces catégories. Le résolveur prend en charge des libellés de dock et leur variante courte. Les catégories du tableau utilisent les mêmes libellés effectifs sur les deux surfaces. Le bouton **Accueil** relève de l’utilitaire de navigation. **Mon programme** et le bouton **Les ateliers** de l’accueil sont des actions d’entrée, distinctes des catégories. En 2P, le même code rend six catégories pédagogiques.
+
+## Provenance dans Git
+
+- `bba9ce9` introduit les candidats « prepare primary Arabic candidates for 3P through 8P ». Le 3P alors candidat est conservé sous [docs/curriculum-candidates/3p/curriculum.json](../curriculum-candidates/3p/curriculum.json#L358). Les 4P–8P, déjà présents dans `387a72d`, avaient les mêmes menus et ateliers. À ce stade, des compétences de compréhension et de production étaient explicitement différées.
+- `be1eadc` active les candidats, ajoute `annualPlan`, donne un accueil distinct et des exercices dans le parcours annuel. Il reconduit les catégories et les types d’ateliers candidats. Pour distinguer ces deux faits, comparer `git show 387a72d:src/curriculum/levels/8p/curriculum.json` avec `git show be1eadc:src/curriculum/levels/8p/curriculum.json`.
+- Cette chronologie démontre la reconduction d’une ossature technique. Les données examinées ne contiennent pas d’argument établissant que ces trois catégories ou ces six ateliers constituaient le meilleur menu pédagogique de chacun des six niveaux. L’audit attribue la reconduction à une simplification de publication et de réemploi, sans prêter une intention non documentée aux auteurs des candidats.
+
+## Chemin exact des données à l’écran
+
+1. Le registre charge le JSON du niveau actif via [curriculumDiscovery.ts](../../src/curriculum/curriculumDiscovery.ts) et [CurriculumContext.tsx](../../src/curriculum/CurriculumContext.tsx). Exemples des blocs `themes` [3P](../../src/curriculum/levels/3p/curriculum.json#L409) et [8P](../../src/curriculum/levels/8p/curriculum.json#L400).
+2. [navigationConfig.ts](../../src/curriculum/navigationConfig.ts#L365) applique `enabled`, la visibilité de la catégorie et l’existence d’un membre activé, implémenté et routable. La cible explicite doit être admissible. Le premier membre éligible sert de repli. L’ordre vient de `order`. Pour une catégorie pédagogique, [la règle](../../src/curriculum/navigationConfig.ts#L237) est `showOnHome || showInNav`, donc décocher un seul drapeau ne la réserve pas à une seule surface. L’utilitaire Accueil fait exception.
+3. [HomeView.tsx](../../src/components/HomeView.tsx#L263) réutilise [BottomPedagogicalNav.tsx](../../src/components/ui/BottomPedagogicalNav.tsx#L211) pour présenter les entrées. [App.tsx](../../src/App.tsx#L191) route la catégorie, puis [PedagogicalSubnav.tsx](../../src/components/ui/PedagogicalSubnav.tsx#L26) présente ses membres lorsque plusieurs sont disponibles. Le registre route les couples outil/mode, pas le numéro scolaire.
+4. [App.tsx](../../src/App.tsx#L499) branche le bouton annuel si `annualPlan` existe. [AnnualProgramModal.tsx](../../src/components/AnnualProgramModal.tsx#L213) affiche un modèle, un entraînement, un contrôle, une révision et les ateliers explicitement liés par `lesson.activityIds`. Il ne convertit ni `domains` ni `competencies` en catégories de dock.
+
+## Résultats des contrôles
+
+| Hypothèse | Résultat et preuve |
+| --- | --- |
+| Trois catégories codées en dur ou exigées par le schéma | Écartée. Une copie 8P en mémoire a été validée avec **une**, puis **quatre** catégories visibles. La quatrième scindait la dictée du groupe Écriture. Le validator impose **au maximum six** catégories pédagogiques visibles et une seule appartenance par instance d’activité dans les catégories visibles. Un doublon a déclenché `THEME_ACTIVITY_MISMATCH`. Le maximum est testé par [test-navigation-hierarchy.ts](../../scripts/test-navigation-hierarchy.ts#L34). |
+| Conditions spécifiques à 3P–8P ou contraintes d’un éditeur Studio | Aucune branche par numéro dans ce chemin de résolution. Aucun éditeur Studio séparé n’était disponible dans le dépôt audité. Il n’existe pas de preuve permettant de lui attribuer le choix des trois catégories. |
+| Des activités déclarées mais perdues par le routage | **0** parmi les 37 instances d’ateliers de 3P–8P. Toutes sont activées, couvertes par les menus résolus et acceptées par `resolveActivityLaunchTarget`. Cinq niveaux ont six instances et le 3P en a sept. Le hub peut éviter certaines cartes déjà exposées par le dock. Ce contrôle ne déduit pas de lien de leçon à partir de la simple présence dans le dock. [Filtrage du hub](../../src/components/MiniGamesHub.tsx#L244). |
+| Des activités avancées se retrouvent sous les mêmes ateliers | Oui pour la surface des ateliers d’un niveau, dont les instances conservent les mêmes mécanismes. Les leçons avancées n’ont toutefois aucun lien direct vers ces ateliers en 7P et 8P. Le débat, la synthèse et la rédaction de ces niveaux sont dans le parcours annuel, au moyen d’un choix ou d’une consigne observée, et ne sont pas des variantes du studio de lecture orale. |
+| Limitation pédagogique due uniquement au nombre de menus | Écartée. La 7P comme la 8P peuvent garder un nombre d’entrées modeste et donner accès à des opérations différentes. Renommer un menu de copie « Rédaction » sans mettre l’enfant en situation de produire et de réviser resterait un écart de réalisation. |
+
+Le prochain essai utile est une configuration réversible de menus dictés par les tâches réellement jouables et reliés à leurs leçons. La règle d’appartenance impose une instance par catégorie si un moteur doit être lancé avec deux contextes distincts. Le besoin d’ouvrir une unité ou une tâche annuelle directement depuis une catégorie demanderait une nouvelle cible ou une évolution de navigation. [Capacités et limites](CURRICULUM-STUDIO-CAPABILITY-MATRIX.md).
