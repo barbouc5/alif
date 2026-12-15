@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import three from '../src/curriculum/levels/3p/curriculum.json';
 import six from '../src/curriculum/levels/6p/curriculum.json';
-import { annualTasks, matchesAnnualAnswer, normalizeAnnualAnswer, type AnnualTask } from '../src/curriculum/annualPlan';
+import { annualTasks, matchesAnnualAnswer, normalizeAnnualAnswer, resolveAnnualLessonLocation, type AnnualTask } from '../src/curriculum/annualPlan';
+import { resolveCurriculumNavEntries } from '../src/curriculum/navigationConfig';
 import { validateCurriculum } from '../src/curriculum/curriculumValidator';
 import { createResetStoredProgressV2, applySaveAnnualWriting, validateStoredProgressV2 } from '../src/context/progressStorage';
 
@@ -13,7 +15,9 @@ const answer: Extract<AnnualTask, { kind: 'short-answer' }> = {
 function example() {
   const raw = structuredClone(six);
   const lesson = raw.annualPlan.units.find((unit) => unit.id === 'nature')!.sequences[0].lessons[0];
-  const plan = { ...raw.annualPlan, supports: [{ id: 'shared-source-test', textAr: 'أَثَرٌ', audioId: 'existing-id' }] };
+  const plan = { ...raw.annualPlan, supports: [
+    ...raw.annualPlan.supports, { id: 'shared-source-test', textAr: 'أَثَرٌ', audioId: 'existing-id' },
+  ] };
   const first = { ...answer, supportRef: 'shared-source-test', listenToSupport: true };
   const second = { id: 'order-test', competencyId: answer.competencyId, kind: 'ordering',
     promptFr: 'Range les mots.', supportRef: 'shared-source-test', tokens: ['نَعَمْ', 'نَعَمْ', 'هُنَا'], feedbackFr: 'Vérifie.' };
@@ -70,4 +74,27 @@ test('draft and revision survive a reload, are scoped by level and get removed o
   assert.deepEqual(loaded.data.byLevel['1P'], base.byLevel['1P']);
   assert.equal(createResetStoredProgressV2().byLevel['6P']?.annualWriting, undefined);
   assert.equal(applySaveAnnualWriting(written, '6P', '../invalid', { draft: 'no' }), written);
+});
+
+test('six menus reuse the corresponding local lesson in both placements after export', () => {
+  for (const source of [three, six]) {
+    const imported = validateCurriculum(JSON.parse(JSON.stringify(source)));
+    assert.ok(imported.curriculum?.annualPlan, JSON.stringify(imported.issues));
+    for (const placement of ['home', 'dock'] as const) {
+      const entries = resolveCurriculumNavEntries(imported.curriculum, 28, placement)
+        .filter((entry) => entry.targetSection !== 'home');
+      assert.equal(entries.length, 3);
+      for (const theme of source.themes) {
+        const target = entries.find((entry) => entry.id === theme.id);
+        assert.ok(target?.targetAnnualLocation);
+        assert.deepEqual(target.targetAnnualLocation, resolveAnnualLessonLocation(imported.curriculum.annualPlan, theme.target.lessonId));
+        assert.equal(target.targetActivityId, undefined);
+      }
+    }
+  }
+  const invalid = structuredClone(six);
+  invalid.themes[0].target.lessonId = 'courtes-longues';
+  const result = validateCurriculum(invalid);
+  assert.equal(result.valid, false);
+  assert.ok(result.issues.some((issue) => issue.code === 'UNKNOWN_TARGET_ANNUAL_LESSON'));
 });
