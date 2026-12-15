@@ -334,6 +334,15 @@ try {
     await openMenu('home','6p-lire');
     await chooseStep('coin-indice','autonome');
     await capture('6P-lecture-clavier');
+    if (uxOnly) {
+      for (const [width,height,label] of [[360,640,'fire7'],[800,1280,'firehd8'],[844,390,'paysage'],[1280,800,'web']]) {
+        await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
+        await until(()=>js(`innerWidth === ${width} && innerHeight === ${height}`),'dimensions '+label);
+        sizing[label]=await geometry();
+        assert.equal(sizing[label].scroll,width);
+      }
+      await send('Emulation.setDeviceMetricsOverride',{width:fire?600:390,height:fire?1024:844,deviceScaleFactor:1,mobile:true});
+    }
     await close();
     if (uxOnly) {
       for (const code of ['2p','3p','4p','5p','6p','7p','8p']) {
