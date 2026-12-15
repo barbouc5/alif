@@ -1,14 +1,18 @@
 import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+import { get } from 'node:http';
+import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { setTimeout as wait } from 'node:timers/promises';
 
 const [serial, previousApk, finalApk, mode] = process.argv.slice(2);
-const unified = mode === '--ux01';
+const navigationFix = mode === '--ux01-fix01';
+const unified = mode === '--ux01' || navigationFix;
 const enrichment = mode === '--pedagogy-fix01' || unified;
 const pedagogy = mode === '--pedagogy' || enrichment;
 const collections = mode === '--collections' || pedagogy;
 if (!/^emulator-[0-9]+$/.test(serial ?? '') || !previousApk || !finalApk || (mode !== undefined && !collections)) {
-  throw new Error('Usage: node scripts/test-curriculum-android-update.mjs emulator-PORT PREVIOUS_APK FINAL_APK [--collections|--pedagogy|--pedagogy-fix01|--ux01]');
+  throw new Error('Usage: node scripts/test-curriculum-android-update.mjs emulator-PORT PREVIOUS_APK FINAL_APK [--collections|--pedagogy|--pedagogy-fix01|--ux01|--ux01-fix01]');
 }
 const pkg = 'com.alif.compagnie';
 const adb = (...args) => execFileSync('adb', ['-s', serial, ...args], { encoding: 'utf8', windowsHide: true }).trim();
@@ -17,8 +21,8 @@ const testAvd = unified ? 'alif_ux_architecture_01_update' : enrichment ? 'alif_
   : pedagogy ? 'alif_pedagogical_impl_01' : collections ? 'alif_fix02_update' : 'alif_fix01_update';
 assert.equal(adb('emu', 'avd', 'name').split(/\r?\n/)[0].trim(), testAvd, 'Dedicated test AVD only');
 
-async function until(fn, label) {
-  const end = Date.now() + 15000;
+async function until(fn, label, timeout = 15000) {
+  const end = Date.now() + timeout;
   let problem;
   do {
     try {
@@ -30,21 +34,45 @@ async function until(fn, label) {
   throw new Error(label, { cause: problem });
 }
 
+function readTargets(port) {
+  return new Promise((resolve,reject) => {
+    const request = get({ host:'127.0.0.1', port, path:'/json/list', agent:false, timeout:2000 }, (response) => {
+      let text = '';
+      response.setEncoding('utf8');
+      response.on('data',(chunk) => { text += chunk; });
+      response.on('error',reject);
+      response.on('end',() => {
+        try { resolve(JSON.parse(text)); }
+        catch (error) { reject(error); }
+      });
+    });
+    request.on('error',reject);
+    request.on('timeout',() => request.destroy(Error('Délai de réponse de la WebView')));
+  });
+}
+
 async function connect() {
-  adb('shell', 'am', 'start', '-n', `${pkg}/.MainActivity`);
+  adb('shell', 'am', 'start', '-W', '-n', `${pkg}/.MainActivity`);
   const pid = await until(() => adb('shell', 'pidof', pkg), 'Alif startup');
   const port = adb('forward', 'tcp:0', `localabstract:webview_devtools_remote_${pid}`);
   let socket;
   try {
-    const target = await until(async () => {
-      const response = await fetch(`http://127.0.0.1:${port}/json/list`);
-      return (await response.json()).find(item => item.url.startsWith('https://localhost'));
+    socket = await until(async () => {
+      const target = (await readTargets(port)).find(item => item.url.startsWith('https://localhost'));
+      if (!target) return null;
+      const attempt = new WebSocket(target.webSocketDebuggerUrl);
+      return await new Promise((resolve,reject) => {
+        const timer = setTimeout(() => fail(),2500);
+        function fail() {
+          clearTimeout(timer);
+          attempt.close();
+          reject(Error('Connexion CDP Android interrompue'));
+        }
+        attempt.addEventListener('open', () => { clearTimeout(timer); resolve(attempt); }, { once: true });
+        attempt.addEventListener('error', fail, { once: true });
+        attempt.addEventListener('close', fail, { once: true });
+      });
     }, 'Local Android WebView');
-    socket = new WebSocket(target.webSocketDebuggerUrl);
-    await new Promise((resolve, reject) => {
-      socket.addEventListener('open', resolve, { once: true });
-      socket.addEventListener('error', reject, { once: true });
-    });
     let id = 0;
     const pending = new Map();
     socket.addEventListener('message', ({ data }) => {
@@ -54,15 +82,21 @@ async function connect() {
       pending.delete(message.id);
       callback(message);
     });
-    async function evalJs(expression) {
-      const message = await new Promise(resolve => {
-        pending.set(++id, resolve);
-        socket.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression, returnByValue: true } }));
+    async function command(method, params) {
+      const commandId = ++id;
+      const message = await new Promise((resolve,reject) => {
+        const timer = setTimeout(() => {
+          pending.delete(commandId);
+          reject(Error('Commande CDP expirée : '+method));
+        },12000);
+        pending.set(commandId,(value)=>{ clearTimeout(timer); resolve(value); });
+        socket.send(JSON.stringify({ id:commandId, method, params }));
       });
       if (message.error || message.result?.exceptionDetails) throw Error(JSON.stringify(message));
-      return message.result.result.value;
+      return message.result;
     }
-    return { evalJs, close: () => { socket.close(); adb('forward', '--remove', `tcp:${port}`); } };
+    const evalJs = async (expression) => (await command('Runtime.evaluate',{expression, returnByValue:true})).result.value;
+    return { evalJs, command, close: () => { socket.close(); adb('forward', '--remove', `tcp:${port}`); } };
   } catch (error) {
     socket?.close();
     adb('forward', '--remove', `tcp:${port}`);
@@ -80,7 +114,8 @@ async function click(web, expression) {
   await until(() => web.evalJs(`(()=>{const el=${expression}; if (!el || el.disabled) return false; el.click(); return true;})()`), expression);
 }
 const query = selector => `document.querySelector(${j(selector)})`;
-const button = text => `[...document.querySelectorAll(${j(page+' button')})].find(el=>el.textContent.trim()===${j(text)})`;
+const button = text => `[...document.querySelectorAll(${j(page+' button')})].find(el=>
+  !el.disabled && !el.hasAttribute('data-learning-phase') && el.textContent.trim()===${j(text)})`;
 const menu = (key) => query(`main nav [data-category-id="${key}"]`);
 async function enterText(web, value, tag) {
   const target = query(page+' '+tag);
@@ -100,6 +135,8 @@ const lessonDock = page+' [aria-label="Navigation de la leçon"]';
 const installStamp = () => adb('shell', 'dumpsys', 'package', pkg).match(/firstInstallTime=(.*)/)?.[1];
 adb('shell', 'svc', 'wifi', 'disable');
 adb('shell', 'svc', 'data', 'disable');
+const noDefaultNetwork = () => /^Active default network: none$/m.test(adb('shell','dumpsys','connectivity'));
+if (navigationFix) await until(noDefaultNetwork,'Émulateur hors réseau');
 
 console.log('APK précédent', adb('install', '-r', previousApk));
 const firstInstall = installStamp();
@@ -107,15 +144,24 @@ assert.ok(firstInstall);
 let web = await connect();
 let before;
 try {
-  await until(() => web.evalJs(`Boolean(${query(settings)})`), 'Accueil de l’ancien APK');
+  await until(() => web.evalJs(`Boolean(${query(readySettings)})`), 'Accueil de l’ancien APK');
+  if (navigationFix) {
+    // The dedicated AVD can be reused. Start with only data the previous APK could have created.
+    await web.command('Runtime.evaluate',{expression:`new Promise((resolve,reject)=>{
+      const request=indexedDB.deleteDatabase('alif-native-school-preference');
+      request.onsuccess=()=>resolve(true);
+      request.onerror=()=>reject(request.error);
+    })`,awaitPromise:true,returnByValue:true});
+  }
   if (await web.evalJs(`${stored}?.schoolLevelId`) !== '6P') {
-    await click(web, query(settings));
+    const levelFromTop = await web.evalJs(`Boolean(${query('header [aria-label^="Changer de niveau"]')})`);
+    await click(web, query(levelFromTop ? 'header [aria-label^="Changer de niveau"]' : settings));
     await click(web, `[...document.querySelectorAll("button[aria-pressed]")].find(el=>el.firstElementChild?.textContent==='6P')`);
   }
   const previousCorrect = await web.evalJs(`${reading}?.['documentaire-pratique']?.correct ?? 0`);
   await click(web, menu('6p-lire'));
   if (pedagogy) await click(web, query(page+' [data-lesson-id="documentaire"]'));
-  if (unified) await click(web, query(lessonDock+' button[aria-expanded=false]'));
+  if (unified) await click(web, query(navigationFix ? page+' [data-local-nav]' : lessonDock+' button[aria-expanded=false]'));
   if (enrichment) await click(web, button('Voir la leçon entière'));
   await click(web, button('S’entraîner'));
   await enterText(web, 'قرب الباب', 'input[type=text]');
@@ -131,7 +177,7 @@ try {
   }
   await click(web, menu('6p-reviser'));
   if (pedagogy) await click(web, query(page+' [data-lesson-id="paragraphe"]'));
-  if (unified) await click(web, query(lessonDock+' button[aria-expanded=false]'));
+  if (unified) await click(web, query(navigationFix ? page+' [data-local-nav]' : lessonDock+' button[aria-expanded=false]'));
   if (enrichment) await click(web, button('Voir la leçon entière'));
   await click(web, button('S’entraîner'));
   for (const text of ['أَذْكُرُ المَكَانَ.','أَشْرَحُ السَّبَبَ.','أَذْكُرُ مَا تَغَيَّرَ.','Vérifier l’ordre','Continuer']) await click(web, button(text));
@@ -163,7 +209,7 @@ await wait(8000);
 adb('shell', 'am', 'force-stop', pkg);
 web = await connect();
 try {
-  await until(() => web.evalJs(`Boolean(${query(settings)})`), 'Redémarrage de l’ancien APK avant mise à jour');
+  await until(() => web.evalJs(`Boolean(${query(readySettings)})`), 'Redémarrage de l’ancien APK avant mise à jour');
   assert.deepEqual((await web.evalJs(stored)).byLevel, before.byLevel, 'Données durablement présentes dans l’ancien APK');
 } finally { web.close(); }
 
@@ -175,6 +221,7 @@ try {
   await until(() => web.evalJs(`Boolean(${query(readySettings)})`), 'Accueil après mise à jour');
   const after = await web.evalJs(stored);
   assert.equal(after.schoolLevelId, '6P');
+  if (navigationFix) assert.equal(await web.evalJs(`${query('[data-home-level]')}?.value`), '6P');
   assert.deepEqual(after.byLevel, before.byLevel);
   if (enrichment) {
     assert.equal(await web.evalJs(position), 'indice');
@@ -205,3 +252,71 @@ try {
   console.log('PASS données par niveau, preuve, brouillon, reprise et clavier intégré dans Android WebView hors réseau');
   if (enrichment) console.log('PASS curseur pédagogique historique, retour dans la leçon et ouverture du dock après mise à jour');
 } finally { web.close(); }
+
+if (navigationFix) {
+  const selector = '[data-home-level]';
+  const home = async (client, level) =>
+    until(() => client.evalJs(`${query(selector)}?.value===${j(level)}`), 'Accueil direct '+level);
+  const select = async (client, level) => {
+    await client.evalJs(`(() => {
+      const el=${query(selector)};
+      el.value=${j(level)};
+      el.dispatchEvent(new Event('change',{bubbles:true}));
+    })()`);
+    await home(client,level);
+    await until(() => client.evalJs(`${stored}?.schoolLevelId===${j(level)}`),'Préférence écrite '+level);
+  };
+
+  web = await connect();
+  try {
+    await click(web, query('[data-global-menu]'));
+    await click(web, query('[data-global-home]'));
+    await home(web,'6P');
+    if (process.env.ALIF_CAPTURES_DIR) {
+      const { x, y } = await web.evalJs(`(() => {
+        const r=${query(selector)}.getBoundingClientRect();
+        return {x:r.x+r.width/2,y:r.y+r.height/2};
+      })()`);
+      await web.command('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',clickCount:1});
+      await web.command('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',clickCount:1});
+      adb('shell','uiautomator','dump','/sdcard/alif-ux-fix-selection.xml');
+      const nativeList = adb('shell','cat','/sdcard/alif-ux-fix-selection.xml');
+      assert.match(nativeList,/text="8P"/);
+      const capture = execFileSync('adb',['-s',serial,'exec-out','screencap','-p'],{windowsHide:true,maxBuffer:16*1024*1024});
+      writeFileSync(join(process.env.ALIF_CAPTURES_DIR,'android-selecteur-ouvert.png'),capture);
+      adb('shell','input','keyevent','KEYCODE_BACK');
+    }
+    await select(web,'3P');
+    await click(web, query('[data-global-exit]'));
+    await click(web, query('[aria-labelledby="exit-confirm-title"] button:last-child'));
+    await until(() => {
+      try { return !adb('shell','pidof',pkg); }
+      catch (error) { if (error.status === 1) return true; throw error; }
+    },'Fermeture native après Quitter');
+  } finally { web.close(); }
+  web = await connect();
+  try {
+    await home(web,'3P');
+    await select(web,'6P');
+  } finally { web.close(); }
+
+  adb('shell','am','force-stop',pkg);
+  web = await connect();
+  try {
+    await home(web,'6P');
+    assert.ok(noDefaultNetwork(), 'Aucune route Android après arrêt forcé');
+  } finally { web.close(); }
+
+  adb('reboot');
+  adb('wait-for-device');
+  await until(() => adb('shell','getprop','sys.boot_completed')==='1','Redémarrage de l’émulateur',45000);
+  web = await connect();
+  try {
+    await home(web,'6P');
+    assert.ok(noDefaultNetwork(), 'Aucune route Android après redémarrage');
+    await select(web,'1P');
+    assert.ok(await web.evalJs("document.body.innerText.includes('Jouer maintenant') && !document.querySelector('[data-learning-page]')"));
+    assert.ok(await web.evalJs("Boolean(document.querySelector('[data-alif-supervisor]:not([hidden]) svg.alif-fennec'))"));
+  } finally { web.close(); }
+  console.log('PASS choix 3P, Quitter et relance native, choix 6P, arrêt forcé, redémarrage hors ligne et retour au 1P');
+}

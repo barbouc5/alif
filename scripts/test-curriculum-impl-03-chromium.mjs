@@ -8,6 +8,7 @@ const fire = process.argv.includes('--fire');
 const root = resolve(process.env.ALIF_BROWSER_BUNDLE ?? (fire?'android-fireos5/build/web/alif':'dist'));
 const baseline = process.argv.includes('--baseline');
 const uxOnly = process.argv.includes('--ux');
+const navigationFix = process.argv.includes('--global-fix');
 const profileRoot = process.env.ALIF_BROWSER_WORK_DIR;
 if (!profileRoot) throw Error('Set ALIF_BROWSER_WORK_DIR to a work directory on D:.');
 const profile = mkdtempSync(join(profileRoot, 'chromium-'));
@@ -73,9 +74,11 @@ const levelPicker = 'header button[aria-label^="Changer de niveau"]';
 const notice = '[data-learning-notification] [role=status]';
 const openMenu = async (placement,id) => {
   if (placement === 'home') return click(from('home',id));
-  if (id === 'home') return click('header button[aria-label="Accueil"]');
+  if (id === 'home' && await js(`Boolean(${node('header button[aria-label="Accueil"]')})`)) {
+    return click('header button[aria-label="Accueil"]');
+  }
   await click(globalMenu);
-  return click(dock(id));
+  return click(id === 'home' ? '[data-global-home]' : dock(id));
 };
 const chooseStep = (lesson, step) => click(modal+' button[data-lesson-id='+j(lesson)+']'+(step ? '[data-step-id='+j(step)+']' : ''));
 const lessonDock = modal+' [aria-label="Navigation de la leçon"]';
@@ -106,8 +109,19 @@ const stored = "JSON.parse(localStorage.getItem('alif_compagnie_progress_v2'))";
 const annualSteps = () => js(`${stored}?.byLevel?.['6P']?.pedagogical?.byPath?.['annual-assessments']?.completedStepIds ?? []`);
 const entry = (phase, text) => console.log('PASS', phase, text);
 async function level(code) {
-  await click(await js(`Boolean(${node(levelPicker)})`) ? levelPicker : settings);
-  await clickFound(`[...document.querySelectorAll("button[aria-pressed]")].find(n=>n.firstElementChild?.textContent===${j(code)}&&!n.disabled)`,code);
+  if (!await js(`Boolean(${node('[data-home-level]')})`) &&
+      await js(`Boolean(${node('header[data-alif-shell="global"]')})`)) await openMenu('dock','home');
+  if (await js(`Boolean(${node('[data-home-level]')})`)) {
+    await js(`(() => {
+      const select = ${node('[data-home-level]')};
+      if (select.value === ${j(code)}) return;
+      select.value = ${j(code)};
+      select.dispatchEvent(new Event('change', {bubbles:true}));
+    })()`);
+  } else {
+    await click(await js(`Boolean(${node(levelPicker)})`) ? levelPicker : settings);
+    await clickFound(`[...document.querySelectorAll("button[aria-pressed]")].find(n=>n.firstElementChild?.textContent===${j(code)}&&!n.disabled)`,code);
+  }
   await until(()=>js(`${stored}?.schoolLevelId === ${j(code)}`), 'niveau '+code);
 }
 async function backFromWorkshop() {
@@ -149,6 +163,12 @@ try {
   await send('Network.setBypassServiceWorker',{bypass:true});
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await send('Emulation.setDeviceMetricsOverride',{width:fire?600:390,height:fire?1024:844,deviceScaleFactor:1,mobile:true});
+  await send('Page.enable');
+  if (fire && navigationFix && !baseline) {
+    await send('Page.addScriptToEvaluateOnNewDocument',{
+      source:'Object.defineProperty(Navigator.prototype, "locks", {get:()=>undefined, configurable:true})',
+    });
+  }
   await send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port});
   async function start(label = 'S’entraîner') {
     await byText(modal+' button',label);
@@ -220,7 +240,198 @@ try {
   };
 
   await ready();
-  if (baseline || uxOnly) {
+  if (navigationFix) {
+    const banner = 'header[data-alif-shell="global"]';
+    const avatar = '[data-alif-supervisor]:not([hidden]) svg.alif-fennec';
+    const globalControls = ['menu','stars','audio','mode','settings','exit'];
+    const verifyBanner = async () => {
+      const info = await js(`(() => {
+        const bar = ${node(banner)};
+        if (!bar) return null;
+        return {
+          bars: document.querySelectorAll(${j(banner)}).length,
+          select: Boolean(bar.querySelector('select,[aria-label^="Changer de niveau"]')),
+          home: Boolean(bar.querySelector('[aria-label="Accueil"]')),
+          buttons: ${j(globalControls)}.map(name => Boolean(bar.querySelector('[data-global-'+name+']'))),
+          overflow: [...bar.querySelectorAll('[data-global-menu], [data-supervisor-brand], [data-global-audio], [data-global-mode], [data-global-settings], [data-global-exit]')].flatMap(b => {
+            const {left,right,width,height} = b.getBoundingClientRect();
+            return left >= 0 && right <= innerWidth && width >= 44 && height >= 44
+              ? [] : [{name:b.getAttribute('aria-label'),left,right,width,height,viewport:innerWidth}];
+          }),
+        };
+      })()`);
+      assert.deepEqual(info,{bars:1,select:false,home:false,buttons:Array(6).fill(true),overflow:[]});
+      await until(()=>js(`Number(${node('[data-global-stars]')}.textContent.trim())===${stored}?.stars`),'solde réel en haut');
+    };
+    const verifyAvatar = async (home = false) => {
+      await until(() => js(`(() => {
+        const svg = ${node(avatar)};
+        if (!svg || !svg.getClientRects().length) return false;
+        if (!${j(home)}) return true;
+        const r = svg.getBoundingClientRect();
+        const slot = document.querySelector('[data-supervisor-home-anchor]')?.getBoundingClientRect();
+        const label = document.querySelector('[data-supervisor-home-label]')?.getBoundingClientRect();
+        return slot && label && Math.abs(r.x-slot.x)<4 && Math.abs(r.y-slot.y)<4 && r.right<label.left;
+      })()`), home ? 'Fennec dans son emplacement sur l’accueil' : 'Fennec visible dans l’outil');
+    };
+    const verifyPage = async () => {
+      const count = await js("document.querySelectorAll('main h1').length");
+      assert.equal(count,1);
+      await verifyBanner();
+      await verifyAvatar();
+    };
+    const cases = ['1P','2P','3P','4P','5P','6P','7P','8P'];
+    if (fire && !baseline) assert.equal(await js("typeof navigator.locks"),'undefined');
+    for (const code of cases) {
+      if (code!=='1P') await level(code);
+      if (!baseline) {
+        assert.equal(await js("document.querySelector('[data-home-level]').value"),code);
+        assert.deepEqual(await js("[...document.querySelector('[data-home-level]').options].map(x=>[x.value,x.disabled])"),cases.map(id=>[id,false]));
+        await verifyBanner();
+        await verifyAvatar(true);
+      }
+      if (['1P','2P','3P','6P','8P'].includes(code)) await capture('accueil-'+code);
+      if (!baseline) entry('navigation-'+code,'barre complète, huit options et Fennec ancré à gauche du profil');
+    }
+    if (!baseline) {
+      await click('[data-alif-supervisor]:not([hidden])');
+      await until(()=>js("Boolean(document.querySelector('#alif-supervisor-panel[aria-modal=true]'))"),'assistance du Fennec');
+      await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+      await verifyAvatar(true);
+      await click('[data-global-mode]');
+      const live = "[...document.querySelectorAll('[role=dialog] button')].find(b=>b.textContent.includes('En ligne — Enrichissement dynamique'))";
+      const local = "[...document.querySelectorAll('[role=dialog] button')].find(b=>b.textContent.includes('Local — Hors connexion'))";
+      await clickFound(live,'Mode en ligne');
+      await until(()=>js("Boolean(document.querySelector('[data-global-mode=live]'))"),'mode Live sélectionné');
+      await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+      for (const code of cases) {
+        await level(code);
+        await verifyAvatar(true);
+        assert.ok(await js("Boolean(document.querySelector('[data-global-mode=live]'))"));
+      }
+      await capture('avatar-live-8P');
+      await click('[data-global-mode]');
+      await clickFound(local,'Mode Local');
+      await until(()=>js("Boolean(document.querySelector('[data-global-mode=local]'))"),'mode Local sélectionné');
+      await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+      entry('mode','Fennec dans les huit niveaux avec préférence Live simulée puis retour en Local');
+    }
+
+    await level('2P');
+    await click(globalMenu);
+    await capture('menu-global');
+    if (!baseline) {
+      assert.equal(await js("document.querySelectorAll('#alif-global-navigation [data-global-home]').length"),1);
+      assert.ok(await js("Boolean(document.querySelector('#alif-global-navigation [data-global-program]'))"));
+      assert.ok(await js("!document.querySelector('#alif-global-navigation [data-global-audio],#alif-global-navigation [data-global-mode],#alif-global-navigation [data-global-settings],#alif-global-navigation [data-global-exit]')"));
+    }
+    await click('[aria-label="Fermer Menu global"]');
+    if (baseline) {
+      await click(levelPicker);
+      await capture('selecteur');
+      await click('[aria-label="Fermer Choisir un niveau"]');
+    } else {
+      await capture('selecteur');
+    }
+    const workshops = [
+      ['theme-2p-everyday-words','word-builder','memory'],
+      ['theme-2p-forms-syllables','letter-hunt','alphabet','alphabet-order'],
+      ['theme-2p-writing-context','draw-missing-letter','calligraphy'],
+      ['theme-2p-thematic-vocab','treasure-chest','draw-animals'],
+      ['theme-2p-numbers-20','numbers'],
+      ['theme-2p-workshops','vocal'],
+    ];
+    for (const [id,...tools] of workshops) {
+      if (baseline && id!=='theme-2p-everyday-words') continue;
+      await openMenu('dock',id);
+      if (!baseline) await verifyPage();
+      if (id==='theme-2p-everyday-words') {
+        const actual = await js("[...document.querySelectorAll('main h1')].filter(x=>x.textContent.trim()==='Atelier des mots du quotidien').length");
+        assert.equal(actual,baseline ? 2 : 1);
+        assert.match(await js("document.querySelector('main').innerText"),/Mot 1\/6\s*·\s*Guidé/u);
+        await capture('mots-du-quotidien');
+        if (!baseline) {
+          assert.match(await js("document.querySelector('[data-learning-tool-detail]').textContent"),/Mot 1\/6\s*·\s*Guidé/u);
+          const audio = () => js("document.querySelector('[data-global-audio]').getAttribute('aria-label')");
+          const previousSound = await audio();
+          await click('[data-global-audio]');
+          assert.notEqual(await audio(),previousSound);
+          await click('[data-global-audio]');
+          assert.equal(await audio(),previousSound);
+          await click(settings);
+          await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+          await verifyPage();
+        }
+      }
+      if (!baseline) {
+        for (const tool of tools.slice(1)) {
+          await click('[data-local-nav]');
+          await click(`#learning-local-navigation button[data-activity-id="${tool}"]`);
+          await verifyPage();
+        }
+        entry('atelier-'+tools.join('+'),'une barre, un titre et Fennec');
+      }
+      await openMenu('dock','home');
+    }
+
+    await level('3P');
+    await monProgramme();
+    if (!baseline) await verifyPage();
+    await byText(modal+' button','Notre bibliothèque');
+    if (!baseline) await verifyPage();
+    await byText(modal+' button','J’entends la voyelle qui dure');
+    await start('Commencer la leçon');
+    assert.ok(await js("document.querySelectorAll('[data-learning-phase]').length>=3"));
+    if (!baseline) await verifyPage();
+    await capture('lecon-phases');
+    await confirm();
+    await confirm();
+    await start('Voir la suite de l’exemple');
+    await start('Voir la suite de l’exemple');
+    await confirm();
+    await actualStep('observer-comparer');
+    await confirm();
+    await arrange(['بَا','بْ']);
+    await byText(modal+' button','Dans تَا'); await confirm();
+    await listen(modal+' button[dir=auto]');
+    await byText(modal+' button','بِ'); await confirm();
+    await arrange(['كِ','تَا','ب']);
+    await until(()=>js("Boolean(document.querySelector('[data-learning-bilan]'))"),'bilan');
+    if (!baseline) await verifyPage();
+    await capture('bilan');
+    await openMenu('dock','home');
+
+    await monProgramme();
+    await byText(modal+' button','Notre bibliothèque');
+    await byText(modal+' button','J’écris une étiquette');
+    await start('Commencer la leçon');
+    for (let step=0;step<4;step++) await confirm();
+    await until(()=>js("Boolean(document.querySelector('main canvas'))"),'ardoise');
+    if (!baseline) await verifyPage();
+    await capture('ardoise');
+    await openMenu('dock','home');
+
+    await level('6P');
+    await openMenu('home','6p-lire');
+    await chooseStep('coin-indice','autonome');
+    await until(()=>js(`Boolean(${node(arabicKeys)})`),'clavier arabe');
+    if (!baseline) await verifyPage();
+    await capture('clavier-arabe');
+    if (!baseline) {
+      for (const [width,height] of [[320,640],[360,640],[800,1280],[844,390],[1280,800]]) {
+        await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<850});
+        await until(()=>js(`innerWidth===${width} && innerHeight===${height}`),'redimensionnement');
+        await verifyBanner();
+        assert.ok(await js("document.documentElement.scrollWidth<=innerWidth"));
+      }
+      await reloadApp();
+      assert.equal(await js("document.querySelector('[data-home-level]').value"),'6P');
+      await verifyAvatar(true);
+      assert.deepEqual(jsErrors,[]);
+      assert.deepEqual(externalResponses,[]);
+      entry('reprise','accueil direct du dernier niveau et contrôles à cinq dimensions');
+    }
+  } else if (baseline || uxOnly) {
     const sizing = {};
     const geometry = () => js(`(()=>{const box = s => document.querySelector(s)?.getBoundingClientRect();
       return {height:innerHeight,top:box('[data-learning-region]')?.top ?? box(${j(modal+' [data-learning-step]')})?.top,
@@ -319,9 +530,7 @@ try {
       await until(()=>js('Boolean(document.querySelector("main canvas"))'),'ardoise 3P');
       await capture('3P-ardoise');
       await openMenu('dock','home');
-      await click(levelPicker);
       await capture('accueil-selection');
-      await click('[aria-label="Fermer Choisir un niveau"]');
       await monProgramme();
       await capture('menu-principal');
       await close();
@@ -361,7 +570,9 @@ try {
         await click('[aria-label="Fermer Menu global"]');
         for(const category of choices) {
           await openMenu('dock',category);
-          await until(()=>js('Boolean(document.querySelector("[data-learning-page]"))'),'menu libre '+code+' '+category);
+          await until(()=>js(`Boolean(${node('[data-learning-page]')}) && Boolean(${node('[data-alif-supervisor]:not([hidden]) svg.alif-fennec')})`),'menu libre et Fennec '+code+' '+category);
+          assert.equal(await js("document.querySelectorAll('main h1').length"),1);
+          assert.equal(await js("document.querySelectorAll('header[data-alif-shell=global]').length"),1);
           await openMenu('dock','home');
         }
         await monProgramme();
@@ -392,11 +603,11 @@ try {
           await confirm();
         }
         await until(async()=> Boolean((await taskEvidence(code.toUpperCase(),selected.practice.id))?.correct),'preuve '+code);
-        await until(()=>js(`Boolean(${node('[data-learning-bilan]')})`),'bilan '+code);
+        await until(()=>js(`Boolean(${node('[data-learning-bilan]')}) && Boolean(${node('[data-alif-supervisor]:not([hidden]) svg.alif-fennec')})`),'bilan et Fennec '+code);
         await capture(code+'-parcours');
         await close();
         await level('1P');
-        assert.ok(await js('!document.querySelector("[data-alif-shell]")'));
+        assert.ok(await js('!document.querySelector("[data-learning-page]") && Boolean(document.querySelector("[data-home-level]"))'));
         await level(code.toUpperCase());
         assert.ok((await taskEvidence(code.toUpperCase(),selected.practice.id)).correct);
         console.log('PASS niveau',code, choices.length,'menus libres, liste, phases, exercice et acquis');
@@ -672,8 +883,7 @@ try {
   assert.deepEqual(await annualSteps(),['documentaire-formatif-v2']);
   await until(async()=> (await taskEvidence('6P','affiche-lieu-transfert'))?.attempts===2,'deux réponses distinctes persistées');
   await close();
-  await click(globalMenu);
-  await byText('button','Réglages et mode hors ligne');
+  await click(settings);
   await clickFound("[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Suivi pédagogique & compétences'))",'suivi');
   await until(()=>js("Boolean(document.querySelector('#progression-overview-title')) && document.body.innerText.includes('Maîtrise confirmée sur une nouvelle situation.')"),'maîtrise visible');
   await click('button[aria-label="Fermer le suivi pédagogique"]');

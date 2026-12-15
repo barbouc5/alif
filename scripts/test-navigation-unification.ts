@@ -243,7 +243,7 @@ test('5-6. Activity dock renders cleanly for every activity with Accueil return,
   assert(!drawDockHtml.includes('md:hidden'), 'Unified dock must NOT be restricted to <768px only');
 });
 
-test('7-9. HomeView identity, school level badge, progress counters, and audio preferences remain strictly intact', () => {
+test('7-9. HomeView identity, school level selector, progress counters, and audio preferences remain strictly intact', () => {
   let state = createDefaultStoredProgressV2('1P');
   state = applyAwardStars(state, 10);
   state = applyMarkLetterMastered(state, 'ba', '1P').next;
@@ -263,7 +263,9 @@ test('7-9. HomeView identity, school level badge, progress counters, and audio p
   assert(html.includes('Apprends l’arabe en t’amusant !'), 'Main hero title preserved');
   assert(html.includes('Jouer maintenant'), 'Jouer maintenant CTA preserved');
   assert(html.includes('Tous les jeux'), 'Tous les jeux CTA preserved');
-  assert(html.includes('Niveau scolaire actif : Primaire 1P'), 'Active school level badge preserved');
+  assert(/<select[^>]*data-home-level[^>]*>/.test(html), 'Home badge is an interactive level selector');
+  assert(html.includes('Niveau scolaire actif : Primaire 1P'), 'Selector names the active level');
+  assert(/<option[^>]*value="1P"[^>]*selected=""/.test(html), 'Active level is selected in the native control');
   assert(html.includes('2 / 28 lettres'), 'Mastered letters counter preserved');
   assert(html.includes('Activer le son'), 'Muted audio preference preserved');
 });

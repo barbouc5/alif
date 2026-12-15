@@ -65,6 +65,19 @@ const openCard = async (label) => {
   await js(code+'.click()');
 };
 const selectLevel = async (code) => {
+  if (!await homeVisible() && await js('Boolean(document.querySelector("[data-global-menu]"))')) {
+    await click('header button','Menu global');
+    await js('document.querySelector("[data-global-home]").click()');
+  }
+  if (await js('Boolean(document.querySelector("[data-home-level]"))')) {
+    await js(`(() => {
+      const select = document.querySelector('[data-home-level]');
+      select.value = ${JSON.stringify(code)};
+      select.dispatchEvent(new Event('change',{bubbles:true}));
+    })()`);
+    await until(()=>js(`document.querySelector('[data-home-level]')?.value===${JSON.stringify(code)}`),'niveau '+code);
+    return;
+  }
   const picker=await js('document.querySelector(\'header [aria-label^="Changer de niveau"]\')?.getAttribute("aria-label")');
   await click('header button',picker ?? 'Réglages et mode hors ligne');
   const find='Array.from(document.querySelectorAll("button[aria-pressed]")).find(n=>n.firstElementChild?.textContent==='+JSON.stringify(code)+'&&!n.disabled)';

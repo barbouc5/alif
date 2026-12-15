@@ -8,6 +8,7 @@
  * Run with: npx tsx scripts/test-school-level-switch.ts
  */
 
+import { deepStrictEqual } from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
 import React from 'react';
@@ -31,6 +32,7 @@ import {
 } from '../src/curriculum/activityConfig';
 import { resolveActiveNumbersDifficulty, resolveNumbersActivityConfig } from '../src/curriculum/numbersConfig';
 import { ProgressProvider } from '../src/context/ProgressContext';
+import { recoverSchoolLevel } from '../src/context/schoolLevelCheckpoint';
 import {
   PROGRESS_SCHEMA_VERSION,
   PROGRESS_STORAGE_KEY_V2,
@@ -284,9 +286,11 @@ test('A.1-4 Shipped 1P and 2P are active; unregistered levels are disabled', () 
     storage,
   });
 
-  // HomeView displays discreet active level indicator "1P" and preserves core elements
+  // HomeView selects "1P" and preserves its other core elements
   assert(homeHtml.includes('Niveau scolaire actif : Primaire 1P'), 'HomeView must carry active level aria-label for 1P');
-  assert(homeHtml.includes('>1P<'), 'HomeView must display discreet "1P" badge');
+  assert(/<select[^>]*data-home-level[^>]*>/.test(homeHtml), 'HomeView must render a native level selector');
+  assert(/<option[^>]*value="1P"[^>]*selected=""/.test(homeHtml), 'Home selector must display the selected 1P option');
+  assert(/<option[^>]*value="8P"[^>]*disabled=""/.test(homeHtml), 'Home selector must show unavailable 8P as disabled');
   assert(homeHtml.includes('hero-arabic-letters-and-numbers.jpg'), 'School level changes preserve the shared home illustration');
   assert(homeHtml.includes('bottom-dunes.webp'), 'HomeView must preserve the dunes backdrop');
   assert(homeHtml.includes('hero-backdrop.webp'), 'HomeView must preserve the hero palms backdrop');
@@ -340,19 +344,39 @@ test('A.7 Selector automatically enables a newly registered valid active curricu
   });
   const on1P = renderPanelAndHome({ manager: multiManager, storage: storage1P });
   assert(on1P.settingsHtml.includes('Disponible'), 'SettingsPanel must automatically display 2P as Disponible');
-  assert(on1P.homeHtml.includes('>1P<'), 'Home indicator shows 1P while on 1P');
+  assert(/<option[^>]*value="1P"[^>]*selected=""/.test(on1P.homeHtml), 'Home selector shows the current 1P');
+  assert(/<option[^>]*value="2P">/.test(on1P.homeHtml), 'Home selector enables the newly available 2P');
 
   // Verify Home indicator updates to 2P when active level is 2P
   const storage2P = createMemoryStorage({
     [PROGRESS_STORAGE_KEY_V2]: JSON.stringify(createDefaultStoredProgressV2('2P')),
   });
   const on2P = renderPanelAndHome({ manager: multiManager, storage: storage2P });
-  assert(on2P.homeHtml.includes('>2P<'), 'Home indicator must update to 2P');
+  assert(/<option[^>]*value="2P"[^>]*selected=""/.test(on2P.homeHtml), 'Home selector must select the new 2P');
   assert(
     on2P.homeHtml.includes('Niveau scolaire actif : Primaire 2P (Fixture test)'),
     'Home indicator aria-label must match active 2P metadata'
   );
   assert(on2P.homeHtml.includes('5 lettres'), 'Home alphabet shortcut dynamically reflects 5 letters in 2P fixture');
+});
+
+test('Native school checkpoint restores only the selected level in the current progress generation', () => {
+  const withHistory = applyMarkLetterMastered(createDefaultStoredProgressV2('1P'), 'ba', '6P').next;
+  const stored = { ...applyAwardStars(withHistory, 12), resetId: 'current' };
+  const storage = createMemoryStorage({ [PROGRESS_STORAGE_KEY_V2]: JSON.stringify(stored) });
+
+  recoverSchoolLevel({ levelId: '3P', resetId: 'before-reset' }, curriculumManager, storage);
+  assertEqual(storage.getItem(PROGRESS_STORAGE_KEY_V2), JSON.stringify(stored),
+    'A pre-reset checkpoint cannot change the current profile');
+
+  recoverSchoolLevel({ levelId: '6P', resetId: 'current' }, curriculumManager, storage);
+  deepStrictEqual(loadOrMigrateProgress(storage, curriculumManager, false).stored, { ...stored, schoolLevelId: '6P' },
+    'Recovery merges the selection into the existing rewards and progress');
+
+  const invalid = createMemoryStorage({ [PROGRESS_STORAGE_KEY_V2]: 'unreadable-progress' });
+  recoverSchoolLevel({ levelId: '6P' }, curriculumManager, invalid);
+  assertEqual(invalid.getItem(PROGRESS_STORAGE_KEY_V2), 'unreadable-progress',
+    'Preference recovery must not overwrite unreadable historical progress');
 });
 
 // ---------------------------------------------------------------------------
