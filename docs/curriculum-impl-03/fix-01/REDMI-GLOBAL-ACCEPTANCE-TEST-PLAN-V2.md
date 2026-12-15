@@ -1,0 +1,17 @@
+# Recette globale Redmi · FIX-01
+
+Installer l’APK avec la procédure du [rapport de livraison](ALIF-CURRICULUM-IMPL-03-FIX-01-REPORT.md). Utiliser les données déjà présentes et le clavier Android réglé en français. Pour le test Local, activer le son puis couper le réseau. Les observations à relever figurent dans la dernière colonne.
+
+| Cas | Parcours et actions | Résultat attendu |
+|---|---|---|
+| R01 · Mise à jour | Relever un acquis et un brouillon avant l’installation. Mettre à jour, ouvrir, vérifier les huit niveaux et jouer à une activité de 1P. | Même progression, brouillon récupéré et outils historiques disponibles. |
+| R02 · Entrées | En 3P puis 6P, ouvrir chaque carte de l’accueil. Utiliser le dock pour changer de menu. Ouvrir aussi une leçon par Mon programme → Unité. | Le dock reste utilisable, sans superposition de lecteur. Les deux chemins mènent aux mêmes consignes et tâches. Retour depuis un exercice, une leçon et un atelier lié vers l’écran attendu. |
+| R03 · Lire les syllabes | Écouter et discriminer une voyelle. Fusionner `بَا` et `بْ`. Réessayer après un ordre incorrect. | Audio existant joué, tuiles RTL et mot assemblé lisible. Retour adapté après une erreur. |
+| R04 · Fabriquer des mots | Assembler `جَ`, `زَ`, `ر`. Retirer une tuile et la remettre. Lancer l’atelier d’assemblage lié puis revenir. | Le mot rend les formes liées conformément à l’arabe. L’atelier utilise le cadre habituel et ramène à la leçon. |
+| R05 · Écouter et écrire | Écouter deux dictées. Saisir `باب`, puis `قط` et `قِطّ` à l’aide des onglets. Déplacer le curseur, corriger une lettre et valider. Refaire une dictée à l’ardoise. | L’IME français reste fermé. Les signes exigés sont contrôlés. Sur l’ardoise, faire un trait, tourner l’appareil, annuler, effacer, puis comparer. Une comparaison sans observation enregistre une participation. |
+| R06 · Lire et vérifier | Lire le passage, répondre `قرب الباب`, identifier un indice puis reprendre le même bilan depuis Mon programme. | Le texte reste accessible avec chaque question. Une justification ouverte peut attendre un adulte. Un bilan commun et des tentatives distinctes sont visibles dans le suivi. |
+| R07 · Transformer une phrase | Remettre les mots en ordre, écrire `يعلق`, puis tenter la transformation inédite. | Ordre RTL et correction du temps et de l’accord. L’ardoise facultative est disponible dans l’entraînement prévu. |
+| R08 · Rédiger et relire | Préparer un brouillon arabe, le relire, modifier la révision, quitter puis reprendre. Tester ponctuation, espace et retour à la ligne. | Deux versions conservées et reprise sur la version révisée. L’évaluation de la qualité du texte reste accompagnée. |
+| R09 · Acquis | Réussir une tâche du premier coup, en rater une autre puis réessayer, et passer une observation non renseignée. | Preuves séparées pour réussite autonome, réussite aidée et participation. Une observation non renseignée ne change pas l’acquis. |
+| R10 · Local et Live | Refaire dictée et clavier hors réseau. Rétablir le réseau et activer Live dans l’atelier de prononciation habituel. Vérifier un média déjà présent dans le cache et une reprise après coupure. | Le socle embarqué suffit pour les activités Local annoncées. Live et son cache suivent le comportement historique. |
+| R11 · Affichage et IME | Tester portrait et paysage, consignes à l’écran, touches de signes, boutons et dock. Activer **Clavier système**, puis revenir au clavier Alif. | Texte lisible, contrôles accessibles et activation de l’IME sur demande uniquement. |
