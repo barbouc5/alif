@@ -36,9 +36,11 @@ for (const level of levels) {
     assert.equal(entries.length, 3);
     for (const entry of entries) {
       if (level === 3 || level === 6) {
-        assert.ok(entry.targetAnnualLocation);
-        assert.deepEqual(entry.targetAnnualLocation,
-          resolveAnnualLessonLocation(curriculum.annualPlan, entry.targetAnnualLocation.lessonId));
+        assert.ok(entry.annualCollection && entry.annualCollection.length >= 2);
+        for (const notion of entry.annualCollection) {
+          assert.deepEqual({ unitId: notion.unit.id, lessonId: notion.lesson.id },
+            resolveAnnualLessonLocation(curriculum.annualPlan, notion.lessonId));
+        }
       } else {
         assert.ok(entry.activityIds.length);
         assert.ok(entry.targetActivityId && resolveActivityLaunchTarget(curriculum, entry.targetActivityId).ok);
@@ -77,7 +79,9 @@ for (const level of [2, ...levels]) {
     assert.ok(plan);
     const lessons = annualLessons(plan);
     assert.ok(lessons.length >= 8);
-    assert.equal(annualAssessments(plan).length, lessons.length + plan.units.length + 2);
+    const transfers = level === 3 ? 5 : level === 6 ? 7 : 0;
+    assert.equal(lessons.filter(lesson => lesson.transfer).length, transfers);
+    assert.equal(annualAssessments(plan).length, lessons.length + plan.units.length + 2 + transfers);
     const { audioCatalog } = resolveCurriculumResources(curriculum, manifest);
     for (const support of plan.supports ?? []) {
       if (!support.audioId) continue;
@@ -92,7 +96,7 @@ for (const level of [2, ...levels]) {
         const audio = audioCatalog.resolve(item.listening.audioId);
         assert.ok(audio?.language === 'ar' && existsSync(`public/${audio.path}`), item.id);
       } else {
-        assert.ok(item.listening.dynamicNeedFr, item.id);
+        assert.ok(item.listening.dynamicNeedFr || item.listening.allowNeutralReading, item.id);
       }
     }
   });

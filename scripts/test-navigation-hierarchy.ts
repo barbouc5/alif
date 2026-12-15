@@ -226,8 +226,10 @@ test('Navigation 1P, 2P et 3P local, parcours conservés et plages numériques d
       for (const id of linkedIds) assert.ok(resolveActivityLaunchTarget(curriculum, id).ok);
       assert.equal(menus.length, 3);
       for (const menu of menus) {
-        assert.ok(menu.targetAnnualLocation);
-        assert.deepEqual(menu.targetAnnualLocation, resolveAnnualLessonLocation(plan, menu.targetAnnualLocation.lessonId));
+        assert.ok(menu.annualCollection && menu.annualCollection.length >= 2);
+        for (const notion of menu.annualCollection) {
+          assert.deepEqual({ unitId: notion.unit.id, lessonId: notion.lesson.id }, resolveAnnualLessonLocation(plan, notion.lessonId));
+        }
       }
     } else {
       assert.deepEqual(visibleIds.sort(), availableIds.sort());
