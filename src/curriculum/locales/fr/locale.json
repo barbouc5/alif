@@ -1947,7 +1947,13 @@
     "legacy.shared.unknownWord": "Aucun mot disponible",
     "legacy.shared.readInstructions": "Lis les consignes.",
     "legacy.shared.playbackPreparation": "Audio en préparation…",
-    "legacy.shared.progressChart": "Progression pédagogique"
+    "legacy.shared.progressChart": "Progression pédagogique",
+    "curricula.3P.themes.3p-syllabes.titleFr": "Lire les syllabes",
+    "curricula.3P.themes.3p-syllabes.descriptionFr": "Écoute, compare et assemble des syllabes.",
+    "curricula.3P.themes.3p-mots.titleFr": "Fabriquer des mots",
+    "curricula.3P.themes.3p-mots.descriptionFr": "Assemble les lettres et lis le mot obtenu.",
+    "curricula.3P.themes.3p-dictee.titleFr": "Écouter et écrire",
+    "curricula.3P.themes.3p-dictee.descriptionFr": "Écoute le mot, écris-le puis vérifie."
   },
   "vocabulary": {
     "lex_asd_ea1dca7a": "Lion",

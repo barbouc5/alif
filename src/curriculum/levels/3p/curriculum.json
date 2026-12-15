@@ -55,11 +55,12 @@
   "competencies": [
     {
       "id": "comp-annual-courtes-longues",
-      "labelFr": "Court ou long ?",
+      "labelFr": "Distinguer les voyelles brèves et longues et fusionner dans un mot",
       "objectiveId": "obj-annual-maison",
       "implemented": true,
       "activityIds": [
-        "syllabes"
+        "syllabes",
+        "lire-syllabe"
       ]
     },
     {
@@ -77,7 +78,8 @@
       "objectiveId": "obj-annual-marche",
       "implemented": true,
       "activityIds": [
-        "copier-mots"
+        "copier-mots",
+        "construire"
       ]
     },
     {
@@ -404,65 +406,85 @@
         "showModel": true,
         "audioEnabled": true
       }
+    },
+    {
+      "id": "lire-syllabe",
+      "labelFr": "Lire une syllabe",
+      "toolId": "pronunciation-studio",
+      "mode": "practice",
+      "resourceSetId": "syllabes",
+      "enabled": true,
+      "disciplineId": "arabe",
+      "exerciseType": "pronounce-syllable",
+      "rewardStars": 0,
+      "questionsPerSession": 3,
+      "defaultDifficultyId": "guide",
+      "difficulties": [
+        {
+          "id": "guide",
+          "labelFr": "Avec modèle"
+        },
+        {
+          "id": "autonomie",
+          "labelFr": "À mon rythme"
+        }
+      ],
+      "params": {
+        "instructionFr": "Lis la syllabe et respecte la durée de la voyelle.",
+        "audioEnabled": false,
+        "evaluationCriterion": "syllable-vowel",
+        "maxRecordingMs": 5000
+      },
+      "labelAr": "أَقْرَأُ مَقْطَعًا"
     }
   ],
   "themes": [
     {
-      "id": "vocabulaire",
-      "titleFr": "Les mots",
-      "descriptionFr": "Mémoriser et assembler les mots du thème.",
+      "id": "3p-syllabes",
+      "titleFr": "Lire les syllabes",
+      "descriptionFr": "Écoute, compare et assemble des syllabes.",
       "icon": "book-open",
       "tone": "indigo",
       "order": 1,
-      "activityIds": [
-        "construire",
-        "memoriser"
-      ],
+      "activityIds": [],
       "enabled": true,
       "showOnHome": true,
       "showInNav": true,
       "target": {
-        "kind": "activity",
-        "activityId": "construire"
+        "kind": "annual-lesson",
+        "lessonId": "courtes-longues"
       }
     },
     {
-      "id": "ecriture",
-      "titleFr": "Écriture",
-      "descriptionFr": "S’entraîner à écrire des mots et des phrases.",
-      "icon": "pen-tool",
+      "id": "3p-mots",
+      "titleFr": "Fabriquer des mots",
+      "descriptionFr": "Assemble les lettres et lis le mot obtenu.",
+      "icon": "puzzle",
       "tone": "indigo",
       "order": 2,
-      "activityIds": [
-        "syllabes",
-        "copier-mots",
-        "dictee",
-        "copier-phrases"
-      ],
+      "activityIds": [],
       "enabled": true,
       "showOnHome": true,
       "showInNav": true,
       "target": {
-        "kind": "activity",
-        "activityId": "syllabes"
+        "kind": "annual-lesson",
+        "lessonId": "liaison"
       }
     },
     {
-      "id": "lecture",
-      "titleFr": "Lecture orale",
-      "descriptionFr": "Lire à voix haute les phrases de l’atelier.",
-      "icon": "mic",
+      "id": "3p-dictee",
+      "titleFr": "Écouter et écrire",
+      "descriptionFr": "Écoute le mot, écris-le puis vérifie.",
+      "icon": "pen-tool",
       "tone": "indigo",
       "order": 3,
-      "activityIds": [
-        "lire"
-      ],
+      "activityIds": [],
       "enabled": true,
       "showOnHome": true,
       "showInNav": true,
       "target": {
-        "kind": "activity",
-        "activityId": "lire"
+        "kind": "annual-lesson",
+        "lessonId": "ecriture"
       }
     }
   ],
@@ -550,16 +572,16 @@
             "lessons": [
               {
                 "id": "courtes-longues",
-                "titleFr": "Court ou long ?",
-                "titleAr": "حَرَكَةٌ أَمْ مَدٌّ؟",
+                "titleFr": "Du son bref au mot",
+                "titleAr": "مِنَ الصَّوْتِ إِلَى الكَلِمَةِ",
                 "domains": [
                   "reading",
                   "listening",
                   "pronunciation"
                 ],
-                "modelAr": "بَ / بَا • بِ / بِي • بُ / بُو",
-                "instructionFr": "Allonge le deuxième son de chaque paire avec un geste long. Observe la lettre du prolongement.",
-                "remediationFr": "Relis la paire بَ / بَا dans les deux sens, puis reproduis le geste sans lire.",
+                "modelAr": "بَ ← بَا",
+                "instructionFr": "Écoute le son bref. Compare avec le son long, puis assemble les parties et lis le mot d’un seul souffle.",
+                "remediationFr": "Prononce بَ puis allonge la même voyelle dans بَا. Assemble à nouveau les parties dans leur ordre.",
                 "referenceIds": [
                   "ma-initial",
                   "jo-2",
@@ -573,36 +595,77 @@
                   "id": "courtes-longues-pratique",
                   "competencyId": "comp-annual-courtes-longues",
                   "kind": "choice",
-                  "promptFr": "Laquelle s’allonge avec ي ?",
+                  "promptFr": "Écoute puis montre le son entendu.",
                   "options": [
-                    "بَا",
-                    "بِي",
-                    "بِ"
+                    "بَ",
+                    "بَا"
                   ],
-                  "feedbackFr": "ي prolonge ici la kasra.",
-                  "correctIndex": 1
+                  "correctIndex": 0,
+                  "feedbackFr": "La fatḥa seule donne le son bref. L’alif prolonge a.",
+                  "supportRef": "son-ba-bref",
+                  "listenToSupport": true
                 },
                 "assessment": {
-                  "id": "courtes-longues-formatif",
-                  "minCorrect": 1,
+                  "id": "courtes-longues-formatif-v2",
                   "tasks": [
                     {
-                      "id": "courtes-longues-item-formatif",
+                      "id": "courtes-longues-ecrit-transfert",
                       "competencyId": "comp-annual-courtes-longues",
-                      "kind": "choice",
-                      "promptFr": "Quelle syllabe porte le son long ou ?",
-                      "options": [
-                        "بُ",
-                        "بِي",
-                        "بُو"
+                      "kind": "short-answer",
+                      "promptFr": "Écoute ce nouveau son. Écris ب avec la voyelle entendue et ajoute ي seulement si elle est longue.",
+                      "answersAr": [
+                        "بِ"
                       ],
-                      "feedbackFr": "و prolonge la damma dans بُو.",
-                      "correctIndex": 2
+                      "diacritics": "required",
+                      "feedbackFr": "Le son entendu est bref. Écris la kasra sous la lettre.",
+                      "supportRef": "son-bi-bref",
+                      "listenToSupport": true,
+                      "evidenceRole": "transfer"
+                    },
+                    {
+                      "id": "fusion-couronne-transfert",
+                      "competencyId": "comp-annual-courtes-longues",
+                      "kind": "observation",
+                      "promptFr": "Lis le nouveau mot, puis montre où la voyelle s’allonge.",
+                      "criteriaFr": [
+                        "Lecture de tāj à la pause.",
+                        "Alif montré comme lettre de prolongement."
+                      ],
+                      "supportRef": "mot-couronne",
+                      "evidenceRole": "transfer"
                     }
-                  ]
+                  ],
+                  "minCorrect": 1
                 },
                 "activityIds": [
+                  "lire-syllabe",
                   "syllabes"
+                ],
+                "practiceFollowUps": [
+                  {
+                    "id": "fusion-porte-pratique",
+                    "competencyId": "comp-annual-courtes-longues",
+                    "kind": "ordering",
+                    "promptFr": "Place le début avant le dernier son, puis lis le mot sans t’arrêter.",
+                    "tokens": [
+                      "بَا",
+                      "بْ"
+                    ],
+                    "feedbackFr": "À la pause, on prononce bāb, sans voyelle après le dernier b.",
+                    "supportRef": "mot-porte",
+                    "hintFr": "بَا donne la première partie."
+                  },
+                  {
+                    "id": "fusion-porte-oral",
+                    "competencyId": "comp-annual-courtes-longues",
+                    "kind": "observation",
+                    "promptFr": "Lis le mot d’une seule fois.",
+                    "criteriaFr": [
+                      "La voyelle est longue.",
+                      "Les sons sont enchaînés sans voyelle ajoutée."
+                    ],
+                    "supportRef": "mot-porte"
+                  }
                 ]
               }
             ]
@@ -714,16 +777,16 @@
             "lessons": [
               {
                 "id": "liaison",
-                "titleFr": "Voir où la liaison s’arrête",
-                "titleAr": "اتِّصَالُ الْحُرُوفِ",
+                "titleFr": "Assembler et lire des mots",
+                "titleAr": "أُرَكِّبُ الكَلِمَاتِ وَأَقْرَؤُهَا",
                 "domains": [
                   "reading",
                   "spelling",
                   "writing"
                 ],
-                "modelAr": "تَمْر • جَزَر • خُبْز",
-                "instructionFr": "Sur le mot جَزَر, repère ج et ز liés, puis la coupure entre ز et ر. Retiens aussi ا د ذ ر و.",
-                "remediationFr": "Recopie جَزَر en deux mouvements, puis compare ton espace au modèle.",
+                "modelAr": "جَـ + زَ + ر ← جَزَر",
+                "instructionFr": "Assemble les lettres. Observe les lettres qui se lient et celles après lesquelles la liaison s’arrête.",
+                "remediationFr": "Dans جَزَر, ج se lie à ز. Après ز, la liaison s’arrête. Essaie ensuite avec une autre lettre de coupure.",
                 "referenceIds": [
                   "ma-initial",
                   "jo-2",
@@ -734,35 +797,79 @@
                 "practice": {
                   "id": "liaison-pratique",
                   "competencyId": "comp-annual-liaison",
-                  "kind": "choice",
-                  "promptFr": "Quel mot montre une coupure après ز ?",
-                  "options": [
-                    "جَزَر",
-                    "خُبْز",
-                    "تَمْر"
+                  "kind": "ordering",
+                  "promptFr": "Assemble les trois parties de « carottes ». Lis ensuite ce que tu obtiens.",
+                  "tokens": [
+                    "جَ",
+                    "زَ",
+                    "ر"
                   ],
-                  "feedbackFr": "Le ز de جَزَر peut recevoir une liaison, puis la coupe.",
-                  "correctIndex": 0
+                  "feedbackFr": "On écrit جَزَر. ز ne se lie pas à la lettre suivante."
                 },
                 "assessment": {
-                  "id": "liaison-formatif",
-                  "minCorrect": 1,
+                  "id": "liaison-formatif-v2",
                   "tasks": [
                     {
-                      "id": "liaison-item-formatif",
+                      "id": "crayon-construction-transfert",
+                      "competencyId": "comp-annual-liaison",
+                      "kind": "ordering",
+                      "promptFr": "Assemble les lettres entendues, puis lis ce nouveau mot.",
+                      "tokens": [
+                        "قَ",
+                        "لَ",
+                        "م"
+                      ],
+                      "feedbackFr": "Le nouveau mot est قَلَم. Les trois lettres peuvent se lier ici.",
+                      "supportRef": "mot-crayon",
+                      "listenToSupport": true,
+                      "evidenceRole": "transfer"
+                    },
+                    {
+                      "id": "crayon-lecture-transfert",
                       "competencyId": "comp-annual-liaison",
                       "kind": "observation",
-                      "promptFr": "Copie جَزَر puis خُبْز.",
+                      "promptFr": "Lis le mot que tu as construit et montre une liaison.",
                       "criteriaFr": [
-                        "Garde la coupure entre ز et ر",
-                        "Relie les lettres de خُبْز"
-                      ],
-                      "textAr": "جَزَر • خُبْز"
+                        "Le mot est lu de façon intelligible.",
+                        "Une liaison correcte est indiquée."
+                      ]
                     }
-                  ]
+                  ],
+                  "minCorrect": 1
                 },
                 "activityIds": [
-                  "copier-mots"
+                  "construire",
+                  "copier-mots",
+                  "memoriser"
+                ],
+                "practiceFollowUps": [
+                  {
+                    "id": "maison-construction",
+                    "competencyId": "comp-annual-liaison",
+                    "kind": "ordering",
+                    "promptFr": "Recompose le mot de la maison, puis lis-le.",
+                    "tokens": [
+                      "بَ",
+                      "يْ",
+                      "ت"
+                    ],
+                    "feedbackFr": "ب et ي se lient à la lettre suivante.",
+                    "supportRef": "mot-maison"
+                  },
+                  {
+                    "id": "porte-lettre-liaison",
+                    "competencyId": "comp-annual-liaison",
+                    "kind": "short-answer",
+                    "promptFr": "Écris la lettre après laquelle la liaison s’arrête dans ce mot.",
+                    "answersAr": [
+                      "ا",
+                      "الألف",
+                      "ألف"
+                    ],
+                    "diacritics": "ignore",
+                    "feedbackFr": "Dans بَاب, l’alif ne se lie pas au dernier ب.",
+                    "supportRef": "mot-porte"
+                  }
                 ]
               }
             ]
@@ -1098,17 +1205,17 @@
             "lessons": [
               {
                 "id": "ecriture",
-                "titleFr": "Écouter et écrire un mot",
-                "titleAr": "أَسْمَعُ وَأَكْتُبُ",
+                "titleFr": "Écrire un mot entendu",
+                "titleAr": "أَكْتُبُ مَا أَسْمَعُ",
                 "domains": [
                   "writing",
                   "spelling",
                   "listening",
                   "assessment"
                 ],
-                "modelAr": "بَيْت • بَاب • كِتَاب",
-                "instructionFr": "Écoute un mot de l’atelier, dis-le doucement, écris-le puis compare de droite à gauche.",
-                "remediationFr": "Trace le premier signe et laisse une place pour chaque lettre entendue. Vérifie les lettres avant les voyelles.",
+                "modelAr": "بَ + يْ + ت",
+                "instructionFr": "Compare la copie avec modèle et la dictée. En dictée, écoute et écris avant de voir le mot.",
+                "remediationFr": "Réécoute le début du mot. Vérifie chaque lettre de droite à gauche, puis écris le mot dans un nouvel essai.",
                 "referenceIds": [
                   "ma-initial",
                   "jo-2",
@@ -1121,39 +1228,56 @@
                 "practice": {
                   "id": "ecriture-pratique",
                   "competencyId": "comp-annual-ecriture",
-                  "kind": "observation",
-                  "promptFr": "Écris le mot entendu sur une feuille.",
-                  "criteriaFr": [
-                    "Écrit ب ا ب dans le bon ordre",
-                    "Garde la coupure après ا"
+                  "kind": "short-answer",
+                  "promptFr": "Écoute le mot et écris-le en arabe.",
+                  "answersAr": [
+                    "باب"
                   ],
-                  "listening": {
-                    "scriptAr": "بَاب",
-                    "audioId": "ar_word_sl_sw_ba_4"
-                  }
+                  "diacritics": "ignore",
+                  "feedbackFr": "Vérifie le ب au début et à la fin, et l’alif qui allonge la voyelle.",
+                  "supportRef": "mot-porte",
+                  "listenToSupport": true
                 },
                 "assessment": {
-                  "id": "ecriture-formatif",
-                  "minCorrect": 1,
+                  "id": "ecriture-formatif-v2",
                   "tasks": [
                     {
-                      "id": "ecriture-item-formatif",
+                      "id": "mer-dictee-transfert",
                       "competencyId": "comp-annual-ecriture",
-                      "kind": "observation",
-                      "promptFr": "Écris le mot entendu, sans modèle.",
-                      "criteriaFr": [
-                        "Écrit ب ي ت dans le bon ordre",
-                        "Les points distinguent clairement ب, ي et ت"
+                      "kind": "short-answer",
+                      "promptFr": "Écoute ce nouveau mot et écris ses trois lettres.",
+                      "answersAr": [
+                        "بحر"
                       ],
-                      "listening": {
-                        "scriptAr": "بَيْت",
-                        "audioId": "ar_word_02_maison"
-                      }
+                      "diacritics": "ignore",
+                      "feedbackFr": "On écrit ب puis ح puis ر. Les voyelles courtes ne sont pas exigées ici.",
+                      "supportRef": "mot-mer",
+                      "listenToSupport": true,
+                      "evidenceRole": "transfer"
                     }
-                  ]
+                  ],
+                  "minCorrect": 1
                 },
                 "activityIds": [
-                  "dictee"
+                  "dictee",
+                  "copier-mots",
+                  "syllabes"
+                ],
+                "practiceFollowUps": [
+                  {
+                    "id": "chaton-dictee-guidee",
+                    "competencyId": "comp-annual-ecriture",
+                    "kind": "short-answer",
+                    "promptFr": "Écoute puis écris le mot avec la kasra et la chadda.",
+                    "answersAr": [
+                      "قِطّ"
+                    ],
+                    "diacritics": "required",
+                    "feedbackFr": "La kasra est sous ق. La chadda marque le redoublement de ط.",
+                    "supportRef": "mot-chaton",
+                    "listenToSupport": true,
+                    "hintFr": "On attend deux lettres et le signe qui marque la consonne doublée."
+                  }
                 ]
               }
             ]
@@ -1275,6 +1399,48 @@
           }
         }
       ]
-    }
+    },
+    "supports": [
+      {
+        "id": "son-ba-bref",
+        "textAr": "بَ",
+        "audioId": "ar_vowel_02_ba_fatha"
+      },
+      {
+        "id": "son-bi-bref",
+        "textAr": "بِ",
+        "audioId": "ar_vowel_02_ba_kasra"
+      },
+      {
+        "id": "mot-porte",
+        "textAr": "بَاب",
+        "audioId": "ar_word_sl_sw_ba_4"
+      },
+      {
+        "id": "mot-couronne",
+        "textAr": "تَاج",
+        "audioId": "ar_word_tr_stk_crown"
+      },
+      {
+        "id": "mot-maison",
+        "textAr": "بَيْت",
+        "audioId": "ar_word_02_maison"
+      },
+      {
+        "id": "mot-chaton",
+        "textAr": "قِطّ",
+        "audioId": "ar_word_sl_sw_qaf_4"
+      },
+      {
+        "id": "mot-mer",
+        "textAr": "بَحْر",
+        "audioId": "ar_word_sl_sw_ba_5"
+      },
+      {
+        "id": "mot-crayon",
+        "textAr": "قَلَم",
+        "audioId": "ar_word_sl_sw_qaf_3"
+      }
+    ]
   }
 }

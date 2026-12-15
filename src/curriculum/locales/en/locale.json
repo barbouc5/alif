@@ -2027,7 +2027,13 @@
     "legacy.shared.unknownWord": "No word available",
     "legacy.shared.readInstructions": "Read the instructions.",
     "legacy.shared.playbackPreparation": "Getting the audio ready…",
-    "legacy.shared.progressChart": "Learning progress"
+    "legacy.shared.progressChart": "Learning progress",
+    "curricula.3P.themes.3p-syllabes.titleFr": "Read syllables",
+    "curricula.3P.themes.3p-syllabes.descriptionFr": "Listen, compare and put syllables together.",
+    "curricula.3P.themes.3p-mots.titleFr": "Build words",
+    "curricula.3P.themes.3p-mots.descriptionFr": "Put the letters together and read the word.",
+    "curricula.3P.themes.3p-dictee.titleFr": "Listen and write",
+    "curricula.3P.themes.3p-dictee.descriptionFr": "Listen to the word, write it and check."
   },
   "vocabulary": {
     "lex_asd_ea1dca7a": "Lion",
