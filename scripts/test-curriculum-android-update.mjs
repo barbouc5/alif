@@ -2,14 +2,15 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { setTimeout as wait } from 'node:timers/promises';
 
-const [serial, previousApk, finalApk] = process.argv.slice(2);
-if (!/^emulator-[0-9]+$/.test(serial ?? '') || !previousApk || !finalApk) {
-  throw new Error('Usage: node scripts/test-curriculum-fix01-android-update.mjs emulator-PORT PREVIOUS_APK FINAL_APK');
+const [serial, previousApk, finalApk, mode] = process.argv.slice(2);
+const collections = mode === '--collections';
+if (!/^emulator-[0-9]+$/.test(serial ?? '') || !previousApk || !finalApk || (mode !== undefined && !collections)) {
+  throw new Error('Usage: node scripts/test-curriculum-android-update.mjs emulator-PORT PREVIOUS_APK FINAL_APK [--collections]');
 }
 const pkg = 'com.alif.compagnie';
 const adb = (...args) => execFileSync('adb', ['-s', serial, ...args], { encoding: 'utf8', windowsHide: true }).trim();
 assert.equal(adb('shell', 'getprop', 'ro.kernel.qemu'), '1');
-assert.equal(adb('emu', 'avd', 'name').split(/\r?\n/)[0].trim(), 'alif_fix01_update', 'Dedicated test AVD only');
+assert.equal(adb('emu', 'avd', 'name').split(/\r?\n/)[0].trim(), collections ? 'alif_fix02_update' : 'alif_fix01_update', 'Dedicated test AVD only');
 
 async function until(fn, label) {
   const end = Date.now() + 15000;
@@ -78,6 +79,7 @@ const menu = (key) => query(`main nav [data-category-id="${key}"]`);
 async function enterText(web, value, tag) {
   const target = query(page+' '+tag);
   await until(() => web.evalJs(`Boolean(${target})`), tag);
+  if (await web.evalJs(`${target}.readOnly`)) await click(web, button('Clavier système'));
   await web.evalJs(`(()=>{const el=${target}; const proto=Object.getPrototypeOf(el);
     Object.getOwnPropertyDescriptor(proto,'value').set.call(el,${j(value)});
     el.dispatchEvent(new Event('input',{bubbles:true}));})()`);
@@ -108,7 +110,13 @@ try {
   await enterText(web, 'قرب الباب', 'input[type=text]');
   await click(web, button('Vérifier ma réponse'));
   await until(() => web.evalJs(`(${reading}?.['documentaire-pratique']?.correct ?? 0) > ${previousCorrect}`), 'Preuve de lecture enregistrée dans l’ancien APK');
-  await click(web, query(page+' button[aria-label="Fermer"]'));
+  if (collections) {
+    const back = query(page+' button[aria-label="Retour"]');
+    await click(web, back);
+    await click(web, back);
+  } else {
+    await click(web, query(page+' button[aria-label="Fermer"]'));
+  }
   await click(web, menu('6p-reviser'));
   await click(web, button('S’entraîner'));
   for (const text of ['أَذْكُرُ المَكَانَ.','أَشْرَحُ السَّبَبَ.','أَذْكُرُ مَا تَغَيَّرَ.','Vérifier l’ordre','Continuer']) await click(web, button(text));
@@ -142,6 +150,7 @@ try {
   await click(web, menu('6p-reviser'));
   assert.equal(await web.evalJs(`Boolean(${query('main '+page)})`), true);
   assert.equal(await web.evalJs(`${query(page)}.closest('[role=dialog]') === null`), true);
+  if (collections) assert.equal(await web.evalJs(`document.querySelectorAll(${j(page+' [data-lesson-id]')}).length`), 3);
   await click(web, button('Reprendre'));
   assert.equal(await web.evalJs(`${query(page+' textarea')}.value`), revision);
   assert.equal(await web.evalJs(`${query(page+' textarea')}.inputMode`), 'none');

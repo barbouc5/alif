@@ -63,7 +63,16 @@ const click = selector => clickFound(node(selector),selector);
 const byText = (selector,text) => clickFound(`[...document.querySelectorAll(${j(selector)})].find(x => x.textContent.trim() === ${j(text)})`, text);
 const from = (placement,id) => `${placement==='home'?'main nav':'#root > div nav'}[aria-label="Navigation pédagogique"] [data-category-id="${id}"]`;
 const dock = id => `[data-category-id="${id}"][title]`;
-const menu = (placement,id) => click(placement==='home'?from(placement,id):dock(id));
+const openMenu = (placement,id) => click(placement==='home'?from(placement,id):dock(id));
+const launchLesson = (id) => click(modal+' button[data-lesson-id='+j(id)+']');
+const defaultLesson = {
+  '3p-syllabes':'courtes-longues','3p-mots':'liaison','3p-dictee':'ecriture',
+  '6p-lire':'documentaire','6p-transformer':'temps','6p-reviser':'paragraphe',
+};
+async function menu(placement,id,lesson=defaultLesson[id]) {
+  await openMenu(placement,id);
+  if (lesson) await launchLesson(lesson);
+}
 const back = () => click(modal+' button[aria-label="Retour"]');
 async function close() {
   for (let level = 0; level < 4 && await js(`Boolean(${node(modal)})`); level++) await back();
@@ -194,6 +203,9 @@ try {
       assert.equal(await js(`Boolean(document.querySelector('main ${modal}'))`),true);
       assert.equal(await js(`${node(modal)}.closest('[role=dialog]') === null`),true);
       assert.equal(await js(`${node(dock(id))}.getAttribute('aria-current')`),'page');
+      assert.ok(await js(`${node(modal+' [aria-label="Parcours du menu"]')}?.textContent.includes('Mon programme')`));
+      await back();
+      await until(()=>js(`document.querySelectorAll(${j(modal+' [data-lesson-id]')}).length>=2`), 'liste de notions');
       await back(); await expectClosed();
       await until(()=>js(`document.activeElement===${node(from('home',id))}`),'focus carte d’origine');
       await byText('main button','Les ateliers');
@@ -203,7 +215,7 @@ try {
       await menu('dock','home');
     }
   }
-  entry('02','six entrées directes dans main, aucune boîte de dialogue, dock actif et retour du focus');
+  entry('02','six collections depuis accueil et dock, notions dans main, chemin visible et retour du focus');
 
   await level('3P');
   await menu('home','3p-syllabes');
@@ -398,6 +410,69 @@ try {
     await send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
     entry('09','rechargement PWA sans réseau et exercice RTL corrigé hors réseau');
   }
+
+  await level('3P');
+  await menu('home','3p-syllabes','soukoune');
+  await start();
+  await byText(modal+' button','بَتْ');
+  await confirm();
+  await back();
+  await start('Nouvel exemple');
+  await written('يَكْ');
+  await confirm();
+  await back(); await back();
+  const sameLesson = modal+' [data-lesson-id="soukoune"]';
+  await until(()=>js(`${node(sameLesson)}?.textContent.includes('Compétence maîtrisée')`),'maîtrise visible dans Lire les syllabes');
+  await openMenu('dock','3p-mots');
+  await until(()=>js(`${node(sameLesson)}?.textContent.includes('Nouvel exemple réussi')`),'preuve visible dans Fabriquer des mots');
+  assert.equal((await taskEvidence('3P','soukoune-nouvel-exemple')).attempts,1);
+  await close();
+  await byText('main button','Mon programme 3P');
+  await byText(modal+' button','De la syllabe à la maison');
+  await byText(modal+' button','Fermer une syllabe');
+  assert.ok(await js(`${node(modal)}.innerText.includes('Aussi dans Lire les syllabes · Fabriquer des mots')`));
+  assert.equal((await taskEvidence('3P','soukoune-nouvel-exemple')).attempts,1);
+  await close();
+  entry('11','nouvel exemple 3P, maîtrise, même résultat et même repère depuis les deux menus et Mon programme');
+
+  await level('6P');
+  await openMenu('home','6p-lire');
+  await byText(modal+' [aria-label="Thématiques"] button','Le jardin de l’école');
+  assert.equal(await js(`document.querySelectorAll(${j(modal+' [data-lesson-id]')}).length`),1);
+  await launchLesson('documentaire');
+  await byText(modal+' button','Lire les phrases à voix haute');
+  await expectClosed();
+  await backFromWorkshop();
+  await expectTitle('Trouver un indice dans le passage');
+  await back();
+  assert.equal(await js(`${node(modal+' [aria-label="Thématiques"] [aria-pressed="true"]')}?.textContent`),'Le jardin de l’école');
+  assert.equal(await js(`document.querySelectorAll(${j(modal+' [data-lesson-id]')}).length`),1);
+  await byText(modal+' [aria-label="Thématiques"] button','Tous');
+  assert.equal(await js(`document.querySelectorAll(${j(modal+' [data-lesson-id]')}).length`),4);
+  await close();
+  await byText('main button','Mon programme 6P');
+  await byText(modal+' button','Organiser un jeu collectif');
+  await byText(modal+' button','Identifier la règle entendue');
+  await start();
+  await byText(modal+' summary','Pour l’adulte qui lit');
+  await byText(modal+' button','Consigne lue sans indice');
+  await byText(modal+' button','خَلْفَ الْخَطِّ');
+  await confirm(); await back();
+  await start('Nouvel exemple');
+  await byText(modal+' summary','Pour l’adulte qui lit');
+  await byText(modal+' button','Consigne lue avec aide');
+  await byText(modal+' button','عِنْدَمَا يَرْفَعُ زَمِيلُهُ يَدَهُ');
+  await confirm(); await back();
+  await until(async()=> (await taskEvidence('6P','regle-nouvel-exemple'))?.correctWithHelp===1,'transfert aidé');
+  await start('Nouvel exemple');
+  await byText(modal+' summary','Pour l’adulte qui lit');
+  await byText(modal+' button','Consigne lue sans indice');
+  await byText(modal+' button','عِنْدَمَا يَرْفَعُ زَمِيلُهُ يَدَهُ');
+  await confirm();
+  await until(async()=> (await taskEvidence('6P','regle-nouvel-exemple'))?.attempts===2,'transfert autonome et tentative séparée');
+  assert.equal((await taskEvidence('6P','regle-nouvel-exemple')).correctWithHelp,1);
+  await close();
+  entry('12','filtre et contexte conservés au retour de l’atelier, lecture neutre et aide distinguées en 6P');
 
   await level('1P');
   assert.ok(await js("document.body.innerText.includes('Jouer maintenant')"));
