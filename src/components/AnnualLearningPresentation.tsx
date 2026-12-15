@@ -16,7 +16,7 @@ export function AnnualLearningPresentation({ step, support, soundEnabled, frame 
   useEffect(() => stopSpeech, []);
   return <section className="space-y-2" data-learning-presentation={step.kind}>
     {step.bodyFr && <p className="text-base leading-relaxed">{step.bodyFr}</p>}
-    {support && <SupportPanel support={support} focus={step.focusAr} onPlay={soundEnabled ? (id) => {
+    {support && <SupportPanel support={support} focus={step.focusAr} hideTitle={support.titleFr === step.titleFr} onPlay={soundEnabled ? (id) => {
       setUnavailable(false);
       void playCatalogAudio(id, { onError: () => setUnavailable(true) });
     } : undefined} />}

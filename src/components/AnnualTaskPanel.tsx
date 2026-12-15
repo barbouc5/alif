@@ -44,26 +44,33 @@ function SupportImage({ illustration }: { illustration: NonNullable<AnnualSuppor
   </div>;
 }
 
-export function SupportPanel({ support, focus, onPlay }: {
+export function SupportPanel({ support, focus, onPlay, hideTitle = false }: {
   support: AnnualSupport;
   focus?: string;
   onPlay?: (audioId: string) => void;
+  hideTitle?: boolean;
 }) {
   function audioButton(id: string, label: string) {
     return <button type="button" aria-label={label} title={label} data-catalog-audio={id}
       className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-sky-200 bg-sky-50 text-sky-900 hover:bg-sky-100"
       onClick={() => onPlay?.(id)}><AudioLines className="h-5 w-5" aria-hidden="true" /></button>;
   }
+  const visibleTitle = hideTitle ? undefined : support.titleFr;
+  const threeCards = support.cards?.length === 3;
   return <section aria-label={support.titleFr ?? 'Support pédagogique'} className="space-y-2 rounded-xl bg-white px-2 py-2 sm:px-3">
-    {(support.titleFr || (support.audioId && onPlay)) && <div className="flex items-center justify-between gap-2">
-      {support.titleFr && <h3 className="font-bold text-slate-950">{support.titleFr}</h3>}
+    {(visibleTitle || (support.audioId && onPlay)) && <div className="flex items-center justify-between gap-2">
+      {visibleTitle && <h3 className="font-bold text-slate-950">{visibleTitle}</h3>}
       {support.audioId && onPlay && audioButton(support.audioId, 'Écouter le modèle')}
     </div>}
     {support.textAr && <ArabicText text={support.textAr} focus={focus} />}
     {support.wordsAr && <ArabicText text={support.wordsAr.join('  ·  ')} />}
     {support.illustration && <SupportImage illustration={support.illustration} />}
-    {support.cards && <ul aria-label="Exemples à comparer" className="grid grid-cols-2 gap-2">
-      {support.cards.map((card, index) => <li key={index} className="flex min-w-0 flex-col gap-1 rounded-xl bg-sky-50 px-2 py-2">
+    {support.cards && <ul aria-label="Exemples à comparer" className={`grid grid-cols-2 gap-2 ${threeCards ? 'sm:grid-cols-3' : ''}`}>
+      {support.cards.map((card, index) => <li key={index}
+        className={`flex min-w-0 gap-1 rounded-xl bg-sky-50 px-2 py-2 ${
+          threeCards && index === 2
+            ? 'col-span-2 flex-wrap items-center justify-between sm:col-span-1 sm:flex-col sm:items-stretch sm:justify-start'
+            : 'flex-col'}`}>
         <div className="flex items-center justify-between gap-1 text-sm">
           <p className="break-words font-semibold">{card.labelFr}</p>
           {card.audioId && onPlay && audioButton(card.audioId, `Écouter · ${card.audioLabelFr ?? card.labelFr}`)}
