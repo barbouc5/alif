@@ -479,7 +479,8 @@
           }
         ],
         "showContextFilter": true
-      }
+      },
+      "shortLabelFr": "Je vérifie"
     },
     {
       "id": "6p-transformer",
@@ -551,7 +552,8 @@
             ]
           }
         ]
-      }
+      },
+      "shortLabelFr": "Je transforme"
     },
     {
       "id": "6p-reviser",
@@ -614,7 +616,8 @@
             ]
           }
         ]
-      }
+      },
+      "shortLabelFr": "Je rédige"
     }
   ],
   "homePresentation": {
@@ -1222,7 +1225,7 @@
                     "id": "coin-indice-raison",
                     "kind": "observation",
                     "competencyId": "comp-annual-documentaire",
-                    "promptFr": "Dis ou écris sur l’ardoise pourquoi la caisse a été déplacée. Montre la phrase qui te le fait dire.",
+                    "promptFr": "Écris pourquoi la caisse a été déplacée. Montre ensuite la phrase qui te le fait dire.",
                     "criteriaFr": [
                       "La réponse mentionne la gêne.",
                       "La phrase pointée ou paraphrasée indique la difficulté d’entrer."

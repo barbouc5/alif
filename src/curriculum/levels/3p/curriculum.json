@@ -525,7 +525,8 @@
             ]
           }
         ]
-      }
+      },
+      "shortLabelFr": "Je lis"
     },
     {
       "id": "3p-mots",
@@ -578,7 +579,8 @@
             ]
           }
         ]
-      }
+      },
+      "shortLabelFr": "J’écoute"
     },
     {
       "id": "3p-dictee",
@@ -650,7 +652,8 @@
             ]
           }
         ]
-      }
+      },
+      "shortLabelFr": "J’écris"
     }
   ],
   "homePresentation": {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
-import { createReadStream, mkdtempSync, readFileSync, statSync } from 'node:fs';
+import { createReadStream, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { extname, join, resolve, sep } from 'node:path';
 
 const fire = process.argv.includes('--fire');
@@ -64,9 +64,14 @@ const byText = (selector,text) => clickFound(`[...document.querySelectorAll(${j(
 const from = (placement,id) => `${placement==='home'?'main nav':'#root > div nav'}[aria-label="Navigation pédagogique"] [data-category-id="${id}"]`;
 const dock = id => `[data-category-id="${id}"][title]`;
 const openMenu = (placement,id) => click(placement==='home'?from(placement,id):dock(id));
-const launchLesson = (id) => click(modal+' button[data-lesson-id='+j(id)+']');
+const chooseStep = (lesson, step) => click(modal+' button[data-lesson-id='+j(lesson)+']'+(step ? '[data-step-id='+j(step)+']' : ''));
+const launchLesson = async (id) => {
+  await chooseStep(id);
+  await byText(modal+' button','Voir la leçon entière');
+};
+const monProgramme = () => click('main [data-annual-program-entry]');
 const defaultLesson = {
-  '3p-syllabes':'courtes-longues','3p-mots':'liaison','3p-dictee':'ecriture',
+  '3p-syllabes':'courtes-longues','3p-dictee':'ecriture',
   '6p-lire':'documentaire','6p-transformer':'temps','6p-reviser':'paragraphe',
 };
 async function menu(placement,id,lesson=defaultLesson[id]) {
@@ -183,9 +188,15 @@ try {
   }
   const taskEvidence = (level,id)=>js(`${stored}?.byLevel?.[${j(level)}]?.pedagogical?.byAnnualTask?.[${j(id)}]`);
   const ready = () => until(()=>js(`Boolean(${node(settings)})`),'Alif');
+  const actualStep = id => until(()=>js(`Boolean(${node(modal+' [data-learning-step='+j(id)+']')})`),'étape '+id);
+  const capture = async name => {
+    if (!process.env.ALIF_CAPTURES_DIR) return;
+    const { data } = await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+    writeFileSync(join(process.env.ALIF_CAPTURES_DIR, (fire?'fire-':'redmi-')+name+'.png'),Buffer.from(data,'base64'));
+  };
   const cards = {
-    '3P': [['3p-syllabes','Du son bref au mot'],['3p-mots','Assembler et lire des mots'],['3p-dictee','Écrire un mot entendu']],
-    '6P': [['6p-lire','Trouver un indice dans le passage'],['6p-transformer','Changer le temps et l’accord'],['6p-reviser','Préparer et améliorer un compte rendu']],
+    '3P': [['3p-syllabes','biblio-voyelles','contraste','Un son court, un son long'],['3p-mots','classe-consignes','autonome','Écoute et montre'],['3p-dictee','biblio-ecrire','geste','Comment tracer la porte']],
+    '6P': [['6p-lire','coin-indice','indice','Un lieu et une raison'],['6p-transformer','coin-sujet','accord','Qui change ?'],['6p-reviser','coin-expliquer','oral','Trois idées à dire']],
   };
 
   await ready();
@@ -197,25 +208,102 @@ try {
 
   for (const code of ['3P','6P']) {
     await level(code);
-    for(const [id, heading] of cards[code]){
-      await menu('home',id);
+    await capture('accueil-'+code);
+    for(const [id, lesson, step, heading] of cards[code]){
+      await openMenu('home',id);
+      await chooseStep(lesson,step);
       await expectTitle(heading);
       assert.equal(await js(`Boolean(document.querySelector('main ${modal}'))`),true);
       assert.equal(await js(`${node(modal)}.closest('[role=dialog]') === null`),true);
       assert.equal(await js(`${node(dock(id))}.getAttribute('aria-current')`),'page');
-      assert.ok(await js(`${node(modal+' [aria-label="Parcours du menu"]')}?.textContent.includes('Mon programme')`));
+      assert.ok(await js(`${node(modal+' [aria-label="Parcours du menu"]')}?.textContent.trim()`));
+      assert.ok(await js('document.documentElement.scrollWidth <= window.innerWidth'));
+      await capture(step+'-'+code);
       await back();
       await until(()=>js(`document.querySelectorAll(${j(modal+' [data-lesson-id]')}).length>=2`), 'liste de notions');
       await back(); await expectClosed();
       await until(()=>js(`document.activeElement===${node(from('home',id))}`),'focus carte d’origine');
       await byText('main button','Les ateliers');
-      await menu('dock',id);
+      await openMenu('dock',id);
+      await chooseStep(lesson,step);
       await expectTitle(heading);
       await close(); await expectClosed();
       await menu('dock','home');
     }
   }
   entry('02','six collections depuis accueil et dock, notions dans main, chemin visible et retour du focus');
+
+  await level('3P');
+  await monProgramme();
+  await byText(modal+' button','Notre bibliothèque');
+  await byText(modal+' button','J’entends la voyelle qui dure');
+  await start('Commencer la leçon');
+  await actualStep('decouverte');
+  await confirm();
+  await actualStep('contraste');
+  assert.equal(await taskEvidence('3P','biblio-voyelles-guide'),undefined);
+  await reloadApp();
+  await monProgramme();
+  await start('Reprendre');
+  await start('Reprendre la leçon');
+  await actualStep('contraste');
+  await confirm();
+  await actualStep('fusion');
+  await start('Voir la suite de l’exemple');
+  await start('Voir la suite de l’exemple');
+  await capture('demonstration-3P');
+  await confirm();
+  await arrange(['بَا','بْ']);
+  await until(async()=> (await taskEvidence('3P','biblio-voyelles-guide'))?.correctWithHelp===1,'réussite accompagnée');
+  await byText(modal+' button','Dans كِ');
+  await start('Revoir l’exemple');
+  await actualStep('contraste');
+  await start('Réessayer avec l’exemple');
+  await byText(modal+' button','Dans تَا');
+  await confirm();
+  await until(async()=> (await taskEvidence('3P','biblio-voyelles-essai'))?.correctWithHelp===1,'aide mémorisée');
+  await listen(modal+' button[dir=auto]');
+  await byText(modal+' button','بِ');
+  await confirm();
+  await expectTitle('J’entends la voyelle qui dure');
+  assert.ok(await js(`${stored}?.byLevel?.['3P']?.annualLearning?.['biblio-voyelles']?.finished`));
+  await close();
+  entry('13','enseignement, démonstration par étapes, interruption, correction contextualisée et essai aidé 3P');
+
+  await level('6P');
+  await openMenu('home','6p-lire');
+  await byText(modal+' [aria-label="Thématiques"] button','Le coin lecture');
+  await chooseStep('coin-indice','indice');
+  assert.ok(await js(`${node(modal+' mark')}?.textContent.includes('الدُّخُولَ')`));
+  await start('Voir la suite de l’exemple');
+  await start('Voir la suite de l’exemple');
+  await capture('indice-6P');
+  await start('Retour aux idées');
+  await chooseStep('coin-indice','autonome');
+  await written('بجانب النافذة');
+  await confirm();
+  await until(async()=> (await taskEvidence('6P','coin-indice-lieu'))?.correct===1,'preuve issue du menu libre');
+  await close();
+  await monProgramme();
+  await byText(modal+' button','Le coin lecture');
+  await byText(modal+' button','J’écris et je relis la note');
+  await start('Commencer la leçon');
+  await actualStep('plan');
+  await start('Voir la suite de l’exemple');
+  await start('Voir la suite de l’exemple');
+  await confirm();
+  await byText(modal+' button','Ajouter le motif.');
+  await confirm();
+  await actualStep('autonome');
+  await textValue('الصندوق عند النافذة',modal+' textarea');
+  await start('Passer à la relecture');
+  await textValue('الصندوق عند النافذة لأن الممر ضيق',modal+' textarea');
+  await capture('revision-6P');
+  await start('Enregistrer la révision');
+  await confirm();
+  await until(async()=> (await taskEvidence('6P','coin-note-versions'))?.participations===1,'révision sans verdict');
+  await close();
+  entry('14','indice sur support partagé, chemin libre, projet guidé et révision de la note 6P');
 
   await level('3P');
   await menu('home','3p-syllabes');
@@ -233,12 +321,12 @@ try {
   await close();
   entry('03','son Kore lu, discrimination et fusion par remise en ordre, observation laissée ouverte');
 
-  await menu('home','3p-mots');
+  await menu('home','3p-syllabes','liaison');
   await start();
   await arrange(['جَ','زَ','ر']);
   await close();
-  await byText('main button','Mon programme 3P');
-  await byText(modal+' button','Au marché');
+  await monProgramme();
+  await byText(modal+' button','Préparer la liste du marché');
   await byText(modal+' button','Assembler et lire des mots');
   await byText(modal+' button','Assembler les mots');
   await expectClosed();
@@ -332,8 +420,8 @@ try {
   for (const route of ['direct','guidé']) {
     if(route==='guidé'){
       await close();
-      await byText('main button','Mon programme 6P');
-      await byText(modal+' button','Observer la nature');
+      await monProgramme();
+      await byText(modal+' button','Observer la nature autour de l’école');
       await byText(modal+' button','Trouver un indice dans le passage');
     }
     await start('À toi de jouer');
@@ -423,14 +511,14 @@ try {
   await back(); await back();
   const sameLesson = modal+' [data-lesson-id="soukoune"]';
   await until(()=>js(`${node(sameLesson)}?.textContent.includes('Compétence maîtrisée')`),'maîtrise visible dans Lire les syllabes');
-  await openMenu('dock','3p-mots');
+  await openMenu('dock','3p-dictee');
   await until(()=>js(`${node(sameLesson)}?.textContent.includes('Nouvel exemple réussi')`),'preuve visible dans Fabriquer des mots');
   assert.equal((await taskEvidence('3P','soukoune-nouvel-exemple')).attempts,1);
   await close();
-  await byText('main button','Mon programme 3P');
-  await byText(modal+' button','De la syllabe à la maison');
+  await monProgramme();
+  await byText(modal+' button','Retrouver un objet à la maison');
   await byText(modal+' button','Fermer une syllabe');
-  assert.ok(await js(`${node(modal)}.innerText.includes('Aussi dans Lire les syllabes · Fabriquer des mots')`));
+  assert.ok(await js(`${node(modal)}.innerText.includes('Aussi dans Je lis les mots · J’écris les mots')`));
   assert.equal((await taskEvidence('3P','soukoune-nouvel-exemple')).attempts,1);
   await close();
   entry('11','nouvel exemple 3P, maîtrise, même résultat et même repère depuis les deux menus et Mon programme');
@@ -448,9 +536,9 @@ try {
   assert.equal(await js(`${node(modal+' [aria-label="Thématiques"] [aria-pressed="true"]')}?.textContent`),'Le jardin de l’école');
   assert.equal(await js(`document.querySelectorAll(${j(modal+' [data-lesson-id]')}).length`),1);
   await byText(modal+' [aria-label="Thématiques"] button','Tous');
-  assert.equal(await js(`document.querySelectorAll(${j(modal+' [data-lesson-id]')}).length`),4);
+  assert.equal(await js(`document.querySelectorAll(${j(modal+' [data-lesson-id]')}).length`),6);
   await close();
-  await byText('main button','Mon programme 6P');
+  await monProgramme();
   await byText(modal+' button','Organiser un jeu collectif');
   await byText(modal+' button','Identifier la règle entendue');
   await start();

@@ -9,7 +9,7 @@ const annualOnly = process.argv.includes('--annual');
 const chrome = process.env.ALIF_CHROMIUM ?? (process.platform === 'win32'
   ? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
   : 'chromium');
-const cacheDir = resolve('node_modules/.cache/alif-trace-chromium');
+const cacheDir = resolve(process.env.ALIF_BROWSER_WORK_DIR ?? 'node_modules/.cache/alif-trace-chromium');
 mkdirSync(cacheDir, { recursive: true });
 const profile = mkdtempSync(join(cacheDir, 'profile-'));
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.mp3':'audio/mpeg','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
@@ -117,7 +117,9 @@ try {
     await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[points[0]]});
     for(const pt of points.slice(1)) await send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[pt]});
   }
-  const win=()=>js('document.querySelector("[data-supervisor-feedback]")?.innerText.includes("étoiles gagnées") ?? false');
+  // The coach can dismiss its transient message before CDP polls. The trace itself
+  // exposes a durable success indicator, verified separately against persisted rewards.
+  const win=()=>js('Boolean(document.querySelector(\'main [aria-label="Tracé réussi"]\'))');
   const guide = JSON.parse(readFileSync('src/curriculum/resources/ar/alphabet.json')).letters;
   const points = letter => letter.tracePoints.map(({x,y})=>[x,y]);
   const end = () => send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
@@ -222,7 +224,7 @@ try {
     return gap?.previousElementSibling ? (gap.nextElementSibling ? 'médiane' : 'finale') : null;
   })()`);
   await until(gapPosition,'position contextuelle du Bâ');
-  const contextWon=()=>js('document.querySelector("[data-supervisor-feedback]")?.innerText.includes("Bravo !") ?? false');
+  const contextWon=()=>js('Boolean(document.querySelector(\'main [aria-label="Tracé réussi"]\'))');
   const contextPoints=await js(`Array.from(document.querySelectorAll('main svg polyline')).map(x=>x.getAttribute('points')).find(x=>x?.split(' ').length>=3)?.split(' ').map(p=>p.split(',').map(Number))`);
   assert.ok(contextPoints?.length>=3);
   const firstPosition=await gapPosition();
@@ -263,6 +265,13 @@ try {
 
   const annual = '[aria-labelledby="annual-program-title"]';
   const annualButton = (text) => clickText(`${annual} button`,text);
+  const openAnnual = () => js('document.querySelector("main [data-annual-program-entry]").click()');
+  async function closeAnnual() {
+    for(let depth=0; depth<4 && await js(`Boolean(document.querySelector('${annual}'))`); depth++) {
+      await click(`${annual} button`,'Retour');
+    }
+    assert.equal(await js(`Boolean(document.querySelector('${annual}'))`),false);
+  }
   await send('Emulation.setDeviceMetricsOverride',{width:600,height:1024,deviceScaleFactor:1,mobile:true});
   await selectLevel('2P');
   await clickText('main button','Mon programme 2P');
@@ -274,7 +283,7 @@ try {
   await annualButton('frère');
   await annualButton('Continuer');
   await until(() => js(stored()+"?.byLevel['2P']?.pedagogical?.byPath['annual-assessments']?.completedStepIds.includes('famille-formatif')"), 'réussite du contrôle oral 2P enregistrée');
-  await click(`${annual} button`, 'Fermer');
+  await closeAnnual();
   console.log('PASS programme 2P : écoute Kore locale, réponse après lecture et bilan persisté.');
 
   await selectLevel('4P');
@@ -287,17 +296,17 @@ try {
   await annualButton('نَبَتَتْ.');
   await annualButton('Vérifier l’ordre');
   await until(() => js(`document.querySelector('${annual} [role=status]')?.textContent.includes('Bravo')`), 'ordre du récit');
-  await click(`${annual} button`, 'Fermer');
+  await closeAnnual();
   console.log('PASS programme 4P : scénario interactif d’ordre des actions en RTL.');
 
   for (const level of ['3P','5P','6P','7P','8P']) {
     if (level === '8P') await send('Emulation.setDeviceMetricsOverride',{width:800,height:1280,deviceScaleFactor:1,mobile:true});
     await selectLevel(level);
-    await clickText('main button',`Mon programme ${level}`);
+    await openAnnual();
     await annualButton('Découvrir mon point de départ');
     await click(`${annual} button`, 'Retour');
     await annualButton('Bilan du niveau');
-    await click(`${annual} button`, 'Fermer');
+    await closeAnnual();
     console.log(`PASS programme ${level} : sélection, diagnostic et bilan accessibles.`);
   }
 
@@ -310,7 +319,7 @@ try {
   await annualButton('Le texte a été lu');
   await annualButton('سلمى');
   await until(() => js(`document.querySelector('${annual} [role=status]')?.textContent.includes('Bravo')`), 'écoute accompagnée 8P');
-  await click(`${annual} button`, 'Fermer');
+  await closeAnnual();
   console.log('PASS programme 8P : lecture accompagnée en Local lorsque l’audio est absent.');
 
   if (annualOnly && existsSync(join(dist, 'sw.js'))) {
@@ -321,7 +330,7 @@ try {
     await until(homeVisible,'rechargement PWA sans réseau');
     await clickText('main button','Mon programme 8P');
     await annualButton('Bilan du niveau');
-    await click(`${annual} button`, 'Fermer');
+    await closeAnnual();
     console.log('PASS PWA : parcours actif et bilan accessibles après rechargement complètement hors réseau.');
   }
 

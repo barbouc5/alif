@@ -117,6 +117,7 @@ try {
     const back = query(page+' button[aria-label="Retour"]');
     await click(web, back);
     await click(web, back);
+    if (pedagogy) await click(web, back);
   } else {
     await click(web, query(page+' button[aria-label="Fermer"]'));
   }
