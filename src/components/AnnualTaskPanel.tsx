@@ -29,7 +29,7 @@ export function ArabicText({ text }: { text: string }) {
     className={`${activeLanguage.typography.fontClass} whitespace-pre-line break-words text-right text-xl leading-loose text-slate-900 sm:text-2xl`}>{text}</p>;
 }
 
-function SupportPanel({ support }: { support: AnnualSupport }) {
+export function SupportPanel({ support }: { support: AnnualSupport }) {
   return <section aria-label={support.titleFr ?? 'Support pédagogique'} className="space-y-2 rounded-xl bg-white p-3">
     {support.titleFr && <h3 className="font-bold text-slate-950">{support.titleFr}</h3>}
     {support.textAr && <ArabicText text={support.textAr} />}
@@ -120,10 +120,12 @@ function Manuscript({ task, compared, onCompare, onAnswer }: {
   </div>;
 }
 
-export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onContinue }: {
+export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onContinue, assisted = false, onReview }: {
   task: AnnualTask;
   support?: AnnualSupport;
   soundEnabled: boolean;
+  assisted?: boolean;
+  onReview?: () => void;
   onAttempt?: (response: AnnualResponse) => void;
   onContinue: (outcome: AnnualOutcome) => void;
 }) {
@@ -138,6 +140,7 @@ export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onCont
   const [retried, setRetried] = useState(false);
   const [handwriting, setHandwriting] = useState(false);
   const [compared, setCompared] = useState(false);
+  const [observationInk, setObservationInk] = useState(false);
   const registeredTool = ANNUAL_TASK_CATALOG[task.kind].sharedTool;
   const { activeLanguage } = useCurriculum();
   const listening = task.listenToSupport ? { audioId: support?.audioId } : task.listening;
@@ -149,7 +152,7 @@ export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onCont
     stopSpeech();
     outcomeRef.current = outcome;
     setFeedback(outcome);
-    onAttempt?.({ outcome, assisted: helped || reading === 'assisted' || hintUsed || retried, firstTry: !retried });
+    onAttempt?.({ outcome, assisted: assisted || helped || reading === 'assisted' || hintUsed || retried, firstTry: !retried });
   }
 
   function confirmReading(event: React.MouseEvent<HTMLButtonElement>, role: 'neutral' | 'assisted') {
@@ -256,7 +259,15 @@ export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onCont
             </form>}
         </div>
       ) : task.kind === 'revision' ? <Revision task={task} onAnswer={answer} />
-        : <Observation criteria={task.criteriaFr} onAnswer={answer} />)}
+        : task.manuscript ? <div className="space-y-2" data-pedagogical-tool="writing-slate">
+          <div className="flex h-[225px] flex-col sm:h-[315px]">
+            <SlateCanvas square={false} onInkChange={setObservationInk} prompt={<p>Écris sur l’ardoise.</p>} controls={null} />
+          </div>
+          {observationInk && <>
+            <Observation criteria={task.criteriaFr} onAnswer={answer} />
+            <button type="button" className={annualButton} onClick={() => answer('practiced')}>Terminer sans évaluation</button>
+          </>}
+        </div> : <Observation criteria={task.criteriaFr} onAnswer={answer} />)}
       {feedback === null && (listening || task.kind === 'observation' || task.kind === 'revision') && (
         <button type="button" className={annualButton} onClick={() => answer('skipped')}>Passer pour le moment</button>
       )}
@@ -273,6 +284,7 @@ export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onCont
             <ArabicText text={task.answersAr[0]} />
             <button type="button" className={annualButton} onClick={retry}>Réessayer</button>
           </>}
+          {feedback === 'review' && onReview && <button type="button" className={annualButton} onClick={onReview}>Revoir l’exemple</button>}
           <button type="button" className={annualPrimary} onClick={() => {
             if (continued.current) return;
             continued.current = true;

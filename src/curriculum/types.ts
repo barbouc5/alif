@@ -429,6 +429,7 @@ export interface AnnualCollectionTarget {
   readonly kind: 'annual-collection';
   readonly entries: readonly {
     readonly lessonId: string;
+    readonly stepId?: string;
     readonly titleFr?: string;
     readonly objectiveFr?: string;
     readonly contextIds?: readonly string[];

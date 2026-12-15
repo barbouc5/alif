@@ -49,7 +49,7 @@ interface AnnualTaskBase {
 export type AnnualTask = AnnualTaskBase & (
   | { readonly kind: 'choice'; readonly options: readonly string[]; readonly correctIndex: number; readonly feedbackFr: string }
   | { readonly kind: 'ordering'; readonly tokens: readonly string[]; readonly feedbackFr: string; readonly joinTokens?: boolean }
-  | { readonly kind: 'observation'; readonly criteriaFr: readonly string[] }
+  | { readonly kind: 'observation'; readonly criteriaFr: readonly string[]; readonly manuscript?: boolean }
   | { readonly kind: 'short-answer'; readonly answersAr: readonly string[];
       readonly diacritics: AnnualDiacriticRule; readonly feedbackFr: string; readonly allowHandwriting?: boolean }
   | { readonly kind: 'revision'; readonly criteriaFr: readonly string[] }
@@ -61,7 +61,20 @@ export interface AnnualAssessment {
   readonly minCorrect: number;
 }
 
+export type AnnualLearningStep = {
+  readonly id: string;
+  readonly titleFr: string;
+  readonly bodyFr?: string;
+  readonly textAr?: string;
+  readonly supportRef?: string;
+} & (
+  | { readonly kind: 'discover' | 'explain'; readonly focusAr?: string }
+  | { readonly kind: 'demonstrate'; readonly frames: readonly string[]; readonly focusAr?: string }
+  | { readonly kind: 'guided' | 'practice'; readonly taskId: string; readonly reviewStepId?: string }
+);
+
 export interface AnnualLesson {
+  readonly learningSteps?: readonly AnnualLearningStep[];
   readonly id: string;
   readonly titleFr: string;
   readonly titleAr: string;
@@ -103,7 +116,7 @@ export interface AnnualPlan {
   readonly finalAssessment: AnnualAssessment;
 }
 
-export type AnnualLocation = { readonly unitId?: string; readonly lessonId?: string };
+export type AnnualLocation = { readonly unitId?: string; readonly lessonId?: string; readonly stepId?: string };
 
 export function resolveAnnualLessonLocation(
   plan: AnnualPlan | undefined,
@@ -264,6 +277,9 @@ export function validateAnnualPlan(
       if (item.joinTokens !== undefined && (item.kind !== 'ordering' || typeof item.joinTokens !== 'boolean')) {
         error(`${itemPath}.joinTokens`, 'Option booléenne réservée à l’assemblage.');
       }
+      if (item.manuscript !== undefined && (item.kind !== 'observation' || typeof item.manuscript !== 'boolean')) {
+        error(`${itemPath}.manuscript`, 'L’ardoise de production requiert une observation manuscrite.');
+      }
       if (item.kind === 'choice') {
         strings(item.options, `${itemPath}.options`);
         fields(item, itemPath, ['feedbackFr']);
@@ -353,6 +369,42 @@ export function validateAnnualPlan(
         if (lesson.practiceFollowUps !== undefined) {
           list(lesson.practiceFollowUps, `${path}.practiceFollowUps`, (value, path) =>
             task(value, path, competencyIds, lessonCompetencies));
+        }
+        if (lesson.learningSteps !== undefined) {
+          const practiceIds = new Set<string>();
+          for (const item of [lesson.practice, ...(Array.isArray(lesson.practiceFollowUps) ? lesson.practiceFollowUps : [])]) {
+            if (isObject(item) && isId(item.id)) practiceIds.add(item.id);
+          }
+          const seen = new Set<string>();
+          const models = new Set<string>();
+          list(lesson.learningSteps, `${path}.learningSteps`, (value, stepPath) => {
+            if (!isObject(value)) return error(stepPath, 'Étape attendue.');
+            fields(value, stepPath, ['titleFr'], ['bodyFr', 'textAr', 'focusAr']);
+            if (!isId(value.id) || seen.has(value.id)) error(`${stepPath}.id`, 'Identifiant d’étape invalide ou réutilisé dans la leçon.');
+            if (value.supportRef !== undefined && (!isId(value.supportRef) || !supports.has(value.supportRef))) {
+              error(`${stepPath}.supportRef`, 'Support introuvable dans ce programme.');
+            }
+            const isTask = value.kind === 'guided' || value.kind === 'practice';
+            const isModel = value.kind === 'discover' || value.kind === 'explain' || value.kind === 'demonstrate';
+            const allowed = ['id', 'kind', 'titleFr', 'bodyFr', 'textAr', 'supportRef',
+              ...(isTask ? ['taskId', 'reviewStepId'] : ['focusAr']),
+              ...(value.kind === 'demonstrate' ? ['frames'] : [])];
+            Object.keys(value).filter((key) => !allowed.includes(key)).forEach((key) => error(`${stepPath}.${key}`, 'Champ non admis pour ce type d’étape.'));
+            if (isTask) {
+              if (!isId(value.taskId) || !practiceIds.has(value.taskId)) error(`${stepPath}.taskId`, 'Tâche d’entraînement introuvable dans cette leçon.');
+              if (value.reviewStepId !== undefined && (!isId(value.reviewStepId) || !models.has(value.reviewStepId))) {
+                error(`${stepPath}.reviewStepId`, 'L’aide doit être une étape de présentation antérieure de cette leçon.');
+              }
+            } else if (!isModel) error(`${stepPath}.kind`, 'Type d’étape inconnu.');
+            else if (value.kind === 'demonstrate') {
+              list(value.frames, `${stepPath}.frames`, (frame, framePath) => check(frame, framePath, isText, 'Exemple non vide attendu.'));
+              if (Array.isArray(value.frames) && (value.frames.length < 2 || value.frames.length > 6)) error(`${stepPath}.frames`, 'Prévoir deux à six temps de démonstration.');
+            } else if (!value.bodyFr && !value.textAr && !value.supportRef) error(stepPath, 'Présentation sans contenu.');
+            if (isId(value.id)) {
+              seen.add(value.id);
+              if (isModel) models.add(value.id);
+            }
+          });
         }
         assessment(lesson.assessment, `${path}.assessment`, lessonCompetencies, assessed);
         if (lesson.transfer !== undefined) assessment(lesson.transfer, `${path}.transfer`, lessonCompetencies, undefined, true);

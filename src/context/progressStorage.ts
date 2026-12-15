@@ -71,6 +71,7 @@ export interface LevelProgress {
   masteredLetterIds: string[];
   numbersLevel: NumbersDifficultyId;
   pedagogical?: LevelPedagogicalProgress;
+  annualLearning?: Readonly<Record<string, { readonly stepId: string; readonly finished?: true }>>;
   annualWriting?: Readonly<Record<string, AnnualWritingVersions>>;
 }
 
@@ -409,11 +410,13 @@ export function validateStoredProgressV2(raw: unknown): StoredProgressV2Validati
       }
       pedagogical = sanitizeLevelPedagogicalProgress(rawLevelProgress.pedagogical);
     }
+    const annualLearning = readAnnualLearning(rawLevelProgress.annualLearning);
     const annualWriting = readAnnualWriting(rawLevelProgress.annualWriting);
     validatedByLevel[levelKey] = {
       masteredLetterIds,
       numbersLevel: rawLevelProgress.numbersLevel,
       ...(pedagogical !== undefined ? { pedagogical } : {}),
+      ...(annualLearning ? { annualLearning } : {}),
       ...(annualWriting ? { annualWriting } : {}),
     };
   }
@@ -1229,4 +1232,27 @@ export function applyResetPathProgress(
       },
     },
   };
+}
+
+
+const isAnnualPositionId = (value: unknown): value is string =>
+  typeof value === 'string' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(value);
+
+function readAnnualLearning(raw: unknown): LevelProgress['annualLearning'] {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const entries = Object.entries(raw).filter(([id, value]) => isAnnualPositionId(id) && value &&
+    typeof value === 'object' && isAnnualPositionId(value.stepId) &&
+    (value.finished === undefined || value.finished === true)).slice(-64);
+  return entries.length ? Object.fromEntries(entries.map(([id, value]) =>
+    [id, { stepId: value.stepId, ...(value.finished ? { finished: true } : {}) }])) : undefined;
+}
+
+export function applySaveAnnualLearning(stored: StoredProgressV2, levelId: SchoolLevelId, lessonId: string, stepId: string, finished: boolean): StoredProgressV2 {
+  const level = getLevelProgress(stored, levelId);
+  if (!isAnnualPositionId(lessonId) || !isAnnualPositionId(stepId)) return stored;
+  const previous = level.annualLearning?.[lessonId];
+  if (previous?.finished || (previous?.stepId === stepId && !finished)) return stored;
+  const entries = Object.entries(level.annualLearning ?? {}).filter(([id]) => id !== lessonId);
+  return { ...stored, byLevel: { ...stored.byLevel, [levelId]: { ...level,
+    annualLearning: readAnnualLearning(Object.fromEntries([...entries, [lessonId, { stepId, ...(finished ? { finished: true } : {}) }]])) } } };
 }

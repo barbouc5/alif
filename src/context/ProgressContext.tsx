@@ -28,6 +28,7 @@ import {
   applyMarkLetterMastered,
   applyRecordPedagogicalEvent,
   applySaveAnnualWriting,
+  applySaveAnnualLearning,
   applyResetPathProgress,
   applySetActiveCompanion,
   applySetNumbersLevel,
@@ -97,6 +98,7 @@ export interface ProgressContextValue {
   setUiLocale: (id: string) => void;
   setNumbersLevel: (level: NumbersDifficultyId, targetLevelId?: SchoolLevelId) => void;
   setSchoolLevelId: (levelId: SchoolLevelId) => boolean;
+  saveAnnualLearning: (lessonId: string, stepId: string, finished: boolean) => void;
   saveAnnualWriting: (taskId: string, versions: AnnualWritingVersions) => void;
   recordPedagogicalEvent: (
     event: PedagogicalEvent,
@@ -405,6 +407,8 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
         setUiLocale,
         setNumbersLevel,
         setSchoolLevelId,
+        saveAnnualLearning: (lessonId, stepId, finished) =>
+          mutateStored((current) => applySaveAnnualLearning(current, activeSchoolLevelId, lessonId, stepId, finished)),
         saveAnnualWriting: (taskId, versions) =>
           mutateStored((current) => applySaveAnnualWriting(current, activeSchoolLevelId, taskId, versions)),
         recordPedagogicalEvent,

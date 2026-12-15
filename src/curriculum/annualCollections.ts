@@ -13,7 +13,8 @@ export function resolveAnnualCollection(
     const location = resolveAnnualLessonLocation(plan, entry.lessonId);
     const unit = plan.units.find((item) => item.id === location?.unitId);
     const lesson = unit?.sequences.flatMap((sequence) => sequence.lessons).find((item) => item.id === entry.lessonId);
-    return unit && lesson ? [{ ...entry, unit, lesson }] : [];
+    return unit && lesson && (!entry.stepId || lesson.learningSteps?.some((step) => step.id === entry.stepId))
+      ? [{ ...entry, unit, lesson }] : [];
   });
   return entries.length === target.entries.length ? entries : undefined;
 }
@@ -48,10 +49,12 @@ export function validateAnnualCollection(
       error(prefix, 'Objet de référence attendu.');
       return;
     }
-    if (!isId(entry.lessonId) || seen.has(entry.lessonId)) error(`${prefix}.lessonId`, 'Identifiant de leçon invalide ou répété.');
-    else seen.add(entry.lessonId);
+    const entryKey = `${entry.lessonId}:${entry.stepId ?? ''}`;
+    if (entry.stepId !== undefined && !isId(entry.stepId)) error(`${prefix}.stepId`, 'Identifiant d’étape invalide.');
+    if (!isId(entry.lessonId) || seen.has(entryKey)) error(`${prefix}.lessonId`, 'Identifiant de leçon invalide ou répété.');
+    else seen.add(entryKey);
     for (const key of Object.keys(entry)) {
-      if (!['lessonId', 'titleFr', 'objectiveFr', 'contextIds'].includes(key)) error(`${prefix}.${key}`, 'Champ de notion inconnu.');
+      if (!['lessonId', 'stepId', 'titleFr', 'objectiveFr', 'contextIds'].includes(key)) error(`${prefix}.${key}`, 'Champ de notion inconnu.');
     }
     for (const key of ['titleFr', 'objectiveFr']) {
       if (entry[key] !== undefined && !isText(entry[key])) error(`${prefix}.${key}`, 'Texte non vide attendu.');
@@ -75,9 +78,16 @@ export function checkAnnualCollectionReferences(
   const contexts = new Set(plan?.contexts?.map((context) => context.id));
   target.entries.forEach((entry, index) => {
     const prefix = `${path}.entries[${index}]`;
-    if (!resolveAnnualLessonLocation(plan, entry.lessonId)) {
+    const location = resolveAnnualLessonLocation(plan, entry.lessonId);
+    if (!location) {
       issues.push({ code: 'UNKNOWN_TARGET_ANNUAL_LESSON', path: `${prefix}.lessonId`,
         message: `Leçon introuvable dans le programme annuel de ce niveau : ${entry.lessonId}.` });
+    }
+    if (location && entry.stepId) {
+      const lesson = plan?.units.find((unit) => unit.id === location.unitId)?.sequences
+        .flatMap((sequence) => sequence.lessons).find((item) => item.id === entry.lessonId);
+      if (!lesson?.learningSteps?.some((step) => step.id === entry.stepId)) issues.push({ code: 'INVALID_THEMES',
+        path: `${prefix}.stepId`, message: 'Étape introuvable dans la leçon référencée.' });
     }
     entry.contextIds?.forEach((id, contextIndex) => {
       if (!contexts.has(id)) issues.push({ code: 'INVALID_THEMES', path: `${prefix}.contextIds[${contextIndex}]`,

@@ -10,6 +10,7 @@ import { annualButton as button, annualPrimary as primary, ArabicText as Arabic,
 import type { ResolvedNavThemeEntry } from '../curriculum/navigationConfig';
 import { AnnualCollectionContents, annualPracticeResume } from './AnnualCollectionContents';
 import { ActivityStage } from './ui/ActivityStage';
+import { AnnualLearningPresentation } from './AnnualLearningPresentation';
 
 type Exercise = { readonly tasks: readonly AnnualTask[]; readonly title: string; readonly assessment?: AnnualAssessment };
 
@@ -28,24 +29,34 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
   onLaunch: (activityId: string) => void;
 }) {
   const progressContext = useProgress();
-  const { progress, pedagogicalProgress, completePathStep, recordPedagogicalEvent } = progressContext;
+  const { progress, levelProgress, pedagogicalProgress, completePathStep, recordPedagogicalEvent, saveAnnualLearning } = progressContext;
   const { getActivityConfig } = useCurriculum();
   const heading = useRef<HTMLHeadingElement>(null);
   const [exercise, setExercise] = useState<Exercise | null>(null);
   const [outcomes, setOutcomes] = useState<AnnualOutcome[]>([]);
   const [showReview, setShowReview] = useState(false);
+  const [reviewReturn, setReviewReturn] = useState<string>();
   const unit = plan.units.find((item) => item.id === location.unitId);
   const lesson = unit?.sequences.flatMap((sequence) => sequence.lessons).find((item) => item.id === location.lessonId);
   const practice = lesson ? annualPracticeTasks(lesson) : [];
   const { remaining, canResume } = lesson ? annualPracticeResume(lesson, progressContext) : { remaining: [], canResume: false };
-  const currentNotion = collection?.annualCollection?.find((entry) => entry.lessonId === lesson?.id);
+  const steps = lesson?.learningSteps;
+  const isGuidedTask = (id: string) => steps?.some((item) => item.kind === 'guided' && item.taskId === id) ?? false;
+  const autonomousPractice = practice.filter((item) => !isGuidedTask(item.id));
+  const autonomousRemaining = remaining.filter((item) => !isGuidedTask(item.id));
+  const stepIndex = steps?.findIndex((item) => item.id === location.stepId) ?? -1;
+  const step = steps?.[stepIndex];
+  const position = lesson && levelProgress.annualLearning?.[lesson.id];
+  const learningTask = step && 'taskId' in step ? practice.find((item) => item.id === step.taskId) : undefined;
+  const currentNotion = collection?.annualCollection?.find((entry) =>
+    entry.lessonId === lesson?.id && entry.stepId === location.stepId);
   const completed = pedagogicalProgress?.byPath[ANNUAL_ASSESSMENT_PATH]?.completedStepIds ?? [];
   const required = annualAssessments(plan).filter((assessment) => assessment !== plan.diagnostic).map((assessment) => assessment.id);
   const task = exercise?.tasks[outcomes.length];
   const passed = outcomes.filter((outcome) => outcome === 'correct').length;
   const skipped = outcomes.filter((outcome) => outcome === 'skipped').length;
   const practiced = outcomes.filter((outcome) => outcome === 'practiced').length;
-  const screenKey = task?.id ?? (exercise ? `result:${exercise.title}` : lesson?.id ?? unit?.id ?? collection?.id ?? level);
+  const screenKey = task?.id ?? (exercise ? `result:${exercise.title}` : step?.id ?? lesson?.id ?? unit?.id ?? collection?.id ?? level);
   useEffect(() => {
     const title = heading.current;
     title?.focus();
@@ -64,12 +75,39 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
   function back() {
     stopSpeech();
     setShowReview(false);
+    setReviewReturn(undefined);
     if (exercise) setExercise(null);
     else if (entryLessonId !== undefined && entryLessonId === lesson?.id) onClose();
     else if (collection && (lesson || unit)) onLocation({});
     else if (lesson) onLocation({ unitId: unit?.id });
     else if (unit) onLocation({});
     else onClose();
+  }
+
+  function moveToStep(stepId: string, remember = true) {
+    if (!lesson || !unit) return;
+    stopSpeech();
+    if (remember && !collection && !entryLessonId) saveAnnualLearning(lesson.id, stepId, false);
+    onLocation({ unitId: unit.id, lessonId: lesson.id, stepId });
+  }
+
+  function advanceStep(returnFromModel = false) {
+    if (!lesson || !unit || !step) return;
+    if (returnFromModel && reviewReturn) {
+      moveToStep(reviewReturn);
+      return;
+    }
+    setReviewReturn(undefined);
+    if (collection) {
+      onLocation({});
+      return;
+    }
+    const next = steps?.[stepIndex + 1];
+    if (next) moveToStep(next.id);
+    else {
+      if (!entryLessonId) saveAnnualLearning(lesson.id, step.id, true);
+      onLocation({ unitId: unit.id, lessonId: lesson.id });
+    }
   }
 
   function saveAnswer(outcome: AnnualOutcome) {
@@ -82,12 +120,12 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
     }
   }
 
-  function recordAttempt(response: AnnualResponse) {
-    if (!task || response.outcome === 'skipped') return;
+  function recordAttempt(item: AnnualTask, response: AnnualResponse) {
+    if (response.outcome === 'skipped') return;
     recordPedagogicalEvent({
       type: 'annual_task_submitted',
-      activityId: task.id,
-      dedupeKey: `annual:${task.id}:${createPedagogicalSessionId()}`,
+      activityId: item.id,
+      dedupeKey: `annual:${item.id}:${createPedagogicalSessionId()}`,
       annualResponse: { ...response, outcome: response.outcome },
     });
   }
@@ -99,6 +137,8 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
   }
 
   const lessons = annualLessons(plan);
+  const nextLesson = lessons.find((item) => item.learningSteps && levelProgress.annualLearning?.[item.id] &&
+    !levelProgress.annualLearning[item.id].finished) ?? lessons.find((item) => item.learningSteps && !levelProgress.annualLearning?.[item.id]?.finished);
   const reviewLessons = exercise ? [...new Set(exercise.tasks.flatMap((item, index) => {
     if (outcomes[index] === 'correct') return [];
     return lessons.filter((lesson) => annualPracticeTasks(lesson).some((practice) => practice.competencyId === item.competencyId));
@@ -114,20 +154,22 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
 
   return (
     <ActivityStage
-      title={exercise?.title ?? lesson?.titleFr ?? unit?.titleFr ?? collection?.label ?? `Programme ${level}`}
+      title={exercise?.title ?? step?.titleFr ?? lesson?.titleFr ?? unit?.titleFr ?? collection?.label ?? `Programme ${level}`}
       titleId="annual-program-title" titleRef={heading} onBack={back} maxWidthClass="max-w-3xl"
-      subtitle={task && exercise ? `${outcomes.length + 1} / ${exercise.tasks.length}` : undefined}
+      subtitle={task && exercise ? `${outcomes.length + 1} / ${exercise.tasks.length}`
+        : step && !collection ? `${stepIndex + 1} / ${steps?.length}` : undefined}
     >
-      <div key={screenKey} className="min-h-0 overflow-y-auto p-1 sm:p-3">
+      <div key={screenKey} data-learning-step={step?.id} className="min-h-0 overflow-y-auto p-1 sm:p-3">
           {collection && (lesson || exercise) && (
             <p aria-label="Parcours du menu" className="mb-2 text-xs font-medium text-slate-600">
-              {collection.label}{currentNotion?.titleFr ? ` › ${currentNotion.titleFr}` : ''}{unit ? ` · Mon programme · ${unit.titleFr}` : ''}
+              {collection.label}{currentNotion?.titleFr ? ` › ${currentNotion.titleFr}` : ''}{unit && !step ? ` · Mon programme · ${unit.titleFr}` : ''}
             </p>
           )}
           {exercise ? task ? (
             <AnnualTaskPanel key={task.id} task={task}
                 support={plan.supports?.find((item) => item.id === task.supportRef)}
-                soundEnabled={progress.soundEnabled} onAttempt={recordAttempt} onContinue={saveAnswer} />
+                soundEnabled={progress.soundEnabled} assisted={isGuidedTask(task.id)}
+                onAttempt={(response) => recordAttempt(task, response)} onContinue={saveAnswer} />
           ) : (
             <div className="space-y-3">
               <p role="status" className="font-bold">{exercise.assessment ? `${passed} / ${outcomes.length - skipped - practiced} tâches réussies` : 'Entraînement terminé'}</p>
@@ -137,18 +179,42 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
               {reviewLessons.map((item) => <button type="button" className={`${button} mr-2`} key={item.id} onClick={() => openLesson(item)}>Revoir · {item.titleFr}</button>)}
               <div><button type="button" className={primary} onClick={back}>Revenir au parcours</button></div>
             </div>
+          ) : step ? (
+            <div className="space-y-3">
+              {!collection && <p className="text-sm font-semibold text-slate-600">{unit?.titleFr} · {lesson?.titleFr}</p>}
+              {'taskId' in step ? learningTask && <>
+                {step.bodyFr && <p>{step.bodyFr}</p>}
+                {step.textAr && <Arabic text={step.textAr} />}
+                <AnnualTaskPanel task={learningTask} support={plan.supports?.find((item) => item.id === (learningTask.supportRef ?? step.supportRef))}
+                  soundEnabled={progress.soundEnabled} assisted={step.kind === 'guided' || reviewReturn === step.id ||
+                    Boolean(pedagogicalProgress.byAnnualTask?.[learningTask.id]?.attempts)}
+                  onAttempt={(response) => recordAttempt(learningTask, response)}
+                  onReview={step.reviewStepId ? () => { setReviewReturn(step.id); moveToStep(step.reviewStepId!, false); } : undefined}
+                  onContinue={() => advanceStep()} />
+              </> : <AnnualLearningPresentation step={step} soundEnabled={progress.soundEnabled}
+                support={plan.supports?.find((item) => item.id === step.supportRef)}
+                action={reviewReturn ? 'Réessayer avec l’exemple' : collection ? 'Retour aux idées' : 'Continuer'}
+                onContinue={() => advanceStep(true)} />}
+              {collection && !reviewReturn && steps?.[stepIndex + 1] &&
+                <button className={button} type="button" onClick={() => moveToStep(steps[stepIndex + 1].id, false)}>Voir la suite de la leçon</button>}
+            </div>
           ) : lesson ? (
             <div className="space-y-3">
-              {relatedCollections.length > 0 && <p className="text-xs font-medium text-slate-600">
+              {!steps && relatedCollections.length > 0 && <p className="text-xs font-medium text-slate-600">
                 Aussi dans {relatedCollections.join(' · ')}
               </p>}
               <Arabic text={lesson.titleAr} />
               <p>{lesson.instructionFr}</p>
-              <div className="rounded-xl bg-sky-50 px-3 py-2"><Arabic text={lesson.modelAr} /></div>
+              {!steps && <div className="rounded-xl bg-sky-50 px-3 py-2"><Arabic text={lesson.modelAr} /></div>}
+              {steps?.length ? <button type="button" className={primary}
+                onClick={() => moveToStep((!position?.finished && steps.find((item) => item.id === position?.stepId) || steps[0]).id)}>
+                {position?.finished ? 'Revoir la leçon' : position ? 'Reprendre la leçon' : 'Commencer la leçon'}
+              </button> : null}
               <div className="flex flex-wrap gap-2">
-                <button type="button" className={primary} onClick={() => start({ title: 'Entraînement', tasks: practice })}>S’entraîner</button>
-                {canResume && <button type="button" className={button}
-                  onClick={() => start({ title: 'Entraînement', tasks: remaining })}>Reprendre</button>}
+                {autonomousPractice.length > 0 && <button type="button" className={steps ? button : primary}
+                  onClick={() => start({ title: 'Entraînement', tasks: autonomousPractice })}>S’entraîner</button>}
+                {canResume && autonomousRemaining.length > 0 && <button type="button" className={button}
+                  onClick={() => start({ title: 'Entraînement', tasks: autonomousRemaining })}>Reprendre</button>}
                 {checkButton(lesson.assessment, 'À toi de jouer')}
                 {lesson.transfer && checkButton(lesson.transfer, 'Nouvel exemple')}
                 <button type="button" className={button} aria-expanded={showReview} onClick={() => setShowReview(!showReview)}>Réviser</button>
@@ -170,12 +236,20 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
             </div>
           ) : collection ? (
             <AnnualCollectionContents collection={collection} contexts={plan.contexts ?? []} contextId={contextId} onContext={onContext}
-              onOpen={(item, unitId, resume) => {
-                onLocation({ unitId, lessonId: item.id });
+              onOpen={(item, unitId, resume, stepId) => {
+                setReviewReturn(undefined);
+                onLocation({ unitId, lessonId: item.id, stepId });
                 if (resume) start({ title: 'Entraînement', tasks: annualPracticeResume(item, progressContext).remaining });
               }} />
           ) : (
             <div className="space-y-3">
+              {nextLesson && <section className="space-y-2 rounded-xl bg-sky-50 p-3" aria-label="Mon prochain apprentissage">
+                <p className="text-sm font-semibold text-sky-800">Mon prochain apprentissage</p>
+                <p className="font-bold">{nextLesson.titleFr}</p>
+                <button type="button" className={primary} onClick={() => openLesson(nextLesson)}>
+                  {levelProgress.annualLearning?.[nextLesson.id] ? 'Reprendre' : 'Commencer'}
+                </button>
+              </section>}
               <p className="text-sm text-slate-600">{required.filter((id) => completed.includes(id)).length} / {required.length} repères réussis</p>
               <progress className="block w-full accent-sky-700" value={required.filter((id) => completed.includes(id)).length} max={required.length} aria-label="Repères réussis" />
               {checkButton(plan.diagnostic, 'Découvrir mon point de départ')}
