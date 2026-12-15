@@ -13,12 +13,30 @@ export const ANNUAL_DOMAINS = [
 ] as const;
 export type AnnualDomain = (typeof ANNUAL_DOMAINS)[number];
 
+export const MAX_SHORT_ANSWER_LENGTH = 180;
+export const MAX_ANNUAL_WRITING_LENGTH = 1800;
+export const ANNUAL_DIACRITIC_RULES = ['required', 'ignore'] as const;
+export type AnnualDiacriticRule = (typeof ANNUAL_DIACRITIC_RULES)[number];
+
+export interface AnnualSupport {
+  readonly id: string;
+  readonly titleFr?: string;
+  readonly textAr?: string;
+  readonly wordsAr?: readonly string[];
+  readonly audioId?: string;
+  readonly illustration?: { readonly path: string; readonly altFr: string };
+}
+
 interface AnnualTaskBase {
   readonly id: string;
   readonly competencyId: string;
   readonly promptFr: string;
   readonly promptAr?: string;
   readonly textAr?: string;
+  readonly supportRef?: string;
+  readonly listenToSupport?: boolean;
+  readonly hintFr?: string;
+  readonly evidenceRole?: 'transfer';
   readonly listening?: {
     readonly audioId?: string;
     readonly scriptAr?: string;
@@ -30,6 +48,9 @@ export type AnnualTask = AnnualTaskBase & (
   | { readonly kind: 'choice'; readonly options: readonly string[]; readonly correctIndex: number; readonly feedbackFr: string }
   | { readonly kind: 'ordering'; readonly tokens: readonly string[]; readonly feedbackFr: string }
   | { readonly kind: 'observation'; readonly criteriaFr: readonly string[] }
+  | { readonly kind: 'short-answer'; readonly answersAr: readonly string[];
+      readonly diacritics: AnnualDiacriticRule; readonly feedbackFr: string }
+  | { readonly kind: 'revision'; readonly criteriaFr: readonly string[] }
 );
 
 export interface AnnualAssessment {
@@ -47,6 +68,7 @@ export interface AnnualLesson {
   readonly domains: readonly AnnualDomain[];
   readonly referenceIds: readonly string[];
   readonly practice: AnnualTask;
+  readonly practiceFollowUps?: readonly AnnualTask[];
   readonly assessment: AnnualAssessment;
   readonly remediationFr: string;
   readonly activityIds?: readonly string[];
@@ -66,6 +88,7 @@ export interface AnnualPlan {
   readonly prerequisitesFr: readonly string[];
   readonly approachFr: string;
   readonly references: readonly AnnualReference[];
+  readonly supports?: readonly AnnualSupport[];
   readonly units: readonly AnnualUnit[];
   readonly diagnostic: AnnualAssessment;
   readonly finalAssessment: AnnualAssessment;
@@ -101,7 +124,27 @@ export function annualAssessments(plan: AnnualPlan): readonly AnnualAssessment[]
 }
 
 export function annualTasks(plan: AnnualPlan): readonly AnnualTask[] {
-  return [...annualLessons(plan).map((lesson) => lesson.practice), ...annualAssessments(plan).flatMap((assessment) => assessment.tasks)];
+  return [...annualLessons(plan).flatMap(annualPracticeTasks), ...annualAssessments(plan).flatMap((assessment) => assessment.tasks)];
+}
+
+export function annualPracticeTasks(lesson: AnnualLesson): readonly AnnualTask[] {
+  return [lesson.practice, ...(lesson.practiceFollowUps ?? [])];
+}
+
+export function normalizeAnnualAnswer(value: string, diacritics: AnnualDiacriticRule): string {
+  // Ignore vocalization only when the item allows it. Preserve hamza, letter shapes and punctuation.
+  const normalized = value.normalize('NFC');
+  const letters = diacritics === 'ignore' ? normalized.replace(/[\u064B-\u0652\u0670]/gu, '') : normalized;
+  return letters.trim().replace(/\s+/gu, ' ');
+}
+
+export function matchesAnnualAnswer(
+  value: string, task: Extract<AnnualTask, { kind: 'short-answer' }>
+): boolean {
+  const normalized = normalizeAnnualAnswer(value, task.diacritics);
+  return Boolean(normalized) && task.answersAr.some(
+    (answer) => normalizeAnnualAnswer(answer, task.diacritics) === normalized
+  );
 }
 
 type JsonObject = Record<string, unknown>;
@@ -121,6 +164,7 @@ export function validateAnnualPlan(
   const initialIssueCount = issues.length;
   const ids = new Set<string>();
   const referenceIds = new Set<string>();
+  const supports = new Map<string, JsonObject>();
   const competencyIds = new Set(competencies.filter((competency) => competency.implemented).map((competency) => competency.id));
   const activityIds = new Set(activities.filter((activity) => activity.enabled).map((activity) => activity.id));
   const taught = new Set<string>();
@@ -166,7 +210,21 @@ export function validateAnnualPlan(
 
   function task(value: unknown, path: string, allowed: Set<string>, tracked?: Set<string>) {
     entity(value, path, (item, itemPath) => {
-      fields(item, itemPath, ['promptFr'], ['promptAr', 'textAr']);
+      fields(item, itemPath, ['promptFr'], ['promptAr', 'textAr', 'hintFr']);
+      if (item.supportRef !== undefined && (!isId(item.supportRef) || !supports.has(item.supportRef))) {
+        error(`${itemPath}.supportRef`, 'Support introuvable dans ce programme.');
+      }
+      if (item.listenToSupport !== undefined && typeof item.listenToSupport !== 'boolean') {
+        error(`${itemPath}.listenToSupport`, 'Booléen attendu.');
+      }
+      if (item.listenToSupport === true &&
+          (!isId(item.supportRef) || !isText(supports.get(item.supportRef)?.audioId) ||
+           item.listening !== undefined || item.textAr !== undefined)) {
+        error(`${itemPath}.listenToSupport`, 'Un support avec audio est requis, sans texte visible ni autre source sonore.');
+      }
+      if (item.evidenceRole !== undefined && item.evidenceRole !== 'transfer') {
+        error(`${itemPath}.evidenceRole`, 'Rôle de preuve inconnu.');
+      }
       if (typeof item.competencyId !== 'string' || !allowed.has(item.competencyId)) {
         error(`${itemPath}.competencyId`, 'Compétence inconnue ou hors du périmètre de cette évaluation.');
       } else {
@@ -191,13 +249,24 @@ export function validateAnnualPlan(
           error(`${itemPath}.correctIndex`, 'Index de réponse valide parmi 2 à 6 choix requis.');
         }
       } else if (item.kind === 'ordering') {
-        strings(item.tokens, `${itemPath}.tokens`);
+        list(item.tokens, `${itemPath}.tokens`, (token, tokenPath) => {
+          check(token, tokenPath, isText, 'Élément non vide attendu.');
+        });
         fields(item, itemPath, ['feedbackFr']);
-        if (!Array.isArray(item.tokens) || item.tokens.length < 2 || item.tokens.length > 8) {
+        if (!Array.isArray(item.tokens) || item.tokens.length > 8 || new Set(item.tokens).size < 2) {
           error(`${itemPath}.tokens`, 'Deux à huit éléments attendus dans l’ordre de référence.');
         }
-      } else if (item.kind === 'observation') {
+      } else if (item.kind === 'observation' || item.kind === 'revision') {
         strings(item.criteriaFr, `${itemPath}.criteriaFr`);
+      } else if (item.kind === 'short-answer') {
+        const rule = item.diacritics;
+        if (rule !== 'required' && rule !== 'ignore') {
+          error(`${itemPath}.diacritics`, 'Politique de vocalisation attendue.');
+        }
+        strings(item.answersAr, `${itemPath}.answersAr`, (answer) =>
+          answer.length <= MAX_SHORT_ANSWER_LENGTH && Boolean(normalizeAnnualAnswer(answer, rule === 'ignore' ? 'ignore' : 'required'))
+        );
+        fields(item, itemPath, ['feedbackFr']);
       } else {
         error(`${itemPath}.kind`, 'Type de tâche inconnu.');
       }
@@ -225,6 +294,19 @@ export function validateAnnualPlan(
     check(reference.url, `${path}.url`, (url) => isText(url) && /^https:\/\/[^\s/]+(?:[/?#]|$)/.test(url), 'URL HTTPS attendue.');
     if (isId(reference.id)) referenceIds.add(reference.id);
   }));
+  if (raw.supports !== undefined) list(raw.supports, `${root}.supports`, (value, path) => entity(value, path, (support) => {
+    fields(support, path, [], ['titleFr', 'textAr', 'audioId']);
+    if (support.wordsAr !== undefined) strings(support.wordsAr, `${path}.wordsAr`);
+    const illustration = support.illustration;
+    if (illustration !== undefined && (!isObject(illustration) || !isText(illustration.altFr) ||
+        !isText(illustration.path) || !/^visuals\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:svg|png|webp|jpg)$/i.test(illustration.path))) {
+      error(`${path}.illustration`, 'Illustration du socle sous visuals/ avec texte alternatif attendu.');
+    }
+    if (!isText(support.textAr) && !isText(support.audioId) && support.wordsAr === undefined && illustration === undefined) {
+      error(path, 'Support sans contenu.');
+    }
+    if (isId(support.id)) supports.set(support.id, support);
+  }));
   list(raw.units, `${root}.units`, (value, path) => entity(value, path, (unit) => {
     const unitCompetencies = new Set<string>();
     fields(unit, path, ['titleFr', 'titleAr', 'objectiveFr']);
@@ -238,6 +320,10 @@ export function validateAnnualPlan(
         if (lesson.activityIds !== undefined) strings(lesson.activityIds, `${path}.activityIds`, (id) => activityIds.has(id));
         const lessonCompetencies = new Set<string>();
         task(lesson.practice, `${path}.practice`, competencyIds, lessonCompetencies);
+        if (lesson.practiceFollowUps !== undefined) {
+          list(lesson.practiceFollowUps, `${path}.practiceFollowUps`, (value, path) =>
+            task(value, path, competencyIds, lessonCompetencies));
+        }
         assessment(lesson.assessment, `${path}.assessment`, lessonCompetencies, assessed);
         for (const id of lessonCompetencies) {
           taught.add(id);

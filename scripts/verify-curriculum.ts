@@ -289,13 +289,22 @@ function main(): void {
     }
 
     if (result.curriculum.annualPlan) {
-      for (const task of annualTasks(result.curriculum.annualPlan)) {
-        const audioId = task.listening?.audioId;
+      const plan = result.curriculum.annualPlan;
+      for (const { id, audioId } of [
+        ...annualTasks(plan).map((task) => ({ id: task.id, audioId: task.listening?.audioId })),
+        ...(plan.supports ?? []),
+      ]) {
         if (!audioId) continue;
         const audio = resolvedResources.audioCatalog.resolve(audioId);
         if (audio?.language !== 'ar' || !fs.existsSync(path.resolve(ROOT_DIR, 'public', audio.path))) {
           errorCount += 1;
-          console.error(`[AlifCurriculum][verify] programme="${registryKey}" · exercice="${task.id}" · MISSING_ANNUAL_AUDIO : ${audioId}`);
+          console.error(`[AlifCurriculum][verify] programme="${registryKey}" · élément="${id}" · MISSING_ANNUAL_AUDIO : ${audioId}`);
+        }
+      }
+      for (const support of plan.supports ?? []) {
+        if (support.illustration && !fs.existsSync(path.resolve(ROOT_DIR, 'public', support.illustration.path))) {
+          errorCount += 1;
+          console.error(`[AlifCurriculum][verify] programme="${registryKey}" · support="${support.id}" · MISSING_ANNUAL_ILLUSTRATION : ${support.illustration.path}`);
         }
       }
     }

@@ -9,6 +9,7 @@ import {
   curriculumManager,
 } from '../curriculum/curriculumRegistry';
 import { isSchoolLevelId } from '../curriculum/curriculumValidator';
+import { MAX_ANNUAL_WRITING_LENGTH } from '../curriculum/annualPlan';
 import {
   applyPedagogicalEvent,
   createEmptyLevelPedagogicalProgress,
@@ -22,6 +23,14 @@ import { readSupervisorPreferences, type SupervisorPreference, type SupervisorPr
 export const PROGRESS_STORAGE_KEY_V1 = 'alif_compagnie_progress_v1';
 export const PROGRESS_STORAGE_KEY_V2 = 'alif_compagnie_progress_v2';
 export const PROGRESS_SCHEMA_VERSION = 2 as const;
+
+const MAX_ANNUAL_WRITING_TASKS = 12;
+const ANNUAL_WRITING_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
+
+export interface AnnualWritingVersions {
+  readonly draft: string;
+  readonly revision?: string;
+}
 
 export const DEFAULT_GLOBAL_STARS = 6;
 export const DEFAULT_GLOBAL_STREAK = 1;
@@ -62,6 +71,7 @@ export interface LevelProgress {
   masteredLetterIds: string[];
   numbersLevel: NumbersDifficultyId;
   pedagogical?: LevelPedagogicalProgress;
+  annualWriting?: Readonly<Record<string, AnnualWritingVersions>>;
 }
 
 /**
@@ -399,10 +409,12 @@ export function validateStoredProgressV2(raw: unknown): StoredProgressV2Validati
       }
       pedagogical = sanitizeLevelPedagogicalProgress(rawLevelProgress.pedagogical);
     }
+    const annualWriting = readAnnualWriting(rawLevelProgress.annualWriting);
     validatedByLevel[levelKey] = {
       masteredLetterIds,
       numbersLevel: rawLevelProgress.numbersLevel,
       ...(pedagogical !== undefined ? { pedagogical } : {}),
+      ...(annualWriting ? { annualWriting } : {}),
     };
   }
 
@@ -1156,6 +1168,40 @@ export function applyCompletePathStep(
     targetLevelId,
     pathRequiredStepIds ? { pathRequiredStepIds } : undefined
   );
+}
+
+function readAnnualWriting(raw: unknown): LevelProgress['annualWriting'] {
+  if (!isPlainRecord(raw)) return undefined;
+  const entries = Object.entries(raw).filter(([id, versions]) =>
+    ANNUAL_WRITING_ID.test(id) && isPlainRecord(versions) && typeof versions.draft === 'string' &&
+    (versions.revision === undefined || typeof versions.revision === 'string')
+  ).slice(-MAX_ANNUAL_WRITING_TASKS);
+  if (!entries.length) return undefined;
+  return Object.fromEntries(entries.map(([id, rawVersions]) => {
+    const versions = rawVersions as AnnualWritingVersions;
+    return [id, {
+      draft: versions.draft.slice(0, MAX_ANNUAL_WRITING_LENGTH),
+      ...(versions.revision !== undefined ? { revision: versions.revision.slice(0, MAX_ANNUAL_WRITING_LENGTH) } : {}),
+    }];
+  }));
+}
+
+export function applySaveAnnualWriting(
+  stored: StoredProgressV2, levelId: SchoolLevelId, taskId: string, versions: AnnualWritingVersions
+): StoredProgressV2 {
+  if (!ANNUAL_WRITING_ID.test(taskId)) return stored;
+  const level = getLevelProgress(stored, levelId);
+  const previous = level.annualWriting?.[taskId];
+  if (previous?.draft === versions.draft && previous.revision === versions.revision) return stored;
+  const entries = Object.entries(level.annualWriting ?? {}).filter(([id]) => id !== taskId);
+  entries.push([taskId, versions]);
+  return {
+    ...stored,
+    byLevel: {
+      ...stored.byLevel,
+      [levelId]: { ...level, annualWriting: readAnnualWriting(Object.fromEntries(entries)) },
+    },
+  };
 }
 
 export function applyResetPathProgress(
