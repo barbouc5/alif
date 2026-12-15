@@ -89,6 +89,8 @@ const THEME_ICON_MAP: Readonly<
   gem: Gem,
 };
 
+export const getThemeIcon = (id: ThemeIconId) => THEME_ICON_MAP[id] ?? BookOpen;
+
 interface ToneClasses {
   readonly tintBg: string;
   readonly tintBorder: string;
@@ -183,7 +185,7 @@ export interface PedagogicalNavItem {
 
 function toNavItem(entry: ResolvedNavThemeEntry): PedagogicalNavItem {
   const tone = THEME_TONE_CLASSES[entry.tone] ?? THEME_TONE_CLASSES.sky;
-  const icon = THEME_ICON_MAP[entry.iconId] ?? BookOpen;
+  const icon = getThemeIcon(entry.iconId);
   return {
     key: entry.key,
     kind: entry.kind,

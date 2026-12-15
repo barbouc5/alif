@@ -142,8 +142,16 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
         write();
         return;
       }
-      if (!globalThis.navigator?.locks) throw new Error('Progress storage lock unavailable');
-      await navigator.locks.request(PROGRESS_LOCK, write);
+      if (globalThis.navigator?.locks) {
+        await navigator.locks.request(PROGRESS_LOCK, write);
+        return;
+      }
+      // The Fire OS build runs in an isolated native WebView and has no same-origin browser tabs.
+      if (import.meta.env?.MODE === 'fireos5' && 'AlifNative' in window) {
+        write();
+        return;
+      }
+      throw new Error('Progress storage lock unavailable');
     },
   ), [manager, storage]);
   const { stored: storedProgress, status: storageStatus, unsaved } = useSyncExternalStore(

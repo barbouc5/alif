@@ -3,6 +3,7 @@ import React, { useEffect, useMemo } from 'react';
 import {
   Award,
   BookOpen,
+  ChevronDown,
   HardDrive,
   Play,
   Radio,
@@ -12,9 +13,10 @@ import {
 import { getExplorerRank, TREASURE_STICKERS } from '../data/arabicCurriculum';
 import { useProgress } from '../context/ProgressContext';
 import { useCurriculum } from '../curriculum/CurriculumContext';
+import { buildSchoolLevelOptions } from '../curriculum/curriculumRegistry';
 import { resolveAlphabetConfig } from '../curriculum/activityConfig';
 import { resolveHomePresentation } from '../curriculum/navigationConfig';
-import type { ActivityInstanceId, CurriculumThemeTarget } from '../curriculum/types';
+import type { ActivityInstanceId, CurriculumThemeTarget, SchoolLevelId } from '../curriculum/types';
 import {
   checkLiveAvailability,
   getEffectiveAudioMode,
@@ -47,6 +49,7 @@ interface HomeViewProps {
     options?: { difficultyId?: string; chapter?: number | 'all'; letterId?: string }
   ) => void;
   onOpenSettings: () => void;
+  onSchoolLevelChanged?: () => void;
   onOpenAnnualProgram?: () => void;
   onOpenCategory?: (categoryId: string) => void;
 }
@@ -56,12 +59,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onStartGame,
   onStartActivity,
   onOpenSettings,
+  onSchoolLevelChanged,
   onOpenAnnualProgram,
   onOpenCategory,
 }) => {
   const { t: uiTranslate, legacy: uiLegacy, heritage } = useUiLocale();
-  const { progress } = useProgress();
-  const { activeCurriculum, applicationConfig } = useCurriculum();
+  const { progress, schoolLevelId, setSchoolLevelId } = useProgress();
+  const { activeCurriculum, applicationConfig, availableCurricula } = useCurriculum();
   const supervisorEnabled = useSupervisor()?.preferences.enabled;
   const audioConfig = useAudioConfig();
   const effectiveAudioMode = getEffectiveAudioMode(audioConfig);
@@ -147,7 +151,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <div className="relative z-10 md:col-span-7 flex flex-col justify-center gap-3 sm:gap-4">
             <div className="relative z-10 flex items-center gap-2.5">
               {showSupervisorAtHome ? (
-                <div data-supervisor-home-anchor="" aria-hidden="true" className="h-10 w-10 shrink-0" />
+                <div data-supervisor-home-anchor="" aria-hidden="true" className={schoolLevelId === '1P' ? "h-10 w-10 shrink-0" : "h-11 w-11 shrink-0"} />
               ) : (
                 <div className="w-10 h-10 rounded-xl bg-[#F8FAFC]/90 border border-[#E2E8F0] flex items-center justify-center shrink-0 shadow-xs">
                   <StoryIllustration id={activeCompanion.illustrationId} className="w-7 h-7" />
@@ -155,15 +159,23 @@ export const HomeView: React.FC<HomeViewProps> = ({
               )}
               <div data-supervisor-home-label="" className="min-w-0 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs sm:text-sm text-[#475569] [text-shadow:0_1px_6px_rgba(255,255,255,0.95),0_0_2px_rgba(255,255,255,0.95)]">
                 <span className="font-bold text-[#0F172A]">{uiLegacy(activeCompanion.title)}</span>
-                <span aria-hidden="true"> · </span>
-                <span className="text-[#0369A1] font-semibold">{uiLegacy(rank.title)}</span>
-                <span
-                  aria-label={uiTranslate("screens.homeView.text004", { p0: activeCurriculum.metadata.labelFr })}
-                  title={uiTranslate("screens.homeView.text005", { p0: activeCurriculum.metadata.labelFr })}
-                  className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-white/90 border border-[#BAE6FD] text-[11px] font-extrabold text-[#0369A1] leading-none [text-shadow:none]"
-                >
-                  {activeCurriculum.metadata.code}
-                </span>
+                <div className="inline-flex items-center gap-x-1.5">
+                  <span aria-hidden="true"> · </span>
+                  <span className="text-[#0369A1] font-semibold">{uiLegacy(rank.title)}</span>
+                  <div className="relative inline-flex items-center [text-shadow:none]">
+                    <select data-home-level value={schoolLevelId} aria-label={uiTranslate("navigation.level")}
+                      title={uiTranslate("screens.homeView.text005", { p0: activeCurriculum.metadata.labelFr })}
+                      className="min-h-[44px] min-w-[60px] shrink-0 appearance-none rounded-xl border border-[#BAE6FD] bg-white/90 pe-6 ps-2 text-xs font-extrabold text-[#0369A1]"
+                      onChange={(event) => {
+                        if (setSchoolLevelId(event.currentTarget.value as SchoolLevelId)) onSchoolLevelChanged?.();
+                      }}>
+                      {buildSchoolLevelOptions(availableCurricula).map(option => (
+                        <option key={option.levelId} value={option.levelId} disabled={!option.selectable}>{option.code}</option>
+                      ))}
+                    </select>
+                    <ChevronDown aria-hidden="true" className="pointer-events-none absolute end-1.5 h-4 w-4 text-[#0369A1]" />
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -226,23 +238,25 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </button>
               )}
 
-              <button
-                type="button"
-                onClick={onOpenSettings}
-                aria-label={uiTranslate("screens.homeView.text006", { p0: homeAudioLabel })}
-                className={`min-h-[48px] px-3.5 max-[359px]:px-2 py-2 rounded-2xl border text-xs sm:text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap transition-colors ${
-                  isOnlineLiveActive
-                    ? 'border-[#7DD3FC] bg-[#F0F9FF] hover:bg-[#E0F2FE] text-[#0369A1]'
-                    : 'border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#475569]'
-                }`}
-              >
-                {isOnlineLiveActive ? (
-                  <Radio className="w-4 h-4 text-[#0284C7] shrink-0" />
-                ) : (
-                  <HardDrive className="w-4 h-4 text-[#64748B] shrink-0" />
-                )}
-                <span>{uiLegacy(homeAudioLabel)}</span>
-              </button>
+              {schoolLevelId === '1P' && (
+                <button
+                  type="button"
+                  onClick={onOpenSettings}
+                  aria-label={uiTranslate("screens.homeView.text006", { p0: homeAudioLabel })}
+                  className={`min-h-[48px] px-3.5 max-[359px]:px-2 py-2 rounded-2xl border text-xs sm:text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap transition-colors ${
+                    isOnlineLiveActive
+                      ? 'border-[#7DD3FC] bg-[#F0F9FF] hover:bg-[#E0F2FE] text-[#0369A1]'
+                      : 'border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#475569]'
+                  }`}
+                >
+                  {isOnlineLiveActive ? (
+                    <Radio className="w-4 h-4 text-[#0284C7] shrink-0" />
+                  ) : (
+                    <HardDrive className="w-4 h-4 text-[#64748B] shrink-0" />
+                  )}
+                  <span>{uiLegacy(homeAudioLabel)}</span>
+                </button>
+              )}
             </div>
           </div>
 

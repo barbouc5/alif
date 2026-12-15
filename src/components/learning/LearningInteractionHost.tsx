@@ -1,23 +1,31 @@
-import type { ReactNode } from 'react';
-import { LearningPage, learningControl } from './LearningPage';
+import { createContext, type ReactNode } from 'react';
+import type { ActivityInstanceId } from '../../curriculum/types';
+import { learningControl, type LearningPageProps } from './LearningPage';
 
-export function LearningInteractionHost({ enabled, title, context, options, active, onSelect, children }: {
+type InteractionLayout = Pick<LearningPageProps, 'context' | 'navigation'>;
+
+export const LearningInteractionContext = createContext<InteractionLayout | null>(null);
+
+export function LearningInteractionHost({ enabled, context, options, active, onSelect, children }: {
   enabled: boolean;
-  title: string;
-  context: string;
-  options: readonly { id: string; label: string }[];
+  context?: string;
+  options: readonly { id: ActivityInstanceId; label: string }[];
   active?: string | null;
-  onSelect: (id: string) => void;
+  onSelect: (id: ActivityInstanceId) => void;
   children: ReactNode;
 }) {
   if (!enabled) return children;
-  return <LearningPage title={title} context={context} model="workshop" embedded
-    navigation={options.length ? { title: 'Activités de ce parcours', contents: (close) =>
-      <ul className="space-y-1">{options.map(item => <li key={item.id}>
-        <button type="button" className={`${learningControl} w-full justify-start text-left aria-[current=page]:bg-[#e0eee7]`}
+  const layout: InteractionLayout = {
+    context,
+    navigation: options.length > 1 ? {
+      title: 'Activités de ce parcours',
+      contents: (close) => <ul className="space-y-1">{options.map(item => <li key={item.id}>
+        <button type="button" data-activity-id={item.id}
+          className={`${learningControl} w-full justify-start text-start aria-[current=page]:bg-[#e0eee7]`}
           aria-current={item.id === active ? 'page' : undefined}
           onClick={() => { close(); if (active !== item.id) onSelect(item.id); }}>{item.label}</button>
-      </li>)}</ul> } : undefined}>
-    {children}
-  </LearningPage>;
+      </li>)}</ul>,
+    } : undefined,
+  };
+  return <LearningInteractionContext.Provider value={layout}>{children}</LearningInteractionContext.Provider>;
 }

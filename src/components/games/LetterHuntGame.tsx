@@ -42,7 +42,7 @@ import {
   stopSpeech,
 } from '../../utils/soundEngine';
 import { StoryIllustration } from '../StoryIllustration';
-import { ActivityStage } from '../ui/ActivityStage';
+import { StandaloneActivityAction, ActivityStage } from '../ui/ActivityStage';
 import { SlidingPanel } from '../ui/SlidingPanel';
 
 type GamePhase = 'PLAYING' | 'ROUND_SUMMARY';
@@ -1127,11 +1127,13 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                   className="min-h-[48px] px-5 py-2.5 bg-[#059669] hover:bg-[#047857] text-white text-sm font-bold rounded-xl transition-colors whitespace-nowrap"
                 >{uiTranslate("screens.letterHuntGame.text005", { p0: nextChapterItem.id })}</button>
               )}
-              <button
-                type="button"
-                onClick={onBack}
-                className="min-h-[48px] px-5 py-2.5 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-sm font-bold rounded-xl transition-colors whitespace-nowrap"
-              >{uiTranslate("screens.letterHuntGame.text006")}</button>
+              <StandaloneActivityAction>
+                <button
+                  type="button"
+                  onClick={onBack}
+                  className="min-h-[48px] px-5 py-2.5 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-sm font-bold rounded-xl transition-colors whitespace-nowrap"
+                >{uiTranslate("screens.letterHuntGame.text006")}</button>
+              </StandaloneActivityAction>
             </div>
           </div>
         </div>

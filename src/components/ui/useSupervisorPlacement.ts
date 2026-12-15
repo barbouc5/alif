@@ -47,7 +47,7 @@ export function useSupervisorPlacement(root: HTMLElement | null, bubble: HTMLEle
 
       const left = gap;
       const right = width - gap - targetSize;
-      const brand = header?.querySelector('button')?.getBoundingClientRect();
+      const brand = header?.querySelector('[data-supervisor-brand], button:only-child')?.getBoundingClientRect();
       const floating = withAvatar ? find([
         { left: right, top: bottom - targetSize - gap },
         { left, top: bottom - targetSize - gap },
@@ -56,7 +56,9 @@ export function useSupervisorPlacement(root: HTMLElement | null, bubble: HTMLEle
         // The natural gap next to the logo can fit on dense pages.
         { left: Math.ceil(brand?.right ?? 48) + 2, top: 2 },
       ], targetSize, targetSize) : undefined;
-      const slot = withAvatar ? root!.querySelector('[data-supervisor-home-anchor]')?.getBoundingClientRect() : undefined;
+      const slot = withAvatar ? root!.querySelector(
+        '[data-supervisor-home-anchor], [data-supervisor-learning-anchor]',
+      )?.getBoundingClientRect() : undefined;
       const anchored = slot && slot.width && slot.top >= top ? find([{
         left: Math.round(slot.left + (slot.width - targetSize) / 2),
         top: Math.round(slot.top + (slot.height - targetSize) / 2),

@@ -1,6 +1,8 @@
 import { useUiLocale } from '../../curriculum/UiLocaleContext';
 import React, { useContext } from 'react';
 import { ArrowLeft } from 'lucide-react';
+import { LearningInteractionContext } from '../learning/LearningInteractionHost';
+import { LearningPage } from '../learning/LearningPage';
 import { PedagogicalSubnav, PedagogicalSubnavContext } from './PedagogicalSubnav';
 
 interface ActivityStageProps {
@@ -20,6 +22,10 @@ export function ActivityFooter({ children }: { children: React.ReactNode }) {
   return <footer className="flex shrink-0 flex-wrap items-center justify-center gap-1 pt-1.5">{children}</footer>;
 }
 
+export function StandaloneActivityAction({ children }: { children: React.ReactNode }) {
+  return useContext(LearningInteractionContext) ? null : children;
+}
+
 export const ActivityStage: React.FC<ActivityStageProps> = ({
   title,
   titleId,
@@ -34,6 +40,20 @@ export const ActivityStage: React.FC<ActivityStageProps> = ({
 }) => {
   const { legacy: uiLegacy } = useUiLocale();
   const subnav = useContext(PedagogicalSubnavContext);
+  const learning = useContext(LearningInteractionContext);
+  if (learning) {
+    const label = uiLegacy(title);
+    const context = uiLegacy(learning.context);
+    return <LearningPage title={label} titleId={titleId} heading={titleRef}
+      context={context === label ? undefined : context} detail={uiLegacy(subtitle)}
+      headerBack={onBack ? { label: backLabel, action: onBack } : undefined}
+      headerActions={actions} navigation={learning.navigation} model="workshop" embedded>
+      <div className={`mx-auto flex min-h-0 w-full flex-1 flex-col px-2.5 py-1 sm:px-5 sm:py-2 ${maxWidthClass}`}>
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-y-contain">{children}</div>
+        {footer && <ActivityFooter>{footer}</ActivityFooter>}
+      </div>
+    </LearningPage>;
+  }
   const actionButtons = actions && (
     <div className={subnav
       ? 'flex min-w-0 max-w-[calc(100%_-_6rem)] shrink-0 flex-wrap items-center justify-end gap-1.5'

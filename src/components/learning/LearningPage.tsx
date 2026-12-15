@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode, type Ref } from 'react';
 import { ChevronLeft, ChevronRight, List } from 'lucide-react';
 import { learningPhaseLabels, type LearningPhase, type LearningModel } from '../../curriculum/learningPresentation';
+import { useSupervisor } from '../ui/SupervisorContext';
 import { SlidingPanel } from '../ui/SlidingPanel';
 
 export const learningControl = 'inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl px-2.5 font-semibold text-[#1a312d] hover:bg-[#e1eee8] focus-visible:outline-2 focus-visible:outline-[#19796c] disabled:opacity-45';
@@ -50,10 +51,14 @@ export function LearningActions({ back, previous, position, next, slot }: {
   </nav>;
 }
 
-export function LearningPage({ title, heading, context, lessonPosition, phases, model, actions, navigation, children, embedded }: {
+export interface LearningPageProps {
   title: string;
+  titleId?: string;
   heading?: Ref<HTMLHeadingElement>;
-  context: string;
+  context?: string;
+  detail?: string;
+  headerBack?: { label: string; action: () => void };
+  headerActions?: ReactNode;
   lessonPosition?: string;
   phases?: readonly PhaseLink[];
   model: LearningModel;
@@ -61,25 +66,36 @@ export function LearningPage({ title, heading, context, lessonPosition, phases, 
   navigation?: { title: string; contents: (close: () => void) => ReactNode };
   children: ReactNode;
   embedded?: boolean;
-}) {
+}
+
+export function LearningPage({ title, titleId, heading, context, detail, headerBack, headerActions,
+  lessonPosition, phases, model, actions, navigation, children, embedded }: LearningPageProps) {
+  const showAvatar = useSupervisor()?.preferences.enabled;
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   const close = () => setOpen(false);
-  const titleId = embedded ? 'learning-tool-title' : 'annual-program-title';
-  return <section aria-labelledby={titleId} data-learning-page className="relative flex min-h-0 flex-1 flex-col bg-[#fdfbf5]">
+  const headingId = titleId ?? (embedded ? 'learning-tool-title' : 'annual-program-title');
+  return <section aria-labelledby={headingId} data-learning-page className="relative flex min-h-0 flex-1 flex-col bg-[#fdfbf5]">
     <div data-learning-context className="shrink-0 px-2 sm:px-4">
       <div className="mx-auto flex min-h-[48px] max-w-6xl items-center gap-2 sm:min-h-[64px] [@media(max-height:500px)]:min-h-[46px]!">
+        {headerBack && <button type="button" className={`${learningControl} shrink-0 px-1`}
+          aria-label={headerBack.label} title={headerBack.label} onClick={headerBack.action}>
+          <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+        </button>}
         {navigation && <button ref={opener} type="button" aria-label={navigation.title} aria-haspopup="dialog"
           aria-expanded={open} data-local-nav className={`${learningControl} bg-[#e0eee7] px-1.5`}
           onClick={() => setOpen(true)}><List className="h-5 w-5 text-[#19796c]" aria-hidden="true" /></button>}
         <div className="min-w-0 flex-1 py-0.5">
-          <p aria-label="Contexte pédagogique" className="truncate text-xs font-medium text-[#505e58] sm:text-sm">{context}</p>
-          <h1 tabIndex={heading ? -1 : undefined} ref={heading} id={titleId}
+          {context && <p aria-label="Contexte pédagogique" className="truncate text-xs font-medium text-[#505e58] sm:text-sm">{context}</p>}
+          <h1 tabIndex={heading ? -1 : undefined} ref={heading} id={headingId}
             className="break-words text-base font-extrabold leading-tight text-slate-950 max-[365px]:text-[15px] sm:text-lg">{title}</h1>
+          {detail && <p data-learning-tool-detail className="break-words text-xs leading-tight text-[#505e58]">{detail}</p>}
         </div>
+        {showAvatar && <div aria-hidden="true" data-supervisor-learning-anchor className="h-11 w-11 shrink-0" />}
         {lessonPosition && <span className="shrink-0 px-1 py-0.5 text-sm font-medium text-[#505e58]"
           aria-label={`Leçon ${lessonPosition}`}>{lessonPosition}</span>}
       </div>
+      {headerActions && <div className="mx-auto flex max-w-6xl flex-wrap justify-end gap-1.5 pb-1">{headerActions}</div>}
     </div>
     {phases && phases.length > 0 && <LearningPhaseNavigation phases={phases} />}
     <div data-learning-region data-learning-model={model} className={`min-h-0 flex-1 ${embedded ? 'flex flex-col overflow-hidden' : 'overflow-y-auto overscroll-y-contain'}`}>

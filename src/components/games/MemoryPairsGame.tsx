@@ -32,7 +32,7 @@ import {
 } from '../../utils/soundEngine';
 import { StoryIllustration } from '../StoryIllustration';
 import { WordVisual } from '../WordVisual';
-import { ActivityStage } from '../ui/ActivityStage';
+import { StandaloneActivityAction, ActivityStage } from '../ui/ActivityStage';
 import { SlidingPanel } from '../ui/SlidingPanel';
 
 type GamePhase = 'PLAYING' | 'ROUND_SUMMARY';
@@ -516,11 +516,13 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
                 className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-bold rounded-xl transition-colors whitespace-nowrap"
               >
                 <RotateCcw className="w-4 h-4" />{uiTranslate("actions.playAgain")}</button>
-              <button
-                type="button"
-                onClick={onBack}
-                className="min-h-[48px] px-5 py-2.5 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-sm font-bold rounded-xl transition-colors whitespace-nowrap"
-              >{uiTranslate("screens.letterHuntGame.text006")}</button>
+              <StandaloneActivityAction>
+                <button
+                  type="button"
+                  onClick={onBack}
+                  className="min-h-[48px] px-5 py-2.5 bg-[#EEF2F6] hover:bg-[#E2E8F0] text-[#0F172A] text-sm font-bold rounded-xl transition-colors whitespace-nowrap"
+                >{uiTranslate("screens.letterHuntGame.text006")}</button>
+              </StandaloneActivityAction>
             </div>
           </div>
         </div>

@@ -245,7 +245,7 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
     text && displayed && showsPedagogicalMessage(preferences, displayed.kind));
   const portalHost = typeof document === 'undefined' ? null : document.body;
   const placement = useSupervisorPlacement(portalHost?.querySelector('#root') ?? null, bubble,
-    !learning && !hidden && (preferences.enabled || showText), preferences.enabled);
+    !hidden && (preferences.enabled || (!learning && showText)), preferences.enabled);
   const dismissNotice = () => {
     setNotice(null);
     if (notice && noticeExpiry(notice, speech, performance.now()) === null) cancelSpeech();
@@ -274,7 +274,7 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
       {portalHost && learning && showText && displayed && text && createPortal(
         <LearningNotification kind={displayed.kind} text={text} close={dismissNotice} />, portalHost
       )}
-      {portalHost && !learning && (preferences.enabled || showText) && createPortal(
+      {portalHost && (preferences.enabled || (!learning && showText)) && createPortal(
         <div className="pointer-events-none fixed inset-0 z-30" data-supervisor-layer="">
           {preferences.enabled && <button ref={launcher} type="button" aria-label={uiTranslate("screens.pedagogicalSupervisor.text003")} aria-haspopup="dialog"
             aria-controls={open ? panelId : undefined} aria-expanded={open}
@@ -285,7 +285,7 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
             className="alif-supervisor absolute h-11 w-11 items-center justify-center rounded-md bg-transparent focus-visible:outline-2 focus-visible:outline-sky-700">
             <FennecHead />
           </button>}
-          {showText && (
+          {!learning && showText && (
             <div ref={setBubble} data-supervisor-bubble={placement.bubble ? 'visible' : 'waiting'}
               style={placement.bubble} className="alif-supervisor-bubble absolute flex flex-wrap items-center justify-end gap-x-1 rounded-2xl border border-sky-200 bg-white py-0.5 pe-0.5 ps-2.5 text-xs text-sky-950 shadow-sm">
               <div dir="auto" role="status" aria-live="polite" data-supervisor-feedback="" className="min-w-0 break-words">

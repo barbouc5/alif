@@ -25,7 +25,7 @@ export function AlifAbout({ wordmark = false }: { wordmark?: boolean }) {
 
   return (
     <>
-      <button ref={trigger} type="button" onClick={() => setOpen(true)}
+      <button ref={trigger} type="button" data-supervisor-brand onClick={() => setOpen(true)}
         aria-label={t('about.title')} title={t('about.title')}
         aria-haspopup="dialog" aria-expanded={open} aria-controls={panelId}
         className="min-w-[44px] min-h-[44px] rounded-xl shrink-0 inline-flex items-center justify-center hover:bg-slate-50"

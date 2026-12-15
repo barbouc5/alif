@@ -336,26 +336,29 @@ const AppShell: React.FC = () => {
 
   return (
     <div className="h-[100dvh] flex flex-col bg-[#F7F9FC] text-[#0F172A] overflow-hidden">
-      {/* Compact Utility-Only Top Bar (no duplicated pedagogical menu on any viewport) */}
-      {learningShell ? <GlobalNavigation categories={categories} activeCategory={menuSession?.categoryId ?? activeCategoryId}
-        onCategory={handleOpenCategory} onHome={() => handleNavigate('home')} onProgram={handleOpenGuidedProgram}
-        onSettings={() => setIsSettingsOpen(true)} onAudio={() => setIsAudioConfigOpen(true)}
-        modeLabel={isOnlinePref ? `Gemini Live · ${uiLegacy(enrichmentStatus.label)}` : 'Mode Local'}
-        onSound={() => { if (progress.soundEnabled) stopSpeech(); toggleSound(); }}
-        onHelp={supervisor?.preferences.enabled ? supervisor.openAssistance : undefined}
-        onLevelChange={handleSchoolLevelChanged} /> : <header className="shrink-0 bg-white border-b border-[#E2E8F0]">
+      <header data-alif-shell="global" className="shrink-0 bg-white border-b border-[#E2E8F0]">
         <div className="max-w-6xl mx-auto px-1 sm:px-3.5 h-[48px] md:h-[52px] flex items-center justify-between gap-1">
-          <AlifAbout />
+          <div className="flex shrink-0 items-center">
+            <GlobalNavigation categories={categories} activeCategory={menuSession?.categoryId ?? activeCategoryId}
+              isHome={isHomeView} isProgram={Boolean(annualPage && !menuSession)}
+              onCategory={handleOpenCategory} onHome={() => handleNavigate('home')}
+              onProgram={activeCurriculum.annualPlan || activeCurriculum.learningPaths?.length ? handleOpenGuidedProgram : undefined}
+              onHelp={learningShell && supervisor?.preferences.enabled ? supervisor.openAssistance : undefined}
+              onProgress={() => setIsProgressionOpen(true)} />
+            <AlifAbout wordmark={learningShell} />
+          </div>
 
           {/* Pinned Utility Actions (Stars, Sound, Mode & Online Status, Réglages, Quitter) */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            <span className="inline-flex items-center gap-1 text-xs font-bold text-[#D97706] tabular-nums px-1 whitespace-nowrap">
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-[#D97706] tabular-nums px-1 whitespace-nowrap" data-global-stars
+              aria-label={uiTranslate("screens.homeView.text001", { p0: progress.stars })}>
               <Star className="w-3.5 h-3.5 fill-[#F59E0B] text-[#D97706] shrink-0" />
               {progress.stars}
             </span>
 
             <button
               type="button"
+              data-global-audio
               onClick={() => {
                 const nextEnabled = !progress.soundEnabled;
                 toggleSound();
@@ -381,6 +384,7 @@ const AppShell: React.FC = () => {
 
             <button
               type="button"
+              data-global-mode={isOnlinePref ? "live" : "local"}
               onClick={() => setIsAudioConfigOpen(true)}
               aria-label={
                 isOnlinePref
@@ -392,7 +396,7 @@ const AppShell: React.FC = () => {
                   ? uiTranslate("screens.app.text010", { p0: enrichmentStatus.label, p1: enrichmentStatus.detail ? ` (${enrichmentStatus.detail})` : '' })
                   : uiTranslate("screens.app.text011")
               }
-              className={`min-h-[44px] px-2 sm:px-2.5 rounded-xl border text-[11px] font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors active:scale-[0.97] ${
+              className={`min-h-[44px] min-w-[44px] px-2 sm:px-2.5 rounded-xl border text-[11px] font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors active:scale-[0.97] ${
                 isOnlinePref
                   ? isEnrichmentUnavailable || isEnrichmentSuspended
                     ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309] hover:bg-[#FEF3C7]'
@@ -431,6 +435,7 @@ const AppShell: React.FC = () => {
 
             <button
               type="button"
+              data-global-settings
               onClick={() => setIsSettingsOpen(true)}
               aria-label={uiTranslate("screens.app.text014")}
               title={uiTranslate("settings.title")}
@@ -442,7 +447,11 @@ const AppShell: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => setExitModalMode('confirm')}
+              data-global-exit
+              onClick={() => {
+                setExitSaveFailed(false);
+                setExitModalMode('confirm');
+              }}
               aria-label={uiTranslate("screens.app.text015")}
               title={uiTranslate("screens.app.text015")}
               className="min-h-[44px] min-w-[44px] rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#FEF2F2] hover:border-[#FECACA] text-[#475569] hover:text-[#DC2626] inline-flex items-center justify-center shrink-0 transition-colors active:scale-[0.97]"
@@ -452,7 +461,7 @@ const AppShell: React.FC = () => {
           </div>
         </div>
         <OfflineIndicator />
-      </header>}
+      </header>
 
       {/* Thematic Learning Path Step Banner (only visible when launched from a path) */}
       {!annualPage && resolvedActivePathStep && activePathContext && (
@@ -521,8 +530,7 @@ const AppShell: React.FC = () => {
           {!annualPage && <SupervisorSource page={isHomeView ? `home:${schoolLevelId}:${resetId ?? ''}` : `${section}:${activityLaunch}:${resetId ?? ''}`} />}
         <PedagogicalSubnavContext.Provider value={annualPage || learningShell ? null : activitySubnav}>
           <LearningInteractionHost enabled={learningShell && !annualPage && !isHomeView}
-            title={(activeActivityId && getActivityConfig(activeActivityId)?.labelFr) || 'Les ateliers'}
-            context={activeCategory?.label ?? (menuSession ? categories.find(item => item.id === menuSession.categoryId)?.label : undefined) ?? 'Atelier pédagogique'}
+            context={activeCategory?.label}
             active={activeActivityId}
             options={(activeCategory?.activityIds ?? []).flatMap(id => {
               const config = getActivityConfig(id);
@@ -626,6 +634,7 @@ const AppShell: React.FC = () => {
               onStartGame={handleStartGame}
               onStartActivity={handleStartActivity}
               onOpenSettings={() => setIsSettingsOpen(true)}
+              onSchoolLevelChanged={handleSchoolLevelChanged}
               onOpenCategory={handleOpenCategory}
               onOpenAnnualProgram={activeCurriculum.annualPlan ? handleOpenGuidedProgram : undefined}
             />
