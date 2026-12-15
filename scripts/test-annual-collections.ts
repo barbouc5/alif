@@ -17,13 +17,14 @@ test('six collections round-trip in author order and reuse canonical lessons on 
     for (const placement of ['home', 'dock'] as const) {
       const menus: ResolvedNavThemeEntry[] = resolveCurriculumNavEntries(first, 28, placement).filter(item => item.annualCollection);
       assert.equal(menus.length, 3);
-      assert.equal(new Set(menus.flatMap(menu => (menu.annualCollection ?? []).map(entry => entry.lesson.id))).size, raw === three ? 6 : 9);
+      assert.equal(new Set(menus.flatMap(menu => (menu.annualCollection ?? []).map(entry => entry.lesson.id))).size, raw === three ? 13 : 14);
       for (const [index, menu] of menus.entries()) {
         assert.ok(isThemeTargetAvailable({ kind: 'category', categoryId: menu.id }, new Set(), first));
         const items = menu.annualCollection!;
         assert.equal(menu.targetActivityId, undefined);
         assert.equal(menu.targetAnnualLocation, undefined);
-        assert.deepEqual(items.map(item => item.lesson.id), raw.themes[index].target.entries.map(entry => entry.lessonId));
+        assert.deepEqual(items.map(item => [item.lesson.id, item.stepId]),
+          raw.themes[index].target.entries.map(entry => [entry.lessonId, entry.stepId]));
         for (const item of items) {
           assert.equal(item.lesson, lessons.find(lesson => lesson.id === item.lessonId));
         }
@@ -46,7 +47,7 @@ test('empty, duplicate, out-of-level, cyclic and unknown references are rejected
     ['.entries', cfg => { cfg.themes[0].target.entries = []; }],
     ['.lessonId', cfg => { cfg.themes[0].target.entries[0].lessonId = 'courtes-longues'; }],
     ['.lessonId', cfg => { cfg.themes[0].target.entries[0].lessonId = '6p-lire'; }],
-    ['.lessonId', cfg => { cfg.themes[0].target.entries[0].lessonId = cfg.themes[0].target.entries[1].lessonId; }],
+    ['.lessonId', cfg => { cfg.themes[0].target.entries[0] = { ...cfg.themes[0].target.entries[1] }; }],
     ['.contextIds[0]', cfg => { cfg.themes[0].target.entries[0].contextIds[0] = 'contexte-maison'; }],
     ['.entries[0].contextIds', cfg => { cfg.themes[0].target.entries[0].contextIds = ['contexte-ville', 'contexte-ville']; }],
     ['.activityIds', cfg => { (cfg.themes[0].activityIds as string[]).push('lire'); }],

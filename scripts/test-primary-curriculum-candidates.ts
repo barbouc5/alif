@@ -79,7 +79,7 @@ for (const level of [2, ...levels]) {
     assert.ok(plan);
     const lessons = annualLessons(plan);
     assert.ok(lessons.length >= 8);
-    const transfers = level === 3 ? 5 : level === 6 ? 7 : 0;
+    const transfers = level === 3 ? 10 : level === 6 ? 11 : 0;
     assert.equal(lessons.filter(lesson => lesson.transfer).length, transfers);
     assert.equal(annualAssessments(plan).length, lessons.length + plan.units.length + 2 + transfers);
     const { audioCatalog } = resolveCurriculumResources(curriculum, manifest);

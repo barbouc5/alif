@@ -639,6 +639,15 @@
             "contextIds": [
               "contexte-jardin"
             ]
+          },
+          {
+            "lessonId": "soukoune",
+            "stepId": "regle",
+            "titleFr": "Écrire une syllabe fermée",
+            "objectiveFr": "Retrouve où écrire la marque du soukoun.",
+            "contextIds": [
+              "contexte-maison"
+            ]
           }
         ]
       }

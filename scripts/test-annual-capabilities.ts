@@ -23,7 +23,9 @@ function example() {
     promptFr: 'Range les mots.', supportRef: 'shared-source-test', tokens: ['نَعَمْ', 'نَعَمْ', 'هُنَا'], feedbackFr: 'Vérifie.' };
   const writing = { id: 'revision-test', competencyId: answer.competencyId, kind: 'revision',
     promptFr: 'Relis ta phrase.', criteriaFr: ['Je donne un indice.'] };
-  const definition = { ...lesson, practice: first, practiceFollowUps: [second, writing] };
+  const definition = { ...lesson, practice: first, practiceFollowUps: [second, writing],
+    learningSteps: lesson.learningSteps.map((step) => step.kind === 'practice' ? { ...step, taskId: first.id }
+      : step.kind === 'guided' ? { ...step, taskId: second.id } : step) };
   plan.units.find((unit) => unit.id === 'nature')!.sequences[0].lessons[0] = definition as unknown as typeof lesson;
   return { raw: { ...raw, annualPlan: plan }, first, second };
 }

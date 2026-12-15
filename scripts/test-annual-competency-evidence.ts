@@ -19,7 +19,7 @@ function response(activityId: string, suffix: string, outcome: 'correct' | 'revi
     annualResponse: { outcome, assisted, firstTry: !assisted } };
 }
 
-test('legacy annual checkmarks leave 72 competencies unevaluated until admissible responses are submitted', () => {
+test('annual checkmarks leave the 72 historical and four new competencies unevaluated until admissible responses are submitted', () => {
   let checked = 0;
   for (let n = 2; n <= 8; n++) {
     const curriculum = load(n);
@@ -36,7 +36,7 @@ test('legacy annual checkmarks leave 72 competencies unevaluated until admissibl
     assert.deepEqual(measured.byLevel['1P'], marked.byLevel['1P']);
     checked += competencies.size;
   }
-  assert.equal(checked, 72);
+  assert.equal(checked, 76);
 });
 
 test('failed, assisted, repeated and transfer evidence are kept distinct after reload', () => {

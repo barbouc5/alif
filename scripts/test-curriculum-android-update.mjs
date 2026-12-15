@@ -3,14 +3,16 @@ import { execFileSync } from 'node:child_process';
 import { setTimeout as wait } from 'node:timers/promises';
 
 const [serial, previousApk, finalApk, mode] = process.argv.slice(2);
-const collections = mode === '--collections';
+const pedagogy = mode === '--pedagogy';
+const collections = mode === '--collections' || pedagogy;
 if (!/^emulator-[0-9]+$/.test(serial ?? '') || !previousApk || !finalApk || (mode !== undefined && !collections)) {
-  throw new Error('Usage: node scripts/test-curriculum-android-update.mjs emulator-PORT PREVIOUS_APK FINAL_APK [--collections]');
+  throw new Error('Usage: node scripts/test-curriculum-android-update.mjs emulator-PORT PREVIOUS_APK FINAL_APK [--collections|--pedagogy]');
 }
 const pkg = 'com.alif.compagnie';
 const adb = (...args) => execFileSync('adb', ['-s', serial, ...args], { encoding: 'utf8', windowsHide: true }).trim();
 assert.equal(adb('shell', 'getprop', 'ro.kernel.qemu'), '1');
-assert.equal(adb('emu', 'avd', 'name').split(/\r?\n/)[0].trim(), collections ? 'alif_fix02_update' : 'alif_fix01_update', 'Dedicated test AVD only');
+const testAvd = pedagogy ? 'alif_pedagogical_impl_01' : collections ? 'alif_fix02_update' : 'alif_fix01_update';
+assert.equal(adb('emu', 'avd', 'name').split(/\r?\n/)[0].trim(), testAvd, 'Dedicated test AVD only');
 
 async function until(fn, label) {
   const end = Date.now() + 15000;
@@ -106,6 +108,7 @@ try {
   }
   const previousCorrect = await web.evalJs(`${reading}?.['documentaire-pratique']?.correct ?? 0`);
   await click(web, menu('6p-lire'));
+  if (pedagogy) await click(web, query(page+' [data-lesson-id="documentaire"]'));
   await click(web, button('S’entraîner'));
   await enterText(web, 'قرب الباب', 'input[type=text]');
   await click(web, button('Vérifier ma réponse'));
@@ -118,6 +121,7 @@ try {
     await click(web, query(page+' button[aria-label="Fermer"]'));
   }
   await click(web, menu('6p-reviser'));
+  if (pedagogy) await click(web, query(page+' [data-lesson-id="paragraphe"]'));
   await click(web, button('S’entraîner'));
   for (const text of ['أَذْكُرُ المَكَانَ.','أَشْرَحُ السَّبَبَ.','أَذْكُرُ مَا تَغَيَّرَ.','Vérifier l’ordre','Continuer']) await click(web, button(text));
   const existingVersions = await web.evalJs(versions);
@@ -155,7 +159,10 @@ try {
   await click(web, menu('6p-reviser'));
   assert.equal(await web.evalJs(`Boolean(${query('main '+page)})`), true);
   assert.equal(await web.evalJs(`${query(page)}.closest('[role=dialog]') === null`), true);
-  if (collections) assert.equal(await web.evalJs(`document.querySelectorAll(${j(page+' [data-lesson-id]')}).length`), 3);
+  if (pedagogy) {
+    await click(web, query(page+' [data-lesson-id="paragraphe"][data-step-id="autonome"]'));
+    await click(web, button('Voir la leçon entière'));
+  } else if (collections) assert.equal(await web.evalJs(`document.querySelectorAll(${j(page+' [data-lesson-id]')}).length`), 3);
   await click(web, button('Reprendre'));
   assert.equal(await web.evalJs(`${query(page+' textarea')}.value`), revision);
   assert.equal(await web.evalJs(`${query(page+' textarea')}.inputMode`), 'none');
