@@ -9,7 +9,8 @@ const root = resolve(fire?'android-fireos5/build/web/alif':'dist');
 const profileRoot = process.env.ALIF_BROWSER_WORK_DIR;
 if (!profileRoot) throw Error('Set ALIF_BROWSER_WORK_DIR to a work directory on D:.');
 const profile = mkdtempSync(join(profileRoot, 'chromium-'));
-const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.mp3':'audio/mpeg','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg'};
+const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.mp3':'audio/mpeg','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg'};
+const missingFiles = [];
 const server = createServer((req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1');
   const file = resolve(root, '.' + (url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname)));
@@ -18,6 +19,7 @@ const server = createServer((req, res) => {
     res.setHeader('Content-Type', mime[extname(file)] ?? 'application/octet-stream');
     createReadStream(file).pipe(res);
   } catch {
+    missingFiles.push(url.pathname);
     res.writeHead(404).end();
   }
 });
@@ -312,6 +314,7 @@ try {
 
   if (!fire) {
     await send('Network.setBypassServiceWorker',{bypass:false});
+    await reloadApp();
     await until(()=>js("Boolean(navigator.serviceWorker?.controller)"),'PWA contrôlée');
     await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
     await reloadApp();
@@ -330,6 +333,8 @@ try {
   assert.deepEqual(externalResponses,[]);
   entry('10','retour au 1P, preuves isolées, aucune réponse HTTP externe ni exception JavaScript');
 } catch(error) {
+  console.error('Fichiers non servis', [...new Set(missingFiles)]);
+  console.error('Service worker', await js("(async()=> (await navigator.serviceWorker?.getRegistrations())?.map(r=>({scope:r.scope,active:r.active?.state,waiting:r.waiting?.state,installing:r.installing?.state})))()").catch(()=>null));
   console.error('État écran', await js("document.body.innerText").catch(()=> 'invisible'));
   throw error;
 } finally {
