@@ -232,9 +232,9 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                   disabled={!isSelectable}
                   aria-pressed={isActive}
                   aria-label={`${uiLegacy(option.labelFr)} — ${uiLegacy(statusLabel)}`}
-                  onClick={() => {
+                  onClick={async () => {
                     if (!isSelectable || isActive) return;
-                    const switched = setSchoolLevelId(option.levelId);
+                    const switched = await setSchoolLevelId(option.levelId);
                     if (switched) {
                       onSchoolLevelChanged?.();
                     }

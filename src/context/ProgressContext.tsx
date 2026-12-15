@@ -45,6 +45,7 @@ import {
   PROGRESS_STORAGE_KEY_V2,
 } from './progressStorage';
 import { createProgressSession, PROGRESS_LOCK } from './progressSession';
+import { checkpointSchoolLevel, usesNativeSchoolLevelCheckpoint } from './schoolLevelCheckpoint';
 import { readSupervisorPreferences, type SupervisorPreference, type SupervisorPreferences } from './supervisorPreferences';
 import { resolveUiLocale } from '../curriculum/localization';
 
@@ -97,7 +98,7 @@ export interface ProgressContextValue {
   uiLocaleId?: string;
   setUiLocale: (id: string) => void;
   setNumbersLevel: (level: NumbersDifficultyId, targetLevelId?: SchoolLevelId) => void;
-  setSchoolLevelId: (levelId: SchoolLevelId) => boolean;
+  setSchoolLevelId: (levelId: SchoolLevelId) => Promise<boolean>;
   saveAnnualLearning: (lessonId: string, stepId: string, finished: boolean) => void;
   saveAnnualWriting: (taskId: string, versions: AnnualWritingVersions) => void;
   recordPedagogicalEvent: (
@@ -161,6 +162,7 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
   const [activePathContext, setActivePathContextState] =
     useState<ActiveLearningPathContext | null>(null);
 
+  const switchingLevel = useRef(false);
   const storedRef = useRef<StoredProgressV2>(storedProgress);
   storedRef.current = storedProgress;
   const activePathContextRef = useRef<ActiveLearningPathContext | null>(activePathContext);
@@ -284,13 +286,26 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
     mutateStored((prev) => applySetNumbersLevel(prev, level, effectiveLevel));
   };
 
-  const setSchoolLevelId = (nextLevelId: SchoolLevelId): boolean => {
+  const setSchoolLevelId = async (nextLevelId: SchoolLevelId): Promise<boolean> => {
     // No-op when requesting the already-active level (avoids redundant transition & preserves fallback preference)
     if (nextLevelId === activeSchoolLevelId) {
       return false;
     }
     const preview = applySetSchoolLevel(storedRef.current, nextLevelId, manager);
-    if (!preview.accepted) return false;
+    if (!preview.accepted || switchingLevel.current) return false;
+    if (storage === undefined && usesNativeSchoolLevelCheckpoint()) {
+      const resetId = storedRef.current.resetId;
+      switchingLevel.current = true;
+      try {
+        await checkpointSchoolLevel(nextLevelId, resetId);
+      } catch (error) {
+        // Keep the existing progress path available if the WebView denies IndexedDB.
+        console.warn('[AlifProgress] School preference checkpoint unavailable', error);
+      } finally {
+        switchingLevel.current = false;
+      }
+      if (storedRef.current.resetId !== resetId) return false;
+    }
 
     // Cleanly stop audio, cancel stale background enrichment tasks (preserving IndexedDB cache),
     // and clear incompatible anti-repetition word cycles before activating the new level.

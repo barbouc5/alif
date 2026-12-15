@@ -168,8 +168,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     <select data-home-level value={schoolLevelId} aria-label={`${uiTranslate("navigation.level")} · ${uiTranslate("screens.homeView.text004", { p0: activeCurriculum.metadata.labelFr })}`}
                       title={uiTranslate("screens.homeView.text005", { p0: activeCurriculum.metadata.labelFr })}
                       className="min-h-[44px] min-w-[60px] shrink-0 appearance-none rounded-xl border border-[#BAE6FD] bg-white/90 pe-6 ps-2 text-xs font-extrabold text-[#0369A1]"
-                      onChange={(event) => {
-                        if (setSchoolLevelId(event.currentTarget.value as SchoolLevelId)) onSchoolLevelChanged?.();
+                      onChange={async (event) => {
+                        if (await setSchoolLevelId(event.currentTarget.value as SchoolLevelId)) onSchoolLevelChanged?.();
                       }}>
                       {buildSchoolLevelOptions(availableCurricula).map(option => (
                         <option key={option.levelId} value={option.levelId} disabled={!option.selectable}>{option.code}</option>
