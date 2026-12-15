@@ -196,12 +196,17 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
                 support={plan.supports?.find((item) => item.id === step.supportRef)}
                 action={reviewReturn ? 'Réessayer avec l’exemple' : collection ? 'Retour aux idées' : 'Continuer'}
                 onContinue={() => advanceStep(true)} />}
-              {collection && !reviewReturn && steps?.[stepIndex + 1] &&
-                <button className={button} type="button" onClick={() => moveToStep(steps[stepIndex + 1].id, false)}>Voir la suite de la leçon</button>}
+              {collection && !reviewReturn && <div className="flex flex-wrap gap-2">
+                {steps?.[stepIndex + 1] &&
+                  <button className={button} type="button" onClick={() => moveToStep(steps[stepIndex + 1].id, false)}>Voir la suite de la leçon</button>}
+                <button className={button} type="button" onClick={() =>
+                  onLocation({ unitId: unit?.id, lessonId: lesson?.id })
+                }>Voir la leçon entière</button>
+              </div>}
             </div>
           ) : lesson ? (
             <div className="space-y-3">
-              {!steps && relatedCollections.length > 0 && <p className="text-xs font-medium text-slate-600">
+              {relatedCollections.length > 0 && <p className="text-xs font-medium text-slate-600">
                 Aussi dans {relatedCollections.join(' · ')}
               </p>}
               <Arabic text={lesson.titleAr} />

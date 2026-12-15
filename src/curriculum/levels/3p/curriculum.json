@@ -558,6 +558,24 @@
             "contextIds": [
               "contexte-bibliotheque"
             ]
+          },
+          {
+            "lessonId": "demonstratifs",
+            "stepId": "exemple",
+            "titleFr": "Montrer ce qu’on cherche",
+            "objectiveFr": "Écoute et réutilise les mots en montrant un objet.",
+            "contextIds": [
+              "contexte-classe"
+            ]
+          },
+          {
+            "lessonId": "locatif",
+            "stepId": "exemple",
+            "titleFr": "Dire où se trouve un objet",
+            "objectiveFr": "Choisis le repère utile puis dis-le.",
+            "contextIds": [
+              "contexte-jardin"
+            ]
           }
         ]
       }
