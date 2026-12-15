@@ -1,3 +1,4 @@
+import { checkAnnualCollectionReferences, validateAnnualCollection } from './annualCollections';
 import { normalizeActivityToolBinding } from './toolRegistry';
 import { resolveAnnualLessonLocation, validateAnnualPlan } from './annualPlan';
 import {
@@ -696,6 +697,8 @@ function validateThemes(
           message: 'Une référence de leçon requiert uniquement kind et lessonId.',
         });
       }
+    } else if (isPlainObject(entry.target) && entry.target.kind === 'annual-collection') {
+      target = validateAnnualCollection(entry.target, targetPath, issues);
     } else if (entry.target !== undefined) {
       target = validateThemeTarget(entry.target, targetPath, 'INVALID_THEMES', issues);
     }
@@ -2314,10 +2317,10 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
         }
       });
       const themePath = `$.themes[${idx}]`;
-      if (theme.target?.kind === 'annual-lesson') {
+      if (theme.target?.kind === 'annual-lesson' || theme.target?.kind === 'annual-collection') {
         if (theme.activityIds.length > 0) {
           issues.push({ code: 'INVALID_THEMES', path: `${themePath}.activityIds`,
-            message: 'Les ateliers liés sont déclarés dans la leçon.' });
+            message: 'Les ateliers liés sont déclarés dans les leçons.' });
         }
         return;
       }
@@ -2457,6 +2460,9 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
   const annualPlan = validateAnnualPlan(raw.annualPlan, validatedCompetencies ?? [], validatedActivities, issues);
   validatedThemes?.forEach((theme, index) => {
     const target = theme.target;
+    if (target?.kind === 'annual-collection') {
+      checkAnnualCollectionReferences(annualPlan, target, `$.themes[${index}].target`, issues);
+    }
     if (target?.kind === 'annual-lesson' && !resolveAnnualLessonLocation(annualPlan, target.lessonId)) {
       issues.push({ code: 'UNKNOWN_TARGET_ANNUAL_LESSON', path: `$.themes[${index}].target.lessonId`,
         message: `Leçon introuvable dans le programme annuel de ce niveau : ${target.lessonId}.` });

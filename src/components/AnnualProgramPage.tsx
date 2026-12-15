@@ -7,20 +7,28 @@ import type { AnnualAssessment, AnnualLesson, AnnualLocation, AnnualPlan, Annual
 import { createPedagogicalSessionId } from '../curriculum/progressionService';
 import { stopSpeech } from '../utils/soundEngine';
 import { annualButton as button, annualPrimary as primary, ArabicText as Arabic, AnnualTaskPanel, type AnnualOutcome, type AnnualResponse } from './AnnualTaskPanel';
+import type { ResolvedNavThemeEntry } from '../curriculum/navigationConfig';
+import { AnnualCollectionContents, annualPracticeResume } from './AnnualCollectionContents';
 import { ActivityStage } from './ui/ActivityStage';
 
 type Exercise = { readonly tasks: readonly AnnualTask[]; readonly title: string; readonly assessment?: AnnualAssessment };
 
-export function AnnualProgramPage({ plan, level, location, entryLessonId, onLocation, onClose, onLaunch }: {
+export function AnnualProgramPage({ plan, level, location, entryLessonId, collection, contextId, onContext,
+  relatedCollections, onLocation, onClose, onLaunch }: {
   plan: AnnualPlan;
   level: string;
   location: AnnualLocation;
   entryLessonId?: string;
+  collection?: ResolvedNavThemeEntry;
+  contextId?: string;
+  onContext: (id?: string) => void;
+  relatedCollections: readonly string[];
   onLocation: (location: AnnualLocation) => void;
   onClose: () => void;
   onLaunch: (activityId: string) => void;
 }) {
-  const { progress, pedagogicalProgress, levelProgress, completePathStep, recordPedagogicalEvent } = useProgress();
+  const progressContext = useProgress();
+  const { progress, pedagogicalProgress, completePathStep, recordPedagogicalEvent } = progressContext;
   const { getActivityConfig } = useCurriculum();
   const heading = useRef<HTMLHeadingElement>(null);
   const [exercise, setExercise] = useState<Exercise | null>(null);
@@ -29,19 +37,15 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, onLoca
   const unit = plan.units.find((item) => item.id === location.unitId);
   const lesson = unit?.sequences.flatMap((sequence) => sequence.lessons).find((item) => item.id === location.lessonId);
   const practice = lesson ? annualPracticeTasks(lesson) : [];
-  const remaining = practice.filter((item) => {
-    const evidence = pedagogicalProgress.byAnnualTask?.[item.id];
-    return !evidence?.correct && !evidence?.participations;
-  });
-  const canResume = remaining.length > 0 && (remaining.length < practice.length ||
-    remaining.some((item) => Boolean(levelProgress.annualWriting?.[item.id])));
+  const { remaining, canResume } = lesson ? annualPracticeResume(lesson, progressContext) : { remaining: [], canResume: false };
+  const currentNotion = collection?.annualCollection?.find((entry) => entry.lessonId === lesson?.id);
   const completed = pedagogicalProgress?.byPath[ANNUAL_ASSESSMENT_PATH]?.completedStepIds ?? [];
   const required = annualAssessments(plan).filter((assessment) => assessment !== plan.diagnostic).map((assessment) => assessment.id);
   const task = exercise?.tasks[outcomes.length];
   const passed = outcomes.filter((outcome) => outcome === 'correct').length;
   const skipped = outcomes.filter((outcome) => outcome === 'skipped').length;
   const practiced = outcomes.filter((outcome) => outcome === 'practiced').length;
-  const screenKey = task?.id ?? (exercise ? `result:${exercise.title}` : lesson?.id ?? unit?.id ?? level);
+  const screenKey = task?.id ?? (exercise ? `result:${exercise.title}` : lesson?.id ?? unit?.id ?? collection?.id ?? level);
   useEffect(() => {
     const title = heading.current;
     title?.focus();
@@ -62,6 +66,7 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, onLoca
     setShowReview(false);
     if (exercise) setExercise(null);
     else if (entryLessonId !== undefined && entryLessonId === lesson?.id) onClose();
+    else if (collection && (lesson || unit)) onLocation({});
     else if (lesson) onLocation({ unitId: unit?.id });
     else if (unit) onLocation({});
     else onClose();
@@ -109,11 +114,16 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, onLoca
 
   return (
     <ActivityStage
-      title={exercise?.title ?? lesson?.titleFr ?? unit?.titleFr ?? `Programme ${level}`}
+      title={exercise?.title ?? lesson?.titleFr ?? unit?.titleFr ?? collection?.label ?? `Programme ${level}`}
       titleId="annual-program-title" titleRef={heading} onBack={back} maxWidthClass="max-w-3xl"
       subtitle={task && exercise ? `${outcomes.length + 1} / ${exercise.tasks.length}` : undefined}
     >
       <div key={screenKey} className="min-h-0 overflow-y-auto p-1 sm:p-3">
+          {collection && (lesson || exercise) && (
+            <p aria-label="Parcours du menu" className="mb-2 text-xs font-medium text-slate-600">
+              {collection.label}{currentNotion?.titleFr ? ` › ${currentNotion.titleFr}` : ''}{unit ? ` · Mon programme · ${unit.titleFr}` : ''}
+            </p>
+          )}
           {exercise ? task ? (
             <AnnualTaskPanel key={task.id} task={task}
                 support={plan.supports?.find((item) => item.id === task.supportRef)}
@@ -129,6 +139,9 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, onLoca
             </div>
           ) : lesson ? (
             <div className="space-y-3">
+              {relatedCollections.length > 0 && <p className="text-xs font-medium text-slate-600">
+                Aussi dans {relatedCollections.join(' · ')}
+              </p>}
               <Arabic text={lesson.titleAr} />
               <p>{lesson.instructionFr}</p>
               <div className="rounded-xl bg-sky-50 px-3 py-2"><Arabic text={lesson.modelAr} /></div>
@@ -154,6 +167,12 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, onLoca
               </section>)}
               {checkButton(unit.assessment, 'Bilan de l’unité')}
             </div>
+          ) : collection ? (
+            <AnnualCollectionContents collection={collection} contexts={plan.contexts ?? []} contextId={contextId} onContext={onContext}
+              onOpen={(item, unitId, resume) => {
+                onLocation({ unitId, lessonId: item.id });
+                if (resume) start({ title: 'Entraînement', tasks: annualPracticeResume(item, progressContext).remaining });
+              }} />
           ) : (
             <div className="space-y-3">
               <p className="text-sm text-slate-600">{required.filter((id) => completed.includes(id)).length} / {required.length} repères réussis</p>

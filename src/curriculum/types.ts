@@ -422,7 +422,19 @@ export type CurriculumThemeTarget =
  */
 export type CurriculumMenuTarget =
   | Exclude<CurriculumThemeTarget, { kind: 'category' }>
-  | { readonly kind: 'annual-lesson'; readonly lessonId: string };
+  | { readonly kind: 'annual-lesson'; readonly lessonId: string }
+  | AnnualCollectionTarget;
+
+export interface AnnualCollectionTarget {
+  readonly kind: 'annual-collection';
+  readonly entries: readonly {
+    readonly lessonId: string;
+    readonly titleFr?: string;
+    readonly objectiveFr?: string;
+    readonly contextIds?: readonly string[];
+  }[];
+  readonly showContextFilter?: boolean;
+}
 
 export interface CurriculumThemeConfig {
   readonly id: string;

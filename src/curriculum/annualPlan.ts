@@ -85,7 +85,13 @@ export interface AnnualUnit {
   readonly assessment: AnnualAssessment;
 }
 
+export interface AnnualContext {
+  readonly id: string;
+  readonly labelFr: string;
+}
+
 export interface AnnualPlan {
+  readonly contexts?: readonly AnnualContext[];
   readonly prerequisitesFr: readonly string[];
   readonly approachFr: string;
   readonly references: readonly AnnualReference[];
@@ -303,6 +309,9 @@ export function validateAnnualPlan(
     fields(reference, path, ['title', 'section']);
     check(reference.url, `${path}.url`, (url) => isText(url) && /^https:\/\/[^\s/]+(?:[/?#]|$)/.test(url), 'URL HTTPS attendue.');
     if (isId(reference.id)) referenceIds.add(reference.id);
+  }));
+  if (raw.contexts !== undefined) list(raw.contexts, `${root}.contexts`, (value, path) => entity(value, path, (context) => {
+    fields(context, path, ['labelFr']);
   }));
   if (raw.supports !== undefined) list(raw.supports, `${root}.supports`, (value, path) => entity(value, path, (support) => {
     fields(support, path, [], ['titleFr', 'textAr', 'audioId']);

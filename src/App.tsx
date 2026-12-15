@@ -57,7 +57,8 @@ import { UiLocaleProvider } from './curriculum/UiLocaleContext';
 type AnnualMenuSession = {
   levelId: string;
   categoryId: string;
-  entryLessonId: string;
+  entryLessonId?: string;
+  contextId?: string;
   location: AnnualLocation;
   restoreOrigin: () => void;
   leftOrigin: boolean;
@@ -90,6 +91,7 @@ const AppShell: React.FC = () => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isAudioConfigOpen, setIsAudioConfigOpen] = useState(false);
   const [isLearningPathsOpen, setIsLearningPathsOpen] = useState(false);
+  const [annualVisit, setAnnualVisit] = useState(0);
   const [annualLocation, setAnnualLocation] = useState<AnnualLocation>({});
   const [annualMenuSession, setAnnualMenuSession] = useState<AnnualMenuSession | null>(null);
   const menuSession = annualMenuSession?.levelId === schoolLevelId ? annualMenuSession : null;
@@ -103,6 +105,7 @@ const AppShell: React.FC = () => {
   const categories = useMemo(() => resolveCurriculumNavEntries(
     activeCurriculum, resolveAlphabetConfig(activeCurriculum).letters.length, 'dock'
   ), [activeCurriculum]);
+  const collection = categories.find((item) => item.id === menuSession?.categoryId && item.annualCollection);
   const activeCategory = categories.find((item) => item.id === activeCategoryId);
   const traceShortcut = section === 'alphabet' && resolveAlphabetShortcut(activeCurriculum, activeActivityId, 'traceActivityId');
   const quizShortcut = section === 'alphabet' && resolveAlphabetShortcut(activeCurriculum, activeActivityId, 'quizActivityId');
@@ -212,21 +215,25 @@ const AppShell: React.FC = () => {
     setAnnualActivityId(null);
     setAnnualLocation({});
     annualOpener.current = document.activeElement as HTMLElement | null;
+    setAnnualVisit((visit) => visit + 1);
     setIsLearningPathsOpen(true);
   };
 
   const handleOpenCategory = (categoryId: string) => {
     const category = categories.find((item) => item.id === categoryId);
-    if (category?.targetAnnualLocation) {
+    if (category && (category.targetAnnualLocation || category.annualCollection)) {
       stopSpeech();
       annualOpener.current = document.activeElement as HTMLElement | null;
+      const previous = isLearningPathsOpen ? menuSession : null;
+      setAnnualVisit((visit) => visit + 1);
       setAnnualMenuSession({
         levelId: schoolLevelId,
         categoryId,
-        entryLessonId: category.targetAnnualLocation.lessonId,
-        location: category.targetAnnualLocation,
-        leftOrigin: false,
-        restoreOrigin: () => {
+        entryLessonId: category.targetAnnualLocation?.lessonId,
+        contextId: previous?.categoryId === categoryId ? previous.contextId : undefined,
+        location: category.targetAnnualLocation ?? {},
+        leftOrigin: previous?.leftOrigin ?? false,
+        restoreOrigin: previous?.restoreOrigin ?? (() => {
           setSection(section);
           setActiveCategoryId(activeCategoryId);
           setActiveGame(activeGame);
@@ -235,7 +242,7 @@ const AppShell: React.FC = () => {
           setTraceLetterId(traceLetterId);
           setHuntChapter(huntChapter);
           setActivePathContext(activePathContext);
-        },
+        }),
       });
       setIsLearningPathsOpen(true);
       return;
@@ -505,7 +512,15 @@ const AppShell: React.FC = () => {
         <PedagogicalSubnavContext.Provider value={annualPage ? null : activitySubnav}>
           {annualPage ? (
             <AnnualProgramPage
-              key={menuSession?.entryLessonId ?? schoolLevelId}
+              key={annualVisit}
+              collection={collection}
+              contextId={menuSession?.contextId}
+              onContext={(contextId) => {
+                if (menuSession) setAnnualMenuSession({ ...menuSession, contextId });
+              }}
+              relatedCollections={menuSession ? [] : categories.filter((item) =>
+                item.annualCollection?.some((entry) => entry.lessonId === annualLocation.lessonId)
+              ).map((item) => item.label)}
               plan={annualPage}
               level={activeCurriculum.metadata.code}
               location={menuSession?.location ?? annualLocation}
