@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ArrowLeft, CheckCircle2, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { CheckCircle2 } from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
 import { useCurriculum } from '../curriculum/CurriculumContext';
 import { ANNUAL_ASSESSMENT_PATH, annualAssessments, annualLessons, annualPracticeTasks } from '../curriculum/annualPlan';
@@ -7,11 +7,11 @@ import type { AnnualAssessment, AnnualLesson, AnnualLocation, AnnualPlan, Annual
 import { createPedagogicalSessionId } from '../curriculum/progressionService';
 import { stopSpeech } from '../utils/soundEngine';
 import { annualButton as button, annualPrimary as primary, ArabicText as Arabic, AnnualTaskPanel, type AnnualOutcome, type AnnualResponse } from './AnnualTaskPanel';
-import { useModalFocus } from './ui/useModalFocus';
+import { ActivityStage } from './ui/ActivityStage';
 
 type Exercise = { readonly tasks: readonly AnnualTask[]; readonly title: string; readonly assessment?: AnnualAssessment };
 
-export function AnnualProgramModal({ plan, level, location, entryLessonId, onLocation, onClose, onLaunch }: {
+export function AnnualProgramPage({ plan, level, location, entryLessonId, onLocation, onClose, onLaunch }: {
   plan: AnnualPlan;
   level: string;
   location: AnnualLocation;
@@ -22,7 +22,7 @@ export function AnnualProgramModal({ plan, level, location, entryLessonId, onLoc
 }) {
   const { progress, pedagogicalProgress, levelProgress, completePathStep, recordPedagogicalEvent } = useProgress();
   const { getActivityConfig } = useCurriculum();
-  const modal = useModalFocus<HTMLDivElement>(true, onClose);
+  const heading = useRef<HTMLHeadingElement>(null);
   const [exercise, setExercise] = useState<Exercise | null>(null);
   const [outcomes, setOutcomes] = useState<AnnualOutcome[]>([]);
   const [showReview, setShowReview] = useState(false);
@@ -41,6 +41,11 @@ export function AnnualProgramModal({ plan, level, location, entryLessonId, onLoc
   const passed = outcomes.filter((outcome) => outcome === 'correct').length;
   const skipped = outcomes.filter((outcome) => outcome === 'skipped').length;
   const practiced = outcomes.filter((outcome) => outcome === 'practiced').length;
+  const screenKey = task?.id ?? (exercise ? `result:${exercise.title}` : lesson?.id ?? unit?.id ?? level);
+  useEffect(() => {
+    const title = heading.current;
+    title?.focus();
+  }, [screenKey]);
 
   function start(next: Exercise) {
     setOutcomes([]);
@@ -58,7 +63,8 @@ export function AnnualProgramModal({ plan, level, location, entryLessonId, onLoc
     if (exercise) setExercise(null);
     else if (entryLessonId !== undefined && entryLessonId === lesson?.id) onClose();
     else if (lesson) onLocation({ unitId: unit?.id });
-    else onLocation({});
+    else if (unit) onLocation({});
+    else onClose();
   }
 
   function saveAnswer(outcome: AnnualOutcome) {
@@ -102,22 +108,16 @@ export function AnnualProgramModal({ plan, level, location, entryLessonId, onLoc
   }
 
   return (
-    <div ref={modal} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="annual-program-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-3">
-      <section className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
-        <header className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-3 py-2">
-          {(unit || exercise) && <button type="button" className={button} aria-label="Retour" onClick={back}><ArrowLeft className="h-5 w-5" /></button>}
-          <h2 id="annual-program-title" className="grow text-lg font-bold">{exercise?.title ?? lesson?.titleFr ?? unit?.titleFr ?? `Programme ${level}`}</h2>
-          <button type="button" className={button} aria-label="Fermer" onClick={onClose}><X className="h-5 w-5" /></button>
-        </header>
-        <div key={task?.id ?? exercise?.title ?? lesson?.id ?? unit?.id ?? level} className="min-h-0 overflow-y-auto p-3 sm:p-5">
+    <ActivityStage
+      title={exercise?.title ?? lesson?.titleFr ?? unit?.titleFr ?? `Programme ${level}`}
+      titleId="annual-program-title" titleRef={heading} onBack={back} maxWidthClass="max-w-3xl"
+      subtitle={task && exercise ? `${outcomes.length + 1} / ${exercise.tasks.length}` : undefined}
+    >
+      <div key={screenKey} className="min-h-0 overflow-y-auto p-1 sm:p-3">
           {exercise ? task ? (
-            <>
-              <p className="mb-2 text-sm text-slate-600">{outcomes.length + 1} / {exercise.tasks.length}</p>
-              <AnnualTaskPanel key={task.id} task={task}
+            <AnnualTaskPanel key={task.id} task={task}
                 support={plan.supports?.find((item) => item.id === task.supportRef)}
                 soundEnabled={progress.soundEnabled} onAttempt={recordAttempt} onContinue={saveAnswer} />
-            </>
           ) : (
             <div className="space-y-3">
               <p role="status" className="font-bold">{exercise.assessment ? `${passed} / ${outcomes.length - skipped - practiced} tâches réussies` : 'Entraînement terminé'}</p>
@@ -170,8 +170,7 @@ export function AnnualProgramModal({ plan, level, location, entryLessonId, onLoc
               </details>
             </div>
           )}
-        </div>
-      </section>
-    </div>
+      </div>
+    </ActivityStage>
   );
 }

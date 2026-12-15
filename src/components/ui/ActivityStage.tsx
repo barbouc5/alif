@@ -5,6 +5,8 @@ import { PedagogicalSubnav, PedagogicalSubnavContext } from './PedagogicalSubnav
 
 interface ActivityStageProps {
   title: string;
+  titleId?: string;
+  titleRef?: React.Ref<HTMLHeadingElement>;
   subtitle?: string;
   onBack?: () => void;
   backLabel?: string;
@@ -20,6 +22,8 @@ export function ActivityFooter({ children }: { children: React.ReactNode }) {
 
 export const ActivityStage: React.FC<ActivityStageProps> = ({
   title,
+  titleId,
+  titleRef,
   subtitle,
   onBack,
   backLabel = 'Retour',
@@ -38,7 +42,7 @@ export const ActivityStage: React.FC<ActivityStageProps> = ({
     </div>
   );
   return (
-    <section
+    <section aria-labelledby={titleId}
       className={`h-full w-full ${maxWidthClass} mx-auto px-2.5 sm:px-5 py-2 sm:py-3 flex flex-col min-h-0`}
     >
         <div className={subnav ? 'shrink-0 pb-1' : 'shrink-0 flex flex-wrap items-center justify-between gap-2 pb-2'}>
@@ -55,7 +59,7 @@ export const ActivityStage: React.FC<ActivityStageProps> = ({
               </button>
             )}
             <div className="min-w-0">
-              <h1 className="text-base sm:text-lg lg:text-xl font-bold text-[#0F172A] break-words leading-tight">
+              <h1 id={titleId} ref={titleRef} tabIndex={titleRef ? -1 : undefined} className="text-base sm:text-lg lg:text-xl font-bold text-[#0F172A] break-words leading-tight">
                 {uiLegacy(title)}
               </h1>
               {subtitle && (

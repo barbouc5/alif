@@ -1,5 +1,5 @@
 import { useUiLocale } from './curriculum/UiLocaleContext';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -39,7 +39,7 @@ import { DrawMissingLetterGame } from './components/games/DrawMissingLetterGame'
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { AudioConfigModal } from './components/AudioConfigModal';
 import { LearningPathsModal } from './components/LearningPathsModal';
-import { AnnualProgramModal } from './components/AnnualProgramModal';
+import { AnnualProgramPage } from './components/AnnualProgramPage';
 import { ProgressionOverviewModal } from './components/ProgressionOverviewModal';
 import { BottomPedagogicalNav } from './components/ui/BottomPedagogicalNav';
 import { PedagogicalSubnavContext } from './components/ui/PedagogicalSubnav';
@@ -56,6 +56,7 @@ import { UiLocaleProvider } from './curriculum/UiLocaleContext';
 
 type AnnualMenuSession = {
   levelId: string;
+  categoryId: string;
   entryLessonId: string;
   location: AnnualLocation;
   restoreOrigin: () => void;
@@ -92,6 +93,7 @@ const AppShell: React.FC = () => {
   const [annualLocation, setAnnualLocation] = useState<AnnualLocation>({});
   const [annualMenuSession, setAnnualMenuSession] = useState<AnnualMenuSession | null>(null);
   const menuSession = annualMenuSession?.levelId === schoolLevelId ? annualMenuSession : null;
+  const annualOpener = useRef<HTMLElement | null>(null);
   const [annualActivityId, setAnnualActivityId] = useState<ActivityInstanceId | null>(null);
   const [isProgressionOpen, setIsProgressionOpen] = useState(false);
   const [exitModalMode, setExitModalMode] = useState<'confirm' | 'closed' | null>(null);
@@ -166,6 +168,7 @@ const AppShell: React.FC = () => {
 
     stopSpeech();
     setAnnualActivityId(null);
+    if (activeCurriculum.annualPlan) setIsLearningPathsOpen(false);
     if (!options?.preserveAnnualMenuSession) setAnnualMenuSession(null);
     setActivityLaunch((launchNumber) => launchNumber + 1);
     const parent = categories.find((category) => category.activityIds.includes(launch.activityId));
@@ -194,6 +197,7 @@ const AppShell: React.FC = () => {
 
   const handleNavigate = (next: AppSection) => {
     setAnnualMenuSession(null);
+    if (activeCurriculum.annualPlan) setIsLearningPathsOpen(false);
     const activityId = SECTION_TO_ACTIVITY_ID[next];
     if (activityId) handleStartActivity(activityId);
     else resetNavigation(next);
@@ -206,6 +210,8 @@ const AppShell: React.FC = () => {
   const handleOpenGuidedProgram = () => {
     setAnnualMenuSession(null);
     setAnnualActivityId(null);
+    setAnnualLocation({});
+    annualOpener.current = document.activeElement as HTMLElement | null;
     setIsLearningPathsOpen(true);
   };
 
@@ -213,8 +219,10 @@ const AppShell: React.FC = () => {
     const category = categories.find((item) => item.id === categoryId);
     if (category?.targetAnnualLocation) {
       stopSpeech();
+      annualOpener.current = document.activeElement as HTMLElement | null;
       setAnnualMenuSession({
         levelId: schoolLevelId,
+        categoryId,
         entryLessonId: category.targetAnnualLocation.lessonId,
         location: category.targetAnnualLocation,
         leftOrigin: false,
@@ -285,10 +293,9 @@ const AppShell: React.FC = () => {
 
   const handleSchoolLevelChanged = () => {
     resetNavigation('home');
-    if (annualMenuSession) {
-      setAnnualMenuSession(null);
-      setIsLearningPathsOpen(false);
-    }
+    setAnnualMenuSession(null);
+    setAnnualLocation({});
+    setIsLearningPathsOpen(false);
     setIsSettingsOpen(false);
   };
 
@@ -310,7 +317,8 @@ const AppShell: React.FC = () => {
     );
   }, [resolvedActivePathStep]);
 
-  const isHomeView = section === 'home' && !activeCategory && activeGame === null;
+  const annualPage = isLearningPathsOpen && activeCurriculum.annualPlan;
+  const isHomeView = !annualPage && section === 'home' && !activeCategory && activeGame === null;
   const activitySubnav = activeCategory && activeActivityId && activeCategory.activityIds.length > 1
     ? { category: activeCategory, activeActivityId, onSelect: handleSelectSubActivity }
     : null;
@@ -430,7 +438,7 @@ const AppShell: React.FC = () => {
       </header>
 
       {/* Thematic Learning Path Step Banner (only visible when launched from a path) */}
-      {resolvedActivePathStep && activePathContext && (
+      {!annualPage && resolvedActivePathStep && activePathContext && (
         <div className="shrink-0 bg-[#E0F2FE] border-b border-[#BAE6FD] px-3 py-1.5">
           <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
@@ -494,8 +502,40 @@ const AppShell: React.FC = () => {
       <main key={`${schoolLevelId}:${resetId ?? 'initial'}`} className="flex-1 min-h-0 flex flex-col overflow-hidden">
         <ActivePedagogyProvider key={activityLaunch} curriculum={activeCurriculum} activityId={activeActivityId} path={activePathContext}>
           <SupervisorSource page={isHomeView ? `home:${schoolLevelId}:${resetId ?? ''}` : `${section}:${activityLaunch}:${resetId ?? ''}`} />
-        <PedagogicalSubnavContext.Provider value={activitySubnav}>
-          {activeGame === 'letter-hunt' ? (
+        <PedagogicalSubnavContext.Provider value={annualPage ? null : activitySubnav}>
+          {annualPage ? (
+            <AnnualProgramPage
+              key={menuSession?.entryLessonId ?? schoolLevelId}
+              plan={annualPage}
+              level={activeCurriculum.metadata.code}
+              location={menuSession?.location ?? annualLocation}
+              entryLessonId={menuSession?.entryLessonId}
+              onLocation={(location) => {
+                if (menuSession) setAnnualMenuSession({ ...menuSession, location });
+                else setAnnualLocation(location);
+              }}
+              onClose={() => {
+                stopSpeech();
+                if (menuSession?.leftOrigin) menuSession.restoreOrigin();
+                setAnnualMenuSession(null);
+                setIsLearningPathsOpen(false);
+                const opener = annualOpener.current;
+                const categoryId = menuSession?.categoryId;
+                requestAnimationFrame(() => {
+                  if (opener?.isConnected && opener.getClientRects().length) opener.focus();
+                  else if (categoryId) {
+                    document.querySelector<HTMLButtonElement>(`[data-category-id="${CSS.escape(categoryId)}"]`)?.focus();
+                  } else document.querySelector<HTMLButtonElement>('[data-annual-program-entry]')?.focus();
+                });
+              }}
+              onLaunch={(id) => {
+                if (handleStartActivity(id, { chapter: 'all', preserveAnnualMenuSession: Boolean(menuSession) })) {
+                  if (menuSession) setAnnualMenuSession({ ...menuSession, leftOrigin: true });
+                  setAnnualActivityId(id);
+                }
+              }}
+            />
+          ) : activeGame === 'letter-hunt' ? (
             <LetterHuntGame
               key={`${schoolLevelId}:${activeActivityId ?? 'default-letter-hunt'}`}
               activityId={activeActivityId ?? undefined}
@@ -599,10 +639,10 @@ const AppShell: React.FC = () => {
       {!isHomeView && (
         <BottomPedagogicalNav
           variant="dock"
-          activeSection={section}
-          activeGame={activeGame}
-          activeActivityId={activeActivityId}
-          activeCategoryId={activeCategoryId}
+          activeSection={annualPage ? 'games' : section}
+          activeGame={annualPage ? null : activeGame}
+          activeActivityId={annualPage ? null : activeActivityId}
+          activeCategoryId={annualPage ? menuSession?.categoryId : activeCategoryId}
           onOpenCategory={handleOpenCategory}
           onNavigate={handleNavigate}
           onStartGame={handleStartGame}
@@ -628,31 +668,7 @@ const AppShell: React.FC = () => {
         }}
       />
 
-      {activeCurriculum.annualPlan ? isLearningPathsOpen && (
-        <AnnualProgramModal
-          plan={activeCurriculum.annualPlan}
-          level={activeCurriculum.metadata.code}
-          location={menuSession?.location ?? annualLocation}
-          entryLessonId={menuSession?.entryLessonId}
-          onLocation={(location) => {
-            if (menuSession) setAnnualMenuSession({ ...menuSession, location });
-            else setAnnualLocation(location);
-          }}
-          onClose={() => {
-            stopSpeech();
-            if (menuSession?.leftOrigin) menuSession.restoreOrigin();
-            setAnnualMenuSession(null);
-            setIsLearningPathsOpen(false);
-          }}
-          onLaunch={(id) => {
-            if (handleStartActivity(id, { chapter: 'all', preserveAnnualMenuSession: Boolean(menuSession) })) {
-              if (menuSession) setAnnualMenuSession({ ...menuSession, leftOrigin: true });
-              setAnnualActivityId(id);
-              setIsLearningPathsOpen(false);
-            }
-          }}
-        />
-      ) : (
+      {!activeCurriculum.annualPlan && (
         <LearningPathsModal
           isOpen={isLearningPathsOpen}
           onClose={() => setIsLearningPathsOpen(false)}

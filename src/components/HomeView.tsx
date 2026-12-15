@@ -206,6 +206,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               {(onOpenAnnualProgram || homePresentation.primaryCtaAvailable) && (
                 <button
                   type="button"
+                  data-annual-program-entry={onOpenAnnualProgram ? true : undefined}
                   onClick={onOpenAnnualProgram ?? (() => handleTriggerTarget(homePresentation.primaryCtaTarget))}
                   className="min-h-[54px] px-5 sm:px-6 py-3 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2.5 shadow-sm transition-transform active:scale-[0.98] whitespace-nowrap"
                 >
