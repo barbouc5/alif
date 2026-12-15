@@ -1,3 +1,4 @@
+import { matchesTileSequence } from '../../curriculum/tileAssembly';
 import { useUiLocale } from '../../curriculum/UiLocaleContext';
 import { PedagogicalFeedback, useSupervisorSpeech } from '../ui/SupervisorContext';
 import { useReportPedagogicalExercise } from '../../curriculum/ActivePedagogyContext';
@@ -597,7 +598,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
 
   const verifyAttempt = (nextPlaced: TileToken[], word: BuilderWordItem) => {
     if (nextPlaced.length < word.letters.length) return;
-    const isMatch = nextPlaced.every((tile, pos) => tile.letter === word.letters[pos]);
+    const isMatch = matchesTileSequence(nextPlaced.map((tile) => tile.letter), word.letters);
     const resourceId = buildLexicalId(normalizeAudioText(word.entry.arabicWord));
     if (isMatch) {
       playSoundEffect('success', progress.soundEnabled);

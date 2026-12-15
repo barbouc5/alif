@@ -862,6 +862,7 @@
                   {
                     "id": "affiche-verbe-present",
                     "competencyId": "comp-annual-temps",
+                    "allowHandwriting": true,
                     "kind": "short-answer",
                     "promptFr": "Transforme la phrase au présent. Écris seulement le verbe.",
                     "answersAr": [

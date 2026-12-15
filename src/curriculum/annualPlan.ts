@@ -1,3 +1,4 @@
+import { ANNUAL_TASK_CATALOG, isAnnualTaskKind } from './toolRegistry';
 import type { ActivityConfig, CurriculumCompetencyConfig, CurriculumValidationIssue } from './types';
 
 export interface AnnualReference {
@@ -46,10 +47,10 @@ interface AnnualTaskBase {
 
 export type AnnualTask = AnnualTaskBase & (
   | { readonly kind: 'choice'; readonly options: readonly string[]; readonly correctIndex: number; readonly feedbackFr: string }
-  | { readonly kind: 'ordering'; readonly tokens: readonly string[]; readonly feedbackFr: string }
+  | { readonly kind: 'ordering'; readonly tokens: readonly string[]; readonly feedbackFr: string; readonly joinTokens?: boolean }
   | { readonly kind: 'observation'; readonly criteriaFr: readonly string[] }
   | { readonly kind: 'short-answer'; readonly answersAr: readonly string[];
-      readonly diacritics: AnnualDiacriticRule; readonly feedbackFr: string }
+      readonly diacritics: AnnualDiacriticRule; readonly feedbackFr: string; readonly allowHandwriting?: boolean }
   | { readonly kind: 'revision'; readonly criteriaFr: readonly string[] }
 );
 
@@ -240,6 +241,17 @@ export function validateAnnualPlan(
           }
         }
       }
+      if (!isAnnualTaskKind(item.kind)) {
+        error(`${itemPath}.kind`, 'Type de tâche inconnu.');
+        return;
+      }
+      if (item.allowHandwriting !== undefined &&
+          (!ANNUAL_TASK_CATALOG[item.kind].handwriting || typeof item.allowHandwriting !== 'boolean')) {
+        error(`${itemPath}.allowHandwriting`, 'Option booléenne réservée aux réponses courtes.');
+      }
+      if (item.joinTokens !== undefined && (item.kind !== 'ordering' || typeof item.joinTokens !== 'boolean')) {
+        error(`${itemPath}.joinTokens`, 'Option booléenne réservée à l’assemblage.');
+      }
       if (item.kind === 'choice') {
         strings(item.options, `${itemPath}.options`);
         fields(item, itemPath, ['feedbackFr']);
@@ -267,8 +279,6 @@ export function validateAnnualPlan(
           answer.length <= MAX_SHORT_ANSWER_LENGTH && Boolean(normalizeAnnualAnswer(answer, rule === 'ignore' ? 'ignore' : 'required'))
         );
         fields(item, itemPath, ['feedbackFr']);
-      } else {
-        error(`${itemPath}.kind`, 'Type de tâche inconnu.');
       }
     });
   }

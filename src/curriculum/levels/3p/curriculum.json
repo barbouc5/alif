@@ -646,6 +646,7 @@
                     "id": "fusion-porte-pratique",
                     "competencyId": "comp-annual-courtes-longues",
                     "kind": "ordering",
+                    "joinTokens": true,
                     "promptFr": "Place le début avant le dernier son, puis lis le mot sans t’arrêter.",
                     "tokens": [
                       "بَا",
@@ -670,6 +671,7 @@
                     "id": "fusion-deux-syllabes-lion",
                     "competencyId": "comp-annual-courtes-longues",
                     "kind": "ordering",
+                    "joinTokens": true,
                     "promptFr": "Écoute « lion », puis assemble ses deux syllabes et redis le mot.",
                     "tokens": [
                       "أَ",
@@ -811,6 +813,7 @@
                   "id": "liaison-pratique",
                   "competencyId": "comp-annual-liaison",
                   "kind": "ordering",
+                  "joinTokens": true,
                   "promptFr": "Assemble les trois parties de « carottes ». Lis ensuite ce que tu obtiens.",
                   "tokens": [
                     "جَ",
@@ -826,6 +829,7 @@
                       "id": "crayon-construction-transfert",
                       "competencyId": "comp-annual-liaison",
                       "kind": "ordering",
+                      "joinTokens": true,
                       "promptFr": "Assemble les lettres entendues, puis lis ce nouveau mot.",
                       "tokens": [
                         "قَ",
@@ -860,6 +864,7 @@
                     "id": "maison-construction",
                     "competencyId": "comp-annual-liaison",
                     "kind": "ordering",
+                    "joinTokens": true,
                     "promptFr": "Recompose le mot de la maison, puis lis-le.",
                     "tokens": [
                       "بَ",
@@ -1242,6 +1247,7 @@
                 "practice": {
                   "id": "ecriture-pratique",
                   "competencyId": "comp-annual-ecriture",
+                  "allowHandwriting": true,
                   "kind": "short-answer",
                   "promptFr": "Écoute le mot et écris-le en arabe.",
                   "answersAr": [
@@ -1281,6 +1287,7 @@
                   {
                     "id": "chaton-dictee-guidee",
                     "competencyId": "comp-annual-ecriture",
+                    "allowHandwriting": true,
                     "kind": "short-answer",
                     "promptFr": "Écoute puis écris le mot avec la kasra et la chadda.",
                     "answersAr": [

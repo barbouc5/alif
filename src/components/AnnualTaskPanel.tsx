@@ -6,6 +6,11 @@ import {
   matchesAnnualAnswer, MAX_ANNUAL_WRITING_LENGTH, MAX_SHORT_ANSWER_LENGTH,
   type AnnualSupport, type AnnualTask,
 } from '../curriculum/annualPlan';
+import { ANNUAL_TASK_CATALOG } from '../curriculum/toolRegistry';
+import { matchesTileSequence } from '../curriculum/tileAssembly';
+import { ArabicInput } from './ui/ArabicInput';
+import { SlateCanvas } from './ui/SlateCanvas';
+import { practiceButton } from './ui/PracticeActivity';
 import { playCatalogAudio, resolvePublicAssetUrl, stopSpeech } from '../utils/soundEngine';
 
 export type AnnualOutcome = 'correct' | 'review' | 'skipped' | 'practiced';
@@ -15,9 +20,8 @@ export interface AnnualResponse {
   readonly firstTry: boolean;
 }
 
-export const annualButton = 'min-h-[44px] rounded-xl border border-sky-200 bg-white px-3 py-2 text-left font-semibold text-sky-950 hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-sky-700 disabled:opacity-50';
+export const annualButton = `${practiceButton} py-2 text-left text-slate-900 hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-sky-700`;
 export const annualPrimary = 'min-h-[44px] rounded-xl bg-sky-700 px-4 py-2 font-semibold text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-sky-900 disabled:opacity-50';
-const inputStyle = 'w-full rounded-xl border border-sky-300 bg-white p-3 text-xl leading-loose focus-visible:outline-2 focus-visible:outline-sky-700';
 
 export function ArabicText({ text }: { text: string }) {
   const { activeLanguage } = useCurriculum();
@@ -68,7 +72,6 @@ function Revision({ task, onAnswer }: {
   onAnswer: (outcome: AnnualOutcome, helped?: boolean) => void;
 }) {
   const { levelProgress, saveAnnualWriting } = useProgress();
-  const { activeLanguage } = useCurriculum();
   const versions = levelProgress.annualWriting?.[task.id] ?? { draft: '' };
   const revising = versions.revision !== undefined;
   const changed = revising && Boolean(versions.revision?.trim()) &&
@@ -78,15 +81,9 @@ function Revision({ task, onAnswer }: {
       <summary className="min-h-[44px] cursor-pointer font-semibold">Relire mon premier brouillon</summary>
       <ArabicText text={versions.draft} />
     </details>}
-    <label className="block space-y-2 font-semibold">
-      <span>{revising ? 'Ma version révisée' : 'Mon brouillon'}</span>
-      <textarea rows={4} maxLength={MAX_ANNUAL_WRITING_LENGTH} dir={activeLanguage.readingDirection}
-        lang={activeLanguage.bcp47} className={`${inputStyle} ${activeLanguage.typography.fontClass}`}
-        value={versions.revision ?? versions.draft}
-        onChange={(event) => saveAnnualWriting(task.id, revising
-          ? { ...versions, revision: event.target.value }
-          : { draft: event.target.value })} />
-    </label>
+    <ArabicInput key={revising ? 'revision' : 'draft'} label={revising ? 'Ma version révisée' : 'Mon brouillon'}
+      multiline maxLength={MAX_ANNUAL_WRITING_LENGTH} value={versions.revision ?? versions.draft}
+      onChange={(value) => saveAnnualWriting(task.id, revising ? { ...versions, revision: value } : { draft: value })} />
     {revising ? <>
       <p className="font-semibold">Je vérifie ma version</p>
       <ul className="list-disc space-y-1 pl-5">{task.criteriaFr.map((criterion) => <li key={criterion}>{criterion}</li>)}</ul>
@@ -95,6 +92,29 @@ function Revision({ task, onAnswer }: {
         onClick={() => onAnswer('practiced')}>Enregistrer la révision</button>
     </> : <button type="button" className={annualPrimary} disabled={!versions.draft.trim()}
       onClick={() => saveAnnualWriting(task.id, { draft: versions.draft, revision: versions.draft })}>Passer à la relecture</button>}
+  </div>;
+}
+
+function Manuscript({ task, compared, onCompare, onAnswer }: {
+  task: Extract<AnnualTask, { kind: 'short-answer' }>;
+  compared: boolean;
+  onCompare: () => void;
+  onAnswer: (outcome: AnnualOutcome, helped?: boolean) => void;
+}) {
+  const [ink, setInk] = useState(false);
+  return <div className="space-y-3" data-pedagogical-tool="writing-slate">
+    <SlateCanvas square={false} onInkChange={setInk}
+      prompt={<p>Écris ta réponse sur l’ardoise, puis compare-la au modèle.</p>}
+      controls={<button type="button" className={annualButton} disabled={!ink || compared} onClick={onCompare}>Comparer au modèle</button>} />
+    {compared && <>
+      <div className="rounded-xl bg-sky-50 p-3">
+        <ArabicText text={task.answersAr[0]} />
+        <p>{task.feedbackFr}</p>
+      </div>
+      {ink && <Observation criteria={['La réponse et les signes demandés sont conformes.']}
+        onAnswer={(outcome) => onAnswer(outcome, true)} />}
+      <button type="button" className={annualPrimary} onClick={() => onAnswer('practiced', true)}>Terminer sans évaluation</button>
+    </>}
   </div>;
 }
 
@@ -114,6 +134,9 @@ export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onCont
   const [response, setResponse] = useState('');
   const [hintUsed, setHintUsed] = useState(false);
   const [retried, setRetried] = useState(false);
+  const [handwriting, setHandwriting] = useState(false);
+  const [compared, setCompared] = useState(false);
+  const registeredTool = ANNUAL_TASK_CATALOG[task.kind].sharedTool;
   const { activeLanguage } = useCurriculum();
   const listening = task.listenToSupport ? { audioId: support?.audioId } : task.listening;
   const canAnswer = !listening || audioStatus === 'heard' || readerReady;
@@ -132,10 +155,12 @@ export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onCont
     setFeedback(null);
     setRetried(true);
     setResponse('');
+    setCompared(false);
+    setOrder([]);
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" data-pedagogical-tool={registeredTool ?? undefined}>
       {task.promptAr && <ArabicText text={task.promptAr} />}
       {task.promptFr !== task.promptAr && <p dir="auto" className="font-semibold">{task.promptFr}</p>}
       {support && !task.listenToSupport && <SupportPanel support={support} />}
@@ -186,31 +211,37 @@ export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onCont
       ) : task.kind === 'ordering' ? (
         <div className="space-y-2">
           <div dir={activeLanguage.readingDirection} className="flex min-h-[48px] flex-wrap gap-2 rounded-lg bg-sky-50 p-2" aria-label="Ton ordre">
-            {order.map((index) => <button type="button" key={index} className={annualButton}
+            {order.map((index) => <button type="button" key={index} lang={activeLanguage.bcp47} className={`${annualButton} ${activeLanguage.typography.fontClass} text-xl`}
               onClick={() => setOrder(order.filter((item) => item !== index))}>{task.tokens[index]}</button>)}
           </div>
+          {task.joinTokens && order.length > 0 && <div aria-label="Mot assemblé"><ArabicText text={order.map((index) => task.tokens[index]).join('')} /></div>}
           <div dir={activeLanguage.readingDirection} className="flex flex-wrap gap-2">
             {task.tokens.map((_, i) => (i + 1) % task.tokens.length).filter((index) => !order.includes(index)).map((index) => (
-              <button type="button" key={index} className={annualButton} onClick={() => setOrder([...order, index])}>{task.tokens[index]}</button>
+              <button type="button" key={index} lang={activeLanguage.bcp47} className={`${annualButton} ${activeLanguage.typography.fontClass} text-xl`} onClick={() => setOrder([...order, index])}>{task.tokens[index]}</button>
             ))}
           </div>
           <button type="button" className={annualPrimary} disabled={order.length !== task.tokens.length}
-            onClick={() => answer(order.every((index, position) => task.tokens[index] === task.tokens[position]) ? 'correct' : 'review')}>Vérifier l’ordre</button>
+            onClick={() => answer(matchesTileSequence(order.map((index) => task.tokens[index]), task.tokens) ? 'correct' : 'review')}>Vérifier l’ordre</button>
         </div>
       ) : task.kind === 'short-answer' ? (
-        <form className="space-y-2" onSubmit={(event) => {
-          event.preventDefault();
-          if (response.trim()) answer(matchesAnnualAnswer(response, task) ? 'correct' : 'review');
-        }}>
-          <label className="block space-y-2 font-semibold">
-            <span>Ta réponse en arabe</span>
-            <input type="text" lang={activeLanguage.bcp47} dir={activeLanguage.readingDirection}
-              maxLength={MAX_SHORT_ANSWER_LENGTH} autoComplete="off" spellCheck={false}
-              className={`${inputStyle} ${activeLanguage.typography.fontClass}`}
-              value={response} onChange={(event) => setResponse(event.target.value)} />
-          </label>
-          <button type="submit" className={annualPrimary} disabled={!response.trim()}>Vérifier ma réponse</button>
-        </form>
+        <div className="space-y-2">
+          {task.allowHandwriting && !compared && (
+            <div role="group" aria-label="Comment écrire" className="flex flex-wrap gap-2">
+              <button type="button" className={`${annualButton} aria-pressed:bg-sky-100`} aria-pressed={handwriting}
+                onClick={() => setHandwriting(true)}>Ardoise</button>
+              <button type="button" className={`${annualButton} aria-pressed:bg-sky-100`} aria-pressed={!handwriting}
+                onClick={() => setHandwriting(false)}>Clavier Alif</button>
+            </div>
+          )}
+          {handwriting ? <Manuscript task={task} compared={compared} onCompare={() => setCompared(true)} onAnswer={answer} />
+            : <form className="space-y-2" onSubmit={(event) => {
+              event.preventDefault();
+              if (response.trim()) answer(matchesAnnualAnswer(response, task) ? 'correct' : 'review');
+            }}>
+              <ArabicInput label="Ta réponse en arabe" maxLength={MAX_SHORT_ANSWER_LENGTH} value={response} onChange={setResponse} />
+              <button type="submit" className={annualPrimary} disabled={!response.trim()}>Vérifier ma réponse</button>
+            </form>}
+        </div>
       ) : task.kind === 'revision' ? <Revision task={task} onAnswer={answer} />
         : <Observation criteria={task.criteriaFr} onAnswer={answer} />)}
       {feedback === null && (listening || task.kind === 'observation' || task.kind === 'revision') && (
@@ -219,8 +250,12 @@ export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onCont
       {feedback !== null && (
         <div className="space-y-2 rounded-xl bg-sky-50 p-3">
           <p role="status">{feedback === 'correct' ? 'Bravo !' : feedback === 'review' ? 'Tu peux t’entraîner encore.'
-            : feedback === 'practiced' ? 'Version révisée enregistrée.' : 'Tu pourras y revenir.'}</p>
+            : feedback === 'practiced' ? (task.kind === 'revision' ? 'Version révisée enregistrée.' : 'Entraînement sur l’ardoise terminé.') : 'Tu pourras y revenir.'}</p>
           {'feedbackFr' in task && feedback !== 'skipped' && <p className="text-sm" dir="auto">{task.feedbackFr}</p>}
+          {task.kind === 'ordering' && feedback === 'review' && <>
+            <ArabicText text={task.tokens.join(task.joinTokens ? '' : '  ·  ')} />
+            <button type="button" className={annualButton} onClick={retry}>Réessayer</button>
+          </>}
           {task.kind === 'short-answer' && feedback === 'review' && <>
             <ArabicText text={task.answersAr[0]} />
             <button type="button" className={annualButton} onClick={retry}>Réessayer</button>

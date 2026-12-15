@@ -26,6 +26,21 @@ export const KNOWN_TOOL_IDS = [
 
 export type ToolId = (typeof KNOWN_TOOL_IDS)[number];
 
+// Annual tasks are embedded interactions. They can reuse a tool without launching
+// an activity instance or creating a second route, session or competence record.
+export const ANNUAL_TASK_CATALOG = {
+  choice: { sharedTool: 'qcm-recognition', handwriting: false },
+  ordering: { sharedTool: 'tile-assembly', handwriting: false },
+  'short-answer': { sharedTool: null, handwriting: true },
+  observation: { sharedTool: null, handwriting: false },
+  revision: { sharedTool: null, handwriting: false },
+} as const satisfies Record<string, { sharedTool: ToolId | null; handwriting: boolean }>;
+
+export function isAnnualTaskKind(value: unknown): value is keyof typeof ANNUAL_TASK_CATALOG {
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(ANNUAL_TASK_CATALOG, value);
+}
+
+
 export type ToolKind = 'explorer' | 'exercise' | 'game' | 'creative' | 'oral';
 
 export interface ToolModeDefinition {
