@@ -635,6 +635,7 @@ const AppShell: React.FC = () => {
               onStartActivity={handleStartActivity}
               onOpenSettings={() => setIsSettingsOpen(true)}
               onSchoolLevelChanged={handleSchoolLevelChanged}
+              legacyLayout={!learningShell}
               onOpenCategory={handleOpenCategory}
               onOpenAnnualProgram={activeCurriculum.annualPlan ? handleOpenGuidedProgram : undefined}
             />

@@ -50,6 +50,7 @@ interface HomeViewProps {
   ) => void;
   onOpenSettings: () => void;
   onSchoolLevelChanged?: () => void;
+  legacyLayout?: boolean;
   onOpenAnnualProgram?: () => void;
   onOpenCategory?: (categoryId: string) => void;
 }
@@ -60,6 +61,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onStartActivity,
   onOpenSettings,
   onSchoolLevelChanged,
+  legacyLayout = true,
   onOpenAnnualProgram,
   onOpenCategory,
 }) => {
@@ -151,7 +153,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <div className="relative z-10 md:col-span-7 flex flex-col justify-center gap-3 sm:gap-4">
             <div className="relative z-10 flex items-center gap-2.5">
               {showSupervisorAtHome ? (
-                <div data-supervisor-home-anchor="" aria-hidden="true" className={schoolLevelId === '1P' ? "h-10 w-10 shrink-0" : "h-11 w-11 shrink-0"} />
+                <div data-supervisor-home-anchor="" aria-hidden="true" className={legacyLayout ? "h-10 w-10 shrink-0" : "h-11 w-11 shrink-0"} />
               ) : (
                 <div className="w-10 h-10 rounded-xl bg-[#F8FAFC]/90 border border-[#E2E8F0] flex items-center justify-center shrink-0 shadow-xs">
                   <StoryIllustration id={activeCompanion.illustrationId} className="w-7 h-7" />
@@ -163,7 +165,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <span aria-hidden="true"> · </span>
                   <span className="text-[#0369A1] font-semibold">{uiLegacy(rank.title)}</span>
                   <div className="relative inline-flex items-center [text-shadow:none]">
-                    <select data-home-level value={schoolLevelId} aria-label={uiTranslate("navigation.level")}
+                    <select data-home-level value={schoolLevelId} aria-label={`${uiTranslate("navigation.level")} · ${uiTranslate("screens.homeView.text004", { p0: activeCurriculum.metadata.labelFr })}`}
                       title={uiTranslate("screens.homeView.text005", { p0: activeCurriculum.metadata.labelFr })}
                       className="min-h-[44px] min-w-[60px] shrink-0 appearance-none rounded-xl border border-[#BAE6FD] bg-white/90 pe-6 ps-2 text-xs font-extrabold text-[#0369A1]"
                       onChange={(event) => {
@@ -238,7 +240,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </button>
               )}
 
-              {schoolLevelId === '1P' && (
+              {legacyLayout && (
                 <button
                   type="button"
                   onClick={onOpenSettings}
