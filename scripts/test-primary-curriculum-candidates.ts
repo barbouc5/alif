@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { resolveToolInstanceConfig, validateCurriculumActivitiesCompatibility } from '../src/curriculum/activityConfig';
 import { resolveCurriculumRefreshCandidates } from '../src/curriculum/curriculumRefresh';
-import { annualAssessments, annualLessons, annualTasks } from '../src/curriculum/annualPlan';
+import { annualAssessments, annualLessons, annualTasks, resolveAnnualLessonLocation } from '../src/curriculum/annualPlan';
 import { createCurriculumManager, curriculumManager } from '../src/curriculum/curriculumRegistry';
 import { resolveCurriculumResources } from '../src/curriculum/curriculumResourceLoader';
 import { validateCurriculum } from '../src/curriculum/curriculumValidator';
@@ -32,7 +32,18 @@ for (const level of levels) {
     const resources = resolveCurriculumResources(curriculum, manifest);
     assert.deepEqual(resources.packValidationIssues, []);
     assert.deepEqual(validateCurriculumActivitiesCompatibility(curriculum, resources.lexicalCatalog, { resources }).issues, []);
-    assert.equal(resolveCurriculumNavEntries(curriculum, 28).filter(({ activityIds }) => activityIds.length).length, 3);
+    const entries = resolveCurriculumNavEntries(curriculum, 28).filter((entry) => entry.targetSection !== 'home');
+    assert.equal(entries.length, 3);
+    for (const entry of entries) {
+      if (level === 3 || level === 6) {
+        assert.ok(entry.targetAnnualLocation);
+        assert.deepEqual(entry.targetAnnualLocation,
+          resolveAnnualLessonLocation(curriculum.annualPlan, entry.targetAnnualLocation.lessonId));
+      } else {
+        assert.ok(entry.activityIds.length);
+        assert.ok(entry.targetActivityId && resolveActivityLaunchTarget(curriculum, entry.targetActivityId).ok);
+      }
+    }
     assert.deepEqual(resolveCurriculumRefreshCandidates(curriculum, resources), []);
     for (const activity of curriculum.activities) {
       const route = resolveActivityLaunchTarget(curriculum, activity.id);
@@ -68,6 +79,11 @@ for (const level of [2, ...levels]) {
     assert.ok(lessons.length >= 8);
     assert.equal(annualAssessments(plan).length, lessons.length + plan.units.length + 2);
     const { audioCatalog } = resolveCurriculumResources(curriculum, manifest);
+    for (const support of plan.supports ?? []) {
+      if (!support.audioId) continue;
+      const audio = audioCatalog.resolve(support.audioId);
+      assert.ok(audio?.language === 'ar' && existsSync(`public/${audio.path}`), support.id);
+    }
     for (const item of annualTasks(plan)) {
       assert.ok(curriculum.competencies?.some((skill) => skill.id === item.competencyId));
       if (!item.listening) continue;

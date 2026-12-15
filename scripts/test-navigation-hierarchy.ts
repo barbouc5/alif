@@ -12,6 +12,7 @@ import { ProgressProvider } from '../src/context/ProgressContext';
 import { CurriculumProvider } from '../src/curriculum/CurriculumContext';
 import { createCurriculumManager, DEFAULT_CURRICULUM_SOURCES } from '../src/curriculum/curriculumRegistry';
 import { validateCurriculum } from '../src/curriculum/curriculumValidator';
+import { annualLessons, resolveAnnualLessonLocation } from '../src/curriculum/annualPlan';
 import {
   MAX_MAIN_PEDAGOGICAL_CATEGORIES,
   resolveActivityLaunchTarget,
@@ -218,6 +219,16 @@ test('Navigation 1P, 2P et 3P local, parcours conservés et plages numériques d
       assert.equal(ranges.targetActivityId, 'numbers-beginner');
       assert.ok(resolveActivityLaunchTarget(curriculum, 'numbers').ok);
       assert.deepEqual(availableIds.filter((id) => !visibleIds.includes(id)), ['numbers']);
+    } else if (curriculum.metadata.id === '3P' && curriculum.annualPlan) {
+      const plan = curriculum.annualPlan;
+      const linkedIds = new Set(annualLessons(plan).flatMap((lesson) => lesson.activityIds ?? []));
+      assert.deepEqual([...linkedIds].sort(), availableIds.sort());
+      for (const id of linkedIds) assert.ok(resolveActivityLaunchTarget(curriculum, id).ok);
+      assert.equal(menus.length, 3);
+      for (const menu of menus) {
+        assert.ok(menu.targetAnnualLocation);
+        assert.deepEqual(menu.targetAnnualLocation, resolveAnnualLessonLocation(plan, menu.targetAnnualLocation.lessonId));
+      }
     } else {
       assert.deepEqual(visibleIds.sort(), availableIds.sort());
     }

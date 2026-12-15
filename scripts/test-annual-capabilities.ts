@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import three from '../src/curriculum/levels/3p/curriculum.json';
 import six from '../src/curriculum/levels/6p/curriculum.json';
 import { annualTasks, matchesAnnualAnswer, normalizeAnnualAnswer, resolveAnnualLessonLocation, type AnnualTask } from '../src/curriculum/annualPlan';
-import { resolveCurriculumNavEntries } from '../src/curriculum/navigationConfig';
+import { resolveCurriculumNavEntries, type ResolvedNavThemeEntry } from '../src/curriculum/navigationConfig';
 import { validateCurriculum } from '../src/curriculum/curriculumValidator';
 import { createResetStoredProgressV2, applySaveAnnualWriting, validateStoredProgressV2 } from '../src/context/progressStorage';
 
@@ -81,7 +81,7 @@ test('six menus reuse the corresponding local lesson in both placements after ex
     const imported = validateCurriculum(JSON.parse(JSON.stringify(source)));
     assert.ok(imported.curriculum?.annualPlan, JSON.stringify(imported.issues));
     for (const placement of ['home', 'dock'] as const) {
-      const entries = resolveCurriculumNavEntries(imported.curriculum, 28, placement)
+      const entries: ResolvedNavThemeEntry[] = resolveCurriculumNavEntries(imported.curriculum, 28, placement)
         .filter((entry) => entry.targetSection !== 'home');
       assert.equal(entries.length, 3);
       for (const theme of source.themes) {
