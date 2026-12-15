@@ -37,7 +37,7 @@ export function LearningActions({ back, previous, position, next, slot }: {
 }) {
   return <nav aria-label="Navigation de la leçon" data-learning-actions
     className="flex min-h-[50px] shrink-0 items-center justify-between gap-1 border-t border-[#e4ede8] bg-[#eaf3ef] px-2 py-0.5 sm:px-4 sm:py-1">
-    <button type="button" aria-label="Retour" className={`${learningControl} rounded-full border border-[#ccd8d2]`} onClick={back}>
+    <button type="button" aria-label="Retour" className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#ccd8d2] px-3 text-sm font-semibold text-[#424c46] hover:bg-[#dcebe3] focus-visible:outline-2 focus-visible:outline-[#19796c]" onClick={back}>
       <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />Retour
     </button>
     <div className="flex min-w-0 flex-1 items-center justify-center gap-1 text-center text-xs font-semibold text-slate-600">

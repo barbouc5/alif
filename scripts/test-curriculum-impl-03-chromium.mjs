@@ -5,7 +5,9 @@ import { createReadStream, mkdtempSync, readFileSync, statSync, writeFileSync } 
 import { extname, join, resolve, sep } from 'node:path';
 
 const fire = process.argv.includes('--fire');
-const root = resolve(fire?'android-fireos5/build/web/alif':'dist');
+const root = resolve(process.env.ALIF_BROWSER_BUNDLE ?? (fire?'android-fireos5/build/web/alif':'dist'));
+const baseline = process.argv.includes('--baseline');
+const uxOnly = process.argv.includes('--ux');
 const profileRoot = process.env.ALIF_BROWSER_WORK_DIR;
 if (!profileRoot) throw Error('Set ALIF_BROWSER_WORK_DIR to a work directory on D:.');
 const profile = mkdtempSync(join(profileRoot, 'chromium-'));
@@ -53,7 +55,7 @@ async function js(expression) {
 const j=JSON.stringify;
 const node = selector => `document.querySelector(${j(selector)})`;
 const modal = '[aria-labelledby="annual-program-title"]';
-const title = () => js("document.querySelector('#annual-program-title')?.textContent");
+const title = () => js("(document.querySelector('[data-active-step-title]') ?? document.querySelector('#annual-program-title'))?.textContent");
 const expectTitle = expected => until(async()=> (await title()) === expected, 'titre '+expected);
 const expectClosed = () => until(()=>js('!'+node(modal)), 'fermeture');
 const clickFound = async (lookup,label) => {
@@ -61,14 +63,24 @@ const clickFound = async (lookup,label) => {
   await js(`(()=>{const el=${lookup}; el.focus(); el.click();})()`);
 };
 const click = selector => clickFound(node(selector),selector);
-const byText = (selector,text) => clickFound(`[...document.querySelectorAll(${j(selector)})].find(x => x.textContent.trim() === ${j(text)} || x.getAttribute('aria-label') === ${j(text)})`, text);
+const byText = (selector,text) => clickFound(`[...document.querySelectorAll(${j(selector)})].find(x =>
+  !x.disabled && x.getAttribute('aria-disabled') !== 'true' &&
+  (x.textContent.trim() === ${j(text)} || x.getAttribute('aria-label') === ${j(text)}))`, text);
 const from = (placement,id) => `${placement==='home'?'main nav':'#root > div nav'}[aria-label="Navigation pédagogique"] [data-category-id="${id}"]`;
 const dock = id => `[data-category-id="${id}"][title]`;
-const openMenu = (placement,id) => click(placement==='home'?from(placement,id):dock(id));
+const globalMenu = 'header button[aria-label="Menu global"]';
+const levelPicker = 'header button[aria-label^="Changer de niveau"]';
+const notice = '[data-learning-notification] [role=status]';
+const openMenu = async (placement,id) => {
+  if (placement === 'home') return click(from('home',id));
+  if (id === 'home') return click('header button[aria-label="Accueil"]');
+  await click(globalMenu);
+  return click(dock(id));
+};
 const chooseStep = (lesson, step) => click(modal+' button[data-lesson-id='+j(lesson)+']'+(step ? '[data-step-id='+j(step)+']' : ''));
 const lessonDock = modal+' [aria-label="Navigation de la leçon"]';
-const showSteps = () => click(lessonDock+' button[aria-expanded=false]');
-const stepList = lessonDock+' [data-lesson-dock-list]';
+const showSteps = () => click(modal+' [data-local-nav]');
+const stepList = '#learning-local-navigation';
 const launchLesson = async (id) => {
   await chooseStep(id);
   await showSteps();
@@ -89,11 +101,12 @@ async function close() {
   await expectClosed();
 }
 const settings = 'header button[aria-label="Réglages et mode hors ligne"]';
+const readySelector = settings+','+levelPicker;
 const stored = "JSON.parse(localStorage.getItem('alif_compagnie_progress_v2'))";
 const annualSteps = () => js(`${stored}?.byLevel?.['6P']?.pedagogical?.byPath?.['annual-assessments']?.completedStepIds ?? []`);
 const entry = (phase, text) => console.log('PASS', phase, text);
 async function level(code) {
-  await click(settings);
+  await click(await js(`Boolean(${node(levelPicker)})`) ? levelPicker : settings);
   await clickFound(`[...document.querySelectorAll("button[aria-pressed]")].find(n=>n.firstElementChild?.textContent===${j(code)}&&!n.disabled)`,code);
   await until(()=>js(`${stored}?.schoolLevelId === ${j(code)}`), 'niveau '+code);
 }
@@ -107,7 +120,7 @@ async function observeSuccess() {
   await js(`[...document.querySelectorAll(${j(modal+' input[type=checkbox]')})].forEach(el=>el.click())`);
   await byText(modal+' button','Confirmer l’observation');
   await byText(modal+' button','Continuer');
-  await until(()=>js(`${node(modal+' [role=status]')}?.textContent.includes('1 / 1')`),'bilan réussi');
+  await until(()=>js(`${node(modal+' [data-learning-bilan]')}?.textContent.includes('1 / 1')`),'bilan réussi');
 }
 try {
   await new Promise(res=>server.listen(0,'127.0.0.1',res));
@@ -134,6 +147,7 @@ try {
   await send('Network.enable');
   await send('Network.setBlockedURLs',{urls:['https://*','http://*/api/*']});
   await send('Network.setBypassServiceWorker',{bypass:true});
+  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await send('Emulation.setDeviceMetricsOverride',{width:fire?600:390,height:fire?1024:844,deviceScaleFactor:1,mobile:true});
   await send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port});
   async function start(label = 'S’entraîner') {
@@ -168,7 +182,7 @@ try {
     assert.equal(await js(`${node(modal+' input[type=text]')}?.dir`),'rtl');
     await textValue(value);
     await byText(modal+' button','Vérifier ma réponse');
-    await until(()=>js(`${node(modal+' [role=status]')}?.textContent.includes(${j(expected)})`),expected);
+    await until(()=>js(`${node(notice)}?.textContent.includes(${j(expected)})`),expected);
   }
   async function confirm() {
     await byText(modal+' button','Continuer');
@@ -176,7 +190,7 @@ try {
   async function reloadApp() {
     await js('window.__alifBeforeReload = true');
     await send('Page.reload');
-    await until(()=>js('window.__alifBeforeReload !== true && Boolean('+node(settings)+')'),'application rechargée');
+    await until(()=>js('window.__alifBeforeReload !== true && Boolean('+node(readySelector)+')'),'application rechargée');
   }
   async function listen(waitFor = modal+' input[type=text]') {
     await byText(modal+' button','Écouter');
@@ -189,11 +203,11 @@ try {
       assert.equal(await js("document.querySelector('[aria-label=\"Mot assemblé\"] p').textContent"), tokens.join(''));
     }
     await byText(modal+' button','Vérifier l’ordre');
-    await until(()=>js(`${node(modal+' [role=status]')}?.textContent==='Bravo !'`),'ordre correct');
+    await until(()=>js(`${node(notice)}?.textContent==='Bravo !'`),'ordre correct');
     await confirm();
   }
   const taskEvidence = (level,id)=>js(`${stored}?.byLevel?.[${j(level)}]?.pedagogical?.byAnnualTask?.[${j(id)}]`);
-  const ready = () => until(()=>js(`Boolean(${node(settings)})`),'Alif');
+  const ready = () => until(()=>js(`Boolean(${node(readySelector)})`),'Alif');
   const actualStep = id => until(()=>js(`Boolean(${node(modal+' [data-learning-step='+j(id)+']')})`),'étape '+id);
   const capture = async name => {
     if (!process.env.ALIF_CAPTURES_DIR) return;
@@ -206,6 +220,180 @@ try {
   };
 
   await ready();
+  if (baseline || uxOnly) {
+    const sizing = {};
+    const geometry = () => js(`(()=>{const box = s => document.querySelector(s)?.getBoundingClientRect();
+      return {height:innerHeight,top:box('[data-learning-region]')?.top ?? box(${j(modal+' [data-learning-step]')})?.top,
+      bottom:box('[data-learning-region]')?.bottom ?? box(${j(modal+' [aria-label="Navigation de la leçon"]')})?.top,
+      width:innerWidth,scroll:document.documentElement.scrollWidth};})()`);
+    assert.ok(await js("document.body.innerText.includes('Jouer maintenant')"));
+    await wait(250);
+    await capture('1P-accueil');
+    await openMenu('home','alphabet');
+    await byText('main button','Tracer');
+    await until(()=>js('Boolean(document.querySelector("main canvas"))'),'tracé 1P');
+    await wait(250);
+    await capture('1P-trace');
+    await level('3P');
+    await monProgramme();
+    await byText(modal+' button','Notre bibliothèque');
+    await byText(modal+' button','J’entends la voyelle qui dure');
+    await start('Commencer la leçon');
+    await actualStep('decouverte');
+    await capture('3P-decouverte');
+    sizing.discovery=await geometry();
+    if (!baseline) assert.ok(await js('Boolean(document.querySelector("[data-learning-illustration]"))'));
+    await confirm();
+    await actualStep('contraste');
+    await confirm();
+    await actualStep('fusion');
+    await start('Voir la suite de l’exemple');
+    await start('Voir la suite de l’exemple');
+    await capture('3P-demonstration');
+    sizing.example=await geometry();
+    if (!baseline) {
+      assert.ok((sizing.example.bottom-sizing.example.top)/sizing.example.height >= 0.7, JSON.stringify(sizing));
+      await click(globalMenu);
+      await capture('menu-global');
+      await click('[aria-label="Fermer Menu global"]');
+      await actualStep('fusion');
+      await showSteps();
+      await capture('liste-lecons');
+      assert.ok(await js(`Boolean(${node(stepList+' [data-local-lesson="biblio-voyelles"][aria-current=page]')})`));
+      await click('[aria-label="Fermer Liste des leçons"]');
+    }
+    await confirm();
+    await actualStep('observer-comparer');
+    await capture('3P-cartes');
+    if (!baseline) {
+      await confirm();
+      await actualStep('ensemble');
+      const area = await geometry();
+      await start('Un indice');
+      await until(()=>js(`Boolean(${node('[data-learning-notification=hint]')})`),'indice flottant');
+      await capture('notification-aide');
+      assert.deepEqual(await geometry(),area);
+      await click('[aria-label="Fermer la notification"]');
+      await byText(modal+' button','بْ');
+      await byText(modal+' button','بَا');
+      await start('Vérifier l’ordre');
+      await until(()=>js(`Boolean(${node('[data-learning-notification=failure]')})`),'erreur flottante');
+      await capture('notification-erreur');
+      assert.deepEqual(await geometry(),area);
+      assert.ok(await js(`Boolean(${node('[data-learning-feedback] details:not([open])')})`));
+      await byText(modal+' summary','Revoir la correction');
+      assert.ok(await js(`Boolean(${node('[data-learning-feedback] details[open]')})`));
+      await start('Réessayer');
+      await byText(modal+' button','بَا'); await byText(modal+' button','بْ');
+      await start('Vérifier l’ordre');
+      await until(()=>js(`Boolean(${node('[data-learning-notification=success]')})`),'réussite flottante');
+      await capture('notification-reussite');
+      await until(()=>js(`!${node('[data-learning-notification]')}`),'disparition sans interaction');
+      assert.deepEqual(await geometry(),area);
+      await confirm();
+      await byText(modal+' button','Dans تَا'); await confirm();
+      await listen(modal+' button[dir=auto]');
+      await capture('3P-ecoute');
+      await byText(modal+' button','بِ'); await confirm();
+      await arrange(['كِ','تَا','ب']);
+      await until(()=>js(`Boolean(${node('[data-learning-bilan]')})`),'bilan centré');
+      await capture('bilan');
+      await send('Emulation.setDeviceMetricsOverride',{width:750,height:590,deviceScaleFactor:1,mobile:true});
+      await capture('bilan-format-reference');
+      await send('Emulation.setDeviceMetricsOverride',{width:fire?600:390,height:fire?1024:844,deviceScaleFactor:1,mobile:true});
+      assert.equal(await js(`${node('[data-learning-phase=review]')}.getAttribute("aria-current")`),'step');
+      await start('Revoir l’explication');
+      await actualStep('contraste');
+      await start('Retour au bilan');
+      assert.ok(await js(`Boolean(${node('[data-learning-bilan]')})`));
+      await start('Leçon suivante');
+      await expectTitle('J’assemble et je lis l’étiquette');
+      await showSteps();
+      await click(stepList+' [data-local-lesson="biblio-ecrire"]');
+      await expectTitle('J’écris une étiquette');
+      await start('Commencer la leçon');
+      await confirm();
+      await confirm();
+      await confirm();
+      await confirm();
+      await until(()=>js('Boolean(document.querySelector("main canvas"))'),'ardoise 3P');
+      await capture('3P-ardoise');
+      await openMenu('dock','home');
+      await click(levelPicker);
+      await capture('accueil-selection');
+      await click('[aria-label="Fermer Choisir un niveau"]');
+      await monProgramme();
+      await capture('menu-principal');
+      await close();
+    }
+    await level('6P');
+    await openMenu('home','6p-transformer');
+    await chooseStep('coin-sujet','accord');
+    await capture('6P-grammaire');
+    await close();
+    await openMenu('home','6p-lire');
+    await chooseStep('coin-indice','autonome');
+    await capture('6P-lecture-clavier');
+    await close();
+    if (uxOnly) {
+      for (const code of ['2p','3p','4p','5p','6p','7p','8p']) {
+        const raw=JSON.parse(readFileSync(`src/curriculum/levels/${code}/curriculum.json`,'utf8'));
+        const testUnit=raw.annualPlan.units.find(u=>u.sequences.flatMap(s=>s.lessons).some(l=>
+          l.practice.kind==='choice'&&!l.practice.listening&&!l.practice.listenToSupport));
+        const selected=testUnit.sequences.flatMap(s=>s.lessons).find(l=>
+          l.practice.kind==='choice'&&!l.practice.listening&&!l.practice.listenToSupport);
+        await level(code.toUpperCase());
+        await click(globalMenu);
+        const choices=await js(`[...document.querySelectorAll('[aria-label="Menu global"] [data-category-id]')].map(b=>b.dataset.categoryId)`);
+        assert.ok(choices.length>=3,code);
+        await click('[aria-label="Fermer Menu global"]');
+        for(const category of choices) {
+          await openMenu('dock',category);
+          await until(()=>js('Boolean(document.querySelector("[data-learning-page]"))'),'menu libre '+code+' '+category);
+          await openMenu('dock','home');
+        }
+        await monProgramme();
+        await showSteps();
+        await click(stepList+' [data-local-lesson='+j(selected.id)+']');
+        await expectTitle(selected.titleFr);
+        const guided = new Set(selected.learningSteps?.filter(step=>step.kind==='guided').map(step=>step.taskId));
+        const tasks=[selected.practice,...(selected.practiceFollowUps??[])].filter(t=>!guided.has(t.id));
+        if (!selected.learningSteps) {
+          assert.deepEqual(await js('[...document.querySelectorAll("[data-learning-phase]")].map(b=>b.dataset.learningPhase)'),
+            ['understand','practice','review']);
+        }
+        await start('S’entraîner');
+        for(const item of tasks) {
+          if(item.listening || item.listenToSupport) {
+            if(item.listening?.audioId || item.listenToSupport) await listen(modal+' button[dir=auto]');
+            else {
+              await byText(modal+' summary','Pour l’adulte qui lit');
+              await start(item.listening?.allowNeutralReading?'Consigne lue sans indice':'Le texte a été lu');
+            }
+          }
+          if(item.kind==='ordering') { await arrange(item.tokens); continue; }
+          if(item.kind==='short-answer') await written(item.answersAr[0]);
+          else if(item.kind==='choice') {
+            await byText(modal+' button',item.options[item.correctIndex]);
+            await until(()=>js(`Boolean(${node('[data-learning-notification=success]')})`),'réponse '+code);
+          } else await start('Passer pour le moment');
+          await confirm();
+        }
+        await until(async()=> Boolean((await taskEvidence(code.toUpperCase(),selected.practice.id))?.correct),'preuve '+code);
+        await until(()=>js(`Boolean(${node('[data-learning-bilan]')})`),'bilan '+code);
+        await capture(code+'-parcours');
+        await close();
+        await level('1P');
+        assert.ok(await js('!document.querySelector("[data-alif-shell]")'));
+        await level(code.toUpperCase());
+        assert.ok((await taskEvidence(code.toUpperCase(),selected.practice.id)).correct);
+        console.log('PASS niveau',code, choices.length,'menus libres, liste, phases, exercice et acquis');
+      }
+      assert.deepEqual(jsErrors,[]);
+      assert.deepEqual(externalResponses,[]);
+    }
+    if (process.env.ALIF_CAPTURES_DIR) writeFileSync(join(process.env.ALIF_CAPTURES_DIR,'geometrie.json'),JSON.stringify(sizing,null,2));
+  } else {
   assert.ok(await js("document.body.innerText.includes('Jouer maintenant')"));
   assert.notEqual(await js("localStorage.getItem('alif_audio_mode_v1')"),'gemini-live');
   for(const code of ['2P','4P','5P','7P','8P','1P']) await level(code);
@@ -222,12 +410,14 @@ try {
       assert.equal(await js(`Boolean(document.querySelector('main ${modal}'))`),true);
       assert.equal(await js(`${node(modal)}.closest('[role=dialog]') === null`),true);
       assert.equal(await js(`Boolean(${node(lessonDock)}) && !${node(dock(id))} && !${node(stepList)}`),true);
-      assert.ok(await js(`${node(modal+' [aria-label="Parcours du menu"]')}?.textContent.trim()`));
+      assert.ok(await js(`${node(modal+' [aria-label="Contexte pédagogique"]')}?.textContent.trim()`));
       assert.ok(await js('document.documentElement.scrollWidth <= window.innerWidth'));
       await capture(step+'-'+code);
       await back();
       await until(()=>js(`document.querySelectorAll(${j(modal+' [data-lesson-id]')}).length>=2`), 'liste de notions');
+      await click(globalMenu);
       assert.equal(await js(`${node(dock(id))}.getAttribute('aria-current')`),'page');
+      await click('[aria-label="Fermer Menu global"]');
       await back(); await expectClosed();
       await until(()=>js(`document.activeElement===${node(from('home',id))}`),'focus carte d’origine');
       await byText('main button','Les ateliers');
@@ -268,8 +458,8 @@ try {
   assert.ok(compact<=56,compact);
   await showSteps();
   assert.ok(await js(`${node(stepList)}.getBoundingClientRect().height>44`));
-  assert.ok(await js(`${node(stepList+' [aria-current=step]')}?.disabled`));
-  assert.ok(await js(`[...document.querySelectorAll(${j(stepList+' button')})].find(b=>b.textContent.includes('Je retrouve la voyelle longue')).disabled`));
+  assert.ok(await js(`Boolean(${node(stepList+' [data-local-lesson="biblio-voyelles"][aria-current=page]')})`));
+  assert.ok(await js(`${node('[data-learning-phase="practice"]')}?.disabled`));
   await capture('dock-ouvert-3P');
   await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
   await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
@@ -470,7 +660,8 @@ try {
   assert.deepEqual(await annualSteps(),['documentaire-formatif-v2']);
   await until(async()=> (await taskEvidence('6P','affiche-lieu-transfert'))?.attempts===2,'deux réponses distinctes persistées');
   await close();
-  await click(settings);
+  await click(globalMenu);
+  await byText('button','Réglages et mode hors ligne');
   await clickFound("[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Suivi pédagogique & compétences'))",'suivi');
   await until(()=>js("Boolean(document.querySelector('#progression-overview-title')) && document.body.innerText.includes('Maîtrise confirmée sur une nouvelle situation.')"),'maîtrise visible');
   await click('button[aria-label="Fermer le suivi pédagogique"]');
@@ -632,6 +823,7 @@ try {
   assert.deepEqual(jsErrors,[]);
   assert.deepEqual(externalResponses,[]);
   entry('10','retour au 1P, preuves isolées, aucune réponse HTTP externe ni exception JavaScript');
+  }
 } catch(error) {
   console.error('Fichiers non servis', [...new Set(missingFiles)]);
   console.error('Service worker', await js("(async()=> (await navigator.serviceWorker?.getRegistrations())?.map(r=>({scope:r.scope,active:r.active?.state,waiting:r.waiting?.state,installing:r.installing?.state})))()").catch(()=>null));

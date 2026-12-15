@@ -59,12 +59,14 @@ async function click(selector,label) {
 }
 const cardLabels = () => js("Array.from(document.querySelectorAll("+JSON.stringify(nav+' button')+")).map(n=>n.getAttribute('aria-label').split(' — ')[0]).filter(s=>s!=='Accueil')");
 const openCard = async (label) => {
-  const code = 'Array.from(document.querySelectorAll('+JSON.stringify(nav+' button')+')).find(n=>n.getAttribute("aria-label").split(" — ")[0]==='+JSON.stringify(label)+')';
+  const code = 'Array.from(document.querySelectorAll('+JSON.stringify(nav+' button')+')).find(n=>(n.getAttribute("aria-label")??n.textContent).trim().split(" — ")[0]==='+JSON.stringify(label)+')';
+  if (!await js('Boolean('+code+')') && await js('Boolean(document.querySelector("[data-alif-shell]"))')) await click('header button','Menu global');
   await until(()=>js('Boolean('+code+')'),label);
   await js(code+'.click()');
 };
 const selectLevel = async (code) => {
-  await click('header button','Réglages et mode hors ligne');
+  const picker=await js('document.querySelector(\'header [aria-label^="Changer de niveau"]\')?.getAttribute("aria-label")');
+  await click('header button',picker ?? 'Réglages et mode hors ligne');
   const find='Array.from(document.querySelectorAll("button[aria-pressed]")).find(n=>n.firstElementChild?.textContent==='+JSON.stringify(code)+'&&!n.disabled)';
   await until(()=>js('Boolean('+find+')'),'niveau '+code);
   await js(find+'.click()');
@@ -295,7 +297,7 @@ try {
   await annualButton('سَقَتْهَا.');
   await annualButton('نَبَتَتْ.');
   await annualButton('Vérifier l’ordre');
-  await until(() => js(`document.querySelector('${annual} [role=status]')?.textContent.includes('Bravo')`), 'ordre du récit');
+  await until(() => js(`document.querySelector('[data-learning-notification] [role=status]')?.textContent.includes('Bravo')`), 'ordre du récit');
   await closeAnnual();
   console.log('PASS programme 4P : scénario interactif d’ordre des actions en RTL.');
 
@@ -318,7 +320,7 @@ try {
   await clickText(`${annual} summary`, 'Pour l’adulte qui lit');
   await annualButton('Le texte a été lu');
   await annualButton('سلمى');
-  await until(() => js(`document.querySelector('${annual} [role=status]')?.textContent.includes('Bravo')`), 'écoute accompagnée 8P');
+  await until(() => js(`document.querySelector('[data-learning-notification] [role=status]')?.textContent.includes('Bravo')`), 'écoute accompagnée 8P');
   await closeAnnual();
   console.log('PASS programme 8P : lecture accompagnée en Local lorsque l’audio est absent.');
 

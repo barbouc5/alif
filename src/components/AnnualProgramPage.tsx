@@ -15,6 +15,7 @@ import { LearningActions, LearningPage, learningPrimary as primary } from './lea
 import { SupervisorSource } from './ui/SupervisorContext';
 
 type Exercise = { readonly tasks: readonly AnnualTask[]; readonly title: string; readonly assessment?: AnnualAssessment };
+const recapButton = 'min-h-[44px] rounded-full border border-[#d5dad4] px-4 text-sm font-semibold text-[#424c46] hover:bg-[#eaf3ef] focus-visible:outline-2 focus-visible:outline-[#19796c]';
 
 export function AnnualProgramPage({ plan, level, location, entryLessonId, collection, contextId, onContext,
   relatedCollections, onLocation, onClose, onLaunch }: {
@@ -37,6 +38,7 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
   const [exercise, setExercise] = useState<Exercise | null>(null);
   const [outcomes, setOutcomes] = useState<AnnualOutcome[]>([]);
   const [recap, setRecap] = useState(false);
+  const [returnToBilan, setReturnToBilan] = useState<{ exercise: Exercise | null; recap: boolean }>();
   const [showReview, setShowReview] = useState(false);
   const [reviewReturn, setReviewReturn] = useState<string>();
   const [frame, setFrame] = useState(0);
@@ -84,6 +86,7 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
     setOutcomes([]);
     setShowReview(false);
     setRecap(false);
+    setReturnToBilan(undefined);
     setExercise(next);
     if (lesson) markVisited(lesson, activePhase);
   }
@@ -97,13 +100,22 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
     setFrame(0);
     setShowReview(false);
     setReviewReturn(undefined);
-    if (exercise) setExercise(null);
+    if (returnToBilan) restoreBilan();
+    else if (exercise) setExercise(null);
     else if (recap) setRecap(false);
     else if (entryLessonId !== undefined && entryLessonId === lesson?.id) onClose();
     else if (collection && (lesson || unit)) onLocation({});
     else if (lesson) onLocation({ unitId: unit?.id });
     else if (unit) onLocation({});
     else onClose();
+  }
+
+  function restoreBilan() {
+    if (!returnToBilan || !unit || !lesson) return;
+    setExercise(returnToBilan.exercise);
+    setRecap(returnToBilan.recap);
+    setReturnToBilan(undefined);
+    onLocation({ unitId: unit.id, lessonId: lesson.id });
   }
 
   function moveToStep(stepId: string, remember = true) {
@@ -119,6 +131,10 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
 
   function advanceStep(returnFromModel = false) {
     if (!lesson || !unit || !step) return;
+    if (returnFromModel && returnToBilan) {
+      restoreBilan();
+      return;
+    }
     if (returnFromModel && reviewReturn) {
       moveToStep(reviewReturn);
       return;
@@ -170,6 +186,7 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
     stopSpeech();
     setExercise(null);
     setRecap(false);
+    setReturnToBilan(undefined);
     setFrame(0);
     setShowReview(false);
     setReviewReturn(undefined);
@@ -180,6 +197,7 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
     stopSpeech();
     setExercise(null);
     setRecap(false);
+    setReturnToBilan(undefined);
     setFrame(0);
     setReviewReturn(undefined);
     onLocation({ unitId: id });
@@ -196,7 +214,10 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
 
   function reviewLesson() {
     const explanation = steps?.find((item) => item.kind === 'explain' || item.kind === 'demonstrate') ?? steps?.[0];
-    if (explanation) moveToStep(explanation.id, false);
+    if (explanation) {
+      if (showingResult) setReturnToBilan({ exercise, recap });
+      moveToStep(explanation.id, false);
+    }
     else {
       setExercise(null);
       setRecap(false);
@@ -216,6 +237,10 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
       phase, active: activePhase === phase,
       visited: Boolean(lesson && (seen.has(lesson.id + ':' + phase) || position?.finished)),
       onSelect: activePhase !== phase && accessible && lesson ? () => {
+        if (phase === 'review' && returnToBilan) {
+          restoreBilan();
+          return;
+        }
         if (phase === 'review') startAssessment(lesson.assessment, 'À toi de jouer');
         else if (index >= 0) {
           setReviewReturn(undefined);
@@ -234,6 +259,14 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
       if (resume) start({ title: 'Entraînement', tasks: annualPracticeResume(item, progressContext).remaining });
     }} />;
 
+  function localAssessments(close: () => void) {
+    return lesson && <div className="mb-3 flex flex-wrap gap-2">
+      <button type="button" className={button} onClick={() => { close(); startAssessment(lesson.assessment, 'À toi de jouer'); }}>À toi de jouer</button>
+      {lesson.transfer && <button type="button" className={button}
+        onClick={() => { close(); startAssessment(lesson.transfer!, 'Nouvel exemple'); }}>Nouvel exemple</button>}
+    </div>;
+  }
+
   const localNavigation = {
     title: collection ? 'Leçons et notions' : 'Liste des leçons',
     contents: (close: () => void) => collection ? <>
@@ -242,8 +275,10 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
         {steps?.[stepIndex + 1] && step && <button type="button" className={button}
           onClick={() => { close(); moveToStep(steps[stepIndex + 1].id, false); }}>Voir la suite de la leçon</button>}
       </div>}
+      {localAssessments(close)}
       {openCollection(close)}
     </> : <div className="space-y-2">
+      {localAssessments(close)}
       {plan.units.map((item) => <details key={item.id} open={item.id === (unit?.id ?? plan.units[0].id) || undefined}
         className="rounded-xl bg-[#f4f7f2] px-3">
         <summary className="min-h-[44px] cursor-pointer py-3 font-semibold">{item.titleFr}</summary>
@@ -274,9 +309,9 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
     : { label: 'Revenir au parcours', action: back };
   const action = showingResult ? resultNext
     : step && !task ? {
-      label: moreFrames ? 'Continuer' : reviewReturn ? 'Réessayer' : collection ? 'Aux idées' : 'Continuer',
+      label: moreFrames ? 'Continuer' : returnToBilan ? 'Retour au bilan' : reviewReturn ? 'Réessayer' : collection ? 'Aux idées' : 'Continuer',
       accessibleLabel: moreFrames ? 'Voir la suite de l’exemple' : reviewReturn ? 'Réessayer avec l’exemple'
-        : collection ? 'Retour aux idées' : undefined,
+        : collection && !returnToBilan ? 'Retour aux idées' : undefined,
       action: () => { if (moreFrames) setFrame(frame + 1); else advanceStep(true); },
     } : lesson && !step && !exercise ? {
       label: position?.finished ? 'Revoir la leçon' : position ? 'Reprendre la leçon' : steps ? 'Commencer la leçon' : 'Continuer',
@@ -296,7 +331,7 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
       <SupervisorSource page={`annual:${level}:${screenKey}`} />
       {showingResult ? <article data-learning-bilan className="mx-auto max-w-lg space-y-3 px-1 pt-4 text-center sm:pt-8">
         <Star className="mx-auto h-8 w-8 text-[#d99922]" aria-hidden="true" />
-        <h2 className="text-[25px] font-bold tracking-tight text-[#121816]">Ce que j’ai appris</h2>
+        <h2 className="text-2xl font-semibold tracking-tight text-[#121816]">Ce que j’ai appris</h2>
         {lesson && <div className="[&_p]:text-center"><Arabic text={lesson.modelAr} /></div>}
         {exercise?.assessment && <>
           <p className="font-semibold">{passed} / {outcomes.length - skipped - practiced} tâches réussies</p>
@@ -306,11 +341,9 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
         {practiced > 0 && <p>{practiced} production(s) à relire sans évaluation enregistrée.</p>}
         <p>{lesson?.instructionFr ?? (!exercise?.assessment && 'Entraînement terminé')}</p>
         {lesson && <div className="flex flex-col items-center gap-2">
-          <button type="button" className={`${button} rounded-full border-[#d9ddd6] bg-transparent`} onClick={reviewLesson}>Revoir l’explication</button>
-          <button type="button" className={`${button} rounded-full border-[#d9ddd6] bg-transparent`}
+          <button type="button" className={recapButton} onClick={reviewLesson}>Revoir l’explication</button>
+          <button type="button" className={recapButton}
             onClick={() => exercise?.assessment ? start(exercise) : start({ title: 'Entraînement', tasks: autonomousPractice })}>Refaire l’exercice</button>
-          {recap && checkButton(lesson.assessment, 'À toi de jouer')}
-          {lesson.transfer && checkButton(lesson.transfer, 'Nouvel exemple')}
         </div>}
         {reviewLessons.length > 0 && <details className="rounded-xl bg-white/60 p-2 text-left">
           <summary className="min-h-[44px] cursor-pointer p-2 font-semibold">Autres explications utiles</summary>
@@ -318,6 +351,7 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
             onClick={() => { openLesson(item); setShowReview(true); }}>Revoir · {item.titleFr}</button>)}
         </details>}
       </article> : task ? <>
+        {!exercise && step && <h2 data-active-step-title className="mb-2 text-lg font-bold">{step.titleFr}</h2>}
         {!exercise && step?.bodyFr && <p className="mb-2">{step.bodyFr}</p>}
         {!exercise && step?.textAr && <Arabic text={step.textAr} />}
         <AnnualTaskPanel task={task} support={support} layout={model} soundEnabled={progress.soundEnabled}

@@ -3,16 +3,17 @@ import { execFileSync } from 'node:child_process';
 import { setTimeout as wait } from 'node:timers/promises';
 
 const [serial, previousApk, finalApk, mode] = process.argv.slice(2);
-const enrichment = mode === '--pedagogy-fix01';
+const unified = mode === '--ux01';
+const enrichment = mode === '--pedagogy-fix01' || unified;
 const pedagogy = mode === '--pedagogy' || enrichment;
 const collections = mode === '--collections' || pedagogy;
 if (!/^emulator-[0-9]+$/.test(serial ?? '') || !previousApk || !finalApk || (mode !== undefined && !collections)) {
-  throw new Error('Usage: node scripts/test-curriculum-android-update.mjs emulator-PORT PREVIOUS_APK FINAL_APK [--collections|--pedagogy|--pedagogy-fix01]');
+  throw new Error('Usage: node scripts/test-curriculum-android-update.mjs emulator-PORT PREVIOUS_APK FINAL_APK [--collections|--pedagogy|--pedagogy-fix01|--ux01]');
 }
 const pkg = 'com.alif.compagnie';
 const adb = (...args) => execFileSync('adb', ['-s', serial, ...args], { encoding: 'utf8', windowsHide: true }).trim();
 assert.equal(adb('shell', 'getprop', 'ro.kernel.qemu'), '1');
-const testAvd = enrichment ? 'alif_pedagogical_fix01_update'
+const testAvd = unified ? 'alif_ux_architecture_01_update' : enrichment ? 'alif_pedagogical_fix01_update'
   : pedagogy ? 'alif_pedagogical_impl_01' : collections ? 'alif_fix02_update' : 'alif_fix01_update';
 assert.equal(adb('emu', 'avd', 'name').split(/\r?\n/)[0].trim(), testAvd, 'Dedicated test AVD only');
 
@@ -73,6 +74,7 @@ const j = JSON.stringify;
 const page = '[aria-labelledby="annual-program-title"]';
 const stored = "JSON.parse(localStorage.getItem('alif_compagnie_progress_v2'))";
 const settings = 'header button[aria-label="Réglages et mode hors ligne"]';
+const readySettings = settings+',header[data-alif-shell]';
 
 async function click(web, expression) {
   await until(() => web.evalJs(`(()=>{const el=${expression}; if (!el || el.disabled) return false; el.click(); return true;})()`), expression);
@@ -168,7 +170,7 @@ console.log('Mise à jour APK', adb('install', '-r', finalApk));
 assert.equal(installStamp(), firstInstall, 'Date de la première installation conservée');
 web = await connect();
 try {
-  await until(() => web.evalJs(`Boolean(${query(settings)})`), 'Accueil après mise à jour');
+  await until(() => web.evalJs(`Boolean(${query(readySettings)})`), 'Accueil après mise à jour');
   const after = await web.evalJs(stored);
   assert.equal(after.schoolLevelId, '6P');
   assert.deepEqual(after.byLevel, before.byLevel);
@@ -178,8 +180,9 @@ try {
     await click(web, button('Reprendre'));
     await click(web, button('Reprendre la leçon'));
     assert.ok(await web.evalJs(`Boolean(${query(page+' [data-learning-step="indice"]')})`));
-    await click(web, query(lessonDock+' button[aria-expanded=false]'));
-    assert.ok(await web.evalJs(`Boolean(${query(lessonDock+' [data-lesson-dock-list]')})`));
+    await click(web, query(unified ? page+' [data-local-nav]' : lessonDock+' button[aria-expanded=false]'));
+    assert.ok(await web.evalJs(`Boolean(${query(unified ? '#learning-local-navigation' : lessonDock+' [data-lesson-dock-list]')})`));
+    if (unified) await click(web, query('#learning-local-navigation button[aria-label="Fermer Liste des leçons"]'));
     for (let i=0; i<2; i++) await click(web, query(page+' button[aria-label="Retour"]'));
     await click(web, query(page+' button[aria-label="Retour"]'));
   }
@@ -188,7 +191,7 @@ try {
   assert.equal(await web.evalJs(`${query(page)}.closest('[role=dialog]') === null`), true);
   if (pedagogy) {
     await click(web, query(page+' [data-lesson-id="paragraphe"][data-step-id="autonome"]'));
-    if (enrichment) await click(web, query(lessonDock+' button[aria-expanded=false]'));
+    if (enrichment) await click(web, query(unified ? page+' [data-local-nav]' : lessonDock+' button[aria-expanded=false]'));
     await click(web, button('Voir la leçon entière'));
   } else if (collections) assert.equal(await web.evalJs(`document.querySelectorAll(${j(page+' [data-lesson-id]')}).length`), 3);
   await click(web, button('Reprendre'));
