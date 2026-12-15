@@ -293,8 +293,12 @@ try {
     await until(()=>js(`${node('[data-home-level]')}?.value==='3P'`),'retour accueil 3P pour reprise');
     await monProgramme();
     await until(()=>js(`${node('main [data-learning-step]')}?.getAttribute('data-learning-step')==='contraste'`),'reprise de l’étape enregistrée via Continuer mon programme');
+    await openGlobal();
+    await click('#alif-global-navigation [data-global-program]');
+    await until(()=>js(`${node('main [data-learning-step]')}?.getAttribute('data-learning-step')==='decouverte'`),'entrée normale Mon programme au début du parcours');
     entry('accueil','profil Fennec sur une ligne et grille unifiée sur les huit niveaux');
     entry('reprise','Continuer mon programme restaure la leçon et l’étape persistées');
+    entry('entrée-programme','Mon programme ouvre le premier apprentissage sans reprendre implicitement une étape sauvegardée');
 
     await openGlobal();
     assert.ok(await js("Boolean(document.querySelector('#alif-global-navigation [data-program-navigation]'))"));

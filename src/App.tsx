@@ -226,7 +226,8 @@ const AppShell: React.FC = () => {
       return Boolean(position && !position.finished && (!lesson.learningSteps?.length || lesson.learningSteps.some((step) => step.id === position.stepId)));
     }) : undefined;
     const lesson = resumable ?? lessons[0];
-    const position = lesson ? levelProgress.annualLearning?.[lesson.id] : undefined;
+    const position = resume && resumable && lesson?.id === resumable.id
+      ? levelProgress.annualLearning?.[lesson.id] : undefined;
     const stepId = lesson?.learningSteps?.some((step) => step.id === position?.stepId)
       ? position?.stepId : lesson?.learningSteps?.[0]?.id;
     const location = lesson ? {
