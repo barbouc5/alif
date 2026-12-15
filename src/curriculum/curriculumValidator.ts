@@ -586,11 +586,13 @@ function validateThemes(
       entryError = true;
     }
 
-    if (!isNonEmptyString(entry.descriptionFr)) {
+    const collectionWithoutDescription = isPlainObject(entry.target) && entry.target.kind === 'annual-collection' &&
+      (entry.descriptionFr === undefined || entry.descriptionFr === '');
+    if (!collectionWithoutDescription && !isNonEmptyString(entry.descriptionFr)) {
       issues.push({
         code: 'INVALID_THEMES',
         path: `${entryPath}.descriptionFr`,
-        message: 'Theme descriptionFr must be a non-empty string.',
+        message: 'Theme descriptionFr must be a non-empty string except on a collection.',
       });
       entryError = true;
     }
@@ -710,7 +712,7 @@ function validateThemes(
         titleFr: (entry.titleFr as string).trim(),
         ...(entry.dockLabelFr !== undefined ? { dockLabelFr: (entry.dockLabelFr as string).trim() } : {}),
         ...(entry.shortLabelFr !== undefined ? { shortLabelFr: (entry.shortLabelFr as string).trim() } : {}),
-        descriptionFr: (entry.descriptionFr as string).trim(),
+        descriptionFr: collectionWithoutDescription ? '' : (entry.descriptionFr as string).trim(),
         icon: entry.icon as ThemeIconId,
         tone: entry.tone as ThemeTone,
         order: entry.order as number,

@@ -60,3 +60,14 @@ test('empty, duplicate, out-of-level, cyclic and unknown references are rejected
     assert.ok(result.issues.some(issue => issue.path.endsWith(suffix)), JSON.stringify(result.issues));
   }
 });
+
+test('collection descriptions can be omitted and remain empty after an export round-trip', () => {
+  const themes = six.themes.map(({ descriptionFr: _, ...theme }) => theme);
+  const first = validateCurriculum({ ...six, themes });
+  assert.ok(first.curriculum);
+  assert.ok(first.curriculum.themes?.every(theme => theme.descriptionFr === ''));
+  const roundTrip = validateCurriculum(JSON.parse(JSON.stringify(first.curriculum)));
+  assert.deepEqual(roundTrip.curriculum?.themes, first.curriculum.themes);
+  const invalid = { ...six, themes: themes.map(theme => ({ ...theme, descriptionFr: 123 })) };
+  assert.ok(validateCurriculum(invalid).issues.some(issue => issue.path.endsWith('.descriptionFr')));
+});
