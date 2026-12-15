@@ -781,6 +781,18 @@
                     ],
                     "correctIndex": 1,
                     "feedbackFr": "Le boulanger vend. Le pain est ce qu’il vend."
+                  },
+                  {
+                    "id": "agent-consolidation-fix1",
+                    "kind": "short-answer",
+                    "competencyId": "comp-annual-agent",
+                    "promptFr": "Dans حَمَلَ الوَلَدُ الصُّنْدُوقَ, écris seulement celui qui agit.",
+                    "answersAr": [
+                      "الوَلَدُ"
+                    ],
+                    "feedbackFr": "L’action est porter. الصُّنْدُوقَ répond à « quoi ? ».",
+                    "diacritics": "ignore",
+                    "textAr": "حَمَلَ الوَلَدُ الصُّنْدُوقَ."
                   }
                 ],
                 "learningSteps": [
@@ -808,6 +820,13 @@
                     ]
                   },
                   {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je sépare l’action, l’agent et l’objet",
+                    "bodyFr": "Partir du verbe aide à repérer « qui fait ? ». Dans ces deux phrases, le nom du métier change et l’objet reste à la fin.",
+                    "supportRef": "agent-atelier-visuel"
+                  },
+                  {
                     "id": "ensemble",
                     "kind": "guided",
                     "titleFr": "Essaie avec un repère",
@@ -820,6 +839,13 @@
                     "titleFr": "À toi",
                     "taskId": "agent-pratique",
                     "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "Je relève qui agit",
+                    "taskId": "agent-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ]
               },
@@ -865,6 +891,18 @@
                     "feedbackFr": "هُ reprend un nom masculin singulier déjà présenté.",
                     "diacritics": "ignore",
                     "textAr": "حَمَلَتْ مَرْيَمُ الكِتَابَ."
+                  },
+                  {
+                    "id": "reprises-consolidation-fix1",
+                    "kind": "choice",
+                    "competencyId": "comp-annual-reprise-pronominale",
+                    "promptFr": "Après le livre et le cahier, quelle formulation indique sans ambiguïté qu’il prend le cahier ?",
+                    "options": [
+                      "ثُمَّ أَخَذَهُ.",
+                      "ثُمَّ أَخَذَ الدَّفْتَرَ."
+                    ],
+                    "correctIndex": 1,
+                    "feedbackFr": "Les deux noms sont masculins. Nommer le cahier évite de confondre les deux."
                   }
                 ],
                 "learningSteps": [
@@ -885,6 +923,13 @@
                     ]
                   },
                   {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je vérifie le référent avant de raccourcir",
+                    "bodyFr": "Le pronom évite une répétition si le lecteur sait de quel objet il s’agit. Compare هُ avec le livre et هَا avec la fenêtre. Quand deux objets du même genre sont possibles, répète le nom.",
+                    "supportRef": "reprises-atelier-visuel"
+                  },
+                  {
                     "id": "ensemble",
                     "kind": "guided",
                     "titleFr": "Retrouve le nom",
@@ -897,6 +942,13 @@
                     "titleFr": "Transforme la phrase",
                     "taskId": "classe-reprise-essai",
                     "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "Je choisis un référent clair",
+                    "taskId": "reprises-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ],
                 "assessment": {
@@ -1048,6 +1100,18 @@
                     "feedbackFr": "Le ت initial marque la forme utilisée ici au présent.",
                     "diacritics": "ignore",
                     "hintFr": "تَ est au début du verbe."
+                  },
+                  {
+                    "id": "temps-consolidation-fix1",
+                    "kind": "short-answer",
+                    "competencyId": "comp-annual-temps",
+                    "promptFr": "Écris le verbe pour « elle écrit maintenant ».",
+                    "answersAr": [
+                      "تَكْتُبُ"
+                    ],
+                    "feedbackFr": "تَكْتُبُ renvoie ici à la même personne et change le moment.",
+                    "diacritics": "ignore",
+                    "textAr": "أَمْسِ كَتَبَتْ مَرْيَمُ.\nالآنَ … مَرْيَمُ."
                   }
                 ],
                 "learningSteps": [
@@ -1073,6 +1137,13 @@
                       "الآنَ تَزْرَعُ. · Elle se déroule maintenant.",
                       "Je garde la personne et je change la forme du verbe."
                     ]
+                  },
+                  {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je garde la personne et je change le moment",
+                    "bodyFr": "Repère أَمْسِ et الآنَ. Le pronom indique la même personne dans les deux phrases. Dans une autre transformation, le nombre peut changer le nom et l’adjectif ensemble.",
+                    "supportRef": "temps-atelier-visuel"
                   },
                   {
                     "id": "ensemble",
@@ -1101,6 +1172,13 @@
                     "titleFr": "À toi d’assembler",
                     "taskId": "affiche-duel-modele",
                     "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "Je transforme un autre verbe",
+                    "taskId": "temps-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ]
               }
@@ -1232,6 +1310,18 @@
                     ],
                     "supportRef": "coin-lecture-texte-allege",
                     "manuscript": true
+                  },
+                  {
+                    "id": "coin-indice-consolidation-fix1",
+                    "kind": "choice",
+                    "competencyId": "comp-annual-documentaire",
+                    "promptFr": "Quelle phrase aide à vérifier que le déplacement a eu l’effet attendu ?",
+                    "options": [
+                      "كَانَ صُنْدُوقُ الكُتُبِ عِنْدَ بَابِ الصَّفِّ.",
+                      "بَعْدَ ذَلِكَ، خَلَا المَمَرُّ."
+                    ],
+                    "correctIndex": 1,
+                    "feedbackFr": "Le passage est libre après le déplacement. La première phrase décrit le départ."
                   }
                 ],
                 "learningSteps": [
@@ -1252,8 +1342,16 @@
                     "frames": [
                       "La première phrase donne le lieu de départ.",
                       "La phrase mise en évidence dit que des élèves entrent difficilement. C’est mon indice.",
-                      "لِأَنَّ الصُّنْدُوقَ كَانَ يَسُدُّ المَمَرَّ. · La fenêtre indique la destination."
+                      "لِأَنَّ الصُّنْدُوقَ كَانَ يَسُدُّ المَمَرَّ. · La fenêtre indique la destination.",
+                      "بَعْدَ ذَلِكَ، خَلَا المَمَرُّ. · La dernière phrase permet de vérifier le résultat."
                     ]
+                  },
+                  {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je classe ce que m’apprend chaque phrase",
+                    "bodyFr": "Un fait donne un lieu. Un indice éclaire le problème. Pour justifier, cite la phrase utile et explique en quoi elle répond à la question.",
+                    "supportRef": "coin-indice-atelier-visuel"
                   },
                   {
                     "id": "ensemble",
@@ -1275,6 +1373,13 @@
                     "titleFr": "Explique ce qui te le fait dire",
                     "taskId": "coin-indice-raison",
                     "reviewStepId": "indice"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "Je reconnais le résultat",
+                    "taskId": "coin-indice-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ],
                 "assessment": {
@@ -1339,6 +1444,19 @@
                     "feedbackFr": "Avec Salma, écris فَتَحَتْ. Le reste de l’action est conservé.",
                     "diacritics": "ignore",
                     "textAr": "فَتَحَ خَالِدٌ البَابَ."
+                  },
+                  {
+                    "id": "coin-sujet-consolidation-fix1",
+                    "kind": "short-answer",
+                    "competencyId": "comp-annual-changer-agent",
+                    "promptFr": "Change Adel en Maryam. Garde ce qu’il portait.",
+                    "answersAr": [
+                      "حَمَلَتْ مَرْيَمُ الصُّنْدُوقَ",
+                      "حَمَلَتْ مَرْيَمُ الصُّنْدُوقَ."
+                    ],
+                    "feedbackFr": "Le verbe change avec le sujet. La caisse reste le même objet.",
+                    "diacritics": "ignore",
+                    "textAr": "حَمَلَ عَادِلٌ الصُّنْدُوقَ."
                   }
                 ],
                 "learningSteps": [
@@ -1356,6 +1474,13 @@
                     ]
                   },
                   {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je garde la même décision",
+                    "bodyFr": "Dans la paire, surligne le verbe et retrouve la nouvelle personne. Vérifie que l’objet reste le même. Compare avec un contre-exemple où l’on a changé l’objet par erreur.",
+                    "supportRef": "coin-sujet-atelier-visuel"
+                  },
+                  {
                     "id": "ensemble",
                     "kind": "guided",
                     "titleFr": "Transforme avec des tuiles",
@@ -1368,6 +1493,13 @@
                     "titleFr": "Change la phrase au clavier",
                     "taskId": "coin-sujet-essai",
                     "reviewStepId": "accord"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "Je conserve l’objet",
+                    "taskId": "coin-sujet-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ],
                 "assessment": {
@@ -1451,6 +1583,18 @@
                       "L’enfant répond à une relance en reprenant un indice."
                     ],
                     "supportRef": "coin-lecture-texte"
+                  },
+                  {
+                    "id": "coin-expliquer-consolidation-fix1",
+                    "kind": "observation",
+                    "competencyId": "comp-annual-explication-orale",
+                    "promptFr": "Un partenaire pense que les livres ont bougé pour être mieux éclairés. Corrige cette idée à l’oral.",
+                    "criteriaFr": [
+                      "Le problème d’accès est donné.",
+                      "L’enfant renvoie à une phrase de la situation.",
+                      "La réponse est adressée au partenaire."
+                    ],
+                    "supportRef": "coin-lecture-texte"
                   }
                 ],
                 "learningSteps": [
@@ -1467,6 +1611,13 @@
                     ]
                   },
                   {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je prépare ce qu’un absent doit comprendre",
+                    "bodyFr": "Compare une réponse qui donne juste le lieu et une réponse qui explique pourquoi. Après la relance, montre un indice qui aide ton camarade à croire l’explication.",
+                    "supportRef": "coin-expliquer-atelier-visuel"
+                  },
+                  {
                     "id": "ensemble",
                     "kind": "guided",
                     "titleFr": "Prépare l’ordre de ton message",
@@ -1479,6 +1630,13 @@
                     "titleFr": "Explique sans lire le modèle",
                     "taskId": "coin-oral-essai",
                     "reviewStepId": "oral"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "Je réponds à une relance",
+                    "taskId": "coin-expliquer-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ],
                 "assessment": {
@@ -1540,6 +1698,19 @@
                       "La raison est fidèle au texte.",
                       "Une précision utile a été ajoutée à la relecture."
                     ]
+                  },
+                  {
+                    "id": "coin-note-consolidation-fix1",
+                    "kind": "choice",
+                    "competencyId": "comp-annual-paragraphe",
+                    "promptFr": "Ta note dit pourquoi, mais l’absent ne sait pas où aller. Quelle retouche est utile ?",
+                    "options": [
+                      "Répéter la cause.",
+                      "Ajouter le lieu actuel.",
+                      "Supprimer la cause."
+                    ],
+                    "correctIndex": 1,
+                    "feedbackFr": "Le lieu actuel remplit un autre besoin du lecteur."
                   }
                 ],
                 "learningSteps": [
@@ -1553,6 +1724,20 @@
                       "لِأَنَّهُ كَانَ يَسُدُّ المَمَرَّ. · J’ajoute la cause qui manquait.",
                       "Je relis comme si je venais d’arriver. Est-ce que je comprends la décision ?"
                     ]
+                  },
+                  {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je compare deux retouches",
+                    "bodyFr": "À la relecture, demande ce qu’un camarade absent pourrait encore ignorer. Révise d’abord l’information importante, puis relis les reprises et la ponctuation.",
+                    "supportRef": "coin-note-atelier-visuel"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "guided",
+                    "titleFr": "Je relis comme le destinataire",
+                    "taskId": "coin-note-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   },
                   {
                     "id": "ensemble",
@@ -1649,6 +1834,18 @@
                       "L’enfant répond à une relance en reprenant un indice."
                     ],
                     "supportRef": "coin-lecture-texte"
+                  },
+                  {
+                    "id": "coin-nouveau-dossier-consolidation-fix1",
+                    "kind": "ordering",
+                    "competencyId": "comp-annual-documentaire",
+                    "promptFr": "Assemble un mini-message qui donne le problème, la décision et son résultat.",
+                    "tokens": [
+                      "كَانَ المَمَرُّ ضَيِّقًا.",
+                      "نَقَلْنَا الصُّنْدُوقَ.",
+                      "أَصْبَحَ المَمَرُّ خَالِيًا."
+                    ],
+                    "feedbackFr": "Commence par le problème, explique l’action et termine par son effet."
                   }
                 ],
                 "learningSteps": [
@@ -1657,6 +1854,13 @@
                     "kind": "explain",
                     "titleFr": "Explique ta démarche",
                     "bodyFr": "Retrouve le lieu, la cause et l’indice. Donne ensuite la parole au camarade."
+                  },
+                  {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je réemploie une méthode sans modèle de réponse",
+                    "bodyFr": "Avant la situation nouvelle, entraîne-toi à classer une phrase. Pendant le transfert, garde la démarche et appuie-toi sur les faits du nouveau dossier.",
+                    "supportRef": "coin-nouveau-dossier-atelier-visuel"
                   },
                   {
                     "id": "ensemble",
@@ -1671,6 +1875,13 @@
                     "titleFr": "Présente ton projet",
                     "taskId": "coin-bilan-essai",
                     "reviewStepId": "verification"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "Je vérifie la structure de mon message",
+                    "taskId": "coin-nouveau-dossier-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ],
                 "assessment": {
@@ -1920,6 +2131,20 @@
                       "scriptAr": "مَرِّرِ الْكُرَةَ بَعْدَ الإِشَارَةِ.",
                       "allowNeutralReading": true
                     }
+                  },
+                  {
+                    "id": "regle-consolidation-fix1",
+                    "kind": "observation",
+                    "competencyId": "comp-annual-regle",
+                    "promptFr": "Écoute puis fais jouer cette règle, sans regarder le texte.",
+                    "criteriaFr": [
+                      "Le joueur attend derrière la ligne.",
+                      "Il passe la balle après le signal, à la bonne personne."
+                    ],
+                    "listening": {
+                      "scriptAr": "اِنْتَظِرْ خَلْفَ الخَطِّ. بَعْدَ الإِشَارَةِ مَرِّرِ الكُرَةَ إِلَى زَمِيلِكَ.",
+                      "allowNeutralReading": true
+                    }
                   }
                 ],
                 "learningSteps": [
@@ -1946,6 +2171,13 @@
                     ]
                   },
                   {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je repère le signal avant de jouer",
+                    "bodyFr": "Découpe une règle en repères. Où attendre ? Quand partir ? Quelle action accomplir ? Rejoue le geste si un repère manque.",
+                    "supportRef": "regle-atelier-visuel"
+                  },
+                  {
                     "id": "ensemble",
                     "kind": "guided",
                     "titleFr": "Essaie avec un repère",
@@ -1958,6 +2190,13 @@
                     "titleFr": "À toi",
                     "taskId": "regle-pratique",
                     "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "Je joue une règle entendue",
+                    "taskId": "regle-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ]
               }
@@ -2042,6 +2281,17 @@
                       "ادْفَعِ الْكُرَةَ نَحْوَ الْخَطِّ."
                     ],
                     "feedbackFr": "Le joueur doit poser la balle avant de la pousser."
+                  },
+                  {
+                    "id": "notice-consolidation-fix1",
+                    "kind": "revision",
+                    "competencyId": "comp-annual-notice",
+                    "promptFr": "Écris deux consignes pour un nouveau joueur. Relis et ajoute un repère de temps ou de lieu.",
+                    "criteriaFr": [
+                      "Deux actions dans un ordre applicable.",
+                      "Le joueur sait quand ou où agir.",
+                      "La version révisée apporte une précision."
+                    ]
                   }
                 ],
                 "learningSteps": [
@@ -2069,6 +2319,13 @@
                     ]
                   },
                   {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je repère une étape manquante",
+                    "bodyFr": "Écris les consignes pour quelqu’un qui n’a jamais joué. Teste-les dans l’ordre, puis ajoute le repère que ton lecteur a dû deviner.",
+                    "supportRef": "notice-atelier-visuel"
+                  },
+                  {
                     "id": "ensemble",
                     "kind": "guided",
                     "titleFr": "Essaie avec un repère",
@@ -2081,6 +2338,13 @@
                     "titleFr": "À toi",
                     "taskId": "notice-pratique",
                     "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "Je rédige une règle que l’on peut jouer",
+                    "taskId": "notice-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ]
               }
@@ -2256,6 +2520,18 @@
                     ],
                     "correctIndex": 1,
                     "feedbackFr": "Cherche un fait qui rend la décision compréhensible."
+                  },
+                  {
+                    "id": "documentaire-consolidation-fix1",
+                    "kind": "choice",
+                    "competencyId": "comp-annual-documentaire",
+                    "promptFr": "Pour vérifier l’explication du jardin, quelle information te serait utile ?",
+                    "options": [
+                      "La quantité de lumière aux deux endroits.",
+                      "La couleur des chaussures de Leïla."
+                    ],
+                    "correctIndex": 0,
+                    "feedbackFr": "Comparer l’éclairage permet de vérifier la raison proposée."
                   }
                 ],
                 "learningSteps": [
@@ -2281,6 +2557,13 @@
                       "Je cherche ce qui explique ce changement.",
                       "Je cite ou je reformule une phrase utile."
                     ]
+                  },
+                  {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je distingue un indice du résultat",
+                    "bodyFr": "Un détail peut situer la scène sans expliquer l’action. Cherche le problème et vérifie ensuite que le résultat est compatible avec ton interprétation.",
+                    "supportRef": "documentaire-atelier-visuel"
                   },
                   {
                     "id": "ensemble",
@@ -2316,6 +2599,13 @@
                     "titleFr": "Montre ce que tu sais faire",
                     "taskId": "jardin-justification-ouverte",
                     "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "Je reconnais un indice pertinent",
+                    "taskId": "documentaire-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ]
               }
@@ -2406,6 +2696,18 @@
                       "مِنَ الْخَلِيَّةِ."
                     ],
                     "feedbackFr": "Fais une petite pause sans séparer un groupe."
+                  },
+                  {
+                    "id": "lecture-fluide-consolidation-fix1",
+                    "kind": "observation",
+                    "competencyId": "comp-annual-lecture-fluide",
+                    "promptFr": "Relis la phrase à voix haute, puis recommence avec deux pauses qui aident ton partenaire à comprendre.",
+                    "criteriaFr": [
+                      "Le repère temporel est groupé.",
+                      "Le complément de lieu reste lié.",
+                      "Le changement de pause rend le sens plus clair."
+                    ],
+                    "textAr": "بَعْدَ قَلِيلٍ تَعُودُ النَّحْلَةُ إِلَى الْخَلِيَّةِ."
                   }
                 ],
                 "learningSteps": [
@@ -2433,6 +2735,13 @@
                     ]
                   },
                   {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je groupe les mots qui vont ensemble",
+                    "bodyFr": "Garde « de la ruche » dans un même groupe. Compare النَّحْلَة, où la consonne solaire s’entend renforcée, et الْخَلِيَّة, où le lām s’entend.",
+                    "supportRef": "lecture-fluide-atelier-visuel"
+                  },
+                  {
                     "id": "ensemble",
                     "kind": "guided",
                     "titleFr": "Essaie avec un repère",
@@ -2445,6 +2754,13 @@
                     "titleFr": "À toi",
                     "taskId": "lecture-fluide-pratique",
                     "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "Je relis en groupes de sens",
+                    "taskId": "lecture-fluide-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ]
               }
@@ -2583,6 +2899,18 @@
                     ],
                     "correctIndex": 0,
                     "feedbackFr": "Le pain donne un indice de ce qu’elle a acheté."
+                  },
+                  {
+                    "id": "voyelles-contexte-consolidation-fix1",
+                    "kind": "short-answer",
+                    "competencyId": "comp-annual-voyelles-contexte",
+                    "promptFr": "Dans la seconde phrase, écris le produit acheté.",
+                    "answersAr": [
+                      "خبزا"
+                    ],
+                    "feedbackFr": "Le mot qui suit اشترى désigne ce qu’il achète.",
+                    "diacritics": "ignore",
+                    "textAr": "خرج سامي إلى السوق. اشترى خبزًا ثم رجع."
                   }
                 ],
                 "learningSteps": [
@@ -2610,6 +2938,13 @@
                     ]
                   },
                   {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "J’utilise le contexte pour lire un mot",
+                    "bodyFr": "Repère le verbe et les mots voisins. Garde la forme qui rend la scène compréhensible. Relis ensuite une phrase avec moins de signes.",
+                    "supportRef": "voyelles-contexte-atelier-visuel"
+                  },
+                  {
                     "id": "ensemble",
                     "kind": "guided",
                     "titleFr": "Essaie avec un repère",
@@ -2622,6 +2957,13 @@
                     "titleFr": "À toi",
                     "taskId": "voyelles-contexte-pratique",
                     "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "Je retrouve le mot grâce à la phrase",
+                    "taskId": "voyelles-contexte-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ]
               }
@@ -2719,6 +3061,17 @@
                     "feedbackFr": "Après وَ, conserve l’alif de اشترى sans ajouter le signe de hamza.",
                     "diacritics": "ignore",
                     "hintFr": "Le modèle joint وَ et اشترى."
+                  },
+                  {
+                    "id": "hamza-consolidation-fix1",
+                    "kind": "short-answer",
+                    "competencyId": "comp-annual-hamza",
+                    "promptFr": "Ajoute وَ à أَكَلَ en gardant la graphie du début.",
+                    "answersAr": [
+                      "وَأَكَلَ"
+                    ],
+                    "feedbackFr": "Garde le signe sur أ après le وَ.",
+                    "diacritics": "ignore"
                   }
                 ],
                 "learningSteps": [
@@ -2746,6 +3099,13 @@
                     ]
                   },
                   {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je compare le début du mot au départ et en liaison",
+                    "bodyFr": "Dans cet exemple, أَكَلَ garde la hamza écrite après وَ. اشْتَرَى commence par un alif qui se lit en début d’énoncé et dont le son d’attaque disparaît en liaison.",
+                    "supportRef": "hamza-atelier-visuel"
+                  },
+                  {
                     "id": "ensemble",
                     "kind": "guided",
                     "titleFr": "Essaie avec un repère",
@@ -2758,6 +3118,13 @@
                     "titleFr": "À toi",
                     "taskId": "hamza-pratique",
                     "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "Je vérifie la graphie après وَ",
+                    "taskId": "hamza-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ]
               }
@@ -2895,6 +3262,19 @@
                     ],
                     "correctIndex": 0,
                     "feedbackFr": "Le premier titre relie le nettoyage et le résultat."
+                  },
+                  {
+                    "id": "idee-consolidation-fix1",
+                    "kind": "choice",
+                    "competencyId": "comp-annual-idee",
+                    "promptFr": "Quel titre reste juste après la dernière phrase ?",
+                    "options": [
+                      "Un carton dans la cour.",
+                      "La classe rend sa cour propre.",
+                      "Une visite à la bibliothèque."
+                    ],
+                    "correctIndex": 1,
+                    "feedbackFr": "Le titre retenu dit l’action commune et son résultat."
                   }
                 ],
                 "learningSteps": [
@@ -2922,6 +3302,13 @@
                     ]
                   },
                   {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je vérifie que le titre couvre le résultat",
+                    "bodyFr": "Le titre doit convenir au début et à la fin. Écarte celui qui ne raconte qu’un objet aperçu ou une étape.",
+                    "supportRef": "idee-atelier-visuel"
+                  },
+                  {
                     "id": "ensemble",
                     "kind": "guided",
                     "titleFr": "Essaie avec un repère",
@@ -2934,6 +3321,13 @@
                     "titleFr": "À toi",
                     "taskId": "idee-pratique",
                     "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "Je vérifie un titre avec la fin",
+                    "taskId": "idee-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ]
               }
@@ -3019,6 +3413,17 @@
                       "ثُمَّ"
                     ],
                     "feedbackFr": "Le lecteur découvre le fait, sa cause et la suite."
+                  },
+                  {
+                    "id": "paragraphe-consolidation-fix1",
+                    "kind": "revision",
+                    "competencyId": "comp-annual-paragraphe",
+                    "promptFr": "Rédige un autre compte rendu : la classe a déplacé une table pour libérer un passage. À la relecture, clarifie une cause ou un référent.",
+                    "criteriaFr": [
+                      "Le fait et la décision sont distingués.",
+                      "La cause est reliée à la décision.",
+                      "Une retouche aide un lecteur absent."
+                    ]
                   }
                 ],
                 "learningSteps": [
@@ -3046,6 +3451,13 @@
                     ]
                   },
                   {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je clarifie le lien entre deux idées",
+                    "bodyFr": "Commence par le fait. Relie une cause avec لِأَنَّ et un événement suivant avec ثُمَّ. Si le lecteur risque de confondre deux objets, répète le nom précis.",
+                    "supportRef": "paragraphe-atelier-visuel"
+                  },
+                  {
                     "id": "ensemble",
                     "kind": "guided",
                     "titleFr": "Essaie avec un repère",
@@ -3065,6 +3477,13 @@
                     "titleFr": "Écris et relis",
                     "taskId": "jardin-revision-texte",
                     "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "Je révise un nouveau compte rendu",
+                    "taskId": "paragraphe-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ]
               }
@@ -3244,6 +3663,380 @@
         "id": "coin-lecture-dossier-inedit",
         "titleFr": "Une nouvelle règle de jeu",
         "textAr": "كَانَتْ كُرَاتُ اللَّعِبِ قُرْبَ الخَطِّ. تَعَثَّرَ لَاعِبٌ بِإِحْدَى الكُرَاتِ. وَضَعَتْ سَلْمَى الكُرَاتِ فِي سَلَّةٍ خَلْفَ المَقْعَدِ. بَعْدَ ذَلِكَ، صَارَ المَكَانُ آمِنًا لِلَّعِبِ."
+      },
+      {
+        "id": "agent-atelier-visuel",
+        "titleFr": "Je sépare l’action, l’agent et l’objet",
+        "cards": [
+          {
+            "labelFr": "Qui vend ?",
+            "textAr": "بَاعَ الخَبَّازُ الخُبْزَ.",
+            "focusAr": "الخَبَّازُ"
+          },
+          {
+            "labelFr": "Que vend-il ?",
+            "textAr": "بَاعَ الخَبَّازُ الخُبْزَ.",
+            "focusAr": "الخُبْزَ",
+            "audioId": "ar_word_sl_sw_kha_3",
+            "illustration": {
+              "visualToken": "pictogram:bread",
+              "altFr": "Pain"
+            },
+            "audioLabelFr": "le mot « pain »"
+          }
+        ]
+      },
+      {
+        "id": "reprises-atelier-visuel",
+        "titleFr": "Je vérifie le référent avant de raccourcir",
+        "cards": [
+          {
+            "labelFr": "Objet masculin",
+            "textAr": "وَجَدَ الكِتَابَ ثُمَّ حَمَلَهُ.",
+            "focusAr": "هُ",
+            "illustration": {
+              "visualToken": "story:book",
+              "altFr": "Livre"
+            }
+          },
+          {
+            "labelFr": "Objet féminin",
+            "textAr": "رَأَى النَّافِذَةَ ثُمَّ فَتَحَهَا.",
+            "focusAr": "هَا",
+            "illustration": {
+              "path": "visuals/shared/vis_p1_nafidha.svg",
+              "altFr": "Fenêtre"
+            }
+          }
+        ]
+      },
+      {
+        "id": "temps-atelier-visuel",
+        "titleFr": "Je garde la personne et je change le moment",
+        "cards": [
+          {
+            "labelFr": "Action passée",
+            "textAr": "أَمْسِ زَرَعَتْ لَيْلَى.",
+            "focusAr": "زَرَعَتْ"
+          },
+          {
+            "labelFr": "Action en cours",
+            "textAr": "الآنَ تَزْرَعُ لَيْلَى.",
+            "focusAr": "تَزْرَعُ"
+          },
+          {
+            "labelFr": "Deux objets",
+            "textAr": "اللَّوْحَتَانِ الصَّغِيرَتَانِ",
+            "focusAr": "الصَّغِيرَتَانِ"
+          }
+        ]
+      },
+      {
+        "id": "coin-indice-atelier-visuel",
+        "titleFr": "Je classe ce que m’apprend chaque phrase",
+        "cards": [
+          {
+            "labelFr": "Lieu de départ",
+            "textAr": "عِنْدَ بَابِ الصَّفِّ",
+            "illustration": {
+              "visualToken": "pictogram:door",
+              "altFr": "Une porte"
+            }
+          },
+          {
+            "labelFr": "Indice de gêne",
+            "textAr": "لَمْ يَسْتَطِعْ بَعْضُ التَّلَامِيذِ الدُّخُولَ بِسُهُولَةٍ.",
+            "focusAr": "الدُّخُولَ بِسُهُولَةٍ"
+          },
+          {
+            "labelFr": "Lieu d’arrivée",
+            "textAr": "بِجَانِبِ النَّافِذَةِ",
+            "illustration": {
+              "path": "visuals/shared/vis_p1_nafidha.svg",
+              "altFr": "Fenêtre"
+            }
+          }
+        ]
+      },
+      {
+        "id": "coin-sujet-atelier-visuel",
+        "titleFr": "Je garde la même décision",
+        "cards": [
+          {
+            "labelFr": "Première version",
+            "textAr": "نَقَلَ عَادِلٌ الصُّنْدُوقَ.",
+            "focusAr": "نَقَلَ",
+            "audioId": "ar_word_sl_sw_sad_4",
+            "audioLabelFr": "le mot « caisse »"
+          },
+          {
+            "labelFr": "Même action",
+            "textAr": "نَقَلَتْ مَرْيَمُ الصُّنْدُوقَ.",
+            "focusAr": "نَقَلَتْ"
+          },
+          {
+            "labelFr": "Objet changé",
+            "textAr": "نَقَلَتْ مَرْيَمُ الكِتَابَ.",
+            "focusAr": "الكِتَابَ"
+          }
+        ]
+      },
+      {
+        "id": "coin-expliquer-atelier-visuel",
+        "titleFr": "Je prépare ce qu’un absent doit comprendre",
+        "cards": [
+          {
+            "labelFr": "Lieu seul",
+            "textAr": "هُوَ بِجَانِبِ النَّافِذَةِ.",
+            "illustration": {
+              "path": "visuals/shared/vis_p1_nafidha.svg",
+              "altFr": "Fenêtre"
+            }
+          },
+          {
+            "labelFr": "Raison ajoutée",
+            "textAr": "نَقَلْنَاهُ لِأَنَّهُ كَانَ يَسُدُّ المَمَرَّ.",
+            "focusAr": "لِأَنَّهُ"
+          }
+        ],
+        "adultFr": "Lis les exemples ou prends le rôle du camarade. Le mot isolé ne remplace pas le modèle de prise de parole."
+      },
+      {
+        "id": "coin-note-atelier-visuel",
+        "titleFr": "Je compare deux retouches",
+        "cards": [
+          {
+            "labelFr": "Avant",
+            "textAr": "نَقَلْنَا الصُّنْدُوقَ إِلَى جَانِبِ النَّافِذَةِ."
+          },
+          {
+            "labelFr": "Cause ajoutée",
+            "textAr": "نَقَلْنَاهُ لِأَنَّهُ كَانَ يَسُدُّ المَمَرَّ.",
+            "focusAr": "لِأَنَّهُ"
+          },
+          {
+            "labelFr": "Où aller ?",
+            "textAr": "الآنَ الصُّنْدُوقُ بِجَانِبِ النَّافِذَةِ.",
+            "illustration": {
+              "path": "visuals/shared/vis_p1_nafidha.svg",
+              "altFr": "Fenêtre"
+            }
+          }
+        ]
+      },
+      {
+        "id": "coin-nouveau-dossier-atelier-visuel",
+        "titleFr": "Je réemploie une méthode sans modèle de réponse",
+        "cards": [
+          {
+            "labelFr": "Ce qui se passe",
+            "textAr": "يَدْخُلُ التَّلَامِيذُ الصَّفَّ."
+          },
+          {
+            "labelFr": "Ce qui explique",
+            "textAr": "لِأَنَّ البَابَ مَفْتُوحٌ.",
+            "focusAr": "لِأَنَّ"
+          },
+          {
+            "labelFr": "Ce qui change",
+            "textAr": "أَصْبَحَ الدُّخُولُ أَسْهَلَ."
+          }
+        ]
+      },
+      {
+        "id": "regle-atelier-visuel",
+        "titleFr": "Je repère le signal avant de jouer",
+        "cards": [
+          {
+            "labelFr": "Où ?",
+            "textAr": "خَلْفَ الخَطِّ",
+            "focusAr": "خَلْفَ"
+          },
+          {
+            "labelFr": "Quand ?",
+            "textAr": "بَعْدَ الإِشَارَةِ",
+            "focusAr": "بَعْدَ"
+          },
+          {
+            "labelFr": "Quoi ?",
+            "textAr": "مَرِّرِ الكُرَةَ.",
+            "illustration": {
+              "visualToken": "pictogram:ball",
+              "altFr": "Ballon"
+            }
+          }
+        ],
+        "adultFr": "Lis la consigne de l’exercice sans mimer et prépare un ballon. Les cartes expliquent la méthode."
+      },
+      {
+        "id": "notice-atelier-visuel",
+        "titleFr": "Je repère une étape manquante",
+        "cards": [
+          {
+            "labelFr": "Action de départ",
+            "textAr": "ضَعِ الكُرَةَ عَلَى الأَرْضِ.",
+            "illustration": {
+              "visualToken": "pictogram:ball",
+              "altFr": "Ballon"
+            }
+          },
+          {
+            "labelFr": "Repère utile",
+            "textAr": "بَعْدَ الإِشَارَةِ",
+            "focusAr": "بَعْدَ"
+          },
+          {
+            "labelFr": "Action suivante",
+            "textAr": "ادْفَعِ الكُرَةَ نَحْوَ الخَطِّ."
+          }
+        ]
+      },
+      {
+        "id": "documentaire-atelier-visuel",
+        "titleFr": "Je distingue un indice du résultat",
+        "cards": [
+          {
+            "labelFr": "Détail de lieu",
+            "textAr": "قُرْبَ البَابِ",
+            "illustration": {
+              "visualToken": "pictogram:door",
+              "altFr": "Porte"
+            }
+          },
+          {
+            "labelFr": "Ce qui explique",
+            "textAr": "الضَّوْءُ قَلِيلٌ.",
+            "focusAr": "قَلِيلٌ",
+            "audioId": "ar_word_15_lumiere",
+            "audioLabelFr": "le mot « lumière »"
+          },
+          {
+            "labelFr": "Ce qui change",
+            "textAr": "بِجَانِبِ النَّافِذَةِ",
+            "illustration": {
+              "path": "visuals/shared/vis_p1_nafidha.svg",
+              "altFr": "Fenêtre"
+            }
+          }
+        ]
+      },
+      {
+        "id": "lecture-fluide-atelier-visuel",
+        "titleFr": "Je groupe les mots qui vont ensemble",
+        "cards": [
+          {
+            "labelFr": "Abeille",
+            "textAr": "النَّحْلَة",
+            "focusAr": "نَّ",
+            "audioId": "ar_word_sl_sw_nun_4",
+            "illustration": {
+              "visualToken": "animal:bee",
+              "altFr": "Abeille"
+            },
+            "audioLabelFr": "le mot « abeille » seul"
+          },
+          {
+            "labelFr": "Lieu du départ",
+            "textAr": "مِنَ الْخَلِيَّةِ",
+            "focusAr": "الْخَلِيَّةِ"
+          },
+          {
+            "labelFr": "Repère temporel",
+            "textAr": "بَعْدَ قَلِيلٍ"
+          }
+        ],
+        "adultFr": "Le clip nomme l’abeille seule. Pour les articles et les pauses, lis les groupes à voix naturelle puis écoute l’enfant."
+      },
+      {
+        "id": "voyelles-contexte-atelier-visuel",
+        "titleFr": "J’utilise le contexte pour lire un mot",
+        "cards": [
+          {
+            "labelFr": "Un objet acheté",
+            "textAr": "اشترت خُبْزًا",
+            "focusAr": "خُبْزًا",
+            "audioId": "ar_word_sl_sw_kha_3",
+            "illustration": {
+              "visualToken": "pictogram:bread",
+              "altFr": "Pain"
+            },
+            "audioLabelFr": "le mot « pain »"
+          },
+          {
+            "labelFr": "Retour au lieu connu",
+            "textAr": "عادت إلى البَيْت",
+            "focusAr": "البَيْت",
+            "audioId": "ar_word_02_maison",
+            "illustration": {
+              "visualToken": "story:house",
+              "altFr": "Maison"
+            },
+            "audioLabelFr": "le mot « maison »"
+          }
+        ]
+      },
+      {
+        "id": "hamza-atelier-visuel",
+        "titleFr": "Je compare le début du mot au départ et en liaison",
+        "cards": [
+          {
+            "labelFr": "Hamza écrite",
+            "textAr": "أَكَلَ ← وَأَكَلَ",
+            "focusAr": "وَأَكَلَ"
+          },
+          {
+            "labelFr": "Alif de liaison",
+            "textAr": "اِشْتَرَى ← وَاشْتَرَى",
+            "focusAr": "وَاشْتَرَى"
+          }
+        ],
+        "adultFr": "Lis les deux formes seules puis dans une phrase. L’activité au clavier vérifie la graphie. La liaison orale se travaille à l’oreille et avec un modèle."
+      },
+      {
+        "id": "idee-atelier-visuel",
+        "titleFr": "Je vérifie que le titre couvre le résultat",
+        "cards": [
+          {
+            "labelFr": "Avant",
+            "textAr": "كَانَ الوَرَقُ فِي السَّاحَةِ."
+          },
+          {
+            "labelFr": "Action",
+            "textAr": "جَمَعَ التَّلَامِيذُ الوَرَقَ فِي صُنْدُوقٍ.",
+            "focusAr": "جَمَعَ",
+            "audioId": "ar_word_sl_sw_sad_4",
+            "audioLabelFr": "le mot « caisse »"
+          },
+          {
+            "labelFr": "Après",
+            "textAr": "أَصْبَحَتِ السَّاحَةُ نَظِيفَةً.",
+            "focusAr": "نَظِيفَةً"
+          }
+        ]
+      },
+      {
+        "id": "paragraphe-atelier-visuel",
+        "titleFr": "Je clarifie le lien entre deux idées",
+        "cards": [
+          {
+            "labelFr": "Situation",
+            "textAr": "كَانَ الصُّنْدُوقُ قُرْبَ البَابِ.",
+            "illustration": {
+              "visualToken": "pictogram:door",
+              "altFr": "Porte"
+            }
+          },
+          {
+            "labelFr": "Cause",
+            "textAr": "نَقَلْنَاهُ لِأَنَّهُ كَانَ يَسُدُّ المَمَرَّ.",
+            "focusAr": "لِأَنَّهُ"
+          },
+          {
+            "labelFr": "Suite",
+            "textAr": "ثُمَّ أَصْبَحَ المَمَرُّ خَالِيًا.",
+            "focusAr": "ثُمَّ"
+          }
+        ]
       }
     ],
     "contexts": [

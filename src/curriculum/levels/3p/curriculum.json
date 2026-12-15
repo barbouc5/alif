@@ -784,6 +784,20 @@
                       "scriptAr": "أَشِرْ إِلَى القَلَمِ.",
                       "allowNeutralReading": true
                     }
+                  },
+                  {
+                    "id": "classe-consignes-consolidation-fix1",
+                    "kind": "observation",
+                    "competencyId": "comp-annual-demonstratifs",
+                    "promptFr": "Écoute toute la consigne. Fais le geste avec les objets que tu as devant toi.",
+                    "criteriaFr": [
+                      "L’enfant prend l’objet et le pose, dans cet ordre.",
+                      "Le crayon et le livre sont identifiés sans geste-indice."
+                    ],
+                    "listening": {
+                      "scriptAr": "خُذِ القَلَمَ وَضَعْهُ عَلَى الكِتَابِ.",
+                      "allowNeutralReading": true
+                    }
                   }
                 ],
                 "learningSteps": [
@@ -804,6 +818,13 @@
                     ]
                   },
                   {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je repère le mot qui commande",
+                    "bodyFr": "Écoute le nom des objets. Quand un adulte dit أَشِرْ, montre. S’il dit خُذْ, prends. Écoute jusqu’au nom de l’objet.",
+                    "supportRef": "classe-consignes-atelier-visuel"
+                  },
+                  {
                     "id": "ensemble",
                     "kind": "guided",
                     "titleFr": "Écoute avec un repère",
@@ -816,6 +837,13 @@
                     "titleFr": "Écoute et montre",
                     "taskId": "classe-consigne-essai",
                     "reviewStepId": "exemple"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "J’écoute deux actions",
+                    "taskId": "classe-consignes-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ],
                 "assessment": {
@@ -938,6 +966,17 @@
                     ],
                     "correctIndex": 1,
                     "feedbackFr": "قُبَّعَةٌ nomme la casquette."
+                  },
+                  {
+                    "id": "demonstratifs-consolidation-fix1",
+                    "kind": "ordering",
+                    "competencyId": "comp-annual-demonstratifs",
+                    "promptFr": "Fabrique la phrase qui montre le livre.",
+                    "tokens": [
+                      "هَذَا",
+                      "كِتَابٌ."
+                    ],
+                    "feedbackFr": "Le premier mot montre et le second nomme le livre."
                   }
                 ],
                 "learningSteps": [
@@ -965,6 +1004,13 @@
                     ]
                   },
                   {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je montre un objet près de moi",
+                    "bodyFr": "Compare le premier mot de chaque phrase. Avec les noms de ces exemples, change هَذَا en هَذِهِ quand tu passes du crayon à la trousse.",
+                    "supportRef": "demonstratifs-atelier-visuel"
+                  },
+                  {
                     "id": "ensemble",
                     "kind": "guided",
                     "titleFr": "Essaie avec un repère",
@@ -977,6 +1023,13 @@
                     "titleFr": "À toi",
                     "taskId": "demonstratifs-pratique",
                     "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "Je montre le livre",
+                    "taskId": "demonstratifs-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ]
               }
@@ -1069,6 +1122,18 @@
                     ],
                     "correctIndex": 0,
                     "feedbackFr": "La marque ٌ termine ici le mot ثَوْبٌ."
+                  },
+                  {
+                    "id": "tanwin-consolidation-fix1",
+                    "kind": "short-answer",
+                    "competencyId": "comp-annual-tanwin",
+                    "promptFr": "Copie seulement le premier mot de بِثَوْبٍ جَدِيدٍ. Garde son signe final.",
+                    "answersAr": [
+                      "بِثَوْبٍ"
+                    ],
+                    "feedbackFr": "Sous le dernier ب, garde ٍ. La marque change d’un groupe à l’autre.",
+                    "diacritics": "required",
+                    "textAr": "بِثَوْبٍ جَدِيدٍ"
                   }
                 ],
                 "learningSteps": [
@@ -1095,6 +1160,13 @@
                     ]
                   },
                   {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je lis sans couper le groupe",
+                    "bodyFr": "Lis le premier mot avec le second. La marque finale peut faire entendre n quand tu enchaînes. À la pause, reprends l’exemple avec le modèle de l’adulte.",
+                    "supportRef": "tanwin-atelier-visuel"
+                  },
+                  {
                     "id": "ensemble",
                     "kind": "guided",
                     "titleFr": "Essaie avec un repère",
@@ -1107,6 +1179,13 @@
                     "titleFr": "À toi",
                     "taskId": "tanwin-pratique",
                     "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "Je précise le signe final",
+                    "taskId": "tanwin-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ]
               }
@@ -1219,6 +1298,19 @@
                       "allowNeutralReading": true,
                       "audioId": "ar_vowel_02_ba_kasra"
                     }
+                  },
+                  {
+                    "id": "biblio-voyelles-consolidation-fix1",
+                    "kind": "ordering",
+                    "competencyId": "comp-annual-courtes-longues",
+                    "promptFr": "Construis le mot du livre. Cherche le bloc qui contient la voyelle longue.",
+                    "tokens": [
+                      "كِ",
+                      "تَا",
+                      "ب"
+                    ],
+                    "feedbackFr": "تَا garde l’alif qui prolonge le son. Un dernier ب ferme le mot.",
+                    "joinTokens": true
                   }
                 ],
                 "learningSteps": [
@@ -1250,6 +1342,13 @@
                     ]
                   },
                   {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je compare le son et sa durée",
+                    "bodyFr": "Écoute بَ, puis le début de بَاب. Garde la bouche ouverte un peu plus longtemps dans بَا. Compare aussi بِ, dont la marque est sous la lettre.",
+                    "supportRef": "biblio-voyelles-atelier-visuel"
+                  },
+                  {
                     "id": "ensemble",
                     "kind": "guided",
                     "titleFr": "Assemble avec un indice",
@@ -1269,6 +1368,13 @@
                     "titleFr": "Écoute la voyelle brève",
                     "taskId": "biblio-son-bref-essai",
                     "reviewStepId": "contraste"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "Je retrouve la voyelle longue",
+                    "taskId": "biblio-voyelles-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ],
                 "assessment": {
@@ -1380,6 +1486,18 @@
                       "L’enfant repère la coupure après ا."
                     ],
                     "supportRef": "bibliotheque-livre"
+                  },
+                  {
+                    "id": "biblio-etiquette-consolidation-fix1",
+                    "kind": "short-answer",
+                    "competencyId": "comp-annual-liaison",
+                    "promptFr": "Après avoir assemblé l’étiquette, écris le mot sans déplacer le dernier ب.",
+                    "answersAr": [
+                      "كِتَاب"
+                    ],
+                    "feedbackFr": "Relis de droite à gauche. L’alif touche la lettre précédente, puis le ب reste séparé.",
+                    "diacritics": "ignore",
+                    "allowHandwriting": true
                   }
                 ],
                 "learningSteps": [
@@ -1403,6 +1521,13 @@
                     ]
                   },
                   {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je vois où le trait s’arrête",
+                    "bodyFr": "Les lettres de قَلَم sont liées. L’alif ne se lie pas à la lettre qui le suit. Vérifie la position de la coupure sans perdre la dernière consonne.",
+                    "supportRef": "biblio-etiquette-atelier-visuel"
+                  },
+                  {
                     "id": "ensemble",
                     "kind": "guided",
                     "titleFr": "Fabrique le mot crayon",
@@ -1422,6 +1547,13 @@
                     "titleFr": "Lis et montre la coupure",
                     "taskId": "biblio-etiquette-lecture",
                     "reviewStepId": "liaisons"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "J’écris le mot assemblé",
+                    "taskId": "biblio-etiquette-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ],
                 "assessment": {
@@ -1530,6 +1662,23 @@
                       "audioId": "ar_word_22_livre"
                     },
                     "allowHandwriting": true
+                  },
+                  {
+                    "id": "biblio-ecrire-consolidation-fix1",
+                    "kind": "short-answer",
+                    "competencyId": "comp-annual-ecriture",
+                    "promptFr": "Écoute puis écris le premier mot de cette nouvelle série, sans modèle.",
+                    "answersAr": [
+                      "بَيْت"
+                    ],
+                    "feedbackFr": "Garde l’ordre ب ي ت. Compare les points du ي et du ت.",
+                    "diacritics": "ignore",
+                    "listening": {
+                      "audioId": "ar_word_02_maison",
+                      "scriptAr": "بَيْت",
+                      "allowNeutralReading": true
+                    },
+                    "allowHandwriting": true
                   }
                 ],
                 "learningSteps": [
@@ -1544,6 +1693,13 @@
                       "بَا · Monte pour l’alif. Lève ton crayon après lui.",
                       "بَاب · Reprends le ب à gauche. Si un trait déborde, annule ce trait puis recommence."
                     ]
+                  },
+                  {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je relis la forme et les points",
+                    "bodyFr": "Trace d’abord le corps du mot. Relis le mot de droite à gauche, puis repère où mettre les points et où reprendre le geste.",
+                    "supportRef": "biblio-ecrire-atelier-visuel"
                   },
                   {
                     "id": "ensemble",
@@ -1565,6 +1721,13 @@
                     "titleFr": "Écris sans modèle",
                     "taskId": "biblio-dictee-livre",
                     "reviewStepId": "geste"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "Dictée de consolidation",
+                    "taskId": "biblio-ecrire-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ],
                 "assessment": {
@@ -1659,6 +1822,16 @@
                       "Le partenaire remet le bon objet.",
                       "Un tour est passé à l’autre rôle."
                     ]
+                  },
+                  {
+                    "id": "biblio-demander-consolidation-fix1",
+                    "kind": "observation",
+                    "competencyId": "comp-annual-demande-biblio",
+                    "promptFr": "Demande successivement un livre et un crayon. Après le premier tour, échange les rôles.",
+                    "criteriaFr": [
+                      "Le deuxième nom est différent et intelligible.",
+                      "L’enfant attend la réponse et remet le bon objet quand son partenaire demande."
+                    ]
                   }
                 ],
                 "learningSteps": [
@@ -1681,6 +1854,13 @@
                     ]
                   },
                   {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je change l’objet dans ma demande",
+                    "bodyFr": "Le début أُرِيدُ peut rester. Remplace le nom de l’objet et attends la réponse du partenaire avant de rejouer.",
+                    "supportRef": "biblio-demander-atelier-visuel"
+                  },
+                  {
                     "id": "ensemble",
                     "kind": "guided",
                     "titleFr": "Trouve l’objet demandé",
@@ -1693,6 +1873,13 @@
                     "titleFr": "Joue une autre demande",
                     "taskId": "biblio-demande-essai",
                     "reviewStepId": "dialogue"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "Je joue deux tours",
+                    "taskId": "biblio-demander-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ],
                 "assessment": {
@@ -1924,6 +2111,23 @@
                     ],
                     "correctIndex": 1,
                     "feedbackFr": "L’alif de دَا prolonge la voyelle."
+                  },
+                  {
+                    "id": "courtes-longues-consolidation-fix1",
+                    "kind": "choice",
+                    "competencyId": "comp-annual-courtes-longues",
+                    "promptFr": "Écoute. Quel mot entendu commence avec la voyelle brève ?",
+                    "options": [
+                      "بَاب",
+                      "بَحْر"
+                    ],
+                    "correctIndex": 1,
+                    "feedbackFr": "Dans بَحْر tu fermes rapidement le premier groupe. Dans بَاب la voyelle dure.",
+                    "listening": {
+                      "audioId": "ar_word_sl_sw_ba_5",
+                      "scriptAr": "بَحْر",
+                      "allowNeutralReading": true
+                    }
                   }
                 ],
                 "learningSteps": [
@@ -1949,6 +2153,13 @@
                       "بَا · Je prolonge le son.",
                       "دَ / دَا · La même méthode aide avec une autre lettre."
                     ]
+                  },
+                  {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je repère la durée dans un nouveau mot",
+                    "bodyFr": "Dans بَاب la première voyelle dure. Dans بَحْر la première voyelle est brève. Les deux mots commencent avec la même consonne.",
+                    "supportRef": "courtes-longues-atelier-visuel"
                   },
                   {
                     "id": "ensemble",
@@ -1984,6 +2195,13 @@
                     "titleFr": "À toi d’assembler",
                     "taskId": "fusion-deux-syllabes-lion",
                     "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "Je compare un autre couple",
+                    "taskId": "courtes-longues-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ]
               }
@@ -2077,6 +2295,18 @@
                     ],
                     "feedbackFr": "Le second bloc ferme la syllabe.",
                     "joinTokens": true
+                  },
+                  {
+                    "id": "soukoune-consolidation-fix1",
+                    "kind": "ordering",
+                    "competencyId": "comp-annual-soukoune",
+                    "promptFr": "Forme le mot étoile. Ne rajoute aucune voyelle entre les deux blocs.",
+                    "tokens": [
+                      "نَجْ",
+                      "م"
+                    ],
+                    "feedbackFr": "Le soukoun garde ج dans le premier bloc.",
+                    "joinTokens": true
                   }
                 ],
                 "learningSteps": [
@@ -2104,6 +2334,13 @@
                     ]
                   },
                   {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je ferme sans ajouter de voyelle",
+                    "bodyFr": "Lis d’abord نَ. Ajoute جْ en fermant la voix sur ج. Garde le silence après cette consonne avant d’enchaîner le reste du mot.",
+                    "supportRef": "soukoune-atelier-visuel"
+                  },
+                  {
                     "id": "ensemble",
                     "kind": "guided",
                     "titleFr": "Essaie avec un repère",
@@ -2116,6 +2353,13 @@
                     "titleFr": "À toi",
                     "taskId": "soukoune-pratique",
                     "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "Je réunis une syllabe fermée",
+                    "taskId": "soukoune-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ]
               }
@@ -2276,6 +2520,19 @@
                     ],
                     "correctIndex": 1,
                     "feedbackFr": "Le ز ne se lie pas au ر."
+                  },
+                  {
+                    "id": "liaison-consolidation-fix1",
+                    "kind": "ordering",
+                    "competencyId": "comp-annual-liaison",
+                    "promptFr": "Construis le mot pour un outil à mettre sur la table.",
+                    "tokens": [
+                      "قَ",
+                      "لَ",
+                      "م"
+                    ],
+                    "feedbackFr": "Après ق puis ل, garde م au bout du mot. Le mot lié apparaît sous tes tuiles.",
+                    "joinTokens": true
                   }
                 ],
                 "learningSteps": [
@@ -2301,6 +2558,13 @@
                       "جَزَ · Le ز reçoit la liaison du ج.",
                       "جَزَر · Le ر se place après la coupure."
                     ]
+                  },
+                  {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je compare une chaîne et une coupure",
+                    "bodyFr": "Glisse ton doigt le long du mot. Dans جَزَر, le doigt s’arrête après ز. Dans قَلَم, tu peux suivre la liaison entre les trois lettres.",
+                    "supportRef": "liaison-atelier-visuel"
                   },
                   {
                     "id": "ensemble",
@@ -2329,6 +2593,13 @@
                     "titleFr": "À toi d’écrire",
                     "taskId": "porte-lettre-liaison",
                     "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "J’assemble des lettres reliées",
+                    "taskId": "liaison-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ]
               }
@@ -2427,6 +2698,18 @@
                     ],
                     "correctIndex": 1,
                     "feedbackFr": "La chadda est placée sur ف."
+                  },
+                  {
+                    "id": "chadda-consolidation-fix1",
+                    "kind": "short-answer",
+                    "competencyId": "comp-annual-chadda",
+                    "promptFr": "Dans تُفَّاح, écris la lettre ف, sa chadda et sa voyelle.",
+                    "answersAr": [
+                      "فَّ"
+                    ],
+                    "feedbackFr": "La chadda ّ double le ف et la fatha َ donne la voyelle au second temps.",
+                    "diacritics": "required",
+                    "textAr": "تُفَّاح"
                   }
                 ],
                 "learningSteps": [
@@ -2454,6 +2737,13 @@
                     ]
                   },
                   {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je repère la consonne doublée",
+                    "bodyFr": "Le mot peut contenir une seule lettre écrite et deux temps de voix à cet endroit. Le premier ferme le groupe, le second ouvre la suite.",
+                    "supportRef": "chadda-atelier-visuel"
+                  },
+                  {
                     "id": "ensemble",
                     "kind": "guided",
                     "titleFr": "Essaie avec un repère",
@@ -2466,6 +2756,13 @@
                     "titleFr": "À toi",
                     "taskId": "chadda-pratique",
                     "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "Je pose la chadda et sa voyelle",
+                    "taskId": "chadda-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ]
               }
@@ -2608,6 +2905,18 @@
                     ],
                     "correctIndex": 0,
                     "feedbackFr": "فِي situe le crayon à l’intérieur du sac."
+                  },
+                  {
+                    "id": "locatif-consolidation-fix1",
+                    "kind": "ordering",
+                    "competencyId": "comp-annual-locatif",
+                    "promptFr": "Place les tuiles pour dire « le crayon est dans le sac ».",
+                    "tokens": [
+                      "القَلَمُ",
+                      "فِي",
+                      "الحَقِيبَةِ."
+                    ],
+                    "feedbackFr": "Lis d’abord l’objet, puis le repère et le nom du contenant."
                   }
                 ],
                 "learningSteps": [
@@ -2635,6 +2944,13 @@
                     ]
                   },
                   {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je déplace le même objet",
+                    "bodyFr": "Le crayon reste le même. L’indice change quand il passe de l’intérieur du sac à un endroit près de la porte.",
+                    "supportRef": "locatif-atelier-visuel"
+                  },
+                  {
                     "id": "ensemble",
                     "kind": "guided",
                     "titleFr": "Essaie avec un repère",
@@ -2647,6 +2963,13 @@
                     "titleFr": "À toi",
                     "taskId": "locatif-pratique",
                     "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "Je situe un objet avec une phrase",
+                    "taskId": "locatif-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ]
               }
@@ -2744,6 +3067,23 @@
                     ],
                     "textAr": "قَلَم",
                     "manuscript": true
+                  },
+                  {
+                    "id": "ecriture-consolidation-fix1",
+                    "kind": "short-answer",
+                    "competencyId": "comp-annual-ecriture",
+                    "promptFr": "Écoute le mot du jardin. Écris-le, puis compare sa dernière lettre au modèle.",
+                    "answersAr": [
+                      "شَجَرَة"
+                    ],
+                    "feedbackFr": "Garde ة à la fin. Compare-la à ه et ajoute ses deux points.",
+                    "diacritics": "ignore",
+                    "listening": {
+                      "audioId": "ar_word_sl_sw_shin_2",
+                      "scriptAr": "شَجَرَة",
+                      "allowNeutralReading": true
+                    },
+                    "allowHandwriting": true
                   }
                 ],
                 "learningSteps": [
@@ -2771,6 +3111,13 @@
                     ]
                   },
                   {
+                    "id": "observer-comparer",
+                    "kind": "explain",
+                    "titleFr": "Je compte les lettres avant de me corriger",
+                    "bodyFr": "Écoute, dis le mot et garde les lettres en mémoire. Après la réponse, compare leur ordre. Vérifie ensuite les lettres qui portent un point.",
+                    "supportRef": "ecriture-atelier-visuel"
+                  },
+                  {
                     "id": "ensemble",
                     "kind": "guided",
                     "titleFr": "Essaie avec un repère",
@@ -2790,6 +3137,13 @@
                     "titleFr": "À toi d’écrire",
                     "taskId": "chaton-dictee-guidee",
                     "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "je-verifie",
+                    "kind": "practice",
+                    "titleFr": "J’écris une nouvelle étiquette",
+                    "taskId": "ecriture-consolidation-fix1",
+                    "reviewStepId": "observer-comparer"
                   }
                 ]
               }
@@ -2993,6 +3347,362 @@
         "id": "bibliotheque-dialogue",
         "titleFr": "Deux tours de parole",
         "textAr": "أُرِيدُ كِتَابًا، مِنْ فَضْلِكَ.\nتَفَضَّلْ."
+      },
+      {
+        "id": "classe-consignes-atelier-visuel",
+        "titleFr": "Je repère le mot qui commande",
+        "cards": [
+          {
+            "labelFr": "Livre",
+            "textAr": "كِتَاب",
+            "audioId": "ar_word_22_livre",
+            "illustration": {
+              "visualToken": "story:book",
+              "altFr": "Livre ouvert"
+            }
+          },
+          {
+            "labelFr": "Crayon",
+            "textAr": "قَلَم",
+            "audioId": "ar_word_sl_sw_qaf_3",
+            "illustration": {
+              "visualToken": "pictogram:pen",
+              "altFr": "Un crayon"
+            }
+          },
+          {
+            "labelFr": "Sac",
+            "textAr": "حَقِيبَة",
+            "illustration": {
+              "path": "visuals/shared/vis_p1_haqiba.svg",
+              "altFr": "Cartable"
+            }
+          }
+        ],
+        "adultFr": "Nomme d’abord les objets. Lis ensuite sans montrer les gestes. Les boutons sonores donnent les noms isolés, tandis que la consigne est lue par toi."
+      },
+      {
+        "id": "demonstratifs-atelier-visuel",
+        "titleFr": "Je montre un objet près de moi",
+        "cards": [
+          {
+            "labelFr": "Le crayon",
+            "textAr": "هَذَا قَلَمٌ.",
+            "focusAr": "هَذَا",
+            "illustration": {
+              "visualToken": "pictogram:pen",
+              "altFr": "Crayon"
+            }
+          },
+          {
+            "labelFr": "La trousse",
+            "textAr": "هَذِهِ مِقْلَمَةٌ.",
+            "focusAr": "هَذِهِ",
+            "illustration": {
+              "path": "visuals/shared/vis_p1_miqlama.svg",
+              "altFr": "Trousse"
+            }
+          }
+        ]
+      },
+      {
+        "id": "tanwin-atelier-visuel",
+        "titleFr": "Je lis sans couper le groupe",
+        "cards": [
+          {
+            "labelFr": "Lecture liée",
+            "textAr": "ثَوْبٌ جَدِيدٌ",
+            "focusAr": "ثَوْبٌ"
+          },
+          {
+            "labelFr": "Après « avec »",
+            "textAr": "بِثَوْبٍ جَدِيدٍ",
+            "focusAr": "ثَوْبٍ"
+          },
+          {
+            "labelFr": "Le mot du placard",
+            "textAr": "ثَوْب",
+            "audioId": "ar_word_sl_sw_tha_4"
+          }
+        ],
+        "adultFr": "Lis un groupe complet puis une version avec une pause. Le clip du mot isolé sert au sens et ne donne pas le tanwin en contexte."
+      },
+      {
+        "id": "biblio-voyelles-atelier-visuel",
+        "titleFr": "Je compare le son et sa durée",
+        "cards": [
+          {
+            "labelFr": "Son bref",
+            "textAr": "بَ",
+            "focusAr": "َ",
+            "audioId": "ar_vowel_02_ba_fatha"
+          },
+          {
+            "labelFr": "Son prolongé dans le mot",
+            "textAr": "بَاب",
+            "audioId": "ar_word_sl_sw_ba_4",
+            "illustration": {
+              "visualToken": "pictogram:door",
+              "altFr": "Une porte"
+            }
+          },
+          {
+            "labelFr": "Autre voyelle",
+            "textAr": "بِ",
+            "focusAr": "ِ",
+            "audioId": "ar_vowel_02_ba_kasra"
+          }
+        ],
+        "adultFr": "Pour entendre بَا isolé, prononce بَ puis بَا au même volume. Le clip de la porte donne la voyelle longue dans un mot."
+      },
+      {
+        "id": "biblio-etiquette-atelier-visuel",
+        "titleFr": "Je vois où le trait s’arrête",
+        "cards": [
+          {
+            "labelFr": "Trait continu",
+            "textAr": "قَلَم",
+            "audioId": "ar_word_sl_sw_qaf_3",
+            "illustration": {
+              "visualToken": "pictogram:pen",
+              "altFr": "Un crayon"
+            }
+          },
+          {
+            "labelFr": "Coupure après ا",
+            "textAr": "بَاب",
+            "audioId": "ar_word_sl_sw_ba_4",
+            "illustration": {
+              "visualToken": "pictogram:door",
+              "altFr": "Une porte"
+            }
+          },
+          {
+            "labelFr": "Autre coupure",
+            "textAr": "كِتَاب",
+            "focusAr": "تَا",
+            "audioId": "ar_word_22_livre"
+          }
+        ]
+      },
+      {
+        "id": "biblio-ecrire-atelier-visuel",
+        "titleFr": "Je relis la forme et les points",
+        "cards": [
+          {
+            "labelFr": "Deux points séparés",
+            "textAr": "بَاب",
+            "audioId": "ar_word_sl_sw_ba_4",
+            "illustration": {
+              "visualToken": "pictogram:door",
+              "altFr": "Une porte"
+            }
+          },
+          {
+            "labelFr": "Deux points sur ق",
+            "textAr": "قَلَم",
+            "audioId": "ar_word_sl_sw_qaf_3",
+            "illustration": {
+              "visualToken": "pictogram:pen",
+              "altFr": "Un crayon"
+            }
+          },
+          {
+            "labelFr": "Le dernier ب",
+            "textAr": "كِتَاب",
+            "audioId": "ar_word_22_livre",
+            "illustration": {
+              "visualToken": "story:book",
+              "altFr": "Livre ouvert"
+            }
+          }
+        ]
+      },
+      {
+        "id": "biblio-demander-atelier-visuel",
+        "titleFr": "Je change l’objet dans ma demande",
+        "cards": [
+          {
+            "labelFr": "Demande un livre",
+            "textAr": "أُرِيدُ كِتَابًا.",
+            "audioId": "ar_word_22_livre",
+            "illustration": {
+              "visualToken": "story:book",
+              "altFr": "Livre ouvert"
+            },
+            "audioLabelFr": "le mot « livre »"
+          },
+          {
+            "labelFr": "Demande un crayon",
+            "textAr": "أُرِيدُ قَلَمًا.",
+            "audioId": "ar_word_sl_sw_qaf_3",
+            "illustration": {
+              "visualToken": "pictogram:pen",
+              "altFr": "Un crayon"
+            },
+            "audioLabelFr": "le mot « crayon »"
+          },
+          {
+            "labelFr": "Le partenaire répond",
+            "textAr": "تَفَضَّلْ."
+          }
+        ],
+        "adultFr": "Les clips donnent les noms isolés. Joue la phrase complète et sa réponse avec l’enfant."
+      },
+      {
+        "id": "courtes-longues-atelier-visuel",
+        "titleFr": "Je repère la durée dans un nouveau mot",
+        "cards": [
+          {
+            "labelFr": "Porte",
+            "textAr": "بَاب",
+            "audioId": "ar_word_sl_sw_ba_4",
+            "illustration": {
+              "visualToken": "pictogram:door",
+              "altFr": "Une porte"
+            }
+          },
+          {
+            "labelFr": "Mer",
+            "textAr": "بَحْر",
+            "focusAr": "بَ",
+            "audioId": "ar_word_sl_sw_ba_5",
+            "illustration": {
+              "visualToken": "pictogram:sea",
+              "altFr": "Vagues"
+            }
+          }
+        ]
+      },
+      {
+        "id": "soukoune-atelier-visuel",
+        "titleFr": "Je ferme sans ajouter de voyelle",
+        "cards": [
+          {
+            "labelFr": "Départ",
+            "textAr": "نَ",
+            "focusAr": "َ",
+            "audioId": "ar_vowel_25_nun_fatha"
+          },
+          {
+            "labelFr": "Fermeture dans le mot",
+            "textAr": "نَجْم",
+            "focusAr": "جْ",
+            "audioId": "ar_word_25_etoile",
+            "illustration": {
+              "visualToken": "story:star",
+              "altFr": "Étoile"
+            }
+          }
+        ]
+      },
+      {
+        "id": "liaison-atelier-visuel",
+        "titleFr": "Je compare une chaîne et une coupure",
+        "cards": [
+          {
+            "labelFr": "Carotte",
+            "textAr": "جَزَر",
+            "focusAr": "زَ",
+            "audioId": "ar_word_sl_sw_jim_5",
+            "illustration": {
+              "visualToken": "pictogram:carrot",
+              "altFr": "Carotte"
+            }
+          },
+          {
+            "labelFr": "Crayon",
+            "textAr": "قَلَم",
+            "audioId": "ar_word_sl_sw_qaf_3",
+            "illustration": {
+              "visualToken": "pictogram:pen",
+              "altFr": "Un crayon"
+            }
+          }
+        ]
+      },
+      {
+        "id": "chadda-atelier-visuel",
+        "titleFr": "Je repère la consonne doublée",
+        "cards": [
+          {
+            "labelFr": "Pomme",
+            "textAr": "تُفَّاح",
+            "focusAr": "فَّ",
+            "audioId": "ar_word_03_pomme",
+            "illustration": {
+              "visualToken": "story:apple",
+              "altFr": "Pomme"
+            }
+          },
+          {
+            "labelFr": "Chat",
+            "textAr": "قِطّ",
+            "focusAr": "طّ",
+            "audioId": "ar_word_sl_sw_qaf_4",
+            "illustration": {
+              "visualToken": "animal:cat",
+              "altFr": "Chat"
+            }
+          }
+        ]
+      },
+      {
+        "id": "locatif-atelier-visuel",
+        "titleFr": "Je déplace le même objet",
+        "cards": [
+          {
+            "labelFr": "Dans le sac",
+            "textAr": "فِي الحَقِيبَةِ",
+            "focusAr": "فِي",
+            "illustration": {
+              "path": "visuals/shared/vis_p1_haqiba.svg",
+              "altFr": "Cartable"
+            }
+          },
+          {
+            "labelFr": "Près de la porte",
+            "textAr": "عِنْدَ البَابِ",
+            "focusAr": "عِنْدَ",
+            "illustration": {
+              "visualToken": "pictogram:door",
+              "altFr": "Porte"
+            }
+          },
+          {
+            "labelFr": "Le crayon",
+            "textAr": "قَلَم",
+            "audioId": "ar_word_sl_sw_qaf_3",
+            "illustration": {
+              "visualToken": "pictogram:pen",
+              "altFr": "Crayon"
+            }
+          }
+        ]
+      },
+      {
+        "id": "ecriture-atelier-visuel",
+        "titleFr": "Je compte les lettres avant de me corriger",
+        "cards": [
+          {
+            "labelFr": "Maison",
+            "textAr": "بَيْت",
+            "audioId": "ar_word_02_maison",
+            "illustration": {
+              "visualToken": "story:house",
+              "altFr": "Maison"
+            }
+          },
+          {
+            "labelFr": "Porte",
+            "textAr": "بَاب",
+            "audioId": "ar_word_sl_sw_ba_4",
+            "illustration": {
+              "visualToken": "pictogram:door",
+              "altFr": "Une porte"
+            }
+          }
+        ]
       }
     ],
     "contexts": [
