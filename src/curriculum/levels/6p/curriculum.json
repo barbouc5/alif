@@ -154,6 +154,13 @@
       "objectiveId": "obj-annual-journal",
       "implemented": true,
       "activityIds": []
+    },
+    {
+      "id": "comp-annual-reprise-pronominale",
+      "labelFr": "Identifier et utiliser une reprise pronominale",
+      "objectiveId": "obj-annual-metiers",
+      "implemented": true,
+      "activityIds": []
     }
   ],
   "disciplines": [
@@ -404,8 +411,8 @@
   "themes": [
     {
       "id": "6p-lire",
-      "titleFr": "Lire et vérifier",
-      "descriptionFr": "Lis un passage et justifie avec un indice.",
+      "titleFr": "Je lis et je vérifie",
+      "descriptionFr": "Relis pour trouver un indice et expliquer le texte.",
       "icon": "book-open",
       "tone": "indigo",
       "order": 1,
@@ -417,12 +424,31 @@
         "kind": "annual-collection",
         "entries": [
           {
+            "lessonId": "coin-indice",
+            "stepId": "indice",
+            "titleFr": "Voir comment on trouve un indice",
+            "objectiveFr": "Observe la méthode, puis essaie avec le texte.",
+            "contextIds": [
+              "contexte-coin-lecture"
+            ]
+          },
+          {
+            "lessonId": "coin-indice",
+            "stepId": "autonome",
+            "titleFr": "Retrouver la caisse",
+            "objectiveFr": "Réponds puis montre l’indice.",
+            "contextIds": [
+              "contexte-coin-lecture"
+            ]
+          },
+          {
             "lessonId": "documentaire",
             "titleFr": "Trouver un indice",
             "objectiveFr": "Relire le passage pour expliquer la décision.",
             "contextIds": [
               "contexte-jardin-ecole"
-            ]
+            ],
+            "stepId": "exemple"
           },
           {
             "lessonId": "idee",
@@ -430,7 +456,8 @@
             "objectiveFr": "Trouver une idée qui tient compte de tout le texte.",
             "contextIds": [
               "contexte-vie-classe"
-            ]
+            ],
+            "stepId": "exemple"
           },
           {
             "lessonId": "voyelles-contexte",
@@ -438,7 +465,8 @@
             "objectiveFr": "S’aider du sens pour lire les mots.",
             "contextIds": [
               "contexte-ville"
-            ]
+            ],
+            "stepId": "exemple"
           },
           {
             "lessonId": "lecture-fluide",
@@ -446,7 +474,8 @@
             "objectiveFr": "Marquer les pauses qui aident à comprendre.",
             "contextIds": [
               "contexte-nature"
-            ]
+            ],
+            "stepId": "exemple"
           }
         ],
         "showContextFilter": true
@@ -454,9 +483,9 @@
     },
     {
       "id": "6p-transformer",
-      "titleFr": "Transformer une phrase",
-      "descriptionFr": "Change le temps ou l’accord et garde le sens.",
-      "icon": "puzzle",
+      "titleFr": "Je change les phrases",
+      "descriptionFr": "Transforme une phrase et vérifie ce qui a changé.",
+      "icon": "gamepad",
       "tone": "indigo",
       "order": 2,
       "activityIds": [],
@@ -467,12 +496,31 @@
         "kind": "annual-collection",
         "entries": [
           {
+            "lessonId": "coin-sujet",
+            "stepId": "accord",
+            "titleFr": "Changer qui fait l’action",
+            "objectiveFr": "Compare deux phrases.",
+            "contextIds": [
+              "contexte-coin-lecture"
+            ]
+          },
+          {
+            "lessonId": "coin-sujet",
+            "stepId": "autonome",
+            "titleFr": "Transformer une phrase",
+            "objectiveFr": "Écris sans perdre le sens.",
+            "contextIds": [
+              "contexte-coin-lecture"
+            ]
+          },
+          {
             "lessonId": "agent",
             "titleFr": "Trouver qui fait l’action",
             "objectiveFr": "Repérer ce qui se passe, qui agit et sur quoi.",
             "contextIds": [
               "contexte-metiers"
-            ]
+            ],
+            "stepId": "exemple"
           },
           {
             "lessonId": "temps",
@@ -481,6 +529,25 @@
             "contextIds": [
               "contexte-jardin-ecole",
               "contexte-vie-classe"
+            ],
+            "stepId": "exemple"
+          },
+          {
+            "lessonId": "reprises",
+            "stepId": "exemple",
+            "titleFr": "Retrouver ce que reprend un pronom",
+            "objectiveFr": "Observe puis écris le verbe.",
+            "contextIds": [
+              "contexte-vie-classe"
+            ]
+          },
+          {
+            "lessonId": "hamza",
+            "stepId": "exemple",
+            "titleFr": "Relire le début du verbe",
+            "objectiveFr": "Compare deux graphies et lis-les.",
+            "contextIds": [
+              "contexte-ville"
             ]
           }
         ]
@@ -488,8 +555,8 @@
     },
     {
       "id": "6p-reviser",
-      "titleFr": "Rédiger et relire",
-      "descriptionFr": "Écris puis améliore ton texte.",
+      "titleFr": "J’explique et je rédige",
+      "descriptionFr": "Dis ton idée, écris pour quelqu’un et relis ton texte.",
       "icon": "pen-tool",
       "tone": "indigo",
       "order": 3,
@@ -501,13 +568,32 @@
         "kind": "annual-collection",
         "entries": [
           {
+            "lessonId": "coin-expliquer",
+            "stepId": "oral",
+            "titleFr": "Préparer son explication",
+            "objectiveFr": "Entraîne-toi à faire comprendre une raison.",
+            "contextIds": [
+              "contexte-coin-lecture"
+            ]
+          },
+          {
+            "lessonId": "coin-note",
+            "stepId": "autonome",
+            "titleFr": "Écrire et réviser la note",
+            "objectiveFr": "Conserve ton brouillon et précise une idée.",
+            "contextIds": [
+              "contexte-coin-lecture"
+            ]
+          },
+          {
             "lessonId": "paragraphe",
             "titleFr": "Un bref compte rendu",
             "objectiveFr": "Écrire puis préciser ce qui s’est passé et pourquoi.",
             "contextIds": [
               "contexte-jardin-ecole",
               "contexte-vie-classe"
-            ]
+            ],
+            "stepId": "autonome"
           },
           {
             "lessonId": "notice",
@@ -515,14 +601,16 @@
             "objectiveFr": "Écrire deux étapes que l’on peut suivre.",
             "contextIds": [
               "contexte-sport"
-            ]
+            ],
+            "stepId": "exemple"
           },
           {
-            "lessonId": "hamza",
-            "titleFr": "Vérifier l’alif initial",
-            "objectiveFr": "Relire et vérifier la graphie au début du mot.",
+            "lessonId": "coin-note",
+            "stepId": "plan",
+            "titleFr": "Voir comment on précise la note",
+            "objectiveFr": "Compare ce que comprend ton lecteur.",
             "contextIds": [
-              "contexte-ville"
+              "contexte-coin-lecture"
             ]
           }
         ]
@@ -531,8 +619,8 @@
   ],
   "homePresentation": {
     "heroTitleFr": "Lire de courts textes et observer la grammaire",
-    "heroSubtitleFr": "Comprendre un texte informatif court et prouver un détail.",
-    "primaryCtaLabelFr": "Mon programme 6P",
+    "heroSubtitleFr": "Poursuis ton projet ou choisis une idée à essayer.",
+    "primaryCtaLabelFr": "Continuer mon programme",
     "primaryCtaTarget": {
       "kind": "activity",
       "activityId": "construire"
@@ -595,28 +683,27 @@
     ],
     "units": [
       {
-        "id": "nature",
-        "titleFr": "Observer la nature",
-        "titleAr": "نُرَاقِبُ الطَّبِيعَةَ",
-        "weeks": 5,
-        "objectiveFr": "Comprendre un texte informatif court et prouver un détail.",
+        "id": "metiers",
+        "titleFr": "Retour en classe",
+        "titleAr": "الْمِهَنُ فِي الْحَيِّ",
+        "weeks": 4,
+        "objectiveFr": "Présenter une action, son auteur et son moment.",
         "sequences": [
           {
-            "id": "nature-decouvrir",
+            "id": "metiers-decouvrir",
             "titleFr": "Observer et comparer",
             "lessons": [
               {
-                "id": "documentaire",
-                "titleFr": "Trouver un indice dans le passage",
-                "titleAr": "أَبْحَثُ عَنْ دَلِيلٍ",
+                "id": "agent",
+                "titleFr": "Trouver l’agent et l’objet",
+                "titleAr": "الْفِعْلُ وَالْفَاعِلُ وَالْمَفْعُولُ بِهِ",
                 "domains": [
-                  "reading",
-                  "text-comprehension",
-                  "vocabulary"
+                  "grammar",
+                  "reading"
                 ],
-                "modelAr": "أَيْنَ؟ لِمَاذَا؟",
-                "instructionFr": "Anticipe d’après le titre. Lis pour trouver le lieu et relis pour expliquer la décision.",
-                "remediationFr": "Retrouve d’abord le lieu. Relis la phrase qui explique ce que Leïla a remarqué, puis relie ce fait à son action.",
+                "modelAr": "أَصْلَحَ الْمِيكَانِيكِيُّ الدَّرَّاجَةَ.\nبَاعَ الْخَبَّازُ الْخُبْزَ.",
+                "instructionFr": "Pose trois questions. Quelle est l’action, qui la fait et sur quoi porte-t-elle ?",
+                "remediationFr": "Utilise trois cartes distinctes. Remplace d’abord seulement l’objet dans le modèle.",
                 "referenceIds": [
                   "ma-advanced",
                   "jo-5",
@@ -624,209 +711,453 @@
                   "graded-reading"
                 ],
                 "practice": {
-                  "id": "documentaire-pratique",
-                  "competencyId": "comp-annual-documentaire",
-                  "kind": "short-answer",
-                  "promptFr": "Où était le pot au début ? Réponds en deux ou trois mots.",
-                  "answersAr": [
-                    "قرب الباب",
-                    "بالقرب من الباب",
-                    "كان قرب الباب"
+                  "id": "agent-pratique",
+                  "competencyId": "comp-annual-agent",
+                  "kind": "choice",
+                  "promptFr": "Qui répare ?",
+                  "options": [
+                    "الدَّرَّاجَةُ",
+                    "الْخَبَّازُ",
+                    "الْمِيكَانِيكِيُّ"
                   ],
-                  "diacritics": "ignore",
-                  "feedbackFr": "Le premier emplacement est près de la porte.",
-                  "supportRef": "jardin-ecole",
-                  "hintFr": "Relis la phrase qui commence par فِي البِدَايَةِ."
+                  "feedbackFr": "Le nom de la personne suit le verbe أَصْلَحَ.",
+                  "textAr": "أَصْلَحَ الْمِيكَانِيكِيُّ الدَّرَّاجَةَ.",
+                  "promptAr": "مَنْ أَصْلَحَ الدَّرَّاجَةَ؟",
+                  "correctIndex": 2
                 },
                 "assessment": {
-                  "id": "documentaire-formatif-v2",
-                  "tasks": [
-                    {
-                      "id": "affiche-lieu-transfert",
-                      "competencyId": "comp-annual-documentaire",
-                      "kind": "short-answer",
-                      "promptFr": "Où était l’affiche au début ? Réponds en deux ou trois mots.",
-                      "answersAr": [
-                        "خلف الباب",
-                        "وراء الباب",
-                        "كانت خلف الباب"
-                      ],
-                      "diacritics": "ignore",
-                      "feedbackFr": "L’affiche était derrière la porte.",
-                      "supportRef": "affiche-club",
-                      "evidenceRole": "transfer"
-                    },
-                    {
-                      "id": "affiche-indice-transfert",
-                      "competencyId": "comp-annual-documentaire",
-                      "kind": "short-answer",
-                      "promptFr": "Cite les mots qui montrent que les visiteurs ne pouvaient pas voir l’affiche.",
-                      "answersAr": [
-                        "لم تكن اللوحة ظاهرة",
-                        "لم تكن ظاهرة"
-                      ],
-                      "diacritics": "ignore",
-                      "feedbackFr": "La phrase indique que l’affiche était cachée lorsque la porte s’ouvrait.",
-                      "supportRef": "affiche-club",
-                      "evidenceRole": "transfer"
-                    }
-                  ],
-                  "minCorrect": 2
-                },
-                "activityIds": [
-                  "lire"
-                ],
-                "practiceFollowUps": [
-                  {
-                    "id": "jardin-indice-lumiere",
-                    "competencyId": "comp-annual-documentaire",
-                    "kind": "short-answer",
-                    "promptFr": "Copie le groupe de mots qui indique que le lieu manque de lumière.",
-                    "answersAr": [
-                      "المكان قليل الضوء",
-                      "أن المكان قليل الضوء",
-                      "قليل الضوء"
-                    ],
-                    "diacritics": "ignore",
-                    "feedbackFr": "Le peu de lumière est le fait que Leïla remarque avant de déplacer le pot.",
-                    "supportRef": "jardin-ecole"
-                  },
-                  {
-                    "id": "jardin-idee-generale",
-                    "competencyId": "comp-annual-documentaire",
-                    "kind": "choice",
-                    "promptFr": "Choisis la phrase qui résume le mieux le passage.",
-                    "options": [
-                      "غَيَّرَتْ لَيْلَى مَكَانَ الأَصِيصِ لِيَصِلَ إِلَيْهِ الضَّوْءُ.",
-                      "سَقَتْ لَيْلَى النَّبْتَةَ كُلَّ يَوْمٍ قُرْبَ البَابِ.",
-                      "أَخَذَتْ لَيْلَى الأَصِيصَ إِلَى البَيْتِ."
-                    ],
-                    "correctIndex": 0,
-                    "feedbackFr": "Le texte raconte surtout le déplacement du pot après la remarque sur la lumière.",
-                    "supportRef": "jardin-ecole"
-                  },
-                  {
-                    "id": "jardin-justification-ouverte",
-                    "competencyId": "comp-annual-documentaire",
-                    "kind": "observation",
-                    "promptFr": "Explique avec une phrase en arabe pourquoi le pot a été déplacé.",
-                    "criteriaFr": [
-                      "Le manque de lumière est repris.",
-                      "L’explication relie cet indice au déplacement."
-                    ],
-                    "supportRef": "jardin-ecole"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "id": "nature-appliquer",
-            "titleFr": "Appliquer et expliquer",
-            "lessons": [
-              {
-                "id": "lecture-fluide",
-                "titleFr": "Lire par groupes",
-                "titleAr": "أَقْرَأُ فِي مَجْمُوعَاتٍ",
-                "domains": [
-                  "reading",
-                  "pronunciation",
-                  "spelling"
-                ],
-                "modelAr": "فِي الصَّبَاحِ / تَخْرُجُ النَّحْلَةُ / مِنَ الْخَلِيَّةِ.\nبَعْدَ قَلِيلٍ / تَعُودُ / إِلَى الْخَلِيَّةِ.",
-                "instructionFr": "Relis trois fois en groupant les mots. Observe l’article et écoute la différence entre النَّحْلَة et الْخَلِيَّة dans la lecture liée.",
-                "remediationFr": "Remets des barres au crayon aux pauses possibles. Recommence sans chercher à battre un temps.",
-                "referenceIds": [
-                  "ma-advanced",
-                  "jo-5",
-                  "per-2",
-                  "graded-reading"
-                ],
-                "practice": {
-                  "id": "lecture-fluide-pratique",
-                  "competencyId": "comp-annual-lecture-fluide",
-                  "kind": "observation",
-                  "promptFr": "Lis une phrase par groupes de sens.",
-                  "criteriaFr": [
-                    "Respecte une limite entre groupes de sens",
-                    "Ne confond pas le lieu et l’action en lisant"
-                  ],
-                  "textAr": "فِي الصَّبَاحِ تَخْرُجُ النَّحْلَةُ مِنَ الْخَلِيَّةِ.",
-                  "promptAr": "اِقْرَأْ بِصَوْتٍ مَسْمُوعٍ."
-                },
-                "assessment": {
-                  "id": "lecture-fluide-formatif",
+                  "id": "agent-formatif",
                   "minCorrect": 1,
                   "tasks": [
                     {
-                      "id": "lecture-fluide-item-formatif",
-                      "competencyId": "comp-annual-lecture-fluide",
-                      "kind": "observation",
-                      "promptFr": "Lis ces deux phrases à voix haute.",
-                      "criteriaFr": [
-                        "Les deux phrases sont intelligibles",
-                        "Marque l’arrêt entre les deux phrases"
+                      "id": "agent-item-formatif",
+                      "competencyId": "comp-annual-agent",
+                      "kind": "choice",
+                      "promptFr": "Que vend le boulanger ?",
+                      "options": [
+                        "الْخَبَّازُ",
+                        "بَاعَ",
+                        "الْخُبْزَ"
                       ],
-                      "textAr": "فِي الْمَسَاءِ تَعُودُ النَّحْلَةُ إِلَى الْخَلِيَّةِ. غَدًا تَخْرُجُ مَرَّةً أُخْرَى.",
-                      "promptAr": "اِقْرَأْ بِصَوْتٍ مَسْمُوعٍ."
+                      "feedbackFr": "Le complément désigne ici l’objet vendu.",
+                      "textAr": "بَاعَ الْخَبَّازُ الْخُبْزَ.",
+                      "promptAr": "مَاذَا بَاعَ الْخَبَّازُ؟",
+                      "correctIndex": 2
                     }
                   ]
                 },
-                "activityIds": [
-                  "lire"
-                ],
                 "transfer": {
-                  "id": "lecture-fluide-reinvestissement",
+                  "id": "agent-reinvestissement",
                   "tasks": [
                     {
-                      "id": "lecture-fluide-nouvel-exemple",
-                      "competencyId": "comp-annual-lecture-fluide",
-                      "kind": "observation",
-                      "promptFr": "Lis cette annonce à quelqu’un. Regroupe les mots qui vont ensemble.",
+                      "id": "agent-nouvel-exemple",
+                      "competencyId": "comp-annual-agent",
+                      "kind": "short-answer",
+                      "promptFr": "Le nom de la personne n’est pas placé au même endroit que dans les exemples. Écris le nom de celui qui porte le sac.",
                       "evidenceRole": "transfer",
-                      "textAr": "بَعْدَ الدَّرْسِ، تَجْتَمِعُ فِرْقَةُ المَسْرَحِ فِي القَاعَةِ. غَدًا يُحْضِرُ الأَطْفَالُ الأَزْيَاءَ.",
-                      "criteriaFr": [
-                        "Marque la fin de la première phrase et lit la seconde avec une reprise claire.",
-                        "Garde ensemble فِرْقَةُ المَسْرَحِ et فِي القَاعَةِ et conserve les mots clefs."
-                      ]
+                      "textAr": "حَمَلَ الحَقِيبَةَ خَالِدٌ.",
+                      "answersAr": [
+                        "خالد",
+                        "خالد."
+                      ],
+                      "diacritics": "ignore",
+                      "feedbackFr": "خَالِدٌ fait l’action même s’il vient après الحَقِيبَةَ, l’objet transporté."
+                    }
+                  ],
+                  "minCorrect": 1
+                },
+                "practiceFollowUps": [
+                  {
+                    "id": "classe-agent-guide",
+                    "kind": "choice",
+                    "competencyId": "comp-annual-agent",
+                    "promptFr": "Qui vend dans بَاعَ الْخَبَّازُ الْخُبْزَ ?",
+                    "options": [
+                      "الْخُبْزَ",
+                      "الْخَبَّازُ"
+                    ],
+                    "correctIndex": 1,
+                    "feedbackFr": "Le boulanger vend. Le pain est ce qu’il vend."
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "decouverte",
+                    "kind": "discover",
+                    "titleFr": "Dans cette situation",
+                    "bodyFr": "Présente à ta classe le travail d’une personne et précise le moment de son action."
+                  },
+                  {
+                    "id": "regle",
+                    "kind": "explain",
+                    "titleFr": "Qui agit dans la phrase ?",
+                    "bodyFr": "Pour repérer l’agent, commence par le verbe et demande qui fait cette action.",
+                    "textAr": "أَصْلَحَ الْمِيكَانِيكِيُّ الدَّرَّاجَةَ.\nبَاعَ الْخَبَّازُ الْخُبْزَ."
+                  },
+                  {
+                    "id": "exemple",
+                    "kind": "demonstrate",
+                    "titleFr": "Observe comment faire",
+                    "frames": [
+                      "أَصْلَحَ · Je trouve l’action réparer.",
+                      "الْمِيكَانِيكِيُّ · Voici qui répare.",
+                      "الدَّرَّاجَةَ · Voici ce qui est réparé."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Essaie avec un repère",
+                    "taskId": "classe-agent-guide",
+                    "reviewStepId": "exemple"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "À toi",
+                    "taskId": "agent-pratique",
+                    "reviewStepId": "regle"
+                  }
+                ]
+              },
+              {
+                "id": "reprises",
+                "titleFr": "Je relie un pronom à son nom",
+                "titleAr": "أَرْبِطُ الضَّمِيرَ بِالاسْمِ",
+                "modelAr": "أَرْبِطُ الضَّمِيرَ بِالاسْمِ",
+                "instructionFr": "Clarifie de quel objet tu parles dans un récit.",
+                "domains": [
+                  "grammar",
+                  "morphology",
+                  "writing",
+                  "text-comprehension"
+                ],
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-5",
+                  "per-2-ecrit"
+                ],
+                "practice": {
+                  "id": "classe-reprise-guide",
+                  "kind": "choice",
+                  "competencyId": "comp-annual-reprise-pronominale",
+                  "promptFr": "Dans نَقَلَتْهُ, que reprend هُ ?",
+                  "options": [
+                    "Le livre.",
+                    "La fenêtre."
+                  ],
+                  "correctIndex": 0,
+                  "feedbackFr": "Le pronom renvoie ici au livre.",
+                  "textAr": "وَجَدَتْ مَرْيَمُ الكِتَابَ ثُمَّ نَقَلَتْهُ."
+                },
+                "practiceFollowUps": [
+                  {
+                    "id": "classe-reprise-essai",
+                    "kind": "short-answer",
+                    "competencyId": "comp-annual-reprise-pronominale",
+                    "promptFr": "Remplace الكِتَابَ par un pronom attaché au verbe.",
+                    "answersAr": [
+                      "حَمَلَتْهُ"
+                    ],
+                    "feedbackFr": "هُ reprend un nom masculin singulier déjà présenté.",
+                    "diacritics": "ignore",
+                    "textAr": "حَمَلَتْ مَرْيَمُ الكِتَابَ."
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "regle",
+                    "kind": "explain",
+                    "titleFr": "Quel mot le pronom reprend-il ?",
+                    "bodyFr": "Cherche d’abord le dernier nom qui convient au sens et à la forme.",
+                    "textAr": "وَجَدَتْ مَرْيَمُ الكِتَابَ ثُمَّ نَقَلَتْهُ."
+                  },
+                  {
+                    "id": "exemple",
+                    "kind": "demonstrate",
+                    "titleFr": "Je garde le même objet",
+                    "frames": [
+                      "الكِتَابَ · Je nomme une première fois l’objet.",
+                      "نَقَلَتْهُ · هُ reprend le livre déjà connu."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Retrouve le nom",
+                    "taskId": "classe-reprise-guide",
+                    "reviewStepId": "exemple"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "Transforme la phrase",
+                    "taskId": "classe-reprise-essai",
+                    "reviewStepId": "regle"
+                  }
+                ],
+                "assessment": {
+                  "id": "reprises-bilan",
+                  "tasks": [
+                    {
+                      "id": "classe-reprise-bilan",
+                      "kind": "short-answer",
+                      "competencyId": "comp-annual-reprise-pronominale",
+                      "promptFr": "Reprends القَلَمَ par un pronom. Donne seulement le verbe et le pronom.",
+                      "answersAr": [
+                        "وَضَعَتْهُ"
+                      ],
+                      "feedbackFr": "Le pronom هُ garde le même référent.",
+                      "diacritics": "ignore",
+                      "textAr": "وَضَعَتْ سَلْمَى القَلَمَ عَلَى الطَّاوِلَةِ."
+                    }
+                  ],
+                  "minCorrect": 1
+                },
+                "remediationFr": "Reviens au nom masculin singulier, puis relis la phrase transformée pour vérifier l’objet.",
+                "transfer": {
+                  "id": "reprises-transfert",
+                  "tasks": [
+                    {
+                      "id": "classe-reprise-transfert",
+                      "kind": "short-answer",
+                      "competencyId": "comp-annual-reprise-pronominale",
+                      "promptFr": "Au terrain, reprends الكُرَةَ avec le pronom qui convient. Donne le verbe et le pronom.",
+                      "answersAr": [
+                        "رَمَاهَا"
+                      ],
+                      "feedbackFr": "La balle est reprise par هَا.",
+                      "diacritics": "ignore",
+                      "textAr": "رَمَى سَامِي الكُرَةَ بِاتِّجَاهِ الهَدَفِ.",
+                      "evidenceRole": "transfer"
                     }
                   ],
                   "minCorrect": 1
                 }
               }
             ]
+          },
+          {
+            "id": "metiers-appliquer",
+            "titleFr": "Appliquer et expliquer",
+            "lessons": [
+              {
+                "id": "temps",
+                "titleFr": "Changer le temps et l’accord",
+                "titleAr": "أُغَيِّرُ الزَّمَنَ وَأُطَابِقُ",
+                "domains": [
+                  "morphology",
+                  "grammar",
+                  "writing",
+                  "speaking"
+                ],
+                "modelAr": "أَمْسِ زَرَعَتْ. الآنَ تَزْرَعُ.",
+                "instructionFr": "Change le temps sans changer le sujet. Dans un second exercice, accorde ensemble le nom et l’adjectif au duel.",
+                "remediationFr": "Cherche d’abord le sujet. Quand le nombre change, vérifie séparément la fin du nom et celle de l’adjectif.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-5",
+                  "per-2",
+                  "per-2-ecrit",
+                  "per-2-parole"
+                ],
+                "practice": {
+                  "id": "temps-pratique",
+                  "competencyId": "comp-annual-temps",
+                  "kind": "ordering",
+                  "promptFr": "Reconstruis la phrase au présent.",
+                  "tokens": [
+                    "تَزْرَعُ",
+                    "لَيْلَى",
+                    "البُذُورَ."
+                  ],
+                  "feedbackFr": "Leïla reste le sujet. Le présent s’écrit تَزْرَعُ.",
+                  "supportRef": "phrase-jardin"
+                },
+                "assessment": {
+                  "id": "temps-formatif-v2",
+                  "tasks": [
+                    {
+                      "id": "lecture-verbe-transfert",
+                      "competencyId": "comp-annual-temps",
+                      "kind": "short-answer",
+                      "promptFr": "Transforme le verbe au présent et écris seulement ce verbe.",
+                      "answersAr": [
+                        "تقرأ"
+                      ],
+                      "diacritics": "ignore",
+                      "feedbackFr": "Avec مريم comme sujet, la forme est تَقْرَأُ et garde sa hamza.",
+                      "textAr": "قَرَأَتْ مَرْيَمُ الكِتَابَ.",
+                      "evidenceRole": "transfer"
+                    },
+                    {
+                      "id": "accord-duel-transfert",
+                      "competencyId": "comp-annual-accord",
+                      "kind": "short-answer",
+                      "promptFr": "Écris la phrase au duel. Le point final est facultatif.",
+                      "answersAr": [
+                        "الحقيبتان ثقيلتان",
+                        "الحقيبتان ثقيلتان."
+                      ],
+                      "diacritics": "ignore",
+                      "feedbackFr": "Les deux mots prennent la marque du duel : الحَقِيبَتَانِ ثَقِيلَتَانِ.",
+                      "textAr": "الحَقِيبَةُ ثَقِيلَةٌ.",
+                      "evidenceRole": "transfer"
+                    }
+                  ],
+                  "minCorrect": 2
+                },
+                "practiceFollowUps": [
+                  {
+                    "id": "affiche-verbe-present",
+                    "competencyId": "comp-annual-temps",
+                    "allowHandwriting": true,
+                    "kind": "short-answer",
+                    "promptFr": "Transforme la phrase au présent. Écris seulement le verbe.",
+                    "answersAr": [
+                      "يعلق"
+                    ],
+                    "diacritics": "ignore",
+                    "feedbackFr": "Avec سامر au présent, on écrit يُعَلِّقُ.",
+                    "supportRef": "phrase-affiche",
+                    "hintFr": "La forme commence par ي."
+                  },
+                  {
+                    "id": "affiche-duel-modele",
+                    "competencyId": "comp-annual-accord",
+                    "kind": "ordering",
+                    "promptFr": "Construis la phrase qui décrit deux petites affiches.",
+                    "tokens": [
+                      "اللَّوْحَتَانِ",
+                      "صَغِيرَتَانِ."
+                    ],
+                    "feedbackFr": "Le nom et l’adjectif marquent tous deux le duel.",
+                    "supportRef": "accord-affiche"
+                  },
+                  {
+                    "id": "classe-temps-guide",
+                    "kind": "short-answer",
+                    "competencyId": "comp-annual-temps",
+                    "promptFr": "Complète après الآنَ pour dire « elle plante ».",
+                    "answersAr": [
+                      "تَزْرَعُ"
+                    ],
+                    "feedbackFr": "Le ت initial marque la forme utilisée ici au présent.",
+                    "diacritics": "ignore",
+                    "hintFr": "تَ est au début du verbe."
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "decouverte",
+                    "kind": "discover",
+                    "titleFr": "Dans cette situation",
+                    "bodyFr": "Présente à ta classe le travail d’une personne et précise le moment de son action."
+                  },
+                  {
+                    "id": "regle",
+                    "kind": "explain",
+                    "titleFr": "Repérer le moment qui change",
+                    "bodyFr": "Compare la forme du verbe avec les mots qui indiquent hier ou maintenant.",
+                    "textAr": "أَمْسِ زَرَعَتْ. الآنَ تَزْرَعُ."
+                  },
+                  {
+                    "id": "exemple",
+                    "kind": "demonstrate",
+                    "titleFr": "Observe comment faire",
+                    "frames": [
+                      "أَمْسِ زَرَعَتْ. · L’action s’est passée hier.",
+                      "الآنَ تَزْرَعُ. · Elle se déroule maintenant.",
+                      "Je garde la personne et je change la forme du verbe."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Essaie avec un repère",
+                    "taskId": "classe-temps-guide",
+                    "reviewStepId": "exemple"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "À toi",
+                    "taskId": "temps-pratique",
+                    "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "suite-2",
+                    "kind": "practice",
+                    "titleFr": "À toi d’écrire",
+                    "taskId": "affiche-verbe-present",
+                    "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "suite-3",
+                    "kind": "practice",
+                    "titleFr": "À toi d’assembler",
+                    "taskId": "affiche-duel-modele",
+                    "reviewStepId": "regle"
+                  }
+                ]
+              }
+            ]
           }
         ],
         "assessment": {
-          "id": "nature-bilan",
-          "minCorrect": 2,
+          "id": "metiers-bilan-v2",
+          "minCorrect": 3,
           "tasks": [
             {
-              "id": "documentaire-transfert",
-              "competencyId": "comp-annual-documentaire",
+              "id": "agent-transfert",
+              "competencyId": "comp-annual-agent",
               "kind": "choice",
-              "promptFr": "Où vit la grenouille avant de se déplacer ?",
+              "promptFr": "Qu’est-ce que la couturière a cousu ?",
               "options": [
-                "فَوْقَ الشَّجَرَةِ",
-                "فِي الْحَقْلِ",
-                "قُرْبَ الْبِرْكَةِ"
+                "خَيَّاطَةٌ",
+                "خَاطَتْ",
+                "ثَوْبًا"
               ],
-              "feedbackFr": "La première phrase donne le lieu de vie.",
-              "textAr": "تَعِيشُ الضِّفْدَعَةُ قُرْبَ الْبِرْكَةِ. عِنْدَ الْمَطَرِ تَقْفِزُ نَحْوَ الْحَقْلِ.",
-              "promptAr": "أَيْنَ تَعِيشُ الضِّفْدَعَةُ؟",
+              "feedbackFr": "ثَوْبًا est l’objet de l’action.",
+              "textAr": "خَاطَتِ الْخَيَّاطَةُ ثَوْبًا.",
+              "promptAr": "مَاذَا خَاطَتِ الْخَيَّاطَةُ؟",
               "correctIndex": 2
             },
             {
-              "id": "lecture-fluide-transfert",
-              "competencyId": "comp-annual-lecture-fluide",
+              "id": "temps-transfert",
+              "competencyId": "comp-annual-temps",
               "kind": "observation",
-              "promptFr": "Lis une phrase nouvelle et indique un endroit où faire une pause.",
+              "promptFr": "Écris deux phrases à propos d’un même métier, l’une avec أَمْسِ, l’autre avec الْآنَ.",
               "criteriaFr": [
-                "La lecture conserve les mots clefs",
-                "La pause respecte un groupe de sens"
+                "La première phrase met le verbe au passé",
+                "La seconde met le verbe au présent"
               ],
-              "textAr": "فِي الرَّبِيعِ تَظْهَرُ الْأَزْهَارُ فِي الْحَدِيقَةِ.",
-              "promptAr": "اِقْرَأْ وَتَوَقَّفْ فِي مَكَانٍ مُنَاسِبٍ."
+              "promptAr": "اُكْتُبْ جُمْلَتَيْنِ عَنْ مِهْنَةٍ."
+            },
+            {
+              "id": "accord-bilan-metiers",
+              "competencyId": "comp-annual-accord",
+              "kind": "short-answer",
+              "promptFr": "Écris cette phrase pour deux fenêtres. Le point final est facultatif.",
+              "answersAr": [
+                "النافذتان مفتوحتان",
+                "النافذتان مفتوحتان."
+              ],
+              "diacritics": "ignore",
+              "feedbackFr": "Le nom et l’adjectif passent au duel.",
+              "textAr": "النَّافِذَةُ مَفْتُوحَةٌ."
+            },
+            {
+              "id": "classe-fin-pronom",
+              "kind": "short-answer",
+              "competencyId": "comp-annual-reprise-pronominale",
+              "promptFr": "Reprends الحَقِيبَةَ par un pronom dans le verbe de la seconde action.",
+              "answersAr": [
+                "فَتَحَتْهَا"
+              ],
+              "feedbackFr": "Le pronom هَا reprend le sac.",
+              "diacritics": "ignore",
+              "textAr": "وَجَدَتْ مَرْيَمُ الحَقِيبَةَ ثُمَّ فَتَحَتْ مَرْيَمُ الحَقِيبَةَ."
             }
           ]
         }
@@ -1473,246 +1804,11 @@
         }
       },
       {
-        "id": "metiers",
-        "titleFr": "Les métiers en action",
-        "titleAr": "الْمِهَنُ فِي الْحَيِّ",
-        "weeks": 5,
-        "objectiveFr": "Reconnaître sujet, verbe et complément dans des scènes familières.",
-        "sequences": [
-          {
-            "id": "metiers-decouvrir",
-            "titleFr": "Observer et comparer",
-            "lessons": [
-              {
-                "id": "agent",
-                "titleFr": "Trouver l’agent et l’objet",
-                "titleAr": "الْفِعْلُ وَالْفَاعِلُ وَالْمَفْعُولُ بِهِ",
-                "domains": [
-                  "grammar",
-                  "reading"
-                ],
-                "modelAr": "أَصْلَحَ الْمِيكَانِيكِيُّ الدَّرَّاجَةَ.\nبَاعَ الْخَبَّازُ الْخُبْزَ.",
-                "instructionFr": "Pose trois questions. Quelle est l’action, qui la fait et sur quoi porte-t-elle ?",
-                "remediationFr": "Utilise trois cartes distinctes. Remplace d’abord seulement l’objet dans le modèle.",
-                "referenceIds": [
-                  "ma-advanced",
-                  "jo-5",
-                  "per-2",
-                  "graded-reading"
-                ],
-                "practice": {
-                  "id": "agent-pratique",
-                  "competencyId": "comp-annual-agent",
-                  "kind": "choice",
-                  "promptFr": "Qui répare ?",
-                  "options": [
-                    "الدَّرَّاجَةُ",
-                    "الْخَبَّازُ",
-                    "الْمِيكَانِيكِيُّ"
-                  ],
-                  "feedbackFr": "Le nom de la personne suit le verbe أَصْلَحَ.",
-                  "textAr": "أَصْلَحَ الْمِيكَانِيكِيُّ الدَّرَّاجَةَ.",
-                  "promptAr": "مَنْ أَصْلَحَ الدَّرَّاجَةَ؟",
-                  "correctIndex": 2
-                },
-                "assessment": {
-                  "id": "agent-formatif",
-                  "minCorrect": 1,
-                  "tasks": [
-                    {
-                      "id": "agent-item-formatif",
-                      "competencyId": "comp-annual-agent",
-                      "kind": "choice",
-                      "promptFr": "Que vend le boulanger ?",
-                      "options": [
-                        "الْخَبَّازُ",
-                        "بَاعَ",
-                        "الْخُبْزَ"
-                      ],
-                      "feedbackFr": "Le complément désigne ici l’objet vendu.",
-                      "textAr": "بَاعَ الْخَبَّازُ الْخُبْزَ.",
-                      "promptAr": "مَاذَا بَاعَ الْخَبَّازُ؟",
-                      "correctIndex": 2
-                    }
-                  ]
-                },
-                "transfer": {
-                  "id": "agent-reinvestissement",
-                  "tasks": [
-                    {
-                      "id": "agent-nouvel-exemple",
-                      "competencyId": "comp-annual-agent",
-                      "kind": "short-answer",
-                      "promptFr": "Le nom de la personne n’est pas placé au même endroit que dans les exemples. Écris le nom de celui qui porte le sac.",
-                      "evidenceRole": "transfer",
-                      "textAr": "حَمَلَ الحَقِيبَةَ خَالِدٌ.",
-                      "answersAr": [
-                        "خالد",
-                        "خالد."
-                      ],
-                      "diacritics": "ignore",
-                      "feedbackFr": "خَالِدٌ fait l’action même s’il vient après الحَقِيبَةَ, l’objet transporté."
-                    }
-                  ],
-                  "minCorrect": 1
-                }
-              }
-            ]
-          },
-          {
-            "id": "metiers-appliquer",
-            "titleFr": "Appliquer et expliquer",
-            "lessons": [
-              {
-                "id": "temps",
-                "titleFr": "Changer le temps et l’accord",
-                "titleAr": "أُغَيِّرُ الزَّمَنَ وَأُطَابِقُ",
-                "domains": [
-                  "morphology",
-                  "grammar",
-                  "writing",
-                  "speaking"
-                ],
-                "modelAr": "أَمْسِ زَرَعَتْ. الآنَ تَزْرَعُ.",
-                "instructionFr": "Change le temps sans changer le sujet. Dans un second exercice, accorde ensemble le nom et l’adjectif au duel.",
-                "remediationFr": "Cherche d’abord le sujet. Quand le nombre change, vérifie séparément la fin du nom et celle de l’adjectif.",
-                "referenceIds": [
-                  "ma-advanced",
-                  "jo-5",
-                  "per-2",
-                  "per-2-ecrit",
-                  "per-2-parole"
-                ],
-                "practice": {
-                  "id": "temps-pratique",
-                  "competencyId": "comp-annual-temps",
-                  "kind": "ordering",
-                  "promptFr": "Reconstruis la phrase au présent.",
-                  "tokens": [
-                    "تَزْرَعُ",
-                    "لَيْلَى",
-                    "البُذُورَ."
-                  ],
-                  "feedbackFr": "Leïla reste le sujet. Le présent s’écrit تَزْرَعُ.",
-                  "supportRef": "phrase-jardin"
-                },
-                "assessment": {
-                  "id": "temps-formatif-v2",
-                  "tasks": [
-                    {
-                      "id": "lecture-verbe-transfert",
-                      "competencyId": "comp-annual-temps",
-                      "kind": "short-answer",
-                      "promptFr": "Transforme le verbe au présent et écris seulement ce verbe.",
-                      "answersAr": [
-                        "تقرأ"
-                      ],
-                      "diacritics": "ignore",
-                      "feedbackFr": "Avec مريم comme sujet, la forme est تَقْرَأُ et garde sa hamza.",
-                      "textAr": "قَرَأَتْ مَرْيَمُ الكِتَابَ.",
-                      "evidenceRole": "transfer"
-                    },
-                    {
-                      "id": "accord-duel-transfert",
-                      "competencyId": "comp-annual-accord",
-                      "kind": "short-answer",
-                      "promptFr": "Écris la phrase au duel. Le point final est facultatif.",
-                      "answersAr": [
-                        "الحقيبتان ثقيلتان",
-                        "الحقيبتان ثقيلتان."
-                      ],
-                      "diacritics": "ignore",
-                      "feedbackFr": "Les deux mots prennent la marque du duel : الحَقِيبَتَانِ ثَقِيلَتَانِ.",
-                      "textAr": "الحَقِيبَةُ ثَقِيلَةٌ.",
-                      "evidenceRole": "transfer"
-                    }
-                  ],
-                  "minCorrect": 2
-                },
-                "practiceFollowUps": [
-                  {
-                    "id": "affiche-verbe-present",
-                    "competencyId": "comp-annual-temps",
-                    "allowHandwriting": true,
-                    "kind": "short-answer",
-                    "promptFr": "Transforme la phrase au présent. Écris seulement le verbe.",
-                    "answersAr": [
-                      "يعلق"
-                    ],
-                    "diacritics": "ignore",
-                    "feedbackFr": "Avec سامر au présent, on écrit يُعَلِّقُ.",
-                    "supportRef": "phrase-affiche",
-                    "hintFr": "La forme commence par ي."
-                  },
-                  {
-                    "id": "affiche-duel-modele",
-                    "competencyId": "comp-annual-accord",
-                    "kind": "ordering",
-                    "promptFr": "Construis la phrase qui décrit deux petites affiches.",
-                    "tokens": [
-                      "اللَّوْحَتَانِ",
-                      "صَغِيرَتَانِ."
-                    ],
-                    "feedbackFr": "Le nom et l’adjectif marquent tous deux le duel.",
-                    "supportRef": "accord-affiche"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "assessment": {
-          "id": "metiers-bilan-v2",
-          "minCorrect": 3,
-          "tasks": [
-            {
-              "id": "agent-transfert",
-              "competencyId": "comp-annual-agent",
-              "kind": "choice",
-              "promptFr": "Qu’est-ce que la couturière a cousu ?",
-              "options": [
-                "خَيَّاطَةٌ",
-                "خَاطَتْ",
-                "ثَوْبًا"
-              ],
-              "feedbackFr": "ثَوْبًا est l’objet de l’action.",
-              "textAr": "خَاطَتِ الْخَيَّاطَةُ ثَوْبًا.",
-              "promptAr": "مَاذَا خَاطَتِ الْخَيَّاطَةُ؟",
-              "correctIndex": 2
-            },
-            {
-              "id": "temps-transfert",
-              "competencyId": "comp-annual-temps",
-              "kind": "observation",
-              "promptFr": "Écris deux phrases à propos d’un même métier, l’une avec أَمْسِ, l’autre avec الْآنَ.",
-              "criteriaFr": [
-                "La première phrase met le verbe au passé",
-                "La seconde met le verbe au présent"
-              ],
-              "promptAr": "اُكْتُبْ جُمْلَتَيْنِ عَنْ مِهْنَةٍ."
-            },
-            {
-              "id": "accord-bilan-metiers",
-              "competencyId": "comp-annual-accord",
-              "kind": "short-answer",
-              "promptFr": "Écris cette phrase pour deux fenêtres. Le point final est facultatif.",
-              "answersAr": [
-                "النافذتان مفتوحتان",
-                "النافذتان مفتوحتان."
-              ],
-              "diacritics": "ignore",
-              "feedbackFr": "Le nom et l’adjectif passent au duel.",
-              "textAr": "النَّافِذَةُ مَفْتُوحَةٌ."
-            }
-          ]
-        }
-      },
-      {
         "id": "sport",
         "titleFr": "Organiser un jeu collectif",
         "titleAr": "نُنَظِّمُ لُعْبَةً",
         "weeks": 5,
-        "objectiveFr": "Suivre et produire des consignes ordonnées.",
+        "objectiveFr": "Suivre une consigne entendue et rédiger un mode d’emploi qui se joue.",
         "sequences": [
           {
             "id": "sport-decouvrir",
@@ -1804,7 +1900,63 @@
                     }
                   ],
                   "minCorrect": 1
-                }
+                },
+                "practiceFollowUps": [
+                  {
+                    "id": "jeu-regle-ecoute-guide",
+                    "kind": "choice",
+                    "competencyId": "comp-annual-regle",
+                    "promptFr": "Écoute l’adulte puis choisis le moment de la passe.",
+                    "options": [
+                      "Avant le signal.",
+                      "Après le signal."
+                    ],
+                    "correctIndex": 1,
+                    "feedbackFr": "بَعْدَ indique ce qui se passe ensuite.",
+                    "listening": {
+                      "scriptAr": "مَرِّرِ الْكُرَةَ بَعْدَ الإِشَارَةِ.",
+                      "allowNeutralReading": true
+                    }
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "decouverte",
+                    "kind": "discover",
+                    "titleFr": "Dans cette situation",
+                    "bodyFr": "Organise un jeu. La règle doit permettre à un nouveau joueur de participer."
+                  },
+                  {
+                    "id": "regle",
+                    "kind": "explain",
+                    "titleFr": "Qu’est-ce que j’entends en premier ?",
+                    "bodyFr": "Écoute la règle entière. Repère d’abord ce qui déclenche l’action, puis ce que le joueur doit faire.",
+                    "textAr": "قِفْ خَلْفَ الْخَطِّ. مَرِّرِ الْكُرَةَ إِلَى زَمِيلِكَ بَعْدَ الإِشَارَةِ."
+                  },
+                  {
+                    "id": "exemple",
+                    "kind": "demonstrate",
+                    "titleFr": "Observe comment faire",
+                    "frames": [
+                      "بَعْدَ الإِشَارَةِ · Je repère le signal.",
+                      "مَرِّرِ الْكُرَةَ · Je sais quoi faire après lui."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Essaie avec un repère",
+                    "taskId": "jeu-regle-ecoute-guide",
+                    "reviewStepId": "exemple"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "À toi",
+                    "taskId": "regle-pratique",
+                    "reviewStepId": "regle"
+                  }
+                ]
               }
             ]
           },
@@ -1875,7 +2027,59 @@
                     }
                   ],
                   "minCorrect": 1
-                }
+                },
+                "practiceFollowUps": [
+                  {
+                    "id": "jeu-notice-guide",
+                    "kind": "ordering",
+                    "competencyId": "comp-annual-notice",
+                    "promptFr": "Assemble les deux instructions dans l’ordre du jeu.",
+                    "tokens": [
+                      "ضَعِ الْكُرَةَ عَلَى الْأَرْضِ.",
+                      "ادْفَعِ الْكُرَةَ نَحْوَ الْخَطِّ."
+                    ],
+                    "feedbackFr": "Le joueur doit poser la balle avant de la pousser."
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "decouverte",
+                    "kind": "discover",
+                    "titleFr": "Dans cette situation",
+                    "bodyFr": "Organise un jeu. La règle doit permettre à un nouveau joueur de participer."
+                  },
+                  {
+                    "id": "regle",
+                    "kind": "explain",
+                    "titleFr": "Les étapes qui font agir",
+                    "bodyFr": "Une notice indique ce qu’on fait d’abord et ce qu’on fait ensuite.",
+                    "textAr": "أَوَّلًا: ضَعِ الْكُرَةَ عَلَى الْأَرْضِ.\nثَانِيًا: ادْفَعِ الْكُرَةَ نَحْوَ الْخَطِّ."
+                  },
+                  {
+                    "id": "exemple",
+                    "kind": "demonstrate",
+                    "titleFr": "Observe comment faire",
+                    "frames": [
+                      "أَوَّلًا · Je pose la balle.",
+                      "ثَانِيًا · Je la pousse.",
+                      "Je fais jouer la notice à quelqu’un pour vérifier qu’il la comprend."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Essaie avec un repère",
+                    "taskId": "jeu-notice-guide",
+                    "reviewStepId": "exemple"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "À toi",
+                    "taskId": "notice-pratique",
+                    "reviewStepId": "regle"
+                  }
+                ]
               }
             ]
           }
@@ -1916,11 +2120,374 @@
         }
       },
       {
-        "id": "ville",
-        "titleFr": "Se repérer en ville",
-        "titleAr": "فِي الْمَدِينَةِ",
+        "id": "nature",
+        "titleFr": "Observer la nature autour de l’école",
+        "titleAr": "نُرَاقِبُ الطَّبِيعَةَ",
         "weeks": 5,
-        "objectiveFr": "Lire avec moins de voyelles et repérer des régularités orthographiques.",
+        "objectiveFr": "Comprendre une décision et expliquer ce qu’un texte permet d’en dire.",
+        "sequences": [
+          {
+            "id": "nature-decouvrir",
+            "titleFr": "Observer et comparer",
+            "lessons": [
+              {
+                "id": "documentaire",
+                "titleFr": "Trouver un indice dans le passage",
+                "titleAr": "أَبْحَثُ عَنْ دَلِيلٍ",
+                "domains": [
+                  "reading",
+                  "text-comprehension",
+                  "vocabulary"
+                ],
+                "modelAr": "أَيْنَ؟ لِمَاذَا؟",
+                "instructionFr": "Anticipe d’après le titre. Lis pour trouver le lieu et relis pour expliquer la décision.",
+                "remediationFr": "Retrouve d’abord le lieu. Relis la phrase qui explique ce que Leïla a remarqué, puis relie ce fait à son action.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-5",
+                  "per-2",
+                  "graded-reading"
+                ],
+                "practice": {
+                  "id": "documentaire-pratique",
+                  "competencyId": "comp-annual-documentaire",
+                  "kind": "short-answer",
+                  "promptFr": "Où était le pot au début ? Réponds en deux ou trois mots.",
+                  "answersAr": [
+                    "قرب الباب",
+                    "بالقرب من الباب",
+                    "كان قرب الباب"
+                  ],
+                  "diacritics": "ignore",
+                  "feedbackFr": "Le premier emplacement est près de la porte.",
+                  "supportRef": "jardin-ecole",
+                  "hintFr": "Relis la phrase qui commence par فِي البِدَايَةِ."
+                },
+                "assessment": {
+                  "id": "documentaire-formatif-v2",
+                  "tasks": [
+                    {
+                      "id": "affiche-lieu-transfert",
+                      "competencyId": "comp-annual-documentaire",
+                      "kind": "short-answer",
+                      "promptFr": "Où était l’affiche au début ? Réponds en deux ou trois mots.",
+                      "answersAr": [
+                        "خلف الباب",
+                        "وراء الباب",
+                        "كانت خلف الباب"
+                      ],
+                      "diacritics": "ignore",
+                      "feedbackFr": "L’affiche était derrière la porte.",
+                      "supportRef": "affiche-club",
+                      "evidenceRole": "transfer"
+                    },
+                    {
+                      "id": "affiche-indice-transfert",
+                      "competencyId": "comp-annual-documentaire",
+                      "kind": "short-answer",
+                      "promptFr": "Cite les mots qui montrent que les visiteurs ne pouvaient pas voir l’affiche.",
+                      "answersAr": [
+                        "لم تكن اللوحة ظاهرة",
+                        "لم تكن ظاهرة"
+                      ],
+                      "diacritics": "ignore",
+                      "feedbackFr": "La phrase indique que l’affiche était cachée lorsque la porte s’ouvrait.",
+                      "supportRef": "affiche-club",
+                      "evidenceRole": "transfer"
+                    }
+                  ],
+                  "minCorrect": 2
+                },
+                "activityIds": [
+                  "lire"
+                ],
+                "practiceFollowUps": [
+                  {
+                    "id": "jardin-indice-lumiere",
+                    "competencyId": "comp-annual-documentaire",
+                    "kind": "short-answer",
+                    "promptFr": "Copie le groupe de mots qui indique que le lieu manque de lumière.",
+                    "answersAr": [
+                      "المكان قليل الضوء",
+                      "أن المكان قليل الضوء",
+                      "قليل الضوء"
+                    ],
+                    "diacritics": "ignore",
+                    "feedbackFr": "Le peu de lumière est le fait que Leïla remarque avant de déplacer le pot.",
+                    "supportRef": "jardin-ecole"
+                  },
+                  {
+                    "id": "jardin-idee-generale",
+                    "competencyId": "comp-annual-documentaire",
+                    "kind": "choice",
+                    "promptFr": "Choisis la phrase qui résume le mieux le passage.",
+                    "options": [
+                      "غَيَّرَتْ لَيْلَى مَكَانَ الأَصِيصِ لِيَصِلَ إِلَيْهِ الضَّوْءُ.",
+                      "سَقَتْ لَيْلَى النَّبْتَةَ كُلَّ يَوْمٍ قُرْبَ البَابِ.",
+                      "أَخَذَتْ لَيْلَى الأَصِيصَ إِلَى البَيْتِ."
+                    ],
+                    "correctIndex": 0,
+                    "feedbackFr": "Le texte raconte surtout le déplacement du pot après la remarque sur la lumière.",
+                    "supportRef": "jardin-ecole"
+                  },
+                  {
+                    "id": "jardin-justification-ouverte",
+                    "competencyId": "comp-annual-documentaire",
+                    "kind": "observation",
+                    "promptFr": "Explique avec une phrase en arabe pourquoi le pot a été déplacé.",
+                    "criteriaFr": [
+                      "Le manque de lumière est repris.",
+                      "L’explication relie cet indice au déplacement."
+                    ],
+                    "supportRef": "jardin-ecole"
+                  },
+                  {
+                    "id": "jardin-indice-guide",
+                    "kind": "choice",
+                    "competencyId": "comp-annual-documentaire",
+                    "promptFr": "Que recherches-tu pour expliquer une décision ?",
+                    "options": [
+                      "Le premier mot du texte.",
+                      "Une phrase qui donne une cause.",
+                      "La plus longue phrase."
+                    ],
+                    "correctIndex": 1,
+                    "feedbackFr": "Cherche un fait qui rend la décision compréhensible."
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "decouverte",
+                    "kind": "discover",
+                    "titleFr": "Dans cette situation",
+                    "bodyFr": "Lis pour comprendre une décision au jardin de l’école ou observer un animal."
+                  },
+                  {
+                    "id": "regle",
+                    "kind": "explain",
+                    "titleFr": "Où est l’indice ?",
+                    "bodyFr": "Relis la question avant le passage. Un contraste entre deux lieux peut t’aider à comprendre la décision.",
+                    "textAr": "أَيْنَ؟ لِمَاذَا؟"
+                  },
+                  {
+                    "id": "exemple",
+                    "kind": "demonstrate",
+                    "titleFr": "Observe comment faire",
+                    "frames": [
+                      "Je repère le changement.",
+                      "Je cherche ce qui explique ce changement.",
+                      "Je cite ou je reformule une phrase utile."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Essaie avec un repère",
+                    "taskId": "jardin-indice-guide",
+                    "reviewStepId": "exemple"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "À toi",
+                    "taskId": "documentaire-pratique",
+                    "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "suite-2",
+                    "kind": "practice",
+                    "titleFr": "À toi d’écrire",
+                    "taskId": "jardin-indice-lumiere",
+                    "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "suite-3",
+                    "kind": "practice",
+                    "titleFr": "Vérifie avec un autre exemple",
+                    "taskId": "jardin-idee-generale",
+                    "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "suite-4",
+                    "kind": "practice",
+                    "titleFr": "Montre ce que tu sais faire",
+                    "taskId": "jardin-justification-ouverte",
+                    "reviewStepId": "regle"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "nature-appliquer",
+            "titleFr": "Appliquer et expliquer",
+            "lessons": [
+              {
+                "id": "lecture-fluide",
+                "titleFr": "Lire par groupes",
+                "titleAr": "أَقْرَأُ فِي مَجْمُوعَاتٍ",
+                "domains": [
+                  "reading",
+                  "pronunciation",
+                  "spelling"
+                ],
+                "modelAr": "فِي الصَّبَاحِ / تَخْرُجُ النَّحْلَةُ / مِنَ الْخَلِيَّةِ.\nبَعْدَ قَلِيلٍ / تَعُودُ / إِلَى الْخَلِيَّةِ.",
+                "instructionFr": "Relis trois fois en groupant les mots. Observe l’article et écoute la différence entre النَّحْلَة et الْخَلِيَّة dans la lecture liée.",
+                "remediationFr": "Remets des barres au crayon aux pauses possibles. Recommence sans chercher à battre un temps.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-5",
+                  "per-2",
+                  "graded-reading"
+                ],
+                "practice": {
+                  "id": "lecture-fluide-pratique",
+                  "competencyId": "comp-annual-lecture-fluide",
+                  "kind": "observation",
+                  "promptFr": "Lis une phrase par groupes de sens.",
+                  "criteriaFr": [
+                    "Respecte une limite entre groupes de sens",
+                    "Ne confond pas le lieu et l’action en lisant"
+                  ],
+                  "textAr": "فِي الصَّبَاحِ تَخْرُجُ النَّحْلَةُ مِنَ الْخَلِيَّةِ.",
+                  "promptAr": "اِقْرَأْ بِصَوْتٍ مَسْمُوعٍ."
+                },
+                "assessment": {
+                  "id": "lecture-fluide-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "lecture-fluide-item-formatif",
+                      "competencyId": "comp-annual-lecture-fluide",
+                      "kind": "observation",
+                      "promptFr": "Lis ces deux phrases à voix haute.",
+                      "criteriaFr": [
+                        "Les deux phrases sont intelligibles",
+                        "Marque l’arrêt entre les deux phrases"
+                      ],
+                      "textAr": "فِي الْمَسَاءِ تَعُودُ النَّحْلَةُ إِلَى الْخَلِيَّةِ. غَدًا تَخْرُجُ مَرَّةً أُخْرَى.",
+                      "promptAr": "اِقْرَأْ بِصَوْتٍ مَسْمُوعٍ."
+                    }
+                  ]
+                },
+                "activityIds": [
+                  "lire"
+                ],
+                "transfer": {
+                  "id": "lecture-fluide-reinvestissement",
+                  "tasks": [
+                    {
+                      "id": "lecture-fluide-nouvel-exemple",
+                      "competencyId": "comp-annual-lecture-fluide",
+                      "kind": "observation",
+                      "promptFr": "Lis cette annonce à quelqu’un. Regroupe les mots qui vont ensemble.",
+                      "evidenceRole": "transfer",
+                      "textAr": "بَعْدَ الدَّرْسِ، تَجْتَمِعُ فِرْقَةُ المَسْرَحِ فِي القَاعَةِ. غَدًا يُحْضِرُ الأَطْفَالُ الأَزْيَاءَ.",
+                      "criteriaFr": [
+                        "Marque la fin de la première phrase et lit la seconde avec une reprise claire.",
+                        "Garde ensemble فِرْقَةُ المَسْرَحِ et فِي القَاعَةِ et conserve les mots clefs."
+                      ]
+                    }
+                  ],
+                  "minCorrect": 1
+                },
+                "practiceFollowUps": [
+                  {
+                    "id": "nature-groupes-guide",
+                    "kind": "ordering",
+                    "competencyId": "comp-annual-lecture-fluide",
+                    "promptFr": "Place le moment, le fait puis le lieu.",
+                    "tokens": [
+                      "فِي الصَّبَاحِ",
+                      "تَخْرُجُ النَّحْلَةُ",
+                      "مِنَ الْخَلِيَّةِ."
+                    ],
+                    "feedbackFr": "Fais une petite pause sans séparer un groupe."
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "decouverte",
+                    "kind": "discover",
+                    "titleFr": "Dans cette situation",
+                    "bodyFr": "Lis pour comprendre une décision au jardin de l’école ou observer un animal."
+                  },
+                  {
+                    "id": "regle",
+                    "kind": "explain",
+                    "titleFr": "Lire par groupes",
+                    "bodyFr": "Une pause aide le lecteur à garder ensemble ce qui va ensemble.",
+                    "textAr": "فِي الصَّبَاحِ / تَخْرُجُ النَّحْلَةُ / مِنَ الْخَلِيَّةِ.\nبَعْدَ قَلِيلٍ / تَعُودُ / إِلَى الْخَلِيَّةِ."
+                  },
+                  {
+                    "id": "exemple",
+                    "kind": "demonstrate",
+                    "titleFr": "Observe comment faire",
+                    "frames": [
+                      "فِي الصَّبَاحِ · Cette partie indique le moment.",
+                      "تَخْرُجُ النَّحْلَةُ · Je garde le verbe et le sujet ensemble.",
+                      "مِنَ الْخَلِيَّةِ · Je termine par le lieu."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Essaie avec un repère",
+                    "taskId": "nature-groupes-guide",
+                    "reviewStepId": "exemple"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "À toi",
+                    "taskId": "lecture-fluide-pratique",
+                    "reviewStepId": "regle"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "nature-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "documentaire-transfert",
+              "competencyId": "comp-annual-documentaire",
+              "kind": "choice",
+              "promptFr": "Où vit la grenouille avant de se déplacer ?",
+              "options": [
+                "فَوْقَ الشَّجَرَةِ",
+                "فِي الْحَقْلِ",
+                "قُرْبَ الْبِرْكَةِ"
+              ],
+              "feedbackFr": "La première phrase donne le lieu de vie.",
+              "textAr": "تَعِيشُ الضِّفْدَعَةُ قُرْبَ الْبِرْكَةِ. عِنْدَ الْمَطَرِ تَقْفِزُ نَحْوَ الْحَقْلِ.",
+              "promptAr": "أَيْنَ تَعِيشُ الضِّفْدَعَةُ؟",
+              "correctIndex": 2
+            },
+            {
+              "id": "lecture-fluide-transfert",
+              "competencyId": "comp-annual-lecture-fluide",
+              "kind": "observation",
+              "promptFr": "Lis une phrase nouvelle et indique un endroit où faire une pause.",
+              "criteriaFr": [
+                "La lecture conserve les mots clefs",
+                "La pause respecte un groupe de sens"
+              ],
+              "textAr": "فِي الرَّبِيعِ تَظْهَرُ الْأَزْهَارُ فِي الْحَدِيقَةِ.",
+              "promptAr": "اِقْرَأْ وَتَوَقَّفْ فِي مَكَانٍ مُنَاسِبٍ."
+            }
+          ]
+        }
+      },
+      {
+        "id": "ville",
+        "titleFr": "Raconter un trajet",
+        "titleAr": "فِي الْمَدِينَةِ",
+        "weeks": 4,
+        "objectiveFr": "Lire avec moins de signes, comprendre des mots en contexte et relire les graphies.",
         "sequences": [
           {
             "id": "ville-decouvrir",
@@ -2000,7 +2567,60 @@
                     }
                   ],
                   "minCorrect": 1
-                }
+                },
+                "practiceFollowUps": [
+                  {
+                    "id": "ville-contexte-guide",
+                    "kind": "choice",
+                    "competencyId": "comp-annual-voyelles-contexte",
+                    "promptFr": "Quel mot t’aide à comprendre ce qu’a fait Leïla au marché ?",
+                    "options": [
+                      "خُبْزًا",
+                      "البَيْت"
+                    ],
+                    "correctIndex": 0,
+                    "feedbackFr": "Le pain donne un indice de ce qu’elle a acheté."
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "decouverte",
+                    "kind": "discover",
+                    "titleFr": "Dans cette situation",
+                    "bodyFr": "Prépare un itinéraire et raconte ce que quelqu’un a fait en chemin."
+                  },
+                  {
+                    "id": "regle",
+                    "kind": "explain",
+                    "titleFr": "Reconnaître le mot par le sens",
+                    "bodyFr": "Quand certains signes manquent, lis jusqu’au bout puis reviens sur le mot que tu hésites à lire.",
+                    "textAr": "وَصَلَتْ لَيْلَى إلى السُّوق. اشترت خبزًا، ثم عادت إلى البيت."
+                  },
+                  {
+                    "id": "exemple",
+                    "kind": "demonstrate",
+                    "titleFr": "Observe comment faire",
+                    "frames": [
+                      "اشترت خبزًا · Le pain donne un indice sur l’action.",
+                      "إلى السوق · Le marché éclaire la scène.",
+                      "Je relis tout le groupe et je vérifie que cela a un sens."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Essaie avec un repère",
+                    "taskId": "ville-contexte-guide",
+                    "reviewStepId": "exemple"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "À toi",
+                    "taskId": "voyelles-contexte-pratique",
+                    "reviewStepId": "regle"
+                  }
+                ]
               }
             ]
           },
@@ -2083,7 +2703,60 @@
                     }
                   ],
                   "minCorrect": 1
-                }
+                },
+                "practiceFollowUps": [
+                  {
+                    "id": "ville-hamza-guide",
+                    "kind": "short-answer",
+                    "competencyId": "comp-annual-hamza",
+                    "promptFr": "Écris « et il a acheté » en joignant وَ au verbe.",
+                    "answersAr": [
+                      "وَاشْتَرَى"
+                    ],
+                    "feedbackFr": "Après وَ, conserve l’alif de اشترى sans ajouter le signe de hamza.",
+                    "diacritics": "ignore",
+                    "hintFr": "Le modèle joint وَ et اشترى."
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "decouverte",
+                    "kind": "discover",
+                    "titleFr": "Dans cette situation",
+                    "bodyFr": "Prépare un itinéraire et raconte ce que quelqu’un a fait en chemin."
+                  },
+                  {
+                    "id": "regle",
+                    "kind": "explain",
+                    "titleFr": "Observer l’alif au début",
+                    "bodyFr": "Compare le début des verbes à l’écrit. Quand tu relies, observe si le début garde l’arrêt de la hamza.",
+                    "textAr": "أَكَلَ / اِشْتَرَى\nأَكَلَ وَاشْتَرَى."
+                  },
+                  {
+                    "id": "exemple",
+                    "kind": "demonstrate",
+                    "titleFr": "Observe comment faire",
+                    "frames": [
+                      "أَكَلَ · La hamza est écrite.",
+                      "اِشْتَرَى · L’alif initial se lit autrement quand on enchaîne.",
+                      "وَاشْتَرَى · Je vérifie ce qui est écrit après وَ."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Essaie avec un repère",
+                    "taskId": "ville-hamza-guide",
+                    "reviewStepId": "exemple"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "À toi",
+                    "taskId": "hamza-pratique",
+                    "reviewStepId": "regle"
+                  }
+                ]
               }
             ]
           }
@@ -2126,10 +2799,10 @@
       },
       {
         "id": "journal",
-        "titleFr": "Le journal de classe",
+        "titleFr": "Écrire pour le journal de classe",
         "titleAr": "يَوْمِيَّاتُ الصَّفِّ",
         "weeks": 5,
-        "objectiveFr": "Résumer un événement et écrire un petit paragraphe.",
+        "objectiveFr": "Choisir un titre, écrire un compte rendu pour quelqu’un puis le relire.",
         "sequences": [
           {
             "id": "journal-decouvrir",
@@ -2205,7 +2878,61 @@
                     }
                   ],
                   "minCorrect": 1
-                }
+                },
+                "practiceFollowUps": [
+                  {
+                    "id": "journal-titre-guide",
+                    "kind": "choice",
+                    "competencyId": "comp-annual-idee",
+                    "promptFr": "Quel titre correspond au récit sur la cour ?",
+                    "options": [
+                      "Une cour nettoyée ensemble",
+                      "La couleur du carton",
+                      "Le premier élève arrivé"
+                    ],
+                    "correctIndex": 0,
+                    "feedbackFr": "Le premier titre relie le nettoyage et le résultat."
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "decouverte",
+                    "kind": "discover",
+                    "titleFr": "Dans cette situation",
+                    "bodyFr": "Écris dans le journal de classe pour un lecteur qui ne connaît pas la scène."
+                  },
+                  {
+                    "id": "regle",
+                    "kind": "explain",
+                    "titleFr": "Un titre qui couvre tout",
+                    "bodyFr": "Pour donner un titre fidèle, résume l’action commune à toutes les phrases.",
+                    "textAr": "نَظَّفَ التَّلَامِيذُ سَاحَةَ الْمَدْرَسَةِ. جَمَعُوا الْوَرَقَ فِي صُنْدُوقٍ. فِي النِّهَايَةِ صَارَتِ السَّاحَةُ نَظِيفَةً."
+                  },
+                  {
+                    "id": "exemple",
+                    "kind": "demonstrate",
+                    "titleFr": "Observe comment faire",
+                    "frames": [
+                      "Je lis qui agit et où.",
+                      "Je repère le changement à la fin.",
+                      "Je choisis un titre qui couvre l’action entière."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Essaie avec un repère",
+                    "taskId": "journal-titre-guide",
+                    "reviewStepId": "exemple"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "À toi",
+                    "taskId": "idee-pratique",
+                    "reviewStepId": "regle"
+                  }
+                ]
               }
             ]
           },
@@ -2277,6 +3004,64 @@
                       "La cause reprend un indice du texte.",
                       "La nouvelle version apporte une précision visible."
                     ]
+                  },
+                  {
+                    "id": "journal-paragraphe-guide",
+                    "kind": "ordering",
+                    "competencyId": "comp-annual-paragraphe",
+                    "promptFr": "Remets ces repères dans l’ordre du compte rendu.",
+                    "tokens": [
+                      "فِي البِدَايَةِ",
+                      "لِأَنَّ",
+                      "ثُمَّ"
+                    ],
+                    "feedbackFr": "Le lecteur découvre le fait, sa cause et la suite."
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "decouverte",
+                    "kind": "discover",
+                    "titleFr": "Dans cette situation",
+                    "bodyFr": "Écris dans le journal de classe pour un lecteur qui ne connaît pas la scène."
+                  },
+                  {
+                    "id": "regle",
+                    "kind": "explain",
+                    "titleFr": "Écrire pour un lecteur absent",
+                    "bodyFr": "Prépare le fait, son motif, puis ce qui a changé. À la relecture, vérifie à qui renvoie chaque pronom.",
+                    "textAr": "فِي البِدَايَةِ … لِأَنَّ … ثُمَّ …"
+                  },
+                  {
+                    "id": "exemple",
+                    "kind": "demonstrate",
+                    "titleFr": "Observe comment faire",
+                    "frames": [
+                      "فِي البِدَايَةِ · Je situe ce qui s’est passé.",
+                      "لِأَنَّ · Je donne une cause.",
+                      "ثُمَّ · J’explique ce qui s’est passé ensuite."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Essaie avec un repère",
+                    "taskId": "journal-paragraphe-guide",
+                    "reviewStepId": "exemple"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "À toi",
+                    "taskId": "paragraphe-pratique",
+                    "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "suite-2",
+                    "kind": "practice",
+                    "titleFr": "Écris et relis",
+                    "taskId": "jardin-revision-texte",
+                    "reviewStepId": "regle"
                   }
                 ]
               }
@@ -2394,6 +3179,18 @@
           ],
           "textAr": "بَعْدَ المَطَرِ، تَلْمَعُ قَطَرَاتُ المَاءِ فَوْقَ الأَوْرَاقِ.",
           "promptAr": "اِقْرَأْ وَتَوَقَّفْ فِي مَكَانٍ مُنَاسِبٍ."
+        },
+        {
+          "id": "niveau-six-pronom",
+          "kind": "short-answer",
+          "competencyId": "comp-annual-reprise-pronominale",
+          "promptFr": "Reprends الدَّفْتَرَ dans le second verbe.",
+          "answersAr": [
+            "حَمَلَهُ"
+          ],
+          "feedbackFr": "هُ reprend ici le cahier.",
+          "diacritics": "ignore",
+          "textAr": "أَخَذَ خَالِدٌ الدَّفْتَرَ ثُمَّ حَمَلَ خَالِدٌ الدَّفْتَرَ."
         }
       ]
     },

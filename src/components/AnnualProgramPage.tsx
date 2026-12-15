@@ -39,6 +39,7 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
   const unit = plan.units.find((item) => item.id === location.unitId);
   const lesson = unit?.sequences.flatMap((sequence) => sequence.lessons).find((item) => item.id === location.lessonId);
   const practice = lesson ? annualPracticeTasks(lesson) : [];
+  const recent = pedagogicalProgress.byAnnualTask;
   const { remaining, canResume } = lesson ? annualPracticeResume(lesson, progressContext) : { remaining: [], canResume: false };
   const steps = lesson?.learningSteps;
   const isGuidedTask = (id: string) => steps?.some((item) => item.kind === 'guided' && item.taskId === id) ?? false;
@@ -187,7 +188,7 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
                 {step.textAr && <Arabic text={step.textAr} />}
                 <AnnualTaskPanel task={learningTask} support={plan.supports?.find((item) => item.id === (learningTask.supportRef ?? step.supportRef))}
                   soundEnabled={progress.soundEnabled} assisted={step.kind === 'guided' || reviewReturn === step.id ||
-                    Boolean(pedagogicalProgress.byAnnualTask?.[learningTask.id]?.attempts)}
+                    Boolean(recent?.[learningTask.id]?.attempts)}
                   onAttempt={(response) => recordAttempt(learningTask, response)}
                   onReview={step.reviewStepId ? () => { setReviewReturn(step.id); moveToStep(step.reviewStepId!, false); } : undefined}
                   onContinue={() => advanceStep()} />
@@ -206,8 +207,10 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
               <Arabic text={lesson.titleAr} />
               <p>{lesson.instructionFr}</p>
               {!steps && <div className="rounded-xl bg-sky-50 px-3 py-2"><Arabic text={lesson.modelAr} /></div>}
-              {steps?.length ? <button type="button" className={primary}
-                onClick={() => moveToStep((!position?.finished && steps.find((item) => item.id === position?.stepId) || steps[0]).id)}>
+              {steps?.length ? <button type="button" className={primary} onClick={() => {
+                const resumeStep = position?.finished ? undefined : steps.find((item) => item.id === position?.stepId);
+                moveToStep((resumeStep ?? steps[0]).id);
+              }}>
                 {position?.finished ? 'Revoir la leçon' : position ? 'Reprendre la leçon' : 'Commencer la leçon'}
               </button> : null}
               <div className="flex flex-wrap gap-2">

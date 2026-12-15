@@ -448,8 +448,8 @@
   "themes": [
     {
       "id": "3p-syllabes",
-      "titleFr": "Lire les syllabes",
-      "descriptionFr": "Écoute, compare et assemble des syllabes.",
+      "titleFr": "Je lis les mots",
+      "descriptionFr": "Écoute un son, réunis les morceaux et lis une étiquette.",
       "icon": "book-open",
       "tone": "indigo",
       "order": 1,
@@ -461,13 +461,32 @@
         "kind": "annual-collection",
         "entries": [
           {
+            "lessonId": "biblio-voyelles",
+            "stepId": "contraste",
+            "titleFr": "Écouter le son qui dure",
+            "objectiveFr": "Réécoute puis regarde les deux formes.",
+            "contextIds": [
+              "contexte-bibliotheque"
+            ]
+          },
+          {
+            "lessonId": "biblio-etiquette",
+            "stepId": "autonome",
+            "titleFr": "Fabriquer le mot livre",
+            "objectiveFr": "Réunis les morceaux dans l’ordre.",
+            "contextIds": [
+              "contexte-bibliotheque"
+            ]
+          },
+          {
             "lessonId": "courtes-longues",
             "titleFr": "Du son bref au mot",
             "objectiveFr": "Écouter puis réunir les sons.",
             "contextIds": [
               "contexte-maison",
               "contexte-animaux"
-            ]
+            ],
+            "stepId": "exemple"
           },
           {
             "lessonId": "soukoune",
@@ -475,7 +494,8 @@
             "objectiveFr": "Lire la dernière consonne sans ajouter de voyelle.",
             "contextIds": [
               "contexte-maison"
-            ]
+            ],
+            "stepId": "exemple"
           },
           {
             "lessonId": "chadda",
@@ -483,7 +503,8 @@
             "objectiveFr": "Reconnaître puis écrire la consonne doublée.",
             "contextIds": [
               "contexte-marche"
-            ]
+            ],
+            "stepId": "exemple"
           },
           {
             "lessonId": "tanwin",
@@ -491,6 +512,16 @@
             "objectiveFr": "Lire la terminaison en enchaînant les mots.",
             "contextIds": [
               "contexte-vetements"
+            ],
+            "stepId": "exemple"
+          },
+          {
+            "lessonId": "liaison",
+            "stepId": "exemple",
+            "titleFr": "Voir où la liaison s’arrête",
+            "objectiveFr": "Compare deux groupes de lettres.",
+            "contextIds": [
+              "contexte-marche"
             ]
           }
         ]
@@ -498,9 +529,9 @@
     },
     {
       "id": "3p-mots",
-      "titleFr": "Fabriquer des mots",
-      "descriptionFr": "Assemble les lettres et lis le mot obtenu.",
-      "icon": "puzzle",
+      "titleFr": "J’écoute et je réponds",
+      "descriptionFr": "Écoute une consigne ou demande un objet.",
+      "icon": "mic",
       "tone": "indigo",
       "order": 2,
       "activityIds": [],
@@ -511,20 +542,21 @@
         "kind": "annual-collection",
         "entries": [
           {
-            "lessonId": "liaison",
-            "titleFr": "Assembler et lire des mots",
-            "objectiveFr": "Construire un mot et repérer les coupures.",
+            "lessonId": "classe-consignes",
+            "stepId": "autonome",
+            "titleFr": "Écouter et montrer",
+            "objectiveFr": "Trouve l’objet entendu.",
             "contextIds": [
-              "contexte-marche",
-              "contexte-maison"
+              "contexte-classe"
             ]
           },
           {
-            "lessonId": "soukoune",
-            "titleFr": "Fermer une syllabe",
-            "objectiveFr": "Revoir le son qui termine une syllabe.",
+            "lessonId": "biblio-demander",
+            "stepId": "dialogue",
+            "titleFr": "Jouer une demande",
+            "objectiveFr": "Demande quelque chose à un partenaire.",
             "contextIds": [
-              "contexte-maison"
+              "contexte-bibliotheque"
             ]
           }
         ]
@@ -532,8 +564,8 @@
     },
     {
       "id": "3p-dictee",
-      "titleFr": "Écouter et écrire",
-      "descriptionFr": "Écoute le mot, écris-le puis vérifie.",
+      "titleFr": "J’écris les mots",
+      "descriptionFr": "Regarde le geste puis écris sur l’ardoise ou le clavier Alif.",
       "icon": "pen-tool",
       "tone": "indigo",
       "order": 3,
@@ -545,13 +577,32 @@
         "kind": "annual-collection",
         "entries": [
           {
+            "lessonId": "biblio-ecrire",
+            "stepId": "geste",
+            "titleFr": "Voir le geste sur la porte",
+            "objectiveFr": "Suis le tracé étape par étape.",
+            "contextIds": [
+              "contexte-bibliotheque"
+            ]
+          },
+          {
+            "lessonId": "biblio-ecrire",
+            "stepId": "autonome",
+            "titleFr": "Écrire le mot entendu",
+            "objectiveFr": "Ouvre l’ardoise ou le clavier Alif.",
+            "contextIds": [
+              "contexte-bibliotheque"
+            ]
+          },
+          {
             "lessonId": "ecriture",
             "titleFr": "Écrire un mot entendu",
             "objectiveFr": "Écouter avant d’écrire, puis vérifier.",
             "contextIds": [
               "contexte-maison",
               "contexte-animaux"
-            ]
+            ],
+            "stepId": "autonome"
           },
           {
             "lessonId": "chadda",
@@ -559,6 +610,16 @@
             "objectiveFr": "Se préparer à écrire une consonne doublée.",
             "contextIds": [
               "contexte-marche"
+            ],
+            "stepId": "exemple"
+          },
+          {
+            "lessonId": "tanwin",
+            "stepId": "exemple",
+            "titleFr": "Lire les signes avant d’écrire",
+            "objectiveFr": "Repère puis relis la marque finale.",
+            "contextIds": [
+              "contexte-jardin"
             ]
           }
         ]
@@ -567,8 +628,8 @@
   ],
   "homePresentation": {
     "heroTitleFr": "Assembler, lire et écrire les premiers mots",
-    "heroSubtitleFr": "Assembler, distinguer voyelles courtes et longues, puis lire des mots familiers.",
-    "primaryCtaLabelFr": "Mon programme 3P",
+    "heroSubtitleFr": "Poursuis ton projet ou choisis une idée à essayer.",
+    "primaryCtaLabelFr": "Continuer mon programme",
     "primaryCtaTarget": {
       "kind": "activity",
       "activityId": "construire"
@@ -637,240 +698,420 @@
     ],
     "units": [
       {
-        "id": "maison",
-        "titleFr": "De la syllabe à la maison",
-        "titleAr": "فِي الْبَيْتِ",
-        "weeks": 6,
-        "objectiveFr": "Assembler, distinguer voyelles courtes et longues, puis lire des mots familiers.",
+        "id": "vetements",
+        "titleFr": "Dans la classe",
+        "titleAr": "اللِّبَاسُ وَالْأَشْخَاصُ",
+        "weeks": 4,
+        "objectiveFr": "Écouter une consigne, reconnaître les objets puis les montrer.",
         "sequences": [
           {
-            "id": "maison-decouvrir",
+            "id": "vetements-decouvrir",
             "titleFr": "Découvrir et comprendre",
             "lessons": [
               {
-                "id": "courtes-longues",
-                "titleFr": "Du son bref au mot",
-                "titleAr": "مِنَ الصَّوْتِ إِلَى الكَلِمَةِ",
+                "id": "classe-consignes",
+                "titleFr": "J’écoute une consigne",
+                "titleAr": "أَسْمَعُ التَّعْلِيمَةَ",
+                "modelAr": "أَسْمَعُ التَّعْلِيمَةَ",
+                "instructionFr": "Écoute pour savoir quel objet montrer.",
                 "domains": [
-                  "reading",
                   "listening",
-                  "pronunciation"
+                  "communication",
+                  "vocabulary"
                 ],
-                "modelAr": "بَ ← بَا",
-                "instructionFr": "Écoute le son bref. Compare avec le son long, puis assemble les parties et lis le mot d’un seul souffle.",
-                "remediationFr": "Prononce بَ puis allonge la même voyelle dans بَا. Assemble à nouveau les parties dans leur ordre.",
                 "referenceIds": [
                   "ma-initial",
                   "jo-2",
-                  "per-1",
-                  "egra",
-                  "jo-egra",
-                  "jo-1",
                   "per-1-oral"
                 ],
                 "practice": {
-                  "id": "courtes-longues-pratique",
-                  "competencyId": "comp-annual-courtes-longues",
+                  "id": "classe-consigne-guide",
                   "kind": "choice",
-                  "promptFr": "Écoute puis montre le son entendu.",
+                  "competencyId": "comp-annual-demonstratifs",
+                  "promptFr": "Écoute l’adulte. Quel objet faut-il montrer ?",
                   "options": [
-                    "بَ",
-                    "بَا"
+                    "Le sac",
+                    "Le crayon"
                   ],
                   "correctIndex": 0,
-                  "feedbackFr": "La fatḥa seule donne le son bref. L’alif prolonge a.",
-                  "supportRef": "son-ba-bref",
-                  "listenToSupport": true
+                  "feedbackFr": "حَقِيبَة nomme le sac.",
+                  "listening": {
+                    "scriptAr": "أَشِرْ إِلَى الحَقِيبَةِ.",
+                    "allowNeutralReading": true
+                  }
                 },
+                "practiceFollowUps": [
+                  {
+                    "id": "classe-consigne-essai",
+                    "kind": "observation",
+                    "competencyId": "comp-annual-demonstratifs",
+                    "promptFr": "Écoute puis montre le bon objet sans que l’adulte le désigne.",
+                    "criteriaFr": [
+                      "Bon objet montré.",
+                      "La réponse est faite sans geste-indice de l’adulte."
+                    ],
+                    "listening": {
+                      "scriptAr": "أَشِرْ إِلَى القَلَمِ.",
+                      "allowNeutralReading": true
+                    }
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "decouverte",
+                    "kind": "discover",
+                    "titleFr": "Montre ce que tu entends",
+                    "bodyFr": "Place un sac et un crayon près de toi. Écoute avec un adulte.",
+                    "supportRef": "bibliotheque-mots"
+                  },
+                  {
+                    "id": "exemple",
+                    "kind": "demonstrate",
+                    "titleFr": "Un mot me dit quoi montrer",
+                    "frames": [
+                      "أَشِرْ إِلَى… · Je prépare mon doigt pour montrer.",
+                      "الحَقِيبَةِ · Je cherche le sac avant de le montrer."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Écoute avec un repère",
+                    "taskId": "classe-consigne-guide",
+                    "reviewStepId": "exemple"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "Écoute et montre",
+                    "taskId": "classe-consigne-essai",
+                    "reviewStepId": "exemple"
+                  }
+                ],
                 "assessment": {
-                  "id": "courtes-longues-formatif-v2",
+                  "id": "classe-consignes-bilan",
                   "tasks": [
                     {
-                      "id": "courtes-longues-ecrit-transfert",
-                      "competencyId": "comp-annual-courtes-longues",
-                      "kind": "short-answer",
-                      "promptFr": "Écoute ce nouveau son. Écris ب avec la voyelle entendue et ajoute ي seulement si elle est longue.",
-                      "answersAr": [
-                        "بِ"
-                      ],
-                      "diacritics": "required",
-                      "feedbackFr": "Le son entendu est bref. Écris la kasra sous la lettre.",
-                      "supportRef": "son-bi-bref",
-                      "listenToSupport": true,
-                      "evidenceRole": "transfer"
-                    },
-                    {
-                      "id": "fusion-couronne-transfert",
-                      "competencyId": "comp-annual-courtes-longues",
+                      "id": "classe-consigne-bilan",
                       "kind": "observation",
-                      "promptFr": "Lis le nouveau mot, puis montre où la voyelle s’allonge.",
+                      "competencyId": "comp-annual-demonstratifs",
+                      "promptFr": "Écoute puis montre le bon objet.",
                       "criteriaFr": [
-                        "Lecture de tāj à la pause.",
-                        "Alif montré comme lettre de prolongement."
+                        "Le bon objet est montré sans indice."
                       ],
-                      "supportRef": "mot-couronne",
-                      "evidenceRole": "transfer"
+                      "listening": {
+                        "scriptAr": "أَشِرْ إِلَى الكِتَابِ.",
+                        "allowNeutralReading": true
+                      }
                     }
                   ],
                   "minCorrect": 1
                 },
-                "activityIds": [
-                  "lire-syllabe",
-                  "syllabes"
+                "remediationFr": "Redis le nom de l’objet après l’adulte, puis écoute la consigne à nouveau.",
+                "transfer": {
+                  "id": "classe-consignes-transfert",
+                  "tasks": [
+                    {
+                      "id": "classe-consigne-transfert",
+                      "kind": "observation",
+                      "competencyId": "comp-annual-demonstratifs",
+                      "promptFr": "Au vestiaire, écoute puis montre l’objet.",
+                      "criteriaFr": [
+                        "Chapeau montré, sans geste de l’adulte."
+                      ],
+                      "listening": {
+                        "scriptAr": "أَشِرْ إِلَى القُبَّعَةِ.",
+                        "allowNeutralReading": true
+                      },
+                      "evidenceRole": "transfer"
+                    }
+                  ],
+                  "minCorrect": 1
+                }
+              },
+              {
+                "id": "demonstratifs",
+                "titleFr": "Montrer et nommer",
+                "titleAr": "هَذَا وَهَذِهِ",
+                "domains": [
+                  "speaking",
+                  "grammar",
+                  "morphology",
+                  "communication"
                 ],
+                "modelAr": "هَذَا ثَوْبٌ. هَذِهِ قُبَّعَةٌ.",
+                "instructionFr": "Montre un vêtement et dis le modèle. Échangez les objets et posez la question مَا هَذَا؟ ou مَا هَذِهِ؟.",
+                "remediationFr": "Prépare deux cartes هَذَا et هَذِهِ. Place un dessin de vêtement sous la bonne carte.",
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-2",
+                  "per-1",
+                  "per-1-langue",
+                  "per-1-oral"
+                ],
+                "practice": {
+                  "id": "demonstratifs-pratique",
+                  "competencyId": "comp-annual-demonstratifs",
+                  "kind": "choice",
+                  "promptFr": "Complète la phrase ___ قُبَّعَةٌ.",
+                  "options": [
+                    "هَذِهِ",
+                    "هَذَا",
+                    "أَنَا"
+                  ],
+                  "feedbackFr": "On emploie هَذِهِ avec قُبَّعَة.",
+                  "correctIndex": 0
+                },
+                "assessment": {
+                  "id": "demonstratifs-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "demonstratifs-item-formatif",
+                      "competencyId": "comp-annual-demonstratifs",
+                      "kind": "observation",
+                      "promptFr": "Présente un vêtement masculin et un vêtement féminin avec les deux modèles.",
+                      "criteriaFr": [
+                        "Emploie هَذَا avec ثَوْب ou un autre masculin",
+                        "Emploie هَذِهِ avec قُبَّعَة ou un autre féminin"
+                      ]
+                    }
+                  ]
+                },
+                "transfer": {
+                  "id": "demonstratifs-reinvestissement",
+                  "tasks": [
+                    {
+                      "id": "demonstratifs-nouvel-exemple",
+                      "competencyId": "comp-annual-demonstratifs",
+                      "kind": "observation",
+                      "promptFr": "Pour montrer ce que tu as dans ton sac, présente la clé puis la trousse en arabe.",
+                      "evidenceRole": "transfer",
+                      "textAr": "مِفْتَاحٌ · حَقِيبَةٌ",
+                      "criteriaFr": [
+                        "Emploie هَذَا avec مِفْتَاح en présentant la clé.",
+                        "Emploie هَذِهِ avec حَقِيبَة en présentant la trousse."
+                      ]
+                    }
+                  ],
+                  "minCorrect": 1
+                },
                 "practiceFollowUps": [
                   {
-                    "id": "fusion-porte-pratique",
-                    "competencyId": "comp-annual-courtes-longues",
-                    "kind": "ordering",
-                    "joinTokens": true,
-                    "promptFr": "Place le début avant le dernier son, puis lis le mot sans t’arrêter.",
-                    "tokens": [
-                      "بَا",
-                      "بْ"
+                    "id": "classe-demonstratif-guide",
+                    "kind": "choice",
+                    "competencyId": "comp-annual-demonstratifs",
+                    "promptFr": "Montre la casquette dans le jeu.",
+                    "options": [
+                      "هَذَا ثَوْبٌ.",
+                      "هَذِهِ قُبَّعَةٌ."
                     ],
-                    "feedbackFr": "À la pause, on prononce bāb, sans voyelle après le dernier b.",
-                    "supportRef": "mot-porte",
-                    "hintFr": "بَا donne la première partie."
+                    "correctIndex": 1,
+                    "feedbackFr": "قُبَّعَةٌ nomme la casquette."
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "decouverte",
+                    "kind": "discover",
+                    "titleFr": "Dans cette situation",
+                    "bodyFr": "Dans la classe, montre l’objet qu’un camarade cherche."
                   },
                   {
-                    "id": "fusion-porte-oral",
-                    "competencyId": "comp-annual-courtes-longues",
-                    "kind": "observation",
-                    "promptFr": "Lis le mot d’une seule fois.",
-                    "criteriaFr": [
-                      "La voyelle est longue.",
-                      "Les sons sont enchaînés sans voyelle ajoutée."
-                    ],
-                    "supportRef": "mot-porte"
+                    "id": "regle",
+                    "kind": "explain",
+                    "titleFr": "Montrer un objet",
+                    "bodyFr": "هَذَا et هَذِهِ servent à montrer un objet proche. Regarde le nom qui suit.",
+                    "textAr": "هَذَا ثَوْبٌ. هَذِهِ قُبَّعَةٌ."
                   },
                   {
-                    "id": "fusion-deux-syllabes-lion",
-                    "competencyId": "comp-annual-courtes-longues",
-                    "kind": "ordering",
-                    "joinTokens": true,
-                    "promptFr": "Écoute « lion », puis assemble ses deux syllabes et redis le mot.",
-                    "tokens": [
-                      "أَ",
-                      "سَدْ"
-                    ],
-                    "feedbackFr": "À la pause, أَ et سَدْ donnent أَسَدْ. Enchaîne les deux syllabes.",
-                    "supportRef": "mot-lion",
-                    "listenToSupport": true
+                    "id": "exemple",
+                    "kind": "demonstrate",
+                    "titleFr": "Observe comment faire",
+                    "frames": [
+                      "هَذَا ثَوْبٌ. · Je montre le vêtement.",
+                      "هَذِهِ قُبَّعَةٌ. · Je montre la casquette.",
+                      "هَذِهِ حَقِيبَةٌ. · Je peux montrer le sac aussi."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Essaie avec un repère",
+                    "taskId": "classe-demonstratif-guide",
+                    "reviewStepId": "exemple"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "À toi",
+                    "taskId": "demonstratifs-pratique",
+                    "reviewStepId": "regle"
                   }
                 ]
               }
             ]
           },
           {
-            "id": "maison-appliquer",
+            "id": "vetements-appliquer",
             "titleFr": "Réemployer et vérifier",
             "lessons": [
               {
-                "id": "soukoune",
-                "titleFr": "Fermer une syllabe",
-                "titleAr": "السُّكُونُ",
+                "id": "tanwin",
+                "titleFr": "Lire les trois marques du tanwin",
+                "titleAr": "التَّنْوِينُ",
                 "domains": [
                   "reading",
+                  "pronunciation",
                   "spelling"
                 ],
-                "modelAr": "بَ + تْ = بَتْ\nبَيْت • بَاب",
-                "instructionFr": "Pose la voix sur la dernière consonne de بَتْ sans ajouter de voyelle. Repère le petit cercle.",
-                "remediationFr": "Lis بَ puis pose le doigt au moment de t’arrêter sur تْ. Réessaie avec بَيْت.",
+                "modelAr": "ثَوْبٌ • ثَوْبًا • ثَوْبٍ\nهَذَا ثَوْبٌ جَدِيدٌ.",
+                "instructionFr": "Dans la lecture liée, essaie d’entendre -un, -an, -in. À la pause, certaines terminaisons changent ou disparaissent.",
+                "remediationFr": "Compare les trois terminaisons côte à côte. Repère la marque avant de la prononcer avec le lecteur.",
                 "referenceIds": [
                   "ma-initial",
                   "jo-2",
                   "per-1",
                   "per-1-langue",
-                  "jo-1"
+                  "egra",
+                  "jo-egra"
                 ],
                 "practice": {
-                  "id": "soukoune-pratique",
-                  "competencyId": "comp-annual-soukoune",
+                  "id": "tanwin-pratique",
+                  "competencyId": "comp-annual-tanwin",
                   "kind": "choice",
-                  "promptFr": "Quelle syllabe finit sur ت sans voyelle ?",
+                  "promptFr": "Quel mot porte le tanwin -in ?",
                   "options": [
-                    "بَتْ",
-                    "بَتَ",
-                    "بَتِ"
+                    "ثَوْبٌ",
+                    "ثَوْبًا",
+                    "ثَوْبٍ"
                   ],
-                  "feedbackFr": "Le soukoun sur ت bloque l’ajout d’une voyelle.",
-                  "correctIndex": 0
+                  "feedbackFr": "Le double signe sous le mot marque -in.",
+                  "correctIndex": 2
                 },
                 "assessment": {
-                  "id": "soukoune-formatif",
+                  "id": "tanwin-formatif",
                   "minCorrect": 1,
                   "tasks": [
                     {
-                      "id": "soukoune-item-formatif",
-                      "competencyId": "comp-annual-soukoune",
+                      "id": "tanwin-item-formatif",
+                      "competencyId": "comp-annual-tanwin",
                       "kind": "choice",
-                      "promptFr": "Quel signe indique une consonne sans voyelle ?",
+                      "promptFr": "Quel mot porte le tanwin -un ?",
                       "options": [
-                        "ْ",
-                        "َ",
-                        "ُ"
+                        "قَلَمٌ",
+                        "قَلَمًا",
+                        "قَلَمٍ"
                       ],
-                      "feedbackFr": "Le petit cercle du soukoun signifie qu’il n’y a pas de voyelle sur cette lettre.",
+                      "feedbackFr": "Les deux dammas indiquent -un en lecture liée.",
                       "correctIndex": 0
                     }
                   ]
                 },
-                "activityIds": [
-                  "construire"
-                ],
                 "transfer": {
-                  "id": "soukoune-reinvestissement",
+                  "id": "tanwin-reinvestissement",
                   "tasks": [
                     {
-                      "id": "soukoune-nouvel-exemple",
-                      "competencyId": "comp-annual-soukoune",
-                      "kind": "short-answer",
-                      "promptFr": "Dans ce nouveau mot, écris la première syllabe, avec ses signes.",
+                      "id": "tanwin-nouvel-exemple",
+                      "competencyId": "comp-annual-tanwin",
+                      "kind": "observation",
+                      "promptFr": "Lis la phrase. Enchaîne les deux derniers mots et fais entendre la fin de « oiseau » sans t’arrêter.",
                       "evidenceRole": "transfer",
-                      "textAr": "يَكْتُبُ",
-                      "answersAr": [
-                        "يَكْ"
-                      ],
-                      "diacritics": "required",
-                      "feedbackFr": "La première syllabe est يَكْ. Le soukoun ferme la syllabe sur ك."
+                      "textAr": "فِي السَّاحَةِ عُصْفُورٌ صَغِيرٌ.",
+                      "criteriaFr": [
+                        "Enchaîne عُصْفُورٌ et صَغِيرٌ sans pause entre les deux mots.",
+                        "Fait entendre -un à la fin de عُصْفُورٌ."
+                      ]
                     }
                   ],
                   "minCorrect": 1
-                }
+                },
+                "practiceFollowUps": [
+                  {
+                    "id": "jardin-tanwin-guide",
+                    "kind": "choice",
+                    "competencyId": "comp-annual-tanwin",
+                    "promptFr": "Dans ثَوْبٌ جَدِيدٌ, quel signe complète le premier mot ?",
+                    "options": [
+                      "ٌ",
+                      "ً",
+                      "ٍ"
+                    ],
+                    "correctIndex": 0,
+                    "feedbackFr": "La marque ٌ termine ici le mot ثَوْبٌ."
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "decouverte",
+                    "kind": "discover",
+                    "titleFr": "Dans cette situation",
+                    "bodyFr": "Dans la classe, montre l’objet qu’un camarade cherche."
+                  },
+                  {
+                    "id": "regle",
+                    "kind": "explain",
+                    "titleFr": "La marque en fin de mot",
+                    "bodyFr": "En lecture liée, la marque finale peut ajouter un petit son n. Repère d’abord le signe avant de lire.",
+                    "textAr": "ثَوْبٌ • ثَوْبًا • ثَوْبٍ\nهَذَا ثَوْبٌ جَدِيدٌ."
+                  },
+                  {
+                    "id": "exemple",
+                    "kind": "demonstrate",
+                    "titleFr": "Observe comment faire",
+                    "frames": [
+                      "ثَوْبٌ جَدِيدٌ · J’observe la marque ٌ sur le premier mot.",
+                      "قُبَّعَةٌ زَرْقَاءُ · J’enchaîne les deux mots."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Essaie avec un repère",
+                    "taskId": "jardin-tanwin-guide",
+                    "reviewStepId": "exemple"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "À toi",
+                    "taskId": "tanwin-pratique",
+                    "reviewStepId": "regle"
+                  }
+                ]
               }
             ]
           }
         ],
         "assessment": {
-          "id": "maison-bilan",
+          "id": "vetements-bilan",
           "minCorrect": 2,
           "tasks": [
             {
-              "id": "courtes-longues-transfert",
-              "competencyId": "comp-annual-courtes-longues",
+              "id": "demonstratifs-transfert",
+              "competencyId": "comp-annual-demonstratifs",
               "kind": "choice",
-              "promptFr": "Quelle syllabe se prononce avec â long ?",
+              "promptFr": "Complète ___ حِذَاءٌ.",
               "options": [
-                "بَا",
-                "بِ",
-                "بُو"
+                "هَذِهِ",
+                "هِيَ",
+                "هَذَا"
               ],
-              "feedbackFr": "L’alif suit la fatha dans بَا.",
-              "correctIndex": 0
+              "feedbackFr": "حِذَاء est masculin.",
+              "correctIndex": 2
             },
             {
-              "id": "soukoune-transfert",
-              "competencyId": "comp-annual-soukoune",
+              "id": "tanwin-transfert",
+              "competencyId": "comp-annual-tanwin",
               "kind": "choice",
-              "promptFr": "Dans quel mot le soukoun est-il sur ي ?",
+              "promptFr": "Quel mot porte le tanwin -an ?",
               "options": [
-                "بَاب",
-                "يَد",
-                "بَيْت"
+                "ثَوْبًا",
+                "ثَوْبٍ",
+                "ثَوْبٌ"
               ],
-              "feedbackFr": "Le signe est placé sur ي dans بَيْت.",
-              "correctIndex": 2
+              "feedbackFr": "Les deux fathas indiquent -an en lecture liée.",
+              "correctIndex": 0
             }
           ]
         }
@@ -1521,11 +1762,375 @@
         }
       },
       {
+        "id": "maison",
+        "titleFr": "Retrouver un objet à la maison",
+        "titleAr": "فِي الْبَيْتِ",
+        "weeks": 5,
+        "objectiveFr": "Lire des étiquettes courtes et distinguer les syllabes fermées.",
+        "sequences": [
+          {
+            "id": "maison-decouvrir",
+            "titleFr": "Découvrir et comprendre",
+            "lessons": [
+              {
+                "id": "courtes-longues",
+                "titleFr": "Du son bref au mot",
+                "titleAr": "مِنَ الصَّوْتِ إِلَى الكَلِمَةِ",
+                "domains": [
+                  "reading",
+                  "listening",
+                  "pronunciation"
+                ],
+                "modelAr": "بَ ← بَا",
+                "instructionFr": "Écoute le son bref. Compare avec le son long, puis assemble les parties et lis le mot d’un seul souffle.",
+                "remediationFr": "Prononce بَ puis allonge la même voyelle dans بَا. Assemble à nouveau les parties dans leur ordre.",
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-2",
+                  "per-1",
+                  "egra",
+                  "jo-egra",
+                  "jo-1",
+                  "per-1-oral"
+                ],
+                "practice": {
+                  "id": "courtes-longues-pratique",
+                  "competencyId": "comp-annual-courtes-longues",
+                  "kind": "choice",
+                  "promptFr": "Écoute puis montre le son entendu.",
+                  "options": [
+                    "بَ",
+                    "بَا"
+                  ],
+                  "correctIndex": 0,
+                  "feedbackFr": "La fatḥa seule donne le son bref. L’alif prolonge a.",
+                  "supportRef": "son-ba-bref",
+                  "listenToSupport": true
+                },
+                "assessment": {
+                  "id": "courtes-longues-formatif-v2",
+                  "tasks": [
+                    {
+                      "id": "courtes-longues-ecrit-transfert",
+                      "competencyId": "comp-annual-courtes-longues",
+                      "kind": "short-answer",
+                      "promptFr": "Écoute ce nouveau son. Écris ب avec la voyelle entendue et ajoute ي seulement si elle est longue.",
+                      "answersAr": [
+                        "بِ"
+                      ],
+                      "diacritics": "required",
+                      "feedbackFr": "Le son entendu est bref. Écris la kasra sous la lettre.",
+                      "supportRef": "son-bi-bref",
+                      "listenToSupport": true,
+                      "evidenceRole": "transfer"
+                    },
+                    {
+                      "id": "fusion-couronne-transfert",
+                      "competencyId": "comp-annual-courtes-longues",
+                      "kind": "observation",
+                      "promptFr": "Lis le nouveau mot, puis montre où la voyelle s’allonge.",
+                      "criteriaFr": [
+                        "Lecture de tāj à la pause.",
+                        "Alif montré comme lettre de prolongement."
+                      ],
+                      "supportRef": "mot-couronne",
+                      "evidenceRole": "transfer"
+                    }
+                  ],
+                  "minCorrect": 1
+                },
+                "activityIds": [
+                  "lire-syllabe",
+                  "syllabes"
+                ],
+                "practiceFollowUps": [
+                  {
+                    "id": "fusion-porte-pratique",
+                    "competencyId": "comp-annual-courtes-longues",
+                    "kind": "ordering",
+                    "joinTokens": true,
+                    "promptFr": "Place le début avant le dernier son, puis lis le mot sans t’arrêter.",
+                    "tokens": [
+                      "بَا",
+                      "بْ"
+                    ],
+                    "feedbackFr": "À la pause, on prononce bāb, sans voyelle après le dernier b.",
+                    "supportRef": "mot-porte",
+                    "hintFr": "بَا donne la première partie."
+                  },
+                  {
+                    "id": "fusion-porte-oral",
+                    "competencyId": "comp-annual-courtes-longues",
+                    "kind": "observation",
+                    "promptFr": "Lis le mot d’une seule fois.",
+                    "criteriaFr": [
+                      "La voyelle est longue.",
+                      "Les sons sont enchaînés sans voyelle ajoutée."
+                    ],
+                    "supportRef": "mot-porte"
+                  },
+                  {
+                    "id": "fusion-deux-syllabes-lion",
+                    "competencyId": "comp-annual-courtes-longues",
+                    "kind": "ordering",
+                    "joinTokens": true,
+                    "promptFr": "Écoute « lion », puis assemble ses deux syllabes et redis le mot.",
+                    "tokens": [
+                      "أَ",
+                      "سَدْ"
+                    ],
+                    "feedbackFr": "À la pause, أَ et سَدْ donnent أَسَدْ. Enchaîne les deux syllabes.",
+                    "supportRef": "mot-lion",
+                    "listenToSupport": true
+                  },
+                  {
+                    "id": "maison-voyelle-guide",
+                    "kind": "choice",
+                    "competencyId": "comp-annual-courtes-longues",
+                    "promptFr": "Regarde la lettre qui prolonge le son.",
+                    "options": [
+                      "دَ",
+                      "دَا"
+                    ],
+                    "correctIndex": 1,
+                    "feedbackFr": "L’alif de دَا prolonge la voyelle."
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "decouverte",
+                    "kind": "discover",
+                    "titleFr": "Dans cette situation",
+                    "bodyFr": "Cherche ce qui est près de la porte et décris où il se trouve."
+                  },
+                  {
+                    "id": "regle",
+                    "kind": "explain",
+                    "titleFr": "Court ou long ?",
+                    "bodyFr": "Dans بَ, la petite marque indique une voyelle brève. Dans بَا, l’alif prolonge ce son.",
+                    "textAr": "بَ ← بَا"
+                  },
+                  {
+                    "id": "exemple",
+                    "kind": "demonstrate",
+                    "titleFr": "Observe comment faire",
+                    "frames": [
+                      "بَ · Je lis le son sans le tenir.",
+                      "بَا · Je prolonge le son.",
+                      "دَ / دَا · La même méthode aide avec une autre lettre."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Essaie avec un repère",
+                    "taskId": "maison-voyelle-guide",
+                    "reviewStepId": "exemple"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "À toi",
+                    "taskId": "courtes-longues-pratique",
+                    "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "suite-2",
+                    "kind": "practice",
+                    "titleFr": "À toi d’assembler",
+                    "taskId": "fusion-porte-pratique",
+                    "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "suite-3",
+                    "kind": "practice",
+                    "titleFr": "Montre ce que tu sais faire",
+                    "taskId": "fusion-porte-oral",
+                    "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "suite-4",
+                    "kind": "practice",
+                    "titleFr": "À toi d’assembler",
+                    "taskId": "fusion-deux-syllabes-lion",
+                    "reviewStepId": "regle"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "maison-appliquer",
+            "titleFr": "Réemployer et vérifier",
+            "lessons": [
+              {
+                "id": "soukoune",
+                "titleFr": "Fermer une syllabe",
+                "titleAr": "السُّكُونُ",
+                "domains": [
+                  "reading",
+                  "spelling"
+                ],
+                "modelAr": "بَ + تْ = بَتْ\nبَيْت • بَاب",
+                "instructionFr": "Pose la voix sur la dernière consonne de بَتْ sans ajouter de voyelle. Repère le petit cercle.",
+                "remediationFr": "Lis بَ puis pose le doigt au moment de t’arrêter sur تْ. Réessaie avec بَيْت.",
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-2",
+                  "per-1",
+                  "per-1-langue",
+                  "jo-1"
+                ],
+                "practice": {
+                  "id": "soukoune-pratique",
+                  "competencyId": "comp-annual-soukoune",
+                  "kind": "choice",
+                  "promptFr": "Quelle syllabe finit sur ت sans voyelle ?",
+                  "options": [
+                    "بَتْ",
+                    "بَتَ",
+                    "بَتِ"
+                  ],
+                  "feedbackFr": "Le soukoun sur ت bloque l’ajout d’une voyelle.",
+                  "correctIndex": 0
+                },
+                "assessment": {
+                  "id": "soukoune-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "soukoune-item-formatif",
+                      "competencyId": "comp-annual-soukoune",
+                      "kind": "choice",
+                      "promptFr": "Quel signe indique une consonne sans voyelle ?",
+                      "options": [
+                        "ْ",
+                        "َ",
+                        "ُ"
+                      ],
+                      "feedbackFr": "Le petit cercle du soukoun signifie qu’il n’y a pas de voyelle sur cette lettre.",
+                      "correctIndex": 0
+                    }
+                  ]
+                },
+                "activityIds": [
+                  "construire"
+                ],
+                "transfer": {
+                  "id": "soukoune-reinvestissement",
+                  "tasks": [
+                    {
+                      "id": "soukoune-nouvel-exemple",
+                      "competencyId": "comp-annual-soukoune",
+                      "kind": "short-answer",
+                      "promptFr": "Dans ce nouveau mot, écris la première syllabe, avec ses signes.",
+                      "evidenceRole": "transfer",
+                      "textAr": "يَكْتُبُ",
+                      "answersAr": [
+                        "يَكْ"
+                      ],
+                      "diacritics": "required",
+                      "feedbackFr": "La première syllabe est يَكْ. Le soukoun ferme la syllabe sur ك."
+                    }
+                  ],
+                  "minCorrect": 1
+                },
+                "practiceFollowUps": [
+                  {
+                    "id": "maison-soukoune-guide",
+                    "kind": "ordering",
+                    "competencyId": "comp-annual-soukoune",
+                    "promptFr": "Assemble le groupe et lis-le sans voyelle ajoutée.",
+                    "tokens": [
+                      "بَ",
+                      "تْ"
+                    ],
+                    "feedbackFr": "Le second bloc ferme la syllabe.",
+                    "joinTokens": true
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "decouverte",
+                    "kind": "discover",
+                    "titleFr": "Dans cette situation",
+                    "bodyFr": "Cherche ce qui est près de la porte et décris où il se trouve."
+                  },
+                  {
+                    "id": "regle",
+                    "kind": "explain",
+                    "titleFr": "Une consonne ferme le groupe",
+                    "bodyFr": "Le soukoun ْ indique que tu ne prononces pas de voyelle après la consonne.",
+                    "textAr": "بَ + تْ = بَتْ\nبَيْت • بَاب"
+                  },
+                  {
+                    "id": "exemple",
+                    "kind": "demonstrate",
+                    "titleFr": "Observe comment faire",
+                    "frames": [
+                      "بَ · Commence ici.",
+                      "تْ · Ferme avec ت, sans ajouter تَ.",
+                      "بَتْ · Lis d’un seul geste."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Essaie avec un repère",
+                    "taskId": "maison-soukoune-guide",
+                    "reviewStepId": "exemple"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "À toi",
+                    "taskId": "soukoune-pratique",
+                    "reviewStepId": "regle"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "maison-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "courtes-longues-transfert",
+              "competencyId": "comp-annual-courtes-longues",
+              "kind": "choice",
+              "promptFr": "Quelle syllabe se prononce avec â long ?",
+              "options": [
+                "بَا",
+                "بِ",
+                "بُو"
+              ],
+              "feedbackFr": "L’alif suit la fatha dans بَا.",
+              "correctIndex": 0
+            },
+            {
+              "id": "soukoune-transfert",
+              "competencyId": "comp-annual-soukoune",
+              "kind": "choice",
+              "promptFr": "Dans quel mot le soukoun est-il sur ي ?",
+              "options": [
+                "بَاب",
+                "يَد",
+                "بَيْت"
+              ],
+              "feedbackFr": "Le signe est placé sur ي dans بَيْت.",
+              "correctIndex": 2
+            }
+          ]
+        }
+      },
+      {
         "id": "marche",
-        "titleFr": "Au marché",
+        "titleFr": "Préparer la liste du marché",
         "titleAr": "فِي السُّوقِ",
-        "weeks": 6,
-        "objectiveFr": "Reconnaître les formes liées et les lettres qui interrompent la liaison.",
+        "weeks": 5,
+        "objectiveFr": "Demander un objet puis lire et écrire une étiquette avec les bons signes.",
         "sequences": [
           {
             "id": "marche-decouvrir",
@@ -1628,6 +2233,72 @@
                     "diacritics": "ignore",
                     "feedbackFr": "Dans بَاب, l’alif ne se lie pas au dernier ب.",
                     "supportRef": "mot-porte"
+                  },
+                  {
+                    "id": "marche-liaison-guide",
+                    "kind": "choice",
+                    "competencyId": "comp-annual-liaison",
+                    "promptFr": "Où se trouve la coupure dans جَزَر ?",
+                    "options": [
+                      "Avant ج",
+                      "Après ز",
+                      "Entre ج et ز"
+                    ],
+                    "correctIndex": 1,
+                    "feedbackFr": "Le ز ne se lie pas au ر."
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "decouverte",
+                    "kind": "discover",
+                    "titleFr": "Dans cette situation",
+                    "bodyFr": "Prépare une petite liste de courses. Les mots doivent rester lisibles pour quelqu’un d’autre."
+                  },
+                  {
+                    "id": "regle",
+                    "kind": "explain",
+                    "titleFr": "Où lever le crayon ?",
+                    "bodyFr": "Certaines lettres comme ز ne s’attachent pas à la lettre qui vient après elles.",
+                    "textAr": "جَـ + زَ + ر ← جَزَر"
+                  },
+                  {
+                    "id": "exemple",
+                    "kind": "demonstrate",
+                    "titleFr": "Observe comment faire",
+                    "frames": [
+                      "جَـ · Je commence ici.",
+                      "جَزَ · Le ز reçoit la liaison du ج.",
+                      "جَزَر · Le ر se place après la coupure."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Essaie avec un repère",
+                    "taskId": "marche-liaison-guide",
+                    "reviewStepId": "exemple"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "À toi",
+                    "taskId": "liaison-pratique",
+                    "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "suite-2",
+                    "kind": "practice",
+                    "titleFr": "À toi d’assembler",
+                    "taskId": "maison-construction",
+                    "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "suite-3",
+                    "kind": "practice",
+                    "titleFr": "À toi d’écrire",
+                    "taskId": "porte-lettre-liaison",
+                    "reviewStepId": "regle"
                   }
                 ]
               }
@@ -1712,7 +2383,61 @@
                     }
                   ],
                   "minCorrect": 1
-                }
+                },
+                "practiceFollowUps": [
+                  {
+                    "id": "marche-chadda-guide",
+                    "kind": "choice",
+                    "competencyId": "comp-annual-chadda",
+                    "promptFr": "Cherche la consonne doublée dans تُفَّاح.",
+                    "options": [
+                      "ت",
+                      "ف",
+                      "ح"
+                    ],
+                    "correctIndex": 1,
+                    "feedbackFr": "La chadda est placée sur ف."
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "decouverte",
+                    "kind": "discover",
+                    "titleFr": "Dans cette situation",
+                    "bodyFr": "Prépare une petite liste de courses. Les mots doivent rester lisibles pour quelqu’un d’autre."
+                  },
+                  {
+                    "id": "regle",
+                    "kind": "explain",
+                    "titleFr": "Deux gestes pour une consonne",
+                    "bodyFr": "Quand tu vois ّ, retiens le son de la consonne puis ouvre la voyelle.",
+                    "textAr": "تُفَّاح • سُكَّر\nفْ + فَ = فَّ"
+                  },
+                  {
+                    "id": "exemple",
+                    "kind": "demonstrate",
+                    "titleFr": "Observe comment faire",
+                    "frames": [
+                      "فْ · Je ferme le premier morceau.",
+                      "فَ · Je repars avec la voyelle.",
+                      "تُفَّاح · Les deux ف s’écrivent ensemble avec la chadda."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Essaie avec un repère",
+                    "taskId": "marche-chadda-guide",
+                    "reviewStepId": "exemple"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "À toi",
+                    "taskId": "chadda-pratique",
+                    "reviewStepId": "regle"
+                  }
+                ]
               }
             ]
           }
@@ -1752,203 +2477,11 @@
         }
       },
       {
-        "id": "vetements",
-        "titleFr": "Vêtements et personnes",
-        "titleAr": "اللِّبَاسُ وَالْأَشْخَاصُ",
-        "weeks": 6,
-        "objectiveFr": "Employer féminin et masculin en situation et entendre le tanwin.",
-        "sequences": [
-          {
-            "id": "vetements-decouvrir",
-            "titleFr": "Découvrir et comprendre",
-            "lessons": [
-              {
-                "id": "demonstratifs",
-                "titleFr": "Montrer et nommer",
-                "titleAr": "هَذَا وَهَذِهِ",
-                "domains": [
-                  "speaking",
-                  "grammar",
-                  "morphology",
-                  "communication"
-                ],
-                "modelAr": "هَذَا ثَوْبٌ. هَذِهِ قُبَّعَةٌ.",
-                "instructionFr": "Montre un vêtement et dis le modèle. Échangez les objets et posez la question مَا هَذَا؟ ou مَا هَذِهِ؟.",
-                "remediationFr": "Prépare deux cartes هَذَا et هَذِهِ. Place un dessin de vêtement sous la bonne carte.",
-                "referenceIds": [
-                  "ma-initial",
-                  "jo-2",
-                  "per-1",
-                  "per-1-langue",
-                  "per-1-oral"
-                ],
-                "practice": {
-                  "id": "demonstratifs-pratique",
-                  "competencyId": "comp-annual-demonstratifs",
-                  "kind": "choice",
-                  "promptFr": "Complète la phrase ___ قُبَّعَةٌ.",
-                  "options": [
-                    "هَذِهِ",
-                    "هَذَا",
-                    "أَنَا"
-                  ],
-                  "feedbackFr": "On emploie هَذِهِ avec قُبَّعَة.",
-                  "correctIndex": 0
-                },
-                "assessment": {
-                  "id": "demonstratifs-formatif",
-                  "minCorrect": 1,
-                  "tasks": [
-                    {
-                      "id": "demonstratifs-item-formatif",
-                      "competencyId": "comp-annual-demonstratifs",
-                      "kind": "observation",
-                      "promptFr": "Présente un vêtement masculin et un vêtement féminin avec les deux modèles.",
-                      "criteriaFr": [
-                        "Emploie هَذَا avec ثَوْب ou un autre masculin",
-                        "Emploie هَذِهِ avec قُبَّعَة ou un autre féminin"
-                      ]
-                    }
-                  ]
-                },
-                "transfer": {
-                  "id": "demonstratifs-reinvestissement",
-                  "tasks": [
-                    {
-                      "id": "demonstratifs-nouvel-exemple",
-                      "competencyId": "comp-annual-demonstratifs",
-                      "kind": "observation",
-                      "promptFr": "Pour montrer ce que tu as dans ton sac, présente la clé puis la trousse en arabe.",
-                      "evidenceRole": "transfer",
-                      "textAr": "مِفْتَاحٌ · حَقِيبَةٌ",
-                      "criteriaFr": [
-                        "Emploie هَذَا avec مِفْتَاح en présentant la clé.",
-                        "Emploie هَذِهِ avec حَقِيبَة en présentant la trousse."
-                      ]
-                    }
-                  ],
-                  "minCorrect": 1
-                }
-              }
-            ]
-          },
-          {
-            "id": "vetements-appliquer",
-            "titleFr": "Réemployer et vérifier",
-            "lessons": [
-              {
-                "id": "tanwin",
-                "titleFr": "Lire les trois marques du tanwin",
-                "titleAr": "التَّنْوِينُ",
-                "domains": [
-                  "reading",
-                  "pronunciation",
-                  "spelling"
-                ],
-                "modelAr": "ثَوْبٌ • ثَوْبًا • ثَوْبٍ\nهَذَا ثَوْبٌ جَدِيدٌ.",
-                "instructionFr": "Dans la lecture liée, essaie d’entendre -un, -an, -in. À la pause, certaines terminaisons changent ou disparaissent.",
-                "remediationFr": "Compare les trois terminaisons côte à côte. Repère la marque avant de la prononcer avec le lecteur.",
-                "referenceIds": [
-                  "ma-initial",
-                  "jo-2",
-                  "per-1",
-                  "per-1-langue",
-                  "egra",
-                  "jo-egra"
-                ],
-                "practice": {
-                  "id": "tanwin-pratique",
-                  "competencyId": "comp-annual-tanwin",
-                  "kind": "choice",
-                  "promptFr": "Quel mot porte le tanwin -in ?",
-                  "options": [
-                    "ثَوْبٌ",
-                    "ثَوْبًا",
-                    "ثَوْبٍ"
-                  ],
-                  "feedbackFr": "Le double signe sous le mot marque -in.",
-                  "correctIndex": 2
-                },
-                "assessment": {
-                  "id": "tanwin-formatif",
-                  "minCorrect": 1,
-                  "tasks": [
-                    {
-                      "id": "tanwin-item-formatif",
-                      "competencyId": "comp-annual-tanwin",
-                      "kind": "choice",
-                      "promptFr": "Quel mot porte le tanwin -un ?",
-                      "options": [
-                        "قَلَمٌ",
-                        "قَلَمًا",
-                        "قَلَمٍ"
-                      ],
-                      "feedbackFr": "Les deux dammas indiquent -un en lecture liée.",
-                      "correctIndex": 0
-                    }
-                  ]
-                },
-                "transfer": {
-                  "id": "tanwin-reinvestissement",
-                  "tasks": [
-                    {
-                      "id": "tanwin-nouvel-exemple",
-                      "competencyId": "comp-annual-tanwin",
-                      "kind": "observation",
-                      "promptFr": "Lis la phrase. Enchaîne les deux derniers mots et fais entendre la fin de « oiseau » sans t’arrêter.",
-                      "evidenceRole": "transfer",
-                      "textAr": "فِي السَّاحَةِ عُصْفُورٌ صَغِيرٌ.",
-                      "criteriaFr": [
-                        "Enchaîne عُصْفُورٌ et صَغِيرٌ sans pause entre les deux mots.",
-                        "Fait entendre -un à la fin de عُصْفُورٌ."
-                      ]
-                    }
-                  ],
-                  "minCorrect": 1
-                }
-              }
-            ]
-          }
-        ],
-        "assessment": {
-          "id": "vetements-bilan",
-          "minCorrect": 2,
-          "tasks": [
-            {
-              "id": "demonstratifs-transfert",
-              "competencyId": "comp-annual-demonstratifs",
-              "kind": "choice",
-              "promptFr": "Complète ___ حِذَاءٌ.",
-              "options": [
-                "هَذِهِ",
-                "هِيَ",
-                "هَذَا"
-              ],
-              "feedbackFr": "حِذَاء est masculin.",
-              "correctIndex": 2
-            },
-            {
-              "id": "tanwin-transfert",
-              "competencyId": "comp-annual-tanwin",
-              "kind": "choice",
-              "promptFr": "Quel mot porte le tanwin -an ?",
-              "options": [
-                "ثَوْبًا",
-                "ثَوْبٍ",
-                "ثَوْبٌ"
-              ],
-              "feedbackFr": "Les deux fathas indiquent -an en lecture liée.",
-              "correctIndex": 0
-            }
-          ]
-        }
-      },
-      {
         "id": "quartier",
-        "titleFr": "Dans le quartier",
+        "titleFr": "Fabriquer l’imagier du jardin",
         "titleAr": "فِي الْحَيِّ",
-        "weeks": 7,
-        "objectiveFr": "Passer du mot à la phrase simple et réviser l’encodage.",
+        "weeks": 5,
+        "objectiveFr": "Nommer ou situer un objet et vérifier ses premières étiquettes.",
         "sequences": [
           {
             "id": "quartier-decouvrir",
@@ -2032,7 +2565,60 @@
                     }
                   ],
                   "minCorrect": 1
-                }
+                },
+                "practiceFollowUps": [
+                  {
+                    "id": "jardin-lieu-guide",
+                    "kind": "choice",
+                    "competencyId": "comp-annual-locatif",
+                    "promptFr": "Dis où est le crayon, à l’intérieur du sac.",
+                    "options": [
+                      "فِي الْحَقِيبَةِ",
+                      "عِنْدَ الْبَابِ"
+                    ],
+                    "correctIndex": 0,
+                    "feedbackFr": "فِي situe le crayon à l’intérieur du sac."
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "decouverte",
+                    "kind": "discover",
+                    "titleFr": "Dans cette situation",
+                    "bodyFr": "Au jardin, prépare des étiquettes pour qu’un camarade retrouve les objets."
+                  },
+                  {
+                    "id": "regle",
+                    "kind": "explain",
+                    "titleFr": "Deux façons de situer",
+                    "bodyFr": "فِي place un objet à l’intérieur. Ici, عِنْدَ dit qu’il est près d’un repère.",
+                    "textAr": "الْقِطُّ عِنْدَ الْبَابِ. الْكَلْبُ فِي الْحَدِيقَةِ."
+                  },
+                  {
+                    "id": "exemple",
+                    "kind": "demonstrate",
+                    "titleFr": "Observe comment faire",
+                    "frames": [
+                      "عِنْدَ الْبَابِ · Près de la porte.",
+                      "فِي الْحَدِيقَةِ · Dans le jardin.",
+                      "أَيْنَ الْقَلَمُ؟ · Je demande où est le crayon."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Essaie avec un repère",
+                    "taskId": "jardin-lieu-guide",
+                    "reviewStepId": "exemple"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "À toi",
+                    "taskId": "locatif-pratique",
+                    "reviewStepId": "regle"
+                  }
+                ]
               }
             ]
           },
@@ -2116,6 +2702,64 @@
                     "supportRef": "mot-chaton",
                     "listenToSupport": true,
                     "hintFr": "On attend deux lettres et le signe qui marque la consonne doublée."
+                  },
+                  {
+                    "id": "atelier-ecriture-guide",
+                    "kind": "observation",
+                    "competencyId": "comp-annual-ecriture",
+                    "promptFr": "Copie قَلَم sur l’ardoise et compare les points.",
+                    "criteriaFr": [
+                      "Le mot est lisible.",
+                      "Le ق a deux points et la suite des lettres est respectée."
+                    ],
+                    "textAr": "قَلَم",
+                    "manuscript": true
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "decouverte",
+                    "kind": "discover",
+                    "titleFr": "Dans cette situation",
+                    "bodyFr": "Au jardin, prépare des étiquettes pour qu’un camarade retrouve les objets."
+                  },
+                  {
+                    "id": "regle",
+                    "kind": "explain",
+                    "titleFr": "Sépare les sons pour écrire",
+                    "bodyFr": "Dis le mot par morceaux. Écris de droite à gauche et vérifie les points.",
+                    "textAr": "بَ + يْ + ت"
+                  },
+                  {
+                    "id": "exemple",
+                    "kind": "demonstrate",
+                    "titleFr": "Observe comment faire",
+                    "frames": [
+                      "بَ · J’écris la première consonne et son point.",
+                      "يْ · Je garde les deux points du ي.",
+                      "ت · Je ferme le mot et je vérifie les deux points de ت."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Essaie avec un repère",
+                    "taskId": "atelier-ecriture-guide",
+                    "reviewStepId": "exemple"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "À toi",
+                    "taskId": "ecriture-pratique",
+                    "reviewStepId": "regle"
+                  },
+                  {
+                    "id": "suite-2",
+                    "kind": "practice",
+                    "titleFr": "À toi d’écrire",
+                    "taskId": "chaton-dictee-guidee",
+                    "reviewStepId": "regle"
                   }
                 ]
               }
@@ -2341,6 +2985,14 @@
       {
         "id": "contexte-bibliotheque",
         "labelFr": "Notre bibliothèque"
+      },
+      {
+        "id": "contexte-classe",
+        "labelFr": "Dans la classe"
+      },
+      {
+        "id": "contexte-jardin",
+        "labelFr": "Au jardin"
       }
     ]
   }
