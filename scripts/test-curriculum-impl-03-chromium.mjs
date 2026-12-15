@@ -9,6 +9,7 @@ const root = resolve(process.env.ALIF_BROWSER_BUNDLE ?? (fire?'android-fireos5/b
 const baseline = process.argv.includes('--baseline');
 const uxOnly = process.argv.includes('--ux');
 const navigationFix = process.argv.includes('--global-fix');
+const fix02 = process.argv.includes('--fix-02');
 const profileRoot = process.env.ALIF_BROWSER_WORK_DIR;
 if (!profileRoot) throw Error('Set ALIF_BROWSER_WORK_DIR to a work directory on D:.');
 const profile = mkdtempSync(join(profileRoot, 'chromium-'));
@@ -90,14 +91,22 @@ const openMenu = async (placement,id) => {
 };
 const chooseStep = (lesson, step) => click(modal+' button[data-lesson-id='+j(lesson)+']'+(step ? '[data-step-id='+j(step)+']' : ''));
 const lessonDock = modal+' [aria-label="Navigation de la leçon"]';
-const showSteps = () => click(modal+' [data-local-nav]');
-const stepList = '#learning-local-navigation';
+const showSteps = () => click(globalMenu);
+const stepList = '#alif-global-navigation';
 const launchLesson = async (id) => {
   await chooseStep(id);
   await showSteps();
-  await byText(modal+' button','Voir la leçon entière');
+  await click(stepList+' [data-program-lesson="'+id+'"]');
 };
 const monProgramme = () => click('main [data-annual-program-entry]');
+const openProgramLesson = async id => {
+  await openGlobal();
+  await click(stepList+' [data-program-lesson="'+id+'"]');
+};
+const openProgramUnit = async id => {
+  await openGlobal();
+  await click(stepList+' [data-program-unit="'+id+'"]');
+};
 const defaultLesson = {
   '3p-syllabes':'courtes-longues','3p-dictee':'ecriture',
   '6p-lire':'documentaire','6p-transformer':'temps','6p-reviser':'paragraphe',
@@ -248,7 +257,91 @@ try {
   };
 
   await ready();
-  if (navigationFix) {
+  if (fix02) {
+    const levels = ['1P','2P','3P','4P','5P','6P','7P','8P'];
+    for (const code of levels) {
+      await level(code);
+      const home = await js(`(() => {
+        const label=document.querySelector('[data-supervisor-home-label]');
+        const name=label?.querySelector(':scope > span');
+        const rank=label?.children[1]?.children[1];
+        const selector=label?.querySelector('[data-home-level]');
+        const hero=document.querySelector('main section');
+        const card=document.querySelector('main [data-annual-program-entry]');
+        const nav=document.querySelector('main nav[aria-label="Navigation pédagogique"]');
+        return {level:selector?.value, profile:label?.textContent, oneLine:!!name&&!!rank&&Math.abs(name.getBoundingClientRect().top-rank.getBoundingClientRect().top)<4,
+          selectorInProfile:!!selector&&selector.closest('[data-supervisor-home-label]')===label,
+          heroButtons:hero?.querySelectorAll('button').length,heroHeight:hero?.getBoundingClientRect().height,programCards:document.querySelectorAll('main [data-annual-program-entry]').length,
+          cardInGrid:!!card&&card.parentElement===nav?.firstElementChild,
+          distinctLabels:[...nav?.querySelectorAll('button')??[]].map(b=>b.textContent.trim()).length===new Set([...nav?.querySelectorAll('button')??[]].map(b=>b.textContent.trim())).size};
+      })()`);
+      assert.equal(home.level,code);
+      assert.ok(home.oneLine,`${code}: profil non présenté sur une ligne`);
+      assert.ok(home.selectorInProfile,`${code}: sélecteur hors profil`);
+      assert.equal(home.heroButtons,0,`${code}: action encore présente dans le bloc principal`);
+      assert.ok(home.heroHeight<=440,`${code}: bloc principal trop haut (${home.heroHeight}px)`);
+      assert.equal(home.programCards,1,`${code}: carte de programme absente ou dupliquée`);
+      assert.ok(home.cardInGrid,`${code}: carte de programme hors de la grille`);
+      assert.ok(home.distinctLabels,`${code}: action en doublon dans la grille`);
+      await capture('fix02-accueil-'+code);
+    }
+
+    await level('3P');
+    await js(`(()=>{const key='alif_compagnie_progress_v2';const p=JSON.parse(localStorage.getItem(key));p.byLevel={...p.byLevel,'3P':{...p.byLevel['3P'],annualLearning:{...p.byLevel['3P']?.annualLearning,'biblio-voyelles':{stepId:'contraste'}}}};localStorage.setItem(key,JSON.stringify(p));})()`);
+    await send('Page.reload');
+    await until(()=>js(`${node('[data-home-level]')}?.value==='3P'`),'retour accueil 3P pour reprise');
+    await monProgramme();
+    await until(()=>js(`${node('main [data-learning-step]')}?.getAttribute('data-learning-step')==='contraste'`),'reprise de l’étape enregistrée via Continuer mon programme');
+    entry('accueil','profil Fennec sur une ligne et grille unifiée sur les huit niveaux');
+    entry('reprise','Continuer mon programme restaure la leçon et l’étape persistées');
+
+    await openGlobal();
+    assert.ok(await js("Boolean(document.querySelector('#alif-global-navigation [data-program-navigation]'))"));
+    assert.ok(await js("Boolean(document.querySelector('#alif-global-navigation [data-program-diagnostic]'))"));
+    assert.ok(await js("Boolean(document.querySelector('#alif-global-navigation [data-program-final-assessment]'))"));
+    assert.ok(await js("document.querySelectorAll('#alif-global-navigation [data-program-unit]').length===5"));
+    assert.ok(await js("document.querySelectorAll('#alif-global-navigation [data-program-lesson]').length===13"));
+    assert.ok(await js("!document.querySelector('main [data-local-nav]')"));
+    await capture('fix02-menu-programme-3P');
+    await click('#alif-global-navigation [data-program-lesson="biblio-voyelles"]');
+    assert.ok(await js("document.querySelector('main [data-learning-step]')?.getAttribute('data-learning-step')==='decouverte'"));
+    await openGlobal();
+    await click('#alif-global-navigation [data-program-lesson="biblio-ecrire"]');
+    await until(()=>js(`${node('main [data-learning-step]')}?.getAttribute('data-learning-step')`),'accès direct à une leçon depuis le menu du programme');
+    await openGlobal();
+    await click('#alif-global-navigation [data-program-diagnostic]');
+    await until(()=>js("document.querySelector('main')?.innerText.includes('Dans quel groupe retrouve-t-on le son bref')"),'évaluation initiale depuis le menu unique');
+    await openGlobal();
+    await click('#alif-global-navigation [data-program-final-assessment]');
+    await until(()=>js("document.querySelector('main')?.innerText.includes('Lis la phrase. Où est le livre ?')"),'bilan du niveau depuis le menu unique');
+
+    await level('6P');
+    await monProgramme();
+    await until(()=>js("Boolean(document.querySelector('main [data-learning-step]'))"),'accès direct au premier apprentissage 6P');
+    await openGlobal();
+    assert.ok(await js("document.querySelector('#alif-global-navigation [data-program-navigation] h2')?.textContent==='Programme 6P'"));
+    assert.ok(await js("document.querySelectorAll('#alif-global-navigation [data-program-unit]').length===6"));
+    assert.ok(await js("document.querySelectorAll('#alif-global-navigation [data-program-lesson]').length===16"));
+    assert.ok(await js("document.querySelectorAll('#alif-global-navigation [data-category-id]').length>0"));
+    await capture('fix02-menu-programme-6P');
+    await click('#alif-global-navigation [data-program-lesson="coin-indice"]');
+    await until(()=>js(`${node('main [data-learning-step]')}?.getAttribute('data-learning-step')`),'accès direct leçon 6P');
+    await openGlobal();
+    await click('#alif-global-navigation [data-program-assessment="coin-indice-bilan"]');
+    await until(()=>js("document.querySelector('main')?.innerText.includes('Recopie les deux mots qui disent comment les élèves avaient du mal à entrer.')"),'évaluation de leçon 6P');
+
+    for (const [width,height,label] of [[360,640,'redmi'],[600,1024,'fire7'],[800,1280,'firehd8'],[1280,800,'web']]) {
+      await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<900});
+      await until(()=>js(`innerWidth===${width}&&innerHeight===${height}`),'viewport '+label);
+      const dimensions=await js('({width:innerWidth,scroll:document.documentElement.scrollWidth})');
+      assert.ok(dimensions.scroll<=dimensions.width,`${label}: débordement horizontal ${JSON.stringify(dimensions)}`);
+      await capture('fix02-'+label);
+    }
+    assert.deepEqual(jsErrors,[]);
+    assert.deepEqual(externalResponses,[]);
+    entry('programme','menu Alif unique : évaluations, unités, leçons et menus globaux en 3P/6P');
+    entry('responsive','Redmi, Fire 7, Fire HD 8 et Web sans débordement horizontal');
+  } else if (navigationFix) {
     const banner = 'header[data-alif-shell="global"]';
     const avatar = '[data-alif-supervisor]:not([hidden]) svg.alif-fennec';
     const globalControls = ['stars','audio','mode','settings','exit'];
@@ -401,10 +494,14 @@ try {
     await level('3P');
     await monProgramme();
     if (!baseline) await verifyPage();
-    await byText(modal+' button','Notre bibliothèque');
+    assert.ok(await js("Boolean(document.querySelector('main [data-learning-step]'))"));
+    await openGlobal();
+    assert.ok(await js("Boolean(document.querySelector('#alif-global-navigation [data-program-navigation]'))"));
+    assert.ok(await js("Boolean(document.querySelector('#alif-global-navigation [data-program-diagnostic]'))"));
+    assert.ok(await js("Boolean(document.querySelector('#alif-global-navigation [data-program-final-assessment]'))"));
+    await click('#alif-global-navigation [data-program-lesson="biblio-voyelles"]');
+    assert.ok(await js("document.querySelector('main [data-learning-step]')?.getAttribute('data-learning-step')==='decouverte'"));
     if (!baseline) await verifyPage();
-    await byText(modal+' button','J’entends la voyelle qui dure');
-    await start('Commencer la leçon');
     assert.ok(await js("document.querySelectorAll('[data-learning-phase]').length>=3"));
     if (!baseline) await verifyPage();
     await capture('lecon-phases');
@@ -426,9 +523,7 @@ try {
     await openMenu('dock','home');
 
     await monProgramme();
-    await byText(modal+' button','Notre bibliothèque');
-    await byText(modal+' button','J’écris une étiquette');
-    await start('Commencer la leçon');
+    await openProgramLesson('biblio-ecrire');
     for (let step=0;step<4;step++) await confirm();
     await until(()=>js("Boolean(document.querySelector('main canvas'))"),'ardoise');
     if (!baseline) await verifyPage();
@@ -472,9 +567,7 @@ try {
     await capture('1P-trace');
     await level('3P');
     await monProgramme();
-    await byText(modal+' button','Notre bibliothèque');
-    await byText(modal+' button','J’entends la voyelle qui dure');
-    await start('Commencer la leçon');
+    await openProgramLesson('biblio-voyelles');
     await actualStep('decouverte');
     await capture('3P-decouverte');
     sizing.discovery=await geometry();
@@ -496,7 +589,7 @@ try {
       await showSteps();
       await capture('liste-lecons');
       assert.ok(await js(`Boolean(${node(stepList+' [data-local-lesson="biblio-voyelles"][aria-current=page]')})`));
-      await click('[aria-label="Fermer Liste des leçons"]');
+      await click('[aria-label="Fermer Menu global"]');
     }
     await confirm();
     await actualStep('observer-comparer');
@@ -546,8 +639,7 @@ try {
       await expectTitle('J’assemble et je lis l’étiquette');
       await showSteps();
       await click(stepList+' [data-local-lesson="biblio-ecrire"]');
-      await expectTitle('J’écris une étiquette');
-      await start('Commencer la leçon');
+      await until(()=>js(`${node('main [data-learning-step]')}?.getAttribute('data-learning-step')`),'ouverture directe de la leçon d’écriture');
       await confirm();
       await confirm();
       await confirm();
@@ -679,18 +771,13 @@ try {
   entry('02','six collections depuis accueil et dock, notions dans main, chemin visible et retour du focus');
 
   await level('3P');
-  await monProgramme();
-  await byText(modal+' button','Notre bibliothèque');
-  await byText(modal+' button','J’entends la voyelle qui dure');
-  await start('Commencer la leçon');
+  await openProgramLesson('biblio-voyelles');
   await actualStep('decouverte');
   await confirm();
   await actualStep('contraste');
   assert.equal(await taskEvidence('3P','biblio-voyelles-guide'),undefined);
   await reloadApp();
   await monProgramme();
-  await start('Reprendre');
-  await start('Reprendre la leçon');
   await actualStep('contraste');
   await confirm();
   await actualStep('fusion');
@@ -896,9 +983,9 @@ try {
   for (const route of ['direct','guidé']) {
     if(route==='guidé'){
       await close();
-      await monProgramme();
-      await byText(modal+' button','Observer la nature autour de l’école');
-      await byText(modal+' button','Trouver un indice dans le passage');
+      await openProgramLesson('documentaire');
+      await openGlobal();
+      await click(stepList+' [data-program-assessment="documentaire-formatif-v2"]');
     }
     await start('À toi de jouer');
     await written('خلف الباب'); await confirm();

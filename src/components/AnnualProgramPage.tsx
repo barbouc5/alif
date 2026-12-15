@@ -17,12 +17,13 @@ import { SupervisorSource } from './ui/SupervisorContext';
 type Exercise = { readonly tasks: readonly AnnualTask[]; readonly title: string; readonly assessment?: AnnualAssessment };
 const recapButton = 'min-h-[44px] rounded-full border border-[#d5dad4] px-4 text-sm font-semibold text-[#424c46] hover:bg-[#eaf3ef] focus-visible:outline-2 focus-visible:outline-[#19796c]';
 
-export function AnnualProgramPage({ plan, level, location, entryLessonId, collection, contextId, onContext,
+export function AnnualProgramPage({ plan, level, location, entryLessonId, entryAssessmentId, collection, contextId, onContext,
   relatedCollections, onLocation, onClose, onLaunch }: {
   plan: AnnualPlan;
   level: string;
   location: AnnualLocation;
   entryLessonId?: string;
+  entryAssessmentId?: string;
   collection?: ResolvedNavThemeEntry;
   contextId?: string;
   onContext: (id?: string) => void;
@@ -94,6 +95,22 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
   function startAssessment(assessment: AnnualAssessment, title: string) {
     start({ assessment, tasks: assessment.tasks, title });
   }
+
+  useEffect(() => {
+    if (!entryAssessmentId) return;
+    const diagnostic = plan.diagnostic.id === entryAssessmentId ? 'Évaluation de départ' : undefined;
+    const final = plan.finalAssessment.id === entryAssessmentId ? 'Bilan du niveau' : undefined;
+    const unit = plan.units.find((item) => item.assessment.id === entryAssessmentId);
+    const lesson = annualLessons(plan).find((item) => item.assessment.id === entryAssessmentId || item.transfer?.id === entryAssessmentId);
+    const assessment = annualAssessments(plan).find((item) => item.id === entryAssessmentId);
+    if (!assessment) return;
+    if (unit) onLocation({ unitId: unit.id });
+    else if (lesson) {
+      const parent = plan.units.find((item) => item.sequences.some((sequence) => sequence.lessons.includes(lesson)));
+      if (parent) onLocation({ unitId: parent.id, lessonId: lesson.id });
+    }
+    startAssessment(assessment, diagnostic ?? final ?? (lesson?.transfer?.id === entryAssessmentId ? 'Nouvel exemple' : lesson ? 'À toi de jouer' : 'Bilan de l’unité'));
+  }, [entryAssessmentId, plan]);
 
   function back() {
     stopSpeech();
@@ -225,10 +242,6 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
     }
   }
 
-  function showWholeLesson() {
-    if (lesson) openLesson(lesson);
-  }
-
   const phases = allPhases.map(({ phase, index }) => {
     const accessible = index < 0 || index <= stepIndex ||
       stepIndex < 0 && phase !== 'practice' || position?.finished ||
@@ -251,48 +264,12 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
     };
   });
 
-  const openCollection = (close?: () => void) => collection && <AnnualCollectionContents collection={collection} contexts={plan.contexts ?? []}
+  const openCollection = () => collection && <AnnualCollectionContents collection={collection} contexts={plan.contexts ?? []}
     contextId={contextId} onContext={onContext} activeLessonId={lesson?.id} activeStepId={step?.id}
     onOpen={(item, _, resume, stepId) => {
-      close?.();
       openLesson(item, stepId);
       if (resume) start({ title: 'Entraînement', tasks: annualPracticeResume(item, progressContext).remaining });
     }} />;
-
-  function localAssessments(close: () => void) {
-    return lesson && <div className="mb-3 flex flex-wrap gap-2">
-      <button type="button" className={button} onClick={() => { close(); startAssessment(lesson.assessment, 'À toi de jouer'); }}>À toi de jouer</button>
-      {lesson.transfer && <button type="button" className={button}
-        onClick={() => { close(); startAssessment(lesson.transfer!, 'Nouvel exemple'); }}>Nouvel exemple</button>}
-    </div>;
-  }
-
-  const localNavigation = {
-    title: collection ? 'Leçons et notions' : 'Liste des leçons',
-    contents: (close: () => void) => collection ? <>
-      {lesson && <div className="mb-3 flex flex-wrap gap-2">
-        <button type="button" className={button} onClick={() => { close(); showWholeLesson(); }}>Voir la leçon entière</button>
-        {steps?.[stepIndex + 1] && step && <button type="button" className={button}
-          onClick={() => { close(); moveToStep(steps[stepIndex + 1].id, false); }}>Voir la suite de la leçon</button>}
-      </div>}
-      {localAssessments(close)}
-      {openCollection(close)}
-    </> : <div className="space-y-2">
-      {localAssessments(close)}
-      {plan.units.map((item) => <details key={item.id} open={item.id === (unit?.id ?? plan.units[0].id) || undefined}
-        className="rounded-xl bg-[#f4f7f2] px-3">
-        <summary className="min-h-[44px] cursor-pointer py-3 font-semibold">{item.titleFr}</summary>
-        <ul className="space-y-1 pb-2">
-          {item.sequences.flatMap((seq) => seq.lessons).map((candidate) => <li key={candidate.id}>
-            <button type="button" data-local-lesson={candidate.id} aria-current={candidate.id === lesson?.id ? 'page' : undefined}
-              className={`${button} w-full aria-[current=page]:bg-[#e0eee7]`}
-              onClick={() => { close(); openLesson(candidate); }}>{candidate.titleFr}</button>
-          </li>)}
-          <li><button type="button" className={button} onClick={() => { close(); openUnit(item.id); }}>Voir l’unité</button></li>
-        </ul>
-      </details>)}
-    </div>,
-  };
 
   const moreFrames = frames && frame < frames.length - 1;
   const canGoBackInStep = frame > 0 || (!reviewReturn && stepIndex > 0);
@@ -320,7 +297,7 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
 
   return <LearningPage title={lesson?.titleFr ?? exercise?.title ?? unit?.titleFr ?? collection?.label ?? `Programme ${level}`}
     heading={heading} context={context} lessonPosition={lesson && `${unitLessons.indexOf(lesson) + 1}/${unitLessons.length}`}
-    phases={phases} model={model} navigation={localNavigation}
+    phases={phases} model={model}
     actions={<LearningActions back={back} previous={step && canGoBackInStep && !exercise ? () => {
       if (frame > 0) setFrame(frame - 1); else moveToStep(steps![stepIndex - 1].id, false);
     } : undefined}

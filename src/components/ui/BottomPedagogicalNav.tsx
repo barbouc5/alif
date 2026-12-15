@@ -25,6 +25,7 @@ import type {
   ThemeIconId,
   ThemeTone,
   ValidatedCurriculum,
+  CurriculumThemeTarget,
 } from '../../curriculum/types';
 
 export const NumbersBlocksIcon: React.FC<{ className?: string }> = ({
@@ -183,6 +184,26 @@ export interface PedagogicalNavItem {
   iconColor: string;
 }
 
+export interface HomePedagogicalAction {
+  key: string;
+  label: string;
+  description: string;
+  icon: React.ComponentType<{ className?: string }>;
+  onSelect: () => void;
+  target?: CurriculumThemeTarget;
+  dataAttribute?: 'annual-program-entry';
+}
+
+function isTargetAlreadyInHomeGrid(target: CurriculumThemeTarget | undefined, items: readonly PedagogicalNavItem[]) {
+  if (!target) return false;
+  return items.some((item) => {
+    if (target.kind === 'category') return item.key === target.categoryId;
+    if (target.kind === 'section') return item.key === target.section || item.targetSection === target.section;
+    if (target.kind === 'activity') return item.targetActivityId === target.activityId;
+    return item.targetGame === target.gameId;
+  });
+}
+
 function toNavItem(entry: ResolvedNavThemeEntry): PedagogicalNavItem {
   const tone = THEME_TONE_CLASSES[entry.tone] ?? THEME_TONE_CLASSES.sky;
   const icon = getThemeIcon(entry.iconId);
@@ -266,6 +287,7 @@ interface BottomPedagogicalNavProps {
     activityId: ActivityInstanceId,
     options?: { difficultyId?: string; chapter?: number | 'all'; letterId?: string }
   ) => void;
+  homeActions?: readonly HomePedagogicalAction[];
 }
 
 export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
@@ -278,6 +300,7 @@ export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
   onNavigate,
   onStartGame,
   onStartActivity,
+  homeActions = [],
 }) => {
   const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
   const { activeCurriculum } = useCurriculum();
@@ -309,9 +332,22 @@ export const BottomPedagogicalNav: React.FC<BottomPedagogicalNavProps> = ({
   };
 
   if (variant === 'cards') {
+    const visibleHomeActions = homeActions.filter((action) => !isTargetAlreadyInHomeGrid(action.target, items));
     return (
       <nav aria-label={uiTranslate("screens.bottomPedagogicalNav.text001")} className="shrink-0">
-        <div className={getCardGridClass(items.length)}>
+        <div className={getCardGridClass(items.length + visibleHomeActions.length)}>
+          {visibleHomeActions.map((action) => {
+            const Icon = action.icon;
+            return <button key={action.key} type="button"
+              {...(action.dataAttribute ? { 'data-annual-program-entry': true } : {})}
+              onClick={action.onSelect}
+              aria-label={`${uiLegacy(action.label)} — ${uiLegacy(action.description)}`}
+              className="min-h-[68px] sm:min-h-[76px] lg:min-h-[82px] p-2 sm:p-2.5 rounded-2xl border border-[#BAE6FD] bg-[#E0F2FE]/65 hover:bg-[#E0F2FE] backdrop-blur-[2px] flex flex-col items-center justify-center text-center gap-1 transition-transform active:scale-[0.97]">
+              <Icon className="w-6 h-6 sm:w-7 sm:h-7 text-[#0284C7] shrink-0" />
+              <span className="text-xs sm:text-[13px] font-bold text-[#0F172A] leading-tight truncate max-w-full">{uiLegacy(action.label)}</span>
+              <span className="text-[10px] sm:text-[11px] font-medium text-[#64748B] truncate max-w-full">{uiLegacy(action.description)}</span>
+            </button>;
+          })}
           {items.map((item) => {
             const Icon = item.icon;
             const isActive = isPedagogicalNavItemActive(

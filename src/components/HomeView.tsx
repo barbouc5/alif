@@ -4,9 +4,7 @@ import {
   Award,
   BookOpen,
   ChevronDown,
-  HardDrive,
   Play,
-  Radio,
   Sparkles,
   Star,
 } from 'lucide-react';
@@ -19,8 +17,6 @@ import { resolveHomePresentation } from '../curriculum/navigationConfig';
 import type { ActivityInstanceId, CurriculumThemeTarget, SchoolLevelId } from '../curriculum/types';
 import {
   checkLiveAvailability,
-  getEffectiveAudioMode,
-  getHomeAudioLabel,
   useAudioConfig,
 } from '../utils/audioModeConfig';
 import { SafeImage } from './SafeImage';
@@ -52,6 +48,7 @@ interface HomeViewProps {
   onSchoolLevelChanged?: () => void;
   legacyLayout?: boolean;
   onOpenAnnualProgram?: () => void;
+  onContinueAnnualProgram?: () => void;
   onOpenCategory?: (categoryId: string) => void;
 }
 
@@ -59,10 +56,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onNavigate,
   onStartGame,
   onStartActivity,
-  onOpenSettings,
   onSchoolLevelChanged,
   legacyLayout = true,
   onOpenAnnualProgram,
+  onContinueAnnualProgram,
   onOpenCategory,
 }) => {
   const { t: uiTranslate, legacy: uiLegacy, heritage } = useUiLocale();
@@ -70,9 +67,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const { activeCurriculum, applicationConfig, availableCurricula } = useCurriculum();
   const supervisorEnabled = useSupervisor()?.preferences.enabled;
   const audioConfig = useAudioConfig();
-  const effectiveAudioMode = getEffectiveAudioMode(audioConfig);
-  const homeAudioLabel = getHomeAudioLabel(audioConfig);
-  const isOnlineLiveActive = effectiveAudioMode === 'online-live';
   const activeAlphabetCount = useMemo(
     () => resolveAlphabetConfig(activeCurriculum).letters.length,
     [activeCurriculum]
@@ -139,7 +133,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       <div className="relative z-10 h-full max-w-6xl mx-auto px-3 sm:px-5 py-2.5 sm:py-4 flex flex-col justify-between gap-2.5 sm:gap-4 min-h-0 overflow-y-auto">
         {/* Compact Hero Launcher Card */}
-        <section className="relative overflow-hidden grow shrink-0 bg-gradient-to-br from-[#E0F2FE] via-[#F0F9FF] to-[#FEF3C7] border border-[#BAE6FD] rounded-2xl sm:rounded-3xl p-4 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+        <section className="relative overflow-hidden shrink-0 bg-gradient-to-br from-[#E0F2FE] via-[#F0F9FF] to-[#FEF3C7] border border-[#BAE6FD] rounded-2xl sm:rounded-3xl p-4 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
           {/* Illustrated Blue Sky, Palms & Golden Palace Backdrop */}
           <img
             src="/assets/home/hero-backdrop.webp"
@@ -151,7 +145,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           />
 
           <div className="relative z-10 md:col-span-7 flex flex-col justify-center gap-3 sm:gap-4">
-            <div className="relative z-10 flex items-center gap-2.5">
+            <div className="relative z-10 flex min-w-0 items-center gap-1.5 sm:gap-2.5">
               {showSupervisorAtHome ? (
                 <div data-supervisor-home-anchor="" aria-hidden="true" className={legacyLayout ? "h-10 w-10 shrink-0" : "h-11 w-11 shrink-0"} />
               ) : (
@@ -159,15 +153,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <StoryIllustration id={activeCompanion.illustrationId} className="w-7 h-7" />
                 </div>
               )}
-              <div data-supervisor-home-label="" className="min-w-0 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs sm:text-sm text-[#475569] [text-shadow:0_1px_6px_rgba(255,255,255,0.95),0_0_2px_rgba(255,255,255,0.95)]">
-                <span className="font-bold text-[#0F172A]">{uiLegacy(activeCompanion.title)}</span>
-                <div className="inline-flex items-center gap-x-1.5">
+              <div data-supervisor-home-label="" className="flex min-w-0 flex-nowrap items-center gap-x-1 text-[11px] sm:gap-x-1.5 sm:text-sm text-[#475569] [text-shadow:0_1px_6px_rgba(255,255,255,0.95),0_0_2px_rgba(255,255,255,0.95)]">
+                <span className="min-w-0 truncate whitespace-nowrap font-bold text-[#0F172A]">{uiLegacy(activeCompanion.title)}</span>
+                <div className="inline-flex shrink-0 items-center gap-x-1 sm:gap-x-1.5">
                   <span aria-hidden="true"> · </span>
-                  <span className="text-[#0369A1] font-semibold">{uiLegacy(rank.title)}</span>
+                  <span className="max-w-[82px] truncate whitespace-nowrap text-[#0369A1] font-semibold sm:max-w-none">{uiLegacy(rank.title)}</span>
                   <div className="relative inline-flex items-center [text-shadow:none]">
                     <select data-home-level value={schoolLevelId} aria-label={`${uiTranslate("navigation.level")} · ${uiTranslate("screens.homeView.text004", { p0: activeCurriculum.metadata.labelFr })}`}
                       title={uiTranslate("screens.homeView.text005", { p0: activeCurriculum.metadata.labelFr })}
-                      className="min-h-[44px] min-w-[60px] shrink-0 appearance-none rounded-xl border border-[#BAE6FD] bg-white/90 pe-6 ps-2 text-xs font-extrabold text-[#0369A1]"
+                      className="min-h-[44px] min-w-[54px] shrink-0 appearance-none rounded-xl border border-[#BAE6FD] bg-white/90 pe-5 ps-1.5 text-xs font-extrabold text-[#0369A1] sm:min-w-[60px] sm:pe-6 sm:ps-2"
                       onChange={async (event) => {
                         if (await setSchoolLevelId(event.currentTarget.value as SchoolLevelId)) onSchoolLevelChanged?.();
                       }}>
@@ -215,51 +209,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <Award className="w-4 h-4 text-[#059669] drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]" />{uiTranslate("screens.homeView.text003", { p0: progress.gamesPlayed })}</span>
             </div>
 
-            {/* Big Primary Action Buttons for children */}
-            <div className="relative z-10 flex flex-wrap items-center gap-2.5 pt-1">
-              {(onOpenAnnualProgram || homePresentation.primaryCtaAvailable) && (
-                <button
-                  type="button"
-                  data-annual-program-entry={onOpenAnnualProgram ? true : undefined}
-                  onClick={onOpenAnnualProgram ?? (() => handleTriggerTarget(homePresentation.primaryCtaTarget))}
-                  className="min-h-[54px] px-5 sm:px-6 py-3 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2.5 shadow-sm transition-transform active:scale-[0.98] whitespace-nowrap"
-                >
-                  <Play className="w-5 h-5 fill-white shrink-0" />
-                  <span>{homeText('primaryCtaLabelFr', homePresentation.primaryCtaLabelFr)}</span>
-                </button>
-              )}
-
-              {homePresentation.secondaryCtaAvailable && (
-                <button
-                  type="button"
-                  onClick={() => handleTriggerTarget(homePresentation.secondaryCtaTarget)}
-                  className="min-h-[54px] px-4 max-[359px]:px-2 sm:px-5 py-3 rounded-2xl bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] whitespace-nowrap"
-                >
-                  <Sparkles className="w-5 h-5 text-[#0284C7] shrink-0" />
-                  <span>{homeText('secondaryCtaLabelFr', homePresentation.secondaryCtaLabelFr)}</span>
-                </button>
-              )}
-
-              {legacyLayout && (
-                <button
-                  type="button"
-                  onClick={onOpenSettings}
-                  aria-label={uiTranslate("screens.homeView.text006", { p0: homeAudioLabel })}
-                  className={`min-h-[48px] px-3.5 max-[359px]:px-2 py-2 rounded-2xl border text-xs sm:text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap transition-colors ${
-                    isOnlineLiveActive
-                      ? 'border-[#7DD3FC] bg-[#F0F9FF] hover:bg-[#E0F2FE] text-[#0369A1]'
-                      : 'border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#475569]'
-                  }`}
-                >
-                  {isOnlineLiveActive ? (
-                    <Radio className="w-4 h-4 text-[#0284C7] shrink-0" />
-                  ) : (
-                    <HardDrive className="w-4 h-4 text-[#64748B] shrink-0" />
-                  )}
-                  <span>{uiLegacy(homeAudioLabel)}</span>
-                </button>
-              )}
-            </div>
           </div>
 
           <div className="relative z-10 md:col-span-5 h-36 sm:h-48 md:h-full max-h-[290px] rounded-2xl overflow-hidden border border-white/80 bg-white shadow-sm">
@@ -282,6 +231,29 @@ export const HomeView: React.FC<HomeViewProps> = ({
           onStartGame={onStartGame}
           onStartActivity={onStartActivity}
           onOpenCategory={onOpenCategory}
+          homeActions={[
+            ...((onOpenAnnualProgram || homePresentation.primaryCtaAvailable) ? [{
+              key: 'home-program',
+              label: homeText('primaryCtaLabelFr', homePresentation.primaryCtaLabelFr),
+              description: 'Poursuivre les apprentissages',
+              icon: Play,
+              target: onOpenAnnualProgram ? undefined : homePresentation.primaryCtaTarget,
+              onSelect: onOpenAnnualProgram && /^continuer\b/i.test(homePresentation.primaryCtaLabelFr)
+                ? (onContinueAnnualProgram ?? onOpenAnnualProgram)
+                : onOpenAnnualProgram ?? (() => handleTriggerTarget(homePresentation.primaryCtaTarget)),
+              dataAttribute: 'annual-program-entry' as const,
+            }] : []),
+            ...(homePresentation.secondaryCtaAvailable
+              ? [{
+                key: 'home-secondary',
+                label: homeText('secondaryCtaLabelFr', homePresentation.secondaryCtaLabelFr),
+                description: 'Découvrir les activités',
+                icon: Sparkles,
+                target: homePresentation.secondaryCtaTarget,
+                onSelect: () => handleTriggerTarget(homePresentation.secondaryCtaTarget),
+              }]
+              : []),
+          ]}
         />
       </div>
     </div>
