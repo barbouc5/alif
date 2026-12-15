@@ -665,6 +665,19 @@
                       "Les sons sont enchaînés sans voyelle ajoutée."
                     ],
                     "supportRef": "mot-porte"
+                  },
+                  {
+                    "id": "fusion-deux-syllabes-lion",
+                    "competencyId": "comp-annual-courtes-longues",
+                    "kind": "ordering",
+                    "promptFr": "Écoute « lion », puis assemble ses deux syllabes et redis le mot.",
+                    "tokens": [
+                      "أَ",
+                      "سَدْ"
+                    ],
+                    "feedbackFr": "À la pause, أَ et سَدْ donnent أَسَدْ. Enchaîne les deux syllabes.",
+                    "supportRef": "mot-lion",
+                    "listenToSupport": true
                   }
                 ]
               }
@@ -1440,6 +1453,11 @@
         "id": "mot-crayon",
         "textAr": "قَلَم",
         "audioId": "ar_word_sl_sw_qaf_3"
+      },
+      {
+        "id": "mot-lion",
+        "textAr": "أَسَد",
+        "audioId": "ar_word_01_lion"
       }
     ]
   }

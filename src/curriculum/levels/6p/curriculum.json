@@ -600,6 +600,20 @@
                     "supportRef": "jardin-ecole"
                   },
                   {
+                    "id": "jardin-idee-generale",
+                    "competencyId": "comp-annual-documentaire",
+                    "kind": "choice",
+                    "promptFr": "Choisis la phrase qui résume le mieux le passage.",
+                    "options": [
+                      "غَيَّرَتْ لَيْلَى مَكَانَ الأَصِيصِ لِيَصِلَ إِلَيْهِ الضَّوْءُ.",
+                      "سَقَتْ لَيْلَى النَّبْتَةَ كُلَّ يَوْمٍ قُرْبَ البَابِ.",
+                      "أَخَذَتْ لَيْلَى الأَصِيصَ إِلَى البَيْتِ."
+                    ],
+                    "correctIndex": 0,
+                    "feedbackFr": "Le texte raconte surtout le déplacement du pot après la remarque sur la lumière.",
+                    "supportRef": "jardin-ecole"
+                  },
+                  {
                     "id": "jardin-justification-ouverte",
                     "competencyId": "comp-annual-documentaire",
                     "kind": "observation",

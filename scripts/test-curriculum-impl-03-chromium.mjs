@@ -1,0 +1,332 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
+import { createReadStream, mkdtempSync, readFileSync, statSync } from 'node:fs';
+import { extname, join, resolve, sep } from 'node:path';
+
+const fire = process.argv.includes('--fire');
+const root = resolve(fire?'android-fireos5/build/web/alif':'dist');
+const profileRoot = process.env.ALIF_BROWSER_WORK_DIR;
+if (!profileRoot) throw Error('Set ALIF_BROWSER_WORK_DIR to a work directory on D:.');
+const profile = mkdtempSync(join(profileRoot, 'chromium-'));
+const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.mp3':'audio/mpeg','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg'};
+const server = createServer((req, res) => {
+  const url = new URL(req.url, 'http://127.0.0.1');
+  const file = resolve(root, '.' + (url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname)));
+  try {
+    if (!file.startsWith(root + sep) || !statSync(file).isFile()) throw Error('Not found');
+    res.setHeader('Content-Type', mime[extname(file)] ?? 'application/octet-stream');
+    createReadStream(file).pipe(res);
+  } catch {
+    res.writeHead(404).end();
+  }
+});
+const wait = ms => new Promise(r => setTimeout(r,ms));
+async function until(fn,label) {
+  const end=Date.now()+8500;
+  let lastError;
+  while(Date.now()<end) {
+    try { const val=await fn(); if(val) return val; } catch(e) { lastError=e; }
+    await wait(60);
+  }
+  throw Error(label,{cause:lastError});
+}
+let page, chrome, id=0;
+const pending = new Map();
+const jsErrors = [];
+const outgoing = [];
+const externalResponses = [];
+function send(method,params={}) {
+  return new Promise((resolve,reject) => {
+    pending.set(++id,{resolve,reject});
+    page.send(JSON.stringify({id,method,params}));
+  });
+}
+async function js(expression) {
+  const x=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});
+  if (x.exceptionDetails) throw Error(x.exceptionDetails.exception?.description ?? x.exceptionDetails.text);
+  return x.result.value;
+}
+const j=JSON.stringify;
+const node = selector => `document.querySelector(${j(selector)})`;
+const modal = '[aria-labelledby="annual-program-title"]';
+const title = () => js("document.querySelector('#annual-program-title')?.textContent");
+const expectTitle = expected => until(async()=> (await title()) === expected, 'titre '+expected);
+const expectClosed = () => until(()=>js('!'+node(modal)), 'fermeture');
+const clickFound = async (lookup,label) => {
+  await until(()=>js('Boolean('+lookup+')'), label);
+  await js(`(()=>{const el=${lookup}; el.focus(); el.click();})()`);
+};
+const click = selector => clickFound(node(selector),selector);
+const byText = (selector,text) => clickFound(`[...document.querySelectorAll(${j(selector)})].find(x => x.textContent.trim() === ${j(text)})`, text);
+const from = (placement,id) => `${placement==='home'?'main nav':'#root > div nav'}[aria-label="Navigation pédagogique"] [data-category-id="${id}"]`;
+const dock = id => `[data-category-id="${id}"][title]`;
+const menu = (placement,id) => click(placement==='home'?from(placement,id):dock(id));
+const back = () => click(modal+' button[aria-label="Retour"]');
+const close = () => click(modal+' button[aria-label="Fermer"]');
+const settings = 'header button[aria-label="Réglages et mode hors ligne"]';
+const stored = "JSON.parse(localStorage.getItem('alif_compagnie_progress_v2'))";
+const annualSteps = () => js(`${stored}?.byLevel?.['6P']?.pedagogical?.byPath?.['annual-assessments']?.completedStepIds ?? []`);
+const entry = (phase, text) => console.log('PASS', phase, text);
+async function level(code) {
+  await click(settings);
+  await clickFound(`[...document.querySelectorAll("button[aria-pressed]")].find(n=>n.firstElementChild?.textContent===${j(code)}&&!n.disabled)`,code);
+  await until(()=>js(`${stored}?.schoolLevelId === ${j(code)}`), 'niveau '+code);
+}
+async function backFromWorkshop() {
+  const backButton=await js("[...document.querySelectorAll('main button')].filter(x=>x.getAttribute('aria-label')?.includes('Retour')).map(x=>x.getAttribute('aria-label'))");
+  assert.ok(backButton.length>0,JSON.stringify(backButton));
+  await click('main button[aria-label='+j(backButton[0])+']');
+}
+async function observeSuccess() {
+  await byText(modal+' summary','Observation par un adulte');
+  await js(`[...document.querySelectorAll(${j(modal+' input[type=checkbox]')})].forEach(el=>el.click())`);
+  await byText(modal+' button','Confirmer l’observation');
+  await byText(modal+' button','Continuer');
+  await until(()=>js(`${node(modal+' [role=status]')}?.textContent.includes('1 / 1')`),'bilan réussi');
+}
+try {
+  await new Promise(res=>server.listen(0,'127.0.0.1',res));
+  chrome=spawn(process.env.ALIF_CHROMIUM ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe',[
+    '--headless=new','--autoplay-policy=no-user-gesture-required','--disable-gpu','--disable-background-networking','--no-first-run','--no-default-browser-check',
+    '--disable-component-update','--disable-sync','--disable-breakpad','--proxy-server=http://127.0.0.1:9',
+    '--remote-debugging-port=0','--user-data-dir='+profile,'about:blank',
+  ],{windowsHide:true,stdio:'ignore',env:{...process.env,TEMP:profile,TMP:profile,TMPDIR:profile}});
+  const port=await until(()=>readFileSync(join(profile,'DevToolsActivePort'),'utf8').split('\n')[0],'Chrome');
+  const target=await until(async()=>(await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(x=>x.type==='page'),'cible Chrome');
+  page=new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((res,rej)=>{page.addEventListener('open',res,{once:true});page.addEventListener('error',rej,{once:true});});
+  page.addEventListener('message',({data})=>{
+    const msg=JSON.parse(data);
+    if(msg.method==='Runtime.exceptionThrown') jsErrors.push(msg.params.exceptionDetails);
+    if(msg.method==='Network.requestWillBeSent' && /^https?:/.test(msg.params.request.url) && !msg.params.request.url.startsWith('http://127.0.0.1:')) outgoing.push(msg.params.request.url);
+    if(msg.method==='Network.responseReceived' && /^https?:/.test(msg.params.response.url) && !msg.params.response.url.startsWith('http://127.0.0.1:')) externalResponses.push(msg.params.response.url);
+    const command=pending.get(msg.id);
+    if(command) { pending.delete(msg.id); if(msg.error) command.reject(Error(JSON.stringify(msg.error))); else command.resolve(msg.result); }
+  });
+  console.log((await send('Browser.getVersion')).product, fire?'assets Fire OS 5, 600 × 1024':'build Web, 390 × 844');
+  await send('Runtime.enable');
+  await send('Network.enable');
+  await send('Network.setBlockedURLs',{urls:['https://*','http://*/api/*']});
+  await send('Network.setBypassServiceWorker',{bypass:true});
+  await send('Emulation.setDeviceMetricsOverride',{width:fire?600:390,height:fire?1024:844,deviceScaleFactor:1,mobile:true});
+  await send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port});
+  async function start(label = 'S’entraîner') {
+    await byText(modal+' button',label);
+  }
+  async function textValue(value, selector = modal+' input[type=text]') {
+    await until(()=>js(`Boolean(${node(selector)})`),selector);
+    await js(`(()=>{const e=${node(selector)};const proto=e.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;
+      Object.getOwnPropertyDescriptor(proto,'value').set.call(e,${j(value)});
+      e.dispatchEvent(new Event('input',{bubbles:true}));
+    })()`);
+  }
+  async function written(value, expected = 'Bravo !') {
+    assert.equal(await js(`${node(modal+' input[type=text]')}?.dir`),'rtl');
+    await textValue(value);
+    await byText(modal+' button','Vérifier ma réponse');
+    await until(()=>js(`${node(modal+' [role=status]')}?.textContent.includes(${j(expected)})`),expected);
+  }
+  async function confirm() {
+    await byText(modal+' button','Continuer');
+  }
+  async function listen(waitFor = modal+' input[type=text]') {
+    await byText(modal+' button','Écouter');
+    await until(()=>js(`Boolean(${node(waitFor)})`),'audio statique entendu');
+  }
+  async function arrange(tokens) {
+    assert.equal(await js("document.querySelector('[aria-label=\"Ton ordre\"]')?.dir"),'rtl');
+    for(const token of tokens) await byText(modal+' button',token);
+    await byText(modal+' button','Vérifier l’ordre');
+    await until(()=>js(`${node(modal+' [role=status]')}?.textContent==='Bravo !'`),'ordre correct');
+    await confirm();
+  }
+  const taskEvidence = (level,id)=>js(`${stored}?.byLevel?.[${j(level)}]?.pedagogical?.byAnnualTask?.[${j(id)}]`);
+  const ready = () => until(()=>js(`Boolean(${node(settings)})`),'Alif');
+  const cards = {
+    '3P': [['3p-syllabes','Du son bref au mot'],['3p-mots','Assembler et lire des mots'],['3p-dictee','Écrire un mot entendu']],
+    '6P': [['6p-lire','Trouver un indice dans le passage'],['6p-transformer','Changer le temps et l’accord'],['6p-reviser','Préparer et améliorer un compte rendu']],
+  };
+
+  await ready();
+  assert.ok(await js("document.body.innerText.includes('Jouer maintenant')"));
+  assert.notEqual(await js("localStorage.getItem('alif_audio_mode_v1')"),'gemini-live');
+  for(const code of ['2P','4P','5P','7P','8P','1P']) await level(code);
+  assert.ok(await js("document.body.innerText.includes('Jouer maintenant')"));
+  entry('01','huit niveaux disponibles en incluant les transitions 3P/6P du scénario suivant, accueil 1P intact');
+
+  for (const code of ['3P','6P']) {
+    await level(code);
+    for(const [id, heading] of cards[code]){
+      await menu('home',id);
+      await expectTitle(heading);
+      await back(); await expectClosed();
+      assert.equal(await js(`document.activeElement===${node(from('home',id))}`),true);
+      await byText('main button','Les ateliers');
+      await menu('dock',id);
+      await expectTitle(heading);
+      await close(); await expectClosed();
+      await menu('dock','home');
+    }
+  }
+  entry('02','six entrées directes, cartes, dock et restauration du focus depuis l’accueil');
+
+  await level('3P');
+  await menu('home','3p-syllabes');
+  await start();
+  assert.equal(await js(`Boolean(${node(modal+' button[dir=auto]')})`),false);
+  await listen(modal+' button[dir=auto]');
+  await byText(modal+' button','بَ');
+  await confirm();
+  await arrange(['بَا','بْ']);
+  assert.ok(await js(`${node(modal)}.innerText.includes('Lis le mot d’une seule fois.')`));
+  await byText(modal+' button','Passer pour le moment');
+  await confirm();
+  await listen(modal+' [aria-label="Ton ordre"]');
+  await arrange(['أَ','سَدْ']);
+  await close();
+  entry('03','son Kore lu, discrimination et fusion par remise en ordre, observation laissée ouverte');
+
+  await menu('home','3p-mots');
+  await start();
+  await arrange(['جَ','زَ','ر']);
+  await close();
+  await byText('main button','Mon programme 3P');
+  await byText(modal+' button','Au marché');
+  await byText(modal+' button','Assembler et lire des mots');
+  await byText(modal+' button','Assembler les mots');
+  await expectClosed();
+  await until(()=>js("document.querySelector('main')?.innerText.includes('Assembler les mots')"),'atelier assemblage');
+  await backFromWorkshop();
+  await expectTitle('Assembler et lire des mots');
+  await close();
+  entry('04','assemblage de mot et aller-retour guidé par le même atelier historique');
+
+  await menu('home','3p-dictee');
+  await start();
+  assert.ok(!(await js(`${node(modal)}.innerText.includes('بَاب')`)));
+  await listen();
+  await written('بار','Tu peux t’entraîner encore.');
+  await byText(modal+' button','Réessayer');
+  await written('باب');
+  await confirm();
+  await listen();
+  await written('قط','Tu peux t’entraîner encore.');
+  await byText(modal+' button','Réessayer');
+  await written('قِطّ');
+  await confirm();
+  await until(async()=> (await taskEvidence('3P','ecriture-pratique'))?.correctWithHelp===1,'trace de dictée');
+  assert.equal((await taskEvidence('3P','ecriture-pratique')).attempts,2);
+  await close();
+  entry('05','dictée masquée, deux sons statiques, graphie et signes corrigés, reprise aidée persistée');
+
+  await level('6P');
+  await menu('home','6p-lire');
+  await start();
+  assert.ok(await js(`${node(modal)}.innerText.includes('زَرَعَتْ لَيْلَى البُذُورَ')`));
+  await written('قرب الباب');
+  await confirm();
+  assert.ok(await js(`${node(modal)}.innerText.includes('زَرَعَتْ لَيْلَى البُذُورَ')`));
+  await written('المكان قليل الضوء');
+  await confirm();
+  await byText(modal+' button','غَيَّرَتْ لَيْلَى مَكَانَ الأَصِيصِ لِيَصِلَ إِلَيْهِ الضَّوْءُ.');
+  await confirm();
+  await byText(modal+' summary','Observation par un adulte');
+  assert.ok(await js(`[...document.querySelectorAll(${j(modal+' button')})].find(b=>b.textContent==='Confirmer l’observation').disabled`));
+  await byText(modal+' button','Passer pour le moment');
+  await confirm();
+  assert.equal(await taskEvidence('6P','jardin-justification-ouverte'),undefined);
+  await back();
+  for (const route of ['direct','guidé']) {
+    if(route==='guidé'){
+      await close();
+      await byText('main button','Mon programme 6P');
+      await byText(modal+' button','Observer la nature');
+      await byText(modal+' button','Trouver un indice dans le passage');
+    }
+    await start('À toi de jouer');
+    await written('خلف الباب'); await confirm();
+    await written('لم تكن اللوحة ظاهرة'); await confirm();
+    await until(async()=> (await annualSteps()).includes('documentaire-formatif-v2'),'bilan de lecture');
+  }
+  assert.deepEqual(await annualSteps(),['documentaire-formatif-v2']);
+  await until(async()=> (await taskEvidence('6P','affiche-lieu-transfert'))?.attempts===2,'deux réponses distinctes persistées');
+  await close();
+  entry('06','support partagé, preuve citée, observation vide non comptée et repère unique par les deux accès');
+
+  await menu('home','6p-transformer');
+  await start();
+  await arrange(['تَزْرَعُ','لَيْلَى','البُذُورَ.']);
+  await written('يعلق');
+  await confirm();
+  await arrange(['اللَّوْحَتَانِ','صَغِيرَتَانِ.']);
+  await back();
+  await start('À toi de jouer');
+  await written('تقرأ'); await confirm();
+  await written('الحقيبتان ثقيلتان'); await confirm();
+  await until(async()=> (await annualSteps()).includes('temps-formatif-v2'),'bilan de transformation');
+  await close();
+  entry('07','ordre RTL, temps et accord distincts, transformations écrites en situation inédite');
+
+  await byText('main button','Les ateliers');
+  await menu('dock','6p-reviser');
+  await byText(modal+' button','Copier les phrases');
+  await expectClosed();
+  await until(()=>js("Boolean(document.querySelector('main canvas'))"),'ardoise');
+  await backFromWorkshop();
+  await expectTitle('Préparer et améliorer un compte rendu');
+  await close();
+  await until(()=>js("document.querySelector('main')?.innerText.includes('Salle de jeux')"),'retour au hub');
+  await menu('dock','home');
+  await menu('home','6p-reviser');
+  await start();
+  await arrange(['أَذْكُرُ المَكَانَ.','أَشْرَحُ السَّبَبَ.','أَذْكُرُ مَا تَغَيَّرَ.']);
+  const draft = 'كان الأصيص قرب الباب. نقلته ليلى إلى جانب النافذة.';
+  const revision = 'كان الأصيص قرب الباب. نقلته ليلى إلى جانب النافذة لأن الضوء قرب الباب قليل.';
+  await textValue(draft,modal+' textarea');
+  await byText(modal+' button','Passer à la relecture');
+  await textValue(revision,modal+' textarea');
+  const savedVersions=()=>js(`${stored}?.byLevel?.['6P']?.annualWriting?.['jardin-revision-texte']`);
+  await until(async()=> (await savedVersions())?.revision===revision,'révision enregistrée');
+  await send('Page.reload');
+  await ready();
+  await menu('home','6p-reviser');
+  await start('Reprendre');
+  assert.equal(await js(`${node(modal+' textarea')}?.value`),revision);
+  assert.deepEqual(await savedVersions(),{draft,revision});
+  await byText(modal+' button','Enregistrer la révision');
+  await confirm();
+  const practice = await until(()=>taskEvidence('6P','jardin-revision-texte'),'participation rédaction');
+  assert.equal(practice.attempts,0);
+  assert.equal(practice.participations,1);
+  await close();
+  entry('08','atelier lié, brouillon et révision distincts après rechargement, participation sans validation');
+
+  if (!fire) {
+    await send('Network.setBypassServiceWorker',{bypass:false});
+    await until(()=>js("Boolean(navigator.serviceWorker?.controller)"),'PWA contrôlée');
+    await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+    await send('Page.reload');
+    await ready();
+    await menu('home','6p-transformer');
+    await start();
+    await arrange(['تَزْرَعُ','لَيْلَى','البُذُورَ.']);
+    await close();
+    await send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+    entry('09','rechargement PWA sans réseau et exercice RTL corrigé hors réseau');
+  }
+
+  await level('1P');
+  assert.ok(await js("document.body.innerText.includes('Jouer maintenant')"));
+  assert.equal(await js(`${stored}?.byLevel?.['1P']?.byAnnualTask`),undefined);
+  assert.deepEqual(jsErrors,[]);
+  assert.deepEqual(externalResponses,[]);
+  entry('10','retour au 1P, preuves isolées, aucune réponse HTTP externe ni exception JavaScript');
+} catch(error) {
+  console.error('État écran', await js("document.body.innerText").catch(()=> 'invisible'));
+  throw error;
+} finally {
+  page?.close();
+  chrome?.kill();
+  server.close();
+}
