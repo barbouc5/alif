@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AudioLines } from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
 import { useCurriculum } from '../curriculum/CurriculumContext';
@@ -12,6 +13,8 @@ import { ArabicInput } from './ui/ArabicInput';
 import { SlateCanvas } from './ui/SlateCanvas';
 import { practiceButton } from './ui/PracticeActivity';
 import { playCatalogAudio, resolvePublicAssetUrl, stopSpeech } from '../utils/soundEngine';
+import { parseVisualToken } from '../utils/alifWordBank';
+import { WordVisual } from './WordVisual';
 
 export type AnnualOutcome = 'correct' | 'review' | 'skipped' | 'practiced';
 export interface AnnualResponse {
@@ -23,19 +26,56 @@ export interface AnnualResponse {
 export const annualButton = `${practiceButton} py-2 text-left text-slate-900 hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-sky-700`;
 export const annualPrimary = 'min-h-[44px] rounded-xl bg-sky-700 px-4 py-2 font-semibold text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-sky-900 disabled:opacity-50';
 
-export function ArabicText({ text }: { text: string }) {
+export function ArabicText({ text, focus }: { text: string; focus?: string }) {
   const { activeLanguage } = useCurriculum();
+  const index = focus ? text.indexOf(focus) : -1;
   return <p lang={activeLanguage.bcp47} dir={activeLanguage.readingDirection}
-    className={`${activeLanguage.typography.fontClass} whitespace-pre-line break-words text-right text-xl leading-loose text-slate-900 sm:text-2xl`}>{text}</p>;
+    className={`${activeLanguage.typography.fontClass} whitespace-pre-line break-words text-right text-xl leading-loose text-slate-900 sm:text-2xl`}>
+    {focus && index >= 0 ? <>{text.slice(0, index)}<mark className="rounded bg-amber-200 text-slate-950">
+      {focus}</mark>{text.slice(index + focus.length)}</> : text}
+  </p>;
 }
 
-export function SupportPanel({ support }: { support: AnnualSupport }) {
-  return <section aria-label={support.titleFr ?? 'Support pédagogique'} className="space-y-2 rounded-xl bg-white p-3">
-    {support.titleFr && <h3 className="font-bold text-slate-950">{support.titleFr}</h3>}
-    {support.textAr && <ArabicText text={support.textAr} />}
+function SupportImage({ illustration }: { illustration: NonNullable<AnnualSupport['illustration']> }) {
+  const size = 'mx-auto h-20 w-20 max-w-full object-contain sm:h-28 sm:w-28';
+  if (illustration.path) return <img src={resolvePublicAssetUrl(illustration.path)} alt={illustration.altFr} className={size} />;
+  return <div role="img" aria-label={illustration.altFr} className={size}>
+    <WordVisual visual={parseVisualToken(illustration.visualToken, 'book')} className="h-full w-full" />
+  </div>;
+}
+
+export function SupportPanel({ support, focus, onPlay }: {
+  support: AnnualSupport;
+  focus?: string;
+  onPlay?: (audioId: string) => void;
+}) {
+  function audioButton(id: string, label: string) {
+    return <button type="button" aria-label={label} title={label} data-catalog-audio={id}
+      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-sky-200 bg-sky-50 text-sky-900 hover:bg-sky-100"
+      onClick={() => onPlay?.(id)}><AudioLines className="h-5 w-5" aria-hidden="true" /></button>;
+  }
+  return <section aria-label={support.titleFr ?? 'Support pédagogique'} className="space-y-2 rounded-xl bg-white px-2 py-2 sm:px-3">
+    {(support.titleFr || (support.audioId && onPlay)) && <div className="flex items-center justify-between gap-2">
+      {support.titleFr && <h3 className="font-bold text-slate-950">{support.titleFr}</h3>}
+      {support.audioId && onPlay && audioButton(support.audioId, 'Écouter le modèle')}
+    </div>}
+    {support.textAr && <ArabicText text={support.textAr} focus={focus} />}
     {support.wordsAr && <ArabicText text={support.wordsAr.join('  ·  ')} />}
-    {support.illustration && <img src={resolvePublicAssetUrl(support.illustration.path)}
-      alt={support.illustration.altFr} className="mx-auto max-h-36 max-w-full object-contain" />}
+    {support.illustration && <SupportImage illustration={support.illustration} />}
+    {support.cards && <ul aria-label="Exemples à comparer" className="grid grid-cols-2 gap-2">
+      {support.cards.map((card, index) => <li key={index} className="flex min-w-0 flex-col gap-1 rounded-xl bg-sky-50 px-2 py-2">
+        <div className="flex items-center justify-between gap-1 text-sm">
+          <p className="break-words font-semibold">{card.labelFr}</p>
+          {card.audioId && onPlay && audioButton(card.audioId, `Écouter · ${card.audioLabelFr ?? card.labelFr}`)}
+        </div>
+        {card.illustration && <SupportImage illustration={card.illustration} />}
+        {card.textAr && <ArabicText text={card.textAr} focus={card.focusAr} />}
+      </li>)}
+    </ul>}
+    {support.adultFr && <details className="rounded-lg bg-amber-50 px-2 text-sm">
+      <summary className="min-h-[44px] cursor-pointer py-2 font-semibold">Avec un adulte</summary>
+      <p className="pb-2">{support.adultFr}</p>
+    </details>}
   </section>;
 }
 
@@ -120,12 +160,13 @@ function Manuscript({ task, compared, onCompare, onAnswer }: {
   </div>;
 }
 
-export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onContinue, assisted = false, onReview }: {
+export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onContinue, assisted = false, onReview, continueTarget }: {
   task: AnnualTask;
   support?: AnnualSupport;
   soundEnabled: boolean;
   assisted?: boolean;
   onReview?: () => void;
+  continueTarget?: HTMLElement | null;
   onAttempt?: (response: AnnualResponse) => void;
   onContinue: (outcome: AnnualOutcome) => void;
 }) {
@@ -168,6 +209,13 @@ export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onCont
     setCompared(false);
     setOrder([]);
   }
+
+  const continueButton = <button type="button" className={annualPrimary} disabled={feedback === null}
+    onClick={() => {
+      if (feedback === null || continued.current) return;
+      continued.current = true;
+      onContinue(feedback);
+    }}>{feedback === null ? 'Suivant' : 'Continuer'}</button>;
 
   return (
     <div className="space-y-3" data-pedagogical-tool={registeredTool ?? undefined}>
@@ -285,13 +333,10 @@ export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onCont
             <button type="button" className={annualButton} onClick={retry}>Réessayer</button>
           </>}
           {feedback === 'review' && onReview && <button type="button" className={annualButton} onClick={onReview}>Revoir l’exemple</button>}
-          <button type="button" className={annualPrimary} onClick={() => {
-            if (continued.current) return;
-            continued.current = true;
-            onContinue(feedback);
-          }}>Continuer</button>
+          {continueTarget === undefined && continueButton}
         </div>
       )}
+      {continueTarget && createPortal(continueButton, continueTarget)}
     </div>
   );
 }

@@ -325,6 +325,7 @@ const AppShell: React.FC = () => {
   }, [resolvedActivePathStep]);
 
   const annualPage = isLearningPathsOpen && activeCurriculum.annualPlan;
+  const annualStepOpen = annualPage && Boolean((menuSession?.location ?? annualLocation).stepId);
   const isHomeView = !annualPage && section === 'home' && !activeCategory && activeGame === null;
   const activitySubnav = activeCategory && activeActivityId && activeCategory.activityIds.length > 1
     ? { category: activeCategory, activeActivityId, onSelect: handleSelectSubActivity }
@@ -651,7 +652,7 @@ const AppShell: React.FC = () => {
       </main>
 
       {/* Unified Bottom Pedagogical Navigation Dock (shown outside HomeView on ALL resolutions) */}
-      {!isHomeView && (
+      {!isHomeView && !annualStepOpen && (
         <BottomPedagogicalNav
           variant="dock"
           activeSection={annualPage ? 'games' : section}

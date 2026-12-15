@@ -290,9 +290,13 @@ function main(): void {
 
     if (result.curriculum.annualPlan) {
       const plan = result.curriculum.annualPlan;
+      const mediaSources = (plan.supports ?? []).flatMap((support) => [
+        support,
+        ...(support.cards ?? []).map((card, index) => ({ ...card, id: `${support.id}.cards[${index}]` })),
+      ]);
       for (const { id, audioId } of [
         ...annualTasks(plan).map((task) => ({ id: task.id, audioId: task.listening?.audioId })),
-        ...(plan.supports ?? []),
+        ...mediaSources,
       ]) {
         if (!audioId) continue;
         const audio = resolvedResources.audioCatalog.resolve(audioId);
@@ -301,8 +305,8 @@ function main(): void {
           console.error(`[AlifCurriculum][verify] programme="${registryKey}" · élément="${id}" · MISSING_ANNUAL_AUDIO : ${audioId}`);
         }
       }
-      for (const support of plan.supports ?? []) {
-        if (support.illustration && !fs.existsSync(path.resolve(ROOT_DIR, 'public', support.illustration.path))) {
+      for (const support of mediaSources) {
+        if (support.illustration?.path && !fs.existsSync(path.resolve(ROOT_DIR, 'public', support.illustration.path))) {
           errorCount += 1;
           console.error(`[AlifCurriculum][verify] programme="${registryKey}" · support="${support.id}" · MISSING_ANNUAL_ILLUSTRATION : ${support.illustration.path}`);
         }

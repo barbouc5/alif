@@ -1,5 +1,6 @@
 import { ANNUAL_TASK_CATALOG, isAnnualTaskKind } from './toolRegistry';
 import type { ActivityConfig, CurriculumCompetencyConfig, CurriculumValidationIssue } from './types';
+import { ALLOWED_ANIMAL_SHAPES, ALLOWED_PICTOGRAM_IDS, ALLOWED_STORY_IDS } from '../utils/alifWordBank';
 
 export interface AnnualReference {
   readonly id: string;
@@ -19,13 +20,30 @@ export const MAX_ANNUAL_WRITING_LENGTH = 1800;
 export const ANNUAL_DIACRITIC_RULES = ['required', 'ignore'] as const;
 export type AnnualDiacriticRule = (typeof ANNUAL_DIACRITIC_RULES)[number];
 
+interface AnnualIllustration {
+  readonly path?: string;
+  readonly visualToken?: string;
+  readonly altFr: string;
+}
+
+export interface AnnualSupportCard {
+  readonly labelFr: string;
+  readonly textAr?: string;
+  readonly focusAr?: string;
+  readonly audioId?: string;
+  readonly audioLabelFr?: string;
+  readonly illustration?: AnnualIllustration;
+}
+
 export interface AnnualSupport {
   readonly id: string;
   readonly titleFr?: string;
   readonly textAr?: string;
   readonly wordsAr?: readonly string[];
   readonly audioId?: string;
-  readonly illustration?: { readonly path: string; readonly altFr: string };
+  readonly illustration?: AnnualIllustration;
+  readonly cards?: readonly AnnualSupportCard[];
+  readonly adultFr?: string;
 }
 
 interface AnnualTaskBase {
@@ -175,6 +193,18 @@ const isObject = (value: unknown): value is JsonObject =>
 const isText = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
 const isId = (value: unknown): value is string => typeof value === 'string' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(value);
 const isPositiveInteger = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value > 0;
+const knownVisualTokens = new Set([
+  ...ALLOWED_ANIMAL_SHAPES.map((id) => `animal:${id}`),
+  ...ALLOWED_PICTOGRAM_IDS.map((id) => `pictogram:${id}`),
+  ...ALLOWED_STORY_IDS.map((id) => `story:${id}`),
+]);
+
+function isAnnualIllustration(raw: unknown): boolean {
+  if (!isObject(raw) || !isText(raw.altFr)) return false;
+  if (raw.visualToken !== undefined) return raw.path === undefined &&
+    isText(raw.visualToken) && knownVisualTokens.has(raw.visualToken);
+  return isText(raw.path) && /^visuals\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:svg|png|webp|jpg)$/i.test(raw.path);
+}
 
 export function validateAnnualPlan(
   raw: unknown,
@@ -341,14 +371,27 @@ export function validateAnnualPlan(
     fields(context, path, ['labelFr']);
   }));
   if (raw.supports !== undefined) list(raw.supports, `${root}.supports`, (value, path) => entity(value, path, (support) => {
-    fields(support, path, [], ['titleFr', 'textAr', 'audioId']);
+    fields(support, path, [], ['titleFr', 'textAr', 'audioId', 'adultFr']);
     if (support.wordsAr !== undefined) strings(support.wordsAr, `${path}.wordsAr`);
     const illustration = support.illustration;
-    if (illustration !== undefined && (!isObject(illustration) || !isText(illustration.altFr) ||
-        !isText(illustration.path) || !/^visuals\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:svg|png|webp|jpg)$/i.test(illustration.path))) {
-      error(`${path}.illustration`, 'Illustration du socle sous visuals/ avec texte alternatif attendu.');
+    if (illustration !== undefined) check(illustration, `${path}.illustration`, isAnnualIllustration, 'Illustration statique avec alternative attendue.');
+    if (support.cards !== undefined) {
+      if (Array.isArray(support.cards) && support.cards.length > 4) error(`${path}.cards`, 'Prévoir au maximum quatre éléments à comparer.');
+      list(support.cards, `${path}.cards`, (value, cardPath) => {
+        if (!isObject(value)) return error(cardPath, 'Carte de présentation attendue.');
+        fields(value, cardPath, ['labelFr'], ['textAr', 'focusAr', 'audioId', 'audioLabelFr']);
+        if (value.audioLabelFr !== undefined && !isText(value.audioId)) {
+          error(`${cardPath}.audioLabelFr`, 'Un libellé audio requiert un identifiant audio.');
+        }
+        if (value.illustration !== undefined) check(value.illustration, `${cardPath}.illustration`, isAnnualIllustration, 'Illustration statique avec alternative attendue.');
+        if (value.textAr === undefined && value.illustration === undefined) error(cardPath, 'Un exemple ou une image est requis.');
+        if (value.focusAr !== undefined && (!isText(value.textAr) || !isText(value.focusAr) || !value.textAr.includes(value.focusAr))) {
+          error(`${cardPath}.focusAr`, 'La mise en évidence doit reprendre une partie de l’exemple.');
+        }
+      });
     }
-    if (!isText(support.textAr) && !isText(support.audioId) && support.wordsAr === undefined && illustration === undefined) {
+    if (!isText(support.textAr) && !isText(support.audioId) && support.wordsAr === undefined &&
+        illustration === undefined && support.cards === undefined) {
       error(path, 'Support sans contenu.');
     }
     if (isId(support.id)) supports.set(support.id, support);
