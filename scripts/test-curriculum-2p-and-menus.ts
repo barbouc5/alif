@@ -195,8 +195,8 @@ test('1. Unified JSON schema strictly shared between 1P and 2P + full stack & en
   assertEqual(res1p.curriculum.metadata.id, '1P', '1P id');
   assertEqual(res2p.curriculum.metadata.id, '2P', '2P id');
   assertEqual(res1p.curriculum.metadata.programId, raw1p.metadata.programId, '1P programId matches JSON');
-  assertEqual(res2p.curriculum.metadata.programId, 'alif-2p-per-candidate', '2P programId matches PER candidate');
-  assertEqual(res2p.curriculum.metadata.version, '1.0.0-candidate', '2P version matches PER candidate');
+  assertEqual(res2p.curriculum.metadata.programId, raw2p.metadata.programId, '2P programId matches JSON');
+  assertEqual(res2p.curriculum.metadata.version, raw2p.metadata.version, '2P version matches JSON');
   assertEqual(res1p.curriculum.metadata.cycleId, 'cycle-1', '1P cycleId');
   assertEqual(res2p.curriculum.metadata.cycleId, 'cycle-1', '2P cycleId');
 
@@ -448,9 +448,8 @@ test('4. Dynamic HomeView and BottomPedagogicalNav strictly obey JSON themes (vi
   assert(html1p.includes('Abécédaire'), '1P theme card unchanged');
   assertEqual((html1p.match(/<nav\b/g) ?? []).length, 1, '1P renders single <nav>');
 
-  // 2P dynamically adapted to declared PER candidate presentation while preserving shared visual design
-  assert(html2p.includes('Cap sur la lecture arabe en 2P !'), '2P hero title rendered dynamically');
-  assert(html2p.includes('Construire des mots'), '2P primary CTA rendered dynamically');
+  assert(html2p.includes(raw2p.homePresentation.heroTitleFr), '2P hero title rendered dynamically');
+  assert(html2p.includes(raw2p.homePresentation.primaryCtaLabelFr), '2P primary CTA rendered dynamically');
   assert(html2p.includes(raw2p.homePresentation.secondaryCtaLabelFr), '2P secondary CTA rendered dynamically');
   assert(html2p.includes('Formes &amp; Syllabes'), '2P theme card Formes & Syllabes rendered');
   assert(html2p.includes('Mots du quotidien'), '2P theme card Mots du quotidien rendered');
@@ -465,6 +464,7 @@ test('4. Dynamic HomeView and BottomPedagogicalNav strictly obey JSON themes (vi
 
 test('5. Disabled themes, disabled CTA targets, and nonexistent CTA targets behave strictly as specified', () => {
   const custom2p = JSON.parse(JSON.stringify(raw2p));
+  delete custom2p.annualPlan;
   // Disable memory, treasure-chest, and vocal activities
   for (const act of custom2p.activities) {
     if (act.id === 'memory' || act.id === 'treasure-chest' || act.id === 'vocal') {

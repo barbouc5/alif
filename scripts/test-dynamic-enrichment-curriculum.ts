@@ -777,7 +777,9 @@ async function main(): Promise<void> {
 
   await runTest('Proactive refresh is scoped, bounded, interruptible and skips sufficient pools', async () => {
     await resetAllTestState();
-    const candidates = resolveCurriculumRefreshCandidates(c2p, res2p);
+    assert.deepEqual(resolveCurriculumRefreshCandidates(c2p, res2p), [], 'The shipped annual plan enriches on activity demand');
+    const refreshEnabled = { ...c2p, enrichmentPolicy: { ...c2p.enrichmentPolicy, sessionRefreshLetters: 1 } };
+    const candidates = resolveCurriculumRefreshCandidates(refreshEnabled, res2p);
     assert.ok(candidates.length > 1);
     assert.ok(candidates.every(({ curriculumContext }) => curriculumContext.levelCode === '2P'));
     const ba = candidates.find(({ letter }) => letter.id === BA_LETTER.id);

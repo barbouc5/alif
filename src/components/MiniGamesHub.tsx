@@ -89,7 +89,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
   const readingDir = activeLanguage.readingDirection;
   const writingDir = activeLanguage.writingDirection;
   const hasLearningPaths = useMemo(
-    () => resolveCurriculumLearningPaths(activeCurriculum).length > 0,
+    () => Boolean(activeCurriculum.annualPlan) || resolveCurriculumLearningPaths(activeCurriculum).length > 0,
     [activeCurriculum]
   );
 

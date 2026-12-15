@@ -7,6 +7,7 @@
  */
 
 import type { ToolId } from './toolRegistry';
+import type { AnnualPlan } from './annualPlan';
 
 export const CURRICULUM_SCHEMA_VERSION = 1 as const;
 export const APPLICATION_CONFIG_SCHEMA_VERSION = 1 as const;
@@ -115,7 +116,7 @@ export interface ValidatedApplicationConfig extends ApplicationConfigDefinition 
 
 /**
  * Eight Geneva primary school levels (1P to 8P).
- * Only 1P is active; 2P–8P are structural identifiers only.
+ * Availability comes from each curriculum's status.
  */
 export const KNOWN_SCHOOL_LEVEL_IDS = ['1P', '2P', '3P', '4P', '5P', '6P', '7P', '8P'] as const;
 export type SchoolLevelId = (typeof KNOWN_SCHOOL_LEVEL_IDS)[number];
@@ -490,6 +491,7 @@ export interface CurriculumDefinition {
   readonly enrichmentPolicy?: CurriculumEnrichmentPolicy;
   readonly resourceSets?: readonly ResourceSetDefinition[];
   readonly learningPaths?: readonly LearningPathConfig[];
+  readonly annualPlan?: AnnualPlan;
   readonly activities: readonly ActivityConfig[];
 }
 
@@ -535,6 +537,7 @@ export type CurriculumValidationIssueCode =
   | 'UNKNOWN_RESOURCE_SET_ID'
   | 'INVALID_LEARNING_PATHS'
   | 'DUPLICATE_LEARNING_PATH_ID'
+  | 'INVALID_ANNUAL_PLAN'
   | 'INVALID_EXPLICIT_EXERCISE_TYPE';
 
 export interface CurriculumValidationIssue {

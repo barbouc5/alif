@@ -38,6 +38,7 @@ import { DrawMissingLetterGame } from './components/games/DrawMissingLetterGame'
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { AudioConfigModal } from './components/AudioConfigModal';
 import { LearningPathsModal } from './components/LearningPathsModal';
+import { AnnualProgramModal } from './components/AnnualProgramModal';
 import { ProgressionOverviewModal } from './components/ProgressionOverviewModal';
 import { BottomPedagogicalNav } from './components/ui/BottomPedagogicalNav';
 import { PedagogicalSubnavContext } from './components/ui/PedagogicalSubnav';
@@ -79,6 +80,8 @@ const AppShell: React.FC = () => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isAudioConfigOpen, setIsAudioConfigOpen] = useState(false);
   const [isLearningPathsOpen, setIsLearningPathsOpen] = useState(false);
+  const [annualLocation, setAnnualLocation] = useState<{ unitId?: string; lessonId?: string }>({});
+  const [annualActivityId, setAnnualActivityId] = useState<ActivityInstanceId | null>(null);
   const [isProgressionOpen, setIsProgressionOpen] = useState(false);
   const [exitModalMode, setExitModalMode] = useState<'confirm' | 'closed' | null>(null);
   const [isExiting, setIsExiting] = useState(false);
@@ -123,6 +126,7 @@ const AppShell: React.FC = () => {
   const resetNavigation = (next: AppSection) => {
     stopSpeech();
     setActivePathContext(null);
+    setAnnualActivityId(null);
     setActiveCategoryId(null);
     setActiveGame(null);
     setActiveActivityId(null);
@@ -149,6 +153,7 @@ const AppShell: React.FC = () => {
     }
 
     stopSpeech();
+    setAnnualActivityId(null);
     setActivityLaunch((launchNumber) => launchNumber + 1);
     const parent = categories.find((category) => category.activityIds.includes(launch.activityId));
     setActiveCategoryId(parent?.id ?? null);
@@ -232,8 +237,9 @@ const AppShell: React.FC = () => {
   };
 
   const handleBackFromActivity = () => {
-    resetNavigation(activeCategory || activePathContext ? 'home' : 'games');
-    if (activePathContext) setIsLearningPathsOpen(true);
+    const returnToAnnual = annualActivityId !== null && annualActivityId === activeActivityId;
+    resetNavigation(activeCategory || activePathContext || returnToAnnual ? 'home' : 'games');
+    if (activePathContext || returnToAnnual) setIsLearningPathsOpen(true);
   };
 
   const handleSchoolLevelChanged = () => {
@@ -502,6 +508,7 @@ const AppShell: React.FC = () => {
               onStartActivity={handleStartActivity}
               onOpenSettings={() => setIsSettingsOpen(true)}
               onOpenCategory={handleOpenCategory}
+              onOpenAnnualProgram={activeCurriculum.annualPlan ? () => setIsLearningPathsOpen(true) : undefined}
             />
           ) : section === 'games' ? (
             <MiniGamesHub
@@ -576,11 +583,27 @@ const AppShell: React.FC = () => {
         }}
       />
 
-      <LearningPathsModal
-        isOpen={isLearningPathsOpen}
-        onClose={() => setIsLearningPathsOpen(false)}
-        onLaunchPathStep={handleLaunchPathStep}
-      />
+      {activeCurriculum.annualPlan ? isLearningPathsOpen && (
+        <AnnualProgramModal
+          plan={activeCurriculum.annualPlan}
+          level={activeCurriculum.metadata.code}
+          location={annualLocation}
+          onLocation={setAnnualLocation}
+          onClose={() => { stopSpeech(); setIsLearningPathsOpen(false); }}
+          onLaunch={(id) => {
+            if (handleStartActivity(id, { chapter: 'all' })) {
+              setAnnualActivityId(id);
+              setIsLearningPathsOpen(false);
+            }
+          }}
+        />
+      ) : (
+        <LearningPathsModal
+          isOpen={isLearningPathsOpen}
+          onClose={() => setIsLearningPathsOpen(false)}
+          onLaunchPathStep={handleLaunchPathStep}
+        />
+      )}
 
       <ProgressionOverviewModal
         isOpen={isProgressionOpen}

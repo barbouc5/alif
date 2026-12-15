@@ -41,8 +41,27 @@ Un même outil peut donc être instancié **plusieurs fois dans un même niveau*
 | `themes` | `CurriculumThemeConfig[]` | Recommandé | Thèmes pédagogiques pilotant dynamiquement les cartes de `HomeView` et la barre `BottomPedagogicalNav`. |
 | `resourceRefs` | `CurriculumResourceRefs` | Recommandé | Chemins relatifs vers les ressources JSON partagées et packs de niveau (vérifiés sur disque avant build). |
 | `enrichmentPolicy` | `CurriculumEnrichmentPolicy` | Optionnel | Politique déclarative guidant la génération et le filtrage d'enrichissement IA dynamique. |
+| `annualPlan` | `AnnualPlan` | Optionnel | Programme annuel, séquences, leçons, exercices, évaluations et besoins de supports. |
 | `disciplines` | `DisciplineConfig[]` | Recommandé | Disciplines du programme et instances d'activités rattachées. |
 | `activities` | `ActivityConfig[]` | **Oui** | Configuration détaillée de chaque instance d'activité pédagogique du niveau. |
+
+---
+
+### Programme annuel 2P à 8P
+
+Le bloc `annualPlan` du contrat v1 est facultatif. L’import au démarrage et `npm run verify:curriculum` emploient le même validateur. Un JSON historique qui omet ce bloc conserve le parcours et les menus décrits par ses clés existantes.
+
+| Champ | Rôle |
+| --- | --- |
+| `prerequisitesFr`, `approachFr` | Liste de prérequis et consignes d’accompagnement du programme. |
+| `references[]` | `id`, `title`, `url` HTTPS et `section` effectivement consultée. Chaque leçon pointe sur des `referenceIds` de cette liste. |
+| `units[]` | Identifiant, titres FR et AR, `objectiveFr`, durée `weeks`, liste de `sequences` et `assessment` de fin d’unité. |
+| `sequences[].lessons[]` | Identifiant, titres FR et AR, `modelAr`, `instructionFr`, `domains`, `referenceIds`, exercice `practice`, évaluation `assessment`, `remediationFr`, et `activityIds` d’ateliers facultatifs du niveau. |
+| `diagnostic`, `finalAssessment`, `assessment` | Identifiant, `tasks` et `minCorrect` entre 1 et le nombre de tâches. Chaque compétence enseignée figure dans un repère de leçon et le bilan de son unité. Les réussites sont isolées par niveau dans la progression existante. |
+| `tasks[]` et `practice` | Identifiant, `competencyId` déclaré, `promptFr`, et optionnellement `promptAr`, `textAr` et `listening`. `choice` contient `options`, `correctIndex` à partir de zéro et `feedbackFr`. `ordering` contient `tokens` dans l’ordre de référence et `feedbackFr`. `observation` contient des `criteriaFr` explicites, cochés par l’adulte. |
+| `listening` | `audioId` référence un média arabe statique dans les manifestes du programme. `scriptAr` permet une lecture accompagnée. `dynamicNeedFr` décrit un manque de média pour un import ou un examen dans Studio. La description ne déclenche aucune génération. Le validateur CLI vérifie le média de référence et son fichier lorsqu’un `audioId` est fourni. |
+
+Le menu Programme utilise les titres et l’ordre des unités et séquences déclarés. Une évaluation ignorée reste à reprendre et n’est pas enregistrée comme réussite. Les ateliers référencés conservent leurs propres configurations et règles de progression. Exemples complets dans [2P](../src/curriculum/levels/2p/curriculum.json) et [8P](../src/curriculum/levels/8p/curriculum.json). Voir aussi la [qualification](curriculum-poc/ALIF-CURRICULUM-POC-01-QUALIFICATION.md).
 
 ---
 

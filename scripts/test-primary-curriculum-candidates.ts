@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { resolveToolInstanceConfig, validateCurriculumActivitiesCompatibility } from '../src/curriculum/activityConfig';
 import { resolveCurriculumRefreshCandidates } from '../src/curriculum/curriculumRefresh';
+import { annualAssessments, annualLessons, annualTasks } from '../src/curriculum/annualPlan';
 import { createCurriculumManager, curriculumManager } from '../src/curriculum/curriculumRegistry';
 import { resolveCurriculumResources } from '../src/curriculum/curriculumResourceLoader';
 import { validateCurriculum } from '../src/curriculum/curriculumValidator';
@@ -17,29 +18,22 @@ const baseline = json('src/curriculum/levels/1p/curriculum.json');
 const levels = [3, 4, 5, 6, 7, 8];
 
 for (const level of levels) {
-  test(`${level}P candidat validé et résolu avec les ressources locales`, () => {
+  test(`${level}P publié et résolu avec les ressources locales`, () => {
     const key = `${level}P`;
-    const folder = level === 3 ? 'docs/curriculum-candidates' : 'src/curriculum/levels';
-    const raw = json(`${folder}/${level}p/curriculum.json`);
+    const raw = json(`src/curriculum/levels/${level}p/curriculum.json`);
     const validation = validateCurriculum(raw);
     assert.ok(validation.curriculum, JSON.stringify(validation.issues));
-    assert.equal(validation.curriculum.metadata.status, 'coming-soon');
-    if (level !== 3) {
-      assert.equal(curriculumManager.hasCurriculum(key), false);
-      assert.equal(curriculumManager.listCurricula().find(({ levelId }) => levelId === key)?.status, 'coming-soon');
-    }
+    assert.equal(validation.curriculum.metadata.status, 'active');
+    assert.equal(curriculumManager.hasCurriculum(key), true);
 
-    const candidate = { ...raw, metadata: { ...raw.metadata, status: 'active' } };
-    const manager = createCurriculumManager({ '1P': baseline, [key]: candidate });
+    const manager = createCurriculumManager({ '1P': baseline, [key]: raw });
     const { curriculum, resolvedLevelId } = manager.resolveCurriculum(key);
     assert.equal(resolvedLevelId, key);
     const resources = resolveCurriculumResources(curriculum, manifest);
     assert.deepEqual(resources.packValidationIssues, []);
     assert.deepEqual(validateCurriculumActivitiesCompatibility(curriculum, resources.lexicalCatalog, { resources }).issues, []);
     assert.equal(resolveCurriculumNavEntries(curriculum, 28).filter(({ activityIds }) => activityIds.length).length, 3);
-    assert.equal(curriculum.learningPaths?.length, 2);
-    assert.ok(curriculum.competencies?.some((competency) => !competency.implemented && !competency.activityIds.length));
-    assert.ok(resolveCurriculumRefreshCandidates(curriculum, resources).length);
+    assert.deepEqual(resolveCurriculumRefreshCandidates(curriculum, resources), []);
     for (const activity of curriculum.activities) {
       const route = resolveActivityLaunchTarget(curriculum, activity.id);
       assert.ok(route.ok, JSON.stringify(route));
@@ -63,3 +57,39 @@ for (const level of levels) {
       /[\u064b-\u0652]/.test(item.text) && item.id.startsWith(`p${level}-`)));
   });
 }
+
+for (const level of [2, ...levels]) {
+  test(`${level}P conserve les leçons, les bilans et les références audio après import`, () => {
+    const levelId = `${level}P`;
+    const { curriculum } = curriculumManager.resolveCurriculum(levelId);
+    const plan = curriculum.annualPlan;
+    assert.ok(plan);
+    const lessons = annualLessons(plan);
+    assert.ok(lessons.length >= 8);
+    assert.equal(annualAssessments(plan).length, lessons.length + plan.units.length + 2);
+    const { audioCatalog } = resolveCurriculumResources(curriculum, manifest);
+    for (const item of annualTasks(plan)) {
+      assert.ok(curriculum.competencies?.some((skill) => skill.id === item.competencyId));
+      if (!item.listening) continue;
+      assert.ok(item.listening.scriptAr, item.id);
+      if (item.listening.audioId) {
+        const audio = audioCatalog.resolve(item.listening.audioId);
+        assert.ok(audio?.language === 'ar' && existsSync(`public/${audio.path}`), item.id);
+      } else {
+        assert.ok(item.listening.dynamicNeedFr, item.id);
+      }
+    }
+  });
+}
+
+test('Import v1 accepte le 1P historique et rejette une évaluation et un atelier incohérents', () => {
+  assert.equal(validateCurriculum(baseline).curriculum?.annualPlan, undefined);
+  const draft = json('src/curriculum/levels/4p/curriculum.json');
+  const lesson = draft.annualPlan.units[0].sequences[0].lessons[0];
+  lesson.activityIds = ['n-existe-pas'];
+  lesson.assessment.tasks[0].correctIndex = 100;
+  const result = validateCurriculum(draft);
+  assert.equal(result.valid, false);
+  assert.ok(result.issues.some((issue) => issue.path.endsWith('.activityIds[0]') && issue.code === 'INVALID_ANNUAL_PLAN'));
+  assert.ok(result.issues.some((issue) => issue.path.endsWith('.correctIndex') && issue.code === 'INVALID_ANNUAL_PLAN'));
+});

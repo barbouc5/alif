@@ -2,23 +2,29 @@
   "schemaVersion": 1,
   "metadata": {
     "id": "2P",
-    "programId": "alif-2p-per-candidate",
-    "version": "1.0.0-candidate",
+    "programId": "alif-2p",
+    "version": "1.0.0-poc.1",
     "languageId": "ar",
     "cycleId": "cycle-1",
     "defaultDisciplineId": "arabic-language",
     "code": "2P",
-    "labelFr": "Primaire 2P — Candidat PER",
+    "labelFr": "Primaire 2P · Écouter, parler et découvrir les lettres",
     "labelAr": "السنة الثانية ابتدائي",
     "ageRangeFr": "5 – 6 ans",
-    "descriptionFr": "Programme candidat arabe 2P conçu indépendamment à partir du PER Cycle 1 et des orientations genevoises (adaptation arabe Alif) : formes contextuelles et familles de lettres, syllabes courtes, décodage de mots du quotidien, vocabulaire thématique, écriture en position médiane et finale, et nombres familiers 0 à 20.",
+    "descriptionFr": "Écouter, parler et découvrir les lettres.",
     "status": "active"
   },
   "enrichmentPolicy": {
-    "sessionRefreshLetters": 1,
+    "sessionRefreshLetters": 0,
     "minWordLetters": 3,
     "maxWordLetters": 6,
-    "requireDiacritics": true
+    "requireDiacritics": true,
+    "targetThemes": [
+      "Bonjour et la famille",
+      "L’école et les premiers signes",
+      "Les jouets et les syllabes",
+      "La ferme et les premiers mots"
+    ]
   },
   "objectives": [
     {
@@ -68,6 +74,30 @@
       "titleFr": "Préparer l'entrée dans la phrase simple, les histoires courtes et la compréhension",
       "descriptionFr": "Objectif cible 2P regroupant les compétences de lecture de phrases simples, d'écoute d'albums courts et de jeux de compréhension sémantique (non encore outillées par les moteurs actuels).",
       "perReference": "PER Cycle 1 · L1 11-12, L1 15 (adaptation arabe Alif — compétences reportées)"
+    },
+    {
+      "id": "obj-annual-bonjour",
+      "titleFr": "Bonjour et la famille",
+      "descriptionFr": "Saluer, dire son nom et reconnaître des mots familiers à l’écoute.",
+      "perReference": "PER français, cycle 1 · L1 11–12, adaptation Alif"
+    },
+    {
+      "id": "obj-annual-classe",
+      "titleFr": "L’école et les premiers signes",
+      "descriptionFr": "Distinguer des sons et reconnaître des lettres dans les mots de la classe.",
+      "perReference": "PER français, cycle 1 · L1 11–12, adaptation Alif"
+    },
+    {
+      "id": "obj-annual-jouets",
+      "titleFr": "Les jouets et les syllabes",
+      "descriptionFr": "Associer les trois voyelles courtes à des sons et reconnaître des syllabes ouvertes.",
+      "perReference": "PER français, cycle 1 · L1 11–12, adaptation Alif"
+    },
+    {
+      "id": "obj-annual-animaux",
+      "titleFr": "La ferme et les premiers mots",
+      "descriptionFr": "Associer quelques mots à leur sens et jouer avec la quantité.",
+      "perReference": "PER français, cycle 1 · L1 11–12, adaptation Alif"
     }
   ],
   "competencies": [
@@ -267,17 +297,101 @@
       "objectiveId": "obj-2p-stories-comprehension",
       "activityIds": [],
       "implemented": false
+    },
+    {
+      "id": "comp-annual-nom",
+      "labelFr": "Dire son nom",
+      "objectiveId": "obj-annual-bonjour",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-famille",
+      "labelFr": "Écouter les mots de la famille",
+      "objectiveId": "obj-annual-bonjour",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-sons",
+      "labelFr": "Le son au début",
+      "objectiveId": "obj-annual-classe",
+      "implemented": true,
+      "activityIds": [
+        "alphabet"
+      ]
+    },
+    {
+      "id": "comp-annual-points",
+      "labelFr": "Des lettres qui se ressemblent",
+      "objectiveId": "obj-annual-classe",
+      "implemented": true,
+      "activityIds": [
+        "calligraphy"
+      ]
+    },
+    {
+      "id": "comp-annual-formes",
+      "labelFr": "Repérer une lettre attachée",
+      "objectiveId": "obj-annual-classe",
+      "implemented": true,
+      "activityIds": [
+        "alphabet"
+      ]
+    },
+    {
+      "id": "comp-annual-voyelles",
+      "labelFr": "Écouter puis choisir une voyelle",
+      "objectiveId": "obj-annual-jouets",
+      "implemented": true,
+      "activityIds": [
+        "letter-hunt"
+      ]
+    },
+    {
+      "id": "comp-annual-couleurs",
+      "labelFr": "Nommer ce que tu vois",
+      "objectiveId": "obj-annual-jouets",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-animaux-mots",
+      "labelFr": "Entendre et reconnaître un animal",
+      "objectiveId": "obj-annual-animaux",
+      "implemented": true,
+      "activityIds": [
+        "memory"
+      ]
+    },
+    {
+      "id": "comp-annual-nombres",
+      "labelFr": "Un ou plusieurs ?",
+      "objectiveId": "obj-annual-animaux",
+      "implemented": true,
+      "activityIds": [
+        "numbers"
+      ]
+    },
+    {
+      "id": "comp-annual-alphabet-entier",
+      "labelFr": "Explorer les familles de lettres",
+      "objectiveId": "obj-annual-classe",
+      "implemented": true,
+      "activityIds": [
+        "alphabet"
+      ]
     }
   ],
   "homePresentation": {
-    "heroTitleFr": "Cap sur la lecture arabe en 2P !",
-    "heroSubtitleFr": "Formes des lettres, syllabes courtes, mots du quotidien, écriture en contexte et nombres de 0 à 20.",
-    "primaryCtaLabelFr": "Construire des mots",
+    "heroTitleFr": "Écouter, parler et découvrir les lettres",
+    "heroSubtitleFr": "Saluer, dire son nom et reconnaître des mots familiers à l’écoute.",
+    "primaryCtaLabelFr": "Mon programme 2P",
     "primaryCtaTarget": {
       "kind": "game",
       "gameId": "word-builder"
     },
-    "secondaryCtaLabelFr": "Ateliers d’écriture",
+    "secondaryCtaLabelFr": "Les ateliers",
     "secondaryCtaTarget": {
       "kind": "category",
       "categoryId": "theme-2p-writing-context"
@@ -773,5 +887,986 @@
         "shortTagFr": "0–12 familiers · 0–20 étendu"
       }
     }
-  ]
+  ],
+  "annualPlan": {
+    "prerequisitesFr": [
+      "Aucun prérequis en arabe oral ou écrit.",
+      "Au besoin, un adulte montre comment écouter, pointer et tracer."
+    ],
+    "approachFr": "Installez quelques mots et expressions en العربية الفصحى par le geste, l’image ou le modèle. L’enfant peut relier un mot à son dialecte ou au français, puis réécouter le modèle en arabe standard. Le diagnostic dissocie écoute et écrit. Prévoir 27 semaines thématiques, une semaine de positionnement et deux semaines de bilan et de reprise. Répartir chaque leçon en 2 à 3 rendez-vous courts par semaine avec réemploi. Les observations demandent un adulte. Le programme propose des repères de révision dans l’application.",
+    "references": [
+      {
+        "id": "ma-initial",
+        "title": "Maroc, Direction des curricula · المنهاج الدراسي للتعليم الابتدائي",
+        "url": "https://tawdifacademie.ma/resources/r000006/download",
+        "section": "Juillet 2021, p. 62–71 et 72–98 (oral, code, lecture précoce, écriture et évaluation)"
+      },
+      {
+        "id": "jo-2",
+        "title": "NCCD · العربية لغتي، كتاب الطالب، الصف الثاني، الفصل الدراسي الثاني",
+        "url": "https://www.ejor.net/edu/upload/12-2024/content/675fc97d0c36c.pdf",
+        "section": "Unité 7, leçons d’écoute, prise de parole, lecture et écriture"
+      },
+      {
+        "id": "per-1",
+        "title": "CIIP · Plan d’études romand, français, cycle 1",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_11-12.pdf",
+        "section": "L1 11–12, liens oral/écrit, genres, progression 1re–2e et 3e–4e"
+      },
+      {
+        "id": "arabic-for-all",
+        "title": "Arabic For All · سلسلة العربية بين يدي أولادنا",
+        "url": "https://arabicforall.net/fr/arabic-at-our-childrens-hands",
+        "section": "Objectifs, départ du niveau zéro, vocabulaire en contexte"
+      },
+      {
+        "id": "egra",
+        "title": "RTI et USAID · Early Grade Reading Assessment Toolkit, 2e édition",
+        "url": "https://pdf.usaid.gov/pdf_docs/pa00m4tn.pdf",
+        "section": "2016, sections 3 à 6, construction et adaptation des sous-tâches"
+      },
+      {
+        "id": "jo-egra",
+        "title": "Ministère jordanien et programme RAMP · 2023 National Survey Report",
+        "url": "https://ierc-publicfiles.s3.amazonaws.com/public/resources/2023%20National%20Survey%20Report%20MOE_RAMP_compressed%20%281%29.pdf",
+        "section": "Section 1, p. PDF 14, sous-tâches EGRA en arabe standard"
+      },
+      {
+        "id": "per-1-langue",
+        "title": "CIIP · Plan d’études romand, français, cycle 1",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_16.pdf",
+        "section": "L1 16, observation du fonctionnement de la langue"
+      },
+      {
+        "id": "per-1-oral",
+        "title": "CIIP · Plan d’études romand, français, cycle 1",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_13-14.pdf",
+        "section": "L1 13–14, consignes, compréhension et expression orales"
+      },
+      {
+        "id": "jo-1",
+        "title": "Ministère jordanien · لغتنا العربية، الصف الأول، الجزء الأول",
+        "url": "https://www.ejor.net/edu/upload/08-2022/content/62f27b60d9167.pdf",
+        "section": "2e édition 2017, reprise 2018, préparation, sommaire et exercices lettres/longueurs"
+      }
+    ],
+    "units": [
+      {
+        "id": "bonjour",
+        "titleFr": "Bonjour et la famille",
+        "titleAr": "التَّحِيَّةُ وَالْأُسْرَةُ",
+        "weeks": 6,
+        "objectiveFr": "Saluer, dire son nom et reconnaître des mots familiers à l’écoute.",
+        "sequences": [
+          {
+            "id": "bonjour-decouvrir",
+            "titleFr": "Découvrir et comprendre",
+            "lessons": [
+              {
+                "id": "nom",
+                "titleFr": "Dire son nom",
+                "titleAr": "أَقُولُ اسْمِي",
+                "domains": [
+                  "speaking",
+                  "communication",
+                  "vocabulary"
+                ],
+                "modelAr": "مَرْحَبًا! أَنَا نُورٌ. مَا اسْمُكَ؟",
+                "instructionFr": "Un adulte salue, se présente puis t’invite à répondre. Changez de rôle.",
+                "remediationFr": "Fais parler deux figurines. Une figurine dit أَنَا et son prénom, l’autre fait pareil.",
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-2",
+                  "per-1",
+                  "arabic-for-all",
+                  "per-1-oral"
+                ],
+                "practice": {
+                  "id": "nom-pratique",
+                  "competencyId": "comp-annual-nom",
+                  "kind": "observation",
+                  "promptFr": "Fais parler une figurine et présente-la.",
+                  "criteriaFr": [
+                    "Dit une salutation compréhensible",
+                    "Dit أَنَا ou اِسْمِي avec un prénom"
+                  ]
+                },
+                "assessment": {
+                  "id": "nom-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "nom-item-formatif",
+                      "competencyId": "comp-annual-nom",
+                      "kind": "observation",
+                      "promptFr": "Un adulte te dit bonjour. Réponds puis dis ton prénom.",
+                      "criteriaFr": [
+                        "Répond par une salutation",
+                        "Se présente sans répéter la réponse de l’adulte"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "bonjour-appliquer",
+            "titleFr": "Réemployer et vérifier",
+            "lessons": [
+              {
+                "id": "famille",
+                "titleFr": "Écouter les mots de la famille",
+                "titleAr": "أَسْمَعُ كَلِمَاتِ الْأُسْرَةِ",
+                "domains": [
+                  "listening",
+                  "vocabulary",
+                  "pronunciation"
+                ],
+                "modelAr": "أُمّ • أَخ",
+                "instructionFr": "Écoute les mots de l’adulte, puis dis-les avec lui. Montre le personnage correspondant sur une photo ou un dessin.",
+                "remediationFr": "Prends deux personnages. L’adulte nomme l’un puis l’autre, dans un ordre différent.",
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-2",
+                  "per-1",
+                  "egra",
+                  "jo-egra",
+                  "arabic-for-all",
+                  "per-1-oral"
+                ],
+                "practice": {
+                  "id": "famille-pratique",
+                  "competencyId": "comp-annual-famille",
+                  "kind": "choice",
+                  "promptFr": "Quel mot entends-tu ?",
+                  "options": [
+                    "frère",
+                    "maison",
+                    "maman"
+                  ],
+                  "feedbackFr": "أُمّ signifie maman.",
+                  "listening": {
+                    "scriptAr": "أُمّ",
+                    "audioId": "ar_word_p1_umm"
+                  },
+                  "correctIndex": 2
+                },
+                "assessment": {
+                  "id": "famille-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "famille-item-formatif",
+                      "competencyId": "comp-annual-famille",
+                      "kind": "choice",
+                      "promptFr": "Quel mot entends-tu ?",
+                      "options": [
+                        "papa",
+                        "maman",
+                        "frère"
+                      ],
+                      "feedbackFr": "أَخ signifie frère.",
+                      "listening": {
+                        "scriptAr": "أَخ",
+                        "audioId": "ar_word_p1_akh"
+                      },
+                      "correctIndex": 2
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "bonjour-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "nom-transfert",
+              "competencyId": "comp-annual-nom",
+              "kind": "observation",
+              "promptFr": "Salue une autre personne et présente-toi.",
+              "criteriaFr": [
+                "Salue",
+                "Dit son prénom avec أَنَا ou اِسْمِي"
+              ]
+            },
+            {
+              "id": "famille-transfert",
+              "competencyId": "comp-annual-famille",
+              "kind": "choice",
+              "promptFr": "Qui a été nommé ?",
+              "options": [
+                "frère",
+                "papa",
+                "maman"
+              ],
+              "feedbackFr": "Écoute la fin de أُمّ.",
+              "listening": {
+                "scriptAr": "أُمّ",
+                "audioId": "ar_word_p1_umm"
+              },
+              "correctIndex": 2
+            }
+          ]
+        }
+      },
+      {
+        "id": "classe",
+        "titleFr": "L’école et les premiers signes",
+        "titleAr": "فِي الْمَدْرَسَةِ",
+        "weeks": 7,
+        "objectiveFr": "Distinguer des sons et reconnaître des lettres dans les mots de la classe.",
+        "sequences": [
+          {
+            "id": "classe-decouvrir",
+            "titleFr": "Découvrir et comprendre",
+            "lessons": [
+              {
+                "id": "sons",
+                "titleFr": "Le son au début",
+                "titleAr": "الصَّوْتُ الْأَوَّلُ",
+                "domains": [
+                  "listening",
+                  "pronunciation"
+                ],
+                "modelAr": "بَاب • بَيْت • كِتَاب",
+                "instructionFr": "Écoute l’adulte dire les mots. Pour les deux premiers, rapproche tes lèvres au début de chaque mot.",
+                "remediationFr": "Dis بَاب très lentement avec l’adulte. Répète le premier son, puis le mot entier.",
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-2",
+                  "per-1",
+                  "egra",
+                  "jo-egra",
+                  "jo-1",
+                  "per-1-oral"
+                ],
+                "practice": {
+                  "id": "sons-pratique",
+                  "competencyId": "comp-annual-sons",
+                  "kind": "choice",
+                  "promptFr": "Quel son entends-tu en premier ?",
+                  "options": [
+                    "ب",
+                    "ك",
+                    "ت"
+                  ],
+                  "feedbackFr": "Les lèvres se ferment au début de بَاب.",
+                  "listening": {
+                    "scriptAr": "بَاب",
+                    "audioId": "ar_word_sl_sw_ba_4"
+                  },
+                  "correctIndex": 0
+                },
+                "assessment": {
+                  "id": "sons-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "sons-item-formatif",
+                      "competencyId": "comp-annual-sons",
+                      "kind": "choice",
+                      "promptFr": "Quel son entends-tu en premier ?",
+                      "options": [
+                        "ب",
+                        "س",
+                        "ك"
+                      ],
+                      "feedbackFr": "Écoute le début de كِتَاب.",
+                      "listening": {
+                        "scriptAr": "كِتَاب",
+                        "audioId": "ar_word_22_livre"
+                      },
+                      "correctIndex": 2
+                    }
+                  ]
+                },
+                "activityIds": [
+                  "alphabet"
+                ]
+              },
+              {
+                "id": "points",
+                "titleFr": "Des lettres qui se ressemblent",
+                "titleAr": "الْحُرُوفُ وَالنِّقَاطُ",
+                "domains": [
+                  "reading",
+                  "writing",
+                  "spelling"
+                ],
+                "modelAr": "ب • ت • ث\nبَاب • تُفَّاح • ثَعْلَب",
+                "instructionFr": "Cherche combien de points chaque lettre porte, puis trace son corps et ajoute ses points.",
+                "remediationFr": "Pose un, deux ou trois petits jetons à l’endroit des points avant de tracer.",
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-2",
+                  "per-1",
+                  "per-1-langue",
+                  "jo-1"
+                ],
+                "practice": {
+                  "id": "points-pratique",
+                  "competencyId": "comp-annual-points",
+                  "kind": "choice",
+                  "promptFr": "Quelle lettre a deux points au-dessus ?",
+                  "options": [
+                    "ث",
+                    "ت",
+                    "ب"
+                  ],
+                  "feedbackFr": "ب a un point dessous, ت en a deux au-dessus et ث en a trois.",
+                  "correctIndex": 1
+                },
+                "assessment": {
+                  "id": "points-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "points-item-formatif",
+                      "competencyId": "comp-annual-points",
+                      "kind": "observation",
+                      "promptFr": "Trace ب puis ت sur une feuille.",
+                      "criteriaFr": [
+                        "Le corps des deux lettres est reconnaissable",
+                        "Le nombre et la position des points diffèrent correctement"
+                      ]
+                    }
+                  ]
+                },
+                "activityIds": [
+                  "calligraphy"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "classe-appliquer",
+            "titleFr": "Réemployer et vérifier",
+            "lessons": [
+              {
+                "id": "formes",
+                "titleFr": "Repérer une lettre attachée",
+                "titleAr": "أَرَى الْحَرْفَ مُتَّصِلًا",
+                "domains": [
+                  "reading",
+                  "writing"
+                ],
+                "modelAr": "م • مَـ • ـمَـ • ـم\nمَاء • قَمَر • قَلَم",
+                "instructionFr": "Cherche م au début à droite, au milieu puis à la fin à gauche. Explore aussi les familles ج ح خ et س ش dans l’Abécédaire.",
+                "remediationFr": "Entoure la même lettre sur trois cartes. Suis-la du doigt sans lire le reste.",
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-2",
+                  "per-1",
+                  "jo-1"
+                ],
+                "practice": {
+                  "id": "formes-pratique",
+                  "competencyId": "comp-annual-formes",
+                  "kind": "choice",
+                  "promptFr": "Où est م dans قَمَر ?",
+                  "options": [
+                    "Au début",
+                    "À la fin",
+                    "Au milieu"
+                  ],
+                  "feedbackFr": "Dans قَمَر, م est entre ق et ر.",
+                  "correctIndex": 2
+                },
+                "assessment": {
+                  "id": "formes-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "formes-item-formatif",
+                      "competencyId": "comp-annual-formes",
+                      "kind": "choice",
+                      "promptFr": "Où est م dans قَلَم ?",
+                      "options": [
+                        "À la fin",
+                        "Au milieu",
+                        "Au début"
+                      ],
+                      "feedbackFr": "Le mot commence à droite et se termine à gauche.",
+                      "correctIndex": 0
+                    }
+                  ]
+                },
+                "activityIds": [
+                  "alphabet"
+                ]
+              },
+              {
+                "id": "alphabet-entier",
+                "titleFr": "Explorer les familles de lettres",
+                "titleAr": "عَائِلَاتُ الْحُرُوفِ",
+                "domains": [
+                  "reading",
+                  "writing",
+                  "pronunciation"
+                ],
+                "modelAr": "أ ب ت ث | ج ح خ | د ذ ر ز | س ش ص ض | ط ظ ع غ | ف ق ك | ل م ن | ه و ي",
+                "instructionFr": "Choisis une famille dans l’Abécédaire. Écoute ses lettres, trie-les par forme ou par point, puis trace-en une. Au fil des séances, explore les huit familles.",
+                "remediationFr": "Garde deux cartes voisines. Compare leur corps et leurs points, écoute-les dans l’Abécédaire, puis retrouve-les mélangées.",
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-2",
+                  "per-1",
+                  "egra",
+                  "jo-1"
+                ],
+                "practice": {
+                  "id": "alphabet-entier-pratique",
+                  "competencyId": "comp-annual-alphabet-entier",
+                  "kind": "choice",
+                  "promptFr": "Quelle lettre a un point au-dessus du même corps que ع ?",
+                  "feedbackFr": "غ et ع partagent le même corps isolé.",
+                  "options": [
+                    "ف",
+                    "غ",
+                    "ق"
+                  ],
+                  "correctIndex": 1
+                },
+                "assessment": {
+                  "id": "alphabet-entier-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "alphabet-entier-item-formatif",
+                      "competencyId": "comp-annual-alphabet-entier",
+                      "kind": "choice",
+                      "promptFr": "Quelle lettre a trois points au-dessus du même corps que س ?",
+                      "feedbackFr": "ش porte trois points au-dessus du corps de س.",
+                      "options": [
+                        "ث",
+                        "ش",
+                        "ص"
+                      ],
+                      "correctIndex": 1
+                    }
+                  ]
+                },
+                "activityIds": [
+                  "alphabet"
+                ]
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "classe-bilan",
+          "minCorrect": 4,
+          "tasks": [
+            {
+              "id": "sons-transfert",
+              "competencyId": "comp-annual-sons",
+              "kind": "choice",
+              "promptFr": "Quel son entends-tu en premier ?",
+              "options": [
+                "س",
+                "ك",
+                "ب"
+              ],
+              "feedbackFr": "بَيْت commence comme بَاب.",
+              "listening": {
+                "scriptAr": "بَيْت",
+                "audioId": "ar_word_02_maison"
+              },
+              "correctIndex": 2
+            },
+            {
+              "id": "points-transfert",
+              "competencyId": "comp-annual-points",
+              "kind": "choice",
+              "promptFr": "Quel mot commence par ث ?",
+              "options": [
+                "بَاب",
+                "تُفَّاح",
+                "ثَعْلَب"
+              ],
+              "feedbackFr": "Les trois points de ث sont visibles à droite du mot.",
+              "correctIndex": 2
+            },
+            {
+              "id": "formes-transfert",
+              "competencyId": "comp-annual-formes",
+              "kind": "choice",
+              "promptFr": "Montre le mot qui commence par م.",
+              "options": [
+                "قَلَم",
+                "مَاء",
+                "قَمَر"
+              ],
+              "feedbackFr": "م est à droite dans مَاء.",
+              "correctIndex": 1
+            },
+            {
+              "id": "alphabet-entier-transfert",
+              "competencyId": "comp-annual-alphabet-entier",
+              "kind": "choice",
+              "promptFr": "Quelle lettre a un point au-dessus du même corps que د ?",
+              "feedbackFr": "ذ et د partagent le même corps isolé.",
+              "options": [
+                "ز",
+                "ذ",
+                "ض"
+              ],
+              "correctIndex": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "jouets",
+        "titleFr": "Les jouets et les syllabes",
+        "titleAr": "اللُّعَبُ وَالْمَقَاطِعُ",
+        "weeks": 7,
+        "objectiveFr": "Associer les trois voyelles courtes à des sons et reconnaître des syllabes ouvertes.",
+        "sequences": [
+          {
+            "id": "jouets-decouvrir",
+            "titleFr": "Découvrir et comprendre",
+            "lessons": [
+              {
+                "id": "voyelles",
+                "titleFr": "Écouter puis choisir une voyelle",
+                "titleAr": "أَسْمَعُ الْحَرَكَةَ",
+                "domains": [
+                  "listening",
+                  "pronunciation",
+                  "reading"
+                ],
+                "modelAr": "بَ • بِ • بُ",
+                "instructionFr": "Fais trois gestes. Pointe en haut pour la fatha, en bas pour la kasra, puis dessine la petite boucle de la damma.",
+                "remediationFr": "Garde seulement بَ et بِ au premier tour. Ajoute بُ quand les deux premiers sons sont stables.",
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-2",
+                  "per-1",
+                  "egra",
+                  "jo-egra",
+                  "jo-1",
+                  "per-1-oral"
+                ],
+                "practice": {
+                  "id": "voyelles-pratique",
+                  "competencyId": "comp-annual-voyelles",
+                  "kind": "choice",
+                  "promptFr": "Touche la syllabe entendue.",
+                  "options": [
+                    "بَ",
+                    "بُ",
+                    "بِ"
+                  ],
+                  "feedbackFr": "La kasra se place sous la lettre.",
+                  "listening": {
+                    "scriptAr": "بِ",
+                    "audioId": "ar_vowel_02_ba_kasra"
+                  },
+                  "correctIndex": 2
+                },
+                "assessment": {
+                  "id": "voyelles-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "voyelles-item-formatif",
+                      "competencyId": "comp-annual-voyelles",
+                      "kind": "choice",
+                      "promptFr": "Touche la syllabe entendue.",
+                      "options": [
+                        "بَ",
+                        "بُ",
+                        "بِ"
+                      ],
+                      "feedbackFr": "La damma se place au-dessus de la lettre.",
+                      "listening": {
+                        "scriptAr": "بُ",
+                        "audioId": "ar_vowel_02_ba_damma"
+                      },
+                      "correctIndex": 1
+                    }
+                  ]
+                },
+                "activityIds": [
+                  "letter-hunt"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "jouets-appliquer",
+            "titleFr": "Réemployer et vérifier",
+            "lessons": [
+              {
+                "id": "couleurs",
+                "titleFr": "Nommer ce que tu vois",
+                "titleAr": "أَسْمَاءُ الْأَلْوَانِ",
+                "domains": [
+                  "speaking",
+                  "vocabulary",
+                  "grammar",
+                  "communication"
+                ],
+                "modelAr": "أَحْمَرُ • أَزْرَقُ\nقَلَمٌ أَحْمَرُ • قَلَمٌ أَزْرَقُ",
+                "instructionFr": "Avec deux crayons, répète « crayon rouge » et « crayon bleu » en arabe. Change le crayon, puis le mot de couleur.",
+                "remediationFr": "Demande à l’adulte de nommer la couleur d’un crayon à la fois. Redites ensemble قَلَمٌ أَحْمَرُ.",
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-2",
+                  "per-1",
+                  "per-1-langue",
+                  "arabic-for-all",
+                  "per-1-oral"
+                ],
+                "practice": {
+                  "id": "couleurs-pratique",
+                  "competencyId": "comp-annual-couleurs",
+                  "kind": "choice",
+                  "promptFr": "L’adulte dit une couleur. Montre-la.",
+                  "options": [
+                    "rouge",
+                    "bleu",
+                    "vert"
+                  ],
+                  "feedbackFr": "أَحْمَرُ veut dire rouge.",
+                  "listening": {
+                    "scriptAr": "أَحْمَرُ",
+                    "audioId": "ar_word_p1_ahmar"
+                  },
+                  "correctIndex": 0
+                },
+                "assessment": {
+                  "id": "couleurs-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "couleurs-item-formatif",
+                      "competencyId": "comp-annual-couleurs",
+                      "kind": "observation",
+                      "promptFr": "Montre deux crayons, un bleu et un rouge. Nomme leur couleur en arabe.",
+                      "criteriaFr": [
+                        "Dit أَحْمَرُ pour le rouge",
+                        "Dit أَزْرَقُ pour le bleu"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "jouets-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "voyelles-transfert",
+              "competencyId": "comp-annual-voyelles",
+              "kind": "choice",
+              "promptFr": "Touche la syllabe entendue.",
+              "options": [
+                "بِ",
+                "بَ",
+                "بُ"
+              ],
+              "feedbackFr": "La fatha est un petit trait au-dessus.",
+              "listening": {
+                "scriptAr": "بَ",
+                "audioId": "ar_vowel_02_ba_fatha"
+              },
+              "correctIndex": 1
+            },
+            {
+              "id": "couleurs-transfert",
+              "competencyId": "comp-annual-couleurs",
+              "kind": "observation",
+              "promptFr": "L’adulte te montre un crayon bleu. Dis « un crayon bleu ».",
+              "criteriaFr": [
+                "Dit قَلَم",
+                "Ajoute أَزْرَقُ avec un sens clair"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "animaux",
+        "titleFr": "La ferme et les premiers mots",
+        "titleAr": "حَيَوَانَاتُ الْمَزْرَعَةِ",
+        "weeks": 7,
+        "objectiveFr": "Associer quelques mots à leur sens et jouer avec la quantité.",
+        "sequences": [
+          {
+            "id": "animaux-decouvrir",
+            "titleFr": "Découvrir et comprendre",
+            "lessons": [
+              {
+                "id": "animaux-mots",
+                "titleFr": "Entendre et reconnaître un animal",
+                "titleAr": "أَسْمَعُ اسْمَ حَيَوَانٍ",
+                "domains": [
+                  "vocabulary",
+                  "listening",
+                  "reading",
+                  "text-comprehension"
+                ],
+                "modelAr": "جَمَل • دِيك • خَرُوف",
+                "instructionFr": "Écoute les noms. Montre l’animal sur une image ou mime-le, puis cherche la première lettre.",
+                "remediationFr": "Commence par des images ou des jouets. Nomme deux animaux et inverse l’ordre.",
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-2",
+                  "per-1",
+                  "egra",
+                  "jo-egra",
+                  "per-1-oral"
+                ],
+                "practice": {
+                  "id": "animaux-mots-pratique",
+                  "competencyId": "comp-annual-animaux-mots",
+                  "kind": "choice",
+                  "promptFr": "Quel animal est nommé ?",
+                  "options": [
+                    "coq",
+                    "mouton",
+                    "chameau"
+                  ],
+                  "feedbackFr": "جَمَل veut dire chameau.",
+                  "listening": {
+                    "scriptAr": "جَمَل",
+                    "audioId": "ar_word_05_chameau"
+                  },
+                  "correctIndex": 2
+                },
+                "assessment": {
+                  "id": "animaux-mots-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "animaux-mots-item-formatif",
+                      "competencyId": "comp-annual-animaux-mots",
+                      "kind": "choice",
+                      "promptFr": "Quel animal est nommé ?",
+                      "options": [
+                        "coq",
+                        "mouton",
+                        "chameau"
+                      ],
+                      "feedbackFr": "دِيك veut dire coq.",
+                      "listening": {
+                        "scriptAr": "دِيك",
+                        "audioId": "ar_word_08_oiseau_coq"
+                      },
+                      "correctIndex": 0
+                    }
+                  ]
+                },
+                "activityIds": [
+                  "memory"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "animaux-appliquer",
+            "titleFr": "Réemployer et vérifier",
+            "lessons": [
+              {
+                "id": "nombres",
+                "titleFr": "Un ou plusieurs ?",
+                "titleAr": "وَاحِدٌ أَمْ أَكْثَرُ؟",
+                "domains": [
+                  "listening",
+                  "vocabulary",
+                  "morphology",
+                  "communication",
+                  "assessment"
+                ],
+                "modelAr": "وَاحِد • اِثْنَان • ثَلَاثَة\nطَيْر • طُيُور",
+                "instructionFr": "Compte trois jetons en arabe. Écoute طَيْر pour un oiseau et طُيُور pour plusieurs, puis change les jetons.",
+                "remediationFr": "Aligne d’abord un puis deux jetons. Déplace-les un par un quand tu comptes.",
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-2",
+                  "per-1",
+                  "per-1-langue",
+                  "egra",
+                  "jo-egra",
+                  "per-1-oral"
+                ],
+                "practice": {
+                  "id": "nombres-pratique",
+                  "competencyId": "comp-annual-nombres",
+                  "kind": "choice",
+                  "promptFr": "Combien de jetons pose-t-on ?",
+                  "options": [
+                    "3",
+                    "2",
+                    "1"
+                  ],
+                  "feedbackFr": "اِثْنَان signifie deux.",
+                  "listening": {
+                    "scriptAr": "اِثْنَان",
+                    "audioId": "ar:number:2"
+                  },
+                  "correctIndex": 1
+                },
+                "assessment": {
+                  "id": "nombres-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "nombres-item-formatif",
+                      "competencyId": "comp-annual-nombres",
+                      "kind": "choice",
+                      "promptFr": "Combien de jetons pose-t-on ?",
+                      "options": [
+                        "2",
+                        "1",
+                        "3"
+                      ],
+                      "feedbackFr": "ثَلَاثَة signifie trois.",
+                      "listening": {
+                        "scriptAr": "ثَلَاثَة",
+                        "audioId": "ar:number:3"
+                      },
+                      "correctIndex": 2
+                    }
+                  ]
+                },
+                "activityIds": [
+                  "numbers"
+                ]
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "animaux-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "animaux-mots-transfert",
+              "competencyId": "comp-annual-animaux-mots",
+              "kind": "choice",
+              "promptFr": "Quel animal est nommé ?",
+              "options": [
+                "coq",
+                "mouton",
+                "chameau"
+              ],
+              "feedbackFr": "خَرُوف veut dire mouton.",
+              "listening": {
+                "scriptAr": "خَرُوف",
+                "audioId": "ar_word_an_an_kha_1"
+              },
+              "correctIndex": 1
+            },
+            {
+              "id": "nombres-transfert",
+              "competencyId": "comp-annual-nombres",
+              "kind": "choice",
+              "promptFr": "Un oiseau ou plusieurs ?",
+              "options": [
+                "plusieurs",
+                "un seul"
+              ],
+              "feedbackFr": "طُيُور désigne plusieurs oiseaux.",
+              "listening": {
+                "scriptAr": "طُيُور",
+                "dynamicNeedFr": "Enregistrement du mot en arabe standard pour l’écoute autonome."
+              },
+              "correctIndex": 0
+            }
+          ]
+        }
+      }
+    ],
+    "diagnostic": {
+      "id": "diagnostic-annuel",
+      "minCorrect": 2,
+      "tasks": [
+        {
+          "id": "item-diagnostic-code",
+          "competencyId": "comp-annual-points",
+          "kind": "choice",
+          "promptFr": "Montre le signe que tu reconnais dans بَاب.",
+          "options": [
+            "ك",
+            "م",
+            "ب"
+          ],
+          "feedbackFr": "Cherche les points et regarde les deux bouts du mot.",
+          "textAr": "بَاب",
+          "correctIndex": 2
+        },
+        {
+          "id": "item-diagnostic-oral",
+          "competencyId": "comp-annual-famille",
+          "kind": "choice",
+          "promptFr": "Quel mot entends-tu ?",
+          "options": [
+            "maison",
+            "maman",
+            "frère"
+          ],
+          "feedbackFr": "أُمّ signifie maman.",
+          "listening": {
+            "scriptAr": "أُمّ",
+            "audioId": "ar_word_p1_umm"
+          },
+          "correctIndex": 1
+        }
+      ]
+    },
+    "finalAssessment": {
+      "id": "bilan-annuel",
+      "minCorrect": 3,
+      "tasks": [
+        {
+          "id": "item-final-nom",
+          "competencyId": "comp-annual-nom",
+          "kind": "observation",
+          "promptFr": "Au dernier tour, salue, dis ton prénom et montre le signe ب dans بَاب.",
+          "criteriaFr": [
+            "Salue et dit un prénom en arabe",
+            "Pointe ب dans le mot sans aide"
+          ],
+          "textAr": "بَاب"
+        },
+        {
+          "id": "item-final-famille-transfert",
+          "competencyId": "comp-annual-famille",
+          "kind": "choice",
+          "promptFr": "Qui a été nommé ?",
+          "options": [
+            "frère",
+            "papa",
+            "maman"
+          ],
+          "feedbackFr": "Écoute la fin de أُمّ.",
+          "listening": {
+            "scriptAr": "أُمّ",
+            "audioId": "ar_word_p1_umm"
+          },
+          "correctIndex": 2
+        },
+        {
+          "id": "item-final-couleurs-transfert",
+          "competencyId": "comp-annual-couleurs",
+          "kind": "observation",
+          "promptFr": "L’adulte te montre un crayon bleu. Dis « un crayon bleu ».",
+          "criteriaFr": [
+            "Dit قَلَم",
+            "Ajoute أَزْرَقُ avec un sens clair"
+          ]
+        }
+      ]
+    }
+  }
 }

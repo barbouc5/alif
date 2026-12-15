@@ -18,10 +18,12 @@ import { AudioConfigModal } from './AudioConfigModal';
 
 interface OfflineAudioPackControlProps {
   variant?: 'banner' | 'compact';
+  hasAnnualProgram?: boolean;
 }
 
 export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = ({
   variant = 'banner',
+  hasAnnualProgram = false,
 }) => {
   const { t: uiTranslate, audio, legacy } = useUiLocale();
   const encouragementAudio = audio('enc_bravo_1');
@@ -133,7 +135,7 @@ export const OfflineAudioPackControl: React.FC<OfflineAudioPackControlProps> = (
 
           <p className="text-xs text-[#475569] leading-relaxed">{uiTranslate("screens.offlineAudioPackControl.text004") + " "}<strong className="text-[#0F172A]">{activeModeLabel}</strong>.
             {audioConfig.mode === 'mp3'
-              ? uiTranslate("screens.offlineAudioPackControl.text013")
+              ? uiTranslate(hasAnnualProgram ? 'screens.offlineAudioPackControl.annualProgram' : 'screens.offlineAudioPackControl.text013')
               : uiTranslate("screens.offlineAudioPackControl.text014")}
           </p>
 

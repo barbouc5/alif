@@ -163,6 +163,7 @@ function renderInCurriculum(
  */
 function buildAllToolsMultiInstanceCurriculumJson() {
   const base = cloneJson(raw2pCurriculum) as Record<string, unknown>;
+  delete base.annualPlan;
   const metadata = base.metadata as Record<string, unknown>;
   metadata.id = '3P';
   metadata.code = '3P';

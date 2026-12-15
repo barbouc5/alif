@@ -78,7 +78,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
     [activeCurriculum]
   );
   const hasLearningPaths = useMemo(
-    () => resolveCurriculumLearningPaths(activeCurriculum).length > 0,
+    () => Boolean(activeCurriculum.annualPlan) || resolveCurriculumLearningPaths(activeCurriculum).length > 0,
     [activeCurriculum]
   );
 
@@ -289,7 +289,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
         </button>
 
         {/* Offline Audio Pack */}
-        <OfflineAudioPackControl variant="banner" />
+        <OfflineAudioPackControl variant="banner" hasAnnualProgram={Boolean(activeCurriculum.annualPlan)} />
 
         {/* Install PWA */}
         <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">

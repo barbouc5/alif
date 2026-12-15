@@ -1,4 +1,5 @@
 import { normalizeActivityToolBinding } from './toolRegistry';
+import { validateAnnualPlan } from './annualPlan';
 import {
   ALPHABET_SHORTCUTS,
   isAlphabetShortcutDestination,
@@ -2431,6 +2432,8 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
     });
   }
 
+  const annualPlan = validateAnnualPlan(raw.annualPlan, validatedCompetencies ?? [], validatedActivities, issues);
+
   if (issues.length > 0 || !validatedMetadata) {
     return { valid: false, curriculum: null, issues };
   }
@@ -2454,6 +2457,7 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
       : {}),
     ...(validatedResourceSets !== undefined ? { resourceSets: validatedResourceSets } : {}),
     ...(validatedLearningPaths !== undefined ? { learningPaths: validatedLearningPaths } : {}),
+    ...(annualPlan !== undefined ? { annualPlan } : {}),
     activities: validatedActivities,
   };
 

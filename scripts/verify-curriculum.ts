@@ -33,6 +33,7 @@ import {
   validateConfigurationStack,
 } from '../src/curriculum/configValidator';
 import { validateCurriculumActivitiesCompatibility } from '../src/curriculum/activityConfig';
+import { annualTasks } from '../src/curriculum/annualPlan';
 import { resolveCurriculumResources } from '../src/curriculum/curriculumResourceLoader';
 import { type AudioManifest } from '../src/utils/audioInventory';
 import {
@@ -285,6 +286,18 @@ function main(): void {
     }
     if (packAssetMissing) {
       continue;
+    }
+
+    if (result.curriculum.annualPlan) {
+      for (const task of annualTasks(result.curriculum.annualPlan)) {
+        const audioId = task.listening?.audioId;
+        if (!audioId) continue;
+        const audio = resolvedResources.audioCatalog.resolve(audioId);
+        if (audio?.language !== 'ar' || !fs.existsSync(path.resolve(ROOT_DIR, 'public', audio.path))) {
+          errorCount += 1;
+          console.error(`[AlifCurriculum][verify] programme="${registryKey}" · exercice="${task.id}" · MISSING_ANNUAL_AUDIO : ${audioId}`);
+        }
+      }
     }
 
     const activitiesValidation = validateCurriculumActivitiesCompatibility(

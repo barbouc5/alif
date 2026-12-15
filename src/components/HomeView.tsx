@@ -47,6 +47,7 @@ interface HomeViewProps {
     options?: { difficultyId?: string; chapter?: number | 'all'; letterId?: string }
   ) => void;
   onOpenSettings: () => void;
+  onOpenAnnualProgram?: () => void;
   onOpenCategory?: (categoryId: string) => void;
 }
 
@@ -55,6 +56,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onStartGame,
   onStartActivity,
   onOpenSettings,
+  onOpenAnnualProgram,
   onOpenCategory,
 }) => {
   const { t: uiTranslate, legacy: uiLegacy, heritage } = useUiLocale();
@@ -201,10 +203,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
             {/* Big Primary Action Buttons for children */}
             <div className="relative z-10 flex flex-wrap items-center gap-2.5 pt-1">
-              {homePresentation.primaryCtaAvailable && (
+              {(onOpenAnnualProgram || homePresentation.primaryCtaAvailable) && (
                 <button
                   type="button"
-                  onClick={() => handleTriggerTarget(homePresentation.primaryCtaTarget)}
+                  onClick={onOpenAnnualProgram ?? (() => handleTriggerTarget(homePresentation.primaryCtaTarget))}
                   className="min-h-[54px] px-5 sm:px-6 py-3 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2.5 shadow-sm transition-transform active:scale-[0.98] whitespace-nowrap"
                 >
                   <Play className="w-5 h-5 fill-white shrink-0" />

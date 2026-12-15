@@ -3,21 +3,25 @@
   "metadata": {
     "id": "5P",
     "code": "5P",
-    "programId": "alif-p5-candidat",
-    "version": "1.0.0-candidate",
+    "programId": "alif-5p",
+    "version": "1.0.0-poc.1",
     "languageId": "ar",
     "cycleId": "cycle-2",
     "defaultDisciplineId": "arabe",
-    "labelFr": "Primaire 5P — Préciser une description",
+    "labelFr": "Primaire 5P · Comprendre, transformer et produire des phrases",
     "labelAr": "السَّنَةُ الْخَامِسَةُ",
     "ageRangeFr": "8–9 ans",
-    "descriptionFr": "Repérer une action, un objet et des qualificatifs dans des phrases.",
-    "status": "coming-soon"
+    "descriptionFr": "Comprendre, transformer et produire des phrases.",
+    "status": "active"
   },
   "enrichmentPolicy": {
-    "sessionRefreshLetters": 1,
+    "sessionRefreshLetters": 0,
     "targetThemes": [
-      "La collation"
+      "Préparer un repas",
+      "Amis et émotions",
+      "Une journée bien remplie",
+      "Au centre de soins",
+      "Deux livres, plusieurs histoires"
     ],
     "minWordLetters": 3,
     "maxWordLetters": 7,
@@ -25,67 +29,109 @@
   },
   "objectives": [
     {
-      "id": "objectifs-pratiques",
-      "titleFr": "Préciser une description",
-      "descriptionFr": "Repérer une action, un objet et des qualificatifs dans des phrases.",
-      "perReference": "PER Cycle 2 · L2 21–24 et L2 26, adaptation Alif"
+      "id": "obj-annual-repas",
+      "titleFr": "Préparer un repas",
+      "descriptionFr": "Comprendre une demande et distinguer phrase nominale et verbale.",
+      "perReference": "PER français, cycle 2 · L1 21, adaptation Alif"
     },
     {
-      "id": "objectifs-differes",
-      "titleFr": "Compréhension et expression",
-      "descriptionFr": "Répondre à des questions explicites sur un texte et produire une phrase nouvelle.",
-      "perReference": "PER Cycle 2 · L2 21–24 et L2 26, adaptation Alif"
+      "id": "obj-annual-amis",
+      "titleFr": "Amis et émotions",
+      "descriptionFr": "Exprimer un sentiment et modifier les pronoms.",
+      "perReference": "PER français, cycle 2 · L1 21, adaptation Alif"
+    },
+    {
+      "id": "obj-annual-journee",
+      "titleFr": "Une journée bien remplie",
+      "descriptionFr": "Repérer le moment et faire varier le verbe au présent.",
+      "perReference": "PER français, cycle 2 · L1 21, adaptation Alif"
+    },
+    {
+      "id": "obj-annual-sante",
+      "titleFr": "Au centre de soins",
+      "descriptionFr": "Comprendre un échange fictif et écrire les mots de la scène.",
+      "perReference": "PER français, cycle 2 · L1 21, adaptation Alif"
+    },
+    {
+      "id": "obj-annual-bibliotheque",
+      "titleFr": "Deux livres, plusieurs histoires",
+      "descriptionFr": "Décrire la quantité et produire une recommandation courte.",
+      "perReference": "PER français, cycle 2 · L1 21, adaptation Alif"
     }
   ],
   "competencies": [
     {
-      "id": "lexique",
-      "labelFr": "Associer et assembler les mots du thème",
-      "objectiveId": "objectifs-pratiques",
+      "id": "comp-annual-commander",
+      "labelFr": "Demander et reformuler",
+      "objectiveId": "obj-annual-repas",
       "implemented": true,
-      "activityIds": [
-        "construire",
-        "memoriser"
-      ],
-      "masteryCriteria": {
-        "minSessions": 2,
-        "minSuccessRate": 0.7,
-        "requiresMeasurableEvaluation": true
-      }
+      "activityIds": []
     },
     {
-      "id": "pratique-ecrite",
-      "labelFr": "S’exercer à écrire à partir d’un modèle ou d’un son",
-      "objectiveId": "objectifs-pratiques",
+      "id": "comp-annual-deux-phrases",
+      "labelFr": "Comparer deux manières de dire",
+      "objectiveId": "obj-annual-repas",
       "implemented": true,
       "activityIds": [
-        "copier-mots",
-        "dictee",
         "copier-phrases"
-      ],
-      "masteryCriteria": {
-        "minExercises": 3,
-        "requiresMeasurableEvaluation": false
-      }
+      ]
     },
     {
-      "id": "oral",
-      "labelFr": "Lire les phrases à voix haute",
-      "objectiveId": "objectifs-pratiques",
+      "id": "comp-annual-sentiments",
+      "labelFr": "Dire comment quelqu’un se sent",
+      "objectiveId": "obj-annual-amis",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-negation",
+      "labelFr": "Passer du oui à la négation",
+      "objectiveId": "obj-annual-amis",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-present",
+      "labelFr": "Comparer أَ et تَ au présent",
+      "objectiveId": "obj-annual-journee",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-chronique",
+      "labelFr": "Raconter deux moments",
+      "objectiveId": "obj-annual-journee",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-indices",
+      "labelFr": "Repérer la personne et le lieu",
+      "objectiveId": "obj-annual-sante",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-ta",
+      "labelFr": "Choisir ة ou ت",
+      "objectiveId": "obj-annual-sante",
       "implemented": true,
       "activityIds": [
-        "lire"
-      ],
-      "masteryCriteria": {
-        "minExercises": 3,
-        "requiresMeasurableEvaluation": false
-      }
+        "copier-mots"
+      ]
     },
     {
-      "id": "expression-comprehension",
-      "labelFr": "Compréhension et production autonomes",
-      "objectiveId": "objectifs-differes",
-      "implemented": false,
+      "id": "comp-annual-pluriel",
+      "labelFr": "Un, deux ou plusieurs",
+      "objectiveId": "obj-annual-bibliotheque",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-conseil",
+      "labelFr": "Recommander une histoire",
+      "objectiveId": "obj-annual-bibliotheque",
+      "implemented": true,
       "activityIds": []
     }
   ],
@@ -107,6 +153,27 @@
     }
   ],
   "resourceRefs": {
+    "alphabetRef": "src/curriculum/resources/ar/alphabet.json",
+    "numbersRef": "src/curriculum/resources/ar/numbers.json",
+    "animalDrawingRef": "src/curriculum/resources/ar/animal-drawing-bank.json",
+    "wordSlateRef": "src/curriculum/resources/ar/word-slate-bank.json",
+    "wordChallengesRef": "src/curriculum/resources/ar/word-challenges.json",
+    "treasureStickersRef": "src/curriculum/resources/ar/treasure-stickers.json",
+    "animalShapesRef": "src/curriculum/resources/shared/animal-shapes.json",
+    "audioPhrasesRef": "src/curriculum/resources/instructions/fr/audio-phrases.json",
+    "audioManifestRef": "public/audio/manifest.json",
+    "lexicalPackRefs": [
+      "src/curriculum/resources/ar/lexical-pack-p1.json"
+    ],
+    "wordSlatePackRefs": [
+      "src/curriculum/resources/ar/word-slate-pack-p1.json"
+    ],
+    "visualPackRefs": [
+      "src/curriculum/resources/shared/visual-pack-p1.json"
+    ],
+    "audioManifestPackRefs": [
+      "public/audio/p1-manifest.json"
+    ],
     "sentencePackRefs": [
       "src/curriculum/resources/ar/sentence-pack-primary-candidates.json"
     ]
@@ -372,54 +439,925 @@
       }
     }
   ],
-  "learningPaths": [
-    {
-      "id": "mots-du-theme",
-      "labelFr": "La collation",
-      "enabled": true,
-      "resourceSetId": "mots",
-      "competencyIds": [
-        "lexique",
-        "pratique-ecrite"
-      ],
-      "steps": [
+  "homePresentation": {
+    "heroTitleFr": "Comprendre, transformer et produire des phrases",
+    "heroSubtitleFr": "Comprendre une demande et distinguer phrase nominale et verbale.",
+    "primaryCtaLabelFr": "Mon programme 5P",
+    "primaryCtaTarget": {
+      "kind": "activity",
+      "activityId": "construire"
+    },
+    "secondaryCtaLabelFr": "Les ateliers",
+    "secondaryCtaTarget": {
+      "kind": "section",
+      "section": "games"
+    }
+  },
+  "annualPlan": {
+    "prerequisitesFr": [
+      "Lire une phrase vocalisée et retrouver qui agit, où et quand.",
+      "Écrire une phrase courte avec un modèle. Savoir demander une répétition."
+    ],
+    "approachFr": "Installez quelques mots et expressions en العربية الفصحى par le geste, l’image ou le modèle. L’enfant peut relier un mot à son dialecte ou au français, puis réécouter le modèle en arabe standard. Le diagnostic dissocie écoute et écrit. Prévoir 25 semaines thématiques, une semaine de positionnement et deux semaines de bilan et de reprise. Répartir chaque leçon en 2 à 3 rendez-vous courts par semaine avec réemploi. Les observations demandent un adulte. Le programme propose des repères de révision dans l’application.",
+    "references": [
+      {
+        "id": "ma-transition",
+        "title": "Maroc, Direction des curricula · المنهاج الدراسي للتعليم الابتدائي",
+        "url": "https://tawdifacademie.ma/resources/r000006/download",
+        "section": "Juillet 2021, p. 67–71 et 99–120 (fin de l’enseignement précoce et transition vers la lecture)"
+      },
+      {
+        "id": "jo-4",
+        "title": "NCCD · العربية لغتي، كتاب الطالب، الصف الرابع، الفصل الدراسي الأول",
+        "url": "https://minhaji.com/download/9142",
+        "section": "Sommaire, enchaînement écoute, parole, lecture, écriture et langue"
+      },
+      {
+        "id": "per-2",
+        "title": "CIIP · Plan d’études romand, français, cycle 2",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_21.pdf",
+        "section": "L1 21, autonomie, stratégies de lecture et liens avec les productions"
+      },
+      {
+        "id": "per-2-ecoute",
+        "title": "CIIP · Plan d’études romand, français, cycle 2",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_23.pdf",
+        "section": "L1 23, compréhension de textes oraux de la vie courante"
+      },
+      {
+        "id": "per-2-parole",
+        "title": "CIIP · Plan d’études romand, français, cycle 2",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_24.pdf",
+        "section": "L1 24, présentation d’une proposition, réponse à autrui et débat"
+      },
+      {
+        "id": "per-2-ecrit",
+        "title": "CIIP · Plan d’études romand, français, cycle 2",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_22.pdf",
+        "section": "L1 22, organisation du contenu, connecteurs, reprises et destinataire"
+      }
+    ],
+    "units": [
+      {
+        "id": "repas",
+        "titleFr": "Préparer un repas",
+        "titleAr": "نُحَضِّرُ وَجْبَةً",
+        "weeks": 5,
+        "objectiveFr": "Comprendre une demande et distinguer phrase nominale et verbale.",
+        "sequences": [
+          {
+            "id": "repas-decouvrir",
+            "titleFr": "Écouter et lire",
+            "lessons": [
+              {
+                "id": "commander",
+                "titleFr": "Demander et reformuler",
+                "titleAr": "أَطْلُبُ وَأُعِيدُ الصِّيَاغَةَ",
+                "domains": [
+                  "listening",
+                  "speaking",
+                  "vocabulary",
+                  "communication"
+                ],
+                "modelAr": "أُرِيدُ خُبْزًا وَحَلِيبًا، مِنْ فَضْلِكَ. هَلْ تُرِيدُ مَاءً أَيْضًا؟",
+                "instructionFr": "Jouez la commande à deux. Reformule ce qui a été demandé avant d’apporter les objets.",
+                "remediationFr": "Utilise des cartes d’aliments. Remplace un seul aliment à la fois et reformule.",
+                "referenceIds": [
+                  "ma-transition",
+                  "jo-4",
+                  "per-2",
+                  "per-2-ecoute",
+                  "per-2-parole"
+                ],
+                "practice": {
+                  "id": "commander-pratique",
+                  "competencyId": "comp-annual-commander",
+                  "kind": "choice",
+                  "promptFr": "Quels aliments faut-il apporter ?",
+                  "options": [
+                    "مَاءٌ وَحَلِيبٌ",
+                    "خُبْزٌ وَجَزَرٌ",
+                    "خُبْزٌ وَحَلِيبٌ"
+                  ],
+                  "feedbackFr": "Repère les deux aliments reliés par وَ.",
+                  "listening": {
+                    "scriptAr": "أُرِيدُ خُبْزًا وَحَلِيبًا، مِنْ فَضْلِكَ.",
+                    "dynamicNeedFr": "Enregistrement de ce dialogue ou texte en arabe standard pour l’écoute autonome."
+                  },
+                  "correctIndex": 2
+                },
+                "assessment": {
+                  "id": "commander-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "commander-item-formatif",
+                      "competencyId": "comp-annual-commander",
+                      "kind": "choice",
+                      "promptFr": "Quelle boisson la personne demande-t-elle ?",
+                      "options": [
+                        "عَصِيرٌ",
+                        "مَاءٌ",
+                        "حَلِيبٌ"
+                      ],
+                      "feedbackFr": "مَاءً désigne l’eau.",
+                      "listening": {
+                        "scriptAr": "أُرِيدُ مَاءً وَخُبْزًا، مِنْ فَضْلِكِ.",
+                        "dynamicNeedFr": "Enregistrement de ce dialogue ou texte en arabe standard pour l’écoute autonome."
+                      },
+                      "correctIndex": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "repas-appliquer",
+            "titleFr": "Produire et relire",
+            "lessons": [
+              {
+                "id": "deux-phrases",
+                "titleFr": "Comparer deux manières de dire",
+                "titleAr": "جُمْلَةٌ اسْمِيَّةٌ وَجُمْلَةٌ فِعْلِيَّةٌ",
+                "domains": [
+                  "grammar",
+                  "writing",
+                  "reading"
+                ],
+                "modelAr": "الطَّعَامُ جَاهِزٌ.\nحَضَّرَ رَامِي الطَّعَامَ.",
+                "instructionFr": "Dans le premier exemple, on commence par un nom. Dans le deuxième, on commence par l’action. Propose un autre début.",
+                "remediationFr": "Découpe chaque phrase en trois groupes au maximum. Ne mélange les cartes qu’après avoir lu les deux modèles.",
+                "referenceIds": [
+                  "ma-transition",
+                  "jo-4",
+                  "per-2",
+                  "per-2-ecrit"
+                ],
+                "practice": {
+                  "id": "deux-phrases-pratique",
+                  "competencyId": "comp-annual-deux-phrases",
+                  "promptFr": "Construis « Le repas est prêt ».",
+                  "feedbackFr": "La description commence par الطَّعَامُ et indique ensuite جَاهِزٌ.",
+                  "kind": "ordering",
+                  "tokens": [
+                    "الطَّعَامُ",
+                    "جَاهِزٌ."
+                  ]
+                },
+                "assessment": {
+                  "id": "deux-phrases-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "deux-phrases-item-formatif",
+                      "competencyId": "comp-annual-deux-phrases",
+                      "kind": "choice",
+                      "promptFr": "Choisis la phrase qui présente d’abord le pain.",
+                      "options": [
+                        "قَطَعَ رَامِي الْخُبْزَ.",
+                        "الْخُبْزُ طَازَجٌ.",
+                        "أَكَلَ رَامِي خُبْزًا."
+                      ],
+                      "feedbackFr": "La phrase commence par le nom الْخُبْزُ.",
+                      "correctIndex": 1
+                    }
+                  ]
+                },
+                "activityIds": [
+                  "copier-phrases"
+                ]
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "repas-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "commander-transfert",
+              "competencyId": "comp-annual-commander",
+              "kind": "observation",
+              "promptFr": "Demande deux aliments en arabe. Ton partenaire les répète, puis tu confirmes.",
+              "criteriaFr": [
+                "Emploie une formule de demande et deux aliments",
+                "La confirmation correspond à ce qui a été demandé"
+              ]
+            },
+            {
+              "id": "deux-phrases-transfert",
+              "competencyId": "comp-annual-deux-phrases",
+              "kind": "observation",
+              "promptFr": "Écris une description du repas et une action liée au repas.",
+              "criteriaFr": [
+                "Une phrase commence par un nom et le décrit",
+                "Une phrase commence par un verbe et l’action a un sujet"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "amis",
+        "titleFr": "Amis et émotions",
+        "titleAr": "الْأَصْدِقَاءُ وَالْمَشَاعِرُ",
+        "weeks": 5,
+        "objectiveFr": "Exprimer un sentiment et modifier les pronoms.",
+        "sequences": [
+          {
+            "id": "amis-decouvrir",
+            "titleFr": "Écouter et lire",
+            "lessons": [
+              {
+                "id": "sentiments",
+                "titleFr": "Dire comment quelqu’un se sent",
+                "titleAr": "أَصِفُ شُعُورًا",
+                "domains": [
+                  "vocabulary",
+                  "speaking",
+                  "grammar",
+                  "pronunciation"
+                ],
+                "modelAr": "هُوَ سَعِيدٌ. هِيَ سَعِيدَةٌ. أَنَا قَلِقٌ / قَلِقَةٌ.",
+                "instructionFr": "Observe que هُوَ et هِيَ changent la forme de l’adjectif. Mime un sentiment, puis nomme-le.",
+                "remediationFr": "Prépare deux colonnes avec هُوَ et هِيَ. Mets un adjectif sous chaque colonne puis dis la phrase.",
+                "referenceIds": [
+                  "ma-transition",
+                  "jo-4",
+                  "per-2",
+                  "per-2-parole"
+                ],
+                "practice": {
+                  "id": "sentiments-pratique",
+                  "competencyId": "comp-annual-sentiments",
+                  "kind": "choice",
+                  "promptFr": "Complète هِيَ ___.",
+                  "options": [
+                    "سَعِيدَانِ",
+                    "سَعِيدَةٌ",
+                    "سَعِيدٌ"
+                  ],
+                  "feedbackFr": "Le féminin singulier prend ici ة.",
+                  "correctIndex": 1
+                },
+                "assessment": {
+                  "id": "sentiments-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "sentiments-item-formatif",
+                      "competencyId": "comp-annual-sentiments",
+                      "kind": "choice",
+                      "promptFr": "Complète هُوَ ___.",
+                      "options": [
+                        "قَلِقَةٌ",
+                        "قَلِقَاتٌ",
+                        "قَلِقٌ"
+                      ],
+                      "feedbackFr": "هُوَ désigne ici un garçon seul.",
+                      "correctIndex": 2
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "amis-appliquer",
+            "titleFr": "Produire et relire",
+            "lessons": [
+              {
+                "id": "negation",
+                "titleFr": "Passer du oui à la négation",
+                "titleAr": "مِنَ الْإِثْبَاتِ إِلَى النَّفْيِ",
+                "domains": [
+                  "grammar",
+                  "speaking",
+                  "writing"
+                ],
+                "modelAr": "أُرِيدُ أَنْ أَلْعَبَ. لَا أُرِيدُ أَنْ أَلْعَبَ.",
+                "instructionFr": "Repère où se place لَا. Transforme le souhait en refus, puis transforme un refus en souhait.",
+                "remediationFr": "Prends une carte لَا et place-la juste devant le verbe sur une bande de papier.",
+                "referenceIds": [
+                  "ma-transition",
+                  "jo-4",
+                  "per-2",
+                  "per-2-ecrit",
+                  "per-2-parole"
+                ],
+                "practice": {
+                  "id": "negation-pratique",
+                  "competencyId": "comp-annual-negation",
+                  "kind": "choice",
+                  "promptFr": "Quel mot transforme أُرِيدُ en refus ?",
+                  "options": [
+                    "مِنْ",
+                    "لَا",
+                    "هَلْ"
+                  ],
+                  "feedbackFr": "لَا placé devant أُرِيدُ nie le souhait.",
+                  "correctIndex": 1
+                },
+                "assessment": {
+                  "id": "negation-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "negation-item-formatif",
+                      "competencyId": "comp-annual-negation",
+                      "kind": "choice",
+                      "promptFr": "Choisis « Je ne lis pas ».",
+                      "options": [
+                        "أَقْرَأُ.",
+                        "هَلْ تَقْرَأُ؟",
+                        "لَا أَقْرَأُ."
+                      ],
+                      "feedbackFr": "لَا précède le verbe أَقْرَأُ.",
+                      "correctIndex": 2
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "amis-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "sentiments-transfert",
+              "competencyId": "comp-annual-sentiments",
+              "kind": "observation",
+              "promptFr": "Présente les émotions de deux personnages.",
+              "criteriaFr": [
+                "Utilise هُوَ et هِيَ avec des référents clairs",
+                "Accorde les deux adjectifs"
+              ]
+            },
+            {
+              "id": "negation-transfert",
+              "competencyId": "comp-annual-negation",
+              "kind": "choice",
+              "promptFr": "Quelle phrase signifie maintenant « Je veux dessiner » ?",
+              "options": [
+                "أَيْنَ الرَّسْمُ؟",
+                "أُرِيدُ أَنْ أَرْسُمَ.",
+                "لَا أُرِيدُ أَنْ أَرْسُمَ."
+              ],
+              "feedbackFr": "On retire le لَا placé juste devant أُرِيدُ.",
+              "correctIndex": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "journee",
+        "titleFr": "Une journée bien remplie",
+        "titleAr": "يَوْمٌ مَلِيءٌ بِالْأَنْشِطَةِ",
+        "weeks": 5,
+        "objectiveFr": "Repérer le moment et faire varier le verbe au présent.",
+        "sequences": [
+          {
+            "id": "journee-decouvrir",
+            "titleFr": "Écouter et lire",
+            "lessons": [
+              {
+                "id": "present",
+                "titleFr": "Comparer أَ et تَ au présent",
+                "titleAr": "الْمُضَارِعُ مَعَ أَنَا وَهِيَ",
+                "domains": [
+                  "morphology",
+                  "grammar",
+                  "reading"
+                ],
+                "modelAr": "أَنَا أَكْتُبُ. هِيَ تَكْتُبُ. هُوَ يَكْتُبُ.",
+                "instructionFr": "Change le personnage et écoute le début du verbe. Réessaie avec أَقْرَأُ.",
+                "remediationFr": "Sous chaque pronom, souligne seulement la première lettre du verbe et prononce toute la phrase.",
+                "referenceIds": [
+                  "ma-transition",
+                  "jo-4",
+                  "per-2"
+                ],
+                "practice": {
+                  "id": "present-pratique",
+                  "competencyId": "comp-annual-present",
+                  "kind": "choice",
+                  "promptFr": "Complète هِيَ ___.",
+                  "options": [
+                    "تَكْتُبُ",
+                    "أَكْتُبُ",
+                    "يَكْتُبُ"
+                  ],
+                  "feedbackFr": "Le verbe commence ici par تَ avec هِيَ.",
+                  "correctIndex": 0
+                },
+                "assessment": {
+                  "id": "present-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "present-item-formatif",
+                      "competencyId": "comp-annual-present",
+                      "kind": "choice",
+                      "promptFr": "Complète هُوَ ___.",
+                      "options": [
+                        "يَقْرَأُ",
+                        "أَقْرَأُ",
+                        "تَقْرَأُ"
+                      ],
+                      "feedbackFr": "Le verbe commence ici par يَ avec هُوَ.",
+                      "correctIndex": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "journee-appliquer",
+            "titleFr": "Produire et relire",
+            "lessons": [
+              {
+                "id": "chronique",
+                "titleFr": "Raconter deux moments",
+                "titleAr": "أَصِفُ وَقْتَيْنِ",
+                "domains": [
+                  "writing",
+                  "text-comprehension",
+                  "communication"
+                ],
+                "modelAr": "فِي الصَّبَاحِ أَقْرَأُ. بَعْدَ الظُّهْرِ أَلْعَبُ.",
+                "instructionFr": "Relève les expressions de temps, puis écris deux phrases sur une journée, réelle ou inventée.",
+                "remediationFr": "Prépare deux vignettes matin et après-midi. Dis chaque phrase avant de l’écrire.",
+                "referenceIds": [
+                  "ma-transition",
+                  "jo-4",
+                  "per-2",
+                  "per-2-ecrit"
+                ],
+                "practice": {
+                  "id": "chronique-pratique",
+                  "competencyId": "comp-annual-chronique",
+                  "kind": "choice",
+                  "promptFr": "Quand joue la personne ?",
+                  "options": [
+                    "فِي اللَّيْلِ",
+                    "بَعْدَ الظُّهْرِ",
+                    "فِي الصَّبَاحِ"
+                  ],
+                  "feedbackFr": "Le deuxième début de phrase donne le moment.",
+                  "textAr": "فِي الصَّبَاحِ أَقْرَأُ. بَعْدَ الظُّهْرِ أَلْعَبُ.",
+                  "correctIndex": 1
+                },
+                "assessment": {
+                  "id": "chronique-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "chronique-item-formatif",
+                      "competencyId": "comp-annual-chronique",
+                      "kind": "observation",
+                      "promptFr": "Écris deux phrases sur ta journée.",
+                      "criteriaFr": [
+                        "Chaque phrase donne un moment et une action",
+                        "Les deux actions suivent l’ordre des moments"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "journee-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "present-transfert",
+              "competencyId": "comp-annual-present",
+              "kind": "choice",
+              "promptFr": "Que dit la personne qui dessine elle-même ?",
+              "options": [
+                "أَنَا أَرْسُمُ.",
+                "هُوَ يَرْسُمُ.",
+                "هِيَ تَرْسُمُ."
+              ],
+              "feedbackFr": "أَنَا correspond au début أَ dans ce modèle.",
+              "correctIndex": 0
+            },
+            {
+              "id": "chronique-transfert",
+              "competencyId": "comp-annual-chronique",
+              "kind": "choice",
+              "promptFr": "Quelle action a lieu plus tard ?",
+              "options": [
+                "أَرْسُمُ",
+                "أَقْرَأُ",
+                "أَسْتَيْقِظُ"
+              ],
+              "feedbackFr": "مَسَاءً correspond au soir.",
+              "textAr": "صَبَاحًا أَقْرَأُ، وَمَسَاءً أَرْسُمُ.",
+              "correctIndex": 0
+            }
+          ]
+        }
+      },
+      {
+        "id": "sante",
+        "titleFr": "Au centre de soins",
+        "titleAr": "فِي الْمَرْكَزِ الصِّحِّيِّ",
+        "weeks": 5,
+        "objectiveFr": "Comprendre un échange fictif et écrire les mots de la scène.",
+        "sequences": [
+          {
+            "id": "sante-decouvrir",
+            "titleFr": "Écouter et lire",
+            "lessons": [
+              {
+                "id": "indices",
+                "titleFr": "Repérer la personne et le lieu",
+                "titleAr": "أَجِدُ الشَّخْصَ وَالْمَكَانَ",
+                "domains": [
+                  "listening",
+                  "text-comprehension",
+                  "vocabulary"
+                ],
+                "modelAr": "رَامِي: رَأْسِي يُؤْلِمُنِي. الطَّبِيبَةُ: تَفَضَّلْ، اجْلِسْ هُنَا.",
+                "instructionFr": "Écoute une personne à la fois. Dis qui demande de s’asseoir et qui parle de sa tête.",
+                "remediationFr": "L’adulte dit deux répliques avec deux voix. Associe chacune à un personnage.",
+                "referenceIds": [
+                  "ma-transition",
+                  "jo-4",
+                  "per-2",
+                  "per-2-ecoute"
+                ],
+                "practice": {
+                  "id": "indices-pratique",
+                  "competencyId": "comp-annual-indices",
+                  "kind": "choice",
+                  "promptFr": "Qui demande de s’asseoir ?",
+                  "options": [
+                    "الْمُعَلِّمَةُ",
+                    "الطَّبِيبَةُ",
+                    "رَامِي"
+                  ],
+                  "feedbackFr": "La deuxième voix donne la consigne.",
+                  "listening": {
+                    "scriptAr": "رَامِي: رَأْسِي يُؤْلِمُنِي. الطَّبِيبَةُ: تَفَضَّلْ، اجْلِسْ هُنَا.",
+                    "dynamicNeedFr": "Enregistrement de ce dialogue ou texte en arabe standard pour l’écoute autonome."
+                  },
+                  "correctIndex": 1
+                },
+                "assessment": {
+                  "id": "indices-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "indices-item-formatif",
+                      "competencyId": "comp-annual-indices",
+                      "kind": "choice",
+                      "promptFr": "Quel mot indique la partie du corps ?",
+                      "options": [
+                        "الْعَيْنُ",
+                        "الْيَدُ",
+                        "الرَّأْسُ"
+                      ],
+                      "feedbackFr": "يَدِي signifie « ma main ».",
+                      "listening": {
+                        "scriptAr": "نُورٌ: يَدِي تُؤْلِمُنِي. الطَّبِيبَةُ: أَرِينِي يَدَكِ.",
+                        "dynamicNeedFr": "Enregistrement de ce dialogue ou texte en arabe standard pour l’écoute autonome."
+                      },
+                      "correctIndex": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "sante-appliquer",
+            "titleFr": "Produire et relire",
+            "lessons": [
+              {
+                "id": "ta",
+                "titleFr": "Choisir ة ou ت",
+                "titleAr": "التَّاءُ الْمَرْبُوطَةُ وَالتَّاءُ الْمَفْتُوحَةُ",
+                "domains": [
+                  "spelling",
+                  "writing",
+                  "pronunciation"
+                ],
+                "modelAr": "طَبِيبَةٌ • مَدْرَسَةٌ • بِنْتٌ • بَيْتٌ",
+                "instructionFr": "Compare la fin des mots à la pause et en continu. Vérifie ensuite la graphie dans le modèle.",
+                "remediationFr": "Recopie la dernière lettre de deux exemples, puis classe les mots selon la graphie.",
+                "referenceIds": [
+                  "ma-transition",
+                  "jo-4",
+                  "per-2",
+                  "per-2-ecrit"
+                ],
+                "practice": {
+                  "id": "ta-pratique",
+                  "competencyId": "comp-annual-ta",
+                  "kind": "choice",
+                  "promptFr": "Quel mot finit par une tāʾ marbūṭa ?",
+                  "options": [
+                    "بَيْتٌ",
+                    "بِنْتٌ",
+                    "طَبِيبَةٌ"
+                  ],
+                  "feedbackFr": "La lettre finale de طَبِيبَة est ة.",
+                  "correctIndex": 2
+                },
+                "assessment": {
+                  "id": "ta-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "ta-item-formatif",
+                      "competencyId": "comp-annual-ta",
+                      "kind": "choice",
+                      "promptFr": "Complète مَدْرَسَـ__.",
+                      "options": [
+                        "ت",
+                        "ه",
+                        "ة"
+                      ],
+                      "feedbackFr": "مَدْرَسَة s’écrit avec ة.",
+                      "correctIndex": 2
+                    }
+                  ]
+                },
+                "activityIds": [
+                  "copier-mots"
+                ]
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "sante-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "indices-transfert",
+              "competencyId": "comp-annual-indices",
+              "kind": "choice",
+              "promptFr": "Où est Rami ?",
+              "options": [
+                "فِي الْبَيْتِ",
+                "فِي الْمَرْكَزِ الصِّحِّيِّ",
+                "فِي الْمَدْرَسَةِ"
+              ],
+              "feedbackFr": "Le lieu est donné après فِي.",
+              "listening": {
+                "scriptAr": "ذَهَبَ رَامِي إِلَى الْمَرْكَزِ الصِّحِّيِّ. هُوَ يَنْتَظِرُ الطَّبِيبَةَ.",
+                "dynamicNeedFr": "Enregistrement de ce dialogue ou texte en arabe standard pour l’écoute autonome."
+              },
+              "correctIndex": 1
+            },
+            {
+              "id": "ta-transfert",
+              "competencyId": "comp-annual-ta",
+              "kind": "choice",
+              "promptFr": "Complète بِنْـ__ dans « une fille ».",
+              "options": [
+                "ة",
+                "ه",
+                "ت"
+              ],
+              "feedbackFr": "Le mot بِنْت se termine par ت.",
+              "correctIndex": 2
+            }
+          ]
+        }
+      },
+      {
+        "id": "bibliotheque",
+        "titleFr": "Deux livres, plusieurs histoires",
+        "titleAr": "فِي الْمَكْتَبَةِ",
+        "weeks": 5,
+        "objectiveFr": "Décrire la quantité et produire une recommandation courte.",
+        "sequences": [
+          {
+            "id": "bibliotheque-decouvrir",
+            "titleFr": "Écouter et lire",
+            "lessons": [
+              {
+                "id": "pluriel",
+                "titleFr": "Un, deux ou plusieurs",
+                "titleAr": "وَاحِدٌ وَاثْنَانِ وَجَمْعٌ",
+                "domains": [
+                  "morphology",
+                  "vocabulary",
+                  "reading"
+                ],
+                "modelAr": "كِتَابٌ • كِتَابَانِ • كُتُبٌ\nقِصَّةٌ • قِصَّتَانِ • قِصَصٌ",
+                "instructionFr": "Repère le duel en ـانِ dans ce contexte. Observe les changements internes de كِتَاب à كُتُب.",
+                "remediationFr": "Dessine une, deux puis trois piles. Place les cartes de formes sous la bonne pile.",
+                "referenceIds": [
+                  "ma-transition",
+                  "jo-4",
+                  "per-2"
+                ],
+                "practice": {
+                  "id": "pluriel-pratique",
+                  "competencyId": "comp-annual-pluriel",
+                  "kind": "choice",
+                  "promptFr": "Quelle forme désigne deux livres ?",
+                  "options": [
+                    "كِتَابَانِ",
+                    "كُتُبٌ",
+                    "كِتَابٌ"
+                  ],
+                  "feedbackFr": "Le duel désigne deux éléments.",
+                  "correctIndex": 0
+                },
+                "assessment": {
+                  "id": "pluriel-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "pluriel-item-formatif",
+                      "competencyId": "comp-annual-pluriel",
+                      "kind": "choice",
+                      "promptFr": "Choisis le pluriel de قِصَّةٌ.",
+                      "options": [
+                        "قِصَّتَانِ",
+                        "كُتُبٌ",
+                        "قِصَصٌ"
+                      ],
+                      "feedbackFr": "Le pluriel de ce mot modifie sa forme interne.",
+                      "correctIndex": 2
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "bibliotheque-appliquer",
+            "titleFr": "Produire et relire",
+            "lessons": [
+              {
+                "id": "conseil",
+                "titleFr": "Recommander une histoire",
+                "titleAr": "أُوصِي بِقِصَّةٍ",
+                "domains": [
+                  "speaking",
+                  "writing",
+                  "assessment",
+                  "communication"
+                ],
+                "modelAr": "أَنْصَحُكَ بِهَذِهِ الْقِصَّةِ. فِيهَا حَيَوَانَاتٌ مُضْحِكَةٌ.",
+                "instructionFr": "Propose un récit à quelqu’un et donne une raison précise. Puis écris la recommandation en deux phrases.",
+                "remediationFr": "Fais compléter les deux débuts de phrases avec le titre puis un élément précis du récit.",
+                "referenceIds": [
+                  "ma-transition",
+                  "jo-4",
+                  "per-2",
+                  "per-2-ecrit",
+                  "per-2-parole"
+                ],
+                "practice": {
+                  "id": "conseil-pratique",
+                  "competencyId": "comp-annual-conseil",
+                  "kind": "observation",
+                  "promptFr": "Recommande à voix haute un livre réel ou inventé.",
+                  "criteriaFr": [
+                    "Nomme ou désigne le récit",
+                    "Donne une raison compréhensible"
+                  ]
+                },
+                "assessment": {
+                  "id": "conseil-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "conseil-item-formatif",
+                      "competencyId": "comp-annual-conseil",
+                      "kind": "observation",
+                      "promptFr": "Écris deux phrases pour conseiller une histoire à un ami.",
+                      "criteriaFr": [
+                        "La première formule le conseil",
+                        "La seconde donne une raison liée à l’histoire"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "bibliotheque-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "pluriel-transfert",
+              "competencyId": "comp-annual-pluriel",
+              "kind": "choice",
+              "promptFr": "Quel mot désigne plusieurs livres ?",
+              "options": [
+                "كِتَابٌ",
+                "كُتُبٌ",
+                "كِتَابَانِ"
+              ],
+              "feedbackFr": "كُتُب est le pluriel de كِتَاب.",
+              "correctIndex": 1
+            },
+            {
+              "id": "conseil-transfert",
+              "competencyId": "comp-annual-conseil",
+              "kind": "observation",
+              "promptFr": "Conseilles-tu le même récit à quelqu’un qui aime les animaux ? Explique.",
+              "criteriaFr": [
+                "Indique l’avis en arabe",
+                "Donne un détail du récit pour le justifier"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "diagnostic": {
+      "id": "diagnostic-annuel",
+      "minCorrect": 2,
+      "tasks": [
         {
-          "id": "memoriser",
-          "activityId": "memoriser"
+          "id": "item-diagnostic-code",
+          "competencyId": "comp-annual-negation",
+          "kind": "choice",
+          "promptFr": "Quelle question appelle une réponse par oui ou non ?",
+          "options": [
+            "أَيْنَ الْكِتَابُ؟",
+            "مَنْ هُوَ؟",
+            "هَلْ تُحِبُّ الْقِرَاءَةَ؟"
+          ],
+          "feedbackFr": "هَلْ annonce une question fermée.",
+          "correctIndex": 2
         },
         {
-          "id": "construire",
-          "activityId": "construire"
-        },
-        {
-          "id": "copier-mots",
-          "activityId": "copier-mots"
-        },
-        {
-          "id": "dictee",
-          "activityId": "dictee"
+          "id": "item-diagnostic-oral",
+          "competencyId": "comp-annual-commander",
+          "kind": "choice",
+          "promptFr": "Quelle boisson la personne demande-t-elle ?",
+          "options": [
+            "حَلِيب",
+            "مَاء",
+            "خُبْز"
+          ],
+          "feedbackFr": "مَاء est l’eau.",
+          "listening": {
+            "scriptAr": "أُرِيدُ مَاءً، مِنْ فَضْلِكَ.",
+            "dynamicNeedFr": "Enregistrement en arabe standard pour un diagnostic oral autonome."
+          },
+          "correctIndex": 1
         }
       ]
     },
-    {
-      "id": "phrases-du-theme",
-      "labelFr": "Lire et écrire des phrases",
-      "enabled": true,
-      "resourceSetId": "phrases",
-      "competencyIds": [
-        "pratique-ecrite",
-        "oral"
-      ],
-      "steps": [
+    "finalAssessment": {
+      "id": "bilan-annuel",
+      "minCorrect": 3,
+      "tasks": [
         {
-          "id": "copier-phrases",
-          "activityId": "copier-phrases"
+          "id": "item-final-conseil",
+          "competencyId": "comp-annual-conseil",
+          "kind": "observation",
+          "promptFr": "Recommande un livre à un nouvel élève et explique pourquoi en deux ou trois phrases.",
+          "criteriaFr": [
+            "Indique pour qui ou quel livre",
+            "Donne une raison qui décrit le contenu",
+            "La suite des phrases est compréhensible"
+          ]
         },
         {
-          "id": "lire",
-          "activityId": "lire"
+          "id": "item-final-negation-transfert",
+          "competencyId": "comp-annual-negation",
+          "kind": "choice",
+          "promptFr": "Quelle phrase signifie maintenant « Je veux dessiner » ?",
+          "options": [
+            "أَيْنَ الرَّسْمُ؟",
+            "أُرِيدُ أَنْ أَرْسُمَ.",
+            "لَا أُرِيدُ أَنْ أَرْسُمَ."
+          ],
+          "feedbackFr": "On retire le لَا placé juste devant أُرِيدُ.",
+          "correctIndex": 1
+        },
+        {
+          "id": "item-final-commander-transfert",
+          "competencyId": "comp-annual-commander",
+          "kind": "observation",
+          "promptFr": "Demande deux aliments en arabe. Ton partenaire les répète, puis tu confirmes.",
+          "criteriaFr": [
+            "Emploie une formule de demande et deux aliments",
+            "La confirmation correspond à ce qui a été demandé"
+          ]
         }
       ]
     }
-  ]
+  }
 }

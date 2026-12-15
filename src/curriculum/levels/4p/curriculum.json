@@ -3,21 +3,25 @@
   "metadata": {
     "id": "4P",
     "code": "4P",
-    "programId": "alif-p4-candidat",
-    "version": "1.0.0-candidate",
+    "programId": "alif-4p",
+    "version": "1.0.0-poc.1",
     "languageId": "ar",
     "cycleId": "cycle-1",
     "defaultDisciplineId": "arabe",
-    "labelFr": "Primaire 4P — Lire et décrire",
+    "labelFr": "Primaire 4P · Lire des phrases et décrire une scène",
     "labelAr": "السَّنَةُ الرَّابِعَةُ",
     "ageRangeFr": "7–8 ans",
-    "descriptionFr": "Lire et décrire une situation familière à l’aide de phrases courtes.",
-    "status": "coming-soon"
+    "descriptionFr": "Lire des phrases et décrire une scène.",
+    "status": "active"
   },
   "enrichmentPolicy": {
-    "sessionRefreshLetters": 1,
+    "sessionRefreshLetters": 0,
     "targetThemes": [
-      "L’école"
+      "Le corps et les gestes",
+      "Le temps et les saisons",
+      "Le chemin de l’école",
+      "Choisir un jeu",
+      "Un petit récit au jardin"
     ],
     "minWordLetters": 3,
     "maxWordLetters": 5,
@@ -25,68 +29,112 @@
   },
   "objectives": [
     {
-      "id": "objectifs-pratiques",
-      "titleFr": "Lire et décrire",
-      "descriptionFr": "Lire et décrire une situation familière à l’aide de phrases courtes.",
-      "perReference": "PER Cycle 1 · langues et littératie, adaptation Alif"
+      "id": "obj-annual-corps",
+      "titleFr": "Le corps et les gestes",
+      "descriptionFr": "Comprendre une consigne et employer quelques noms du corps.",
+      "perReference": "PER français, cycle 1 · L1 11–12, adaptation Alif"
     },
     {
-      "id": "objectifs-differes",
-      "titleFr": "Compréhension et expression",
-      "descriptionFr": "Construire une phrase personnelle à partir d’une image et comprendre un court texte.",
-      "perReference": "PER Cycle 1 · langues et littératie, adaptation Alif"
+      "id": "obj-annual-meteo",
+      "titleFr": "Le temps et les saisons",
+      "descriptionFr": "Lire et produire une description courte avec un adjectif.",
+      "perReference": "PER français, cycle 1 · L1 11–12, adaptation Alif"
+    },
+    {
+      "id": "obj-annual-trajet",
+      "titleFr": "Le chemin de l’école",
+      "descriptionFr": "Identifier déplacement, point de départ et destination.",
+      "perReference": "PER français, cycle 1 · L1 11–12, adaptation Alif"
+    },
+    {
+      "id": "obj-annual-loisirs",
+      "titleFr": "Choisir un jeu",
+      "descriptionFr": "Interroger, répondre et lire un échange bref.",
+      "perReference": "PER français, cycle 1 · L1 11–12, adaptation Alif"
+    },
+    {
+      "id": "obj-annual-jardin",
+      "titleFr": "Un petit récit au jardin",
+      "descriptionFr": "Ordonner des actions puis écrire une légende simple.",
+      "perReference": "PER français, cycle 1 · L1 11–12, adaptation Alif"
     }
   ],
   "competencies": [
     {
-      "id": "lexique",
-      "labelFr": "Associer et assembler les mots du thème",
-      "objectiveId": "objectifs-pratiques",
+      "id": "comp-annual-consigne",
+      "labelFr": "Écouter une consigne",
+      "objectiveId": "obj-annual-corps",
       "implemented": true,
-      "activityIds": [
-        "construire",
-        "memoriser"
-      ],
-      "masteryCriteria": {
-        "minSessions": 2,
-        "minSuccessRate": 0.7,
-        "requiresMeasurableEvaluation": true
-      }
+      "activityIds": []
     },
     {
-      "id": "pratique-ecrite",
-      "labelFr": "S’exercer à écrire à partir d’un modèle ou d’un son",
-      "objectiveId": "objectifs-pratiques",
+      "id": "comp-annual-duel",
+      "labelFr": "Deux yeux, deux oreilles",
+      "objectiveId": "obj-annual-corps",
       "implemented": true,
-      "activityIds": [
-        "copier-mots",
-        "dictee",
-        "copier-phrases"
-      ],
-      "masteryCriteria": {
-        "minExercises": 3,
-        "requiresMeasurableEvaluation": false
-      }
+      "activityIds": []
     },
     {
-      "id": "oral",
-      "labelFr": "Lire les phrases à voix haute",
-      "objectiveId": "objectifs-pratiques",
+      "id": "comp-annual-adjectif",
+      "labelFr": "Décrire le ciel",
+      "objectiveId": "obj-annual-meteo",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-description",
+      "labelFr": "Lire le bulletin du matin",
+      "objectiveId": "obj-annual-meteo",
       "implemented": true,
       "activityIds": [
         "lire"
-      ],
-      "masteryCriteria": {
-        "minExercises": 3,
-        "requiresMeasurableEvaluation": false
-      }
+      ]
     },
     {
-      "id": "expression-comprehension",
-      "labelFr": "Compréhension et production autonomes",
-      "objectiveId": "objectifs-differes",
-      "implemented": false,
+      "id": "comp-annual-actions",
+      "labelFr": "Retrouver qui fait quoi",
+      "objectiveId": "obj-annual-trajet",
+      "implemented": true,
       "activityIds": []
+    },
+    {
+      "id": "comp-annual-itineraire",
+      "labelFr": "Dire d’où l’on vient et où l’on va",
+      "objectiveId": "obj-annual-trajet",
+      "implemented": true,
+      "activityIds": [
+        "copier-phrases"
+      ]
+    },
+    {
+      "id": "comp-annual-questions",
+      "labelFr": "Poser une question avec هَلْ",
+      "objectiveId": "obj-annual-loisirs",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-dialogue",
+      "labelFr": "Qui préfère quoi ?",
+      "objectiveId": "obj-annual-loisirs",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-ordre",
+      "labelFr": "Suivre trois actions",
+      "objectiveId": "obj-annual-jardin",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-legende",
+      "labelFr": "Légender un dessin",
+      "objectiveId": "obj-annual-jardin",
+      "implemented": true,
+      "activityIds": [
+        "copier-phrases"
+      ]
     }
   ],
   "disciplines": [
@@ -107,6 +155,27 @@
     }
   ],
   "resourceRefs": {
+    "alphabetRef": "src/curriculum/resources/ar/alphabet.json",
+    "numbersRef": "src/curriculum/resources/ar/numbers.json",
+    "animalDrawingRef": "src/curriculum/resources/ar/animal-drawing-bank.json",
+    "wordSlateRef": "src/curriculum/resources/ar/word-slate-bank.json",
+    "wordChallengesRef": "src/curriculum/resources/ar/word-challenges.json",
+    "treasureStickersRef": "src/curriculum/resources/ar/treasure-stickers.json",
+    "animalShapesRef": "src/curriculum/resources/shared/animal-shapes.json",
+    "audioPhrasesRef": "src/curriculum/resources/instructions/fr/audio-phrases.json",
+    "audioManifestRef": "public/audio/manifest.json",
+    "lexicalPackRefs": [
+      "src/curriculum/resources/ar/lexical-pack-p1.json"
+    ],
+    "wordSlatePackRefs": [
+      "src/curriculum/resources/ar/word-slate-pack-p1.json"
+    ],
+    "visualPackRefs": [
+      "src/curriculum/resources/shared/visual-pack-p1.json"
+    ],
+    "audioManifestPackRefs": [
+      "public/audio/p1-manifest.json"
+    ],
     "sentencePackRefs": [
       "src/curriculum/resources/ar/sentence-pack-primary-candidates.json"
     ]
@@ -370,54 +439,936 @@
       }
     }
   ],
-  "learningPaths": [
-    {
-      "id": "mots-du-theme",
-      "labelFr": "L’école",
-      "enabled": true,
-      "resourceSetId": "mots",
-      "competencyIds": [
-        "lexique",
-        "pratique-ecrite"
-      ],
-      "steps": [
+  "homePresentation": {
+    "heroTitleFr": "Lire des phrases et décrire une scène",
+    "heroSubtitleFr": "Comprendre une consigne et employer quelques noms du corps.",
+    "primaryCtaLabelFr": "Mon programme 4P",
+    "primaryCtaTarget": {
+      "kind": "activity",
+      "activityId": "construire"
+    },
+    "secondaryCtaLabelFr": "Les ateliers",
+    "secondaryCtaTarget": {
+      "kind": "section",
+      "section": "games"
+    }
+  },
+  "annualPlan": {
+    "prerequisitesFr": [
+      "Lire des mots vocalisés et reconnaître les voyelles longues, le soukoun et la chadda.",
+      "Retrouver un lieu ou un personnage dans une phrase familière."
+    ],
+    "approachFr": "Installez quelques mots et expressions en العربية الفصحى par le geste, l’image ou le modèle. L’enfant peut relier un mot à son dialecte ou au français, puis réécouter le modèle en arabe standard. Le diagnostic dissocie écoute et écrit. Prévoir 25 semaines thématiques, une semaine de positionnement et deux semaines de bilan et de reprise. Répartir chaque leçon en 2 à 3 rendez-vous courts par semaine avec réemploi. Les observations demandent un adulte. Le programme propose des repères de révision dans l’application.",
+    "references": [
+      {
+        "id": "ma-transition",
+        "title": "Maroc, Direction des curricula · المنهاج الدراسي للتعليم الابتدائي",
+        "url": "https://tawdifacademie.ma/resources/r000006/download",
+        "section": "Juillet 2021, p. 67–71 et 99–120 (fin de l’enseignement précoce et transition vers la lecture)"
+      },
+      {
+        "id": "jo-3",
+        "title": "NCCD · العربية لغتي، كتاب الطالب، الصف الثالث، الفصل الدراسي الأول",
+        "url": "https://minhaji.net/download/7973",
+        "section": "Sommaire et unité 2, écoute, lecture, écriture et modèles de langue"
+      },
+      {
+        "id": "per-1",
+        "title": "CIIP · Plan d’études romand, français, cycle 1",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_11-12.pdf",
+        "section": "L1 11–12, liens oral/écrit, genres, progression 1re–2e et 3e–4e"
+      },
+      {
+        "id": "per-1-langue",
+        "title": "CIIP · Plan d’études romand, français, cycle 1",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_16.pdf",
+        "section": "L1 16, observation du fonctionnement de la langue"
+      },
+      {
+        "id": "per-1-oral",
+        "title": "CIIP · Plan d’études romand, français, cycle 1",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_13-14.pdf",
+        "section": "L1 13–14, consignes, compréhension et expression orales"
+      }
+    ],
+    "units": [
+      {
+        "id": "corps",
+        "titleFr": "Le corps et les gestes",
+        "titleAr": "الْجِسْمُ وَالْحَرَكَةُ",
+        "weeks": 5,
+        "objectiveFr": "Comprendre une consigne et employer quelques noms du corps.",
+        "sequences": [
+          {
+            "id": "corps-decouvrir",
+            "titleFr": "Écouter et lire",
+            "lessons": [
+              {
+                "id": "consigne",
+                "titleFr": "Écouter une consigne",
+                "titleAr": "أَسْمَعُ وَأَفْعَلُ",
+                "domains": [
+                  "listening",
+                  "vocabulary",
+                  "communication"
+                ],
+                "modelAr": "اِرْفَعْ يَدَكَ. لَامِسْ رَأْسَكَ.",
+                "instructionFr": "Un adulte montre chaque geste pendant la première écoute. Rejouez avec les mains immobiles au départ.",
+                "remediationFr": "Un geste à la fois. L’adulte peut isoler يَد puis reprendre la phrase.",
+                "referenceIds": [
+                  "ma-transition",
+                  "jo-3",
+                  "per-1",
+                  "per-1-oral"
+                ],
+                "practice": {
+                  "id": "consigne-pratique",
+                  "competencyId": "comp-annual-consigne",
+                  "kind": "choice",
+                  "promptFr": "Quel geste faut-il faire ?",
+                  "options": [
+                    "Toucher la tête",
+                    "Fermer les yeux",
+                    "Lever la main"
+                  ],
+                  "feedbackFr": "يَد désigne la main.",
+                  "listening": {
+                    "scriptAr": "اِرْفَعْ يَدَكَ.",
+                    "dynamicNeedFr": "Enregistrement de ce dialogue ou texte en arabe standard pour l’écoute autonome."
+                  },
+                  "correctIndex": 2
+                },
+                "assessment": {
+                  "id": "consigne-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "consigne-item-formatif",
+                      "competencyId": "comp-annual-consigne",
+                      "kind": "choice",
+                      "promptFr": "Que demande la phrase ?",
+                      "options": [
+                        "Toucher la tête",
+                        "Lever la main",
+                        "Ouvrir la porte"
+                      ],
+                      "feedbackFr": "رَأْس désigne la tête.",
+                      "listening": {
+                        "scriptAr": "لَامِسْ رَأْسَكَ.",
+                        "dynamicNeedFr": "Enregistrement de ce dialogue ou texte en arabe standard pour l’écoute autonome."
+                      },
+                      "correctIndex": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "corps-appliquer",
+            "titleFr": "Produire et relire",
+            "lessons": [
+              {
+                "id": "duel",
+                "titleFr": "Deux yeux, deux oreilles",
+                "titleAr": "عَيْنَانِ وَأُذُنَانِ",
+                "domains": [
+                  "morphology",
+                  "reading",
+                  "vocabulary"
+                ],
+                "modelAr": "عَيْنٌ / عَيْنَانِ\nأُذُنٌ / أُذُنَانِ",
+                "instructionFr": "Relie un point à عَيْنٌ, deux points à عَيْنَانِ. Avec les oreilles, cherche la même terminaison.",
+                "remediationFr": "Plie puis déplie deux doigts en disant les deux formes. Commence avec عَيْنٌ.",
+                "referenceIds": [
+                  "ma-transition",
+                  "jo-3",
+                  "per-1",
+                  "per-1-langue"
+                ],
+                "practice": {
+                  "id": "duel-pratique",
+                  "competencyId": "comp-annual-duel",
+                  "kind": "choice",
+                  "promptFr": "Quel mot veut dire « deux yeux » ?",
+                  "options": [
+                    "أُذُنَانِ",
+                    "عَيْنَانِ",
+                    "عَيْنٌ"
+                  ],
+                  "feedbackFr": "ـانِ marque ici le duel.",
+                  "correctIndex": 1
+                },
+                "assessment": {
+                  "id": "duel-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "duel-item-formatif",
+                      "competencyId": "comp-annual-duel",
+                      "kind": "choice",
+                      "promptFr": "Quel mot veut dire « deux oreilles » ?",
+                      "options": [
+                        "أُذُنٌ",
+                        "عَيْنَانِ",
+                        "أُذُنَانِ"
+                      ],
+                      "feedbackFr": "On ajoute ـانِ à أُذُن dans ce modèle.",
+                      "correctIndex": 2
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "corps-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "consigne-transfert",
+              "competencyId": "comp-annual-consigne",
+              "kind": "observation",
+              "promptFr": "Exécute les deux consignes dans l’ordre.",
+              "criteriaFr": [
+                "Touche sa tête en premier",
+                "Lève sa main ensuite"
+              ],
+              "listening": {
+                "scriptAr": "لَامِسْ رَأْسَكَ، ثُمَّ ارْفَعْ يَدَكَ.",
+                "dynamicNeedFr": "Enregistrement de ce dialogue ou texte en arabe standard pour l’écoute autonome."
+              }
+            },
+            {
+              "id": "duel-transfert",
+              "competencyId": "comp-annual-duel",
+              "kind": "choice",
+              "promptFr": "Choisis « deux mains ».",
+              "options": [
+                "يَدٌ",
+                "أَيْدٍ",
+                "يَدَانِ"
+              ],
+              "feedbackFr": "يَدَانِ désigne exactement deux mains.",
+              "correctIndex": 2
+            }
+          ]
+        }
+      },
+      {
+        "id": "meteo",
+        "titleFr": "Le temps et les saisons",
+        "titleAr": "الطَّقْسُ وَالْفُصُولُ",
+        "weeks": 5,
+        "objectiveFr": "Lire et produire une description courte avec un adjectif.",
+        "sequences": [
+          {
+            "id": "meteo-decouvrir",
+            "titleFr": "Écouter et lire",
+            "lessons": [
+              {
+                "id": "adjectif",
+                "titleFr": "Décrire le ciel",
+                "titleAr": "أَصِفُ السَّمَاءَ",
+                "domains": [
+                  "grammar",
+                  "speaking",
+                  "morphology"
+                ],
+                "modelAr": "سَمَاءٌ صَافِيَةٌ • يَوْمٌ بَارِدٌ",
+                "instructionFr": "Dans chaque groupe, l’adjectif suit le nom. Essaie avec un dessin de soleil ou de pluie.",
+                "remediationFr": "Lis le nom seul puis rapproche sa carte adjectif. Observe la finale ة de صَافِيَة.",
+                "referenceIds": [
+                  "ma-transition",
+                  "jo-3",
+                  "per-1",
+                  "per-1-langue",
+                  "per-1-oral"
+                ],
+                "practice": {
+                  "id": "adjectif-pratique",
+                  "competencyId": "comp-annual-adjectif",
+                  "kind": "choice",
+                  "promptFr": "Complète سَمَاءٌ ___.",
+                  "options": [
+                    "صَافٍ",
+                    "صَافِيَانِ",
+                    "صَافِيَةٌ"
+                  ],
+                  "feedbackFr": "سَمَاء est féminin.",
+                  "correctIndex": 2
+                },
+                "assessment": {
+                  "id": "adjectif-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "adjectif-item-formatif",
+                      "competencyId": "comp-annual-adjectif",
+                      "kind": "choice",
+                      "promptFr": "Complète يَوْمٌ ___.",
+                      "options": [
+                        "بَارِدَانِ",
+                        "بَارِدٌ",
+                        "بَارِدَةٌ"
+                      ],
+                      "feedbackFr": "يَوْم est masculin singulier.",
+                      "correctIndex": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "meteo-appliquer",
+            "titleFr": "Produire et relire",
+            "lessons": [
+              {
+                "id": "description",
+                "titleFr": "Lire le bulletin du matin",
+                "titleAr": "نَشْرَةُ الصَّبَاحِ",
+                "domains": [
+                  "reading",
+                  "text-comprehension",
+                  "pronunciation"
+                ],
+                "modelAr": "الْيَوْمَ السَّمَاءُ غَائِمَةٌ. غَدًا يَكُونُ الْجَوُّ صَافِيًا.",
+                "instructionFr": "Lis par groupes. Entoure le mot qui signifie aujourd’hui et celui qui annonce demain.",
+                "remediationFr": "Fais deux colonnes aujourd’hui et demain, puis place un symbole météo dans chacune.",
+                "referenceIds": [
+                  "ma-transition",
+                  "jo-3",
+                  "per-1"
+                ],
+                "practice": {
+                  "id": "description-pratique",
+                  "competencyId": "comp-annual-description",
+                  "kind": "choice",
+                  "promptFr": "Comment est le ciel aujourd’hui ?",
+                  "options": [
+                    "غَائِمَةٌ",
+                    "صَافِيَةٌ",
+                    "مُمْطِرَةٌ"
+                  ],
+                  "feedbackFr": "الْيَوْمَ indique la première phrase.",
+                  "textAr": "الْيَوْمَ السَّمَاءُ غَائِمَةٌ.",
+                  "correctIndex": 0
+                },
+                "assessment": {
+                  "id": "description-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "description-item-formatif",
+                      "competencyId": "comp-annual-description",
+                      "kind": "choice",
+                      "promptFr": "Quel temps est annoncé pour demain ?",
+                      "options": [
+                        "غَائِمٌ",
+                        "مُمْطِرٌ",
+                        "صَافٍ"
+                      ],
+                      "feedbackFr": "غَدًا introduit le temps de demain.",
+                      "textAr": "الْيَوْمَ السَّمَاءُ غَائِمَةٌ. غَدًا يَكُونُ الْجَوُّ صَافِيًا.",
+                      "correctIndex": 2
+                    }
+                  ]
+                },
+                "activityIds": [
+                  "lire"
+                ]
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "meteo-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "adjectif-transfert",
+              "competencyId": "comp-annual-adjectif",
+              "kind": "observation",
+              "promptFr": "Décris la météo avec une phrase nominale.",
+              "criteriaFr": [
+                "Utilise un nom de météo et un adjectif",
+                "Accorde les deux dans le modèle choisi"
+              ]
+            },
+            {
+              "id": "description-transfert",
+              "competencyId": "comp-annual-description",
+              "kind": "choice",
+              "promptFr": "À quel moment pleut-il ?",
+              "options": [
+                "فِي الصَّبَاحِ",
+                "عِنْدَ الظُّهْرِ",
+                "فِي الْمَسَاءِ"
+              ],
+              "feedbackFr": "Cherche le groupe de temps qui précède la pluie.",
+              "textAr": "فِي الصَّبَاحِ الشَّمْسُ سَاطِعَةٌ. فِي الْمَسَاءِ يَهْطِلُ الْمَطَرُ.",
+              "correctIndex": 2
+            }
+          ]
+        }
+      },
+      {
+        "id": "trajet",
+        "titleFr": "Le chemin de l’école",
+        "titleAr": "الطَّرِيقُ إِلَى الْمَدْرَسَةِ",
+        "weeks": 5,
+        "objectiveFr": "Identifier déplacement, point de départ et destination.",
+        "sequences": [
+          {
+            "id": "trajet-decouvrir",
+            "titleFr": "Écouter et lire",
+            "lessons": [
+              {
+                "id": "actions",
+                "titleFr": "Retrouver qui fait quoi",
+                "titleAr": "مَنْ فَعَلَ؟",
+                "domains": [
+                  "reading",
+                  "grammar",
+                  "text-comprehension"
+                ],
+                "modelAr": "رَكِبَ سَامِرٌ الْحَافِلَةَ. ذَهَبَتْ لَيْلَى إِلَى الْمَدْرَسَةِ.",
+                "instructionFr": "Lève un doigt pour l’action, un autre pour la personne qui la fait. Lis la phrase entière pour vérifier.",
+                "remediationFr": "Souligne le verbe au début avant de chercher le personnage.",
+                "referenceIds": [
+                  "ma-transition",
+                  "jo-3",
+                  "per-1",
+                  "per-1-langue"
+                ],
+                "practice": {
+                  "id": "actions-pratique",
+                  "competencyId": "comp-annual-actions",
+                  "kind": "choice",
+                  "promptFr": "Qui monte dans le bus ?",
+                  "options": [
+                    "لَيْلَى",
+                    "السَّائِقُ",
+                    "سَامِرٌ"
+                  ],
+                  "feedbackFr": "Dans la première phrase, سَامِرٌ suit رَكِبَ.",
+                  "textAr": "رَكِبَ سَامِرٌ الْحَافِلَةَ.",
+                  "correctIndex": 2
+                },
+                "assessment": {
+                  "id": "actions-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "actions-item-formatif",
+                      "competencyId": "comp-annual-actions",
+                      "kind": "choice",
+                      "promptFr": "Quelle est l’action de Leïla ?",
+                      "options": [
+                        "الْمَدْرَسَةُ",
+                        "ذَهَبَتْ",
+                        "رَكِبَ"
+                      ],
+                      "feedbackFr": "ذَهَبَتْ est le verbe au début.",
+                      "textAr": "ذَهَبَتْ لَيْلَى إِلَى الْمَدْرَسَةِ.",
+                      "correctIndex": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "trajet-appliquer",
+            "titleFr": "Produire et relire",
+            "lessons": [
+              {
+                "id": "itineraire",
+                "titleFr": "Dire d’où l’on vient et où l’on va",
+                "titleAr": "مِنْ أَيْنَ وَإِلَى أَيْنَ؟",
+                "domains": [
+                  "speaking",
+                  "writing",
+                  "grammar",
+                  "communication"
+                ],
+                "modelAr": "أَذْهَبُ مِنَ الْبَيْتِ إِلَى الْمَدْرَسَةِ.",
+                "instructionFr": "Trace une flèche entre deux lieux, puis dis et copie une phrase qui suit la flèche.",
+                "remediationFr": "Pose une carte مِنْ au départ et une carte إِلَى à l’arrivée.",
+                "referenceIds": [
+                  "ma-transition",
+                  "jo-3",
+                  "per-1",
+                  "per-1-langue",
+                  "per-1-oral"
+                ],
+                "practice": {
+                  "id": "itineraire-pratique",
+                  "competencyId": "comp-annual-itineraire",
+                  "kind": "choice",
+                  "promptFr": "Quel mot introduit la destination ?",
+                  "options": [
+                    "إِلَى",
+                    "مِنْ",
+                    "أَنَا"
+                  ],
+                  "feedbackFr": "إِلَى introduit l’arrivée dans ce modèle.",
+                  "correctIndex": 0
+                },
+                "assessment": {
+                  "id": "itineraire-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "itineraire-item-formatif",
+                      "competencyId": "comp-annual-itineraire",
+                      "kind": "observation",
+                      "promptFr": "Trace un trajet puis écris une phrase avec مِنْ et إِلَى.",
+                      "criteriaFr": [
+                        "Indique le départ après مِنْ",
+                        "Indique la destination après إِلَى"
+                      ]
+                    }
+                  ]
+                },
+                "activityIds": [
+                  "copier-phrases"
+                ]
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "trajet-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "actions-transfert",
+              "competencyId": "comp-annual-actions",
+              "kind": "choice",
+              "promptFr": "Qui conduit ?",
+              "options": [
+                "لَيْلَى",
+                "السَّائِقُ",
+                "سَامِرٌ"
+              ],
+              "feedbackFr": "Le personnage qui fait l’action suit le verbe.",
+              "textAr": "قَادَ السَّائِقُ الْحَافِلَةَ.",
+              "correctIndex": 1
+            },
+            {
+              "id": "itineraire-transfert",
+              "competencyId": "comp-annual-itineraire",
+              "kind": "choice",
+              "promptFr": "Le trajet commence où ?",
+              "options": [
+                "الْبَيْتُ",
+                "الْحَدِيقَةُ",
+                "الْمَدْرَسَةُ"
+              ],
+              "feedbackFr": "مِنْ donne le point de départ.",
+              "textAr": "مَشَيْتُ مِنَ الْحَدِيقَةِ إِلَى الْمَدْرَسَةِ.",
+              "correctIndex": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "loisirs",
+        "titleFr": "Choisir un jeu",
+        "titleAr": "نَخْتَارُ لُعْبَةً",
+        "weeks": 5,
+        "objectiveFr": "Interroger, répondre et lire un échange bref.",
+        "sequences": [
+          {
+            "id": "loisirs-decouvrir",
+            "titleFr": "Écouter et lire",
+            "lessons": [
+              {
+                "id": "questions",
+                "titleFr": "Poser une question avec هَلْ",
+                "titleAr": "أَسْأَلُ بِـهَلْ",
+                "domains": [
+                  "grammar",
+                  "communication",
+                  "speaking"
+                ],
+                "modelAr": "هَلْ تُحِبُّ الرَّسْمَ؟ نَعَمْ، أُحِبُّ الرَّسْمَ. / لَا، لَا أُحِبُّ الرَّسْمَ.",
+                "instructionFr": "Un enfant pose la question, l’autre répond. Variez l’activité avec الْقِرَاءَة ou اللَّعِب.",
+                "remediationFr": "Fais deux cartes نَعَمْ et لَا. L’adulte change de carte et tu adaptes la réponse.",
+                "referenceIds": [
+                  "ma-transition",
+                  "jo-3",
+                  "per-1",
+                  "per-1-langue",
+                  "per-1-oral"
+                ],
+                "practice": {
+                  "id": "questions-pratique",
+                  "competencyId": "comp-annual-questions",
+                  "kind": "choice",
+                  "promptFr": "Quelle question appelle oui ou non ?",
+                  "options": [
+                    "هَلْ تُحِبُّ الرَّسْمَ؟",
+                    "أَيْنَ الْقَلَمُ؟",
+                    "مَنْ يَرْسُمُ؟"
+                  ],
+                  "feedbackFr": "هَلْ ouvre ici une question fermée.",
+                  "correctIndex": 0
+                },
+                "assessment": {
+                  "id": "questions-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "questions-item-formatif",
+                      "competencyId": "comp-annual-questions",
+                      "kind": "observation",
+                      "promptFr": "Pose une question sur un jeu et réponds en changeant de rôle.",
+                      "criteriaFr": [
+                        "Commence la question par هَلْ",
+                        "Répond par نَعَمْ ou لَا de façon cohérente"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "loisirs-appliquer",
+            "titleFr": "Produire et relire",
+            "lessons": [
+              {
+                "id": "dialogue",
+                "titleFr": "Qui préfère quoi ?",
+                "titleAr": "مَاذَا يُفَضِّلُ كُلُّ وَاحِدٍ؟",
+                "domains": [
+                  "listening",
+                  "text-comprehension",
+                  "speaking"
+                ],
+                "modelAr": "لَيْلَى: أُحِبُّ الرَّسْمَ.\nسَامِرٌ: أُفَضِّلُ الْقِرَاءَةَ.",
+                "instructionFr": "Deux voix, deux cartes. Reliez chaque prénom au loisir entendu.",
+                "remediationFr": "Réécoute une réplique à la fois et montre la bonne personne avant de nommer le loisir.",
+                "referenceIds": [
+                  "ma-transition",
+                  "jo-3",
+                  "per-1",
+                  "per-1-oral"
+                ],
+                "practice": {
+                  "id": "dialogue-pratique",
+                  "competencyId": "comp-annual-dialogue",
+                  "kind": "choice",
+                  "promptFr": "Qui préfère lire ?",
+                  "options": [
+                    "لَيْلَى",
+                    "الْمُعَلِّمَةُ",
+                    "سَامِرٌ"
+                  ],
+                  "feedbackFr": "سَامِرٌ dit أُفَضِّلُ الْقِرَاءَةَ.",
+                  "listening": {
+                    "scriptAr": "لَيْلَى: أُحِبُّ الرَّسْمَ. سَامِرٌ: أُفَضِّلُ الْقِرَاءَةَ.",
+                    "dynamicNeedFr": "Enregistrement de ce dialogue ou texte en arabe standard pour l’écoute autonome."
+                  },
+                  "correctIndex": 2
+                },
+                "assessment": {
+                  "id": "dialogue-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "dialogue-item-formatif",
+                      "competencyId": "comp-annual-dialogue",
+                      "kind": "choice",
+                      "promptFr": "Qui veut jouer ?",
+                      "options": [
+                        "نُورٌ",
+                        "لَيْلَى",
+                        "سَامِرٌ"
+                      ],
+                      "feedbackFr": "نُورٌ emploie أُرِيدُ أَنْ أَلْعَبَ.",
+                      "listening": {
+                        "scriptAr": "نُورٌ: أُرِيدُ أَنْ أَلْعَبَ. سَامِرٌ: أُرِيدُ أَنْ أَرْسُمَ.",
+                        "dynamicNeedFr": "Enregistrement de ce dialogue ou texte en arabe standard pour l’écoute autonome."
+                      },
+                      "correctIndex": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "loisirs-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "questions-transfert",
+              "competencyId": "comp-annual-questions",
+              "kind": "choice",
+              "promptFr": "Quelle réponse exprime le refus ?",
+              "options": [
+                "نَعَمْ، أُحِبُّهُ.",
+                "أَيْنَ هُوَ؟",
+                "لَا، لَا أُحِبُّهُ."
+              ],
+              "feedbackFr": "Le premier لَا répond, le deuxième nie le verbe.",
+              "correctIndex": 2
+            },
+            {
+              "id": "dialogue-transfert",
+              "competencyId": "comp-annual-dialogue",
+              "kind": "choice",
+              "promptFr": "Quel loisir a choisi Rami ?",
+              "options": [
+                "الرَّسْمُ",
+                "اللَّعِبُ",
+                "الْقِرَاءَةُ"
+              ],
+              "feedbackFr": "أَرْسُمُ évoque le dessin.",
+              "listening": {
+                "scriptAr": "رَامِي: أُرِيدُ أَنْ أَرْسُمَ. لَيْلَى: أُرِيدُ أَنْ أَقْرَأَ.",
+                "dynamicNeedFr": "Enregistrement de ce dialogue ou texte en arabe standard pour l’écoute autonome."
+              },
+              "correctIndex": 0
+            }
+          ]
+        }
+      },
+      {
+        "id": "jardin",
+        "titleFr": "Un petit récit au jardin",
+        "titleAr": "حِكَايَةٌ فِي الْحَدِيقَةِ",
+        "weeks": 5,
+        "objectiveFr": "Ordonner des actions puis écrire une légende simple.",
+        "sequences": [
+          {
+            "id": "jardin-decouvrir",
+            "titleFr": "Écouter et lire",
+            "lessons": [
+              {
+                "id": "ordre",
+                "titleFr": "Suivre trois actions",
+                "titleAr": "أُرَتِّبُ الْأَحْدَاثَ",
+                "domains": [
+                  "reading",
+                  "text-comprehension"
+                ],
+                "modelAr": "زَرَعَتْ نُورٌ بَذْرَةً. ثُمَّ سَقَتْهَا. بَعْدَ أَيَّامٍ نَبَتَتْ.",
+                "instructionFr": "Dessine trois cases et place l’action annoncée par ثُمَّ au milieu.",
+                "remediationFr": "Mets les actions sur trois cartes. Raconte chaque image puis remets les cartes dans l’ordre.",
+                "referenceIds": [
+                  "ma-transition",
+                  "jo-3",
+                  "per-1"
+                ],
+                "practice": {
+                  "id": "ordre-pratique",
+                  "competencyId": "comp-annual-ordre",
+                  "promptFr": "Remets les trois actions du récit dans l’ordre.",
+                  "feedbackFr": "ثُمَّ annonce ici l’arrosage.",
+                  "textAr": "زَرَعَتْ نُورٌ بَذْرَةً. ثُمَّ سَقَتْهَا. بَعْدَ أَيَّامٍ نَبَتَتْ.",
+                  "kind": "ordering",
+                  "tokens": [
+                    "زَرَعَتْ نُورٌ بَذْرَةً.",
+                    "سَقَتْهَا.",
+                    "نَبَتَتْ."
+                  ]
+                },
+                "assessment": {
+                  "id": "ordre-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "ordre-item-formatif",
+                      "competencyId": "comp-annual-ordre",
+                      "kind": "choice",
+                      "promptFr": "Qu’est-ce qui arrive à la fin ?",
+                      "options": [
+                        "نُورٌ تَزْرَعُ.",
+                        "نُورٌ تَسْقِي.",
+                        "نَبَتَتِ الْبَذْرَةُ."
+                      ],
+                      "feedbackFr": "بَعْدَ أَيَّامٍ annonce le dernier événement.",
+                      "textAr": "زَرَعَتْ نُورٌ بَذْرَةً. ثُمَّ سَقَتْهَا. بَعْدَ أَيَّامٍ نَبَتَتْ.",
+                      "correctIndex": 2
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "jardin-appliquer",
+            "titleFr": "Produire et relire",
+            "lessons": [
+              {
+                "id": "legende",
+                "titleFr": "Légender un dessin",
+                "titleAr": "أَكْتُبُ جُمْلَةً لِرَسْمٍ",
+                "domains": [
+                  "writing",
+                  "spelling",
+                  "assessment",
+                  "communication"
+                ],
+                "modelAr": "نُورٌ تَسْقِي النَّبَاتَ.\nتَسْقِي نُورٌ النَّبَاتَ.",
+                "instructionFr": "Dessine un geste du récit, puis écris une phrase qui l’explique. Marque la fin.",
+                "remediationFr": "Dis d’abord qui fait quoi. Copie la structure avec trois cartes séparées avant de l’écrire.",
+                "referenceIds": [
+                  "ma-transition",
+                  "jo-3",
+                  "per-1",
+                  "per-1-langue"
+                ],
+                "practice": {
+                  "id": "legende-pratique",
+                  "competencyId": "comp-annual-legende",
+                  "kind": "observation",
+                  "promptFr": "Écris une légende pour l’arrosage.",
+                  "criteriaFr": [
+                    "La légende contient une personne et une action",
+                    "Les mots sont séparés"
+                  ]
+                },
+                "assessment": {
+                  "id": "legende-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "legende-item-formatif",
+                      "competencyId": "comp-annual-legende",
+                      "kind": "observation",
+                      "promptFr": "Dessine un enfant qui plante. Écris une légende en arabe.",
+                      "criteriaFr": [
+                        "Le verbe correspond à l’action",
+                        "La phrase identifie un personnage et se termine par un point"
+                      ]
+                    }
+                  ]
+                },
+                "activityIds": [
+                  "copier-phrases"
+                ]
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "jardin-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "ordre-transfert",
+              "competencyId": "comp-annual-ordre",
+              "kind": "choice",
+              "promptFr": "Quelle action vient en premier ?",
+              "options": [
+                "فَتَحَ الْبَابَ.",
+                "خَرَجَ.",
+                "مَشَى إِلَى الشَّجَرَةِ."
+              ],
+              "feedbackFr": "L’ouverture précède la sortie.",
+              "textAr": "فَتَحَ رَامِي الْبَابَ، ثُمَّ خَرَجَ وَمَشَى إِلَى الشَّجَرَةِ.",
+              "correctIndex": 0
+            },
+            {
+              "id": "legende-transfert",
+              "competencyId": "comp-annual-legende",
+              "kind": "observation",
+              "promptFr": "Légende un dessin où deux enfants regardent un plant.",
+              "criteriaFr": [
+                "Le groupe sujet désigne deux enfants ou donne leurs deux prénoms",
+                "L’action de regarder est compréhensible"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "diagnostic": {
+      "id": "diagnostic-annuel",
+      "minCorrect": 2,
+      "tasks": [
         {
-          "id": "memoriser",
-          "activityId": "memoriser"
+          "id": "item-diagnostic-code",
+          "competencyId": "comp-annual-description",
+          "kind": "choice",
+          "promptFr": "Quel mot contient une chadda ?",
+          "options": [
+            "قَلَمٌ",
+            "ثَوْبٌ",
+            "سُكَّر"
+          ],
+          "feedbackFr": "La chadda indique une consonne doublée.",
+          "correctIndex": 2
         },
         {
-          "id": "construire",
-          "activityId": "construire"
-        },
-        {
-          "id": "copier-mots",
-          "activityId": "copier-mots"
-        },
-        {
-          "id": "dictee",
-          "activityId": "dictee"
+          "id": "item-diagnostic-oral",
+          "competencyId": "comp-annual-consigne",
+          "kind": "choice",
+          "promptFr": "Quel geste entends-tu ?",
+          "options": [
+            "Se lever",
+            "Lever la main",
+            "Fermer les yeux"
+          ],
+          "feedbackFr": "يَد désigne la main.",
+          "listening": {
+            "scriptAr": "اِرْفَعْ يَدَكَ.",
+            "dynamicNeedFr": "Enregistrement en arabe standard pour un diagnostic oral autonome."
+          },
+          "correctIndex": 1
         }
       ]
     },
-    {
-      "id": "phrases-du-theme",
-      "labelFr": "Lire et écrire des phrases",
-      "enabled": true,
-      "resourceSetId": "phrases",
-      "competencyIds": [
-        "pratique-ecrite",
-        "oral"
-      ],
-      "steps": [
+    "finalAssessment": {
+      "id": "bilan-annuel",
+      "minCorrect": 3,
+      "tasks": [
         {
-          "id": "copier-phrases",
-          "activityId": "copier-phrases"
+          "id": "item-final-ordre",
+          "competencyId": "comp-annual-ordre",
+          "kind": "choice",
+          "promptFr": "Que se passe-t-il entre les deux autres actions ?",
+          "options": [
+            "قَطَفَتْ زَهْرَةً.",
+            "وَضَعَتِ الْكُوبَ عَلَى الطَّاوِلَةِ.",
+            "وَضَعَتْهَا فِي الْكُوبِ."
+          ],
+          "feedbackFr": "Entre la cueillette et le dernier geste, elle met la fleur dans le verre.",
+          "textAr": "قَطَفَتْ نُورٌ زَهْرَةً. ثُمَّ وَضَعَتْهَا فِي الْكُوبِ. أَخِيرًا وَضَعَتِ الْكُوبَ عَلَى الطَّاوِلَةِ.",
+          "correctIndex": 2
         },
         {
-          "id": "lire",
-          "activityId": "lire"
+          "id": "item-final-duel-transfert",
+          "competencyId": "comp-annual-duel",
+          "kind": "choice",
+          "promptFr": "Choisis « deux mains ».",
+          "options": [
+            "يَدٌ",
+            "أَيْدٍ",
+            "يَدَانِ"
+          ],
+          "feedbackFr": "يَدَانِ désigne exactement deux mains.",
+          "correctIndex": 2
+        },
+        {
+          "id": "item-final-adjectif-transfert",
+          "competencyId": "comp-annual-adjectif",
+          "kind": "observation",
+          "promptFr": "Décris la météo avec une phrase nominale.",
+          "criteriaFr": [
+            "Utilise un nom de météo et un adjectif",
+            "Accorde les deux dans le modèle choisi"
+          ]
         }
       ]
     }
-  ]
+  }
 }

@@ -3,21 +3,26 @@
   "metadata": {
     "id": "8P",
     "code": "8P",
-    "programId": "alif-p8-candidat",
-    "version": "1.0.0-candidate",
+    "programId": "alif-8p",
+    "version": "1.0.0-poc.1",
     "languageId": "ar",
     "cycleId": "cycle-2",
     "defaultDisciplineId": "arabe",
-    "labelFr": "Primaire 8P — Lire et réviser en autonomie",
+    "labelFr": "Primaire 8P · Lire, discuter et rédiger avec autonomie",
     "labelAr": "السَّنَةُ الثَّامِنَةُ",
     "ageRangeFr": "11–12 ans",
-    "descriptionFr": "Lire avec des connecteurs de concession, de condition et de temps, puis relire sa copie.",
-    "status": "coming-soon"
+    "descriptionFr": "Lire, discuter et rédiger avec autonomie.",
+    "status": "active"
   },
   "enrichmentPolicy": {
-    "sessionRefreshLetters": 1,
+    "sessionRefreshLetters": 0,
     "targetThemes": [
-      "Sorties et observations"
+      "Choisir et vérifier sa lecture",
+      "Comparer deux informations",
+      "Préciser les liens dans un texte",
+      "Préparer un débat",
+      "Réviser une version",
+      "Un texte pour un vrai lecteur"
     ],
     "minWordLetters": 3,
     "maxWordLetters": 7,
@@ -25,67 +30,125 @@
   },
   "objectives": [
     {
-      "id": "objectifs-pratiques",
-      "titleFr": "Lire et réviser en autonomie",
-      "descriptionFr": "Lire avec des connecteurs de concession, de condition et de temps, puis relire sa copie.",
-      "perReference": "PER Cycle 2 · L2 21–24 et L2 26, adaptation Alif"
+      "id": "obj-annual-atelier-lecture",
+      "titleFr": "Choisir et vérifier sa lecture",
+      "descriptionFr": "Lire sans voyelles courtes de manière autonome et lever une ambiguïté par le contexte.",
+      "perReference": "PER français, cycle 2 · L1 21, adaptation Alif"
     },
     {
-      "id": "objectifs-differes",
-      "titleFr": "Compréhension et expression",
-      "descriptionFr": "Comprendre plusieurs textes, produire un texte organisé et présenter un exposé simple.",
-      "perReference": "PER Cycle 2 · L2 21–24 et L2 26, adaptation Alif"
+      "id": "obj-annual-media",
+      "titleFr": "Comparer deux informations",
+      "descriptionFr": "Comparer deux textes fonctionnels et relever une divergence.",
+      "perReference": "PER français, cycle 2 · L1 21, adaptation Alif"
+    },
+    {
+      "id": "obj-annual-atelier-langue",
+      "titleFr": "Préciser les liens dans un texte",
+      "descriptionFr": "Employer des relatives et rendre les référents clairs.",
+      "perReference": "PER français, cycle 2 · L1 21, adaptation Alif"
+    },
+    {
+      "id": "obj-annual-rencontre",
+      "titleFr": "Préparer un débat",
+      "descriptionFr": "Reformuler deux positions et défendre la sienne avec un argument.",
+      "perReference": "PER français, cycle 2 · L1 21, adaptation Alif"
+    },
+    {
+      "id": "obj-annual-revision-ecrite",
+      "titleFr": "Réviser une version",
+      "descriptionFr": "Corriger une difficulté ciblée et améliorer un paragraphe.",
+      "perReference": "PER français, cycle 2 · L1 21, adaptation Alif"
+    },
+    {
+      "id": "obj-annual-projet-final",
+      "titleFr": "Un texte pour un vrai lecteur",
+      "descriptionFr": "Synthétiser des éléments lus et produire une proposition courte destinée à autrui.",
+      "perReference": "PER français, cycle 2 · L1 21, adaptation Alif"
     }
   ],
   "competencies": [
     {
-      "id": "lexique",
-      "labelFr": "Associer et assembler les mots du thème",
-      "objectiveId": "objectifs-pratiques",
+      "id": "comp-annual-ambiguite",
+      "labelFr": "Choisir la lecture par le contexte",
+      "objectiveId": "obj-annual-atelier-lecture",
       "implemented": true,
-      "activityIds": [
-        "construire",
-        "memoriser"
-      ],
-      "masteryCriteria": {
-        "minSessions": 2,
-        "minSuccessRate": 0.7,
-        "requiresMeasurableEvaluation": true
-      }
+      "activityIds": []
     },
     {
-      "id": "pratique-ecrite",
-      "labelFr": "S’exercer à écrire à partir d’un modèle ou d’un son",
-      "objectiveId": "objectifs-pratiques",
+      "id": "comp-annual-strategie",
+      "labelFr": "Justifier une inférence",
+      "objectiveId": "obj-annual-atelier-lecture",
       "implemented": true,
-      "activityIds": [
-        "copier-mots",
-        "dictee",
-        "copier-phrases"
-      ],
-      "masteryCriteria": {
-        "minExercises": 3,
-        "requiresMeasurableEvaluation": false
-      }
+      "activityIds": []
     },
     {
-      "id": "oral",
-      "labelFr": "Lire les phrases à voix haute",
-      "objectiveId": "objectifs-pratiques",
+      "id": "comp-annual-dates",
+      "labelFr": "Comparer les dates et les consignes",
+      "objectiveId": "obj-annual-media",
       "implemented": true,
-      "activityIds": [
-        "lire"
-      ],
-      "masteryCriteria": {
-        "minExercises": 3,
-        "requiresMeasurableEvaluation": false
-      }
+      "activityIds": []
     },
     {
-      "id": "expression-comprehension",
-      "labelFr": "Compréhension et production autonomes",
-      "objectiveId": "objectifs-differes",
-      "implemented": false,
+      "id": "comp-annual-rapport",
+      "labelFr": "Rédiger un message qui corrige",
+      "objectiveId": "obj-annual-media",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-relatives",
+      "labelFr": "Associer le relatif au nom",
+      "objectiveId": "obj-annual-atelier-langue",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-reprises",
+      "labelFr": "Remplacer un pronom ambigu",
+      "objectiveId": "obj-annual-atelier-langue",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-positions",
+      "labelFr": "Entendre deux points de vue",
+      "objectiveId": "obj-annual-rencontre",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-argument",
+      "labelFr": "Répondre avec une concession",
+      "objectiveId": "obj-annual-rencontre",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-hamza-finales",
+      "labelFr": "Justifier une correction ciblée",
+      "objectiveId": "obj-annual-revision-ecrite",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-enchainee",
+      "labelFr": "Relire les connecteurs",
+      "objectiveId": "obj-annual-revision-ecrite",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-synthese",
+      "labelFr": "Rapprocher deux avis écrits",
+      "objectiveId": "obj-annual-projet-final",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-proposition",
+      "labelFr": "Rédiger puis réviser une proposition",
+      "objectiveId": "obj-annual-projet-final",
+      "implemented": true,
       "activityIds": []
     }
   ],
@@ -107,6 +170,27 @@
     }
   ],
   "resourceRefs": {
+    "alphabetRef": "src/curriculum/resources/ar/alphabet.json",
+    "numbersRef": "src/curriculum/resources/ar/numbers.json",
+    "animalDrawingRef": "src/curriculum/resources/ar/animal-drawing-bank.json",
+    "wordSlateRef": "src/curriculum/resources/ar/word-slate-bank.json",
+    "wordChallengesRef": "src/curriculum/resources/ar/word-challenges.json",
+    "treasureStickersRef": "src/curriculum/resources/ar/treasure-stickers.json",
+    "animalShapesRef": "src/curriculum/resources/shared/animal-shapes.json",
+    "audioPhrasesRef": "src/curriculum/resources/instructions/fr/audio-phrases.json",
+    "audioManifestRef": "public/audio/manifest.json",
+    "lexicalPackRefs": [
+      "src/curriculum/resources/ar/lexical-pack-p1.json"
+    ],
+    "wordSlatePackRefs": [
+      "src/curriculum/resources/ar/word-slate-pack-p1.json"
+    ],
+    "visualPackRefs": [
+      "src/curriculum/resources/shared/visual-pack-p1.json"
+    ],
+    "audioManifestPackRefs": [
+      "public/audio/p1-manifest.json"
+    ],
     "sentencePackRefs": [
       "src/curriculum/resources/ar/sentence-pack-primary-candidates.json"
     ]
@@ -372,54 +456,1091 @@
       }
     }
   ],
-  "learningPaths": [
-    {
-      "id": "mots-du-theme",
-      "labelFr": "Sorties et observations",
-      "enabled": true,
-      "resourceSetId": "mots",
-      "competencyIds": [
-        "lexique",
-        "pratique-ecrite"
-      ],
-      "steps": [
+  "homePresentation": {
+    "heroTitleFr": "Lire, discuter et rédiger avec autonomie",
+    "heroSubtitleFr": "Lire sans voyelles courtes de manière autonome et lever une ambiguïté par le contexte.",
+    "primaryCtaLabelFr": "Mon programme 8P",
+    "primaryCtaTarget": {
+      "kind": "activity",
+      "activityId": "construire"
+    },
+    "secondaryCtaLabelFr": "Les ateliers",
+    "secondaryCtaTarget": {
+      "kind": "section",
+      "section": "games"
+    }
+  },
+  "annualPlan": {
+    "prerequisitesFr": [
+      "Lire un paragraphe partiellement vocalisé et justifier une interprétation.",
+      "Produire un court texte cohérent, relire les accords familiers et formuler une raison."
+    ],
+    "approachFr": "Lire d’abord les questions en العربية الفصحى, puis ouvrir l’aide française si nécessaire. Pour un débutant plus âgé, reprendre le code et l’écoute en 2P–4P sans limiter les thèmes à son âge. Le diagnostic dissocie écoute et écrit. Prévoir 26 semaines thématiques, une semaine de positionnement et deux semaines de bilan et de reprise. Répartir chaque leçon en 2 à 3 rendez-vous courts par semaine avec réemploi. Les observations demandent un adulte. Le programme propose des repères de révision dans l’application.",
+    "references": [
+      {
+        "id": "ma-advanced",
+        "title": "Maroc, Direction des curricula · المنهاج الدراسي للتعليم الابتدائي",
+        "url": "https://tawdifacademie.ma/resources/r000006/download",
+        "section": "Juillet 2021, p. 111–141 (lecture, écriture et étude de la langue, années 4 à 6)"
+      },
+      {
+        "id": "jo-6",
+        "title": "NCCD · العربية لغتي، كتاب الطالب، الصف السادس، الفصل الدراسي الثاني",
+        "url": "https://nccd.gov.jo/EBV4.0/Root_Storage/AR/Arabic/2025/%D8%B9%D8%B1%D8%A8%D9%8A%206.7.2025/6/PART2/6th%20II%20Student.pdf",
+        "section": "Unités 6, 7, 8 et 10, inférence, compte rendu, débat et exposé"
+      },
+      {
+        "id": "per-2",
+        "title": "CIIP · Plan d’études romand, français, cycle 2",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_21.pdf",
+        "section": "L1 21, autonomie, stratégies de lecture et liens avec les productions"
+      },
+      {
+        "id": "graded-reading",
+        "title": "Little Thinking Minds · I Read Arabic",
+        "url": "https://www.ireadarabic.com/en/Home/aboutPlatform",
+        "section": "Présentation de la lecture graduée et des niveaux pour lecteurs natifs et non natifs"
+      },
+      {
+        "id": "per-2-parole",
+        "title": "CIIP · Plan d’études romand, français, cycle 2",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_24.pdf",
+        "section": "L1 24, présentation d’une proposition, réponse à autrui et débat"
+      },
+      {
+        "id": "per-2-ecrit",
+        "title": "CIIP · Plan d’études romand, français, cycle 2",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_22.pdf",
+        "section": "L1 22, organisation du contenu, connecteurs, reprises et destinataire"
+      },
+      {
+        "id": "per-2-ecoute",
+        "title": "CIIP · Plan d’études romand, français, cycle 2",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_23.pdf",
+        "section": "L1 23, compréhension de textes oraux de la vie courante"
+      }
+    ],
+    "units": [
+      {
+        "id": "atelier-lecture",
+        "titleFr": "Choisir et vérifier sa lecture",
+        "titleAr": "نَقْرَأُ وَنَتَحَقَّقُ",
+        "weeks": 4,
+        "objectiveFr": "Lire sans voyelles courtes de manière autonome et lever une ambiguïté par le contexte.",
+        "sequences": [
+          {
+            "id": "atelier-lecture-decouvrir",
+            "titleFr": "Observer et comparer",
+            "lessons": [
+              {
+                "id": "ambiguite",
+                "titleFr": "Choisir la lecture par le contexte",
+                "titleAr": "أَقْرَأُ الْكَلِمَةَ فِي سِيَاقِهَا",
+                "domains": [
+                  "reading",
+                  "text-comprehension",
+                  "pronunciation"
+                ],
+                "modelAr": "رفع الطفل علم بلده.\nعلم الطفل موعد الرحلة من الإعلان.",
+                "instructionFr": "Compare les deux occurrences non vocalisées de علم. Retrouve une lecture cohérente avec l’objet ou l’action de la phrase.",
+                "remediationFr": "Essaie les deux lectures avec les signes, puis reviens à la version non vocalisée.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-6",
+                  "per-2",
+                  "graded-reading"
+                ],
+                "practice": {
+                  "id": "ambiguite-pratique",
+                  "competencyId": "comp-annual-ambiguite",
+                  "kind": "choice",
+                  "promptFr": "كيف تقرأ «علم» هنا؟",
+                  "options": [
+                    "عِلْم",
+                    "عَلَم",
+                    "عَلِمَ"
+                  ],
+                  "feedbackFr": "رفع et بلده indiquent un objet concret, le drapeau.",
+                  "textAr": "رفع الطفل علم بلده.",
+                  "correctIndex": 1
+                },
+                "assessment": {
+                  "id": "ambiguite-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "ambiguite-item-formatif",
+                      "competencyId": "comp-annual-ambiguite",
+                      "kind": "choice",
+                      "promptFr": "كيف تقرأ «علم» هنا؟",
+                      "options": [
+                        "عَلَم",
+                        "عِلْم",
+                        "عَلِمَ"
+                      ],
+                      "feedbackFr": "موعد الرحلة est l’information que le personnage a apprise.",
+                      "textAr": "علم الطفل موعد الرحلة من الإعلان.",
+                      "correctIndex": 2
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "atelier-lecture-appliquer",
+            "titleFr": "Appliquer et expliquer",
+            "lessons": [
+              {
+                "id": "strategie",
+                "titleFr": "Justifier une inférence",
+                "titleAr": "أُسْنِدُ فَهْمِي إِلَى دَلِيلٍ",
+                "domains": [
+                  "text-comprehension",
+                  "reading",
+                  "speaking"
+                ],
+                "modelAr": "عاد سليم من الحديقة يحمل معطفًا مبلّلًا. وضعه قرب النافذة وقال: لم أستطع إكمال اللعب.",
+                "instructionFr": "Formule une hypothèse puis cite un détail précis. Deux explications restent possibles si les indices les permettent.",
+                "remediationFr": "Commence par « أظنّ أن… » et « الدليل… ». Cherche le détail dans la phrase, puis vérifie sa pertinence.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-6",
+                  "per-2",
+                  "graded-reading",
+                  "per-2-parole"
+                ],
+                "practice": {
+                  "id": "strategie-pratique",
+                  "competencyId": "comp-annual-strategie",
+                  "kind": "choice",
+                  "promptFr": "ما التفسير الأرجح لانقطاع اللعب؟",
+                  "options": [
+                    "نسوا الكتب في الصف.",
+                    "ربما هطل المطر.",
+                    "انتهى عرضٌ في القاعة."
+                  ],
+                  "feedbackFr": "Le manteau mouillé est le meilleur indice disponible.",
+                  "textAr": "عاد سليم من الحديقة يحمل معطفًا مبلّلًا. وضعه قرب النافذة وقال: لم أستطع إكمال اللعب.",
+                  "correctIndex": 1
+                },
+                "assessment": {
+                  "id": "strategie-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "strategie-item-formatif",
+                      "competencyId": "comp-annual-strategie",
+                      "kind": "observation",
+                      "promptFr": "Explique ce qui a pu se passer et indique un indice.",
+                      "criteriaFr": [
+                        "Présente une hypothèse possible",
+                        "S’appuie sur le manteau mouillé ou l’interruption du jeu"
+                      ],
+                      "textAr": "عاد سليم من الحديقة يحمل معطفًا مبلّلًا. وضعه قرب النافذة وقال: لم أستطع إكمال اللعب.",
+                      "promptAr": "ماذا حدث على الأرجح؟ اذكر دليلًا."
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "atelier-lecture-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "ambiguite-transfert",
+              "competencyId": "comp-annual-ambiguite",
+              "kind": "choice",
+              "promptFr": "كيف تقرأ «كتب» هنا؟",
+              "options": [
+                "كَتَبَ",
+                "كُتُب",
+                "كُتِبَ"
+              ],
+              "feedbackFr": "Un agent nommé puis une lettre à écrire guident la lecture.",
+              "textAr": "كتب رامي رسالة إلى الصفّ.",
+              "correctIndex": 0
+            },
+            {
+              "id": "strategie-transfert",
+              "competencyId": "comp-annual-strategie",
+              "kind": "observation",
+              "promptFr": "Infère pourquoi Nour accélère, puis donne un indice.",
+              "criteriaFr": [
+                "Hypothèse cohérente avec un retard possible",
+                "Cite l’heure ou le bus qui arrive"
+              ],
+              "textAr": "نظرت نور إلى الساعة وأسرعت نحو المحطّة. كان الباص يقترب.",
+              "promptAr": "لماذا أسرعت نور؟ اذكر دليلًا."
+            }
+          ]
+        }
+      },
+      {
+        "id": "media",
+        "titleFr": "Comparer deux informations",
+        "titleAr": "نُقَارِنُ مَعْلُومَتَيْنِ",
+        "weeks": 4,
+        "objectiveFr": "Comparer deux textes fonctionnels et relever une divergence.",
+        "sequences": [
+          {
+            "id": "media-decouvrir",
+            "titleFr": "Observer et comparer",
+            "lessons": [
+              {
+                "id": "dates",
+                "titleFr": "Comparer les dates et les consignes",
+                "titleAr": "أُقَارِنُ الْمَوَاعِيدَ",
+                "domains": [
+                  "reading",
+                  "text-comprehension",
+                  "vocabulary"
+                ],
+                "modelAr": "الإعلان القديم: اللقاء يوم الخميس في المكتبة.\nالتحديث: نُقل اللقاء إلى الجمعة، والمكان لم يتغيّر.",
+                "instructionFr": "Cherche ce qui change et ce qui reste. Appuie ta réponse sur le mot qui signale la mise à jour.",
+                "remediationFr": "Fais deux lignes pour les versions et deux colonnes pour le jour et le lieu.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-6",
+                  "per-2",
+                  "graded-reading"
+                ],
+                "practice": {
+                  "id": "dates-pratique",
+                  "competencyId": "comp-annual-dates",
+                  "kind": "choice",
+                  "promptFr": "ما الذي تغيّر؟",
+                  "options": [
+                    "المكان",
+                    "النشاط",
+                    "اليوم"
+                  ],
+                  "feedbackFr": "Le passage de jeudi à vendredi change le jour.",
+                  "textAr": "اللقاء يوم الخميس في المكتبة. التحديث: نُقل اللقاء إلى الجمعة، والمكان لم يتغيّر.",
+                  "correctIndex": 2
+                },
+                "assessment": {
+                  "id": "dates-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "dates-item-formatif",
+                      "competencyId": "comp-annual-dates",
+                      "kind": "choice",
+                      "promptFr": "أين سيكون اللقاء بعد التحديث؟",
+                      "options": [
+                        "في الحديقة",
+                        "في المكتبة",
+                        "في القسم"
+                      ],
+                      "feedbackFr": "Le lieu est maintenu par l’expression لم يتغيّر.",
+                      "textAr": "اللقاء يوم الخميس في المكتبة. التحديث: نُقل اللقاء إلى الجمعة، والمكان لم يتغيّر.",
+                      "correctIndex": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "media-appliquer",
+            "titleFr": "Appliquer et expliquer",
+            "lessons": [
+              {
+                "id": "rapport",
+                "titleFr": "Rédiger un message qui corrige",
+                "titleAr": "أَكْتُبُ تَصْحِيحًا",
+                "domains": [
+                  "writing",
+                  "communication",
+                  "grammar",
+                  "spelling"
+                ],
+                "modelAr": "انتبهوا: سيبدأ اللقاء يوم الجمعة في المكتبة، لا يوم الخميس كما ذُكر في الإعلان الأول.",
+                "instructionFr": "Reprends la bonne information puis indique clairement ce qui était différent. Vérifie la date et le lieu.",
+                "remediationFr": "Compare le brouillon aux sources, une donnée à la fois.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-6",
+                  "per-2",
+                  "per-2-ecrit"
+                ],
+                "practice": {
+                  "id": "rapport-pratique",
+                  "competencyId": "comp-annual-rapport",
+                  "kind": "observation",
+                  "promptFr": "Rédige une correction quand une date change.",
+                  "criteriaFr": [
+                    "Donne la date correcte et l’activité",
+                    "Évite une confusion avec l’ancienne date"
+                  ],
+                  "textAr": "الدعوة الأولى: السبت. التصحيح: الأحد.",
+                  "promptAr": "اكتب تصحيحًا للدعوة."
+                },
+                "assessment": {
+                  "id": "rapport-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "rapport-item-formatif",
+                      "competencyId": "comp-annual-rapport",
+                      "kind": "observation",
+                      "promptFr": "Informe la classe d’un nouveau lieu, avec l’heure inchangée.",
+                      "criteriaFr": [
+                        "Donne le nouveau lieu",
+                        "Maintient l’heure de début",
+                        "Adresse le message à la classe"
+                      ],
+                      "textAr": "العرض: المكتبة في العاشرة. التحديث: قاعة الرسم بدل المكتبة.",
+                      "promptAr": "اكتب رسالة التصحيح إلى الصفّ."
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "media-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "dates-transfert",
+              "competencyId": "comp-annual-dates",
+              "kind": "choice",
+              "promptFr": "ما العنوان الصحيح الآن؟",
+              "options": [
+                "القاعة الأولى",
+                "المكتبة",
+                "القاعة الثانية"
+              ],
+              "feedbackFr": "Le second message donne le lieu actuel.",
+              "textAr": "الإعلان: العرض في القاعة الأولى. التحديث: سيكون العرض في القاعة الثانية، في الوقت نفسه.",
+              "correctIndex": 2
+            },
+            {
+              "id": "rapport-transfert",
+              "competencyId": "comp-annual-rapport",
+              "kind": "observation",
+              "promptFr": "Rédige un avis quand la rencontre est reportée du matin à l’après-midi.",
+              "criteriaFr": [
+                "Présente le nouvel horaire sans ambiguïté",
+                "Conserve l’activité et le même lieu"
+              ],
+              "textAr": "لقاء القراءة في المكتبة. التوقيت السابق: التاسعة. التوقيت الجديد: الثانية بعد الظهر.",
+              "promptAr": "اكتب إشعارًا بالموعد الجديد."
+            }
+          ]
+        }
+      },
+      {
+        "id": "atelier-langue",
+        "titleFr": "Préciser les liens dans un texte",
+        "titleAr": "نَرْبِطُ أَجْزَاءَ النَّصِّ",
+        "weeks": 4,
+        "objectiveFr": "Employer des relatives et rendre les référents clairs.",
+        "sequences": [
+          {
+            "id": "atelier-langue-decouvrir",
+            "titleFr": "Observer et comparer",
+            "lessons": [
+              {
+                "id": "relatives",
+                "titleFr": "Associer le relatif au nom",
+                "titleAr": "الِاسْمُ الْمَوْصُولُ",
+                "domains": [
+                  "grammar",
+                  "morphology",
+                  "reading"
+                ],
+                "modelAr": "الكتاب الذي قرأناه ممتع. القصّة التي قرأناها قصيرة. التلاميذ الذين حضروا كتبوا ملخّصًا.",
+                "instructionFr": "Repère le nom avant le relatif, puis vérifie le genre et le nombre. Lis aussi la phrase sans relative.",
+                "remediationFr": "Entoure le nom et souligne le relatif de la même couleur. Compare deux phrases à la fois.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-6",
+                  "per-2",
+                  "graded-reading"
+                ],
+                "practice": {
+                  "id": "relatives-pratique",
+                  "competencyId": "comp-annual-relatives",
+                  "kind": "choice",
+                  "promptFr": "أكمل: القصّة ___ قرأناها قصيرة.",
+                  "options": [
+                    "الذي",
+                    "الذين",
+                    "التي"
+                  ],
+                  "feedbackFr": "التي reprend القصّة, singulier féminin.",
+                  "correctIndex": 2
+                },
+                "assessment": {
+                  "id": "relatives-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "relatives-item-formatif",
+                      "competencyId": "comp-annual-relatives",
+                      "kind": "choice",
+                      "promptFr": "أكمل: التلاميذ ___ حضروا كتبوا ملخّصًا.",
+                      "options": [
+                        "الذين",
+                        "الذي",
+                        "التي"
+                      ],
+                      "feedbackFr": "الذين reprend le groupe de personnes.",
+                      "correctIndex": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "atelier-langue-appliquer",
+            "titleFr": "Appliquer et expliquer",
+            "lessons": [
+              {
+                "id": "reprises",
+                "titleFr": "Remplacer un pronom ambigu",
+                "titleAr": "أُوَضِّحُ مَرْجِعَ الضَّمِيرِ",
+                "domains": [
+                  "grammar",
+                  "writing",
+                  "text-comprehension"
+                ],
+                "modelAr": "قابلت نور سلمى قرب المدرسة. كانت متأخّرة.\nقابلت نور سلمى قرب المدرسة. كانت سلمى متأخّرة.",
+                "instructionFr": "Vérifie à quel personnage s’applique chaque pronom. Réintroduis un nom quand deux lectures restent possibles.",
+                "remediationFr": "Essaie les deux noms à la place du pronom et choisis le nom voulu.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-6",
+                  "per-2",
+                  "per-2-ecrit"
+                ],
+                "practice": {
+                  "id": "reprises-pratique",
+                  "competencyId": "comp-annual-reprises",
+                  "kind": "choice",
+                  "promptFr": "أي صياغة تُبيّن أنّ سلمى تأخّرت؟",
+                  "options": [
+                    "كانت نور متأخّرة.",
+                    "كانت سلمى متأخّرة.",
+                    "كانت متأخّرة."
+                  ],
+                  "feedbackFr": "Le prénom supprime l’ambiguïté dans ce contexte.",
+                  "textAr": "قابلت نور سلمى قرب المدرسة.",
+                  "correctIndex": 1
+                },
+                "assessment": {
+                  "id": "reprises-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "reprises-item-formatif",
+                      "competencyId": "comp-annual-reprises",
+                      "kind": "observation",
+                      "promptFr": "Réécris la deuxième phrase pour dire que Rami parle.",
+                      "criteriaFr": [
+                        "La version nomme Rami comme locuteur",
+                        "La deuxième phrase reste liée à la première"
+                      ],
+                      "textAr": "قابل رامي سامرًا في الساحة. ثمّ تحدّث عن المباراة.",
+                      "promptAr": "أعد كتابة الجملة الثانية ليكون رامي هو المتحدّث."
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "atelier-langue-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "relatives-transfert",
+              "competencyId": "comp-annual-relatives",
+              "kind": "choice",
+              "promptFr": "أكمل: الجسر ___ عبرناه قديم.",
+              "options": [
+                "الذي",
+                "التي",
+                "الذين"
+              ],
+              "feedbackFr": "الذي reprend الجسر, singulier masculin.",
+              "correctIndex": 0
+            },
+            {
+              "id": "reprises-transfert",
+              "competencyId": "comp-annual-reprises",
+              "kind": "choice",
+              "promptFr": "أي صياغة توضح أنّ نور قرأت؟",
+              "options": [
+                "قرأت سلمى القصّة.",
+                "قرأت نور القصّة.",
+                "قرأتها."
+              ],
+              "feedbackFr": "Le prénom explicite l’agent de l’action.",
+              "textAr": "أعطت سلمى نورًا القصّة.",
+              "correctIndex": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "rencontre",
+        "titleFr": "Préparer un débat",
+        "titleAr": "نَسْتَعِدُّ لِلنِّقَاشِ",
+        "weeks": 5,
+        "objectiveFr": "Reformuler deux positions et défendre la sienne avec un argument.",
+        "sequences": [
+          {
+            "id": "rencontre-decouvrir",
+            "titleFr": "Observer et comparer",
+            "lessons": [
+              {
+                "id": "positions",
+                "titleFr": "Entendre deux points de vue",
+                "titleAr": "أَفْهَمُ رَأْيَيْنِ",
+                "domains": [
+                  "listening",
+                  "speaking",
+                  "text-comprehension"
+                ],
+                "modelAr": "رامي: أفضل القراءة في الساحة لأن الهواء منعش.\nسلمى: أفضّل القراءة في المكتبة لأن المكان هادئ.",
+                "instructionFr": "Associe une raison à chaque voix, puis résume l’avis de l’autre avant de répondre.",
+                "remediationFr": "Réécoute chaque réplique séparément. Note seulement le lieu et la raison.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-6",
+                  "per-2",
+                  "per-2-ecoute",
+                  "per-2-parole"
+                ],
+                "practice": {
+                  "id": "positions-pratique",
+                  "competencyId": "comp-annual-positions",
+                  "kind": "choice",
+                  "promptFr": "من يفضّل المكتبة؟",
+                  "options": [
+                    "رامي",
+                    "الاثنان",
+                    "سلمى"
+                  ],
+                  "feedbackFr": "Salma invoque le calme.",
+                  "listening": {
+                    "scriptAr": "رامي: أفضل القراءة في الساحة لأن الهواء منعش. سلمى: أفضّل القراءة في المكتبة لأن المكان هادئ.",
+                    "dynamicNeedFr": "Enregistrement de ce dialogue ou texte en arabe standard pour l’écoute autonome."
+                  },
+                  "correctIndex": 2
+                },
+                "assessment": {
+                  "id": "positions-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "positions-item-formatif",
+                      "competencyId": "comp-annual-positions",
+                      "kind": "choice",
+                      "promptFr": "لماذا يفضّل رامي الساحة؟",
+                      "options": [
+                        "لأن الهواء منعش.",
+                        "لأن المكان هادئ.",
+                        "لأن الكتب كثيرة."
+                      ],
+                      "feedbackFr": "La raison de Rami suit لأنّ dans la première réplique.",
+                      "listening": {
+                        "scriptAr": "رامي: أفضل القراءة في الساحة لأن الهواء منعش. سلمى: أفضّل القراءة في المكتبة لأن المكان هادئ.",
+                        "dynamicNeedFr": "Enregistrement de ce dialogue ou texte en arabe standard pour l’écoute autonome."
+                      },
+                      "correctIndex": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "rencontre-appliquer",
+            "titleFr": "Appliquer et expliquer",
+            "lessons": [
+              {
+                "id": "argument",
+                "titleFr": "Répondre avec une concession",
+                "titleAr": "أُبْدِي رَأْيِي وَأُرَاعِي الرَّأْيَ الآخَرَ",
+                "domains": [
+                  "speaking",
+                  "writing",
+                  "communication"
+                ],
+                "modelAr": "أفهم أن الساحة واسعة، لكنني أفضّل المكتبة لأنها أهدأ.",
+                "instructionFr": "Reconnais un point de l’autre position, puis exprime ton choix et une raison. Tu peux changer d’avis selon la réponse.",
+                "remediationFr": "Prépare trois cartes : أفهم أن… / لكن… / لأنّ… Prends le temps de construire la réponse.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-6",
+                  "per-2",
+                  "per-2-ecrit",
+                  "per-2-parole"
+                ],
+                "practice": {
+                  "id": "argument-pratique",
+                  "competencyId": "comp-annual-argument",
+                  "kind": "observation",
+                  "promptFr": "Exprime ton choix et reconnais un avantage de l’autre lieu.",
+                  "criteriaFr": [
+                    "Mentionne un avantage cohérent pour l’autre lieu",
+                    "Donne son choix et une raison"
+                  ],
+                  "promptAr": "اعرض رأيك واعترف بميزة للرأي الآخر."
+                },
+                "assessment": {
+                  "id": "argument-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "argument-item-formatif",
+                      "competencyId": "comp-annual-argument",
+                      "kind": "observation",
+                      "promptFr": "Défends l’horaire d’un atelier. Reformule un argument de l’autre personne avant de répondre.",
+                      "criteriaFr": [
+                        "L’argument adverse est reformulé fidèlement",
+                        "La réponse donne un choix et un exemple ou une raison"
+                      ],
+                      "promptAr": "دافع عن اختيارك بعد تلخيص رأي زميلك."
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "rencontre-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "positions-transfert",
+              "competencyId": "comp-annual-positions",
+              "kind": "observation",
+              "promptFr": "Reformule les deux choix et leurs raisons.",
+              "criteriaFr": [
+                "Associe à Nour l’atelier du matin et les bus",
+                "Associe à Sami l’après-midi et la possibilité d’inviter les familles"
+              ],
+              "promptAr": "لخّص الرأيين واذكر سبب كلّ اختيار.",
+              "listening": {
+                "scriptAr": "نور: أفضّل الورشة صباحًا لأن الحافلات متوفرة. سامي: أفضّلها بعد الظهر حتى نستطيع دعوة العائلات.",
+                "dynamicNeedFr": "Enregistrement de ce dialogue ou texte en arabe standard pour l’écoute autonome."
+              }
+            },
+            {
+              "id": "argument-transfert",
+              "competencyId": "comp-annual-argument",
+              "kind": "observation",
+              "promptFr": "Présente une proposition différente tout en conservant un point d’accord.",
+              "criteriaFr": [
+                "Le point d’accord est explicite",
+                "La proposition différente est justifiée"
+              ],
+              "promptAr": "اذكر نقطة اتّفاق ثم اقترح بديلًا وعلّل."
+            }
+          ]
+        }
+      },
+      {
+        "id": "revision-ecrite",
+        "titleFr": "Réviser une version",
+        "titleAr": "أُرَاجِعُ نَصِّي",
+        "weeks": 4,
+        "objectiveFr": "Corriger une difficulté ciblée et améliorer un paragraphe.",
+        "sequences": [
+          {
+            "id": "revision-ecrite-decouvrir",
+            "titleFr": "Observer et comparer",
+            "lessons": [
+              {
+                "id": "hamza-finales",
+                "titleFr": "Justifier une correction ciblée",
+                "titleAr": "أُصَحِّحُ الْهَمْزَةَ",
+                "domains": [
+                  "spelling",
+                  "writing",
+                  "reading"
+                ],
+                "modelAr": "مبدَأ • شاطِئ • جُزْء • لُؤْلُؤ\nنقتصر هنا على الهمزة في آخر الكلمة.",
+                "instructionFr": "Regarde la voyelle de la lettre qui précède la hamza finale. Compare les quatre mots avec leurs modèles.",
+                "remediationFr": "Ajoute la voyelle précédente au crayon dans le modèle avant de choisir le support.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-6",
+                  "per-2",
+                  "graded-reading",
+                  "per-2-ecrit"
+                ],
+                "practice": {
+                  "id": "hamza-finales-pratique",
+                  "competencyId": "comp-annual-hamza-finales",
+                  "kind": "choice",
+                  "promptFr": "اختر كتابة الكلمة بمعنى «ضفّة البحر».",
+                  "options": [
+                    "شاطؤ",
+                    "شاطئ",
+                    "شاطأ"
+                  ],
+                  "feedbackFr": "La kasra précédente correspond ici au support ئ.",
+                  "correctIndex": 1
+                },
+                "assessment": {
+                  "id": "hamza-finales-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "hamza-finales-item-formatif",
+                      "competencyId": "comp-annual-hamza-finales",
+                      "kind": "choice",
+                      "promptFr": "اختر إكمال «جُزْـ…».",
+                      "options": [
+                        "جُزْء",
+                        "جُزْئ",
+                        "جُزْؤ"
+                      ],
+                      "feedbackFr": "La consonne précédente porte le soukoun, d’où la hamza sur la ligne.",
+                      "correctIndex": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "revision-ecrite-appliquer",
+            "titleFr": "Appliquer et expliquer",
+            "lessons": [
+              {
+                "id": "enchainee",
+                "titleFr": "Relire les connecteurs",
+                "titleAr": "أُرَاجِعُ أَدَوَاتِ الرَّبْطِ",
+                "domains": [
+                  "grammar",
+                  "writing",
+                  "text-comprehension"
+                ],
+                "modelAr": "تأخرنا لأن الحافلة تعطّلت. انتظرنا قليلًا، ثم واصلنا الطريق.",
+                "instructionFr": "Lis seulement les connecteurs et nomme la relation. Lorsque tu réécris, vérifie que la cause ou la chronologie reste exacte.",
+                "remediationFr": "Sépare les phrases sur des bandes avant de choisir entre لأن, ثم et لكن.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-6",
+                  "per-2",
+                  "per-2-ecrit"
+                ],
+                "practice": {
+                  "id": "enchainee-pratique",
+                  "competencyId": "comp-annual-enchainee",
+                  "kind": "choice",
+                  "promptFr": "أي كلمة تبيّن السبب؟",
+                  "options": [
+                    "لأن",
+                    "ثم",
+                    "لكن"
+                  ],
+                  "feedbackFr": "لأن introduit la raison du retard.",
+                  "textAr": "تأخرنا لأن الحافلة تعطّلت. انتظرنا قليلًا، ثم واصلنا الطريق.",
+                  "correctIndex": 0
+                },
+                "assessment": {
+                  "id": "enchainee-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "enchainee-item-formatif",
+                      "competencyId": "comp-annual-enchainee",
+                      "kind": "choice",
+                      "promptFr": "أكمل: انتظرنا قليلًا، ___ واصلنا الطريق.",
+                      "options": [
+                        "إلى",
+                        "ثم",
+                        "لأن"
+                      ],
+                      "feedbackFr": "ثم permet d’enchaîner les deux actions.",
+                      "correctIndex": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "revision-ecrite-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "hamza-finales-transfert",
+              "competencyId": "comp-annual-hamza-finales",
+              "kind": "choice",
+              "promptFr": "اختر الكلمة المكتوبة كتابة صحيحة.",
+              "options": [
+                "مبدَؤ",
+                "مبدَئ",
+                "مبدَأ"
+              ],
+              "feedbackFr": "La fatha précédente est compatible avec l’alif dans مبدَأ.",
+              "correctIndex": 2
+            },
+            {
+              "id": "enchainee-transfert",
+              "competencyId": "comp-annual-enchainee",
+              "kind": "observation",
+              "promptFr": "Écris deux phrases liant une cause et une suite d’actions.",
+              "criteriaFr": [
+                "Le connecteur causal exprime la bonne relation",
+                "La succession d’actions reste claire"
+              ],
+              "promptAr": "اكتب جملتين فيهما سبب وتعاقب."
+            }
+          ]
+        }
+      },
+      {
+        "id": "projet-final",
+        "titleFr": "Un texte pour un vrai lecteur",
+        "titleAr": "نَكْتُبُ لِقَارِئٍ",
+        "weeks": 5,
+        "objectiveFr": "Synthétiser des éléments lus et produire une proposition courte destinée à autrui.",
+        "sequences": [
+          {
+            "id": "projet-final-decouvrir",
+            "titleFr": "Observer et comparer",
+            "lessons": [
+              {
+                "id": "synthese",
+                "titleFr": "Rapprocher deux avis écrits",
+                "titleAr": "أُلَخِّصُ رَأْيَيْنِ",
+                "domains": [
+                  "reading",
+                  "text-comprehension",
+                  "writing"
+                ],
+                "modelAr": "يرى سامي أن نزرع قرب الساحة لأن المكان واسع. تفضّل نور الزراعة قرب الصفّ لسهولة سقي النباتات.",
+                "instructionFr": "Donne le sujet commun et la raison propre à chaque texte. Une reformulation courte suffit.",
+                "remediationFr": "Fais trois colonnes avec sujet commun, avis A et avis B avant de rédiger.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-6",
+                  "per-2",
+                  "graded-reading",
+                  "per-2-ecrit"
+                ],
+                "practice": {
+                  "id": "synthese-pratique",
+                  "competencyId": "comp-annual-synthese",
+                  "kind": "choice",
+                  "promptFr": "ما الموضوع المشترك؟",
+                  "options": [
+                    "اختيار كتاب",
+                    "اختيار وقت المباراة",
+                    "اختيار مكان للزراعة"
+                  ],
+                  "feedbackFr": "Les deux avis portent sur le lieu du jardin.",
+                  "textAr": "يرى سامي أن نزرع قرب الساحة لأن المكان واسع. تفضّل نور الزراعة قرب الصفّ لسهولة سقي النباتات.",
+                  "correctIndex": 2
+                },
+                "assessment": {
+                  "id": "synthese-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "synthese-item-formatif",
+                      "competencyId": "comp-annual-synthese",
+                      "kind": "observation",
+                      "promptFr": "Résume les deux avis en deux phrases.",
+                      "criteriaFr": [
+                        "Attribue à Sami l’espace près de la cour",
+                        "Attribue à Nour la facilité d’arroser près de la classe"
+                      ],
+                      "textAr": "يرى سامي أن نزرع قرب الساحة لأن المكان واسع. تفضّل نور الزراعة قرب الصفّ لسهولة سقي النباتات.",
+                      "promptAr": "لخّص الرأيين في جملتين."
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "projet-final-appliquer",
+            "titleFr": "Appliquer et expliquer",
+            "lessons": [
+              {
+                "id": "proposition",
+                "titleFr": "Rédiger puis réviser une proposition",
+                "titleAr": "أَكْتُبُ اقْتِرَاحًا وَأُنَقِّحُهُ",
+                "domains": [
+                  "writing",
+                  "communication",
+                  "assessment"
+                ],
+                "modelAr": "إلى مجلس الصفّ: أقترح أن نزرع قرب النافذة. يصل الضوء إلى هذا المكان، ويمكننا سقي النباتات بالتناوب. أرجو أن نناقش الفكرة يوم الجمعة.",
+                "instructionFr": "Écris pour un destinataire précis. Présente la proposition, une raison et une action possible, puis relis les reprises et la ponctuation.",
+                "remediationFr": "Utilise un brouillon en quatre lignes : destinataire, proposition, raison, action. Relis une ligne à la fois.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-6",
+                  "per-2",
+                  "per-2-ecrit"
+                ],
+                "practice": {
+                  "id": "proposition-pratique",
+                  "competencyId": "comp-annual-proposition",
+                  "kind": "observation",
+                  "promptFr": "Fais un brouillon pour proposer un coin lecture.",
+                  "criteriaFr": [
+                    "Le destinataire et le projet sont identifiables",
+                    "Une raison correspond au projet"
+                  ],
+                  "promptAr": "اكتب مسوّدة تقترح فيها ركنًا للقراءة."
+                },
+                "assessment": {
+                  "id": "proposition-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "proposition-item-formatif",
+                      "competencyId": "comp-annual-proposition",
+                      "kind": "observation",
+                      "promptFr": "Propose par écrit une action de classe et relis-la.",
+                      "criteriaFr": [
+                        "Le destinataire, l’action et sa raison sont lisibles",
+                        "La relecture corrige ou confirme un connecteur et la ponctuation"
+                      ],
+                      "promptAr": "اكتب اقتراحًا للصفّ ثم راجع نصّك."
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "projet-final-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "synthese-transfert",
+              "competencyId": "comp-annual-synthese",
+              "kind": "observation",
+              "promptFr": "Écris un résumé des deux avis sur le trajet.",
+              "criteriaFr": [
+                "Indique que les deux textes parlent du trajet",
+                "Associe rapidité au train et proximité à la marche"
+              ],
+              "textAr": "مازن: القطار أسرع. ليلى: أفضل المشي لأن المحطّة قريبة.",
+              "promptAr": "لخّص الرأيين."
+            },
+            {
+              "id": "proposition-transfert",
+              "competencyId": "comp-annual-proposition",
+              "kind": "observation",
+              "promptFr": "Recommande un projet pour mieux utiliser la cour et indique une première étape.",
+              "criteriaFr": [
+                "Le projet répond à un besoin concret",
+                "Une raison et un premier geste sont indiqués",
+                "Le texte garde un destinataire clair"
+              ],
+              "promptAr": "اقترح مشروعًا للساحة وحدّد أول خطوة."
+            }
+          ]
+        }
+      }
+    ],
+    "diagnostic": {
+      "id": "diagnostic-annuel",
+      "minCorrect": 2,
+      "tasks": [
         {
-          "id": "memoriser",
-          "activityId": "memoriser"
+          "id": "item-diagnostic-code",
+          "competencyId": "comp-annual-dates",
+          "kind": "choice",
+          "promptFr": "Quel extrait fournit un indice plutôt qu’un avis ?",
+          "options": [
+            "أظن أن الحافلة بطيئة.",
+            "الانتظار مملّ جدًّا.",
+            "وصلت الحافلة بعد الموعد بعشر دقائق."
+          ],
+          "feedbackFr": "Une durée observée fournit ici un élément vérifiable.",
+          "promptAr": "أي عبارة تقدّم دليلًا يمكن التحقق منه؟",
+          "correctIndex": 2
         },
         {
-          "id": "construire",
-          "activityId": "construire"
-        },
-        {
-          "id": "copier-mots",
-          "activityId": "copier-mots"
-        },
-        {
-          "id": "dictee",
-          "activityId": "dictee"
+          "id": "item-diagnostic-oral",
+          "competencyId": "comp-annual-positions",
+          "kind": "choice",
+          "promptFr": "من يفضّل الاجتماع صباحًا؟",
+          "options": [
+            "كلاهما",
+            "نور",
+            "رامي"
+          ],
+          "feedbackFr": "Nour mentionne le matin.",
+          "listening": {
+            "scriptAr": "نور: أفضل الاجتماع صباحًا. رامي: أفضّل أن نلتقي مساءً.",
+            "dynamicNeedFr": "Enregistrement en arabe standard pour un diagnostic oral autonome."
+          },
+          "correctIndex": 1
         }
       ]
     },
-    {
-      "id": "phrases-du-theme",
-      "labelFr": "Lire et écrire des phrases",
-      "enabled": true,
-      "resourceSetId": "phrases",
-      "competencyIds": [
-        "pratique-ecrite",
-        "oral"
-      ],
-      "steps": [
+    "finalAssessment": {
+      "id": "bilan-annuel",
+      "minCorrect": 3,
+      "tasks": [
         {
-          "id": "copier-phrases",
-          "activityId": "copier-phrases"
+          "id": "item-final-proposition",
+          "competencyId": "comp-annual-proposition",
+          "kind": "observation",
+          "promptFr": "Écris quatre à six phrases au conseil de classe. Compare les deux propositions, choisis-en une et donne une première étape.",
+          "criteriaFr": [
+            "Restitue les deux avis sans les confondre",
+            "Justifie le choix par un argument relié au contexte",
+            "Propose une première étape réalisable",
+            "Relit les liens entre les phrases et leur ponctuation"
+          ],
+          "textAr": "الصف أ: نريد قراءة القصص في الساحة لأنّها واسعة. الصف ب: نفضّل المكتبة لأنّها هادئة.",
+          "promptAr": "اكتب إلى مجلس الصفّ. قارن بين الاقتراحين واختر أحدهما وعلّل."
         },
         {
-          "id": "lire",
-          "activityId": "lire"
+          "id": "item-final-ambiguite-transfert",
+          "competencyId": "comp-annual-ambiguite",
+          "kind": "choice",
+          "promptFr": "كيف تقرأ «كتب» هنا؟",
+          "options": [
+            "كَتَبَ",
+            "كُتُب",
+            "كُتِبَ"
+          ],
+          "feedbackFr": "Un agent nommé puis une lettre à écrire guident la lecture.",
+          "textAr": "كتب رامي رسالة إلى الصفّ.",
+          "correctIndex": 0
+        },
+        {
+          "id": "item-final-strategie-transfert",
+          "competencyId": "comp-annual-strategie",
+          "kind": "observation",
+          "promptFr": "Infère pourquoi Nour accélère, puis donne un indice.",
+          "criteriaFr": [
+            "Hypothèse cohérente avec un retard possible",
+            "Cite l’heure ou le bus qui arrive"
+          ],
+          "textAr": "نظرت نور إلى الساعة وأسرعت نحو المحطّة. كان الباص يقترب.",
+          "promptAr": "لماذا أسرعت نور؟ اذكر دليلًا."
         }
       ]
     }
-  ]
+  }
 }

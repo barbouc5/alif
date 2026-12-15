@@ -131,6 +131,7 @@ function createMemoryStorage(initial: Record<string, string> = {}): StorageAdapt
 
 function makeFixture3P() {
   const clone = JSON.parse(JSON.stringify(raw2pCurriculum)) as Record<string, unknown>;
+  delete clone.annualPlan;
   clone.metadata = {
     ...(clone.metadata as Record<string, unknown>),
     id: '3P',

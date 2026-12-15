@@ -5,6 +5,7 @@ import { createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, sta
 import { extname, join, resolve, sep } from 'node:path';
 
 const dist = resolve(process.argv[2] ?? 'dist');
+const annualOnly = process.argv.includes('--annual');
 const chrome = process.env.ALIF_CHROMIUM ?? (process.platform === 'win32'
   ? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
   : 'chromium');
@@ -105,6 +106,7 @@ try {
   await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
   await send('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/`});
   await until(homeVisible,'accueil');
+  if (!annualOnly) {
   await openCard('Abécédaire');
   await clickText('main button','Tracer');
   await until(()=>js('Boolean(document.querySelector("main canvas"))'),'ardoise');
@@ -257,6 +259,76 @@ try {
     }
     console.log('PASS 3P local : ouverture directe des catégories et isolation après changement de niveau.');
   }
+  }
+
+  const annual = '[aria-labelledby="annual-program-title"]';
+  const annualButton = (text) => clickText(`${annual} button`,text);
+  await send('Emulation.setDeviceMetricsOverride',{width:600,height:1024,deviceScaleFactor:1,mobile:true});
+  await selectLevel('2P');
+  await clickText('main button','Mon programme 2P');
+  await annualButton('Bonjour et la famille');
+  await annualButton('Écouter les mots de la famille');
+  await annualButton('À toi de jouer');
+  assert.equal(await js(`Array.from(document.querySelectorAll('${annual} button')).some(b=>b.textContent==='frère')`), false);
+  await annualButton('Écouter');
+  await annualButton('frère');
+  await annualButton('Continuer');
+  await until(() => js(stored()+"?.byLevel['2P']?.pedagogical?.byPath['annual-assessments']?.completedStepIds.includes('famille-formatif')"), 'réussite du contrôle oral 2P enregistrée');
+  await click(`${annual} button`, 'Fermer');
+  console.log('PASS programme 2P : écoute Kore locale, réponse après lecture et bilan persisté.');
+
+  await selectLevel('4P');
+  await clickText('main button','Mon programme 4P');
+  await annualButton('Un petit récit au jardin');
+  await annualButton('Suivre trois actions');
+  await annualButton('S’entraîner');
+  await annualButton('زَرَعَتْ نُورٌ بَذْرَةً.');
+  await annualButton('سَقَتْهَا.');
+  await annualButton('نَبَتَتْ.');
+  await annualButton('Vérifier l’ordre');
+  await until(() => js(`document.querySelector('${annual} [role=status]')?.textContent.includes('Bravo')`), 'ordre du récit');
+  await click(`${annual} button`, 'Fermer');
+  console.log('PASS programme 4P : scénario interactif d’ordre des actions en RTL.');
+
+  for (const level of ['3P','5P','6P','7P','8P']) {
+    if (level === '8P') await send('Emulation.setDeviceMetricsOverride',{width:800,height:1280,deviceScaleFactor:1,mobile:true});
+    await selectLevel(level);
+    await clickText('main button',`Mon programme ${level}`);
+    await annualButton('Découvrir mon point de départ');
+    await click(`${annual} button`, 'Retour');
+    await annualButton('Bilan du niveau');
+    await click(`${annual} button`, 'Fermer');
+    console.log(`PASS programme ${level} : sélection, diagnostic et bilan accessibles.`);
+  }
+
+  await clickText('main button','Mon programme 8P');
+  await annualButton('Préparer un débat');
+  await annualButton('Entendre deux points de vue');
+  await annualButton('S’entraîner');
+  assert.equal(await js(`Array.from(document.querySelectorAll('${annual} button')).some(b=>b.textContent==='Écouter')`), false);
+  await clickText(`${annual} summary`, 'Pour l’adulte qui lit');
+  await annualButton('Le texte a été lu');
+  await annualButton('سلمى');
+  await until(() => js(`document.querySelector('${annual} [role=status]')?.textContent.includes('Bravo')`), 'écoute accompagnée 8P');
+  await click(`${annual} button`, 'Fermer');
+  console.log('PASS programme 8P : lecture accompagnée en Local lorsque l’audio est absent.');
+
+  if (annualOnly && existsSync(join(dist, 'sw.js'))) {
+    await until(() => js('Boolean(navigator.serviceWorker.controller)'), 'service worker hors ligne');
+    await send('Network.setBypassServiceWorker',{bypass:false});
+    await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+    await send('Page.reload');
+    await until(homeVisible,'rechargement PWA sans réseau');
+    await clickText('main button','Mon programme 8P');
+    await annualButton('Bilan du niveau');
+    await click(`${annual} button`, 'Fermer');
+    console.log('PASS PWA : parcours actif et bilan accessibles après rechargement complètement hors réseau.');
+  }
+
+  await selectLevel('1P');
+  assert.equal(await js(`document.querySelector('${annual}')`), null);
+  assert.equal(await js("Array.from(document.querySelectorAll('main button')).some(b=>b.textContent.includes('Jouer maintenant'))"), true);
+  console.log('PASS retour 1P : accueil historique et progression 2P isolée.');
 
 } catch(error) {
   if(ws?.readyState===1) console.error(await js("document.body.innerText.slice(0,1600)"));

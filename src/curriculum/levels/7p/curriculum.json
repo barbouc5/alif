@@ -3,21 +3,26 @@
   "metadata": {
     "id": "7P",
     "code": "7P",
-    "programId": "alif-p7-candidat",
-    "version": "1.0.0-candidate",
+    "programId": "alif-7p",
+    "version": "1.0.0-poc.1",
     "languageId": "ar",
     "cycleId": "cycle-2",
     "defaultDisciplineId": "arabe",
-    "labelFr": "Primaire 7P — Lire avec des indices",
+    "labelFr": "Primaire 7P · Interpréter des textes et exprimer un point de vue",
     "labelAr": "السَّنَةُ السَّابِعَةُ",
     "ageRangeFr": "10–11 ans",
-    "descriptionFr": "Lire des phrases descriptives et repérer les indices de lieu, de cause et de comparaison.",
-    "status": "coming-soon"
+    "descriptionFr": "Interpréter des textes et exprimer un point de vue.",
+    "status": "active"
   },
   "enrichmentPolicy": {
-    "sessionRefreshLetters": 1,
+    "sessionRefreshLetters": 0,
     "targetThemes": [
-      "Observer le vivant"
+      "L’entraide et les émotions",
+      "Comprendre l’eau au quotidien",
+      "Raconter un incident",
+      "Lire un avis ou une annonce",
+      "Proposer un jardin pour la classe",
+      "Réviser puis publier"
     ],
     "minWordLetters": 3,
     "maxWordLetters": 7,
@@ -25,67 +30,125 @@
   },
   "objectives": [
     {
-      "id": "objectifs-pratiques",
-      "titleFr": "Lire avec des indices",
-      "descriptionFr": "Lire des phrases descriptives et repérer les indices de lieu, de cause et de comparaison.",
-      "perReference": "PER Cycle 2 · L2 21–24 et L2 26, adaptation Alif"
+      "id": "obj-annual-entraide",
+      "titleFr": "L’entraide et les émotions",
+      "descriptionFr": "Inférer une émotion, puis adapter sa réponse orale.",
+      "perReference": "PER français, cycle 2 · L1 21, adaptation Alif"
     },
     {
-      "id": "objectifs-differes",
-      "titleFr": "Compréhension et expression",
-      "descriptionFr": "Tirer une inférence d’un texte et organiser les idées d’une description personnelle.",
-      "perReference": "PER Cycle 2 · L2 21–24 et L2 26, adaptation Alif"
+      "id": "obj-annual-eau",
+      "titleFr": "Comprendre l’eau au quotidien",
+      "descriptionFr": "Repérer la cause et produire une explication brève.",
+      "perReference": "PER français, cycle 2 · L1 21, adaptation Alif"
+    },
+    {
+      "id": "obj-annual-recit",
+      "titleFr": "Raconter un incident",
+      "descriptionFr": "Comprendre des reprises et raconter l’événement dans le bon ordre.",
+      "perReference": "PER français, cycle 2 · L1 21, adaptation Alif"
+    },
+    {
+      "id": "obj-annual-sources",
+      "titleFr": "Lire un avis ou une annonce",
+      "descriptionFr": "Distinguer information vérifiable et opinion.",
+      "perReference": "PER français, cycle 2 · L1 21, adaptation Alif"
+    },
+    {
+      "id": "obj-annual-jardin-projet",
+      "titleFr": "Proposer un jardin pour la classe",
+      "descriptionFr": "Préparer une proposition avec une raison et un détail.",
+      "perReference": "PER français, cycle 2 · L1 21, adaptation Alif"
+    },
+    {
+      "id": "obj-annual-revision",
+      "titleFr": "Réviser puis publier",
+      "descriptionFr": "Relire un texte et transmettre une version compréhensible.",
+      "perReference": "PER français, cycle 2 · L1 21, adaptation Alif"
     }
   ],
   "competencies": [
     {
-      "id": "lexique",
-      "labelFr": "Associer et assembler les mots du thème",
-      "objectiveId": "objectifs-pratiques",
+      "id": "comp-annual-inference",
+      "labelFr": "Relier deux indices",
+      "objectiveId": "obj-annual-entraide",
       "implemented": true,
-      "activityIds": [
-        "construire",
-        "memoriser"
-      ],
-      "masteryCriteria": {
-        "minSessions": 2,
-        "minSuccessRate": 0.7,
-        "requiresMeasurableEvaluation": true
-      }
+      "activityIds": []
     },
     {
-      "id": "pratique-ecrite",
-      "labelFr": "S’exercer à écrire à partir d’un modèle ou d’un son",
-      "objectiveId": "objectifs-pratiques",
+      "id": "comp-annual-reformuler",
+      "labelFr": "Reformuler puis proposer",
+      "objectiveId": "obj-annual-entraide",
       "implemented": true,
-      "activityIds": [
-        "copier-mots",
-        "dictee",
-        "copier-phrases"
-      ],
-      "masteryCriteria": {
-        "minExercises": 3,
-        "requiresMeasurableEvaluation": false
-      }
+      "activityIds": []
     },
     {
-      "id": "oral",
-      "labelFr": "Lire les phrases à voix haute",
-      "objectiveId": "objectifs-pratiques",
+      "id": "comp-annual-causes",
+      "labelFr": "Distinguer cause et conséquence",
+      "objectiveId": "obj-annual-eau",
       "implemented": true,
-      "activityIds": [
-        "lire"
-      ],
-      "masteryCriteria": {
-        "minExercises": 3,
-        "requiresMeasurableEvaluation": false
-      }
+      "activityIds": []
     },
     {
-      "id": "expression-comprehension",
-      "labelFr": "Compréhension et production autonomes",
-      "objectiveId": "objectifs-differes",
-      "implemented": false,
+      "id": "comp-annual-expliquer",
+      "labelFr": "Expliquer un geste",
+      "objectiveId": "obj-annual-eau",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-anaphores",
+      "labelFr": "À quoi renvoie le pronom ?",
+      "objectiveId": "obj-annual-recit",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-passe-negatif",
+      "labelFr": "Nier un événement au passé",
+      "objectiveId": "obj-annual-recit",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-faits",
+      "labelFr": "Un fait ou un avis ?",
+      "objectiveId": "obj-annual-sources",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-adresse",
+      "labelFr": "Rédiger une invitation",
+      "objectiveId": "obj-annual-sources",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-avis-oral",
+      "labelFr": "Argumenter à l’oral",
+      "objectiveId": "obj-annual-jardin-projet",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-accord",
+      "labelFr": "Relire des accords fréquents",
+      "objectiveId": "obj-annual-jardin-projet",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-ponctuation",
+      "labelFr": "Relire les fins de phrase",
+      "objectiveId": "obj-annual-revision",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-synthese",
+      "labelFr": "Résumer en conservant l’essentiel",
+      "objectiveId": "obj-annual-revision",
+      "implemented": true,
       "activityIds": []
     }
   ],
@@ -107,6 +170,27 @@
     }
   ],
   "resourceRefs": {
+    "alphabetRef": "src/curriculum/resources/ar/alphabet.json",
+    "numbersRef": "src/curriculum/resources/ar/numbers.json",
+    "animalDrawingRef": "src/curriculum/resources/ar/animal-drawing-bank.json",
+    "wordSlateRef": "src/curriculum/resources/ar/word-slate-bank.json",
+    "wordChallengesRef": "src/curriculum/resources/ar/word-challenges.json",
+    "treasureStickersRef": "src/curriculum/resources/ar/treasure-stickers.json",
+    "animalShapesRef": "src/curriculum/resources/shared/animal-shapes.json",
+    "audioPhrasesRef": "src/curriculum/resources/instructions/fr/audio-phrases.json",
+    "audioManifestRef": "public/audio/manifest.json",
+    "lexicalPackRefs": [
+      "src/curriculum/resources/ar/lexical-pack-p1.json"
+    ],
+    "wordSlatePackRefs": [
+      "src/curriculum/resources/ar/word-slate-pack-p1.json"
+    ],
+    "visualPackRefs": [
+      "src/curriculum/resources/shared/visual-pack-p1.json"
+    ],
+    "audioManifestPackRefs": [
+      "public/audio/p1-manifest.json"
+    ],
     "sentencePackRefs": [
       "src/curriculum/resources/ar/sentence-pack-primary-candidates.json"
     ]
@@ -372,54 +456,1097 @@
       }
     }
   ],
-  "learningPaths": [
-    {
-      "id": "mots-du-theme",
-      "labelFr": "Observer le vivant",
-      "enabled": true,
-      "resourceSetId": "mots",
-      "competencyIds": [
-        "lexique",
-        "pratique-ecrite"
-      ],
-      "steps": [
+  "homePresentation": {
+    "heroTitleFr": "Interpréter des textes et exprimer un point de vue",
+    "heroSubtitleFr": "Inférer une émotion, puis adapter sa réponse orale.",
+    "primaryCtaLabelFr": "Mon programme 7P",
+    "primaryCtaTarget": {
+      "kind": "activity",
+      "activityId": "construire"
+    },
+    "secondaryCtaLabelFr": "Les ateliers",
+    "secondaryCtaTarget": {
+      "kind": "section",
+      "section": "games"
+    }
+  },
+  "annualPlan": {
+    "prerequisitesFr": [
+      "Lire un court récit ou texte informatif avec une vocalisation partielle.",
+      "Justifier une réponse avec une phrase du texte et produire un paragraphe court."
+    ],
+    "approachFr": "Lire d’abord les questions en العربية الفصحى, puis ouvrir l’aide française si nécessaire. Pour un débutant plus âgé, reprendre le code et l’écoute en 2P–4P sans limiter les thèmes à son âge. Le diagnostic dissocie écoute et écrit. Prévoir 25 semaines thématiques, une semaine de positionnement et deux semaines de bilan et de reprise. Répartir chaque leçon en 2 à 3 rendez-vous courts par semaine avec réemploi. Les observations demandent un adulte. Le programme propose des repères de révision dans l’application.",
+    "references": [
+      {
+        "id": "ma-advanced",
+        "title": "Maroc, Direction des curricula · المنهاج الدراسي للتعليم الابتدائي",
+        "url": "https://tawdifacademie.ma/resources/r000006/download",
+        "section": "Juillet 2021, p. 111–141 (lecture, écriture et étude de la langue, années 4 à 6)"
+      },
+      {
+        "id": "jo-6",
+        "title": "NCCD · العربية لغتي، كتاب الطالب، الصف السادس، الفصل الدراسي الثاني",
+        "url": "https://nccd.gov.jo/EBV4.0/Root_Storage/AR/Arabic/2025/%D8%B9%D8%B1%D8%A8%D9%8A%206.7.2025/6/PART2/6th%20II%20Student.pdf",
+        "section": "Unités 6, 7, 8 et 10, inférence, compte rendu, débat et exposé"
+      },
+      {
+        "id": "per-2",
+        "title": "CIIP · Plan d’études romand, français, cycle 2",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_21.pdf",
+        "section": "L1 21, autonomie, stratégies de lecture et liens avec les productions"
+      },
+      {
+        "id": "graded-reading",
+        "title": "Little Thinking Minds · I Read Arabic",
+        "url": "https://www.ireadarabic.com/en/Home/aboutPlatform",
+        "section": "Présentation de la lecture graduée et des niveaux pour lecteurs natifs et non natifs"
+      },
+      {
+        "id": "per-2-ecoute",
+        "title": "CIIP · Plan d’études romand, français, cycle 2",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_23.pdf",
+        "section": "L1 23, compréhension de textes oraux de la vie courante"
+      },
+      {
+        "id": "per-2-parole",
+        "title": "CIIP · Plan d’études romand, français, cycle 2",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_24.pdf",
+        "section": "L1 24, présentation d’une proposition, réponse à autrui et débat"
+      },
+      {
+        "id": "per-2-ecrit",
+        "title": "CIIP · Plan d’études romand, français, cycle 2",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_22.pdf",
+        "section": "L1 22, organisation du contenu, connecteurs, reprises et destinataire"
+      }
+    ],
+    "units": [
+      {
+        "id": "entraide",
+        "titleFr": "L’entraide et les émotions",
+        "titleAr": "التَّعَاوُنُ وَالْمَشَاعِرُ",
+        "weeks": 4,
+        "objectiveFr": "Inférer une émotion, puis adapter sa réponse orale.",
+        "sequences": [
+          {
+            "id": "entraide-decouvrir",
+            "titleFr": "Observer et comparer",
+            "lessons": [
+              {
+                "id": "inference",
+                "titleFr": "Relier deux indices",
+                "titleAr": "أَسْتَنْتِجُ الشُّعُورَ",
+                "domains": [
+                  "reading",
+                  "text-comprehension",
+                  "vocabulary"
+                ],
+                "modelAr": "وقفت مريم أمام باب الصف. أخفت ورقتها في الحقيبة وخفضت صوتها. قالت لها نور: يمكننا أن نقرأ النص معًا.",
+                "instructionFr": "Relève deux gestes qui suggèrent l’émotion, puis explique l’effet de la proposition de Nour.",
+                "remediationFr": "Compare un indice du corps et un indice des paroles. Formule une hypothèse avec لعلّ.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-6",
+                  "per-2",
+                  "graded-reading"
+                ],
+                "practice": {
+                  "id": "inference-pratique",
+                  "competencyId": "comp-annual-inference",
+                  "kind": "choice",
+                  "promptFr": "Que peut ressentir Mariam ?",
+                  "options": [
+                    "الغضب",
+                    "القلق",
+                    "الفخر"
+                  ],
+                  "feedbackFr": "La voix basse et la feuille cachée suggèrent de l’inquiétude.",
+                  "textAr": "أخفت مريم الورقة وخفضت صوتها.",
+                  "promptAr": "ماذا يمكن أن تشعر مريم؟",
+                  "correctIndex": 1
+                },
+                "assessment": {
+                  "id": "inference-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "inference-item-formatif",
+                      "competencyId": "comp-annual-inference",
+                      "kind": "choice",
+                      "promptFr": "Quel détail montre que Nour veut aider ?",
+                      "options": [
+                        "يمكننا أن نقرأ النص معًا.",
+                        "وقفت أمام الباب.",
+                        "أخفت الورقة."
+                      ],
+                      "feedbackFr": "La proposition de travailler ensemble est explicite.",
+                      "textAr": "وقفت مريم أمام الباب وأخفت ورقتها. قالت نور: يمكننا أن نقرأ النص معًا.",
+                      "promptAr": "ما الدليل على رغبة نور في المساعدة؟",
+                      "correctIndex": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "entraide-appliquer",
+            "titleFr": "Appliquer et expliquer",
+            "lessons": [
+              {
+                "id": "reformuler",
+                "titleFr": "Reformuler puis proposer",
+                "titleAr": "أُعِيدُ الصِّيَاغَةَ وَأَقْتَرِحُ",
+                "domains": [
+                  "listening",
+                  "speaking",
+                  "communication",
+                  "pronunciation"
+                ],
+                "modelAr": "أنت قلق لأنك ستقرأ أمام الصف. هل تريد أن نتدرّب معًا؟",
+                "instructionFr": "Reprends ce que l’autre vient de dire et propose une aide liée à sa difficulté.",
+                "remediationFr": "Utilise le début أفهم أنك… puis propose une seule action.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-6",
+                  "per-2",
+                  "per-2-ecoute",
+                  "per-2-parole"
+                ],
+                "practice": {
+                  "id": "reformuler-pratique",
+                  "competencyId": "comp-annual-reformuler",
+                  "kind": "observation",
+                  "promptFr": "Reformule le souci et propose une aide en arabe.",
+                  "criteriaFr": [
+                    "Évoque la difficulté à lire devant le groupe",
+                    "Propose une aide liée à cette difficulté"
+                  ],
+                  "promptAr": "أعد صياغة المشكلة واقترح حلًّا.",
+                  "listening": {
+                    "scriptAr": "أنا قلق لأنني سأقرأ أمام الصف.",
+                    "dynamicNeedFr": "Enregistrement de ce dialogue ou texte en arabe standard pour l’écoute autonome."
+                  }
+                },
+                "assessment": {
+                  "id": "reformuler-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "reformuler-item-formatif",
+                      "competencyId": "comp-annual-reformuler",
+                      "kind": "observation",
+                      "promptFr": "Réponds à Leïla en reformulant son souci puis en proposant une action.",
+                      "criteriaFr": [
+                        "Mentionne la carte perdue",
+                        "Propose une action adaptée dans la situation"
+                      ],
+                      "promptAr": "استمع وأجب ليلى.",
+                      "listening": {
+                        "scriptAr": "أضعتُ بطاقتي ولا أعرف أين تركتُها.",
+                        "dynamicNeedFr": "Enregistrement de ce dialogue ou texte en arabe standard pour l’écoute autonome."
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "entraide-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "inference-transfert",
+              "competencyId": "comp-annual-inference",
+              "kind": "choice",
+              "promptFr": "Pourquoi Sami parle-t-il probablement plus fort à la fin ?",
+              "options": [
+                "لأنه فقد كراسته.",
+                "لأنه اطمأنّ.",
+                "لأنه غادر الصف."
+              ],
+              "feedbackFr": "L’encouragement et le changement de voix permettent cette interprétation.",
+              "textAr": "تردّد سامي في البداية. شجعه زميله، فرفع صوته وتابع القراءة.",
+              "promptAr": "لماذا رفع سامي صوته؟",
+              "correctIndex": 1
+            },
+            {
+              "id": "reformuler-transfert",
+              "competencyId": "comp-annual-reformuler",
+              "kind": "choice",
+              "promptFr": "Quel conseil répond à ce souci ?",
+              "options": [
+                "لنبحث عن البطاقة معًا.",
+                "لنقرأ بصوت أعلى.",
+                "لنغلق النافذة."
+              ],
+              "feedbackFr": "Chercher la carte répond à la difficulté rapportée.",
+              "promptAr": "أي اقتراح يناسب المشكلة؟",
+              "listening": {
+                "scriptAr": "لا أجد بطاقتي.",
+                "dynamicNeedFr": "Enregistrement de ce dialogue ou texte en arabe standard pour l’écoute autonome."
+              },
+              "correctIndex": 0
+            }
+          ]
+        }
+      },
+      {
+        "id": "eau",
+        "titleFr": "Comprendre l’eau au quotidien",
+        "titleAr": "الْمَاءُ فِي حَيَاتِنَا",
+        "weeks": 4,
+        "objectiveFr": "Repérer la cause et produire une explication brève.",
+        "sequences": [
+          {
+            "id": "eau-decouvrir",
+            "titleFr": "Observer et comparer",
+            "lessons": [
+              {
+                "id": "causes",
+                "titleFr": "Distinguer cause et conséquence",
+                "titleAr": "السَّبَبُ وَالنَّتِيجَةُ",
+                "domains": [
+                  "reading",
+                  "text-comprehension",
+                  "grammar"
+                ],
+                "modelAr": "بقي الصنبور مفتوحًا، فامتلأ الدلو. فاض الماء لأن الدلو كان ممتلئًا.",
+                "instructionFr": "Cherche d’abord la situation qui provoque le changement, puis repère فـ et لأنّ.",
+                "remediationFr": "Dessine une flèche entre cause et conséquence. Lis les deux groupes dans le sens de la flèche.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-6",
+                  "per-2",
+                  "graded-reading"
+                ],
+                "practice": {
+                  "id": "causes-pratique",
+                  "competencyId": "comp-annual-causes",
+                  "kind": "choice",
+                  "promptFr": "ما سبب امتلاء الدلو؟",
+                  "options": [
+                    "أُغلق الصنبور.",
+                    "كان الدلو فارغًا دائمًا.",
+                    "بقي الصنبور مفتوحًا."
+                  ],
+                  "feedbackFr": "Le robinet ouvert cause le remplissage.",
+                  "textAr": "بقي الصنبور مفتوحًا، فامتلأ الدلو.",
+                  "promptAr": "ما سبب امتلاء الدلو؟",
+                  "correctIndex": 2
+                },
+                "assessment": {
+                  "id": "causes-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "causes-item-formatif",
+                      "competencyId": "comp-annual-causes",
+                      "kind": "choice",
+                      "promptFr": "لماذا فاض الماء؟",
+                      "options": [
+                        "لأن الدلو كان ممتلئًا.",
+                        "لأن الدلو كان فارغًا.",
+                        "لأن الماء اختفى."
+                      ],
+                      "feedbackFr": "لأن introduit ici la cause du débordement.",
+                      "textAr": "فاض الماء لأن الدلو كان ممتلئًا.",
+                      "correctIndex": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "eau-appliquer",
+            "titleFr": "Appliquer et expliquer",
+            "lessons": [
+              {
+                "id": "expliquer",
+                "titleFr": "Expliquer un geste",
+                "titleAr": "أُفَسِّرُ عَمَلًا",
+                "domains": [
+                  "writing",
+                  "communication",
+                  "grammar"
+                ],
+                "modelAr": "أُغلق الصنبور عندما لا أحتاج إلى الماء، لأن ذلك يقلّل الهدر.",
+                "instructionFr": "Écris une action et sa raison, puis ajoute un exemple observable.",
+                "remediationFr": "Fais une phrase action puis une phrase cause. Relie-les avec لأنّ si le sens reste clair.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-6",
+                  "per-2",
+                  "per-2-ecrit"
+                ],
+                "practice": {
+                  "id": "expliquer-pratique",
+                  "competencyId": "comp-annual-expliquer",
+                  "kind": "observation",
+                  "promptFr": "Explique en deux phrases un geste pour économiser l’eau.",
+                  "criteriaFr": [
+                    "Nomme une action réalisable",
+                    "Relie la raison à l’économie d’eau"
+                  ],
+                  "promptAr": "اشرح في جملتين كيف توفّر الماء."
+                },
+                "assessment": {
+                  "id": "expliquer-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "expliquer-item-formatif",
+                      "competencyId": "comp-annual-expliquer",
+                      "kind": "observation",
+                      "promptFr": "Écris une explication pour une affiche de classe en incluant un exemple.",
+                      "criteriaFr": [
+                        "Lie geste et raison",
+                        "Donne un exemple concret"
+                      ],
+                      "promptAr": "اكتب تفسيرًا قصيرًا مع مثال."
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "eau-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "causes-transfert",
+              "competencyId": "comp-annual-causes",
+              "kind": "choice",
+              "promptFr": "ما النتيجة؟",
+              "options": [
+                "هطل المطر.",
+                "امتلأ الدلو.",
+                "جفَّ التُّرابُ."
+              ],
+              "feedbackFr": "فـ introduit le résultat après la disparition de l’eau.",
+              "textAr": "لم ينزل المطر أيامًا، فجفّ التراب.",
+              "correctIndex": 2
+            },
+            {
+              "id": "expliquer-transfert",
+              "competencyId": "comp-annual-expliquer",
+              "kind": "observation",
+              "promptFr": "Explique pourquoi on ferme le robinet pendant que l’on se savonne les mains.",
+              "criteriaFr": [
+                "Présente un lien causal intelligible",
+                "Nomme le moment précis du geste"
+              ],
+              "promptAr": "علّل إغلاق الصنبور عند استعمال الصابون."
+            }
+          ]
+        }
+      },
+      {
+        "id": "recit",
+        "titleFr": "Raconter un incident",
+        "titleAr": "حِكَايَةُ حَادِثَةٍ",
+        "weeks": 5,
+        "objectiveFr": "Comprendre des reprises et raconter l’événement dans le bon ordre.",
+        "sequences": [
+          {
+            "id": "recit-decouvrir",
+            "titleFr": "Observer et comparer",
+            "lessons": [
+              {
+                "id": "anaphores",
+                "titleFr": "À quoi renvoie le pronom ?",
+                "titleAr": "عَلَامَ يَعُودُ الضَّمِيرُ؟",
+                "domains": [
+                  "grammar",
+                  "reading",
+                  "text-comprehension"
+                ],
+                "modelAr": "حملت سلمى حقيبتها. فتحتها عند الباب وأخرجت منها الرسالة.",
+                "instructionFr": "Trace une flèche de chaque pronom vers l’objet ou la personne qu’il reprend. Vérifie aussi le sens.",
+                "remediationFr": "Remplace provisoirement le pronom par son nom. Relis pour vérifier la scène.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-6",
+                  "per-2",
+                  "graded-reading"
+                ],
+                "practice": {
+                  "id": "anaphores-pratique",
+                  "competencyId": "comp-annual-anaphores",
+                  "kind": "choice",
+                  "promptFr": "إلى ماذا يعود الضمير في «فتحتها»؟",
+                  "options": [
+                    "الباب",
+                    "الحقيبة",
+                    "الرسالة"
+                  ],
+                  "feedbackFr": "On ouvre la sacoche avant d’en sortir la lettre.",
+                  "textAr": "حملت سلمى حقيبتها. فتحتها عند الباب وأخرجت منها الرسالة.",
+                  "correctIndex": 1
+                },
+                "assessment": {
+                  "id": "anaphores-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "anaphores-item-formatif",
+                      "competencyId": "comp-annual-anaphores",
+                      "kind": "choice",
+                      "promptFr": "ما الشيء الذي خرجت منه الرسالة؟",
+                      "options": [
+                        "الرسالة",
+                        "سلمى",
+                        "الحقيبة"
+                      ],
+                      "feedbackFr": "منها renvoie à la sacoche.",
+                      "textAr": "فتحت سلمى حقيبتها وأخرجت منها الرسالة.",
+                      "correctIndex": 2
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "recit-appliquer",
+            "titleFr": "Appliquer et expliquer",
+            "lessons": [
+              {
+                "id": "passe-negatif",
+                "titleFr": "Nier un événement au passé",
+                "titleAr": "أَنْفِي حَدَثًا مَاضِيًا",
+                "domains": [
+                  "morphology",
+                  "grammar",
+                  "speaking",
+                  "spelling"
+                ],
+                "modelAr": "وَصَلَتِ الْحَافِلَةُ. لَمْ تَصِلِ الْحَافِلَةُ.\nحَضَرَ سَامِرٌ. لَمْ يَحْضُرْ سَامِرٌ.",
+                "instructionFr": "Repère la forme conjuguée après لَمْ. Exerce-toi d’abord avec حَضَرَ, verbe régulier dans ce modèle.",
+                "remediationFr": "Pose لَمْ sur une carte puis ajoute يَحْضُرْ. Compare la forme avec حَضَرَ.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-6",
+                  "per-2",
+                  "per-2-parole"
+                ],
+                "practice": {
+                  "id": "passe-negatif-pratique",
+                  "competencyId": "comp-annual-passe-negatif",
+                  "kind": "choice",
+                  "promptFr": "اختر نفي وصول الحافلة.",
+                  "options": [
+                    "لم تصل الحافلة.",
+                    "ستصل الحافلة.",
+                    "وصلت الحافلة."
+                  ],
+                  "feedbackFr": "لم donne ici le sens négatif passé.",
+                  "correctIndex": 0
+                },
+                "assessment": {
+                  "id": "passe-negatif-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "passe-negatif-item-formatif",
+                      "competencyId": "comp-annual-passe-negatif",
+                      "kind": "choice",
+                      "promptFr": "اختر نفي حضور سامر أمس.",
+                      "options": [
+                        "حَضَرَ سَامِرٌ.",
+                        "لَنْ يَحْضُرَ سَامِرٌ.",
+                        "لَمْ يَحْضُرْ سَامِرٌ."
+                      ],
+                      "feedbackFr": "لم est suivi du présent dans la forme employée ici.",
+                      "correctIndex": 2
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "recit-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "anaphores-transfert",
+              "competencyId": "comp-annual-anaphores",
+              "kind": "choice",
+              "promptFr": "ماذا قرأت ليلى من جديد؟",
+              "options": [
+                "القصة",
+                "النافذة",
+                "سلمى"
+              ],
+              "feedbackFr": "La reprise قرأتها renvoie ici à l’histoire.",
+              "textAr": "أغلقت ليلى النافذة. وجدت القصة، فقرأتها من جديد.",
+              "correctIndex": 0
+            },
+            {
+              "id": "passe-negatif-transfert",
+              "competencyId": "comp-annual-passe-negatif",
+              "kind": "choice",
+              "promptFr": "أي جملة تخبرنا بأن الرسالة لم تُكتب؟",
+              "options": [
+                "سيكتب رامي الرسالة.",
+                "لم يكتب رامي الرسالة.",
+                "كتب رامي الرسالة."
+              ],
+              "feedbackFr": "La négation passée s’exprime ici avec لم.",
+              "correctIndex": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "sources",
+        "titleFr": "Lire un avis ou une annonce",
+        "titleAr": "نَقْرَأُ إِعْلَانًا وَرَأْيًا",
+        "weeks": 4,
+        "objectiveFr": "Distinguer information vérifiable et opinion.",
+        "sequences": [
+          {
+            "id": "sources-decouvrir",
+            "titleFr": "Observer et comparer",
+            "lessons": [
+              {
+                "id": "faits",
+                "titleFr": "Un fait ou un avis ?",
+                "titleAr": "حَقِيقَةٌ أَمْ رَأْيٌ؟",
+                "domains": [
+                  "text-comprehension",
+                  "reading",
+                  "vocabulary"
+                ],
+                "modelAr": "تفتح المكتبة في الساعة التاسعة. يرى زياد أنها أجمل مكان في الحيّ.",
+                "instructionFr": "Surligne l’horaire vérifiable, puis repère les mots qui indiquent l’opinion d’une personne.",
+                "remediationFr": "Teste chaque phrase en demandant si une autre personne pourrait avoir un avis différent.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-6",
+                  "per-2",
+                  "graded-reading"
+                ],
+                "practice": {
+                  "id": "faits-pratique",
+                  "competencyId": "comp-annual-faits",
+                  "kind": "choice",
+                  "promptFr": "أي جملة يمكن التحقق منها في جدول؟",
+                  "options": [
+                    "هي أجمل مكان.",
+                    "القراءة أمتع هواية.",
+                    "تفتح المكتبة في الساعة التاسعة."
+                  ],
+                  "feedbackFr": "On peut comparer l’heure au tableau.",
+                  "correctIndex": 2
+                },
+                "assessment": {
+                  "id": "faits-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "faits-item-formatif",
+                      "competencyId": "comp-annual-faits",
+                      "kind": "choice",
+                      "promptFr": "ما العبارة التي تعبّر عن رأي؟",
+                      "options": [
+                        "العنوان في الصفحة الأولى.",
+                        "الزيارة يوم الاثنين.",
+                        "هي أجمل مكان في الحيّ."
+                      ],
+                      "feedbackFr": "أجمل reflète ici l’appréciation de la personne.",
+                      "correctIndex": 2
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "sources-appliquer",
+            "titleFr": "Appliquer et expliquer",
+            "lessons": [
+              {
+                "id": "adresse",
+                "titleFr": "Rédiger une invitation",
+                "titleAr": "أَكْتُبُ دَعْوَةً",
+                "domains": [
+                  "writing",
+                  "communication",
+                  "spelling"
+                ],
+                "modelAr": "يا مريم، ندعوك إلى المعرض يوم السبت في الساعة العاشرة في قاعة المدرسة.",
+                "instructionFr": "Lis l’invitation en te demandant qui invite qui, à quoi, quand et où. Vérifie les informations avant d’envoyer.",
+                "remediationFr": "Utilise un brouillon avec quatre cases : personne, événement, moment et lieu.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-6",
+                  "per-2",
+                  "per-2-ecrit"
+                ],
+                "practice": {
+                  "id": "adresse-pratique",
+                  "competencyId": "comp-annual-adresse",
+                  "kind": "observation",
+                  "promptFr": "Invite un ami à un atelier en indiquant jour, heure et lieu.",
+                  "criteriaFr": [
+                    "Comprend un destinataire et l’activité",
+                    "Donne un moment et un lieu utilisables"
+                  ],
+                  "promptAr": "اكتب دعوةً إلى ورشة."
+                },
+                "assessment": {
+                  "id": "adresse-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "adresse-item-formatif",
+                      "competencyId": "comp-annual-adresse",
+                      "kind": "observation",
+                      "promptFr": "Écris une invitation pour une rencontre de lecture.",
+                      "criteriaFr": [
+                        "Indique à qui et pour quelle activité",
+                        "Indique jour, heure et lieu",
+                        "Le texte reste lisible"
+                      ],
+                      "promptAr": "اكتب دعوةً إلى لقاء للقراءة."
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "sources-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "faits-transfert",
+              "competencyId": "comp-annual-faits",
+              "kind": "choice",
+              "promptFr": "أي جزء في النص رأي؟",
+              "options": [
+                "تُعرض التذاكر عند الباب.",
+                "الفيلم ممتع جدًّا.",
+                "يبدأ الفيلم في الرابعة."
+              ],
+              "feedbackFr": "Le jugement d’intérêt dépend du spectateur.",
+              "textAr": "يبدأ الفيلم في الرابعة. تُعرض التذاكر عند الباب. تقول مريم: الفيلم ممتع جدًّا.",
+              "correctIndex": 1
+            },
+            {
+              "id": "adresse-transfert",
+              "competencyId": "comp-annual-adresse",
+              "kind": "choice",
+              "promptFr": "ما المعلومة الناقصة في الدعوة؟",
+              "options": [
+                "اليوم",
+                "النشاط",
+                "المكان"
+              ],
+              "feedbackFr": "L’activité et le jour sont indiqués, mais le lieu manque.",
+              "textAr": "ندعوك إلى معرض الكتب يوم السبت في الساعة العاشرة.",
+              "correctIndex": 2
+            }
+          ]
+        }
+      },
+      {
+        "id": "jardin-projet",
+        "titleFr": "Proposer un jardin pour la classe",
+        "titleAr": "نَقْتَرِحُ حَدِيقَةً لِلصَّفِّ",
+        "weeks": 4,
+        "objectiveFr": "Préparer une proposition avec une raison et un détail.",
+        "sequences": [
+          {
+            "id": "jardin-projet-decouvrir",
+            "titleFr": "Observer et comparer",
+            "lessons": [
+              {
+                "id": "avis-oral",
+                "titleFr": "Argumenter à l’oral",
+                "titleAr": "أُبْدِي رَأْيِي شَفَهِيًّا",
+                "domains": [
+                  "speaking",
+                  "communication",
+                  "listening"
+                ],
+                "modelAr": "في رأيي نزرع قرب النافذة، لأن المكان يتلقّى ضوءًا. يمكننا مراقبة نمو النبات كل يوم.",
+                "instructionFr": "Énonce ton choix, donne une raison et écoute une question de ton partenaire.",
+                "remediationFr": "Prépare deux cartes : في رأيي puis لأنّ. Répète avec une seule raison observable.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-6",
+                  "per-2",
+                  "per-2-ecoute",
+                  "per-2-parole"
+                ],
+                "practice": {
+                  "id": "avis-oral-pratique",
+                  "competencyId": "comp-annual-avis-oral",
+                  "kind": "observation",
+                  "promptFr": "Présente un endroit pour cultiver des plantes.",
+                  "criteriaFr": [
+                    "Formule un choix en arabe",
+                    "Donne une raison liée au choix"
+                  ],
+                  "promptAr": "اقترح مكانًا للزراعة وعلّل."
+                },
+                "assessment": {
+                  "id": "avis-oral-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "avis-oral-item-formatif",
+                      "competencyId": "comp-annual-avis-oral",
+                      "kind": "observation",
+                      "promptFr": "Présente un lieu pour le jardin puis réponds à « pourquoi ? ».",
+                      "criteriaFr": [
+                        "Expose une proposition claire",
+                        "Appuie cette proposition par un détail",
+                        "Répond à la question posée"
+                      ],
+                      "promptAr": "اقترح مكانًا وأجب عن سؤال: لماذا؟"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "jardin-projet-appliquer",
+            "titleFr": "Appliquer et expliquer",
+            "lessons": [
+              {
+                "id": "accord",
+                "titleFr": "Relire des accords fréquents",
+                "titleAr": "أُرَاجِعُ الْمُطَابَقَةَ",
+                "domains": [
+                  "grammar",
+                  "morphology",
+                  "writing"
+                ],
+                "modelAr": "هذه أزهارٌ جميلةٌ. هاتان شجرتان صغيرتان.",
+                "instructionFr": "Compare un pluriel non humain avec un duel en position sujet. Vérifie la forme de l’adjectif dans les deux cas.",
+                "remediationFr": "Lis une paire à la fois. Entoure le nombre d’objets, puis la terminaison de l’adjectif.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-6",
+                  "per-2",
+                  "per-2-ecrit"
+                ],
+                "practice": {
+                  "id": "accord-pratique",
+                  "competencyId": "comp-annual-accord",
+                  "kind": "choice",
+                  "promptFr": "أكمل: هذه أزهارٌ ___.",
+                  "options": [
+                    "جميلةٌ",
+                    "جميلونَ",
+                    "جميلتانِ"
+                  ],
+                  "feedbackFr": "Le pluriel non humain s’accorde ici au féminin singulier.",
+                  "correctIndex": 0
+                },
+                "assessment": {
+                  "id": "accord-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "accord-item-formatif",
+                      "competencyId": "comp-annual-accord",
+                      "kind": "choice",
+                      "promptFr": "أكمل: هاتان شجرتان ___.",
+                      "options": [
+                        "صغيرتانِ",
+                        "صغيرةٌ",
+                        "صغيراتٌ"
+                      ],
+                      "feedbackFr": "L’adjectif suit ici le duel féminin au nominatif.",
+                      "correctIndex": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "jardin-projet-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "avis-oral-transfert",
+              "competencyId": "comp-annual-avis-oral",
+              "kind": "observation",
+              "promptFr": "Choisis entre deux projets, jardin ou coin lecture, puis explique ton choix.",
+              "criteriaFr": [
+                "Donne une proposition",
+                "Formule une raison liée au projet"
+              ],
+              "promptAr": "اختر مشروعًا واشرح سبب اختيارك."
+            },
+            {
+              "id": "accord-transfert",
+              "competencyId": "comp-annual-accord",
+              "kind": "choice",
+              "promptFr": "ما العبارة المطابقة؟",
+              "options": [
+                "هذه كتبٌ مفيدتانِ.",
+                "هذه كتبٌ مفيدةٌ.",
+                "هذه كتبٌ مفيدونَ."
+              ],
+              "feedbackFr": "Le pluriel non humain كتب prend ici un adjectif au féminin singulier.",
+              "correctIndex": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "revision",
+        "titleFr": "Réviser puis publier",
+        "titleAr": "نُرَاجِعُ وَنَنْشُرُ",
+        "weeks": 4,
+        "objectiveFr": "Relire un texte et transmettre une version compréhensible.",
+        "sequences": [
+          {
+            "id": "revision-decouvrir",
+            "titleFr": "Observer et comparer",
+            "lessons": [
+              {
+                "id": "ponctuation",
+                "titleFr": "Relire les fins de phrase",
+                "titleAr": "أُرَاجِعُ التَّرْقِيمَ",
+                "domains": [
+                  "spelling",
+                  "writing",
+                  "reading"
+                ],
+                "modelAr": "أين الحديقة؟ الحديقة خلف المدرسة.",
+                "instructionFr": "Lis à voix haute la question et la réponse. Écris le signe de fin correspondant à chacune.",
+                "remediationFr": "Pose un jeton après chaque question. Ajoute les signes en relisant.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-6",
+                  "per-2",
+                  "graded-reading",
+                  "per-2-ecrit"
+                ],
+                "practice": {
+                  "id": "ponctuation-pratique",
+                  "competencyId": "comp-annual-ponctuation",
+                  "kind": "choice",
+                  "promptFr": "أي علامة تلائم هذا السؤال؟",
+                  "options": [
+                    "؟",
+                    ".",
+                    "،"
+                  ],
+                  "feedbackFr": "Le point d’interrogation arabe termine une question.",
+                  "textAr": "أين الحديقة __",
+                  "correctIndex": 0
+                },
+                "assessment": {
+                  "id": "ponctuation-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "ponctuation-item-formatif",
+                      "competencyId": "comp-annual-ponctuation",
+                      "kind": "choice",
+                      "promptFr": "اختر السطر الواضح.",
+                      "options": [
+                        "متى نذهب؟ نذهب غدًا.",
+                        "متى نذهب. نذهب غدًا؟",
+                        "متى نذهب، نذهب غدًا؟"
+                      ],
+                      "feedbackFr": "Commence par délimiter la question puis l’affirmation.",
+                      "correctIndex": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "revision-appliquer",
+            "titleFr": "Appliquer et expliquer",
+            "lessons": [
+              {
+                "id": "synthese",
+                "titleFr": "Résumer en conservant l’essentiel",
+                "titleAr": "أُلَخِّصُ الْفِكْرَةَ",
+                "domains": [
+                  "text-comprehension",
+                  "writing",
+                  "assessment"
+                ],
+                "modelAr": "زار الصف الحديقة. جمع التلاميذ الأوراق من الممر كي يبقى آمنًا. ثم عادوا إلى المدرسة.",
+                "instructionFr": "Garde le groupe, l’action centrale et son but. Reformule en une ou deux phrases.",
+                "remediationFr": "Souligne une action et un but. Cache le texte et redis-les avec tes mots.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-6",
+                  "per-2",
+                  "per-2-ecrit"
+                ],
+                "practice": {
+                  "id": "synthese-pratique",
+                  "competencyId": "comp-annual-synthese",
+                  "kind": "choice",
+                  "promptFr": "أي ملخّص يحافظ على الفكرة؟",
+                  "options": [
+                    "عاد التلاميذ بالكتب.",
+                    "زرع التلاميذ أشجارًا في الصفّ.",
+                    "أزال التلاميذ الأوراق من الممرّ حفاظًا على السلامة."
+                  ],
+                  "feedbackFr": "La proposition conserve l’action et sa raison.",
+                  "textAr": "زار الصف الحديقة. جمع التلاميذ الأوراق من الممر كي يبقى آمنًا. ثم عادوا إلى المدرسة.",
+                  "correctIndex": 2
+                },
+                "assessment": {
+                  "id": "synthese-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "synthese-item-formatif",
+                      "competencyId": "comp-annual-synthese",
+                      "kind": "observation",
+                      "promptFr": "Résume le récit en une ou deux phrases.",
+                      "criteriaFr": [
+                        "Conserve le déplacement des livres",
+                        "Précise que la pluie menaçait les livres"
+                      ],
+                      "textAr": "هطل المطر. نقلت نور الكتب من الساحة إلى داخل الصف حتى لا تبتلّ.",
+                      "promptAr": "لخّص النصّ في جملة أو جملتين."
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "revision-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "ponctuation-transfert",
+              "competencyId": "comp-annual-ponctuation",
+              "kind": "observation",
+              "promptFr": "Recopie une question et une réponse avec la ponctuation appropriée.",
+              "criteriaFr": [
+                "Place ؟ après la question",
+                "Place un point après la réponse"
+              ],
+              "textAr": "أين الساحة __ الساحة خلف المدرسة __",
+              "promptAr": "أضف علامتي الترقيم."
+            },
+            {
+              "id": "synthese-transfert",
+              "competencyId": "comp-annual-synthese",
+              "kind": "observation",
+              "promptFr": "Résume l’action et son résultat, puis relis ton résumé.",
+              "criteriaFr": [
+                "Mentionne les affiches et leur sujet",
+                "Mentionne l’augmentation des emprunts"
+              ],
+              "textAr": "صنع التلاميذ ملصقات عن الكتب الجديدة. بعد ذلك استعار أطفال كثيرون هذه الكتب.",
+              "promptAr": "لخّص العمل ونتيجته."
+            }
+          ]
+        }
+      }
+    ],
+    "diagnostic": {
+      "id": "diagnostic-annuel",
+      "minCorrect": 2,
+      "tasks": [
         {
-          "id": "memoriser",
-          "activityId": "memoriser"
+          "id": "item-diagnostic-code",
+          "competencyId": "comp-annual-causes",
+          "kind": "choice",
+          "promptFr": "Quel groupe donne la raison ?",
+          "options": [
+            "ارتدى رامي معطفه",
+            "معطفه",
+            "لأن الجو بارد"
+          ],
+          "feedbackFr": "Cherche le groupe introduit par لأن.",
+          "textAr": "ارتدى رامي معطفه لأن الجو بارد.",
+          "promptAr": "أي جزء يبيّن السبب؟",
+          "correctIndex": 2
         },
         {
-          "id": "construire",
-          "activityId": "construire"
-        },
-        {
-          "id": "copier-mots",
-          "activityId": "copier-mots"
-        },
-        {
-          "id": "dictee",
-          "activityId": "dictee"
+          "id": "item-diagnostic-oral",
+          "competencyId": "comp-annual-reformuler",
+          "kind": "choice",
+          "promptFr": "Quelle aide demande la personne ?",
+          "options": [
+            "Choisir la date",
+            "Aider à lire",
+            "Fermer la porte"
+          ],
+          "feedbackFr": "Elle demande une aide pour lire sa lettre.",
+          "listening": {
+            "scriptAr": "أحتاج إلى المساعدة في قراءة هذه الرسالة.",
+            "dynamicNeedFr": "Enregistrement en arabe standard pour un diagnostic oral autonome."
+          },
+          "correctIndex": 1
         }
       ]
     },
-    {
-      "id": "phrases-du-theme",
-      "labelFr": "Lire et écrire des phrases",
-      "enabled": true,
-      "resourceSetId": "phrases",
-      "competencyIds": [
-        "pratique-ecrite",
-        "oral"
-      ],
-      "steps": [
+    "finalAssessment": {
+      "id": "bilan-annuel",
+      "minCorrect": 3,
+      "tasks": [
         {
-          "id": "copier-phrases",
-          "activityId": "copier-phrases"
+          "id": "item-final-avis-oral",
+          "competencyId": "comp-annual-avis-oral",
+          "kind": "observation",
+          "promptFr": "Propose à l’oral une amélioration de la cour et réponds à une question posée par ton partenaire.",
+          "criteriaFr": [
+            "L’amélioration est clairement formulée",
+            "Une raison concrète soutient la proposition",
+            "La réponse reprend le sujet de la question"
+          ],
+          "promptAr": "اقترح تحسينًا لساحة المدرسة وأجب عن سؤال زميلك."
         },
         {
-          "id": "lire",
-          "activityId": "lire"
+          "id": "item-final-inference-transfert",
+          "competencyId": "comp-annual-inference",
+          "kind": "choice",
+          "promptFr": "Pourquoi Sami parle-t-il probablement plus fort à la fin ?",
+          "options": [
+            "لأنه فقد كراسته.",
+            "لأنه اطمأنّ.",
+            "لأنه غادر الصف."
+          ],
+          "feedbackFr": "L’encouragement et le changement de voix permettent cette interprétation.",
+          "textAr": "تردّد سامي في البداية. شجعه زميله، فرفع صوته وتابع القراءة.",
+          "promptAr": "لماذا رفع سامي صوته؟",
+          "correctIndex": 1
+        },
+        {
+          "id": "item-final-expliquer-transfert",
+          "competencyId": "comp-annual-expliquer",
+          "kind": "observation",
+          "promptFr": "Explique pourquoi on ferme le robinet pendant que l’on se savonne les mains.",
+          "criteriaFr": [
+            "Présente un lien causal intelligible",
+            "Nomme le moment précis du geste"
+          ],
+          "promptAr": "علّل إغلاق الصنبور عند استعمال الصابون."
         }
       ]
     }
-  ]
+  }
 }

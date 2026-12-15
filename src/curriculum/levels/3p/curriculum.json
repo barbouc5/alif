@@ -1,0 +1,1280 @@
+{
+  "schemaVersion": 1,
+  "metadata": {
+    "id": "3P",
+    "code": "3P",
+    "programId": "alif-3p",
+    "version": "1.0.0-poc.1",
+    "languageId": "ar",
+    "cycleId": "cycle-1",
+    "defaultDisciplineId": "arabe",
+    "labelFr": "Primaire 3P · Assembler, lire et écrire les premiers mots",
+    "labelAr": "السَّنَةُ الثَّالِثَةُ",
+    "ageRangeFr": "6–7 ans",
+    "descriptionFr": "Assembler, lire et écrire les premiers mots.",
+    "status": "active"
+  },
+  "enrichmentPolicy": {
+    "sessionRefreshLetters": 0,
+    "targetThemes": [
+      "De la syllabe à la maison",
+      "Au marché",
+      "Vêtements et personnes",
+      "Dans le quartier"
+    ],
+    "minWordLetters": 3,
+    "maxWordLetters": 5,
+    "requireDiacritics": true
+  },
+  "objectives": [
+    {
+      "id": "obj-annual-maison",
+      "titleFr": "De la syllabe à la maison",
+      "descriptionFr": "Assembler, distinguer voyelles courtes et longues, puis lire des mots familiers.",
+      "perReference": "PER français, cycle 1 · L1 11–12, adaptation Alif"
+    },
+    {
+      "id": "obj-annual-marche",
+      "titleFr": "Au marché",
+      "descriptionFr": "Reconnaître les formes liées et les lettres qui interrompent la liaison.",
+      "perReference": "PER français, cycle 1 · L1 11–12, adaptation Alif"
+    },
+    {
+      "id": "obj-annual-vetements",
+      "titleFr": "Vêtements et personnes",
+      "descriptionFr": "Employer féminin et masculin en situation et entendre le tanwin.",
+      "perReference": "PER français, cycle 1 · L1 11–12, adaptation Alif"
+    },
+    {
+      "id": "obj-annual-quartier",
+      "titleFr": "Dans le quartier",
+      "descriptionFr": "Passer du mot à la phrase simple et réviser l’encodage.",
+      "perReference": "PER français, cycle 1 · L1 11–12, adaptation Alif"
+    }
+  ],
+  "competencies": [
+    {
+      "id": "comp-annual-courtes-longues",
+      "labelFr": "Court ou long ?",
+      "objectiveId": "obj-annual-maison",
+      "implemented": true,
+      "activityIds": [
+        "syllabes"
+      ]
+    },
+    {
+      "id": "comp-annual-soukoune",
+      "labelFr": "Fermer une syllabe",
+      "objectiveId": "obj-annual-maison",
+      "implemented": true,
+      "activityIds": [
+        "construire"
+      ]
+    },
+    {
+      "id": "comp-annual-liaison",
+      "labelFr": "Voir où la liaison s’arrête",
+      "objectiveId": "obj-annual-marche",
+      "implemented": true,
+      "activityIds": [
+        "copier-mots"
+      ]
+    },
+    {
+      "id": "comp-annual-chadda",
+      "labelFr": "Entendre la consonne doublée",
+      "objectiveId": "obj-annual-marche",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-demonstratifs",
+      "labelFr": "Montrer et nommer",
+      "objectiveId": "obj-annual-vetements",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-tanwin",
+      "labelFr": "Lire les trois marques du tanwin",
+      "objectiveId": "obj-annual-vetements",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-locatif",
+      "labelFr": "Où est l’animal ?",
+      "objectiveId": "obj-annual-quartier",
+      "implemented": true,
+      "activityIds": [
+        "copier-phrases"
+      ]
+    },
+    {
+      "id": "comp-annual-ecriture",
+      "labelFr": "Écouter et écrire un mot",
+      "objectiveId": "obj-annual-quartier",
+      "implemented": true,
+      "activityIds": [
+        "dictee"
+      ]
+    }
+  ],
+  "disciplines": [
+    {
+      "id": "arabe",
+      "labelFr": "Arabe",
+      "kind": "language",
+      "languageId": "ar",
+      "enabled": true,
+      "activityIds": [
+        "construire",
+        "memoriser",
+        "copier-mots",
+        "dictee",
+        "copier-phrases",
+        "lire",
+        "syllabes"
+      ]
+    }
+  ],
+  "resourceRefs": {
+    "alphabetRef": "src/curriculum/resources/ar/alphabet.json",
+    "numbersRef": "src/curriculum/resources/ar/numbers.json",
+    "animalDrawingRef": "src/curriculum/resources/ar/animal-drawing-bank.json",
+    "wordSlateRef": "src/curriculum/resources/ar/word-slate-bank.json",
+    "wordChallengesRef": "src/curriculum/resources/ar/word-challenges.json",
+    "treasureStickersRef": "src/curriculum/resources/ar/treasure-stickers.json",
+    "animalShapesRef": "src/curriculum/resources/shared/animal-shapes.json",
+    "audioPhrasesRef": "src/curriculum/resources/instructions/fr/audio-phrases.json",
+    "audioManifestRef": "public/audio/manifest.json",
+    "lexicalPackRefs": [
+      "src/curriculum/resources/ar/lexical-pack-p1.json"
+    ],
+    "wordSlatePackRefs": [
+      "src/curriculum/resources/ar/word-slate-pack-p1.json"
+    ],
+    "visualPackRefs": [
+      "src/curriculum/resources/shared/visual-pack-p1.json"
+    ],
+    "audioManifestPackRefs": [
+      "public/audio/p1-manifest.json"
+    ],
+    "sentencePackRefs": [
+      "src/curriculum/resources/ar/sentence-pack-primary-candidates.json"
+    ]
+  },
+  "resourceSets": [
+    {
+      "id": "mots",
+      "labelFr": "La maison et les animaux",
+      "contentType": "word",
+      "itemIds": [
+        "sw_ba_1",
+        "sw_ba_4",
+        "sw_alif_1",
+        "sw_qaf_4",
+        "sw_tha_1",
+        "sw_alif_3"
+      ]
+    },
+    {
+      "id": "phrases",
+      "labelFr": "Phrases vocalisées",
+      "contentType": "sentence",
+      "itemIds": [
+        "p3-sentence-1",
+        "p3-sentence-2",
+        "p3-sentence-3",
+        "p3-sentence-4"
+      ]
+    },
+    {
+      "id": "syllabes",
+      "labelFr": "Syllabes brèves et longues",
+      "contentType": "syllable",
+      "itemIds": [
+        "syl:ba:fatha",
+        "syl:ba:fatha:long",
+        "syl:ba:kasra",
+        "syl:ba:kasra:long"
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "construire",
+      "labelFr": "Assembler les mots",
+      "toolId": "tile-assembly",
+      "mode": "default",
+      "resourceSetId": "mots",
+      "enabled": true,
+      "disciplineId": "arabe",
+      "rewardStars": 2,
+      "questionsPerSession": 4,
+      "defaultDifficultyId": "guide",
+      "difficulties": [
+        {
+          "id": "guide",
+          "labelFr": "Avec modèle",
+          "params": {
+            "includeDistractors": false,
+            "distractorCount": 0
+          }
+        },
+        {
+          "id": "autonomie",
+          "labelFr": "À mon rythme",
+          "params": {
+            "includeDistractors": true,
+            "distractorCount": 2
+          }
+        }
+      ],
+      "params": {
+        "minWordLetters": 2,
+        "maxWordLetters": 8,
+        "completionBonusStars": 2
+      },
+      "usesDynamicEnrichment": true,
+      "consumesDynamicCache": true
+    },
+    {
+      "id": "memoriser",
+      "labelFr": "Associer les mots et les images",
+      "toolId": "pair-matching",
+      "mode": "memory-flip",
+      "resourceSetId": "mots",
+      "enabled": true,
+      "disciplineId": "arabe",
+      "difficulties": [],
+      "params": {
+        "pairsCount": 3,
+        "fastMovesThreshold": 6
+      }
+    },
+    {
+      "id": "copier-mots",
+      "labelFr": "Copier les mots",
+      "toolId": "writing-slate",
+      "mode": "practice",
+      "resourceSetId": "mots",
+      "enabled": true,
+      "disciplineId": "arabe",
+      "exerciseType": "copy",
+      "rewardStars": 0,
+      "questionsPerSession": 3,
+      "defaultDifficultyId": "guide",
+      "difficulties": [
+        {
+          "id": "guide",
+          "labelFr": "Avec modèle"
+        },
+        {
+          "id": "autonomie",
+          "labelFr": "À mon rythme",
+          "params": {
+            "questionsPerSession": 4
+          }
+        }
+      ],
+      "params": {
+        "showGuide": false,
+        "showModel": true,
+        "audioEnabled": true
+      }
+    },
+    {
+      "id": "dictee",
+      "labelFr": "Écouter et écrire les mots",
+      "toolId": "writing-slate",
+      "mode": "practice",
+      "resourceSetId": "mots",
+      "enabled": true,
+      "disciplineId": "arabe",
+      "exerciseType": "dictation",
+      "rewardStars": 0,
+      "questionsPerSession": 3,
+      "defaultDifficultyId": "guide",
+      "difficulties": [
+        {
+          "id": "guide",
+          "labelFr": "Avec modèle"
+        },
+        {
+          "id": "autonomie",
+          "labelFr": "À mon rythme",
+          "params": {
+            "questionsPerSession": 4
+          }
+        }
+      ],
+      "params": {
+        "showGuide": false,
+        "audioEnabled": true
+      }
+    },
+    {
+      "id": "copier-phrases",
+      "labelFr": "Copier les phrases",
+      "toolId": "writing-slate",
+      "mode": "practice",
+      "resourceSetId": "phrases",
+      "enabled": true,
+      "disciplineId": "arabe",
+      "exerciseType": "copy",
+      "rewardStars": 0,
+      "questionsPerSession": 3,
+      "defaultDifficultyId": "guide",
+      "difficulties": [
+        {
+          "id": "guide",
+          "labelFr": "Avec modèle"
+        },
+        {
+          "id": "autonomie",
+          "labelFr": "À mon rythme",
+          "params": {
+            "questionsPerSession": 4
+          }
+        }
+      ],
+      "params": {
+        "showGuide": false,
+        "showModel": true,
+        "audioEnabled": false
+      }
+    },
+    {
+      "id": "lire",
+      "labelFr": "Lire les phrases à voix haute",
+      "toolId": "pronunciation-studio",
+      "mode": "practice",
+      "resourceSetId": "phrases",
+      "enabled": true,
+      "disciplineId": "arabe",
+      "exerciseType": "read-sentence",
+      "rewardStars": 0,
+      "questionsPerSession": 3,
+      "defaultDifficultyId": "guide",
+      "difficulties": [
+        {
+          "id": "guide",
+          "labelFr": "Avec modèle"
+        },
+        {
+          "id": "autonomie",
+          "labelFr": "À mon rythme"
+        }
+      ],
+      "params": {
+        "evaluationCriterion": "sentence-reading",
+        "instructionFr": "Lis toute la phrase à voix haute, puis relis la ponctuation.",
+        "maxRecordingMs": 9000,
+        "audioEnabled": false
+      }
+    },
+    {
+      "id": "syllabes",
+      "labelFr": "Suivre le modèle des syllabes",
+      "toolId": "writing-slate",
+      "mode": "practice",
+      "resourceSetId": "syllabes",
+      "enabled": true,
+      "disciplineId": "arabe",
+      "exerciseType": "guided-trace",
+      "rewardStars": 0,
+      "questionsPerSession": 3,
+      "defaultDifficultyId": "guide",
+      "difficulties": [
+        {
+          "id": "guide",
+          "labelFr": "Avec modèle"
+        },
+        {
+          "id": "autonomie",
+          "labelFr": "À mon rythme",
+          "params": {
+            "questionsPerSession": 4
+          }
+        }
+      ],
+      "params": {
+        "showGuide": true,
+        "showModel": true,
+        "audioEnabled": true
+      }
+    }
+  ],
+  "themes": [
+    {
+      "id": "vocabulaire",
+      "titleFr": "Les mots",
+      "descriptionFr": "Mémoriser et assembler les mots du thème.",
+      "icon": "book-open",
+      "tone": "indigo",
+      "order": 1,
+      "activityIds": [
+        "construire",
+        "memoriser"
+      ],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "activity",
+        "activityId": "construire"
+      }
+    },
+    {
+      "id": "ecriture",
+      "titleFr": "Écriture",
+      "descriptionFr": "S’entraîner à écrire des mots et des phrases.",
+      "icon": "pen-tool",
+      "tone": "indigo",
+      "order": 2,
+      "activityIds": [
+        "syllabes",
+        "copier-mots",
+        "dictee",
+        "copier-phrases"
+      ],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "activity",
+        "activityId": "syllabes"
+      }
+    },
+    {
+      "id": "lecture",
+      "titleFr": "Lecture orale",
+      "descriptionFr": "Lire à voix haute les phrases de l’atelier.",
+      "icon": "mic",
+      "tone": "indigo",
+      "order": 3,
+      "activityIds": [
+        "lire"
+      ],
+      "enabled": true,
+      "showOnHome": true,
+      "showInNav": true,
+      "target": {
+        "kind": "activity",
+        "activityId": "lire"
+      }
+    }
+  ],
+  "homePresentation": {
+    "heroTitleFr": "Assembler, lire et écrire les premiers mots",
+    "heroSubtitleFr": "Assembler, distinguer voyelles courtes et longues, puis lire des mots familiers.",
+    "primaryCtaLabelFr": "Mon programme 3P",
+    "primaryCtaTarget": {
+      "kind": "activity",
+      "activityId": "construire"
+    },
+    "secondaryCtaLabelFr": "Les ateliers",
+    "secondaryCtaTarget": {
+      "kind": "section",
+      "section": "games"
+    }
+  },
+  "annualPlan": {
+    "prerequisitesFr": [
+      "Reconnaître plusieurs lettres, leurs points et les trois voyelles courtes avec un modèle.",
+      "Comprendre ou retrouver quelques mots à l’oral. L’abécédaire reste un appui si le décodage débute."
+    ],
+    "approachFr": "Installez quelques mots et expressions en العربية الفصحى par le geste, l’image ou le modèle. L’enfant peut relier un mot à son dialecte ou au français, puis réécouter le modèle en arabe standard. Le diagnostic dissocie écoute et écrit. Prévoir 25 semaines thématiques, une semaine de positionnement et deux semaines de bilan et de reprise. Répartir chaque leçon en 2 à 3 rendez-vous courts par semaine avec réemploi. Les observations demandent un adulte. Le programme propose des repères de révision dans l’application.",
+    "references": [
+      {
+        "id": "ma-initial",
+        "title": "Maroc, Direction des curricula · المنهاج الدراسي للتعليم الابتدائي",
+        "url": "https://tawdifacademie.ma/resources/r000006/download",
+        "section": "Juillet 2021, p. 62–71 et 72–98 (oral, code, lecture précoce, écriture et évaluation)"
+      },
+      {
+        "id": "jo-2",
+        "title": "NCCD · العربية لغتي، كتاب الطالب، الصف الثاني، الفصل الدراسي الثاني",
+        "url": "https://www.ejor.net/edu/upload/12-2024/content/675fc97d0c36c.pdf",
+        "section": "Unité 7, leçons d’écoute, prise de parole, lecture et écriture"
+      },
+      {
+        "id": "per-1",
+        "title": "CIIP · Plan d’études romand, français, cycle 1",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_11-12.pdf",
+        "section": "L1 11–12, liens oral/écrit, genres, progression 1re–2e et 3e–4e"
+      },
+      {
+        "id": "egra",
+        "title": "RTI et USAID · Early Grade Reading Assessment Toolkit, 2e édition",
+        "url": "https://pdf.usaid.gov/pdf_docs/pa00m4tn.pdf",
+        "section": "2016, sections 3 à 6, construction et adaptation des sous-tâches"
+      },
+      {
+        "id": "jo-egra",
+        "title": "Ministère jordanien et programme RAMP · 2023 National Survey Report",
+        "url": "https://ierc-publicfiles.s3.amazonaws.com/public/resources/2023%20National%20Survey%20Report%20MOE_RAMP_compressed%20%281%29.pdf",
+        "section": "Section 1, p. PDF 14, sous-tâches EGRA en arabe standard"
+      },
+      {
+        "id": "per-1-langue",
+        "title": "CIIP · Plan d’études romand, français, cycle 1",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_16.pdf",
+        "section": "L1 16, observation du fonctionnement de la langue"
+      },
+      {
+        "id": "jo-1",
+        "title": "Ministère jordanien · لغتنا العربية، الصف الأول، الجزء الأول",
+        "url": "https://www.ejor.net/edu/upload/08-2022/content/62f27b60d9167.pdf",
+        "section": "2e édition 2017, reprise 2018, préparation, sommaire et exercices lettres/longueurs"
+      },
+      {
+        "id": "per-1-oral",
+        "title": "CIIP · Plan d’études romand, français, cycle 1",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_13-14.pdf",
+        "section": "L1 13–14, consignes, compréhension et expression orales"
+      }
+    ],
+    "units": [
+      {
+        "id": "maison",
+        "titleFr": "De la syllabe à la maison",
+        "titleAr": "فِي الْبَيْتِ",
+        "weeks": 6,
+        "objectiveFr": "Assembler, distinguer voyelles courtes et longues, puis lire des mots familiers.",
+        "sequences": [
+          {
+            "id": "maison-decouvrir",
+            "titleFr": "Découvrir et comprendre",
+            "lessons": [
+              {
+                "id": "courtes-longues",
+                "titleFr": "Court ou long ?",
+                "titleAr": "حَرَكَةٌ أَمْ مَدٌّ؟",
+                "domains": [
+                  "reading",
+                  "listening",
+                  "pronunciation"
+                ],
+                "modelAr": "بَ / بَا • بِ / بِي • بُ / بُو",
+                "instructionFr": "Allonge le deuxième son de chaque paire avec un geste long. Observe la lettre du prolongement.",
+                "remediationFr": "Relis la paire بَ / بَا dans les deux sens, puis reproduis le geste sans lire.",
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-2",
+                  "per-1",
+                  "egra",
+                  "jo-egra",
+                  "jo-1",
+                  "per-1-oral"
+                ],
+                "practice": {
+                  "id": "courtes-longues-pratique",
+                  "competencyId": "comp-annual-courtes-longues",
+                  "kind": "choice",
+                  "promptFr": "Laquelle s’allonge avec ي ?",
+                  "options": [
+                    "بَا",
+                    "بِي",
+                    "بِ"
+                  ],
+                  "feedbackFr": "ي prolonge ici la kasra.",
+                  "correctIndex": 1
+                },
+                "assessment": {
+                  "id": "courtes-longues-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "courtes-longues-item-formatif",
+                      "competencyId": "comp-annual-courtes-longues",
+                      "kind": "choice",
+                      "promptFr": "Quelle syllabe porte le son long ou ?",
+                      "options": [
+                        "بُ",
+                        "بِي",
+                        "بُو"
+                      ],
+                      "feedbackFr": "و prolonge la damma dans بُو.",
+                      "correctIndex": 2
+                    }
+                  ]
+                },
+                "activityIds": [
+                  "syllabes"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "maison-appliquer",
+            "titleFr": "Réemployer et vérifier",
+            "lessons": [
+              {
+                "id": "soukoune",
+                "titleFr": "Fermer une syllabe",
+                "titleAr": "السُّكُونُ",
+                "domains": [
+                  "reading",
+                  "spelling"
+                ],
+                "modelAr": "بَ + تْ = بَتْ\nبَيْت • بَاب",
+                "instructionFr": "Pose la voix sur la dernière consonne de بَتْ sans ajouter de voyelle. Repère le petit cercle.",
+                "remediationFr": "Lis بَ puis pose le doigt au moment de t’arrêter sur تْ. Réessaie avec بَيْت.",
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-2",
+                  "per-1",
+                  "per-1-langue",
+                  "jo-1"
+                ],
+                "practice": {
+                  "id": "soukoune-pratique",
+                  "competencyId": "comp-annual-soukoune",
+                  "kind": "choice",
+                  "promptFr": "Quelle syllabe finit sur ت sans voyelle ?",
+                  "options": [
+                    "بَتْ",
+                    "بَتَ",
+                    "بَتِ"
+                  ],
+                  "feedbackFr": "Le soukoun sur ت bloque l’ajout d’une voyelle.",
+                  "correctIndex": 0
+                },
+                "assessment": {
+                  "id": "soukoune-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "soukoune-item-formatif",
+                      "competencyId": "comp-annual-soukoune",
+                      "kind": "choice",
+                      "promptFr": "Quel signe indique une consonne sans voyelle ?",
+                      "options": [
+                        "ْ",
+                        "َ",
+                        "ُ"
+                      ],
+                      "feedbackFr": "Le petit cercle du soukoun signifie qu’il n’y a pas de voyelle sur cette lettre.",
+                      "correctIndex": 0
+                    }
+                  ]
+                },
+                "activityIds": [
+                  "construire"
+                ]
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "maison-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "courtes-longues-transfert",
+              "competencyId": "comp-annual-courtes-longues",
+              "kind": "choice",
+              "promptFr": "Quelle syllabe se prononce avec â long ?",
+              "options": [
+                "بَا",
+                "بِ",
+                "بُو"
+              ],
+              "feedbackFr": "L’alif suit la fatha dans بَا.",
+              "correctIndex": 0
+            },
+            {
+              "id": "soukoune-transfert",
+              "competencyId": "comp-annual-soukoune",
+              "kind": "choice",
+              "promptFr": "Dans quel mot le soukoun est-il sur ي ?",
+              "options": [
+                "بَاب",
+                "يَد",
+                "بَيْت"
+              ],
+              "feedbackFr": "Le signe est placé sur ي dans بَيْت.",
+              "correctIndex": 2
+            }
+          ]
+        }
+      },
+      {
+        "id": "marche",
+        "titleFr": "Au marché",
+        "titleAr": "فِي السُّوقِ",
+        "weeks": 6,
+        "objectiveFr": "Reconnaître les formes liées et les lettres qui interrompent la liaison.",
+        "sequences": [
+          {
+            "id": "marche-decouvrir",
+            "titleFr": "Découvrir et comprendre",
+            "lessons": [
+              {
+                "id": "liaison",
+                "titleFr": "Voir où la liaison s’arrête",
+                "titleAr": "اتِّصَالُ الْحُرُوفِ",
+                "domains": [
+                  "reading",
+                  "spelling",
+                  "writing"
+                ],
+                "modelAr": "تَمْر • جَزَر • خُبْز",
+                "instructionFr": "Sur le mot جَزَر, repère ج et ز liés, puis la coupure entre ز et ر. Retiens aussi ا د ذ ر و.",
+                "remediationFr": "Recopie جَزَر en deux mouvements, puis compare ton espace au modèle.",
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-2",
+                  "per-1",
+                  "per-1-langue",
+                  "jo-1"
+                ],
+                "practice": {
+                  "id": "liaison-pratique",
+                  "competencyId": "comp-annual-liaison",
+                  "kind": "choice",
+                  "promptFr": "Quel mot montre une coupure après ز ?",
+                  "options": [
+                    "جَزَر",
+                    "خُبْز",
+                    "تَمْر"
+                  ],
+                  "feedbackFr": "Le ز de جَزَر peut recevoir une liaison, puis la coupe.",
+                  "correctIndex": 0
+                },
+                "assessment": {
+                  "id": "liaison-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "liaison-item-formatif",
+                      "competencyId": "comp-annual-liaison",
+                      "kind": "observation",
+                      "promptFr": "Copie جَزَر puis خُبْز.",
+                      "criteriaFr": [
+                        "Garde la coupure entre ز et ر",
+                        "Relie les lettres de خُبْز"
+                      ],
+                      "textAr": "جَزَر • خُبْز"
+                    }
+                  ]
+                },
+                "activityIds": [
+                  "copier-mots"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "marche-appliquer",
+            "titleFr": "Réemployer et vérifier",
+            "lessons": [
+              {
+                "id": "chadda",
+                "titleFr": "Entendre la consonne doublée",
+                "titleAr": "الشَّدَّةُ",
+                "domains": [
+                  "pronunciation",
+                  "reading",
+                  "spelling"
+                ],
+                "modelAr": "تُفَّاح • سُكَّر\nفْ + فَ = فَّ",
+                "instructionFr": "Appuie légèrement sur le son marqué par la chadda. Écoute un adulte lire تُفَّاح et سُكَّر.",
+                "remediationFr": "Frappe une fois sur la table pendant le maintien de la consonne. Ensuite relis le mot sans t’arrêter.",
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-2",
+                  "per-1",
+                  "per-1-langue",
+                  "egra",
+                  "jo-egra",
+                  "jo-1"
+                ],
+                "practice": {
+                  "id": "chadda-pratique",
+                  "competencyId": "comp-annual-chadda",
+                  "kind": "choice",
+                  "promptFr": "Quel mot entends-tu ?",
+                  "options": [
+                    "تَمْر",
+                    "خُبْز",
+                    "تُفَّاح"
+                  ],
+                  "feedbackFr": "La chadda est sur ف dans تُفَّاح.",
+                  "listening": {
+                    "scriptAr": "تُفَّاح",
+                    "audioId": "ar_word_03_pomme"
+                  },
+                  "correctIndex": 2
+                },
+                "assessment": {
+                  "id": "chadda-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "chadda-item-formatif",
+                      "competencyId": "comp-annual-chadda",
+                      "kind": "choice",
+                      "promptFr": "Où est la chadda dans سُكَّر ?",
+                      "options": [
+                        "Sur ر",
+                        "Sur ك",
+                        "Sur س"
+                      ],
+                      "feedbackFr": "La chadda est le petit signe sur ك.",
+                      "correctIndex": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "marche-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "liaison-transfert",
+              "competencyId": "comp-annual-liaison",
+              "kind": "choice",
+              "promptFr": "Dans quel mot la liaison se coupe-t-elle après ا ?",
+              "options": [
+                "خُبْز",
+                "بَاب",
+                "تَمْر"
+              ],
+              "feedbackFr": "L’alif de بَاب ne s’attache pas au ب qui le suit.",
+              "correctIndex": 1
+            },
+            {
+              "id": "chadda-transfert",
+              "competencyId": "comp-annual-chadda",
+              "kind": "choice",
+              "promptFr": "Dans حَمَّام, quelle consonne est doublée ?",
+              "options": [
+                "ا",
+                "م",
+                "ح"
+              ],
+              "feedbackFr": "مَّ réunit مْ et مَ.",
+              "textAr": "حَمَّام",
+              "correctIndex": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "vetements",
+        "titleFr": "Vêtements et personnes",
+        "titleAr": "اللِّبَاسُ وَالْأَشْخَاصُ",
+        "weeks": 6,
+        "objectiveFr": "Employer féminin et masculin en situation et entendre le tanwin.",
+        "sequences": [
+          {
+            "id": "vetements-decouvrir",
+            "titleFr": "Découvrir et comprendre",
+            "lessons": [
+              {
+                "id": "demonstratifs",
+                "titleFr": "Montrer et nommer",
+                "titleAr": "هَذَا وَهَذِهِ",
+                "domains": [
+                  "speaking",
+                  "grammar",
+                  "morphology",
+                  "communication"
+                ],
+                "modelAr": "هَذَا ثَوْبٌ. هَذِهِ قُبَّعَةٌ.",
+                "instructionFr": "Montre un vêtement et dis le modèle. Échangez les objets et posez la question مَا هَذَا؟ ou مَا هَذِهِ؟.",
+                "remediationFr": "Prépare deux cartes هَذَا et هَذِهِ. Place un dessin de vêtement sous la bonne carte.",
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-2",
+                  "per-1",
+                  "per-1-langue",
+                  "per-1-oral"
+                ],
+                "practice": {
+                  "id": "demonstratifs-pratique",
+                  "competencyId": "comp-annual-demonstratifs",
+                  "kind": "choice",
+                  "promptFr": "Complète la phrase ___ قُبَّعَةٌ.",
+                  "options": [
+                    "هَذِهِ",
+                    "هَذَا",
+                    "أَنَا"
+                  ],
+                  "feedbackFr": "On emploie هَذِهِ avec قُبَّعَة.",
+                  "correctIndex": 0
+                },
+                "assessment": {
+                  "id": "demonstratifs-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "demonstratifs-item-formatif",
+                      "competencyId": "comp-annual-demonstratifs",
+                      "kind": "observation",
+                      "promptFr": "Présente un vêtement masculin et un vêtement féminin avec les deux modèles.",
+                      "criteriaFr": [
+                        "Emploie هَذَا avec ثَوْب ou un autre masculin",
+                        "Emploie هَذِهِ avec قُبَّعَة ou un autre féminin"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "vetements-appliquer",
+            "titleFr": "Réemployer et vérifier",
+            "lessons": [
+              {
+                "id": "tanwin",
+                "titleFr": "Lire les trois marques du tanwin",
+                "titleAr": "التَّنْوِينُ",
+                "domains": [
+                  "reading",
+                  "pronunciation",
+                  "spelling"
+                ],
+                "modelAr": "ثَوْبٌ • ثَوْبًا • ثَوْبٍ\nهَذَا ثَوْبٌ جَدِيدٌ.",
+                "instructionFr": "Dans la lecture liée, essaie d’entendre -un, -an, -in. À la pause, certaines terminaisons changent ou disparaissent.",
+                "remediationFr": "Compare les trois terminaisons côte à côte. Repère la marque avant de la prononcer avec le lecteur.",
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-2",
+                  "per-1",
+                  "per-1-langue",
+                  "egra",
+                  "jo-egra"
+                ],
+                "practice": {
+                  "id": "tanwin-pratique",
+                  "competencyId": "comp-annual-tanwin",
+                  "kind": "choice",
+                  "promptFr": "Quel mot porte le tanwin -in ?",
+                  "options": [
+                    "ثَوْبٌ",
+                    "ثَوْبًا",
+                    "ثَوْبٍ"
+                  ],
+                  "feedbackFr": "Le double signe sous le mot marque -in.",
+                  "correctIndex": 2
+                },
+                "assessment": {
+                  "id": "tanwin-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "tanwin-item-formatif",
+                      "competencyId": "comp-annual-tanwin",
+                      "kind": "choice",
+                      "promptFr": "Quel mot porte le tanwin -un ?",
+                      "options": [
+                        "قَلَمٌ",
+                        "قَلَمًا",
+                        "قَلَمٍ"
+                      ],
+                      "feedbackFr": "Les deux dammas indiquent -un en lecture liée.",
+                      "correctIndex": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "vetements-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "demonstratifs-transfert",
+              "competencyId": "comp-annual-demonstratifs",
+              "kind": "choice",
+              "promptFr": "Complète ___ حِذَاءٌ.",
+              "options": [
+                "هَذِهِ",
+                "هِيَ",
+                "هَذَا"
+              ],
+              "feedbackFr": "حِذَاء est masculin.",
+              "correctIndex": 2
+            },
+            {
+              "id": "tanwin-transfert",
+              "competencyId": "comp-annual-tanwin",
+              "kind": "choice",
+              "promptFr": "Quel mot porte le tanwin -an ?",
+              "options": [
+                "ثَوْبًا",
+                "ثَوْبٍ",
+                "ثَوْبٌ"
+              ],
+              "feedbackFr": "Les deux fathas indiquent -an en lecture liée.",
+              "correctIndex": 0
+            }
+          ]
+        }
+      },
+      {
+        "id": "quartier",
+        "titleFr": "Dans le quartier",
+        "titleAr": "فِي الْحَيِّ",
+        "weeks": 7,
+        "objectiveFr": "Passer du mot à la phrase simple et réviser l’encodage.",
+        "sequences": [
+          {
+            "id": "quartier-decouvrir",
+            "titleFr": "Découvrir et comprendre",
+            "lessons": [
+              {
+                "id": "locatif",
+                "titleFr": "Où est l’animal ?",
+                "titleAr": "أَيْنَ الْحَيَوَانُ؟",
+                "domains": [
+                  "reading",
+                  "text-comprehension",
+                  "grammar",
+                  "vocabulary"
+                ],
+                "modelAr": "الْقِطُّ عِنْدَ الْبَابِ. الْكَلْبُ فِي الْحَدِيقَةِ.",
+                "instructionFr": "Associe la phrase à un lieu. Pose le doigt sur عِنْدَ et فِي pour repérer les indices.",
+                "remediationFr": "Fais bouger un jouet sur un plan à partir d’une phrase lue, puis échange les rôles.",
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-2",
+                  "per-1",
+                  "per-1-langue"
+                ],
+                "practice": {
+                  "id": "locatif-pratique",
+                  "competencyId": "comp-annual-locatif",
+                  "kind": "choice",
+                  "promptFr": "Où est le chat ?",
+                  "options": [
+                    "عِنْدَ الْبَابِ",
+                    "فِي الْحَدِيقَةِ",
+                    "فِي الْمَطْبَخِ"
+                  ],
+                  "feedbackFr": "عِنْدَ situe le chat près de la porte.",
+                  "textAr": "الْقِطُّ عِنْدَ الْبَابِ.",
+                  "correctIndex": 0
+                },
+                "assessment": {
+                  "id": "locatif-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "locatif-item-formatif",
+                      "competencyId": "comp-annual-locatif",
+                      "kind": "choice",
+                      "promptFr": "Où est le chien ?",
+                      "options": [
+                        "فِي الْحَدِيقَةِ",
+                        "عِنْدَ الْبَابِ",
+                        "فِي الْبَيْتِ"
+                      ],
+                      "feedbackFr": "فِي signifie dans.",
+                      "textAr": "الْكَلْبُ فِي الْحَدِيقَةِ.",
+                      "correctIndex": 0
+                    }
+                  ]
+                },
+                "activityIds": [
+                  "copier-phrases"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "quartier-appliquer",
+            "titleFr": "Réemployer et vérifier",
+            "lessons": [
+              {
+                "id": "ecriture",
+                "titleFr": "Écouter et écrire un mot",
+                "titleAr": "أَسْمَعُ وَأَكْتُبُ",
+                "domains": [
+                  "writing",
+                  "spelling",
+                  "listening",
+                  "assessment"
+                ],
+                "modelAr": "بَيْت • بَاب • كِتَاب",
+                "instructionFr": "Écoute un mot de l’atelier, dis-le doucement, écris-le puis compare de droite à gauche.",
+                "remediationFr": "Trace le premier signe et laisse une place pour chaque lettre entendue. Vérifie les lettres avant les voyelles.",
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-2",
+                  "per-1",
+                  "per-1-langue",
+                  "egra",
+                  "jo-egra",
+                  "per-1-oral"
+                ],
+                "practice": {
+                  "id": "ecriture-pratique",
+                  "competencyId": "comp-annual-ecriture",
+                  "kind": "observation",
+                  "promptFr": "Écris le mot entendu sur une feuille.",
+                  "criteriaFr": [
+                    "Écrit ب ا ب dans le bon ordre",
+                    "Garde la coupure après ا"
+                  ],
+                  "listening": {
+                    "scriptAr": "بَاب",
+                    "audioId": "ar_word_sl_sw_ba_4"
+                  }
+                },
+                "assessment": {
+                  "id": "ecriture-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "ecriture-item-formatif",
+                      "competencyId": "comp-annual-ecriture",
+                      "kind": "observation",
+                      "promptFr": "Écris le mot entendu, sans modèle.",
+                      "criteriaFr": [
+                        "Écrit ب ي ت dans le bon ordre",
+                        "Les points distinguent clairement ب, ي et ت"
+                      ],
+                      "listening": {
+                        "scriptAr": "بَيْت",
+                        "audioId": "ar_word_02_maison"
+                      }
+                    }
+                  ]
+                },
+                "activityIds": [
+                  "dictee"
+                ]
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "quartier-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "locatif-transfert",
+              "competencyId": "comp-annual-locatif",
+              "kind": "choice",
+              "promptFr": "أَيْنَ الْكِتَابُ؟",
+              "options": [
+                "فِي الْحَقِيبَةِ",
+                "عِنْدَ الْبَابِ",
+                "عَلَى الطَّاوِلَةِ"
+              ],
+              "feedbackFr": "عَلَى indique le support.",
+              "textAr": "الْكِتَابُ عَلَى الطَّاوِلَةِ.",
+              "correctIndex": 2
+            },
+            {
+              "id": "ecriture-transfert",
+              "competencyId": "comp-annual-ecriture",
+              "kind": "observation",
+              "promptFr": "Écris le mot entendu, puis relis-le.",
+              "criteriaFr": [
+                "Écrit ك ت ا ب avec les liaisons et la coupure attendues"
+              ],
+              "listening": {
+                "scriptAr": "كِتَاب",
+                "audioId": "ar_word_22_livre"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "diagnostic": {
+      "id": "diagnostic-annuel",
+      "minCorrect": 2,
+      "tasks": [
+        {
+          "id": "item-diagnostic-code",
+          "competencyId": "comp-annual-courtes-longues",
+          "kind": "choice",
+          "promptFr": "Dans quel groupe retrouve-t-on le son bref « bi » ?",
+          "options": [
+            "بُ",
+            "بَ",
+            "بِ"
+          ],
+          "feedbackFr": "La kasra est sous la lettre.",
+          "correctIndex": 2
+        },
+        {
+          "id": "item-diagnostic-oral",
+          "competencyId": "comp-annual-chadda",
+          "kind": "choice",
+          "promptFr": "Quel mot entends-tu ?",
+          "options": [
+            "قَلَم",
+            "بَاب",
+            "بَيْت"
+          ],
+          "feedbackFr": "Le mot بَاب a un alif au milieu.",
+          "listening": {
+            "scriptAr": "بَاب",
+            "audioId": "ar_word_sl_sw_ba_4"
+          },
+          "correctIndex": 1
+        }
+      ]
+    },
+    "finalAssessment": {
+      "id": "bilan-annuel",
+      "minCorrect": 3,
+      "tasks": [
+        {
+          "id": "item-final-locatif",
+          "competencyId": "comp-annual-locatif",
+          "kind": "choice",
+          "promptFr": "Lis la phrase. Où est le livre ?",
+          "options": [
+            "عَلَى الْكُرْسِيِّ",
+            "عِنْدَ النَّافِذَةِ",
+            "فِي الْحَدِيقَةِ"
+          ],
+          "feedbackFr": "Repère la préposition puis le nom du lieu.",
+          "textAr": "الْكِتَابُ عِنْدَ النَّافِذَةِ.",
+          "correctIndex": 1
+        },
+        {
+          "id": "item-final-courtes-longues-transfert",
+          "competencyId": "comp-annual-courtes-longues",
+          "kind": "choice",
+          "promptFr": "Quelle syllabe se prononce avec â long ?",
+          "options": [
+            "بَا",
+            "بِ",
+            "بُو"
+          ],
+          "feedbackFr": "L’alif suit la fatha dans بَا.",
+          "correctIndex": 0
+        },
+        {
+          "id": "item-final-ecriture-transfert",
+          "competencyId": "comp-annual-ecriture",
+          "kind": "observation",
+          "promptFr": "Écris le mot entendu, puis relis-le.",
+          "criteriaFr": [
+            "Écrit ك ت ا ب avec les liaisons et la coupure attendues"
+          ],
+          "listening": {
+            "scriptAr": "كِتَاب",
+            "audioId": "ar_word_22_livre"
+          }
+        }
+      ]
+    }
+  }
+}

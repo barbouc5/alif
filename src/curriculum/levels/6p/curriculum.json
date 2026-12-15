@@ -3,21 +3,25 @@
   "metadata": {
     "id": "6P",
     "code": "6P",
-    "programId": "alif-p6-candidat",
-    "version": "1.0.0-candidate",
+    "programId": "alif-6p",
+    "version": "1.0.0-poc.1",
     "languageId": "ar",
     "cycleId": "cycle-2",
     "defaultDisciplineId": "arabe",
-    "labelFr": "Primaire 6P — Relier les événements",
+    "labelFr": "Primaire 6P · Lire de courts textes et observer la grammaire",
     "labelAr": "السَّنَةُ السَّادِسَةُ",
     "ageRangeFr": "9–10 ans",
-    "descriptionFr": "Lire des phrases organisées par un repère temporel ou une cause.",
-    "status": "coming-soon"
+    "descriptionFr": "Lire de courts textes et observer la grammaire.",
+    "status": "active"
   },
   "enrichmentPolicy": {
-    "sessionRefreshLetters": 1,
+    "sessionRefreshLetters": 0,
     "targetThemes": [
-      "La météo et la nature"
+      "Observer la nature",
+      "Les métiers en action",
+      "Organiser un jeu collectif",
+      "Se repérer en ville",
+      "Le journal de classe"
     ],
     "minWordLetters": 3,
     "maxWordLetters": 7,
@@ -25,67 +29,109 @@
   },
   "objectives": [
     {
-      "id": "objectifs-pratiques",
-      "titleFr": "Relier les événements",
-      "descriptionFr": "Lire des phrases organisées par un repère temporel ou une cause.",
-      "perReference": "PER Cycle 2 · L2 21–24 et L2 26, adaptation Alif"
+      "id": "obj-annual-nature",
+      "titleFr": "Observer la nature",
+      "descriptionFr": "Comprendre un texte informatif court et prouver un détail.",
+      "perReference": "PER français, cycle 2 · L1 21, adaptation Alif"
     },
     {
-      "id": "objectifs-differes",
-      "titleFr": "Compréhension et expression",
-      "descriptionFr": "Reformuler un passage entendu ou lu et rédiger une courte suite d’événements.",
-      "perReference": "PER Cycle 2 · L2 21–24 et L2 26, adaptation Alif"
+      "id": "obj-annual-metiers",
+      "titleFr": "Les métiers en action",
+      "descriptionFr": "Reconnaître sujet, verbe et complément dans des scènes familières.",
+      "perReference": "PER français, cycle 2 · L1 21, adaptation Alif"
+    },
+    {
+      "id": "obj-annual-sport",
+      "titleFr": "Organiser un jeu collectif",
+      "descriptionFr": "Suivre et produire des consignes ordonnées.",
+      "perReference": "PER français, cycle 2 · L1 21, adaptation Alif"
+    },
+    {
+      "id": "obj-annual-ville",
+      "titleFr": "Se repérer en ville",
+      "descriptionFr": "Lire avec moins de voyelles et repérer des régularités orthographiques.",
+      "perReference": "PER français, cycle 2 · L1 21, adaptation Alif"
+    },
+    {
+      "id": "obj-annual-journal",
+      "titleFr": "Le journal de classe",
+      "descriptionFr": "Résumer un événement et écrire un petit paragraphe.",
+      "perReference": "PER français, cycle 2 · L1 21, adaptation Alif"
     }
   ],
   "competencies": [
     {
-      "id": "lexique",
-      "labelFr": "Associer et assembler les mots du thème",
-      "objectiveId": "objectifs-pratiques",
+      "id": "comp-annual-documentaire",
+      "labelFr": "Repérer une information",
+      "objectiveId": "obj-annual-nature",
       "implemented": true,
-      "activityIds": [
-        "construire",
-        "memoriser"
-      ],
-      "masteryCriteria": {
-        "minSessions": 2,
-        "minSuccessRate": 0.7,
-        "requiresMeasurableEvaluation": true
-      }
+      "activityIds": []
     },
     {
-      "id": "pratique-ecrite",
-      "labelFr": "S’exercer à écrire à partir d’un modèle ou d’un son",
-      "objectiveId": "objectifs-pratiques",
-      "implemented": true,
-      "activityIds": [
-        "copier-mots",
-        "dictee",
-        "copier-phrases"
-      ],
-      "masteryCriteria": {
-        "minExercises": 3,
-        "requiresMeasurableEvaluation": false
-      }
-    },
-    {
-      "id": "oral",
-      "labelFr": "Lire les phrases à voix haute",
-      "objectiveId": "objectifs-pratiques",
+      "id": "comp-annual-lecture-fluide",
+      "labelFr": "Lire par groupes",
+      "objectiveId": "obj-annual-nature",
       "implemented": true,
       "activityIds": [
         "lire"
-      ],
-      "masteryCriteria": {
-        "minExercises": 3,
-        "requiresMeasurableEvaluation": false
-      }
+      ]
     },
     {
-      "id": "expression-comprehension",
-      "labelFr": "Compréhension et production autonomes",
-      "objectiveId": "objectifs-differes",
-      "implemented": false,
+      "id": "comp-annual-agent",
+      "labelFr": "Trouver l’agent et l’objet",
+      "objectiveId": "obj-annual-metiers",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-temps",
+      "labelFr": "Raconter ce qui s’est passé",
+      "objectiveId": "obj-annual-metiers",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-regle",
+      "labelFr": "Identifier la règle entendue",
+      "objectiveId": "obj-annual-sport",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-notice",
+      "labelFr": "Écrire une règle jouable",
+      "objectiveId": "obj-annual-sport",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-voyelles-contexte",
+      "labelFr": "Relire sans tous les signes",
+      "objectiveId": "obj-annual-ville",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-hamza",
+      "labelFr": "Observer l’alif initial",
+      "objectiveId": "obj-annual-ville",
+      "implemented": true,
+      "activityIds": [
+        "dictee"
+      ]
+    },
+    {
+      "id": "comp-annual-idee",
+      "labelFr": "Choisir un titre fidèle",
+      "objectiveId": "obj-annual-journal",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-paragraphe",
+      "labelFr": "Rédiger un bref compte rendu",
+      "objectiveId": "obj-annual-journal",
+      "implemented": true,
       "activityIds": []
     }
   ],
@@ -107,6 +153,27 @@
     }
   ],
   "resourceRefs": {
+    "alphabetRef": "src/curriculum/resources/ar/alphabet.json",
+    "numbersRef": "src/curriculum/resources/ar/numbers.json",
+    "animalDrawingRef": "src/curriculum/resources/ar/animal-drawing-bank.json",
+    "wordSlateRef": "src/curriculum/resources/ar/word-slate-bank.json",
+    "wordChallengesRef": "src/curriculum/resources/ar/word-challenges.json",
+    "treasureStickersRef": "src/curriculum/resources/ar/treasure-stickers.json",
+    "animalShapesRef": "src/curriculum/resources/shared/animal-shapes.json",
+    "audioPhrasesRef": "src/curriculum/resources/instructions/fr/audio-phrases.json",
+    "audioManifestRef": "public/audio/manifest.json",
+    "lexicalPackRefs": [
+      "src/curriculum/resources/ar/lexical-pack-p1.json"
+    ],
+    "wordSlatePackRefs": [
+      "src/curriculum/resources/ar/word-slate-pack-p1.json"
+    ],
+    "visualPackRefs": [
+      "src/curriculum/resources/shared/visual-pack-p1.json"
+    ],
+    "audioManifestPackRefs": [
+      "public/audio/p1-manifest.json"
+    ],
     "sentencePackRefs": [
       "src/curriculum/resources/ar/sentence-pack-primary-candidates.json"
     ]
@@ -372,54 +439,963 @@
       }
     }
   ],
-  "learningPaths": [
-    {
-      "id": "mots-du-theme",
-      "labelFr": "La météo et la nature",
-      "enabled": true,
-      "resourceSetId": "mots",
-      "competencyIds": [
-        "lexique",
-        "pratique-ecrite"
-      ],
-      "steps": [
+  "homePresentation": {
+    "heroTitleFr": "Lire de courts textes et observer la grammaire",
+    "heroSubtitleFr": "Comprendre un texte informatif court et prouver un détail.",
+    "primaryCtaLabelFr": "Mon programme 6P",
+    "primaryCtaTarget": {
+      "kind": "activity",
+      "activityId": "construire"
+    },
+    "secondaryCtaLabelFr": "Les ateliers",
+    "secondaryCtaTarget": {
+      "kind": "section",
+      "section": "games"
+    }
+  },
+  "annualPlan": {
+    "prerequisitesFr": [
+      "Comprendre un échange familier et relier deux ou trois phrases sur un même sujet.",
+      "Repérer une phrase nominale ou verbale et produire deux phrases enchaînées."
+    ],
+    "approachFr": "Lire d’abord les questions en العربية الفصحى, puis ouvrir l’aide française si nécessaire. Pour un débutant plus âgé, reprendre le code et l’écoute en 2P–4P sans limiter les thèmes à son âge. Le diagnostic dissocie écoute et écrit. Prévoir 25 semaines thématiques, une semaine de positionnement et deux semaines de bilan et de reprise. Répartir chaque leçon en 2 à 3 rendez-vous courts par semaine avec réemploi. Les observations demandent un adulte. Le programme propose des repères de révision dans l’application.",
+    "references": [
+      {
+        "id": "ma-advanced",
+        "title": "Maroc, Direction des curricula · المنهاج الدراسي للتعليم الابتدائي",
+        "url": "https://tawdifacademie.ma/resources/r000006/download",
+        "section": "Juillet 2021, p. 111–141 (lecture, écriture et étude de la langue, années 4 à 6)"
+      },
+      {
+        "id": "jo-5",
+        "title": "NCCD · العربية لغتي، كتاب الطالب، الصف الخامس، الفصل الدراسي الأول",
+        "url": "https://www.ejor.net/edu/upload/08-2024/content/66c5d6b2554fb.pdf",
+        "section": "Sommaire des unités 1 à 5, genres de texte, phrase et orthographe"
+      },
+      {
+        "id": "per-2",
+        "title": "CIIP · Plan d’études romand, français, cycle 2",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_21.pdf",
+        "section": "L1 21, autonomie, stratégies de lecture et liens avec les productions"
+      },
+      {
+        "id": "graded-reading",
+        "title": "Little Thinking Minds · I Read Arabic",
+        "url": "https://www.ireadarabic.com/en/Home/aboutPlatform",
+        "section": "Présentation de la lecture graduée et des niveaux pour lecteurs natifs et non natifs"
+      },
+      {
+        "id": "per-2-ecrit",
+        "title": "CIIP · Plan d’études romand, français, cycle 2",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_22.pdf",
+        "section": "L1 22, organisation du contenu, connecteurs, reprises et destinataire"
+      },
+      {
+        "id": "per-2-parole",
+        "title": "CIIP · Plan d’études romand, français, cycle 2",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_24.pdf",
+        "section": "L1 24, présentation d’une proposition, réponse à autrui et débat"
+      },
+      {
+        "id": "per-2-ecoute",
+        "title": "CIIP · Plan d’études romand, français, cycle 2",
+        "url": "https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_23.pdf",
+        "section": "L1 23, compréhension de textes oraux de la vie courante"
+      }
+    ],
+    "units": [
+      {
+        "id": "nature",
+        "titleFr": "Observer la nature",
+        "titleAr": "نُرَاقِبُ الطَّبِيعَةَ",
+        "weeks": 5,
+        "objectiveFr": "Comprendre un texte informatif court et prouver un détail.",
+        "sequences": [
+          {
+            "id": "nature-decouvrir",
+            "titleFr": "Observer et comparer",
+            "lessons": [
+              {
+                "id": "documentaire",
+                "titleFr": "Repérer une information",
+                "titleAr": "أَبْحَثُ عَنْ مَعْلُومَةٍ",
+                "domains": [
+                  "reading",
+                  "text-comprehension",
+                  "vocabulary"
+                ],
+                "modelAr": "تَخْرُجُ النَّحْلَةُ مِنَ الْخَلِيَّةِ. تَنْتَقِلُ بَيْنَ الْأَزْهَارِ وَتَجْمَعُ الرَّحِيقَ. ثُمَّ تَعُودُ إِلَى الْخَلِيَّةِ.",
+                "instructionFr": "Lis une première fois pour le sujet, une seconde pour trouver le mot qui répond à la question.",
+                "remediationFr": "Lis avec trois pictogrammes imagés sur papier : ruche, fleur, retour. Relie chaque phrase à une étape.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-5",
+                  "per-2",
+                  "graded-reading"
+                ],
+                "practice": {
+                  "id": "documentaire-pratique",
+                  "competencyId": "comp-annual-documentaire",
+                  "kind": "choice",
+                  "promptFr": "مَاذَا تَجْمَعُ النَّحْلَةُ؟",
+                  "options": [
+                    "الْأَوْرَاقَ",
+                    "الْمَاءَ",
+                    "الرَّحِيقَ"
+                  ],
+                  "feedbackFr": "Le complément de تَجْمَعُ figure dans la deuxième phrase.",
+                  "textAr": "تَنْتَقِلُ النَّحْلَةُ بَيْنَ الْأَزْهَارِ وَتَجْمَعُ الرَّحِيقَ.",
+                  "promptAr": "اِقْرَأْ وَاخْتَرْ.",
+                  "correctIndex": 2
+                },
+                "assessment": {
+                  "id": "documentaire-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "documentaire-item-formatif",
+                      "competencyId": "comp-annual-documentaire",
+                      "kind": "choice",
+                      "promptFr": "Où l’abeille retourne-t-elle ?",
+                      "options": [
+                        "إِلَى الْخَلِيَّةِ",
+                        "إِلَى الْأَزْهَارِ",
+                        "إِلَى الشَّجَرَةِ"
+                      ],
+                      "feedbackFr": "La destination suit تَعُودُ.",
+                      "textAr": "تَخْرُجُ النَّحْلَةُ مِنَ الْخَلِيَّةِ. تَجْمَعُ الرَّحِيقَ. ثُمَّ تَعُودُ إِلَى الْخَلِيَّةِ.",
+                      "promptAr": "إِلَى أَيْنَ تَعُودُ النَّحْلَةُ؟",
+                      "correctIndex": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "nature-appliquer",
+            "titleFr": "Appliquer et expliquer",
+            "lessons": [
+              {
+                "id": "lecture-fluide",
+                "titleFr": "Lire par groupes",
+                "titleAr": "أَقْرَأُ فِي مَجْمُوعَاتٍ",
+                "domains": [
+                  "reading",
+                  "pronunciation",
+                  "spelling"
+                ],
+                "modelAr": "فِي الصَّبَاحِ / تَخْرُجُ النَّحْلَةُ / مِنَ الْخَلِيَّةِ.\nبَعْدَ قَلِيلٍ / تَعُودُ / إِلَى الْخَلِيَّةِ.",
+                "instructionFr": "Relis trois fois en groupant les mots. Observe l’article et écoute la différence entre النَّحْلَة et الْخَلِيَّة dans la lecture liée.",
+                "remediationFr": "Remets des barres au crayon aux pauses possibles. Recommence sans chercher à battre un temps.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-5",
+                  "per-2",
+                  "graded-reading"
+                ],
+                "practice": {
+                  "id": "lecture-fluide-pratique",
+                  "competencyId": "comp-annual-lecture-fluide",
+                  "kind": "observation",
+                  "promptFr": "Lis une phrase par groupes de sens.",
+                  "criteriaFr": [
+                    "Respecte une limite entre groupes de sens",
+                    "Ne confond pas le lieu et l’action en lisant"
+                  ],
+                  "textAr": "فِي الصَّبَاحِ تَخْرُجُ النَّحْلَةُ مِنَ الْخَلِيَّةِ.",
+                  "promptAr": "اِقْرَأْ بِصَوْتٍ مَسْمُوعٍ."
+                },
+                "assessment": {
+                  "id": "lecture-fluide-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "lecture-fluide-item-formatif",
+                      "competencyId": "comp-annual-lecture-fluide",
+                      "kind": "observation",
+                      "promptFr": "Lis ces deux phrases à voix haute.",
+                      "criteriaFr": [
+                        "Les deux phrases sont intelligibles",
+                        "Marque l’arrêt entre les deux phrases"
+                      ],
+                      "textAr": "فِي الْمَسَاءِ تَعُودُ النَّحْلَةُ إِلَى الْخَلِيَّةِ. غَدًا تَخْرُجُ مَرَّةً أُخْرَى.",
+                      "promptAr": "اِقْرَأْ بِصَوْتٍ مَسْمُوعٍ."
+                    }
+                  ]
+                },
+                "activityIds": [
+                  "lire"
+                ]
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "nature-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "documentaire-transfert",
+              "competencyId": "comp-annual-documentaire",
+              "kind": "choice",
+              "promptFr": "Où vit la grenouille avant de se déplacer ?",
+              "options": [
+                "فَوْقَ الشَّجَرَةِ",
+                "فِي الْحَقْلِ",
+                "قُرْبَ الْبِرْكَةِ"
+              ],
+              "feedbackFr": "La première phrase donne le lieu de vie.",
+              "textAr": "تَعِيشُ الضِّفْدَعَةُ قُرْبَ الْبِرْكَةِ. عِنْدَ الْمَطَرِ تَقْفِزُ نَحْوَ الْحَقْلِ.",
+              "promptAr": "أَيْنَ تَعِيشُ الضِّفْدَعَةُ؟",
+              "correctIndex": 2
+            },
+            {
+              "id": "lecture-fluide-transfert",
+              "competencyId": "comp-annual-lecture-fluide",
+              "kind": "observation",
+              "promptFr": "Lis une phrase nouvelle et indique un endroit où faire une pause.",
+              "criteriaFr": [
+                "La lecture conserve les mots clefs",
+                "La pause respecte un groupe de sens"
+              ],
+              "textAr": "فِي الرَّبِيعِ تَظْهَرُ الْأَزْهَارُ فِي الْحَدِيقَةِ.",
+              "promptAr": "اِقْرَأْ وَتَوَقَّفْ فِي مَكَانٍ مُنَاسِبٍ."
+            }
+          ]
+        }
+      },
+      {
+        "id": "metiers",
+        "titleFr": "Les métiers en action",
+        "titleAr": "الْمِهَنُ فِي الْحَيِّ",
+        "weeks": 5,
+        "objectiveFr": "Reconnaître sujet, verbe et complément dans des scènes familières.",
+        "sequences": [
+          {
+            "id": "metiers-decouvrir",
+            "titleFr": "Observer et comparer",
+            "lessons": [
+              {
+                "id": "agent",
+                "titleFr": "Trouver l’agent et l’objet",
+                "titleAr": "الْفِعْلُ وَالْفَاعِلُ وَالْمَفْعُولُ بِهِ",
+                "domains": [
+                  "grammar",
+                  "reading"
+                ],
+                "modelAr": "أَصْلَحَ الْمِيكَانِيكِيُّ الدَّرَّاجَةَ.\nبَاعَ الْخَبَّازُ الْخُبْزَ.",
+                "instructionFr": "Pose trois questions. Quelle est l’action, qui la fait et sur quoi porte-t-elle ?",
+                "remediationFr": "Utilise trois cartes distinctes. Remplace d’abord seulement l’objet dans le modèle.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-5",
+                  "per-2",
+                  "graded-reading"
+                ],
+                "practice": {
+                  "id": "agent-pratique",
+                  "competencyId": "comp-annual-agent",
+                  "kind": "choice",
+                  "promptFr": "Qui répare ?",
+                  "options": [
+                    "الدَّرَّاجَةُ",
+                    "الْخَبَّازُ",
+                    "الْمِيكَانِيكِيُّ"
+                  ],
+                  "feedbackFr": "Le nom de la personne suit le verbe أَصْلَحَ.",
+                  "textAr": "أَصْلَحَ الْمِيكَانِيكِيُّ الدَّرَّاجَةَ.",
+                  "promptAr": "مَنْ أَصْلَحَ الدَّرَّاجَةَ؟",
+                  "correctIndex": 2
+                },
+                "assessment": {
+                  "id": "agent-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "agent-item-formatif",
+                      "competencyId": "comp-annual-agent",
+                      "kind": "choice",
+                      "promptFr": "Que vend le boulanger ?",
+                      "options": [
+                        "الْخَبَّازُ",
+                        "بَاعَ",
+                        "الْخُبْزَ"
+                      ],
+                      "feedbackFr": "Le complément désigne ici l’objet vendu.",
+                      "textAr": "بَاعَ الْخَبَّازُ الْخُبْزَ.",
+                      "promptAr": "مَاذَا بَاعَ الْخَبَّازُ؟",
+                      "correctIndex": 2
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "metiers-appliquer",
+            "titleFr": "Appliquer et expliquer",
+            "lessons": [
+              {
+                "id": "temps",
+                "titleFr": "Raconter ce qui s’est passé",
+                "titleAr": "الْمَاضِي وَالْمُضَارِعُ",
+                "domains": [
+                  "morphology",
+                  "grammar",
+                  "writing",
+                  "speaking"
+                ],
+                "modelAr": "أَمْسِ أَصْلَحَ رَامِي الدَّرَّاجَةَ. الْآنَ يُصْلِحُ الْبَابَ.",
+                "instructionFr": "Situe l’action hier ou maintenant, puis choisis la forme du verbe qui convient.",
+                "remediationFr": "Place les deux phrases sur une frise hier / maintenant. Change un seul verbe à la fois.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-5",
+                  "per-2",
+                  "per-2-ecrit",
+                  "per-2-parole"
+                ],
+                "practice": {
+                  "id": "temps-pratique",
+                  "competencyId": "comp-annual-temps",
+                  "kind": "choice",
+                  "promptFr": "Complète avec la forme qui convient à أَمْسِ.",
+                  "options": [
+                    "أَصْلَحَ",
+                    "يُصْلِحُ",
+                    "سَيُصْلِحُ"
+                  ],
+                  "feedbackFr": "أَصْلَحَ correspond ici à une action passée.",
+                  "textAr": "أَمْسِ ___ رَامِي الدَّرَّاجَةَ.",
+                  "promptAr": "أَكْمِلِ الْجُمْلَةَ.",
+                  "correctIndex": 0
+                },
+                "assessment": {
+                  "id": "temps-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "temps-item-formatif",
+                      "competencyId": "comp-annual-temps",
+                      "kind": "choice",
+                      "promptFr": "Complète avec la forme qui convient à الْآنَ.",
+                      "options": [
+                        "يَكْتُبُ",
+                        "كَتَبَ",
+                        "سَيَكْتُبُ"
+                      ],
+                      "feedbackFr": "يَكْتُبُ est le présent de l’action en cours.",
+                      "textAr": "الْآنَ ___ سَامِرٌ رِسَالَةً.",
+                      "promptAr": "أَكْمِلِ الْجُمْلَةَ.",
+                      "correctIndex": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "metiers-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "agent-transfert",
+              "competencyId": "comp-annual-agent",
+              "kind": "choice",
+              "promptFr": "Qu’est-ce que la couturière a cousu ?",
+              "options": [
+                "خَيَّاطَةٌ",
+                "خَاطَتْ",
+                "ثَوْبًا"
+              ],
+              "feedbackFr": "ثَوْبًا est l’objet de l’action.",
+              "textAr": "خَاطَتِ الْخَيَّاطَةُ ثَوْبًا.",
+              "promptAr": "مَاذَا خَاطَتِ الْخَيَّاطَةُ؟",
+              "correctIndex": 2
+            },
+            {
+              "id": "temps-transfert",
+              "competencyId": "comp-annual-temps",
+              "kind": "observation",
+              "promptFr": "Écris deux phrases à propos d’un même métier, l’une avec أَمْسِ, l’autre avec الْآنَ.",
+              "criteriaFr": [
+                "La première phrase met le verbe au passé",
+                "La seconde met le verbe au présent"
+              ],
+              "promptAr": "اُكْتُبْ جُمْلَتَيْنِ عَنْ مِهْنَةٍ."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sport",
+        "titleFr": "Organiser un jeu collectif",
+        "titleAr": "نُنَظِّمُ لُعْبَةً",
+        "weeks": 5,
+        "objectiveFr": "Suivre et produire des consignes ordonnées.",
+        "sequences": [
+          {
+            "id": "sport-decouvrir",
+            "titleFr": "Observer et comparer",
+            "lessons": [
+              {
+                "id": "regle",
+                "titleFr": "Identifier la règle entendue",
+                "titleAr": "أَفْهَمُ قَاعِدَةَ اللُّعْبَةِ",
+                "domains": [
+                  "listening",
+                  "text-comprehension",
+                  "vocabulary",
+                  "communication"
+                ],
+                "modelAr": "قِفْ خَلْفَ الْخَطِّ. مَرِّرِ الْكُرَةَ إِلَى زَمِيلِكَ بَعْدَ الإِشَارَةِ.",
+                "instructionFr": "Dis le lieu et le moment, puis mime l’action de la règle.",
+                "remediationFr": "Écoute la première consigne seule, puis la seconde. Relie chaque verbe à un geste.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-5",
+                  "per-2",
+                  "per-2-ecoute"
+                ],
+                "practice": {
+                  "id": "regle-pratique",
+                  "competencyId": "comp-annual-regle",
+                  "kind": "choice",
+                  "promptFr": "Où se place le joueur ?",
+                  "options": [
+                    "أَمَامَ الْخَطِّ",
+                    "عَلَى الْخَطِّ",
+                    "خَلْفَ الْخَطِّ"
+                  ],
+                  "feedbackFr": "خَلْفَ signifie derrière.",
+                  "promptAr": "أَيْنَ يَقِفُ اللَّاعِبُ؟",
+                  "listening": {
+                    "scriptAr": "قِفْ خَلْفَ الْخَطِّ.",
+                    "dynamicNeedFr": "Enregistrement de ce dialogue ou texte en arabe standard pour l’écoute autonome."
+                  },
+                  "correctIndex": 2
+                },
+                "assessment": {
+                  "id": "regle-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "regle-item-formatif",
+                      "competencyId": "comp-annual-regle",
+                      "kind": "choice",
+                      "promptFr": "Quand passe-t-il le ballon ?",
+                      "options": [
+                        "بَعْدَ الإِشَارَةِ",
+                        "قَبْلَ الإِشَارَةِ",
+                        "فِي نِهَايَةِ اللُّعْبَةِ"
+                      ],
+                      "feedbackFr": "بَعْدَ indique l’action qui suit le signal.",
+                      "promptAr": "مَتَى يُمَرِّرُ الْكُرَةَ؟",
+                      "listening": {
+                        "scriptAr": "مَرِّرِ الْكُرَةَ إِلَى زَمِيلِكَ بَعْدَ الإِشَارَةِ.",
+                        "dynamicNeedFr": "Enregistrement de ce dialogue ou texte en arabe standard pour l’écoute autonome."
+                      },
+                      "correctIndex": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "sport-appliquer",
+            "titleFr": "Appliquer et expliquer",
+            "lessons": [
+              {
+                "id": "notice",
+                "titleFr": "Écrire une règle jouable",
+                "titleAr": "أَكْتُبُ قَوَاعِدَ اللُّعْبَةِ",
+                "domains": [
+                  "writing",
+                  "spelling",
+                  "communication"
+                ],
+                "modelAr": "أَوَّلًا: ضَعِ الْكُرَةَ عَلَى الْأَرْضِ.\nثَانِيًا: ادْفَعِ الْكُرَةَ نَحْوَ الْخَطِّ.",
+                "instructionFr": "Teste la règle avec quelqu’un. Utilise un verbe d’action et des repères d’ordre.",
+                "remediationFr": "Fais une liste d’actions à l’oral, puis numérote et écris deux phrases.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-5",
+                  "per-2",
+                  "per-2-ecrit"
+                ],
+                "practice": {
+                  "id": "notice-pratique",
+                  "competencyId": "comp-annual-notice",
+                  "kind": "observation",
+                  "promptFr": "Écris deux consignes pour un jeu imaginaire.",
+                  "criteriaFr": [
+                    "Présente deux actions réalisables",
+                    "Marque leur ordre"
+                  ],
+                  "promptAr": "اُكْتُبْ تَعْلِيمَتَيْنِ."
+                },
+                "assessment": {
+                  "id": "notice-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "notice-item-formatif",
+                      "competencyId": "comp-annual-notice",
+                      "kind": "observation",
+                      "promptFr": "Écris deux consignes pour passer une balle en sécurité.",
+                      "criteriaFr": [
+                        "Chaque consigne contient une action et un repère utile",
+                        "L’ordre des deux consignes est clair"
+                      ],
+                      "promptAr": "اُكْتُبْ قَاعِدَتَيْنِ لِلُّعْبَةِ."
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "sport-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "regle-transfert",
+              "competencyId": "comp-annual-regle",
+              "kind": "observation",
+              "promptFr": "Mime les consignes dans l’ordre.",
+              "criteriaFr": [
+                "Se place derrière la ligne",
+                "Fait mine de passer la balle après le signal"
+              ],
+              "promptAr": "اِسْمَعْ وَنَفِّذْ.",
+              "listening": {
+                "scriptAr": "قِفْ خَلْفَ الْخَطِّ. بَعْدَ الإِشَارَةِ مَرِّرِ الْكُرَةَ.",
+                "dynamicNeedFr": "Enregistrement de ce dialogue ou texte en arabe standard pour l’écoute autonome."
+              }
+            },
+            {
+              "id": "notice-transfert",
+              "competencyId": "comp-annual-notice",
+              "promptFr": "Remets les deux consignes dans l’ordre de la notice.",
+              "feedbackFr": "ثَانِيًا marque la deuxième action.",
+              "textAr": "أَوَّلًا: خُذِ الْكُرَةَ. ثَانِيًا: ارْمِ الْكُرَةَ.",
+              "promptAr": "رَتِّبِ الْخُطْوَتَيْنِ.",
+              "kind": "ordering",
+              "tokens": [
+                "خُذِ الْكُرَةَ.",
+                "اِرْمِ الْكُرَةَ."
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "ville",
+        "titleFr": "Se repérer en ville",
+        "titleAr": "فِي الْمَدِينَةِ",
+        "weeks": 5,
+        "objectiveFr": "Lire avec moins de voyelles et repérer des régularités orthographiques.",
+        "sequences": [
+          {
+            "id": "ville-decouvrir",
+            "titleFr": "Observer et comparer",
+            "lessons": [
+              {
+                "id": "voyelles-contexte",
+                "titleFr": "Relire sans tous les signes",
+                "titleAr": "أَقْرَأُ بِشَكْلٍ جُزْئِيٍّ",
+                "domains": [
+                  "reading",
+                  "text-comprehension",
+                  "vocabulary"
+                ],
+                "modelAr": "وَصَلَتْ لَيْلَى إلى السُّوق. اشترت خبزًا، ثم عادت إلى البيت.",
+                "instructionFr": "Lis les mots connus sans ajouter de signes. Vérifie le sens avec la suite de la phrase.",
+                "remediationFr": "Remets les signes sur un mot difficile, relis la phrase, puis retire les signes ajoutés.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-5",
+                  "per-2",
+                  "graded-reading"
+                ],
+                "practice": {
+                  "id": "voyelles-contexte-pratique",
+                  "competencyId": "comp-annual-voyelles-contexte",
+                  "kind": "choice",
+                  "promptFr": "Où Leïla va-t-elle d’abord ?",
+                  "options": [
+                    "إلى البيت",
+                    "إلى الحديقة",
+                    "إلى السوق"
+                  ],
+                  "feedbackFr": "Le premier lieu suit وَصَلَتْ.",
+                  "textAr": "وَصَلَتْ لَيْلَى إلى السُّوق. اشترت خبزًا، ثم عادت إلى البيت.",
+                  "promptAr": "إلى أين وصلت ليلى أولًا؟",
+                  "correctIndex": 2
+                },
+                "assessment": {
+                  "id": "voyelles-contexte-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "voyelles-contexte-item-formatif",
+                      "competencyId": "comp-annual-voyelles-contexte",
+                      "kind": "choice",
+                      "promptFr": "Qu’achète Rami ?",
+                      "options": [
+                        "الخبز",
+                        "الكتاب",
+                        "الحليب"
+                      ],
+                      "feedbackFr": "Le complément de اشترى donne l’achat.",
+                      "textAr": "ذهب رامي إلى المتجر فاشترى الحليب. عاد إلى البيت قبل الظهر.",
+                      "promptAr": "ماذا اشترى رامي؟",
+                      "correctIndex": 2
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "ville-appliquer",
+            "titleFr": "Appliquer et expliquer",
+            "lessons": [
+              {
+                "id": "hamza",
+                "titleFr": "Observer l’alif initial",
+                "titleAr": "هَمْزَةُ الْقَطْعِ وَأَلِفُ الْوَصْلِ",
+                "domains": [
+                  "spelling",
+                  "pronunciation",
+                  "writing"
+                ],
+                "modelAr": "أَكَلَ / اِشْتَرَى\nأَكَلَ وَاشْتَرَى.",
+                "instructionFr": "Écoute un adulte dire les mots seuls, puis après وَ. Compare le début de أَكَلَ et celui de اِشْتَرَى.",
+                "remediationFr": "Relis les deux mots après وَ et vérifie la forme écrite dans le modèle.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-5",
+                  "per-2",
+                  "per-2-ecrit"
+                ],
+                "practice": {
+                  "id": "hamza-pratique",
+                  "competencyId": "comp-annual-hamza",
+                  "kind": "choice",
+                  "promptFr": "Dans quel mot voit-on la hamza initiale écrite ?",
+                  "options": [
+                    "اِسْمٌ",
+                    "أَكَلَ",
+                    "اِشْتَرَى"
+                  ],
+                  "feedbackFr": "La hamza de أَكَلَ apparaît au-dessus de l’alif.",
+                  "textAr": "أَكَلَ • اِشْتَرَى • اِسْمٌ",
+                  "promptAr": "أَيْنَ تَرَى الْهَمْزَةَ؟",
+                  "correctIndex": 1
+                },
+                "assessment": {
+                  "id": "hamza-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "hamza-item-formatif",
+                      "competencyId": "comp-annual-hamza",
+                      "kind": "choice",
+                      "promptFr": "Quelle graphie conserve la hamza après وَ ?",
+                      "options": [
+                        "وَكَلَ",
+                        "وَأَكَلَ",
+                        "وَاكَلَ"
+                      ],
+                      "feedbackFr": "أَكَلَ garde sa hamza initiale dans cet exemple.",
+                      "promptAr": "اخْتَرِ الْكِتَابَةَ الصَّحِيحَةَ.",
+                      "correctIndex": 1
+                    }
+                  ]
+                },
+                "activityIds": [
+                  "dictee"
+                ]
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "ville-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "voyelles-contexte-transfert",
+              "competencyId": "comp-annual-voyelles-contexte",
+              "kind": "choice",
+              "promptFr": "Pourquoi Sami s’arrête-t-il ?",
+              "options": [
+                "لأنه وصل إلى البيت.",
+                "لأنه اشترى خبزًا.",
+                "لأن الإشارة حمراء."
+              ],
+              "feedbackFr": "Le groupe qui suit لأن donne la raison.",
+              "textAr": "مشى سامي إلى السوق. توقّف عند الخطّ لأن الإشارة حمراء.",
+              "promptAr": "لماذا توقّف سامي؟",
+              "correctIndex": 2
+            },
+            {
+              "id": "hamza-transfert",
+              "competencyId": "comp-annual-hamza",
+              "kind": "choice",
+              "promptFr": "Laquelle s’écrit sans hamza visible sur l’alif ?",
+              "options": [
+                "اشترى",
+                "أشترى",
+                "إشترى"
+              ],
+              "feedbackFr": "L’alif de اشترى porte une hamzat al-waṣl.",
+              "promptAr": "اخْتَرِ الْكِتَابَةَ الصَّحِيحَةَ.",
+              "correctIndex": 0
+            }
+          ]
+        }
+      },
+      {
+        "id": "journal",
+        "titleFr": "Le journal de classe",
+        "titleAr": "يَوْمِيَّاتُ الصَّفِّ",
+        "weeks": 5,
+        "objectiveFr": "Résumer un événement et écrire un petit paragraphe.",
+        "sequences": [
+          {
+            "id": "journal-decouvrir",
+            "titleFr": "Observer et comparer",
+            "lessons": [
+              {
+                "id": "idee",
+                "titleFr": "Choisir un titre fidèle",
+                "titleAr": "أَخْتَارُ عُنْوَانًا",
+                "domains": [
+                  "reading",
+                  "text-comprehension"
+                ],
+                "modelAr": "نَظَّفَ التَّلَامِيذُ سَاحَةَ الْمَدْرَسَةِ. جَمَعُوا الْوَرَقَ فِي صُنْدُوقٍ. فِي النِّهَايَةِ صَارَتِ السَّاحَةُ نَظِيفَةً.",
+                "instructionFr": "Choisis un titre qui recouvre l’ensemble des phrases. Justifie en retrouvant le résultat.",
+                "remediationFr": "Dis en quelques mots ce qui change entre le début et la fin du texte.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-5",
+                  "per-2",
+                  "graded-reading"
+                ],
+                "practice": {
+                  "id": "idee-pratique",
+                  "competencyId": "comp-annual-idee",
+                  "kind": "choice",
+                  "promptFr": "Quel titre convient ?",
+                  "options": [
+                    "تَنْظِيفُ السَّاحَةِ",
+                    "رِحْلَةٌ بِالْحَافِلَةِ",
+                    "لُعْبَةُ الْكُرَةِ"
+                  ],
+                  "feedbackFr": "Le sujet commun est la cour nettoyée.",
+                  "textAr": "نَظَّفَ التَّلَامِيذُ سَاحَةَ الْمَدْرَسَةِ. جَمَعُوا الْوَرَقَ فِي صُنْدُوقٍ. فِي النِّهَايَةِ صَارَتِ السَّاحَةُ نَظِيفَةً.",
+                  "promptAr": "اخْتَرْ عُنْوَانًا.",
+                  "correctIndex": 0
+                },
+                "assessment": {
+                  "id": "idee-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "idee-item-formatif",
+                      "competencyId": "comp-annual-idee",
+                      "kind": "choice",
+                      "promptFr": "Quel titre résume le texte ?",
+                      "options": [
+                        "زِيَارَةُ الْمَكْتَبَةِ",
+                        "تَنْظِيفُ السَّاحَةِ",
+                        "إِصْلَاحُ الدَّرَّاجَةِ"
+                      ],
+                      "feedbackFr": "La visite organise les trois actions.",
+                      "textAr": "زَارَ الصَّفُّ الْمَكْتَبَةَ. اخْتَارَ كُلُّ طِفْلٍ كِتَابًا. ثُمَّ عَادَ الْجَمِيعُ إِلَى الْمَدْرَسَةِ.",
+                      "promptAr": "ما الْعُنْوَانُ الْمُنَاسِبُ؟",
+                      "correctIndex": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "journal-appliquer",
+            "titleFr": "Appliquer et expliquer",
+            "lessons": [
+              {
+                "id": "paragraphe",
+                "titleFr": "Rédiger un bref compte rendu",
+                "titleAr": "أَكْتُبُ مَا حَدَثَ",
+                "domains": [
+                  "writing",
+                  "communication",
+                  "assessment"
+                ],
+                "modelAr": "زُرْنَا الْمَكْتَبَةَ. أَوَّلًا اخْتَرْنَا كُتُبًا. ثُمَّ جَلَسْنَا لِنَقْرَأَ.",
+                "instructionFr": "Après un titre, donne le lieu, deux faits et leur ordre. Relis à voix haute.",
+                "remediationFr": "Prépare trois cases lieu, action 1 et action 2. Lis le brouillon avant de recopier.",
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-5",
+                  "per-2",
+                  "per-2-ecrit"
+                ],
+                "practice": {
+                  "id": "paragraphe-pratique",
+                  "competencyId": "comp-annual-paragraphe",
+                  "kind": "observation",
+                  "promptFr": "Rédige trois phrases pour une visite fictive.",
+                  "criteriaFr": [
+                    "Donne le lieu et deux actions",
+                    "Utilise au moins un connecteur d’ordre"
+                  ],
+                  "promptAr": "اُكْتُبْ ثَلَاثَ جُمَلٍ عَنْ زِيَارَةٍ."
+                },
+                "assessment": {
+                  "id": "paragraphe-formatif",
+                  "minCorrect": 1,
+                  "tasks": [
+                    {
+                      "id": "paragraphe-item-formatif",
+                      "competencyId": "comp-annual-paragraphe",
+                      "kind": "observation",
+                      "promptFr": "Raconte la préparation d’une exposition en trois phrases, puis relis.",
+                      "criteriaFr": [
+                        "Le lieu ou le but est clair",
+                        "Deux actions s’enchaînent",
+                        "Les phrases sont délimitées"
+                      ],
+                      "promptAr": "اُكْتُبْ ثَلَاثَ جُمَلٍ عَنْ مَعْرِضٍ."
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "journal-bilan",
+          "minCorrect": 2,
+          "tasks": [
+            {
+              "id": "idee-transfert",
+              "competencyId": "comp-annual-idee",
+              "kind": "observation",
+              "promptFr": "Propose un titre et donne un indice qui le justifie.",
+              "criteriaFr": [
+                "Le titre couvre l’activité de plantation",
+                "La justification s’appuie sur une action citée"
+              ],
+              "textAr": "زرع الطلاب أشجارًا في الحديقة. أحضروا الماء وسقوا كل شجرة.",
+              "promptAr": "اقترح عنوانًا واذكر دليلًا."
+            },
+            {
+              "id": "paragraphe-transfert",
+              "competencyId": "comp-annual-paragraphe",
+              "kind": "observation",
+              "promptFr": "Écris un compte rendu bref de plantation ou de rangement.",
+              "criteriaFr": [
+                "Le texte situe l’événement",
+                "Deux actions et leur ordre sont compréhensibles"
+              ],
+              "promptAr": "اكتب فقرة قصيرة عما حدث."
+            }
+          ]
+        }
+      }
+    ],
+    "diagnostic": {
+      "id": "diagnostic-annuel",
+      "minCorrect": 2,
+      "tasks": [
         {
-          "id": "memoriser",
-          "activityId": "memoriser"
+          "id": "item-diagnostic-code",
+          "competencyId": "comp-annual-agent",
+          "kind": "choice",
+          "promptFr": "Quel groupe est l’action dans cette phrase ?",
+          "options": [
+            "سَامِرٌ",
+            "الْكِتَابَ",
+            "قَرَأَ"
+          ],
+          "feedbackFr": "Le verbe indique ce que fait Samir.",
+          "textAr": "قَرَأَ سَامِرٌ الْكِتَابَ.",
+          "promptAr": "أي كلمة فعل؟",
+          "correctIndex": 2
         },
         {
-          "id": "construire",
-          "activityId": "construire"
-        },
-        {
-          "id": "copier-mots",
-          "activityId": "copier-mots"
-        },
-        {
-          "id": "dictee",
-          "activityId": "dictee"
+          "id": "item-diagnostic-oral",
+          "competencyId": "comp-annual-regle",
+          "kind": "choice",
+          "promptFr": "Où faut-il se placer ?",
+          "options": [
+            "بِجَانِبِ الْخَطِّ",
+            "أَمَامَ الْخَطِّ",
+            "خَلْفَ الْخَطِّ"
+          ],
+          "feedbackFr": "أمام désigne l’espace devant la ligne.",
+          "listening": {
+            "scriptAr": "قِفْ أَمَامَ الْخَطِّ.",
+            "dynamicNeedFr": "Enregistrement en arabe standard pour un diagnostic oral autonome."
+          },
+          "correctIndex": 1
         }
       ]
     },
-    {
-      "id": "phrases-du-theme",
-      "labelFr": "Lire et écrire des phrases",
-      "enabled": true,
-      "resourceSetId": "phrases",
-      "competencyIds": [
-        "pratique-ecrite",
-        "oral"
-      ],
-      "steps": [
+    "finalAssessment": {
+      "id": "bilan-annuel",
+      "minCorrect": 3,
+      "tasks": [
         {
-          "id": "copier-phrases",
-          "activityId": "copier-phrases"
+          "id": "item-final-paragraphe",
+          "competencyId": "comp-annual-paragraphe",
+          "kind": "observation",
+          "promptFr": "Écris trois ou quatre phrases pour raconter un échange de livres dans la classe.",
+          "criteriaFr": [
+            "Le lieu ou le but est donné",
+            "Le texte présente deux actions liées dans le bon ordre",
+            "La relecture laisse des phrases délimitées"
+          ],
+          "promptAr": "اكتب فقرة قصيرة عن تبادل الكتب في الصف."
         },
         {
-          "id": "lire",
-          "activityId": "lire"
+          "id": "item-final-documentaire-transfert",
+          "competencyId": "comp-annual-documentaire",
+          "kind": "choice",
+          "promptFr": "Où vit la grenouille avant de se déplacer ?",
+          "options": [
+            "فَوْقَ الشَّجَرَةِ",
+            "فِي الْحَقْلِ",
+            "قُرْبَ الْبِرْكَةِ"
+          ],
+          "feedbackFr": "La première phrase donne le lieu de vie.",
+          "textAr": "تَعِيشُ الضِّفْدَعَةُ قُرْبَ الْبِرْكَةِ. عِنْدَ الْمَطَرِ تَقْفِزُ نَحْوَ الْحَقْلِ.",
+          "promptAr": "أَيْنَ تَعِيشُ الضِّفْدَعَةُ؟",
+          "correctIndex": 2
+        },
+        {
+          "id": "item-final-lecture-fluide-transfert",
+          "competencyId": "comp-annual-lecture-fluide",
+          "kind": "observation",
+          "promptFr": "Lis une phrase nouvelle et indique un endroit où faire une pause.",
+          "criteriaFr": [
+            "La lecture conserve les mots clefs",
+            "La pause respecte un groupe de sens"
+          ],
+          "textAr": "فِي الرَّبِيعِ تَظْهَرُ الْأَزْهَارُ فِي الْحَدِيقَةِ.",
+          "promptAr": "اِقْرَأْ وَتَوَقَّفْ فِي مَكَانٍ مُنَاسِبٍ."
         }
       ]
     }
-  ]
+  }
 }
