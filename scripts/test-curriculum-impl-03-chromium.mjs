@@ -337,8 +337,11 @@ try {
     if (uxOnly) {
       for (const [width,height,label] of [[360,640,'fire7'],[800,1280,'firehd8'],[844,390,'paysage'],[1280,800,'web']]) {
         await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
-        await until(()=>js(`innerWidth === ${width} && innerHeight === ${height}`),'dimensions '+label);
-        sizing[label]=await geometry();
+        sizing[label]=await until(async()=>{
+          const region=await geometry();
+          return region.width===width && region.height===height && region.bottom<=height &&
+            region.bottom>=height-70 && region.top<region.bottom ? region : false;
+        },'dimensions et géométrie '+label);
         assert.equal(sizing[label].scroll,width);
       }
       await send('Emulation.setDeviceMetricsOverride',{width:fire?600:390,height:fire?1024:844,deviceScaleFactor:1,mobile:true});
