@@ -41,6 +41,7 @@ interface AnnualTaskBase {
   readonly listening?: {
     readonly audioId?: string;
     readonly scriptAr?: string;
+    readonly allowNeutralReading?: boolean;
     readonly dynamicNeedFr?: string;
   };
 }
@@ -71,6 +72,7 @@ export interface AnnualLesson {
   readonly practice: AnnualTask;
   readonly practiceFollowUps?: readonly AnnualTask[];
   readonly assessment: AnnualAssessment;
+  readonly transfer?: AnnualAssessment;
   readonly remediationFr: string;
   readonly activityIds?: readonly string[];
 }
@@ -123,7 +125,7 @@ export function annualAssessments(plan: AnnualPlan): readonly AnnualAssessment[]
   return [
     plan.diagnostic,
     ...plan.units.flatMap((unit) => [
-      ...unit.sequences.flatMap((sequence) => sequence.lessons.map((lesson) => lesson.assessment)),
+      ...unit.sequences.flatMap((sequence) => sequence.lessons.flatMap((lesson) => lesson.transfer ? [lesson.assessment, lesson.transfer] : [lesson.assessment])),
       unit.assessment,
     ]),
     plan.finalAssessment,
@@ -241,6 +243,10 @@ export function validateAnnualPlan(
         const listening = item.listening;
         if (!isObject(listening)) error(`${itemPath}.listening`, 'Objet attendu.');
         else {
+          if (listening.allowNeutralReading !== undefined &&
+              (typeof listening.allowNeutralReading !== 'boolean' || !isText(listening.scriptAr))) {
+            error(`${itemPath}.listening.allowNeutralReading`, 'Le choix de lecture neutre requiert un script et un booléen.');
+          }
           fields(listening, `${itemPath}.listening`, [], ['audioId', 'scriptAr', 'dynamicNeedFr']);
           if (!isText(listening.audioId) && !isText(listening.scriptAr)) {
             error(`${itemPath}.listening`, 'Identifiant audio ou script pour la lecture accompagnée requis.');
@@ -289,9 +295,14 @@ export function validateAnnualPlan(
     });
   }
 
-  function assessment(value: unknown, path: string, allowed: Set<string>, tracked?: Set<string>) {
+  function assessment(value: unknown, path: string, allowed: Set<string>, tracked?: Set<string>, transfer = false) {
     entity(value, path, (item, itemPath) => {
-      list(item.tasks, `${itemPath}.tasks`, (entry, entryPath) => task(entry, entryPath, allowed, tracked));
+      list(item.tasks, `${itemPath}.tasks`, (entry, entryPath) => {
+        task(entry, entryPath, allowed, tracked);
+        if (transfer && isObject(entry) && entry.evidenceRole !== 'transfer') {
+          error(`${entryPath}.evidenceRole`, 'Une tâche de transfert doit produire une preuve de transfert.');
+        }
+      });
       if (!isPositiveInteger(item.minCorrect) || !Array.isArray(item.tasks) || item.minCorrect > item.tasks.length) {
         error(`${itemPath}.minCorrect`, 'Seuil compris entre 1 et le nombre de tâches.');
       }
@@ -344,6 +355,7 @@ export function validateAnnualPlan(
             task(value, path, competencyIds, lessonCompetencies));
         }
         assessment(lesson.assessment, `${path}.assessment`, lessonCompetencies, assessed);
+        if (lesson.transfer !== undefined) assessment(lesson.transfer, `${path}.transfer`, lessonCompetencies, undefined, true);
         for (const id of lessonCompetencies) {
           taught.add(id);
           unitCompetencies.add(id);

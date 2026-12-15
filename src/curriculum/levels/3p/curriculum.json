@@ -451,8 +451,42 @@
       "showOnHome": true,
       "showInNav": true,
       "target": {
-        "kind": "annual-lesson",
-        "lessonId": "courtes-longues"
+        "kind": "annual-collection",
+        "entries": [
+          {
+            "lessonId": "courtes-longues",
+            "titleFr": "Du son bref au mot",
+            "objectiveFr": "Écouter puis réunir les sons.",
+            "contextIds": [
+              "contexte-maison",
+              "contexte-animaux"
+            ]
+          },
+          {
+            "lessonId": "soukoune",
+            "titleFr": "Fermer une syllabe",
+            "objectiveFr": "Lire la dernière consonne sans ajouter de voyelle.",
+            "contextIds": [
+              "contexte-maison"
+            ]
+          },
+          {
+            "lessonId": "chadda",
+            "titleFr": "Entendre le son doublé",
+            "objectiveFr": "Reconnaître puis écrire la consonne doublée.",
+            "contextIds": [
+              "contexte-marche"
+            ]
+          },
+          {
+            "lessonId": "tanwin",
+            "titleFr": "Lire les marques finales",
+            "objectiveFr": "Lire la terminaison en enchaînant les mots.",
+            "contextIds": [
+              "contexte-vetements"
+            ]
+          }
+        ]
       }
     },
     {
@@ -467,8 +501,26 @@
       "showOnHome": true,
       "showInNav": true,
       "target": {
-        "kind": "annual-lesson",
-        "lessonId": "liaison"
+        "kind": "annual-collection",
+        "entries": [
+          {
+            "lessonId": "liaison",
+            "titleFr": "Assembler et lire des mots",
+            "objectiveFr": "Construire un mot et repérer les coupures.",
+            "contextIds": [
+              "contexte-marche",
+              "contexte-maison"
+            ]
+          },
+          {
+            "lessonId": "soukoune",
+            "titleFr": "Fermer une syllabe",
+            "objectiveFr": "Revoir le son qui termine une syllabe.",
+            "contextIds": [
+              "contexte-maison"
+            ]
+          }
+        ]
       }
     },
     {
@@ -483,8 +535,26 @@
       "showOnHome": true,
       "showInNav": true,
       "target": {
-        "kind": "annual-lesson",
-        "lessonId": "ecriture"
+        "kind": "annual-collection",
+        "entries": [
+          {
+            "lessonId": "ecriture",
+            "titleFr": "Écrire un mot entendu",
+            "objectiveFr": "Écouter avant d’écrire, puis vérifier.",
+            "contextIds": [
+              "contexte-maison",
+              "contexte-animaux"
+            ]
+          },
+          {
+            "lessonId": "chadda",
+            "titleFr": "Entendre le son doublé",
+            "objectiveFr": "Se préparer à écrire une consonne doublée.",
+            "contextIds": [
+              "contexte-marche"
+            ]
+          }
+        ]
       }
     }
   ],
@@ -741,7 +811,26 @@
                 },
                 "activityIds": [
                   "construire"
-                ]
+                ],
+                "transfer": {
+                  "id": "soukoune-reinvestissement",
+                  "tasks": [
+                    {
+                      "id": "soukoune-nouvel-exemple",
+                      "competencyId": "comp-annual-soukoune",
+                      "kind": "short-answer",
+                      "promptFr": "Dans ce nouveau mot, écris la première syllabe, avec ses signes.",
+                      "evidenceRole": "transfer",
+                      "textAr": "يَكْتُبُ",
+                      "answersAr": [
+                        "يَكْ"
+                      ],
+                      "diacritics": "required",
+                      "feedbackFr": "La première syllabe est يَكْ. Le soukoun ferme la syllabe sur ك."
+                    }
+                  ],
+                  "minCorrect": 1
+                }
               }
             ]
           }
@@ -952,6 +1041,25 @@
                       "correctIndex": 1
                     }
                   ]
+                },
+                "transfer": {
+                  "id": "chadda-reinvestissement",
+                  "tasks": [
+                    {
+                      "id": "chadda-nouvel-exemple",
+                      "competencyId": "comp-annual-chadda",
+                      "kind": "short-answer",
+                      "promptFr": "Réunis ces deux sons sur une seule lettre. Garde la voyelle du second son et indique que la consonne double.",
+                      "evidenceRole": "transfer",
+                      "textAr": "رْ + رُ",
+                      "answersAr": [
+                        "رُّ"
+                      ],
+                      "diacritics": "required",
+                      "feedbackFr": "Les deux ر deviennent رُّ. La chadda indique le doublement et la damma conserve le son ou."
+                    }
+                  ],
+                  "minCorrect": 1
                 }
               }
             ]
@@ -1050,6 +1158,24 @@
                       ]
                     }
                   ]
+                },
+                "transfer": {
+                  "id": "demonstratifs-reinvestissement",
+                  "tasks": [
+                    {
+                      "id": "demonstratifs-nouvel-exemple",
+                      "competencyId": "comp-annual-demonstratifs",
+                      "kind": "observation",
+                      "promptFr": "Pour montrer ce que tu as dans ton sac, présente la clé puis la trousse en arabe.",
+                      "evidenceRole": "transfer",
+                      "textAr": "مِفْتَاحٌ · حَقِيبَةٌ",
+                      "criteriaFr": [
+                        "Emploie هَذَا avec مِفْتَاح en présentant la clé.",
+                        "Emploie هَذِهِ avec حَقِيبَة en présentant la trousse."
+                      ]
+                    }
+                  ],
+                  "minCorrect": 1
                 }
               }
             ]
@@ -1109,6 +1235,24 @@
                       "correctIndex": 0
                     }
                   ]
+                },
+                "transfer": {
+                  "id": "tanwin-reinvestissement",
+                  "tasks": [
+                    {
+                      "id": "tanwin-nouvel-exemple",
+                      "competencyId": "comp-annual-tanwin",
+                      "kind": "observation",
+                      "promptFr": "Lis la phrase. Enchaîne les deux derniers mots et fais entendre la fin de « oiseau » sans t’arrêter.",
+                      "evidenceRole": "transfer",
+                      "textAr": "فِي السَّاحَةِ عُصْفُورٌ صَغِيرٌ.",
+                      "criteriaFr": [
+                        "Enchaîne عُصْفُورٌ et صَغِيرٌ sans pause entre les deux mots.",
+                        "Fait entendre -un à la fin de عُصْفُورٌ."
+                      ]
+                    }
+                  ],
+                  "minCorrect": 1
                 }
               }
             ]
@@ -1214,7 +1358,29 @@
                 "activityIds": [
                   "copier-phrases",
                   "lire"
-                ]
+                ],
+                "transfer": {
+                  "id": "locatif-reinvestissement",
+                  "tasks": [
+                    {
+                      "id": "locatif-nouvel-exemple",
+                      "competencyId": "comp-annual-locatif",
+                      "kind": "short-answer",
+                      "promptFr": "Tu aides à ranger la classe. Écris en arabe où se trouve le livre.",
+                      "evidenceRole": "transfer",
+                      "textAr": "الْمِقْلَمَةُ فَوْقَ الرَّفِّ. الْكِتَابُ عِنْدَ النَّافِذَةِ.",
+                      "answersAr": [
+                        "عند النافذة",
+                        "عند النافذة.",
+                        "الكتاب عند النافذة",
+                        "الكتاب عند النافذة."
+                      ],
+                      "diacritics": "ignore",
+                      "feedbackFr": "Le livre est près de la fenêtre : عِنْدَ النَّافِذَةِ."
+                    }
+                  ],
+                  "minCorrect": 1
+                }
               }
             ]
           },
@@ -1357,20 +1523,16 @@
           "correctIndex": 2
         },
         {
-          "id": "item-diagnostic-oral",
+          "id": "item-diagnostic-consonne-doublee",
           "competencyId": "comp-annual-chadda",
           "kind": "choice",
-          "promptFr": "Quel mot entends-tu ?",
+          "promptFr": "Dans quel exemple le son ب est-il doublé ?",
           "options": [
-            "قَلَم",
-            "بَاب",
-            "بَيْت"
+            "حَبْ",
+            "حَبّ",
+            "حَبَ"
           ],
-          "feedbackFr": "Le mot بَاب a un alif au milieu.",
-          "listening": {
-            "scriptAr": "بَاب",
-            "audioId": "ar_word_sl_sw_ba_4"
-          },
+          "feedbackFr": "La chadda marque le doublement de la consonne.",
           "correctIndex": 1
         }
       ]
@@ -1397,14 +1559,14 @@
           "id": "item-final-courtes-longues-transfert",
           "competencyId": "comp-annual-courtes-longues",
           "kind": "choice",
-          "promptFr": "Quelle syllabe se prononce avec â long ?",
+          "promptFr": "Quelle syllabe se prononce avec ou long ?",
           "options": [
-            "بَا",
-            "بِ",
-            "بُو"
+            "لُ",
+            "لَا",
+            "لُو"
           ],
-          "feedbackFr": "L’alif suit la fatha dans بَا.",
-          "correctIndex": 0
+          "feedbackFr": "Le wāw prolonge la damma dans لُو.",
+          "correctIndex": 2
         },
         {
           "id": "item-final-ecriture-transfert",
@@ -1412,11 +1574,11 @@
           "kind": "observation",
           "promptFr": "Écris le mot entendu, puis relis-le.",
           "criteriaFr": [
-            "Écrit ك ت ا ب avec les liaisons et la coupure attendues"
+            "Écrit ح و ت. Le wāw coupe la liaison avec ت."
           ],
           "listening": {
-            "scriptAr": "كِتَاب",
-            "audioId": "ar_word_22_livre"
+            "scriptAr": "حُوت",
+            "audioId": "ar_word_06_baleine_poisson"
           }
         }
       ]
@@ -1466,6 +1628,24 @@
         "id": "mot-lion",
         "textAr": "أَسَد",
         "audioId": "ar_word_01_lion"
+      }
+    ],
+    "contexts": [
+      {
+        "id": "contexte-maison",
+        "labelFr": "La maison"
+      },
+      {
+        "id": "contexte-animaux",
+        "labelFr": "Les animaux"
+      },
+      {
+        "id": "contexte-marche",
+        "labelFr": "Au marché"
+      },
+      {
+        "id": "contexte-vetements",
+        "labelFr": "Les vêtements"
       }
     ]
   }

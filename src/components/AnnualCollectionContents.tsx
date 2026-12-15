@@ -48,6 +48,7 @@ export function AnnualCollectionContents({ collection, contexts, contextId, onCo
           const competencies = new Set(annualPracticeTasks(lesson).map((task) => task.competencyId));
           const allMastered = competencies.size > 0 && [...competencies].every((id) => mastered.has(id));
           const passed = completed.includes(lesson.assessment.id);
+          const transferred = lesson.transfer && completed.includes(lesson.transfer.id);
           const { canResume } = annualPracticeResume(lesson, progress);
           const labels = contexts.filter(({ id }) => contextIds?.includes(id)).map(({ labelFr }) => labelFr);
           return (
@@ -59,6 +60,7 @@ export function AnnualCollectionContents({ collection, contexts, contextId, onCo
                 {labels.length > 0 && <span className="mt-1 block text-xs font-semibold text-sky-800">{labels.join(' · ')}</span>}
                 <span className="mt-1 block text-xs text-slate-600">Mon programme · {unit.titleFr}</span>
                 {allMastered && <span className="mt-1 block text-xs font-bold text-emerald-800">Compétence maîtrisée</span>}
+                {transferred && <span className="mt-1 block text-xs font-bold text-emerald-800">Nouvel exemple réussi</span>}
                 {passed && <span className="mt-1 block text-xs font-bold text-emerald-800">Bilan réussi</span>}
               </button>
               {canResume && <button type="button" className={button} aria-label={`Reprendre · ${titleFr ?? lesson.titleFr}`}

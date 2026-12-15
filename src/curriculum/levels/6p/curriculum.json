@@ -400,8 +400,42 @@
       "showOnHome": true,
       "showInNav": true,
       "target": {
-        "kind": "annual-lesson",
-        "lessonId": "documentaire"
+        "kind": "annual-collection",
+        "entries": [
+          {
+            "lessonId": "documentaire",
+            "titleFr": "Trouver un indice",
+            "objectiveFr": "Relire le passage pour expliquer la décision.",
+            "contextIds": [
+              "contexte-jardin-ecole"
+            ]
+          },
+          {
+            "lessonId": "idee",
+            "titleFr": "Choisir un titre fidèle",
+            "objectiveFr": "Trouver une idée qui tient compte de tout le texte.",
+            "contextIds": [
+              "contexte-vie-classe"
+            ]
+          },
+          {
+            "lessonId": "voyelles-contexte",
+            "titleFr": "Relire avec moins de signes",
+            "objectiveFr": "S’aider du sens pour lire les mots.",
+            "contextIds": [
+              "contexte-ville"
+            ]
+          },
+          {
+            "lessonId": "lecture-fluide",
+            "titleFr": "Lire par groupes",
+            "objectiveFr": "Marquer les pauses qui aident à comprendre.",
+            "contextIds": [
+              "contexte-nature"
+            ]
+          }
+        ],
+        "showContextFilter": true
       }
     },
     {
@@ -416,8 +450,26 @@
       "showOnHome": true,
       "showInNav": true,
       "target": {
-        "kind": "annual-lesson",
-        "lessonId": "temps"
+        "kind": "annual-collection",
+        "entries": [
+          {
+            "lessonId": "agent",
+            "titleFr": "Trouver qui fait l’action",
+            "objectiveFr": "Repérer ce qui se passe, qui agit et sur quoi.",
+            "contextIds": [
+              "contexte-metiers"
+            ]
+          },
+          {
+            "lessonId": "temps",
+            "titleFr": "Changer le temps et l’accord",
+            "objectiveFr": "Modifier le verbe ou accorder au duel.",
+            "contextIds": [
+              "contexte-jardin-ecole",
+              "contexte-vie-classe"
+            ]
+          }
+        ]
       }
     },
     {
@@ -432,8 +484,34 @@
       "showOnHome": true,
       "showInNav": true,
       "target": {
-        "kind": "annual-lesson",
-        "lessonId": "paragraphe"
+        "kind": "annual-collection",
+        "entries": [
+          {
+            "lessonId": "paragraphe",
+            "titleFr": "Un bref compte rendu",
+            "objectiveFr": "Écrire puis préciser ce qui s’est passé et pourquoi.",
+            "contextIds": [
+              "contexte-jardin-ecole",
+              "contexte-vie-classe"
+            ]
+          },
+          {
+            "lessonId": "notice",
+            "titleFr": "Une consigne de jeu",
+            "objectiveFr": "Écrire deux étapes que l’on peut suivre.",
+            "contextIds": [
+              "contexte-sport"
+            ]
+          },
+          {
+            "lessonId": "hamza",
+            "titleFr": "Vérifier l’alif initial",
+            "objectiveFr": "Relire et vérifier la graphie au début du mot.",
+            "contextIds": [
+              "contexte-ville"
+            ]
+          }
+        ]
       }
     }
   ],
@@ -682,7 +760,25 @@
                 },
                 "activityIds": [
                   "lire"
-                ]
+                ],
+                "transfer": {
+                  "id": "lecture-fluide-reinvestissement",
+                  "tasks": [
+                    {
+                      "id": "lecture-fluide-nouvel-exemple",
+                      "competencyId": "comp-annual-lecture-fluide",
+                      "kind": "observation",
+                      "promptFr": "Lis cette annonce à quelqu’un. Regroupe les mots qui vont ensemble.",
+                      "evidenceRole": "transfer",
+                      "textAr": "بَعْدَ الدَّرْسِ، تَجْتَمِعُ فِرْقَةُ المَسْرَحِ فِي القَاعَةِ. غَدًا يُحْضِرُ الأَطْفَالُ الأَزْيَاءَ.",
+                      "criteriaFr": [
+                        "Marque la fin de la première phrase et lit la seconde avec une reprise claire.",
+                        "Garde ensemble فِرْقَةُ المَسْرَحِ et فِي القَاعَةِ et conserve les mots clefs."
+                      ]
+                    }
+                  ],
+                  "minCorrect": 1
+                }
               }
             ]
           }
@@ -784,6 +880,26 @@
                       "correctIndex": 2
                     }
                   ]
+                },
+                "transfer": {
+                  "id": "agent-reinvestissement",
+                  "tasks": [
+                    {
+                      "id": "agent-nouvel-exemple",
+                      "competencyId": "comp-annual-agent",
+                      "kind": "short-answer",
+                      "promptFr": "Le nom de la personne n’est pas placé au même endroit que dans les exemples. Écris le nom de celui qui porte le sac.",
+                      "evidenceRole": "transfer",
+                      "textAr": "حَمَلَ الحَقِيبَةَ خَالِدٌ.",
+                      "answersAr": [
+                        "خالد",
+                        "خالد."
+                      ],
+                      "diacritics": "ignore",
+                      "feedbackFr": "خَالِدٌ fait l’action même s’il vient après الحَقِيبَةَ, l’objet transporté."
+                    }
+                  ],
+                  "minCorrect": 1
                 }
               }
             ]
@@ -980,7 +1096,8 @@
                   "promptAr": "أَيْنَ يَقِفُ اللَّاعِبُ؟",
                   "listening": {
                     "scriptAr": "قِفْ خَلْفَ الْخَطِّ.",
-                    "dynamicNeedFr": "Enregistrement de ce dialogue ou texte en arabe standard pour l’écoute autonome."
+                    "dynamicNeedFr": "Enregistrement de ce dialogue ou texte en arabe standard pour l’écoute autonome.",
+                    "allowNeutralReading": true
                   },
                   "correctIndex": 2
                 },
@@ -1002,11 +1119,36 @@
                       "promptAr": "مَتَى يُمَرِّرُ الْكُرَةَ؟",
                       "listening": {
                         "scriptAr": "مَرِّرِ الْكُرَةَ إِلَى زَمِيلِكَ بَعْدَ الإِشَارَةِ.",
-                        "dynamicNeedFr": "Enregistrement de ce dialogue ou texte en arabe standard pour l’écoute autonome."
+                        "dynamicNeedFr": "Enregistrement de ce dialogue ou texte en arabe standard pour l’écoute autonome.",
+                        "allowNeutralReading": true
                       },
                       "correctIndex": 0
                     }
                   ]
+                },
+                "transfer": {
+                  "id": "regle-reinvestissement",
+                  "tasks": [
+                    {
+                      "id": "regle-nouvel-exemple",
+                      "competencyId": "comp-annual-regle",
+                      "kind": "choice",
+                      "promptFr": "Écoute la nouvelle règle du jeu. À quel moment le joueur peut-il ouvrir la boîte ?",
+                      "evidenceRole": "transfer",
+                      "listening": {
+                        "scriptAr": "لَا تَفْتَحِ الصُّنْدُوقَ حَتَّى يَرْفَعَ زَمِيلُكَ يَدَهُ.",
+                        "allowNeutralReading": true
+                      },
+                      "options": [
+                        "قَبْلَ أَنْ يَرْفَعَ زَمِيلُهُ يَدَهُ",
+                        "عِنْدَمَا يَرْفَعُ زَمِيلُهُ يَدَهُ",
+                        "عِنْدَمَا يُغْلِقُ زَمِيلُهُ البَابَ"
+                      ],
+                      "correctIndex": 1,
+                      "feedbackFr": "Le joueur attend que son camarade lève la main. حَتَّى fixe la limite."
+                    }
+                  ],
+                  "minCorrect": 1
                 }
               }
             ]
@@ -1060,6 +1202,24 @@
                       "promptAr": "اُكْتُبْ قَاعِدَتَيْنِ لِلُّعْبَةِ."
                     }
                   ]
+                },
+                "transfer": {
+                  "id": "notice-reinvestissement",
+                  "tasks": [
+                    {
+                      "id": "notice-nouvel-exemple",
+                      "competencyId": "comp-annual-notice",
+                      "kind": "revision",
+                      "promptFr": "Prépare une chasse aux objets pour une autre classe. Écris deux consignes, puis relis-les et précise un lieu ou le moment de la seconde action.",
+                      "evidenceRole": "transfer",
+                      "criteriaFr": [
+                        "Le texte donne deux actions que l’autre classe peut réellement faire.",
+                        "Un repère d’ordre permet de suivre les deux consignes.",
+                        "La retouche précise un lieu ou le moment sans rendre l’ordre ambigu."
+                      ]
+                    }
+                  ],
+                  "minCorrect": 1
                 }
               }
             ]
@@ -1164,6 +1324,27 @@
                       "correctIndex": 2
                     }
                   ]
+                },
+                "transfer": {
+                  "id": "voyelles-contexte-reinvestissement",
+                  "tasks": [
+                    {
+                      "id": "voyelles-contexte-nouvel-exemple",
+                      "competencyId": "comp-annual-voyelles-contexte",
+                      "kind": "choice",
+                      "promptFr": "Le mot علما est peu vocalisé. Lis la deuxième phrase et choisis le sens qui convient ici.",
+                      "evidenceRole": "transfer",
+                      "textAr": "رأيت علما فوق مبنى البلدية. كان يرفرف في الريح.",
+                      "options": [
+                        "مَعْرِفَةً (un savoir)",
+                        "رَايَةً (un drapeau)",
+                        "لَوْحَةً (une affiche)"
+                      ],
+                      "correctIndex": 1,
+                      "feedbackFr": "Le mot يرفرف indique quelque chose qui flotte au vent : ici, un drapeau."
+                    }
+                  ],
+                  "minCorrect": 1
                 }
               }
             ]
@@ -1227,7 +1408,27 @@
                 },
                 "activityIds": [
                   "dictee"
-                ]
+                ],
+                "transfer": {
+                  "id": "hamza-reinvestissement",
+                  "tasks": [
+                    {
+                      "id": "hamza-nouvel-exemple",
+                      "competencyId": "comp-annual-hamza",
+                      "kind": "short-answer",
+                      "promptFr": "Dans une annonce, tu relies deux actions. Écris les deux verbes précédés chacun de وَ, avec un espace entre eux.",
+                      "evidenceRole": "transfer",
+                      "textAr": "أَخَذَ · اِنْطَلَقَ",
+                      "answersAr": [
+                        "وأخذ وانطلق",
+                        "وأخذ وانطلق."
+                      ],
+                      "diacritics": "ignore",
+                      "feedbackFr": "أَخَذَ conserve la hamza écrite et اِنْطَلَقَ garde l’alif sans hamza : وَأَخَذَ وَانْطَلَقَ."
+                    }
+                  ],
+                  "minCorrect": 1
+                }
               }
             ]
           }
@@ -1331,6 +1532,24 @@
                       "correctIndex": 0
                     }
                   ]
+                },
+                "transfer": {
+                  "id": "idee-reinvestissement",
+                  "tasks": [
+                    {
+                      "id": "idee-nouvel-exemple",
+                      "competencyId": "comp-annual-idee",
+                      "kind": "observation",
+                      "promptFr": "Donne un titre en arabe pour ce court article. Justifie-le par un élément de l’article.",
+                      "evidenceRole": "transfer",
+                      "textAr": "جَمَعَ التَّلَامِيذُ حُبُوبًا. وَضَعُوهَا فِي صُنْدُوقٍ صَغِيرٍ فِي السَّاحَةِ. صَارَتِ الطُّيُورُ تَأْتِي إِلَيْهِ كُلَّ صَبَاحٍ.",
+                      "criteriaFr": [
+                        "Le titre dit que les élèves donnent à manger aux oiseaux ou les attirent avec des grains.",
+                        "La justification relie le titre aux grains déposés ou au retour des oiseaux."
+                      ]
+                    }
+                  ],
+                  "minCorrect": 1
                 }
               }
             ]
@@ -1498,16 +1717,16 @@
           "id": "item-final-documentaire-transfert",
           "competencyId": "comp-annual-documentaire",
           "kind": "choice",
-          "promptFr": "Où vit la grenouille avant de se déplacer ?",
+          "promptFr": "Où la tortue se cache-t-elle d’abord ?",
           "options": [
-            "فَوْقَ الشَّجَرَةِ",
-            "فِي الْحَقْلِ",
-            "قُرْبَ الْبِرْكَةِ"
+            "تَحْتَ الحَجَرِ",
+            "قُرْبَ النَّهْرِ",
+            "فَوْقَ الجِدَارِ"
           ],
-          "feedbackFr": "La première phrase donne le lieu de vie.",
-          "textAr": "تَعِيشُ الضِّفْدَعَةُ قُرْبَ الْبِرْكَةِ. عِنْدَ الْمَطَرِ تَقْفِزُ نَحْوَ الْحَقْلِ.",
-          "promptAr": "أَيْنَ تَعِيشُ الضِّفْدَعَةُ؟",
-          "correctIndex": 2
+          "feedbackFr": "La première phrase situe la cachette sous la pierre.",
+          "textAr": "تَخْتَبِئُ السُّلَحْفَاةُ تَحْتَ الحَجَرِ. عِنْدَ الشُّرُوقِ تَخْرُجُ مِنْ مَكَانِهَا.",
+          "promptAr": "أَيْنَ تَخْتَبِئُ السُّلَحْفَاةُ أَوَّلًا؟",
+          "correctIndex": 0
         },
         {
           "id": "item-final-lecture-fluide-transfert",
@@ -1518,7 +1737,7 @@
             "La lecture conserve les mots clefs",
             "La pause respecte un groupe de sens"
           ],
-          "textAr": "فِي الرَّبِيعِ تَظْهَرُ الْأَزْهَارُ فِي الْحَدِيقَةِ.",
+          "textAr": "بَعْدَ المَطَرِ، تَلْمَعُ قَطَرَاتُ المَاءِ فَوْقَ الأَوْرَاقِ.",
           "promptAr": "اِقْرَأْ وَتَوَقَّفْ فِي مَكَانٍ مُنَاسِبٍ."
         }
       ]
@@ -1550,6 +1769,32 @@
       {
         "id": "accord-affiche",
         "textAr": "اللَّوْحَةُ صَغِيرَةٌ."
+      }
+    ],
+    "contexts": [
+      {
+        "id": "contexte-jardin-ecole",
+        "labelFr": "Le jardin de l’école"
+      },
+      {
+        "id": "contexte-vie-classe",
+        "labelFr": "La vie de classe"
+      },
+      {
+        "id": "contexte-ville",
+        "labelFr": "En ville"
+      },
+      {
+        "id": "contexte-nature",
+        "labelFr": "La nature"
+      },
+      {
+        "id": "contexte-metiers",
+        "labelFr": "Les métiers"
+      },
+      {
+        "id": "contexte-sport",
+        "labelFr": "Les jeux collectifs"
       }
     ]
   }

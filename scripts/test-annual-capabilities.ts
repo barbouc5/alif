@@ -76,8 +76,13 @@ test('draft and revision survive a reload, are scoped by level and get removed o
   assert.equal(applySaveAnnualWriting(written, '6P', '../invalid', { draft: 'no' }), written);
 });
 
-test('six menus reuse the corresponding local lesson in both placements after export', () => {
-  for (const source of [three, six]) {
+test('historical direct menus still open the corresponding local lesson in both placements after export', () => {
+  const direct = (raw: typeof three | typeof six) => ({
+    ...raw, themes: raw.themes.map(theme => ({ ...theme, target: {
+      kind: 'annual-lesson', lessonId: theme.target.entries[0].lessonId,
+    } })),
+  });
+  for (const source of [direct(three), direct(six)]) {
     const imported = validateCurriculum(JSON.parse(JSON.stringify(source)));
     assert.ok(imported.curriculum?.annualPlan, JSON.stringify(imported.issues));
     for (const placement of ['home', 'dock'] as const) {
@@ -92,7 +97,7 @@ test('six menus reuse the corresponding local lesson in both placements after ex
       }
     }
   }
-  const invalid = structuredClone(six);
+  const invalid = direct(six);
   invalid.themes[0].target.lessonId = 'courtes-longues';
   const result = validateCurriculum(invalid);
   assert.equal(result.valid, false);

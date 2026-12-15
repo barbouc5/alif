@@ -150,6 +150,7 @@ export function AnnualProgramPage({ plan, level, location, entryLessonId, collec
                 {canResume && <button type="button" className={button}
                   onClick={() => start({ title: 'Entraînement', tasks: remaining })}>Reprendre</button>}
                 {checkButton(lesson.assessment, 'À toi de jouer')}
+                {lesson.transfer && checkButton(lesson.transfer, 'Nouvel exemple')}
                 <button type="button" className={button} aria-expanded={showReview} onClick={() => setShowReview(!showReview)}>Réviser</button>
               </div>
               {showReview && <p className="rounded-xl bg-amber-50 p-3">{lesson.remediationFr}</p>}

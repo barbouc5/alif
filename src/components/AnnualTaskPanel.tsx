@@ -131,7 +131,7 @@ export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onCont
   const outcomeRef = useRef<AnnualOutcome | null>(null);
   const continued = useRef(false);
   const [audioStatus, setAudioStatus] = useState<'idle' | 'playing' | 'heard' | 'unavailable'>('idle');
-  const [readerReady, setReaderReady] = useState(false);
+  const [reading, setReading] = useState<'neutral' | 'assisted' | null>(null);
   const [order, setOrder] = useState<number[]>([]);
   const [response, setResponse] = useState('');
   const [hintUsed, setHintUsed] = useState(false);
@@ -141,7 +141,7 @@ export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onCont
   const registeredTool = ANNUAL_TASK_CATALOG[task.kind].sharedTool;
   const { activeLanguage } = useCurriculum();
   const listening = task.listenToSupport ? { audioId: support?.audioId } : task.listening;
-  const canAnswer = !listening || audioStatus === 'heard' || readerReady;
+  const canAnswer = !listening || audioStatus === 'heard' || reading !== null;
   useEffect(() => stopSpeech, []);
 
   function answer(outcome: AnnualOutcome, helped = false) {
@@ -149,7 +149,12 @@ export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onCont
     stopSpeech();
     outcomeRef.current = outcome;
     setFeedback(outcome);
-    onAttempt?.({ outcome, assisted: helped || readerReady || hintUsed || retried, firstTry: !retried });
+    onAttempt?.({ outcome, assisted: helped || reading === 'assisted' || hintUsed || retried, firstTry: !retried });
+  }
+
+  function confirmReading(event: React.MouseEvent<HTMLButtonElement>, role: 'neutral' | 'assisted') {
+    event.currentTarget.closest('details')?.removeAttribute('open');
+    setReading(role);
   }
 
   function retry() {
@@ -182,15 +187,21 @@ export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onCont
           )}
           {audioStatus === 'unavailable' && <p role="status">Audio indisponible. Tu peux passer et reprendre plus tard.</p>}
           {listening.audioId && !soundEnabled && <p>Active le son pour écouter, ou passe pour le moment.</p>}
+          {task.kind === 'short-answer' && task.allowHandwriting && !canAnswer && (
+            <p className="text-sm">Après l’écoute, choisis l’ardoise ou le clavier Alif.</p>
+          )}
           {listening.scriptAr && (
             <details className="space-y-2">
               <summary className="min-h-[44px] cursor-pointer py-2 font-semibold">Pour l’adulte qui lit</summary>
               <p>Lis en arabe à voix haute pendant que l’enfant regarde ailleurs.</p>
               <ArabicText text={listening.scriptAr} />
-              <button type="button" className={annualButton} onClick={(event) => {
-                event.currentTarget.closest('details')?.removeAttribute('open');
-                setReaderReady(true);
-              }}>Le texte a été lu</button>
+              {listening.allowNeutralReading ? (
+                <div className="flex flex-wrap gap-2">
+                  <p className="w-full text-sm">Lis exactement la consigne. L’enfant répond seul, ou indique l’aide donnée.</p>
+                  <button type="button" className={annualButton} onClick={(event) => confirmReading(event, 'neutral')}>Consigne lue sans indice</button>
+                  <button type="button" className={annualButton} onClick={(event) => confirmReading(event, 'assisted')}>Consigne lue avec aide</button>
+                </div>
+              ) : <button type="button" className={annualButton} onClick={(event) => confirmReading(event, 'assisted')}>Le texte a été lu</button>}
             </details>
           )}
         </div>
