@@ -80,3 +80,20 @@ test('failed, assisted, repeated and transfer evidence are kept distinct after r
   assert.equal(current(evidence)?.attemptsCount, 5);
   assert.equal(annualTasks(transferCurriculum.annualPlan).filter(t => t.id === second.id).length, 1);
 });
+
+test('legacy workshop and assessment completion preserve annual responses', () => {
+  const level = '6P';
+  const taskId = 'affiche-lieu-transfert';
+  const sent = response(taskId, 'direct-entry', 'correct');
+  const first = applyRecordPedagogicalEvent(createResetStoredProgressV2(), sent, level);
+  const workshop = applyRecordPedagogicalEvent(first, { type: 'activity_started', activityId: 'lire' }, level);
+  const completed = applyCompletePathStep(workshop, 'annual-assessments', 'documentaire-formatif-v2',
+    'documentaire-formatif-v2', level);
+  const repeated = applyRecordPedagogicalEvent(completed, response(taskId, 'guided-entry', 'correct'), level);
+  const final = applyCompletePathStep(repeated, 'annual-assessments', 'documentaire-formatif-v2',
+    'documentaire-formatif-v2', level);
+  const progress = final.byLevel[level]?.pedagogical;
+  assert.equal(progress?.byAnnualTask?.[taskId].attempts, 2);
+  assert.deepEqual(progress?.byPath['annual-assessments'].completedStepIds, ['documentaire-formatif-v2']);
+  assert.equal(applyRecordPedagogicalEvent(final, sent, level), final);
+});

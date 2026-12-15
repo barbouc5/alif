@@ -621,6 +621,7 @@ export function applyPedagogicalEvent(
   }
 
   return {
+    ...base,
     byActivity: {
       ...base.byActivity,
       [event.activityId]: nextAct,
