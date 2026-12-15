@@ -140,6 +140,20 @@
       "objectiveId": "obj-annual-metiers",
       "implemented": true,
       "activityIds": []
+    },
+    {
+      "id": "comp-annual-changer-agent",
+      "labelFr": "Changer le sujet et le verbe en gardant l’action",
+      "objectiveId": "obj-annual-metiers",
+      "implemented": true,
+      "activityIds": []
+    },
+    {
+      "id": "comp-annual-explication-orale",
+      "labelFr": "Expliquer une décision à un partenaire à l’oral",
+      "objectiveId": "obj-annual-journal",
+      "implemented": true,
+      "activityIds": []
     }
   ],
   "disciplines": [
@@ -815,6 +829,647 @@
               "promptAr": "اِقْرَأْ وَتَوَقَّفْ فِي مَكَانٍ مُنَاسِبٍ."
             }
           ]
+        }
+      },
+      {
+        "id": "projet-coin-lecture",
+        "titleFr": "Le coin lecture",
+        "titleAr": "رُكْنُ القِرَاءَةِ",
+        "objectiveFr": "Informer un camarade absent du nouveau lieu des livres et expliquer le déplacement.",
+        "weeks": 5,
+        "sequences": [
+          {
+            "id": "coin-lecture-seances",
+            "titleFr": "De l’indice au message",
+            "lessons": [
+              {
+                "id": "coin-indice",
+                "titleFr": "Je trouve ce qui explique la décision",
+                "titleAr": "أَبْحَثُ عَنِ الدَّلِيلِ",
+                "modelAr": "أَبْحَثُ عَنِ الدَّلِيلِ",
+                "instructionFr": "Lis deux fois. Trouve ce qui change, puis pourquoi.",
+                "domains": [
+                  "reading",
+                  "text-comprehension",
+                  "vocabulary"
+                ],
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-5",
+                  "per-2"
+                ],
+                "practice": {
+                  "id": "coin-indice-guide",
+                  "kind": "choice",
+                  "competencyId": "comp-annual-documentaire",
+                  "promptFr": "Relis. Quelle phrase donne le meilleur indice sur la raison ?",
+                  "options": [
+                    "La caisse était à la porte.",
+                    "Des élèves entraient difficilement.",
+                    "La caisse est près de la fenêtre."
+                  ],
+                  "correctIndex": 1,
+                  "feedbackFr": "La difficulté d’entrer explique la décision. La fenêtre indique le lieu.",
+                  "supportRef": "coin-lecture-texte"
+                },
+                "practiceFollowUps": [
+                  {
+                    "id": "coin-indice-lieu",
+                    "kind": "short-answer",
+                    "competencyId": "comp-annual-documentaire",
+                    "promptFr": "Où la caisse est-elle maintenant ? Réponds en arabe.",
+                    "answersAr": [
+                      "إِلَى جَانِبِ النَّافِذَةِ",
+                      "بِجَانِبِ النَّافِذَةِ",
+                      "جَانِبَ النَّافِذَةِ"
+                    ],
+                    "feedbackFr": "Relis où Maryam l’a déplacée.",
+                    "diacritics": "ignore",
+                    "supportRef": "coin-lecture-texte"
+                  },
+                  {
+                    "id": "coin-indice-raison",
+                    "kind": "observation",
+                    "competencyId": "comp-annual-documentaire",
+                    "promptFr": "Dis ou écris sur l’ardoise pourquoi la caisse a été déplacée. Montre la phrase qui te le fait dire.",
+                    "criteriaFr": [
+                      "La réponse mentionne la gêne.",
+                      "La phrase pointée ou paraphrasée indique la difficulté d’entrer."
+                    ],
+                    "supportRef": "coin-lecture-texte-allege",
+                    "manuscript": true
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "passage",
+                    "kind": "discover",
+                    "titleFr": "La caisse a changé de place",
+                    "bodyFr": "المَمَرُّ désigne le passage qui permet d’entrer. Lis pour repérer ce qui change.",
+                    "supportRef": "coin-lecture-texte"
+                  },
+                  {
+                    "id": "indice",
+                    "kind": "demonstrate",
+                    "titleFr": "Un lieu et une raison",
+                    "bodyFr": "Relis cette phrase avant d’expliquer la décision.",
+                    "supportRef": "coin-lecture-texte",
+                    "focusAr": "لَمْ يَسْتَطِعْ بَعْضُ التَّلَامِيذِ الدُّخُولَ بِسُهُولَةٍ.",
+                    "frames": [
+                      "La première phrase donne le lieu de départ.",
+                      "La phrase mise en évidence dit que des élèves entrent difficilement. C’est mon indice.",
+                      "لِأَنَّ الصُّنْدُوقَ كَانَ يَسُدُّ المَمَرَّ. · La fenêtre indique la destination."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Choisis un indice",
+                    "taskId": "coin-indice-guide",
+                    "reviewStepId": "indice"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "Écris le lieu",
+                    "taskId": "coin-indice-lieu",
+                    "reviewStepId": "indice"
+                  },
+                  {
+                    "id": "justification",
+                    "kind": "practice",
+                    "titleFr": "Explique ce qui te le fait dire",
+                    "taskId": "coin-indice-raison",
+                    "reviewStepId": "indice"
+                  }
+                ],
+                "assessment": {
+                  "id": "coin-indice-bilan",
+                  "tasks": [
+                    {
+                      "id": "coin-indice-bilan-citation",
+                      "kind": "short-answer",
+                      "competencyId": "comp-annual-documentaire",
+                      "promptFr": "Recopie les deux mots qui disent comment les élèves avaient du mal à entrer.",
+                      "answersAr": [
+                        "الدُّخُولَ بِسُهُولَةٍ"
+                      ],
+                      "feedbackFr": "Ces mots éclairent la difficulté lorsqu’on relit لَمْ يَسْتَطِعْ.",
+                      "diacritics": "ignore",
+                      "supportRef": "coin-lecture-texte"
+                    }
+                  ],
+                  "minCorrect": 1
+                },
+                "remediationFr": "Relis une phrase qui donne le lieu et une autre qui donne la cause. Classe-les avant de répondre."
+              },
+              {
+                "id": "coin-sujet",
+                "titleFr": "Je change qui agit",
+                "titleAr": "أُغَيِّرُ مَنْ يَفْعَلُ",
+                "modelAr": "أُغَيِّرُ مَنْ يَفْعَلُ",
+                "instructionFr": "Transforme une phrase et garde le même événement.",
+                "domains": [
+                  "grammar",
+                  "morphology",
+                  "writing"
+                ],
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-5",
+                  "per-2"
+                ],
+                "practice": {
+                  "id": "coin-sujet-guide",
+                  "kind": "ordering",
+                  "competencyId": "comp-annual-changer-agent",
+                  "promptFr": "Remplace Khalid par Salma. Assemble la phrase qui garde les livres rangés.",
+                  "tokens": [
+                    "رَتَّبَتْ",
+                    "سَلْمَى",
+                    "الكُتُبَ."
+                  ],
+                  "feedbackFr": "Le sujet et le verbe changent, les livres restent les mêmes.",
+                  "textAr": "رَتَّبَ خَالِدٌ الكُتُبَ."
+                },
+                "practiceFollowUps": [
+                  {
+                    "id": "coin-sujet-essai",
+                    "kind": "short-answer",
+                    "competencyId": "comp-annual-changer-agent",
+                    "promptFr": "Remplace Khalid par Salma. Garde l’action et la porte.",
+                    "answersAr": [
+                      "فَتَحَتْ سَلْمَى البَابَ.",
+                      "فَتَحَتْ سَلْمَى البَابَ"
+                    ],
+                    "feedbackFr": "Avec Salma, écris فَتَحَتْ. Le reste de l’action est conservé.",
+                    "diacritics": "ignore",
+                    "textAr": "فَتَحَ خَالِدٌ البَابَ."
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "accord",
+                    "kind": "demonstrate",
+                    "titleFr": "Qui change ?",
+                    "bodyFr": "Observe le sujet et la fin du verbe au passé.",
+                    "supportRef": "coin-lecture-texte",
+                    "focusAr": "نَقَلَتْ مَرْيَمُ",
+                    "frames": [
+                      "نَقَلَ عَادِلٌ الصُّنْدُوقَ. · Adel fait l’action.",
+                      "نَقَلَتْ مَرْيَمُ الصُّنْدُوقَ. · Maryam fait la même action.",
+                      "نَقَلَتْهُ مَرْيَمُ. · Ici هُ reprend le mot الصُّنْدُوق."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Transforme avec des tuiles",
+                    "taskId": "coin-sujet-guide",
+                    "reviewStepId": "accord"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "Change la phrase au clavier",
+                    "taskId": "coin-sujet-essai",
+                    "reviewStepId": "accord"
+                  }
+                ],
+                "assessment": {
+                  "id": "coin-sujet-bilan",
+                  "tasks": [
+                    {
+                      "id": "coin-sujet-bilan-changer",
+                      "kind": "short-answer",
+                      "competencyId": "comp-annual-changer-agent",
+                      "promptFr": "Remplace Sami par Maryam. Garde le livre.",
+                      "answersAr": [
+                        "حَمَلَتْ مَرْيَمُ الكِتَابَ.",
+                        "حَمَلَتْ مَرْيَمُ الكِتَابَ"
+                      ],
+                      "feedbackFr": "Repère la finale تْ et conserve le livre.",
+                      "diacritics": "ignore",
+                      "textAr": "حَمَلَ سَامِي الكِتَابَ."
+                    }
+                  ],
+                  "minCorrect": 1
+                },
+                "remediationFr": "Entoure mentalement le sujet et le verbe. Réponds « qui change ? » puis « qu’est-ce qui reste ? ».",
+                "transfer": {
+                  "id": "coin-sujet-transfert",
+                  "tasks": [
+                    {
+                      "id": "coin-transfert-sujet",
+                      "kind": "short-answer",
+                      "competencyId": "comp-annual-changer-agent",
+                      "promptFr": "Remplace Salma par Sami et garde l’action.",
+                      "answersAr": [
+                        "وَضَعَ سَامِي الكُرَاتِ فِي سَلَّةٍ.",
+                        "وَضَعَ سَامِي الكُرَاتِ فِي سَلَّةٍ"
+                      ],
+                      "feedbackFr": "Vérifie le nouveau sujet et la forme du verbe.",
+                      "diacritics": "ignore",
+                      "textAr": "وَضَعَتْ سَلْمَى الكُرَاتِ فِي سَلَّةٍ.",
+                      "evidenceRole": "transfer"
+                    }
+                  ],
+                  "minCorrect": 1
+                }
+              },
+              {
+                "id": "coin-expliquer",
+                "titleFr": "J’explique à voix haute",
+                "titleAr": "أَشْرَحُ بِصَوْتِي",
+                "modelAr": "أَشْرَحُ بِصَوْتِي",
+                "instructionFr": "Prépare trois idées et réponds à une relance.",
+                "domains": [
+                  "speaking",
+                  "listening",
+                  "communication"
+                ],
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-5",
+                  "per-2-parole"
+                ],
+                "practice": {
+                  "id": "coin-oral-guide",
+                  "kind": "ordering",
+                  "competencyId": "comp-annual-explication-orale",
+                  "promptFr": "Remets ces idées dans l’ordre pour un camarade absent.",
+                  "tokens": [
+                    "كَانَ الصُّنْدُوقُ عِنْدَ البَابِ.",
+                    "نَقَلْنَاهُ لِأَنَّهُ كَانَ يَسُدُّ المَمَرَّ.",
+                    "هُوَ الآنَ بِجَانِبِ النَّافِذَةِ."
+                  ],
+                  "feedbackFr": "Dis le départ, la raison et le lieu actuel avant de donner la parole."
+                },
+                "practiceFollowUps": [
+                  {
+                    "id": "coin-oral-essai",
+                    "kind": "observation",
+                    "competencyId": "comp-annual-explication-orale",
+                    "promptFr": "Explique la décision à un partenaire qui ne voit pas le texte. Laisse-le te demander « pourquoi ? ».",
+                    "criteriaFr": [
+                      "Le camarade comprend quel était le problème.",
+                      "Il peut retrouver la caisse.",
+                      "L’enfant répond à une relance en reprenant un indice."
+                    ],
+                    "supportRef": "coin-lecture-texte"
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "oral",
+                    "kind": "demonstrate",
+                    "titleFr": "Trois idées à dire",
+                    "bodyFr": "Fais lire ce modèle à voix haute par ton partenaire, puis écoute sa question.",
+                    "supportRef": "coin-lecture-oral",
+                    "frames": [
+                      "Je dis où était la caisse.",
+                      "J’explique le motif avec لِأَنَّ.",
+                      "Je dis où la trouver et je laisse mon partenaire me poser une question."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Prépare l’ordre de ton message",
+                    "taskId": "coin-oral-guide",
+                    "reviewStepId": "oral"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "Explique sans lire le modèle",
+                    "taskId": "coin-oral-essai",
+                    "reviewStepId": "oral"
+                  }
+                ],
+                "assessment": {
+                  "id": "coin-expliquer-bilan",
+                  "tasks": [
+                    {
+                      "id": "coin-oral-bilan",
+                      "kind": "observation",
+                      "competencyId": "comp-annual-explication-orale",
+                      "promptFr": "Explique la décision à un autre camarade et réponds à sa relance.",
+                      "criteriaFr": [
+                        "Le camarade comprend quel était le problème.",
+                        "Il peut retrouver la caisse.",
+                        "L’enfant répond à une relance en reprenant un indice."
+                      ]
+                    }
+                  ],
+                  "minCorrect": 1
+                },
+                "remediationFr": "Si le lieu est clair mais le motif manque, ajoute ce qui gênait les élèves avant de refaire l’explication."
+              },
+              {
+                "id": "coin-note",
+                "titleFr": "J’écris et je relis la note",
+                "titleAr": "أَكْتُبُ مُلَاحَظَةً وَأُرَاجِعُهَا",
+                "modelAr": "أَكْتُبُ مُلَاحَظَةً وَأُرَاجِعُهَا",
+                "instructionFr": "Prépare un message pour un camarade absent et précise une idée à la relecture.",
+                "domains": [
+                  "writing",
+                  "spelling",
+                  "communication"
+                ],
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-5",
+                  "per-2-ecrit"
+                ],
+                "practice": {
+                  "id": "coin-note-guide",
+                  "kind": "choice",
+                  "competencyId": "comp-annual-paragraphe",
+                  "promptFr": "La note indique seulement le nouveau lieu. Qu’est-ce qui la rend plus utile ?",
+                  "options": [
+                    "Ajouter le motif.",
+                    "Répéter le lieu.",
+                    "Changer seulement le titre."
+                  ],
+                  "correctIndex": 0,
+                  "feedbackFr": "La cause aide le lecteur absent à comprendre la décision."
+                },
+                "practiceFollowUps": [
+                  {
+                    "id": "coin-note-versions",
+                    "kind": "revision",
+                    "competencyId": "comp-annual-paragraphe",
+                    "promptFr": "Écris trois phrases pour ton camarade. Relis pour vérifier où il doit aller et pourquoi les livres ont bougé.",
+                    "criteriaFr": [
+                      "Le nouveau lieu permet de retrouver les livres.",
+                      "La raison est fidèle au texte.",
+                      "Une précision utile a été ajoutée à la relecture."
+                    ]
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "plan",
+                    "kind": "demonstrate",
+                    "titleFr": "Que doit savoir le lecteur ?",
+                    "bodyFr": "Prépare tes idées avant d’écrire.",
+                    "frames": [
+                      "نَقَلْنَا الصُّنْدُوقَ. هُوَ عِنْدَ النَّافِذَةِ. · Le lecteur sait où aller.",
+                      "لِأَنَّهُ كَانَ يَسُدُّ المَمَرَّ. · J’ajoute la cause qui manquait.",
+                      "Je relis comme si je venais d’arriver. Est-ce que je comprends la décision ?"
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Choisis ce qui manque",
+                    "taskId": "coin-note-guide",
+                    "reviewStepId": "plan"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "Écris et révise avec le clavier Alif",
+                    "taskId": "coin-note-versions",
+                    "reviewStepId": "plan"
+                  }
+                ],
+                "assessment": {
+                  "id": "coin-note-bilan",
+                  "tasks": [
+                    {
+                      "id": "coin-note-bilan-relecture",
+                      "kind": "observation",
+                      "competencyId": "comp-annual-paragraphe",
+                      "promptFr": "Présente ta note révisée et explique ce que ta retouche apporte.",
+                      "criteriaFr": [
+                        "Le nouveau lieu permet de retrouver les livres.",
+                        "La raison est fidèle au texte.",
+                        "Une précision utile a été ajoutée à la relecture."
+                      ]
+                    }
+                  ],
+                  "minCorrect": 1
+                },
+                "remediationFr": "Relis ta note comme un élève absent. Indique le lieu, puis précise ce qui gênait les élèves.",
+                "transfer": {
+                  "id": "coin-note-transfert",
+                  "tasks": [
+                    {
+                      "id": "coin-transfert-note",
+                      "kind": "revision",
+                      "competencyId": "comp-annual-paragraphe",
+                      "promptFr": "Écris une courte note pour le joueur en retard. Améliore une information en la relisant.",
+                      "criteriaFr": [
+                        "Nouveau rangement clair.",
+                        "Motif de sécurité.",
+                        "Une retouche améliore la note."
+                      ],
+                      "supportRef": "coin-lecture-dossier-inedit",
+                      "evidenceRole": "transfer"
+                    }
+                  ],
+                  "minCorrect": 1
+                }
+              },
+              {
+                "id": "coin-nouveau-dossier",
+                "titleFr": "Je présente le projet et j’essaie ailleurs",
+                "titleAr": "أَعْرِضُ عَمَلِي وَأُجَرِّبُ مِنْ جَدِيدٍ",
+                "modelAr": "أَعْرِضُ عَمَلِي وَأُجَرِّبُ مِنْ جَدِيدٍ",
+                "instructionFr": "Fais comprendre ta décision, puis applique la méthode à une nouvelle situation.",
+                "domains": [
+                  "assessment",
+                  "text-comprehension",
+                  "speaking",
+                  "communication"
+                ],
+                "referenceIds": [
+                  "ma-advanced",
+                  "jo-5",
+                  "per-2"
+                ],
+                "practice": {
+                  "id": "coin-bilan-guide",
+                  "kind": "choice",
+                  "competencyId": "comp-annual-documentaire",
+                  "promptFr": "Une seule information doit expliquer le déplacement. Laquelle ?",
+                  "options": [
+                    "Le titre du dossier.",
+                    "Un indice d’accès difficile.",
+                    "La couleur de la caisse."
+                  ],
+                  "correctIndex": 1,
+                  "feedbackFr": "Un indice relie la décision au problème."
+                },
+                "practiceFollowUps": [
+                  {
+                    "id": "coin-bilan-essai",
+                    "kind": "observation",
+                    "competencyId": "comp-annual-explication-orale",
+                    "promptFr": "Présente ton message et réponds à « comment le sais-tu ? ».",
+                    "criteriaFr": [
+                      "Le camarade comprend quel était le problème.",
+                      "Il peut retrouver la caisse.",
+                      "L’enfant répond à une relance en reprenant un indice."
+                    ],
+                    "supportRef": "coin-lecture-texte"
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "verification",
+                    "kind": "explain",
+                    "titleFr": "Explique ta démarche",
+                    "bodyFr": "Retrouve le lieu, la cause et l’indice. Donne ensuite la parole au camarade."
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Vérifie la qualité de l’indice",
+                    "taskId": "coin-bilan-guide",
+                    "reviewStepId": "verification"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "Présente ton projet",
+                    "taskId": "coin-bilan-essai",
+                    "reviewStepId": "verification"
+                  }
+                ],
+                "assessment": {
+                  "id": "coin-nouveau-dossier-bilan",
+                  "tasks": [
+                    {
+                      "id": "coin-dossier-bilan-indice",
+                      "kind": "observation",
+                      "competencyId": "comp-annual-documentaire",
+                      "promptFr": "Présente l’indice que tu as retenu.",
+                      "criteriaFr": [
+                        "L’indice justifie la décision."
+                      ],
+                      "supportRef": "coin-lecture-texte"
+                    },
+                    {
+                      "id": "coin-dossier-bilan-oral",
+                      "kind": "observation",
+                      "competencyId": "comp-annual-explication-orale",
+                      "promptFr": "Explique ton choix à un camarade.",
+                      "criteriaFr": [
+                        "Le camarade comprend quel était le problème.",
+                        "Il peut retrouver la caisse.",
+                        "L’enfant répond à une relance en reprenant un indice."
+                      ]
+                    }
+                  ],
+                  "minCorrect": 2
+                },
+                "remediationFr": "Reviens au dossier du coin lecture avant de reprendre la situation inédite, sans regarder sa solution.",
+                "transfer": {
+                  "id": "coin-nouveau-dossier-transfert",
+                  "tasks": [
+                    {
+                      "id": "coin-transfert-lieu",
+                      "kind": "short-answer",
+                      "competencyId": "comp-annual-documentaire",
+                      "promptFr": "Où sont rangées les balles maintenant ?",
+                      "answersAr": [
+                        "خَلْفَ المَقْعَدِ",
+                        "فِي سَلَّةٍ خَلْفَ المَقْعَدِ"
+                      ],
+                      "feedbackFr": "Relis la phrase sur le rangement.",
+                      "diacritics": "ignore",
+                      "supportRef": "coin-lecture-dossier-inedit",
+                      "evidenceRole": "transfer"
+                    },
+                    {
+                      "id": "coin-transfert-cause",
+                      "kind": "observation",
+                      "competencyId": "comp-annual-documentaire",
+                      "promptFr": "Explique la nouvelle organisation et montre la cause dans le texte.",
+                      "criteriaFr": [
+                        "Le joueur a trébuché.",
+                        "L’enfant montre ou paraphrase l’indice."
+                      ],
+                      "supportRef": "coin-lecture-dossier-inedit",
+                      "evidenceRole": "transfer"
+                    },
+                    {
+                      "id": "coin-transfert-explication",
+                      "kind": "observation",
+                      "competencyId": "comp-annual-explication-orale",
+                      "promptFr": "Explique la règle à un joueur en retard.",
+                      "criteriaFr": [
+                        "Motif de sécurité.",
+                        "Lieu des balles.",
+                        "Réponse compréhensible sans modèle."
+                      ],
+                      "supportRef": "coin-lecture-dossier-inedit",
+                      "evidenceRole": "transfer"
+                    }
+                  ],
+                  "minCorrect": 3
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "coin-lecture-bilan",
+          "tasks": [
+            {
+              "id": "coin-fin-cause",
+              "kind": "choice",
+              "competencyId": "comp-annual-documentaire",
+              "promptFr": "Quelle information prouve qu’il fallait déplacer la caisse ?",
+              "options": [
+                "La fenêtre est près du mur.",
+                "Des élèves entrent difficilement.",
+                "Maryam connaît la classe."
+              ],
+              "correctIndex": 1,
+              "feedbackFr": "La gêne explique la décision.",
+              "supportRef": "coin-lecture-texte"
+            },
+            {
+              "id": "coin-fin-sujet",
+              "kind": "short-answer",
+              "competencyId": "comp-annual-changer-agent",
+              "promptFr": "Remplace Adel par Maryam.",
+              "answersAr": [
+                "دَفَعَتْ مَرْيَمُ الصُّنْدُوقَ.",
+                "دَفَعَتْ مَرْيَمُ الصُّنْدُوقَ"
+              ],
+              "feedbackFr": "La finale du verbe change. L’objet reste le même.",
+              "diacritics": "ignore",
+              "textAr": "دَفَعَ عَادِلٌ الصُّنْدُوقَ."
+            },
+            {
+              "id": "coin-fin-oral",
+              "kind": "observation",
+              "competencyId": "comp-annual-explication-orale",
+              "promptFr": "Présente la décision au camarade absent.",
+              "criteriaFr": [
+                "Le camarade comprend quel était le problème.",
+                "Il peut retrouver la caisse.",
+                "L’enfant répond à une relance en reprenant un indice."
+              ]
+            },
+            {
+              "id": "coin-fin-note",
+              "kind": "observation",
+              "competencyId": "comp-annual-paragraphe",
+              "promptFr": "Relis la note révisée devant le lecteur et montre un changement utile.",
+              "criteriaFr": [
+                "Le nouveau lieu permet de retrouver les livres.",
+                "La raison est fidèle au texte.",
+                "Une précision utile a été ajoutée à la relecture."
+              ]
+            }
+          ],
+          "minCorrect": 4
         }
       },
       {
@@ -1769,6 +2424,26 @@
       {
         "id": "accord-affiche",
         "textAr": "اللَّوْحَةُ صَغِيرَةٌ."
+      },
+      {
+        "id": "coin-lecture-texte",
+        "titleFr": "La caisse du coin lecture",
+        "textAr": "كَانَ صُنْدُوقُ الكُتُبِ عِنْدَ بَابِ الصَّفِّ. لَمْ يَسْتَطِعْ بَعْضُ التَّلَامِيذِ الدُّخُولَ بِسُهُولَةٍ. نَقَلَتْ مَرْيَمُ الصُّنْدُوقَ إِلَى جَانِبِ النَّافِذَةِ. بَعْدَ ذَلِكَ، خَلَا المَمَرُّ."
+      },
+      {
+        "id": "coin-lecture-texte-allege",
+        "titleFr": "Le même passage avec moins de signes",
+        "textAr": "كان صندوق الكتب عند باب الصف. لم يستطع بعض التلاميذ الدخول بسهولة. نقلت مريم الصندوق إلى جانب النافذة. بعد ذلك، خلا الممرّ."
+      },
+      {
+        "id": "coin-lecture-oral",
+        "titleFr": "Les trois idées de l’oral",
+        "textAr": "كَانَ الصُّنْدُوقُ عِنْدَ البَابِ. نَقَلْنَاهُ لِأَنَّهُ كَانَ يَسُدُّ المَمَرَّ. هُوَ الآنَ بِجَانِبِ النَّافِذَةِ."
+      },
+      {
+        "id": "coin-lecture-dossier-inedit",
+        "titleFr": "Une nouvelle règle de jeu",
+        "textAr": "كَانَتْ كُرَاتُ اللَّعِبِ قُرْبَ الخَطِّ. تَعَثَّرَ لَاعِبٌ بِإِحْدَى الكُرَاتِ. وَضَعَتْ سَلْمَى الكُرَاتِ فِي سَلَّةٍ خَلْفَ المَقْعَدِ. بَعْدَ ذَلِكَ، صَارَ المَكَانُ آمِنًا لِلَّعِبِ."
       }
     ],
     "contexts": [
@@ -1795,6 +2470,10 @@
       {
         "id": "contexte-sport",
         "labelFr": "Les jeux collectifs"
+      },
+      {
+        "id": "contexte-coin-lecture",
+        "labelFr": "Le coin lecture"
       }
     ]
   }

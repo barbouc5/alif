@@ -120,6 +120,13 @@
       "activityIds": [
         "dictee"
       ]
+    },
+    {
+      "id": "comp-annual-demande-biblio",
+      "labelFr": "Comprendre et formuler une demande de prêt",
+      "objectiveId": "obj-annual-quartier",
+      "implemented": true,
+      "activityIds": []
     }
   ],
   "disciplines": [
@@ -866,6 +873,651 @@
               "correctIndex": 2
             }
           ]
+        }
+      },
+      {
+        "id": "notre-bibliotheque",
+        "titleFr": "Notre bibliothèque",
+        "titleAr": "مَكْتَبَتُنَا",
+        "objectiveFr": "Demander un livre, lire son étiquette et préparer une étiquette lisible.",
+        "weeks": 5,
+        "sequences": [
+          {
+            "id": "notre-bibliotheque-seances",
+            "titleFr": "Du prêt à l’étiquette",
+            "lessons": [
+              {
+                "id": "biblio-voyelles",
+                "titleFr": "J’entends la voyelle qui dure",
+                "titleAr": "أَسْمَعُ الصَّوْتَ الطَّوِيلَ",
+                "modelAr": "أَسْمَعُ الصَّوْتَ الطَّوِيلَ",
+                "instructionFr": "Écoute le mot porte et découvre comment l’alif prolonge le son.",
+                "domains": [
+                  "listening",
+                  "reading",
+                  "pronunciation",
+                  "vocabulary"
+                ],
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-1",
+                  "jo-2",
+                  "egra"
+                ],
+                "practice": {
+                  "id": "biblio-voyelles-guide",
+                  "kind": "ordering",
+                  "competencyId": "comp-annual-courtes-longues",
+                  "promptFr": "Assemble le début qui dure et la consonne finale.",
+                  "tokens": [
+                    "بَا",
+                    "بْ"
+                  ],
+                  "feedbackFr": "Tiens la voyelle du premier bloc puis ferme avec بْ.",
+                  "joinTokens": true,
+                  "hintFr": "Cherche le bloc qui contient ا."
+                },
+                "practiceFollowUps": [
+                  {
+                    "id": "biblio-voyelles-essai",
+                    "kind": "choice",
+                    "competencyId": "comp-annual-courtes-longues",
+                    "promptFr": "Où la voyelle dure-t-elle dans le mot ?",
+                    "options": [
+                      "Dans كِ",
+                      "Dans تَا",
+                      "Après ب"
+                    ],
+                    "correctIndex": 1,
+                    "feedbackFr": "Dans تَا, l’alif prolonge la voyelle.",
+                    "supportRef": "bibliotheque-livre"
+                  },
+                  {
+                    "id": "biblio-son-bref-essai",
+                    "kind": "choice",
+                    "competencyId": "comp-annual-courtes-longues",
+                    "promptFr": "Écoute puis touche la forme que tu entends.",
+                    "options": [
+                      "بَ",
+                      "بِ"
+                    ],
+                    "correctIndex": 1,
+                    "feedbackFr": "Dans بِ, le petit trait est sous la lettre.",
+                    "listening": {
+                      "scriptAr": "بِ",
+                      "allowNeutralReading": true,
+                      "audioId": "ar_vowel_02_ba_kasra"
+                    }
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "decouverte",
+                    "kind": "discover",
+                    "titleFr": "Une porte, un livre",
+                    "bodyFr": "Montre la porte. Regarde ensuite la carte du livre.",
+                    "supportRef": "bibliotheque-porte"
+                  },
+                  {
+                    "id": "contraste",
+                    "kind": "explain",
+                    "titleFr": "Un son court, un son long",
+                    "bodyFr": "Écoute le son bref. Regarde بَا. Dans cet exemple, l’alif prolonge la voyelle.",
+                    "supportRef": "bibliotheque-son-ba",
+                    "textAr": "بَا"
+                  },
+                  {
+                    "id": "fusion",
+                    "kind": "demonstrate",
+                    "titleFr": "Je tiens le premier son",
+                    "bodyFr": "Écoute le début du mot porte. Avec un adulte, compare بَ et بَا au même débit.",
+                    "supportRef": "bibliotheque-porte",
+                    "frames": [
+                      "بَا · Je tiens la voyelle.",
+                      "بْ · Je ferme sans ajouter une voyelle.",
+                      "بَا + بْ ← بَابْ · En pause, je lis le mot d’un seul geste."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Assemble avec un indice",
+                    "taskId": "biblio-voyelles-guide",
+                    "reviewStepId": "fusion"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "Trouve la voyelle longue",
+                    "taskId": "biblio-voyelles-essai",
+                    "reviewStepId": "contraste"
+                  },
+                  {
+                    "id": "ecoute",
+                    "kind": "practice",
+                    "titleFr": "Écoute la voyelle brève",
+                    "taskId": "biblio-son-bref-essai",
+                    "reviewStepId": "contraste"
+                  }
+                ],
+                "assessment": {
+                  "id": "biblio-voyelles-bilan",
+                  "tasks": [
+                    {
+                      "id": "biblio-voyelles-bilan-lire",
+                      "kind": "observation",
+                      "competencyId": "comp-annual-courtes-longues",
+                      "promptFr": "Lis la carte sans aide et montre l’alif.",
+                      "criteriaFr": [
+                        "Le mot est décodé sans voyelle ajoutée.",
+                        "L’enfant montre l’alif."
+                      ],
+                      "textAr": "بَاب"
+                    },
+                    {
+                      "id": "biblio-voyelles-bilan-entendre",
+                      "kind": "choice",
+                      "competencyId": "comp-annual-courtes-longues",
+                      "promptFr": "L’adulte lit une des deux formes. Choisis celle que tu entends.",
+                      "options": [
+                        "بَ",
+                        "بَا"
+                      ],
+                      "correctIndex": 1,
+                      "feedbackFr": "L’alif prolonge la voyelle dans la deuxième forme.",
+                      "listening": {
+                        "scriptAr": "بَا",
+                        "allowNeutralReading": true
+                      }
+                    }
+                  ],
+                  "minCorrect": 2
+                },
+                "remediationFr": "Réécoute la voyelle brève, puis l’attaque de بَاب. Relis sans ajouter de voyelle finale.",
+                "transfer": {
+                  "id": "biblio-voyelles-transfert",
+                  "tasks": [
+                    {
+                      "id": "biblio-voyelles-carte-conte",
+                      "kind": "observation",
+                      "competencyId": "comp-annual-courtes-longues",
+                      "promptFr": "Lis cette étiquette d’un conte et montre ce qui fait durer le son.",
+                      "criteriaFr": [
+                        "Lecture exacte et sans modèle.",
+                        "Alif localisé."
+                      ],
+                      "textAr": "تَاج",
+                      "evidenceRole": "transfer"
+                    }
+                  ],
+                  "minCorrect": 1
+                }
+              },
+              {
+                "id": "biblio-etiquette",
+                "titleFr": "J’assemble et je lis l’étiquette",
+                "titleAr": "أُرَكِّبُ الكَلِمَةَ وَأَقْرَؤُهَا",
+                "modelAr": "أُرَكِّبُ الكَلِمَةَ وَأَقْرَؤُهَا",
+                "instructionFr": "Retrouve à quel objet appartient une étiquette.",
+                "domains": [
+                  "reading",
+                  "writing",
+                  "pronunciation",
+                  "vocabulary"
+                ],
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-1",
+                  "jo-2",
+                  "egra"
+                ],
+                "practice": {
+                  "id": "biblio-etiquette-guide",
+                  "kind": "ordering",
+                  "competencyId": "comp-annual-liaison",
+                  "promptFr": "Retrouve l’ordre des parties de قَلَم.",
+                  "tokens": [
+                    "قَ",
+                    "لَ",
+                    "م"
+                  ],
+                  "feedbackFr": "Les trois lettres se lient dans ce mot.",
+                  "joinTokens": true,
+                  "hintFr": "Commence à droite par قَ."
+                },
+                "practiceFollowUps": [
+                  {
+                    "id": "biblio-etiquette-essai",
+                    "kind": "ordering",
+                    "competencyId": "comp-annual-liaison",
+                    "promptFr": "Les parties sont mélangées. Construis le mot livre.",
+                    "tokens": [
+                      "كِ",
+                      "تَا",
+                      "ب"
+                    ],
+                    "feedbackFr": "Continue après l’alif sans relier le dernier ب.",
+                    "joinTokens": true
+                  },
+                  {
+                    "id": "biblio-etiquette-lecture",
+                    "kind": "observation",
+                    "competencyId": "comp-annual-liaison",
+                    "promptFr": "Lis le mot construit, puis montre l’endroit où la liaison s’arrête.",
+                    "criteriaFr": [
+                      "Le mot est compris et lu.",
+                      "L’enfant repère la coupure après ا."
+                    ],
+                    "supportRef": "bibliotheque-livre"
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "decouverte",
+                    "kind": "discover",
+                    "titleFr": "Deux objets à retrouver",
+                    "bodyFr": "Retrouve le crayon et le livre parmi ces mots. Pointe les objets réels si tu les as.",
+                    "supportRef": "bibliotheque-mots"
+                  },
+                  {
+                    "id": "liaisons",
+                    "kind": "demonstrate",
+                    "titleFr": "Où les lettres se tiennent",
+                    "bodyFr": "Regarde le crayon, puis compare à la porte.",
+                    "supportRef": "bibliotheque-crayon",
+                    "frames": [
+                      "قَ + لَ + م ← قَلَم · Je réunis les parties dans l’ordre.",
+                      "Dans قَلَم, les trois lettres se tiennent.",
+                      "Dans بَاب, l’alif ne se lie pas au ب qui le suit."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Fabrique le mot crayon",
+                    "taskId": "biblio-etiquette-guide",
+                    "reviewStepId": "liaisons"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "Fabrique le mot livre",
+                    "taskId": "biblio-etiquette-essai",
+                    "reviewStepId": "liaisons"
+                  },
+                  {
+                    "id": "lecture",
+                    "kind": "practice",
+                    "titleFr": "Lis et montre la coupure",
+                    "taskId": "biblio-etiquette-lecture",
+                    "reviewStepId": "liaisons"
+                  }
+                ],
+                "assessment": {
+                  "id": "biblio-etiquette-bilan",
+                  "tasks": [
+                    {
+                      "id": "biblio-etiquette-bilan-forme",
+                      "kind": "choice",
+                      "competencyId": "comp-annual-liaison",
+                      "promptFr": "À quel endroit faut-il lever le crayon dans كِتَاب ?",
+                      "options": [
+                        "Entre ك et ت",
+                        "Après ا",
+                        "Entre ت et ا"
+                      ],
+                      "correctIndex": 1,
+                      "feedbackFr": "Le dernier ب reste séparé de l’alif."
+                    }
+                  ],
+                  "minCorrect": 1
+                },
+                "remediationFr": "Prononce le début, puis compare les lettres qui se lient dans قَلَم et celles qui se séparent dans كِتَاب.",
+                "transfer": {
+                  "id": "biblio-etiquette-transfert",
+                  "tasks": [
+                    {
+                      "id": "biblio-etiquette-transfert-sac",
+                      "kind": "ordering",
+                      "competencyId": "comp-annual-liaison",
+                      "promptFr": "Fabrique la carte du sac de prêt.",
+                      "tokens": [
+                        "حَ",
+                        "قِي",
+                        "بَ",
+                        "ة"
+                      ],
+                      "feedbackFr": "Commence par حَ et garde le dernier signe de la carte.",
+                      "joinTokens": true,
+                      "evidenceRole": "transfer"
+                    }
+                  ],
+                  "minCorrect": 1
+                }
+              },
+              {
+                "id": "biblio-ecrire",
+                "titleFr": "J’écris une étiquette",
+                "titleAr": "أَكْتُبُ بِطَاقَةً",
+                "modelAr": "أَكْتُبُ بِطَاقَةً",
+                "instructionFr": "Apprends le geste puis écris le mot entendu.",
+                "domains": [
+                  "writing",
+                  "spelling",
+                  "listening"
+                ],
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-1",
+                  "jo-2",
+                  "egra"
+                ],
+                "practice": {
+                  "id": "biblio-geste-copie",
+                  "kind": "observation",
+                  "competencyId": "comp-annual-ecriture",
+                  "promptFr": "Copie la carte sur l’ardoise. Compare les points et les liaisons.",
+                  "criteriaFr": [
+                    "Sens de droite à gauche.",
+                    "Deux points, un sous chaque ب.",
+                    "Coupure visible après ا."
+                  ],
+                  "supportRef": "bibliotheque-porte",
+                  "manuscript": true
+                },
+                "practiceFollowUps": [
+                  {
+                    "id": "biblio-dictee-crayon",
+                    "kind": "short-answer",
+                    "competencyId": "comp-annual-ecriture",
+                    "promptFr": "Écoute le mot, redis ses parties, puis écris-le.",
+                    "answersAr": [
+                      "قَلَم"
+                    ],
+                    "feedbackFr": "Repère ق, puis ل, puis م. Tu peux corriger un seul morceau.",
+                    "diacritics": "ignore",
+                    "listening": {
+                      "scriptAr": "قَلَم",
+                      "allowNeutralReading": true,
+                      "audioId": "ar_word_sl_sw_qaf_3"
+                    },
+                    "allowHandwriting": true
+                  },
+                  {
+                    "id": "biblio-dictee-livre",
+                    "kind": "short-answer",
+                    "competencyId": "comp-annual-ecriture",
+                    "promptFr": "Écoute. Prépare l’étiquette sans regarder le modèle.",
+                    "answersAr": [
+                      "كِتَاب"
+                    ],
+                    "feedbackFr": "Relis ك ت ا ب. Le dernier ب vient après la coupure.",
+                    "diacritics": "ignore",
+                    "listening": {
+                      "scriptAr": "كِتَاب",
+                      "allowNeutralReading": true,
+                      "audioId": "ar_word_22_livre"
+                    },
+                    "allowHandwriting": true
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "geste",
+                    "kind": "demonstrate",
+                    "titleFr": "Comment tracer la porte",
+                    "bodyFr": "Pose ton crayon à droite et compare tes lettres après le tracé.",
+                    "supportRef": "bibliotheque-porte",
+                    "frames": [
+                      "بـ · Commence à droite, puis place un point dessous.",
+                      "بَا · Monte pour l’alif. Lève ton crayon après lui.",
+                      "بَاب · Reprends le ب à gauche. Si un trait déborde, annule ce trait puis recommence."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Copie sur l’ardoise",
+                    "taskId": "biblio-geste-copie",
+                    "reviewStepId": "geste"
+                  },
+                  {
+                    "id": "dictee-guide",
+                    "kind": "guided",
+                    "titleFr": "Écoute et décompose",
+                    "taskId": "biblio-dictee-crayon",
+                    "reviewStepId": "geste"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "Écris sans modèle",
+                    "taskId": "biblio-dictee-livre",
+                    "reviewStepId": "geste"
+                  }
+                ],
+                "assessment": {
+                  "id": "biblio-ecrire-bilan",
+                  "tasks": [
+                    {
+                      "id": "biblio-ecrire-bilan-geste",
+                      "kind": "observation",
+                      "competencyId": "comp-annual-ecriture",
+                      "promptFr": "Écris l’étiquette entendue sur l’ardoise.",
+                      "criteriaFr": [
+                        "Ordre ك ت ا ب.",
+                        "Points visibles et coupure après ا."
+                      ],
+                      "manuscript": true,
+                      "listening": {
+                        "scriptAr": "كِتَاب",
+                        "allowNeutralReading": true,
+                        "audioId": "ar_word_22_livre"
+                      }
+                    }
+                  ],
+                  "minCorrect": 1
+                },
+                "remediationFr": "Retrace la lettre où manque le point, puis écris tout le mot une autre fois sans modèle.",
+                "transfer": {
+                  "id": "biblio-ecrire-transfert",
+                  "tasks": [
+                    {
+                      "id": "biblio-ecrire-transfert-maison",
+                      "kind": "short-answer",
+                      "competencyId": "comp-annual-ecriture",
+                      "promptFr": "Écoute le mot de ce conte et écris l’étiquette.",
+                      "answersAr": [
+                        "دَار"
+                      ],
+                      "feedbackFr": "Vérifie د, ا, ر en reprenant le mot lentement.",
+                      "diacritics": "ignore",
+                      "listening": {
+                        "scriptAr": "دَار",
+                        "allowNeutralReading": true
+                      },
+                      "allowHandwriting": true,
+                      "evidenceRole": "transfer"
+                    }
+                  ],
+                  "minCorrect": 1
+                }
+              },
+              {
+                "id": "biblio-demander",
+                "titleFr": "Je demande un livre",
+                "titleAr": "أَطْلُبُ كِتَابًا",
+                "modelAr": "أَطْلُبُ كِتَابًا",
+                "instructionFr": "Demande un objet et écoute la réponse.",
+                "domains": [
+                  "speaking",
+                  "listening",
+                  "communication",
+                  "vocabulary"
+                ],
+                "referenceIds": [
+                  "ma-initial",
+                  "jo-2",
+                  "per-1-oral"
+                ],
+                "practice": {
+                  "id": "biblio-demande-guide",
+                  "kind": "choice",
+                  "competencyId": "comp-annual-demande-biblio",
+                  "promptFr": "Écoute une demande puis montre l’objet.",
+                  "options": [
+                    "Le crayon",
+                    "Le livre",
+                    "La porte"
+                  ],
+                  "correctIndex": 1,
+                  "feedbackFr": "كِتَابًا nomme le livre demandé.",
+                  "listening": {
+                    "scriptAr": "أُرِيدُ كِتَابًا، مِنْ فَضْلِكَ.",
+                    "allowNeutralReading": true
+                  }
+                },
+                "practiceFollowUps": [
+                  {
+                    "id": "biblio-demande-essai",
+                    "kind": "observation",
+                    "competencyId": "comp-annual-demande-biblio",
+                    "promptFr": "Demande un crayon à ton partenaire. Puis échangez les rôles.",
+                    "criteriaFr": [
+                      "L’objet demandé est compréhensible.",
+                      "Le partenaire remet le bon objet.",
+                      "Un tour est passé à l’autre rôle."
+                    ]
+                  }
+                ],
+                "learningSteps": [
+                  {
+                    "id": "situation",
+                    "kind": "discover",
+                    "titleFr": "Qui reçoit le livre ?",
+                    "bodyFr": "Avec un adulte, joue un prêt. Demande un livre. Que se passe-t-il si on te tend un crayon ?"
+                  },
+                  {
+                    "id": "dialogue",
+                    "kind": "demonstrate",
+                    "titleFr": "Écoute et change de rôle",
+                    "bodyFr": "Un adulte peut lire les deux voix. Montre l’objet au moment de la réponse.",
+                    "supportRef": "bibliotheque-dialogue",
+                    "frames": [
+                      "أُرِيدُ كِتَابًا، مِنْ فَضْلِكَ. · Je nomme l’objet demandé.",
+                      "تَفَضَّلْ. · Je tends l’objet et je laisse l’autre répondre.",
+                      "أُرِيدُ قَلَمًا. · Je peux changer l’objet en gardant la demande."
+                    ]
+                  },
+                  {
+                    "id": "ensemble",
+                    "kind": "guided",
+                    "titleFr": "Trouve l’objet demandé",
+                    "taskId": "biblio-demande-guide",
+                    "reviewStepId": "dialogue"
+                  },
+                  {
+                    "id": "autonome",
+                    "kind": "practice",
+                    "titleFr": "Joue une autre demande",
+                    "taskId": "biblio-demande-essai",
+                    "reviewStepId": "dialogue"
+                  }
+                ],
+                "assessment": {
+                  "id": "biblio-demander-bilan",
+                  "tasks": [
+                    {
+                      "id": "biblio-demande-bilan",
+                      "kind": "observation",
+                      "competencyId": "comp-annual-demande-biblio",
+                      "promptFr": "Emprunte un livre avec un nouveau partenaire.",
+                      "criteriaFr": [
+                        "L’enfant comprend ce que le partenaire lui dit.",
+                        "L’enfant formule une demande compréhensible et l’objet correspond."
+                      ]
+                    }
+                  ],
+                  "minCorrect": 1
+                },
+                "remediationFr": "Montre l’objet voulu. Avec le modèle, remplace seulement son nom dans la demande.",
+                "transfer": {
+                  "id": "biblio-demander-transfert",
+                  "tasks": [
+                    {
+                      "id": "biblio-demande-transfert-dessin",
+                      "kind": "observation",
+                      "competencyId": "comp-annual-demande-biblio",
+                      "promptFr": "Au prêt de matériel de dessin, demande une règle. L’adulte peut d’abord montrer l’objet et donner son nom.",
+                      "criteriaFr": [
+                        "Demande compréhensible visant la règle.",
+                        "Objet remis en réponse, sans modèle de phrase."
+                      ],
+                      "evidenceRole": "transfer"
+                    }
+                  ],
+                  "minCorrect": 1
+                }
+              }
+            ]
+          }
+        ],
+        "assessment": {
+          "id": "notre-bibliotheque-bilan",
+          "tasks": [
+            {
+              "id": "biblio-fin-lire",
+              "kind": "observation",
+              "competencyId": "comp-annual-courtes-longues",
+              "promptFr": "Lis la carte et montre la lettre qui prolonge le son.",
+              "criteriaFr": [
+                "Carte lue sans modèle.",
+                "Alif montré."
+              ],
+              "textAr": "بَاب"
+            },
+            {
+              "id": "biblio-fin-assembler",
+              "kind": "ordering",
+              "competencyId": "comp-annual-liaison",
+              "promptFr": "Assemble la nouvelle étiquette du bureau.",
+              "tokens": [
+                "مَكْ",
+                "تَ",
+                "ب"
+              ],
+              "feedbackFr": "Après le soukoun, enchaîne تَ puis ب.",
+              "joinTokens": true
+            },
+            {
+              "id": "biblio-fin-ecrire",
+              "kind": "short-answer",
+              "competencyId": "comp-annual-ecriture",
+              "promptFr": "Écoute puis prépare l’étiquette du livre.",
+              "answersAr": [
+                "كِتَاب"
+              ],
+              "feedbackFr": "Relis les quatre lettres dans l’ordre.",
+              "diacritics": "ignore",
+              "listening": {
+                "scriptAr": "كِتَاب",
+                "allowNeutralReading": true,
+                "audioId": "ar_word_22_livre"
+              },
+              "allowHandwriting": true
+            },
+            {
+              "id": "biblio-fin-demander",
+              "kind": "observation",
+              "competencyId": "comp-annual-demande-biblio",
+              "promptFr": "Demande le livre puis attends que le partenaire te le remette.",
+              "criteriaFr": [
+                "Demandé à l’oral et compris sans indice.",
+                "Bonne réaction à la réponse du partenaire."
+              ]
+            }
+          ],
+          "minCorrect": 4
         }
       },
       {
@@ -1628,6 +2280,45 @@
         "id": "mot-lion",
         "textAr": "أَسَد",
         "audioId": "ar_word_01_lion"
+      },
+      {
+        "id": "bibliotheque-porte",
+        "titleFr": "La porte",
+        "textAr": "بَاب",
+        "audioId": "ar_word_sl_sw_ba_4"
+      },
+      {
+        "id": "bibliotheque-livre",
+        "titleFr": "Le livre",
+        "textAr": "كِتَاب",
+        "audioId": "ar_word_22_livre"
+      },
+      {
+        "id": "bibliotheque-crayon",
+        "titleFr": "Le crayon",
+        "textAr": "قَلَم",
+        "audioId": "ar_word_sl_sw_qaf_3"
+      },
+      {
+        "id": "bibliotheque-son-ba",
+        "titleFr": "La voyelle brève",
+        "textAr": "بَ",
+        "audioId": "ar_vowel_02_ba_fatha"
+      },
+      {
+        "id": "bibliotheque-mots",
+        "titleFr": "Les objets du prêt",
+        "wordsAr": [
+          "كِتَاب",
+          "بَاب",
+          "قَلَم",
+          "حَقِيبَة"
+        ]
+      },
+      {
+        "id": "bibliotheque-dialogue",
+        "titleFr": "Deux tours de parole",
+        "textAr": "أُرِيدُ كِتَابًا، مِنْ فَضْلِكَ.\nتَفَضَّلْ."
       }
     ],
     "contexts": [
@@ -1646,6 +2337,10 @@
       {
         "id": "contexte-vetements",
         "labelFr": "Les vêtements"
+      },
+      {
+        "id": "contexte-bibliotheque",
+        "labelFr": "Notre bibliothèque"
       }
     ]
   }
