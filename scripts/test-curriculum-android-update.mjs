@@ -115,6 +115,7 @@ try {
   const previousCorrect = await web.evalJs(`${reading}?.['documentaire-pratique']?.correct ?? 0`);
   await click(web, menu('6p-lire'));
   if (pedagogy) await click(web, query(page+' [data-lesson-id="documentaire"]'));
+  if (unified) await click(web, query(lessonDock+' button[aria-expanded=false]'));
   if (enrichment) await click(web, button('Voir la leçon entière'));
   await click(web, button('S’entraîner'));
   await enterText(web, 'قرب الباب', 'input[type=text]');
@@ -130,6 +131,7 @@ try {
   }
   await click(web, menu('6p-reviser'));
   if (pedagogy) await click(web, query(page+' [data-lesson-id="paragraphe"]'));
+  if (unified) await click(web, query(lessonDock+' button[aria-expanded=false]'));
   if (enrichment) await click(web, button('Voir la leçon entière'));
   await click(web, button('S’entraîner'));
   for (const text of ['أَذْكُرُ المَكَانَ.','أَشْرَحُ السَّبَبَ.','أَذْكُرُ مَا تَغَيَّرَ.','Vérifier l’ordre','Continuer']) await click(web, button(text));
