@@ -9,6 +9,7 @@
 
 import type { LevelProgress } from '../context/progressStorage';
 import { FRENCH_PHRASE_MAP, type FrenchAudioPhrase } from '../data/frenchAudioPhrases';
+import { annualTasks } from './annualPlan';
 import type { CurriculumResourceBundle } from './curriculumResourceLoader';
 import { resolveCurriculumLearningPaths, type ResolvedLearningPath } from './learningPaths';
 import {
@@ -286,6 +287,14 @@ export function buildTutorPedagogicalSnapshot(
     totalSessionsCompleted += actStats.sessionsCompleted;
     totalAttemptsCount += actStats.attemptsCount;
     totalErrorsCount += actStats.errorsCount;
+  }
+  if (curriculum.annualPlan && ped.byAnnualTask) {
+    for (const task of annualTasks(curriculum.annualPlan)) {
+      const evidence = ped.byAnnualTask[task.id];
+      if (!evidence) continue;
+      totalAttemptsCount += evidence.attempts;
+      totalErrorsCount += evidence.attempts - evidence.correct;
+    }
   }
 
   const countsByContentType: Record<PedagogicalContentType, number> = {

@@ -130,6 +130,11 @@ try {
   async function confirm() {
     await byText(modal+' button','Continuer');
   }
+  async function reloadApp() {
+    await js('window.__alifBeforeReload = true');
+    await send('Page.reload');
+    await until(()=>js('window.__alifBeforeReload !== true && Boolean('+node(settings)+')'),'application rechargée');
+  }
   async function listen(waitFor = modal+' input[type=text]') {
     await byText(modal+' button','Écouter');
     await until(()=>js(`Boolean(${node(waitFor)})`),'audio statique entendu');
@@ -252,6 +257,10 @@ try {
   assert.deepEqual(await annualSteps(),['documentaire-formatif-v2']);
   await until(async()=> (await taskEvidence('6P','affiche-lieu-transfert'))?.attempts===2,'deux réponses distinctes persistées');
   await close();
+  await click(settings);
+  await clickFound("[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Suivi pédagogique & compétences'))",'suivi');
+  await until(()=>js("Boolean(document.querySelector('#progression-overview-title')) && document.body.innerText.includes('Maîtrise confirmée sur une nouvelle situation.')"),'maîtrise visible');
+  await click('button[aria-label="Fermer le suivi pédagogique"]');
   entry('06','support partagé, preuve citée, observation vide non comptée et repère unique par les deux accès');
 
   await menu('home','6p-transformer');
@@ -288,8 +297,7 @@ try {
   await textValue(revision,modal+' textarea');
   const savedVersions=()=>js(`${stored}?.byLevel?.['6P']?.annualWriting?.['jardin-revision-texte']`);
   await until(async()=> (await savedVersions())?.revision===revision,'révision enregistrée');
-  await send('Page.reload');
-  await ready();
+  await reloadApp();
   await menu('home','6p-reviser');
   await start('Reprendre');
   assert.equal(await js(`${node(modal+' textarea')}?.value`),revision);
@@ -306,8 +314,7 @@ try {
     await send('Network.setBypassServiceWorker',{bypass:false});
     await until(()=>js("Boolean(navigator.serviceWorker?.controller)"),'PWA contrôlée');
     await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
-    await send('Page.reload');
-    await ready();
+    await reloadApp();
     await menu('home','6p-transformer');
     await start();
     await arrange(['تَزْرَعُ','لَيْلَى','البُذُورَ.']);

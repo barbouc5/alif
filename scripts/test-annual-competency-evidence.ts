@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { annualLessons, annualTasks } from '../src/curriculum/annualPlan';
+import { resolveCurriculumResources } from '../src/curriculum/curriculumResourceLoader';
+import { buildTutorPedagogicalSnapshot } from '../src/curriculum/tutorConsultationService';
 import { validateCurriculum } from '../src/curriculum/curriculumValidator';
 import { applyPedagogicalEvent, computeCompetencyProgressReport, type PedagogicalEvent } from '../src/curriculum/progressionService';
 import { applyCompletePathStep, applyRecordPedagogicalEvent, createResetStoredProgressV2, validateStoredProgressV2 } from '../src/context/progressStorage';
@@ -96,4 +98,8 @@ test('legacy workshop and assessment completion preserve annual responses', () =
   assert.equal(progress?.byAnnualTask?.[taskId].attempts, 2);
   assert.deepEqual(progress?.byPath['annual-assessments'].completedStepIds, ['documentaire-formatif-v2']);
   assert.equal(applyRecordPedagogicalEvent(final, sent, level), final);
+  const curriculum = load(6);
+  const summary = buildTutorPedagogicalSnapshot(curriculum, resolveCurriculumResources(curriculum), final.byLevel[level]).globalSummary;
+  assert.equal(summary.totalAttemptsCount, 2);
+  assert.equal(summary.totalErrorsCount, 0);
 });
