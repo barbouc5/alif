@@ -82,4 +82,3 @@ test('resuming an explanation changes no evidence, keeps historical drafts and i
   assert.equal(applySaveAnnualLearning(finished, '3P', 'biblio-voyelles', 'contraste', false), finished);
   assert.equal(applySaveAnnualLearning(finished, '3P', '../lesson', 'x', false), finished);
 });
-
