@@ -15,10 +15,12 @@ export function annualPracticeResume(lesson: AnnualLesson, progress: ReturnType<
   return { remaining, canResume: started && remaining.length > 0 };
 }
 
-export function AnnualCollectionContents({ collection, contexts, contextId, onContext, onOpen }: {
+export function AnnualCollectionContents({ collection, contexts, contextId, onContext, onOpen, activeLessonId, activeStepId }: {
   collection: ResolvedNavThemeEntry;
   contexts: readonly AnnualContext[];
   contextId?: string;
+  activeLessonId?: string;
+  activeStepId?: string;
   onContext: (id?: string) => void;
   onOpen: (lesson: AnnualLesson, unitId: string, resume?: boolean, stepId?: string) => void;
 }) {
@@ -57,7 +59,9 @@ export function AnnualCollectionContents({ collection, contexts, contextId, onCo
           return (
             <li key={`${lesson.id}:${stepId ?? ''}`} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-2">
               <button type="button" className="block min-h-[44px] w-full rounded-xl p-2 text-left hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-sky-700"
-                data-lesson-id={lesson.id} data-step-id={stepId} onClick={() => onOpen(lesson, unit.id, undefined, stepId)}>
+                data-lesson-id={lesson.id} data-step-id={stepId}
+                aria-current={activeLessonId === lesson.id && activeStepId === stepId ? 'page' : undefined}
+                onClick={() => onOpen(lesson, unit.id, undefined, stepId)}>
                 <span className="block font-bold text-slate-900">{titleFr ?? lesson.titleFr}</span>
                 {objectiveFr && <span className="mt-0.5 block text-sm text-slate-700">{objectiveFr}</span>}
                 {labels.length > 0 && <span className="mt-1 block text-xs font-semibold text-sky-800">{labels.join(' · ')}</span>}

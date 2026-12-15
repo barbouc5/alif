@@ -12,7 +12,7 @@ declare const __ALIF_APP_VERSION__: string;
 const panelId = 'alif-about';
 const linkClass = 'font-semibold text-sky-800 underline underline-offset-2';
 
-export function AlifAbout() {
+export function AlifAbout({ wordmark = false }: { wordmark?: boolean }) {
   const { t } = useUiLocale();
   const { applicationConfig } = useCurriculum();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -30,7 +30,7 @@ export function AlifAbout() {
         aria-haspopup="dialog" aria-expanded={open} aria-controls={panelId}
         className="min-w-[44px] min-h-[44px] rounded-xl shrink-0 inline-flex items-center justify-center hover:bg-slate-50"
       >
-        <AlifLogo className="h-9 w-9" />
+        {wordmark ? <span className="px-1 text-lg font-bold tracking-wide text-[#19796c]">Alif</span> : <AlifLogo className="h-9 w-9" />}
       </button>
       <SlidingPanel id={panelId} isOpen={open} onClose={close}
         returnFocus={() => trigger.current} title={t('about.title')}>

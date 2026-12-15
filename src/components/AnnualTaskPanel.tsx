@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AudioLines } from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
@@ -15,6 +15,9 @@ import { practiceButton } from './ui/PracticeActivity';
 import { playCatalogAudio, resolvePublicAssetUrl, stopSpeech } from '../utils/soundEngine';
 import { parseVisualToken } from '../utils/alifWordBank';
 import { WordVisual } from './WordVisual';
+import { PedagogicalFeedback, useSupervisor } from './ui/SupervisorContext';
+import { learningPrimary } from './learning/LearningPage';
+import type { LearningModel } from '../curriculum/learningPresentation';
 
 export type AnnualOutcome = 'correct' | 'review' | 'skipped' | 'practiced';
 export interface AnnualResponse {
@@ -167,9 +170,10 @@ function Manuscript({ task, compared, onCompare, onAnswer }: {
   </div>;
 }
 
-export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onContinue, assisted = false, onReview, continueTarget }: {
+export function AnnualTaskPanel({ task, support, layout, soundEnabled, onAttempt, onContinue, assisted = false, onReview, continueTarget }: {
   task: AnnualTask;
   support?: AnnualSupport;
+  layout?: LearningModel;
   soundEnabled: boolean;
   assisted?: boolean;
   onReview?: () => void;
@@ -189,6 +193,10 @@ export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onCont
   const [handwriting, setHandwriting] = useState(false);
   const [compared, setCompared] = useState(false);
   const [observationInk, setObservationInk] = useState(false);
+  const supervisor = useSupervisor();
+  const messageScope = useId();
+  const feedbackNumber = useRef(0);
+  const lastHint = useRef(-Infinity);
   const registeredTool = ANNUAL_TASK_CATALOG[task.kind].sharedTool;
   const { activeLanguage } = useCurriculum();
   const listening = task.listenToSupport ? { audioId: support?.audioId } : task.listening;
@@ -198,6 +206,7 @@ export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onCont
   function answer(outcome: AnnualOutcome, helped = false) {
     if (outcomeRef.current !== null || continued.current) return;
     stopSpeech();
+    feedbackNumber.current += 1;
     outcomeRef.current = outcome;
     setFeedback(outcome);
     onAttempt?.({ outcome, assisted: assisted || helped || reading === 'assisted' || hintUsed || retried, firstTry: !retried });
@@ -217,7 +226,12 @@ export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onCont
     setOrder([]);
   }
 
-  const continueButton = <button type="button" className={annualPrimary} disabled={feedback === null}
+  const feedbackText = feedback === 'correct' ? 'Bravo !' : feedback === 'review' ? 'Tu peux t’entraîner encore.'
+    : feedback === 'practiced' ? (task.kind === 'revision' ? 'Version révisée enregistrée.' : 'Entraînement sur l’ardoise terminé.')
+    : 'Tu pourras y revenir.';
+  const correction = feedback !== 'skipped' && 'feedbackFr' in task ? task.feedbackFr : undefined;
+  const retryable = feedback === 'review' && (task.kind === 'ordering' || task.kind === 'short-answer' || task.kind === 'choice');
+  const continueButton = <button type="button" className={learningPrimary} disabled={feedback === null}
     onClick={() => {
       if (feedback === null || continued.current) return;
       continued.current = true;
@@ -225,13 +239,17 @@ export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onCont
     }}>{feedback === null ? 'Suivant' : 'Continuer'}</button>;
 
   return (
-    <div className="space-y-3" data-pedagogical-tool={registeredTool ?? undefined}>
+    <div className={layout === 'reading' ? 'grid items-start gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-5' : 'space-y-3'}
+      data-pedagogical-tool={registeredTool ?? undefined}>
+      {support && !task.listenToSupport && <SupportPanel support={support} />}
+      <div className="min-w-0 space-y-3">
       {task.promptAr && <ArabicText text={task.promptAr} />}
       {task.promptFr !== task.promptAr && <p dir="auto" className="font-semibold">{task.promptFr}</p>}
-      {support && !task.listenToSupport && <SupportPanel support={support} />}
       {task.textAr && <div className="rounded-xl bg-white p-3"><ArabicText text={task.textAr} /></div>}
       {listening && (
-        <div className="space-y-2 rounded-xl border border-sky-200 bg-sky-50 p-3">
+        <div className={layout === 'listening'
+          ? 'space-y-2 rounded-2xl bg-[#eaf3ef] px-3 py-4 text-center [&_details]:text-left'
+          : 'space-y-2 rounded-xl bg-[#eaf3ef] p-3'}>
           {listening.audioId && soundEnabled && (
             <button type="button" className={annualButton} disabled={feedback !== null || audioStatus === 'playing'} onClick={() => {
               const audioId = listening.audioId;
@@ -264,14 +282,20 @@ export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onCont
           )}
         </div>
       )}
-      {task.hintFr && feedback === null && (
-        <details className="rounded-xl bg-amber-50 px-3" onToggle={(event) => {
-          if (event.currentTarget.open) setHintUsed(true);
-        }}>
+      {task.hintFr && feedback === null && (task.hintFr.length <= 100 ? (
+        <button className={annualButton} type="button" onClick={() => {
+          setHintUsed(true);
+          const now = performance.now();
+          if (now - lastHint.current < 800) return;
+          lastHint.current = now;
+          supervisor?.publish({ id: `${messageScope}:hint:${now}`, kind: 'hint', text: task.hintFr, context: null });
+        }}>Un indice</button>
+      ) : <details className="rounded-xl bg-amber-50 px-3" onToggle={(event) => {
+        if (event.currentTarget.open) setHintUsed(true);
+      }}>
           <summary className="min-h-[44px] cursor-pointer py-2 font-semibold">Un indice</summary>
           <p className="pb-3">{task.hintFr}</p>
-        </details>
-      )}
+        </details>)}
       {feedback === null && canAnswer && (task.kind === 'choice' ? (
         <div dir="auto" className="grid gap-2 sm:grid-cols-2">
           {task.options.map((option, index) => (
@@ -327,23 +351,22 @@ export function AnnualTaskPanel({ task, support, soundEnabled, onAttempt, onCont
         <button type="button" className={annualButton} onClick={() => answer('skipped')}>Passer pour le moment</button>
       )}
       {feedback !== null && (
-        <div className="space-y-2 rounded-xl bg-sky-50 p-3">
-          <p role="status">{feedback === 'correct' ? 'Bravo !' : feedback === 'review' ? 'Tu peux t’entraîner encore.'
-            : feedback === 'practiced' ? (task.kind === 'revision' ? 'Version révisée enregistrée.' : 'Entraînement sur l’ardoise terminé.') : 'Tu pourras y revenir.'}</p>
-          {'feedbackFr' in task && feedback !== 'skipped' && <p className="text-sm" dir="auto">{task.feedbackFr}</p>}
-          {task.kind === 'ordering' && feedback === 'review' && <>
-            <ArabicText text={task.tokens.join(task.joinTokens ? '' : '  ·  ')} />
-            <button type="button" className={annualButton} onClick={retry}>Réessayer</button>
-          </>}
-          {task.kind === 'short-answer' && feedback === 'review' && <>
-            <ArabicText text={task.answersAr[0]} />
-            <button type="button" className={annualButton} onClick={retry}>Réessayer</button>
-          </>}
+        <div className="flex flex-wrap items-start gap-2" data-learning-feedback>
+          <PedagogicalFeedback eventKey={feedbackNumber.current} text={feedbackText}
+            kind={feedback === 'correct' ? 'success' : feedback === 'review' ? 'failure' : 'information'} />
+          {correction && <details className="w-full rounded-xl bg-white/80 px-3">
+            <summary className="min-h-[44px] cursor-pointer py-2 font-semibold">Revoir la correction</summary>
+            <p className="pb-2 text-sm" dir="auto">{correction}</p>
+            {feedback === 'review' && task.kind === 'ordering' && <ArabicText text={task.tokens.join(task.joinTokens ? '' : '  ·  ')} />}
+            {feedback === 'review' && task.kind === 'short-answer' && <ArabicText text={task.answersAr[0]} />}
+          </details>}
+          {retryable && <button type="button" className={annualButton} onClick={retry}>Réessayer</button>}
           {feedback === 'review' && onReview && <button type="button" className={annualButton} onClick={onReview}>Revoir l’exemple</button>}
           {continueTarget === undefined && continueButton}
         </div>
       )}
       {continueTarget && createPortal(continueButton, continueTarget)}
+      </div>
     </div>
   );
 }

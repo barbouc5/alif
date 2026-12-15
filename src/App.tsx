@@ -51,8 +51,10 @@ import { useEnrichmentStatus } from './utils/dynamicEnrichmentService';
 import { playSoundEffect, stopSpeech, warmAudioManifest } from './utils/soundEngine';
 import { requestAppExit } from './utils/appExit';
 import { PedagogicalSupervisorProvider } from './components/ui/PedagogicalSupervisor';
-import { SupervisorSource } from './components/ui/SupervisorContext';
+import { SupervisorSource, useSupervisor } from './components/ui/SupervisorContext';
 import { UiLocaleProvider } from './curriculum/UiLocaleContext';
+import { GlobalNavigation } from './components/learning/GlobalNavigation';
+import { LearningInteractionHost } from './components/learning/LearningInteractionHost';
 
 type AnnualMenuSession = {
   levelId: string;
@@ -77,7 +79,8 @@ const AppShell: React.FC = () => {
     completePathStep,
     toggleSound,
   } = useProgress();
-  const { activeCurriculum, getActivityToolBinding } = useCurriculum();
+  const { activeCurriculum, getActivityToolBinding, getActivityConfig } = useCurriculum();
+  const supervisor = useSupervisor();
   const audioConfig = useAudioConfig();
   const enrichmentStatus = useEnrichmentStatus();
   const [section, setSection] = useState<AppSection>('home');
@@ -325,7 +328,7 @@ const AppShell: React.FC = () => {
   }, [resolvedActivePathStep]);
 
   const annualPage = isLearningPathsOpen && activeCurriculum.annualPlan;
-  const annualStepOpen = annualPage && Boolean((menuSession?.location ?? annualLocation).stepId);
+  const learningShell = schoolLevelId !== '1P';
   const isHomeView = !annualPage && section === 'home' && !activeCategory && activeGame === null;
   const activitySubnav = activeCategory && activeActivityId && activeCategory.activityIds.length > 1
     ? { category: activeCategory, activeActivityId, onSelect: handleSelectSubActivity }
@@ -334,7 +337,13 @@ const AppShell: React.FC = () => {
   return (
     <div className="h-[100dvh] flex flex-col bg-[#F7F9FC] text-[#0F172A] overflow-hidden">
       {/* Compact Utility-Only Top Bar (no duplicated pedagogical menu on any viewport) */}
-      <header className="shrink-0 bg-white border-b border-[#E2E8F0]">
+      {learningShell ? <GlobalNavigation categories={categories} activeCategory={menuSession?.categoryId ?? activeCategoryId}
+        onCategory={handleOpenCategory} onHome={() => handleNavigate('home')} onProgram={handleOpenGuidedProgram}
+        onSettings={() => setIsSettingsOpen(true)} onAudio={() => setIsAudioConfigOpen(true)}
+        modeLabel={isOnlinePref ? `Gemini Live · ${uiLegacy(enrichmentStatus.label)}` : 'Mode Local'}
+        onSound={() => { if (progress.soundEnabled) stopSpeech(); toggleSound(); }}
+        onHelp={supervisor?.preferences.enabled ? supervisor.openAssistance : undefined}
+        onLevelChange={handleSchoolLevelChanged} /> : <header className="shrink-0 bg-white border-b border-[#E2E8F0]">
         <div className="max-w-6xl mx-auto px-1 sm:px-3.5 h-[48px] md:h-[52px] flex items-center justify-between gap-1">
           <AlifAbout />
 
@@ -443,7 +452,7 @@ const AppShell: React.FC = () => {
           </div>
         </div>
         <OfflineIndicator />
-      </header>
+      </header>}
 
       {/* Thematic Learning Path Step Banner (only visible when launched from a path) */}
       {!annualPage && resolvedActivePathStep && activePathContext && (
@@ -509,8 +518,17 @@ const AppShell: React.FC = () => {
       {/* Main Content Stage (flex-1 min-h-0 maximizes child activity viewport; keyed on active school level for clean unmount/remount on level switch) */}
       <main key={`${schoolLevelId}:${resetId ?? 'initial'}`} className="flex-1 min-h-0 flex flex-col overflow-hidden">
         <ActivePedagogyProvider key={activityLaunch} curriculum={activeCurriculum} activityId={activeActivityId} path={activePathContext}>
-          <SupervisorSource page={isHomeView ? `home:${schoolLevelId}:${resetId ?? ''}` : `${section}:${activityLaunch}:${resetId ?? ''}`} />
-        <PedagogicalSubnavContext.Provider value={annualPage ? null : activitySubnav}>
+          {!annualPage && <SupervisorSource page={isHomeView ? `home:${schoolLevelId}:${resetId ?? ''}` : `${section}:${activityLaunch}:${resetId ?? ''}`} />}
+        <PedagogicalSubnavContext.Provider value={annualPage || learningShell ? null : activitySubnav}>
+          <LearningInteractionHost enabled={learningShell && !annualPage && !isHomeView}
+            title={(activeActivityId && getActivityConfig(activeActivityId)?.labelFr) || 'Les ateliers'}
+            context={activeCategory?.label ?? (menuSession ? categories.find(item => item.id === menuSession.categoryId)?.label : undefined) ?? 'Atelier pédagogique'}
+            active={activeActivityId}
+            options={(activeCategory?.activityIds ?? []).flatMap(id => {
+              const config = getActivityConfig(id);
+              return config ? [{ id, label: config.labelFr }] : [];
+            })}
+            onSelect={handleSelectSubActivity}>
           {annualPage ? (
             <AnnualProgramPage
               key={annualVisit}
@@ -647,12 +665,13 @@ const AppShell: React.FC = () => {
               onBack={handleBackFromActivity}
             />
           )}
+          </LearningInteractionHost>
         </PedagogicalSubnavContext.Provider>
         </ActivePedagogyProvider>
       </main>
 
       {/* Unified Bottom Pedagogical Navigation Dock (shown outside HomeView on ALL resolutions) */}
-      {!isHomeView && !annualStepOpen && (
+      {!learningShell && !isHomeView && (
         <BottomPedagogicalNav
           variant="dock"
           activeSection={annualPage ? 'games' : section}

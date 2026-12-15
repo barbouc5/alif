@@ -9,7 +9,7 @@ export interface SupervisorNotice {
 }
 
 export function updateSupervisorNotice(previous: SupervisorNotice | null,
-  event: SupervisorIntervention, source: SupervisorNotice['source'], now: number): SupervisorNotice {
+  event: SupervisorIntervention, source: SupervisorNotice['source'], now: number, duration = SUPERVISOR_MESSAGE_DURATION_MS): SupervisorNotice {
   if (previous && exerciseScope(previous.event.context) === exerciseScope(event.context)) {
     if (source === 'reward' && previous.event.kind === 'success' && previous.source === 'activity') {
       return { ...previous, event: { ...previous.event, reward: event.reward } };
@@ -24,7 +24,13 @@ export function updateSupervisorNotice(previous: SupervisorNotice | null,
       event = { ...event, reward: previous.event.reward };
     }
   }
-  return { event, source, until: now + SUPERVISOR_MESSAGE_DURATION_MS };
+  return { event, source, until: now + duration };
+}
+
+export function learningNoticeDuration(kind: SupervisorIntervention['kind'], textLength: number) {
+  if (kind === 'hint' || kind === 'assistance') return textLength > 65 ? 6000 : 4500;
+  if (kind === 'failure' || kind === 'warning' || kind === 'technical-error') return 4100;
+  return textLength > 65 ? 3400 : 2700;
 }
 
 export function noticeExpiry(notice: SupervisorNotice, speech: SupervisorIntervention | null, now: number) {

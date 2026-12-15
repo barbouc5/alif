@@ -57,6 +57,7 @@ export interface SupervisorController {
   readonly setSource: (context: ActivePedagogicalContext | null, page: string) => void;
   readonly publish: (message: SupervisorIntervention, manual?: boolean) => void;
   readonly withdraw: (id: string) => void;
+  readonly openAssistance?: () => void;
 }
 
 export const SupervisorContext = createContext<SupervisorController | null>(null);

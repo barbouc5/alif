@@ -10,7 +10,8 @@ import { playAudioFileUrl } from '../../utils/soundEngine';
 import { FennecHead } from './FennecHead';
 import { SlidingPanel } from './SlidingPanel';
 import { allowsIntervention, exerciseScope, showsPedagogicalMessage, SupervisorContext, type SupervisorIntervention } from './SupervisorContext';
-import { noticeExpiry, updateSupervisorNotice, type SupervisorNotice } from './supervisorNotice';
+import { learningNoticeDuration, noticeExpiry, updateSupervisorNotice, type SupervisorNotice } from './supervisorNotice';
+import { LearningNotification } from '../learning/LearningNotification';
 import { hasExerciseDialog, subscribeModalLayers } from './useModalFocus';
 import { useSupervisorPlacement } from './useSupervisorPlacement';
 
@@ -19,7 +20,8 @@ const controls = 'min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 
 
 export function PedagogicalSupervisorProvider({ children }: { children: ReactNode }) {
   const { t: uiTranslate, legacy: uiLegacy, audio, audioKeyForText, locale, plural } = useUiLocale();
-  const { supervisorPreferences: preferences, progress, rewardToast } = useProgress();
+  const { supervisorPreferences: preferences, progress, rewardToast, schoolLevelId } = useProgress();
+  const learning = schoolLevelId !== '1P';
   const instanceId = useId();
   const [bubble, setBubble] = useState<HTMLDivElement | null>(null);
   const [source, setSourceState] = useState<{ context: ActivePedagogicalContext | null; page: string }>({ context: null, page: 'home' });
@@ -41,8 +43,8 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
   const lastReward = useRef<number | null>(null);
   const microphone = source.context?.microphoneActive === true;
   const hidden = dialog || working || !foreground;
-  const latest = useRef({ preferences, sound: progress.soundEnabled, hidden, microphone, open, uiTranslate, uiLegacy, audio, locale });
-  latest.current = { preferences, sound: progress.soundEnabled, hidden, microphone, open, uiTranslate, uiLegacy, audio, locale };
+  const latest = useRef({ preferences, sound: progress.soundEnabled, hidden, microphone, open, uiTranslate, uiLegacy, audio, locale, learning });
+  latest.current = { preferences, sound: progress.soundEnabled, hidden, microphone, open, uiTranslate, uiLegacy, audio, locale, learning };
 
   const cancelSpeech = useCallback(() => {
     playback.current?.abort();
@@ -113,6 +115,7 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
     const text = event.text ?? (messageKey ? latest.current.uiTranslate(messageKey, event.values) : undefined);
     if (text) setNotice((previous) => updateSupervisorNotice(
       previous, { ...event, messageKey, text }, event.text ? 'activity' : 'audio', performance.now(),
+      latest.current.learning ? learningNoticeDuration(event.kind, text.length) : undefined,
     ));
   }, [speak]);
 
@@ -140,11 +143,11 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
 
   useEffect(() => {
     if (!notice) return;
-    const delay = noticeExpiry(notice, speech, performance.now());
+    const delay = noticeExpiry(notice, learning ? null : speech, performance.now());
     if (delay === null) return;
     const timer = window.setTimeout(() => withdraw(notice.event.id), delay);
     return () => window.clearTimeout(timer);
-  }, [notice, speech, withdraw]);
+  }, [notice, speech, withdraw, learning]);
 
   const displayedKind = notice?.event.kind;
   const reactionKind = displayedKind && allowsIntervention(preferences, displayedKind)
@@ -218,8 +221,11 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
     };
   }, [cancelSpeech, preferences.enabled]);
 
-  const controller = useMemo(() => ({ preferences, setSource, publish, withdraw }),
-    [preferences, setSource, publish, withdraw]);
+  const openAssistance = useCallback(() => {
+    if (latest.current.preferences.enabled) requestAnimationFrame(() => setOpen(true));
+  }, []);
+  const controller = useMemo(() => ({ preferences, setSource, publish, withdraw, openAssistance }),
+    [preferences, setSource, publish, withdraw, openAssistance]);
 
   useEffect(() => {
     if (!rewardToast || rewardToast.id === lastReward.current) return;
@@ -239,7 +245,7 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
     text && displayed && showsPedagogicalMessage(preferences, displayed.kind));
   const portalHost = typeof document === 'undefined' ? null : document.body;
   const placement = useSupervisorPlacement(portalHost?.querySelector('#root') ?? null, bubble,
-    !hidden && (preferences.enabled || showText), preferences.enabled);
+    !learning && !hidden && (preferences.enabled || showText), preferences.enabled);
   const dismissNotice = () => {
     setNotice(null);
     if (notice && noticeExpiry(notice, speech, performance.now()) === null) cancelSpeech();
@@ -265,7 +271,10 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
   return (
     <SupervisorContext.Provider value={controller}>
       {children}
-      {portalHost && (preferences.enabled || showText) && createPortal(
+      {portalHost && learning && showText && displayed && text && createPortal(
+        <LearningNotification kind={displayed.kind} text={text} close={dismissNotice} />, portalHost
+      )}
+      {portalHost && !learning && (preferences.enabled || showText) && createPortal(
         <div className="pointer-events-none fixed inset-0 z-30" data-supervisor-layer="">
           {preferences.enabled && <button ref={launcher} type="button" aria-label={uiTranslate("screens.pedagogicalSupervisor.text003")} aria-haspopup="dialog"
             aria-controls={open ? panelId : undefined} aria-expanded={open}
