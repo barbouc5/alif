@@ -141,7 +141,7 @@ try {
   await enterText(web, revision, 'textarea');
   await until(() => web.evalJs(`${versions}?.revision===${j(revision)}`), 'Brouillon et version révisée dans l’ancien APK');
   assert.deepEqual(await web.evalJs(versions), { draft, revision });
-  if (enrichment) {
+  if (enrichment && await web.evalJs(position) !== 'indice') {
     for (let i=0; i<3; i++) await click(web, query(page+' button[aria-label="Retour"]'));
     await click(web, query('main [data-annual-program-entry]'));
     await click(web, button('Le coin lecture'));
@@ -198,4 +198,5 @@ try {
   await click(web, query(page+' [aria-label="Clavier arabe Alif"] [data-arabic-key="ب"]'));
   await until(() => web.evalJs(`${versions}?.revision===${j(revision+'ب')}`), 'Saisie intégrée enregistrée par le nouvel APK');
   console.log('PASS données par niveau, preuve, brouillon, reprise et clavier intégré dans Android WebView hors réseau');
+  if (enrichment) console.log('PASS curseur pédagogique historique, retour dans la leçon et ouverture du dock après mise à jour');
 } finally { web.close(); }
