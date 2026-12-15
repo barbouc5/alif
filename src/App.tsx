@@ -349,8 +349,8 @@ const AppShell: React.FC = () => {
           </div>
 
           {/* Pinned Utility Actions (Stars, Sound, Mode & Online Status, Réglages, Quitter) */}
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            <span className="inline-flex items-center gap-1 text-xs font-bold text-[#D97706] tabular-nums px-1 whitespace-nowrap" data-global-stars
+          <div className="flex shrink-0 items-center gap-1 max-[359px]:gap-0.5 sm:gap-2">
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-[#D97706] tabular-nums px-1 max-[359px]:px-0 whitespace-nowrap" data-global-stars
               aria-label={uiTranslate("screens.homeView.text001", { p0: progress.stars })}>
               <Star className="w-3.5 h-3.5 fill-[#F59E0B] text-[#D97706] shrink-0" />
               {progress.stars}
