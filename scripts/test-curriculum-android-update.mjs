@@ -85,7 +85,7 @@ async function enterText(web, value, tag) {
     el.dispatchEvent(new Event('input',{bubbles:true}));})()`);
 }
 
-const draft = 'كان الأصيص قرب الباب.';
+let draft = 'كان الأصيص قرب الباب.';
 const revision = 'كان الأصيص قرب الباب، ثم نقلته ليلى.';
 const versions = `${stored}?.byLevel?.['6P']?.annualWriting?.['jardin-revision-texte']`;
 const reading = `${stored}?.byLevel?.['6P']?.pedagogical?.byAnnualTask`;
@@ -120,8 +120,13 @@ try {
   await click(web, menu('6p-reviser'));
   await click(web, button('S’entraîner'));
   for (const text of ['أَذْكُرُ المَكَانَ.','أَشْرَحُ السَّبَبَ.','أَذْكُرُ مَا تَغَيَّرَ.','Vérifier l’ordre','Continuer']) await click(web, button(text));
-  await enterText(web, draft, 'textarea');
-  await click(web, button('Passer à la relecture'));
+  const existingVersions = await web.evalJs(versions);
+  if (existingVersions?.revision === undefined) {
+    await enterText(web, draft, 'textarea');
+    await click(web, button('Passer à la relecture'));
+  } else {
+    draft = existingVersions.draft;
+  }
   await enterText(web, revision, 'textarea');
   await until(() => web.evalJs(`${versions}?.revision===${j(revision)}`), 'Brouillon et version révisée dans l’ancien APK');
   before = await web.evalJs(stored);
