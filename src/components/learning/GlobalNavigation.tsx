@@ -6,11 +6,10 @@ import { getThemeIcon } from '../ui/BottomPedagogicalNav';
 import { SlidingPanel } from '../ui/SlidingPanel';
 import { learningControl } from './LearningPage';
 
-export function GlobalNavigation({ categories, activeCategory, isHome, isProgram, onCategory, onHome,
+export function GlobalNavigation({ categories, activeCategory, isProgram, onCategory, onHome,
   onProgram, onHelp, onProgress }: {
   categories: readonly ResolvedNavThemeEntry[];
   activeCategory?: string | null;
-  isHome: boolean;
   isProgram: boolean;
   onCategory: (id: string) => void;
   onHome: () => void;
@@ -40,8 +39,7 @@ export function GlobalNavigation({ categories, activeCategory, isHome, isProgram
     {open && <SlidingPanel id="alif-global-navigation" isOpen title={title} placement="bottom-md-left"
       onClose={close} returnFocus={() => trigger.current}>
       <nav aria-label={t('navigation.pedagogical')} className="space-y-2">
-        <button type="button" className={itemClass} data-global-home
-          aria-current={isHome ? 'page' : undefined} onClick={() => select(onHome)}>
+        <button type="button" className={itemClass} data-global-home onClick={() => select(onHome)}>
           <HomeIcon className={iconClass} />{t('navigation.home')}
         </button>
         {onProgram && <button type="button" className={itemClass} data-global-program

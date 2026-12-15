@@ -72,12 +72,20 @@ const dock = id => `[data-category-id="${id}"][title]`;
 const globalMenu = 'header button[aria-label="Menu global"]';
 const levelPicker = 'header button[aria-label^="Changer de niveau"]';
 const notice = '[data-learning-notification] [role=status]';
+async function openGlobal() {
+  if (!await js(`Boolean(${node(globalMenu)})`)) {
+    await clickFound(`${node('main [data-annual-program-entry]')} ??
+      ${node('main nav [data-category-id]:not([data-category-id="home"])')}`, 'ouvrir un parcours depuis l’accueil');
+  }
+  await click(globalMenu);
+}
 const openMenu = async (placement,id) => {
   if (placement === 'home') return click(from('home',id));
   if (id === 'home' && await js(`Boolean(${node('header button[aria-label="Accueil"]')})`)) {
     return click('header button[aria-label="Accueil"]');
   }
-  await click(globalMenu);
+  if (id === 'home' && await js(`Boolean(${node('[data-home-level]')})`)) return;
+  await openGlobal();
   return click(id === 'home' ? '[data-global-home]' : dock(id));
 };
 const chooseStep = (lesson, step) => click(modal+' button[data-lesson-id='+j(lesson)+']'+(step ? '[data-step-id='+j(step)+']' : ''));
@@ -243,13 +251,14 @@ try {
   if (navigationFix) {
     const banner = 'header[data-alif-shell="global"]';
     const avatar = '[data-alif-supervisor]:not([hidden]) svg.alif-fennec';
-    const globalControls = ['menu','stars','audio','mode','settings','exit'];
-    const verifyBanner = async () => {
+    const globalControls = ['stars','audio','mode','settings','exit'];
+    const verifyBanner = async (isHome = false) => {
       const info = await js(`(() => {
         const bar = ${node(banner)};
         if (!bar) return null;
         return {
           bars: document.querySelectorAll(${j(banner)}).length,
+          menu: Boolean(bar.querySelector('[data-global-menu]')),
           select: Boolean(bar.querySelector('select,[aria-label^="Changer de niveau"]')),
           home: Boolean(bar.querySelector('[aria-label="Accueil"]')),
           buttons: ${j(globalControls)}.map(name => Boolean(bar.querySelector('[data-global-'+name+']'))),
@@ -260,9 +269,16 @@ try {
           }),
         };
       })()`);
-      assert.deepEqual(info,{bars:1,select:false,home:false,buttons:Array(6).fill(true),overflow:[]});
+      assert.deepEqual(info,{bars:1,menu:!isHome,select:false,home:false,buttons:Array(5).fill(true),overflow:[]});
       await until(()=>js(`Number(${node('[data-global-stars]')}.textContent.trim())===${stored}?.stars`),'solde réel en haut');
     };
+    const verifyHomeLogo = () => until(() => js(`(() => {
+      const brand = document.querySelector('header [data-supervisor-brand]');
+      const logo = brand?.querySelector('img[src="/assets/branding/alif-logo.png"]');
+      return logo?.naturalWidth > 0 && logo.getBoundingClientRect().width === 36 &&
+        logo.getBoundingClientRect().height === 36 && brand.textContent.trim() === '' &&
+        brand.parentElement.querySelectorAll(':scope > button').length === 1;
+    })()`),'icône Alif historique seule à gauche');
     const verifyAvatar = async (home = false) => {
       await until(() => js(`(() => {
         const svg = ${node(avatar)};
@@ -287,11 +303,18 @@ try {
       if (!baseline) {
         assert.equal(await js("document.querySelector('[data-home-level]').value"),code);
         assert.deepEqual(await js("[...document.querySelector('[data-home-level]').options].map(x=>[x.value,x.disabled])"),cases.map(id=>[id,false]));
-        await verifyBanner();
+        await verifyBanner(true);
+        await verifyHomeLogo();
         await verifyAvatar(true);
       }
-      if (['1P','2P','3P','6P','8P'].includes(code)) await capture('accueil-'+code);
-      if (!baseline) entry('navigation-'+code,'barre complète, huit options et Fennec ancré à gauche du profil');
+      if (!baseline || ['1P','2P','3P','6P','8P'].includes(code)) await capture('accueil-'+code);
+      if (!baseline) {
+        await openGlobal();
+        assert.ok(await js("Boolean(document.querySelector('#alif-global-navigation [data-global-home]'))"));
+        await click('[data-global-home]');
+        await verifyHomeLogo();
+        entry('navigation-'+code,'icône seule à l’accueil, menu dans le parcours, huit options et Fennec');
+      }
     }
     if (!baseline) {
       await click('[data-alif-supervisor]:not([hidden])');
@@ -318,7 +341,7 @@ try {
     }
 
     await level('2P');
-    await click(globalMenu);
+    await openGlobal();
     await capture('menu-global');
     if (!baseline) {
       assert.equal(await js("document.querySelectorAll('#alif-global-navigation [data-global-home]').length"),1);
@@ -326,6 +349,7 @@ try {
       assert.ok(await js("!document.querySelector('#alif-global-navigation [data-global-audio],#alif-global-navigation [data-global-mode],#alif-global-navigation [data-global-settings],#alif-global-navigation [data-global-exit]')"));
     }
     await click('[aria-label="Fermer Menu global"]');
+    if (!baseline) await openMenu('dock','home');
     if (baseline) {
       await click(levelPicker);
       await capture('selecteur');
@@ -421,6 +445,7 @@ try {
       for (const [width,height] of [[320,640],[360,640],[800,1280],[844,390],[1280,800]]) {
         await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<850});
         await until(()=>js(`innerWidth===${width} && innerHeight===${height}`),'redimensionnement');
+        await js('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))');
         await verifyBanner();
         assert.ok(await js("document.documentElement.scrollWidth<=innerWidth"));
       }
@@ -564,7 +589,7 @@ try {
         const selected=testUnit.sequences.flatMap(s=>s.lessons).find(l=>
           l.practice.kind==='choice'&&!l.practice.listening&&!l.practice.listenToSupport);
         await level(code.toUpperCase());
-        await click(globalMenu);
+        await openGlobal();
         const choices=await js(`[...document.querySelectorAll('[aria-label="Menu global"] [data-category-id]')].map(b=>b.dataset.categoryId)`);
         assert.ok(choices.length>=3,code);
         await click('[aria-label="Fermer Menu global"]');

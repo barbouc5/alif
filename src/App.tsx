@@ -339,13 +339,13 @@ const AppShell: React.FC = () => {
       <header data-alif-shell="global" className="shrink-0 bg-white border-b border-[#E2E8F0]">
         <div className="max-w-6xl mx-auto px-1 sm:px-3.5 h-[48px] md:h-[52px] flex items-center justify-between gap-1">
           <div className="flex shrink-0 items-center">
-            <GlobalNavigation categories={categories} activeCategory={menuSession?.categoryId ?? activeCategoryId}
-              isHome={isHomeView} isProgram={Boolean(annualPage && !menuSession)}
+            {!isHomeView && <GlobalNavigation categories={categories} activeCategory={menuSession?.categoryId ?? activeCategoryId}
+              isProgram={Boolean(annualPage && !menuSession)}
               onCategory={handleOpenCategory} onHome={() => handleNavigate('home')}
               onProgram={activeCurriculum.annualPlan || activeCurriculum.learningPaths?.length ? handleOpenGuidedProgram : undefined}
               onHelp={learningShell && supervisor?.preferences.enabled ? supervisor.openAssistance : undefined}
-              onProgress={() => setIsProgressionOpen(true)} />
-            <AlifAbout wordmark={learningShell} />
+              onProgress={() => setIsProgressionOpen(true)} />}
+            <AlifAbout wordmark={learningShell && !isHomeView} />
           </div>
 
           {/* Pinned Utility Actions (Stars, Sound, Mode & Online Status, Réglages, Quitter) */}
