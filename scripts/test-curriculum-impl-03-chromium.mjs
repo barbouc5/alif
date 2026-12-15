@@ -271,7 +271,7 @@ try {
         const nav=document.querySelector('main nav[aria-label="Navigation pédagogique"]');
         return {level:selector?.value, profile:label?.textContent, oneLine:!!name&&!!rank&&Math.abs(name.getBoundingClientRect().top-rank.getBoundingClientRect().top)<4,
           selectorInProfile:!!selector&&selector.closest('[data-supervisor-home-label]')===label,
-          heroButtons:hero?.querySelectorAll('button').length,heroHeight:hero?.getBoundingClientRect().height,programCards:document.querySelectorAll('main [data-annual-program-entry]').length,
+          heroButtons:hero?.querySelectorAll('button').length,heroHeight:hero?.getBoundingClientRect().height,gridTop:nav?.getBoundingClientRect().top,programCards:document.querySelectorAll('main [data-annual-program-entry]').length,
           cardInGrid:!!card&&card.parentElement===nav?.firstElementChild,
           distinctLabels:[...nav?.querySelectorAll('button')??[]].map(b=>b.textContent.trim()).length===new Set([...nav?.querySelectorAll('button')??[]].map(b=>b.textContent.trim())).size};
       })()`);
@@ -280,6 +280,7 @@ try {
       assert.ok(home.selectorInProfile,`${code}: sélecteur hors profil`);
       assert.equal(home.heroButtons,0,`${code}: action encore présente dans le bloc principal`);
       assert.ok(home.heroHeight<=440,`${code}: bloc principal trop haut (${home.heroHeight}px)`);
+      assert.ok(home.gridTop<500,`${code}: grille de menus trop éloignée de l’accueil (${home.gridTop}px)`);
       assert.equal(home.programCards,1,`${code}: carte de programme absente ou dupliquée`);
       assert.ok(home.cardInGrid,`${code}: carte de programme hors de la grille`);
       assert.ok(home.distinctLabels,`${code}: action en doublon dans la grille`);
@@ -694,7 +695,8 @@ try {
         }
         await monProgramme();
         await showSteps();
-        await click(stepList+' [data-local-lesson='+j(selected.id)+']');
+        await click(stepList+' [data-program-unit='+j(testUnit.id)+']');
+        await click('main [data-guided-lesson='+j(selected.id)+']');
         await expectTitle(selected.titleFr);
         const guided = new Set(selected.learningSteps?.filter(step=>step.kind==='guided').map(step=>step.taskId));
         const tasks=[selected.practice,...(selected.practiceFollowUps??[])].filter(t=>!guided.has(t.id));

@@ -131,7 +131,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="absolute inset-x-0 top-0 h-[48%] bg-gradient-to-b from-[#F7F9FC] via-[#F7F9FC]/75 to-transparent" />
       </div>
 
-      <div className="relative z-10 h-full max-w-6xl mx-auto px-3 sm:px-5 py-2.5 sm:py-4 flex flex-col justify-between gap-2.5 sm:gap-4 min-h-0 overflow-y-auto">
+      <div className="relative z-10 h-full max-w-6xl mx-auto px-3 sm:px-5 py-2.5 sm:py-4 flex flex-col justify-start gap-2.5 sm:gap-4 min-h-0 overflow-y-auto">
         {/* Compact Hero Launcher Card */}
         <section className="relative overflow-hidden shrink-0 bg-gradient-to-br from-[#E0F2FE] via-[#F0F9FF] to-[#FEF3C7] border border-[#BAE6FD] rounded-2xl sm:rounded-3xl p-4 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
           {/* Illustrated Blue Sky, Palms & Golden Palace Backdrop */}
