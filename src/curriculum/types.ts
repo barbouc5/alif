@@ -420,6 +420,10 @@ export type CurriculumThemeTarget =
  * Categories share a single list on both surfaces. Either visibility flag makes a category visible.
  * The Home utility keeps its own visibility per surface.
  */
+export type CurriculumMenuTarget =
+  | Exclude<CurriculumThemeTarget, { kind: 'category' }>
+  | { readonly kind: 'annual-lesson'; readonly lessonId: string };
+
 export interface CurriculumThemeConfig {
   readonly id: string;
   readonly titleFr: string;
@@ -434,7 +438,7 @@ export interface CurriculumThemeConfig {
   readonly showOnHome: boolean;
   readonly showInNav: boolean;
   /** Optional default activity and launch options. Otherwise the first available member opens. */
-  readonly target?: Exclude<CurriculumThemeTarget, { kind: 'category' }>;
+  readonly target?: CurriculumMenuTarget;
 }
 
 /**
@@ -517,6 +521,7 @@ export type CurriculumValidationIssueCode =
   | 'UNSUPPORTED_TOOL_MODE'
   | 'INCOMPATIBLE_TOOL_BINDING'
   | 'UNKNOWN_TARGET_ACTIVITY'
+  | 'UNKNOWN_TARGET_ANNUAL_LESSON'
   | 'DISABLED_DEFAULT_ACTIVITY'
   | 'INVALID_DIFFICULTY'
   | 'DUPLICATE_DIFFICULTY_ID'

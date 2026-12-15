@@ -71,6 +71,18 @@ export interface AnnualPlan {
   readonly finalAssessment: AnnualAssessment;
 }
 
+export type AnnualLocation = { readonly unitId?: string; readonly lessonId?: string };
+
+export function resolveAnnualLessonLocation(
+  plan: AnnualPlan | undefined,
+  lessonId: string,
+): { readonly unitId: string; readonly lessonId: string } | undefined {
+  const unit = plan?.units.find((item) =>
+    item.sequences.some((sequence) => sequence.lessons.some((lesson) => lesson.id === lessonId))
+  );
+  return unit ? { unitId: unit.id, lessonId } : undefined;
+}
+
 export const ANNUAL_ASSESSMENT_PATH = 'annual-assessments';
 
 export function annualLessons(plan: AnnualPlan): readonly AnnualLesson[] {

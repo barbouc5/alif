@@ -1,5 +1,5 @@
 import { normalizeActivityToolBinding } from './toolRegistry';
-import { validateAnnualPlan } from './annualPlan';
+import { resolveAnnualLessonLocation, validateAnnualPlan } from './annualPlan';
 import {
   ALPHABET_SHORTCUTS,
   isAlphabetShortcutDestination,
@@ -20,6 +20,7 @@ import {
   CurriculumCompetencyConfig,
   CurriculumEnrichmentPolicy,
   CurriculumHomePresentation,
+  CurriculumMenuTarget,
   CurriculumMetadata,
   CurriculumObjectiveConfig,
   CurriculumResourceRefs,
@@ -681,9 +682,23 @@ function validateThemes(
       });
     }
 
-    const target = entry.target === undefined
-      ? undefined
-      : validateThemeTarget(entry.target, `${entryPath}.target`, 'INVALID_THEMES', issues);
+    const targetPath = `${entryPath}.target`;
+    let target: CurriculumMenuTarget | { kind: 'category'; categoryId: string } | null | undefined;
+    if (isPlainObject(entry.target) && entry.target.kind === 'annual-lesson') {
+      if (typeof entry.target.lessonId === 'string' &&
+          /^[a-z0-9][a-z0-9-]{0,63}$/.test(entry.target.lessonId) &&
+          Object.keys(entry.target).length === 2) {
+        target = { kind: 'annual-lesson', lessonId: entry.target.lessonId };
+      } else {
+        target = null;
+        issues.push({
+          code: 'INVALID_THEMES', path: targetPath,
+          message: 'Une référence de leçon requiert uniquement kind et lessonId.',
+        });
+      }
+    } else if (entry.target !== undefined) {
+      target = validateThemeTarget(entry.target, targetPath, 'INVALID_THEMES', issues);
+    }
     if (target === null) entryError = true;
 
     if (!entryError && target?.kind !== 'category') {
@@ -2299,6 +2314,13 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
         }
       });
       const themePath = `$.themes[${idx}]`;
+      if (theme.target?.kind === 'annual-lesson') {
+        if (theme.activityIds.length > 0) {
+          issues.push({ code: 'INVALID_THEMES', path: `${themePath}.activityIds`,
+            message: 'Les ateliers liés sont déclarés dans la leçon.' });
+        }
+        return;
+      }
       if (theme.target) checkActivityTargetReference(theme.target, `${themePath}.target`);
       if (isHomeTarget(theme.target)) {
         homeCount += 1;
@@ -2433,6 +2455,13 @@ export function validateCurriculum(raw: unknown): CurriculumValidationResult {
   }
 
   const annualPlan = validateAnnualPlan(raw.annualPlan, validatedCompetencies ?? [], validatedActivities, issues);
+  validatedThemes?.forEach((theme, index) => {
+    const target = theme.target;
+    if (target?.kind === 'annual-lesson' && !resolveAnnualLessonLocation(annualPlan, target.lessonId)) {
+      issues.push({ code: 'UNKNOWN_TARGET_ANNUAL_LESSON', path: `$.themes[${index}].target.lessonId`,
+        message: `Leçon introuvable dans le programme annuel de ce niveau : ${target.lessonId}.` });
+    }
+  });
 
   if (issues.length > 0 || !validatedMetadata) {
     return { valid: false, curriculum: null, issues };

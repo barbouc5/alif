@@ -9,7 +9,7 @@ import { useModalFocus } from './ui/useModalFocus';
 
 type Outcome = 'correct' | 'review' | 'skipped';
 type Exercise = { readonly tasks: readonly AnnualTask[]; readonly title: string; readonly assessment?: AnnualAssessment };
-type Location = { readonly unitId?: string; readonly lessonId?: string };
+import type { AnnualLocation } from '../curriculum/annualPlan';
 const button = 'min-h-[44px] rounded-xl border border-sky-200 bg-white px-3 py-2 text-left font-semibold text-sky-950 hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-sky-700';
 const primary = 'min-h-[44px] rounded-xl bg-sky-700 px-4 py-2 font-semibold text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-sky-900';
 
@@ -118,11 +118,12 @@ function TaskPanel({ task, soundEnabled, onAnswer }: {
   );
 }
 
-export function AnnualProgramModal({ plan, level, location, onLocation, onClose, onLaunch }: {
+export function AnnualProgramModal({ plan, level, location, entryLessonId, onLocation, onClose, onLaunch }: {
   plan: AnnualPlan;
   level: string;
-  location: Location;
-  onLocation: (location: Location) => void;
+  location: AnnualLocation;
+  entryLessonId?: string;
+  onLocation: (location: AnnualLocation) => void;
   onClose: () => void;
   onLaunch: (activityId: string) => void;
 }) {
@@ -154,6 +155,7 @@ export function AnnualProgramModal({ plan, level, location, onLocation, onClose,
     stopSpeech();
     setShowReview(false);
     if (exercise) setExercise(null);
+    else if (entryLessonId !== undefined && entryLessonId === lesson?.id) onClose();
     else if (lesson) onLocation({ unitId: unit?.id });
     else onLocation({});
   }

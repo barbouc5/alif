@@ -1,3 +1,4 @@
+import { resolveAnnualLessonLocation } from './annualPlan';
 import { IMPLEMENTED_ACTIVITY_ENGINES } from './activityConfig';
 import {
   IMPLEMENTED_TOOL_IDS,
@@ -9,6 +10,7 @@ import type {
   ActivityConfig,
   ActivityInstanceId,
   CurriculumHomePresentation,
+  CurriculumMenuTarget,
   CurriculumThemeConfig,
   CurriculumThemeTarget,
   NavGameId,
@@ -234,7 +236,7 @@ export function inferActivityIdForLegacyView(
 
 export const MAX_MAIN_PEDAGOGICAL_CATEGORIES = 6;
 
-export function isHomeTarget(target?: CurriculumThemeTarget): boolean {
+export function isHomeTarget(target?: CurriculumMenuTarget | CurriculumThemeTarget): boolean {
   return target?.kind === 'section' && target.section === 'home';
 }
 
@@ -263,6 +265,7 @@ export interface ResolvedNavThemeEntry {
   readonly targetSection?: NavSectionId;
   readonly targetGame?: NavGameId;
   readonly targetActivityId?: ActivityInstanceId;
+  readonly targetAnnualLocation?: { readonly unitId: string; readonly lessonId: string };
   readonly targetDifficultyId?: string;
   readonly targetChapter?: number | 'all';
   readonly label: string;
@@ -276,9 +279,9 @@ export interface ResolvedNavThemeEntry {
 }
 
 export function getTargetRequiredActivityId(
-  target?: CurriculumThemeTarget
+  target?: CurriculumMenuTarget | CurriculumThemeTarget
 ): ActivityInstanceId | null {
-  if (!target || target.kind === 'category') return null;
+  if (!target || target.kind === 'category' || target.kind === 'annual-lesson') return null;
   if (target.kind === 'activity') {
     return target.activityId;
   }
@@ -322,7 +325,11 @@ export function isThemeTargetAvailable(
   }
   if (target.kind === 'category') {
     const theme = curriculum?.themes?.find((entry) => entry.id === target.categoryId);
-    return Boolean(theme && isVisibleCategory(theme) && getThemeActivityIds(theme).some((id) => enabledActivities.has(id)));
+    return Boolean(theme && isVisibleCategory(theme) && (
+      theme.target?.kind === 'annual-lesson'
+        ? resolveAnnualLessonLocation(curriculum?.annualPlan, theme.target.lessonId)
+        : getThemeActivityIds(theme).some((id) => enabledActivities.has(id))
+    ));
   }
   if (target.kind === 'section') {
     if (target.section === 'home') return true;
@@ -376,9 +383,12 @@ export function resolveCurriculumNavEntries(
     const showUtility = theme.enabled && (placement === 'home' ? theme.showOnHome : theme.showInNav);
     if (utility ? !showUtility : !isVisibleCategory(theme)) return [];
     const activityIds = getThemeActivityIds(theme).filter((id) => enabledActivities.has(id));
-    if (!utility && activityIds.length === 0) return [];
-
     const target = theme.target;
+    const annualLocation = target?.kind === 'annual-lesson'
+      ? resolveAnnualLessonLocation(curriculum?.annualPlan, target.lessonId) : undefined;
+    if (target?.kind === 'annual-lesson' && !annualLocation) return [];
+    if (!utility && activityIds.length === 0 && !annualLocation) return [];
+
     const activityId = getTargetRequiredActivityId(target);
     const chapter = target?.kind === 'game' || target?.kind === 'activity' ? target.chapter : undefined;
     const difficultyId = target?.kind === 'activity' ? target.difficultyId : undefined;
@@ -390,7 +400,8 @@ export function resolveCurriculumNavEntries(
       kind: utility ? 'section' : activityIds.length === 1 ? 'activity' : 'category',
       targetSection: utility ? 'home' : usesTarget && target?.kind === 'section' ? target.section : undefined,
       targetGame: usesTarget && target?.kind === 'game' ? target.gameId : undefined,
-      targetActivityId: usesTarget ? activityId : activityIds[0],
+      targetActivityId: annualLocation ? undefined : usesTarget ? activityId : activityIds[0],
+      ...(annualLocation ? { targetAnnualLocation: annualLocation } : {}),
       targetDifficultyId: usesTarget ? difficultyId : undefined,
       targetChapter: usesTarget ? chapter : undefined,
       label: interpolate(theme.titleFr),
