@@ -11,9 +11,10 @@
  *     measurable outcomes (`attemptsCount`, `firstTrySuccessCount`, `errorsCount`), and mastery.
  *   - `creative-canvas` & non-measurable tracing NEVER auto-promote to competency mastery.
  *   - Technical errors (`technical: true` from mic/network/quota/offline/format) NEVER count as child errors.
- *   - Unimplemented competencies or competencies without JSON `masteryCriteria` stay honest (`not_evaluated` + observed facts).
+ *   - Annual mastery requires distinct autonomous answers, including an authored transfer item.
  */
 
+import { annualTasks } from './annualPlan';
 import type { ToolId } from './toolRegistry';
 import type {
   ActivityInstanceId,
@@ -25,6 +26,8 @@ import type {
 
 export const MAX_TRACKED_RESOURCES_PER_LEVEL = 200;
 export const MAX_RECENT_DEDUPE_KEYS = 64;
+const MAX_TRACKED_ANNUAL_TASKS = 256;
+const ANNUAL_TASK_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 let sessionNumber = 0;
 
@@ -44,7 +47,14 @@ export type PedagogicalEventType =
   | 'exercise_completed'
   | 'session_completed'
   | 'session_abandoned'
-  | 'path_step_completed';
+  | 'path_step_completed'
+  | 'annual_task_submitted';
+
+export interface AnnualTaskResponse {
+  readonly outcome: 'correct' | 'review' | 'practiced';
+  readonly assisted: boolean;
+  readonly firstTry: boolean;
+}
 
 export interface PedagogicalEvent {
   readonly type: PedagogicalEventType;
@@ -71,6 +81,7 @@ export interface PedagogicalEvent {
   readonly durationMs?: number;
   /** Optional idempotency token preventing double-counting on duplicate completions. */
   readonly dedupeKey?: string;
+  readonly annualResponse?: AnnualTaskResponse;
 }
 
 export interface DifficultyPedagogicalStats {
@@ -128,9 +139,18 @@ export interface LevelPedagogicalProgress {
   readonly byActivity: Readonly<Record<string, ActivityPedagogicalStats>>;
   readonly byResource: Readonly<Record<string, ResourcePedagogicalStats>>;
   readonly byPath: Readonly<Record<string, PathProgressState>>;
+  readonly byAnnualTask?: Readonly<Record<string, AnnualTaskEvidence>>;
   readonly recentDedupeKeys: readonly string[];
   readonly totalEventsRecorded: number;
   readonly lastEventAt?: string;
+}
+
+export interface AnnualTaskEvidence {
+  readonly attempts: number;
+  readonly correct: number;
+  readonly correctWithHelp: number;
+  readonly correctFirstTry: number;
+  readonly participations: number;
 }
 
 export function createEmptyLevelPedagogicalProgress(): LevelPedagogicalProgress {
@@ -254,15 +274,37 @@ export function sanitizeLevelPedagogicalProgress(raw: unknown): LevelPedagogical
         .filter((k): k is string => typeof k === 'string')
         .slice(-MAX_RECENT_DEDUPE_KEYS)
     : [];
+  const byAnnualTask = readAnnualEvidence(obj.byAnnualTask);
 
   return {
     byActivity,
     byResource,
     byPath,
+    ...(byAnnualTask ? { byAnnualTask } : {}),
     recentDedupeKeys,
     totalEventsRecorded: normalizePositiveCount(obj.totalEventsRecorded),
     ...(typeof obj.lastEventAt === 'string' ? { lastEventAt: obj.lastEventAt } : {}),
   };
+}
+
+function readAnnualEvidence(raw: unknown): LevelPedagogicalProgress['byAnnualTask'] {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const entries = Object.entries(raw).flatMap(([id, value]) => {
+    if (!ANNUAL_TASK_ID.test(id) || !value || typeof value !== 'object') return [];
+    const item = value as Partial<AnnualTaskEvidence>;
+    const attempts = normalizePositiveCount(item.attempts);
+    const correct = Math.min(attempts, normalizePositiveCount(item.correct));
+    const participations = normalizePositiveCount(item.participations);
+    if (!attempts && !participations) return [];
+    return [[id, {
+      attempts,
+      correct,
+      correctWithHelp: Math.min(correct, normalizePositiveCount(item.correctWithHelp)),
+      correctFirstTry: Math.min(correct, normalizePositiveCount(item.correctFirstTry)),
+      participations,
+    }] as const];
+  }).slice(-MAX_TRACKED_ANNUAL_TASKS);
+  return entries.length ? Object.fromEntries(entries) : undefined;
 }
 
 function pruneResourceMap(
@@ -306,6 +348,31 @@ export function applyPedagogicalEvent(
   const nextDedupeKeys = event.dedupeKey
     ? [...base.recentDedupeKeys, event.dedupeKey].slice(-MAX_RECENT_DEDUPE_KEYS)
     : base.recentDedupeKeys;
+
+  if (event.type === 'annual_task_submitted') {
+    const response = event.annualResponse;
+    const id = event.activityId;
+    if (!event.dedupeKey || event.technical || !response || !ANNUAL_TASK_ID.test(id)) return base;
+    const previous = base.byAnnualTask?.[id];
+    const correct = response.outcome === 'correct';
+    const practiced = response.outcome === 'practiced';
+    const evidence: AnnualTaskEvidence = {
+      attempts: (previous?.attempts ?? 0) + (practiced ? 0 : 1),
+      correct: (previous?.correct ?? 0) + (correct ? 1 : 0),
+      correctWithHelp: (previous?.correctWithHelp ?? 0) + (correct && response.assisted ? 1 : 0),
+      correctFirstTry: (previous?.correctFirstTry ?? 0) + (correct && response.firstTry ? 1 : 0),
+      participations: (previous?.participations ?? 0) + (practiced ? 1 : 0),
+    };
+    const entries = Object.entries(base.byAnnualTask ?? {}).filter(([key]) => key !== id);
+    entries.push([id, evidence]);
+    return {
+      ...base,
+      byAnnualTask: Object.fromEntries(entries.slice(-MAX_TRACKED_ANNUAL_TASKS)),
+      recentDedupeKeys: nextDedupeKeys,
+      totalEventsRecorded: base.totalEventsRecorded + 1,
+      lastEventAt: now,
+    };
+  }
 
   const isMeasurable =
     event.measurable !== undefined
@@ -606,6 +673,12 @@ export function computeCompetencyProgressReport(
 ): readonly CompetencyProgressReport[] {
   const competencies = curriculum.competencies ?? [];
   const progress = pedagogicalProgress ?? createEmptyLevelPedagogicalProgress();
+  const tasksByCompetency = new Map<string, ReturnType<typeof annualTasks>[number][]>();
+  if (curriculum.annualPlan) for (const task of annualTasks(curriculum.annualPlan)) {
+    const relevant = tasksByCompetency.get(task.competencyId) ?? [];
+    relevant.push(task);
+    tasksByCompetency.set(task.competencyId, relevant);
+  }
 
   return competencies.map((comp) => {
     let sessionsStarted = 0;
@@ -630,11 +703,30 @@ export function computeCompetencyProgressReport(
       errorsCount += stats.errorsCount;
     }
 
+    const tasks = tasksByCompetency.get(comp.id);
+    let autonomousItems = 0;
+    let autonomousTransfer = false;
+    let assistedCorrect = 0;
+    let annualParticipations = 0;
+    for (const task of tasks ?? []) {
+      const evidence = progress.byAnnualTask?.[task.id];
+      if (!evidence?.attempts && !evidence?.participations) continue;
+      annualParticipations += evidence.participations;
+      attemptsCount += evidence.attempts;
+      errorsCount += evidence.attempts - evidence.correct;
+      firstTrySuccessCount += evidence.correctFirstTry;
+      multiTrySuccessCount += evidence.correct - evidence.correctFirstTry;
+      assistedCorrect += evidence.correctWithHelp;
+      if (evidence.correct > evidence.correctWithHelp) {
+        autonomousItems += 1;
+        if (task.evidenceRole === 'transfer') autonomousTransfer = true;
+      }
+    }
     const totalCorrect = firstTrySuccessCount + multiTrySuccessCount;
     const successRate = attemptsCount > 0 ? totalCorrect / attemptsCount : null;
     const firstTryRate = attemptsCount > 0 ? firstTrySuccessCount / attemptsCount : null;
     const isMeasurable = attemptsCount > 0;
-    const hasCriteria = Boolean(comp.masteryCriteria);
+    const hasCriteria = Boolean(comp.masteryCriteria || tasks?.some((task) => task.evidenceRole === 'transfer'));
 
     let status: CompetencyProgressStatus;
     let reasonFr: string;
@@ -642,6 +734,17 @@ export function computeCompetencyProgressReport(
     if (!comp.implemented) {
       status = 'not_evaluated';
       reasonFr = 'Compétence prévue au programme, non encore prise en charge par les outils actifs.';
+    } else if (tasks && isMeasurable) {
+      status = autonomousItems >= 2 && autonomousTransfer ? 'mastered' : totalCorrect > 0 ? 'in_progress' : 'to_consolidate';
+      reasonFr = `${totalCorrect}/${attemptsCount} réponses réussies. ${autonomousItems} tâches annuelles réussies sans aide, ${assistedCorrect} réponses avec aide.`;
+      reasonFr += status === 'mastered'
+        ? ' Maîtrise confirmée sur une nouvelle situation.'
+        : ' Reprendre la compétence sur un autre exemple sans aide.';
+    } else if (tasks) {
+      status = 'not_evaluated';
+      reasonFr = annualParticipations > 0 || exercisesCompleted > 0 || sessionsCompleted > 0
+        ? 'Participation enregistrée. Une observation ou une réponse corrigée est encore nécessaire.'
+        : 'Aucune preuve évaluée pour cette compétence.';
     } else if (
       sessionsStarted === 0 &&
       sessionsCompleted === 0 &&

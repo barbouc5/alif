@@ -4,8 +4,9 @@ import { useProgress } from '../context/ProgressContext';
 import { useCurriculum } from '../curriculum/CurriculumContext';
 import { ANNUAL_ASSESSMENT_PATH, annualAssessments, annualLessons, annualPracticeTasks } from '../curriculum/annualPlan';
 import type { AnnualAssessment, AnnualLesson, AnnualLocation, AnnualPlan, AnnualTask } from '../curriculum/annualPlan';
+import { createPedagogicalSessionId } from '../curriculum/progressionService';
 import { stopSpeech } from '../utils/soundEngine';
-import { annualButton as button, annualPrimary as primary, ArabicText as Arabic, AnnualTaskPanel, type AnnualOutcome } from './AnnualTaskPanel';
+import { annualButton as button, annualPrimary as primary, ArabicText as Arabic, AnnualTaskPanel, type AnnualOutcome, type AnnualResponse } from './AnnualTaskPanel';
 import { useModalFocus } from './ui/useModalFocus';
 
 type Exercise = { readonly tasks: readonly AnnualTask[]; readonly title: string; readonly assessment?: AnnualAssessment };
@@ -19,7 +20,7 @@ export function AnnualProgramModal({ plan, level, location, entryLessonId, onLoc
   onClose: () => void;
   onLaunch: (activityId: string) => void;
 }) {
-  const { progress, pedagogicalProgress, completePathStep } = useProgress();
+  const { progress, pedagogicalProgress, levelProgress, completePathStep, recordPedagogicalEvent } = useProgress();
   const { getActivityConfig } = useCurriculum();
   const modal = useModalFocus<HTMLDivElement>(true, onClose);
   const [exercise, setExercise] = useState<Exercise | null>(null);
@@ -27,6 +28,13 @@ export function AnnualProgramModal({ plan, level, location, entryLessonId, onLoc
   const [showReview, setShowReview] = useState(false);
   const unit = plan.units.find((item) => item.id === location.unitId);
   const lesson = unit?.sequences.flatMap((sequence) => sequence.lessons).find((item) => item.id === location.lessonId);
+  const practice = lesson ? annualPracticeTasks(lesson) : [];
+  const remaining = practice.filter((item) => {
+    const evidence = pedagogicalProgress.byAnnualTask?.[item.id];
+    return !evidence?.correct && !evidence?.participations;
+  });
+  const canResume = remaining.length > 0 && (remaining.length < practice.length ||
+    remaining.some((item) => Boolean(levelProgress.annualWriting?.[item.id])));
   const completed = pedagogicalProgress?.byPath[ANNUAL_ASSESSMENT_PATH]?.completedStepIds ?? [];
   const required = annualAssessments(plan).filter((assessment) => assessment !== plan.diagnostic).map((assessment) => assessment.id);
   const task = exercise?.tasks[outcomes.length];
@@ -61,6 +69,16 @@ export function AnnualProgramModal({ plan, level, location, entryLessonId, onLoc
       !answers.includes('skipped') && !answers.includes('practiced') && answers.filter((answer) => answer === 'correct').length >= assessment.minCorrect) {
       completePathStep(ANNUAL_ASSESSMENT_PATH, assessment.id, assessment.id, undefined, required);
     }
+  }
+
+  function recordAttempt(response: AnnualResponse) {
+    if (!task || response.outcome === 'skipped') return;
+    recordPedagogicalEvent({
+      type: 'annual_task_submitted',
+      activityId: task.id,
+      dedupeKey: `annual:${task.id}:${createPedagogicalSessionId()}`,
+      annualResponse: { ...response, outcome: response.outcome },
+    });
   }
 
   function checkButton(assessment: AnnualAssessment, label: string) {
@@ -98,7 +116,7 @@ export function AnnualProgramModal({ plan, level, location, entryLessonId, onLoc
               <p className="mb-2 text-sm text-slate-600">{outcomes.length + 1} / {exercise.tasks.length}</p>
               <AnnualTaskPanel key={task.id} task={task}
                 support={plan.supports?.find((item) => item.id === task.supportRef)}
-                soundEnabled={progress.soundEnabled} onContinue={saveAnswer} />
+                soundEnabled={progress.soundEnabled} onAttempt={recordAttempt} onContinue={saveAnswer} />
             </>
           ) : (
             <div className="space-y-3">
@@ -115,7 +133,9 @@ export function AnnualProgramModal({ plan, level, location, entryLessonId, onLoc
               <p>{lesson.instructionFr}</p>
               <div className="rounded-xl bg-sky-50 px-3 py-2"><Arabic text={lesson.modelAr} /></div>
               <div className="flex flex-wrap gap-2">
-                <button type="button" className={primary} onClick={() => start({ title: 'Entraînement', tasks: annualPracticeTasks(lesson) })}>S’entraîner</button>
+                <button type="button" className={primary} onClick={() => start({ title: 'Entraînement', tasks: practice })}>S’entraîner</button>
+                {canResume && <button type="button" className={button}
+                  onClick={() => start({ title: 'Entraînement', tasks: remaining })}>Reprendre</button>}
                 {checkButton(lesson.assessment, 'À toi de jouer')}
                 <button type="button" className={button} aria-expanded={showReview} onClick={() => setShowReview(!showReview)}>Réviser</button>
               </div>
