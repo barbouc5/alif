@@ -1,0 +1,17 @@
+# Recette globale Redmi
+
+Mettre à jour l’application en place avec `adb install -r` après contrôle de l’empreinte. Relever un acquis connu, un brouillon 6P et une leçon interrompue avant le premier lancement. Prévoir une courte séance par niveau. Chercher si l’enfant explique la méthode et utilise un nouveau cas, avec ou sans aide selon l’étape.
+
+| Scénario | Étapes à réaliser | Critère d’acceptation |
+|---|---|---|
+| R1 · Mise à jour | Vérifier les huit niveaux, le 1P et deux audios historiques. Retrouver le brouillon, les acquis et le point de reprise. | Aucune réinitialisation demandée. L’ancien brouillon et le point de reprise s’ouvrent. |
+| R2 · Décodage 3P | Mon programme › Notre bibliothèque › J’entends la voyelle qui dure. Écouter les cartes, comparer بَ et بَاب, voir le son prolongé dans le mot puis recomposer le mot du livre. | L’enfant retrouve l’alif et peut expliquer ce qu’il fait avant d’assembler. L’étape guidée et la consolidation indépendante restent distinctes. |
+| R3 · Oral 3P | Ouvrir J’écoute et je réponds. Faire nommer les objets à partir des cartes puis donner la consigne à deux actions. Jouer ensuite les deux rôles du prêt. | L’aide de l’adulte est annoncée. L’enfant comprend une consigne différente et agit dans l’ordre sans indice lorsque possible. |
+| R4 · Graphie 3P | Jouer le geste sur l’ardoise, puis écrire بَيْت ou شَجَرَة après écoute. Comparer les points ou la lettre finale. Tourner le Redmi pendant le tracé et recommencer au clavier arabe intégré. | Encre, effacement et annulation fonctionnent. Le clavier est indépendant de la langue Android. L’activité manuscrite exige une observation pour la preuve de maîtrise. |
+| R5 · Indice 6P | Le coin lecture › Je trouve ce qui explique la décision. Comparer lieu, gêne et résultat, puis expliquer quel indice soutient sa réponse. Garder le dossier inédit pour un second temps. | L’enfant donne le sens de l’indice et distingue une cause d’une destination. Transfert évalué séparément. |
+| R6 · Transformation 6P | Je change les phrases. Comparer la paire et son contre-exemple, puis transformer une nouvelle phrase en gardant l’objet. | L’enfant applique la variation au sujet et au verbe, tout en gardant l’identité de l’objet. |
+| R7 · Rédaction 6P | Comparer deux retouches de la note. Dans le journal ou la notice, écrire une première version et préciser un repère utile dans la seconde. Quitter et rouvrir. | Les deux versions persistent. Le lecteur identifie le changement utile. La simple sauvegarde reste une participation. |
+| R8 · Disposition et reprise | Ouvrir depuis le menu et depuis Mon programme. Afficher puis masquer la liste des étapes, revenir à un exemple, répondre et reprendre. Essayer les deux orientations. | Un seul dock, une action suivante claire, retour au point d’entrée et espace lisible. Aucun doublon de preuve après reprise. |
+| R9 · Hors réseau et Live | Couper le réseau et rouvrir l’application. Écouter un clip d’une carte puis jouer un exercice déterministe. Tester une leçon accompagnée. Quand le pilote l’autorise, rejouer séparément un parcours Live déjà connu. | Les clips de catalogue et la correction locale fonctionnent. Les besoins d’accompagnement sont identifiés. Le Live historique et le cache se vérifient dans leur parcours existant. |
+
+Noter pour chaque cas la version, la leçon, ce que l’enfant a compris et le niveau d’aide. Les observations de la recette instruisent la validation pédagogique et la décision sur les futurs médias. [APK et commandes](APK-DELIVERY.md)
