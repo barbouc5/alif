@@ -562,6 +562,22 @@ try {
   await close();
   entry('12','filtre et contexte conservés au retour de l’atelier, lecture neutre et aide distinguées en 6P');
 
+  for (const [width,height,label] of [[360,640,'fire7-portrait'],[800,1280,'firehd8-portrait'],[844,390,'redmi-paysage'],[1280,800,'web']]) {
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
+    await openMenu('home','6p-reviser');
+    await chooseStep('coin-note','autonome');
+    const dims = await js(`(()=>{
+      const stage=${node(modal)}, arabic=stage.querySelector('textarea');
+      const active=stage.querySelector('[aria-label="Clavier arabe Alif"] button:not([disabled])');
+      return {w:document.documentElement.scrollWidth,view:innerWidth,rtl:arabic.dir,button:active.getBoundingClientRect().height};
+    })()`);
+    assert.equal(dims.rtl,'rtl',label);
+    assert.ok(dims.w<=dims.view && dims.button>=44, JSON.stringify({label,...dims}));
+    await capture(label+'-clavier');
+    await close();
+  }
+  entry('15','dimensions Fire 7, Fire HD 8, Redmi paysage et Web, sans débordement horizontal et clavier RTL');
+
   await level('1P');
   assert.ok(await js("document.body.innerText.includes('Jouer maintenant')"));
   assert.equal(await js(`${stored}?.byLevel?.['1P']?.byAnnualTask`),undefined);
