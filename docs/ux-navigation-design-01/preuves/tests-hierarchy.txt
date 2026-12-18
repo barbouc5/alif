@@ -1,0 +1,55 @@
+[AlifProgress] [STORAGE_UNAVAILABLE] Stockage local indisponible : fonctionnement en mémoire uniquement
+[AlifProgress] [STORAGE_UNAVAILABLE] Stockage local indisponible : fonctionnement en mémoire uniquement
+[AlifProgress] [STORAGE_UNAVAILABLE] Stockage local indisponible : fonctionnement en mémoire uniquement
+TAP version 13
+# Subtest: Une à six catégories, même sélection et même ordre sur les deux surfaces
+ok 1 - Une à six catégories, même sélection et même ordre sur les deux surfaces
+  ---
+  duration_ms: 6.1839
+  type: 'test'
+  ...
+# Subtest: Sept catégories sont refusées, une catégorie masquée et Accueil sont hors du total
+ok 2 - Sept catégories sont refusées, une catégorie masquée et Accueil sont hors du total
+  ---
+  duration_ms: 0.744
+  type: 'test'
+  ...
+# Subtest: Cibles hors groupe ou inconnues, groupe vide, doublons et difficulté inexistante refusés
+ok 3 - Cibles hors groupe ou inconnues, groupe vide, doublons et difficulté inexistante refusés
+  ---
+  duration_ms: 1.8756
+  type: 'test'
+  ...
+# Subtest: Ouverture directe, ordre du sous-menu multi-outils et sélection du parent et de l’activité
+ok 4 - Ouverture directe, ordre du sous-menu multi-outils et sélection du parent et de l’activité
+  ---
+  duration_ms: 35.0887
+  type: 'test'
+  ...
+# Subtest: La cible explicite prime sur l’ordre du lot et transmet sa difficulté
+ok 5 - La cible explicite prime sur l’ordre du lot et transmet sa difficulté
+  ---
+  duration_ms: 0.6465
+  type: 'test'
+  ...
+# Subtest: Fusion sous le titre, plage unique masquée et commandes numériques préservées
+ok 6 - Fusion sous le titre, plage unique masquée et commandes numériques préservées
+  ---
+  duration_ms: 59.1058
+  type: 'test'
+  ...
+# Subtest: Navigation 1P, 2P et 3P local, parcours conservés et plages numériques distinctes
+ok 7 - Navigation 1P, 2P et 3P local, parcours conservés et plages numériques distinctes
+  ---
+  duration_ms: 5.7208
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 194.1852

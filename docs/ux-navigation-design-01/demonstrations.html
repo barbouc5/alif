@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alif · Revue des parcours</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f9;color:#17334a;font:16px/1.4 "Segoe UI",sans-serif}
+main{max-width:1450px;margin:auto;padding:16px}h1{font-size:24px;margin:0}header,nav{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+header{justify-content:space-between}button,select,a{color:#164956;background:white;padding:10px;border:1px solid #bcd3db;border-radius:12px;font:inherit;min-height:46px;cursor:pointer}
+a,#play{color:white;background:#12685d;text-decoration:none}nav{margin:16px 0}section{display:flex;justify-content:center;gap:15px}
+figure{margin:0;text-align:center;min-width:0}img{max-width:100%;max-height:69vh;box-shadow:0 4px 15px #0f33451a;border-radius:10px}
+figcaption{font-size:17px;font-weight:650;margin-bottom:10px}figure a{padding:0;background:transparent}
+@media(max-width:700px){section{flex-direction:column}main{padding:10px}select{max-width:100%}}
+</style>
+<main><header><h1>Alif · Revue des parcours</h1><a id="open" href="ALIF-NAVIGATION.html">Essayer la maquette</a></header>
+<nav>
+<select aria-label="Format" id="format"><option value="portrait">Redmi · 360 × 640</option><option value="paysage">Redmi · 640 × 360</option><option value="fire7">Fire 7 · 600 × 1024</option><option value="hd8">Fire HD 8 · 800 × 1280</option><option value="web">Web · 1280 × 800</option></select>
+<select aria-label="Parcours" id="route"><option value="compare">Avant et après</option><option value="A">A · Notre bibliothèque</option><option value="B">B · Le coin lecture</option><option value="C">C · Mots du quotidien</option><option value="D">D · Lecture libre</option><option value="E">E · Mini-jeux et abécédaire</option></select>
+<button id="prev" aria-label="Précédent">←</button><button id="play">Lire</button><button id="next" aria-label="Suivant">→</button><span id="count"></span></nav>
+<section aria-live="polite"></section>
+<p>Captures Chromium en pixels CSS. Cliquez sur une image pour l’ouvrir à sa taille d’origine. Les flèches du clavier changent de vue.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s), format=$('#format'), route=$('#route')
+const paths={
+ A:['Accueil','Mon programme','Notre bibliothèque','J’entends la voyelle qui dure','Mon bilan','Retour aux leçons','Accueil et reprise'],
+ B:['Accueil','Mon programme','Le coin lecture','Je trouve ce qui explique la décision','Retour à l’unité','Retour au programme'],
+ C:['Accueil','Mots du quotidien','Atelier des mots du quotidien','Retour au choix'],
+ D:['Accueil','Je lis et je vérifie','Filtre · Le coin lecture','Voir comment on trouve un indice','Retour au filtre'],
+ E:['Accueil','Mini-jeux','Chasse aux Lettres','Retour aux jeux','Depuis l’accueil · Abécédaire','Retour à l’accueil'],
+ compare:[['avant-accueil','A1','Accueil 3P'],['avant-menu','A2','Choisir une unité'],['avant-menu','A3','Choisir une leçon'],['avant-lecon','A4','Même leçon 3P'],['avant-atelier','C3','Atelier 2P'],['avant-menu','menu','Portée du menu Alif · 3P et 6P']]
+}
+let index=0,timer
+function draw(delta=0){
+ const r=route.value,list=paths[r],n=list.length
+ index=(index+delta+n)%n
+ $('#count').textContent=(index+1)+' / '+n
+ $('#open').href='ALIF-NAVIGATION.html?niveau='+({A:3,B:6,C:2,D:6,E:1,compare:index===4?2:index===5?6:3}[r])+'P'
+ const figure=(file,title)=>{
+  const url=`captures/${format.value}-${file}.png`
+  return `<figure><figcaption>${title}</figcaption><a href="${url}"><img src="${url}" alt="${title}"></a></figure>`
+ }
+ const item=list[index]
+ $('section').innerHTML=r==='compare'?figure(item[0],'Actuel · '+item[2])+figure(item[1],'Proposition · '+item[2]):figure(r+(index+1),item)
+}
+function stop(){clearInterval(timer);timer=null;$('#play').textContent='Lire'}
+function move(delta){stop();draw(delta)}
+$('#next').onclick=()=>move(1)
+$('#prev').onclick=()=>move(-1)
+$('#play').onclick=()=>{if(timer)return stop();$('#play').textContent='Pause';timer=setInterval(()=>draw(1),2700)}
+route.onchange=()=>{index=0;move(0)}
+format.onchange=()=>move(0)
+document.onkeydown=e=>{if(e.target.tagName!=='SELECT'&&['ArrowRight','ArrowLeft'].includes(e.key))move(e.key==='ArrowRight'?1:-1)}
+draw()
+</script>
+</html>
+

@@ -1,0 +1,86 @@
+[
+  [
+    "Conflit window.top",
+    "Isolation du script dans une fonction en mémoire"
+  ],
+  [
+    "tile:home:0",
+    "Mon programme"
+  ],
+  [
+    "tile:unit:0",
+    "Notre bibliothèque"
+  ],
+  [
+    "tile:lesson:0",
+    "Découvrir les objets"
+  ],
+  [
+    "phase:1",
+    "Découvrir les objets"
+  ],
+  [
+    "phase:2",
+    "Découvrir les objets"
+  ],
+  [
+    "choice:0",
+    "Découvrir les objets"
+  ],
+  [
+    "verify",
+    "Découvrir les objets"
+  ],
+  [
+    "back",
+    "Notre bibliothèque"
+  ],
+  [
+    "home",
+    "Bonjour !"
+  ],
+  [
+    "resume",
+    "Découvrir les objets"
+  ],
+  [
+    "menu",
+    "Découvrir les objets"
+  ],
+  [
+    "ateliers",
+    "Les ateliers"
+  ],
+  [
+    "tile:unit:1",
+    "Je trace"
+  ],
+  [
+    "back",
+    "Les ateliers"
+  ],
+  [
+    "home",
+    "Bonjour !"
+  ],
+  [
+    "tile:home:2",
+    "Les mots du quotidien"
+  ],
+  [
+    "home",
+    "Bonjour !"
+  ],
+  [
+    "tile:home:3",
+    "Je trace"
+  ],
+  [
+    "home",
+    "Bonjour !"
+  ],
+  [
+    "niveau après rechargement",
+    "6P"
+  ]
+]

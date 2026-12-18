@@ -1,0 +1,664 @@
+[
+  {
+    "format": "portrait",
+    "h": 449
+  },
+  {
+    "format": "paysage",
+    "h": 171
+  },
+  {
+    "format": "fire7",
+    "h": 833
+  },
+  {
+    "format": "hd8",
+    "h": 1066
+  },
+  {
+    "format": "web",
+    "h": 586
+  },
+  {
+    "n": 1,
+    "home": [
+      "Jouer maintenantPoursuivre les apprentissages",
+      "AccueilPage principale",
+      "Abécédaire28 lettres",
+      "123Les chiffresCompter en arabe",
+      "DessinerArdoise libre",
+      "Test VocalParler au micro",
+      "Mini-jeuxTous les jeux"
+    ],
+    "hub": []
+  },
+  {
+    "n": 1,
+    "theme": "Abécédaire",
+    "id": "alphabet",
+    "global": 1,
+    "local": 0,
+    "picker": 0,
+    "titles": [
+      "Alif · أ"
+    ]
+  },
+  {
+    "n": 1,
+    "theme": "Les chiffres",
+    "id": "numbers",
+    "global": 1,
+    "local": 0,
+    "picker": 0,
+    "titles": [
+      "Les chiffres — الأَرْقَام"
+    ]
+  },
+  {
+    "n": 1,
+    "theme": "Dessiner",
+    "id": "draw-animals",
+    "global": 1,
+    "local": 0,
+    "picker": 0,
+    "titles": [
+      "Dessiner · Cheval"
+    ]
+  },
+  {
+    "n": 1,
+    "theme": "Test Vocal",
+    "id": "vocal",
+    "global": 1,
+    "local": 0,
+    "picker": 0,
+    "titles": [
+      "Test Vocal"
+    ]
+  },
+  {
+    "n": 1,
+    "theme": "Mini-jeux",
+    "id": "letter-hunt",
+    "global": 1,
+    "local": 0,
+    "picker": 1,
+    "titles": [
+      "Chasse aux Lettres"
+    ]
+  },
+  {
+    "n": 1,
+    "theme": "Mini-jeux",
+    "id": "word-builder",
+    "global": 1,
+    "local": 0,
+    "picker": 1,
+    "titles": [
+      "Mots Mêlés"
+    ]
+  },
+  {
+    "n": 1,
+    "theme": "Mini-jeux",
+    "id": "calligraphy",
+    "global": 1,
+    "local": 0,
+    "picker": 1,
+    "titles": [
+      "Ardoise Magique"
+    ]
+  },
+  {
+    "n": 1,
+    "theme": "Mini-jeux",
+    "id": "draw-missing-letter",
+    "global": 1,
+    "local": 0,
+    "picker": 1,
+    "titles": [
+      "Ardoise des Mots"
+    ]
+  },
+  {
+    "n": 1,
+    "theme": "Mini-jeux",
+    "id": "memory",
+    "global": 1,
+    "local": 0,
+    "picker": 1,
+    "titles": [
+      "Mémo Images"
+    ]
+  },
+  {
+    "n": 1,
+    "theme": "Mini-jeux",
+    "id": "alphabet-order",
+    "global": 1,
+    "local": 0,
+    "picker": 1,
+    "titles": [
+      "Tableau Alphabet"
+    ]
+  },
+  {
+    "n": 1,
+    "theme": "Mini-jeux",
+    "id": "treasure-chest",
+    "global": 1,
+    "local": 0,
+    "picker": 1,
+    "titles": [
+      "Coffre aux Trésors"
+    ]
+  },
+  {
+    "n": 2,
+    "home": [
+      "Mon programme 2PPoursuivre les apprentissages",
+      "Formes & SyllabesPositions des lettres et voyelles courtes",
+      "Mots du quotidienÉcole, maison, nature et aliments (2 à 5 lettres)",
+      "Écriture en contexteTracer la lettre médiane ou finale dans un mot",
+      "Vocabulaire thématiqueClasse, maison, nature, fruits et animaux",
+      "123Nombres 0 à 20Nombres familiers 0–12 puis consolidation jusqu'à 20",
+      "Test VocalÉcoute et prononciation"
+    ],
+    "hub": []
+  },
+  {
+    "n": 2,
+    "theme": "Formes & Syllabes",
+    "id": "alphabet",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Alif · أ"
+    ]
+  },
+  {
+    "n": 2,
+    "theme": "Formes & Syllabes",
+    "id": "letter-hunt",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Défi Syllabes & Lettres proches"
+    ]
+  },
+  {
+    "n": 2,
+    "theme": "Formes & Syllabes",
+    "id": "alphabet-order",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Familles de lettres & Ordre"
+    ]
+  },
+  {
+    "n": 2,
+    "theme": "Mots du quotidien",
+    "id": "word-builder",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Atelier des mots du quotidien"
+    ]
+  },
+  {
+    "n": 2,
+    "theme": "Mots du quotidien",
+    "id": "memory",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Mémoire lexicale thématique"
+    ]
+  },
+  {
+    "n": 2,
+    "theme": "Écriture en contexte",
+    "id": "draw-missing-letter",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Écriture en position médiane & finale"
+    ]
+  },
+  {
+    "n": 2,
+    "theme": "Écriture en contexte",
+    "id": "calligraphy",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Geste graphique des 28 lettres"
+    ]
+  },
+  {
+    "n": 2,
+    "theme": "Vocabulaire thématique",
+    "id": "treasure-chest",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Coffre du vocabulaire 2P"
+    ]
+  },
+  {
+    "n": 2,
+    "theme": "Vocabulaire thématique",
+    "id": "draw-animals",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Dessiner · Couronne"
+    ]
+  },
+  {
+    "n": 2,
+    "theme": "Nombres 0 à 20",
+    "id": "numbers",
+    "global": 1,
+    "local": 0,
+    "picker": 0,
+    "titles": [
+      "Nombres arabes 0 à 20 — الأعداد من ٠ إلى ٢٠"
+    ]
+  },
+  {
+    "n": 2,
+    "theme": "Test Vocal",
+    "id": "vocal",
+    "global": 1,
+    "local": 0,
+    "picker": 0,
+    "titles": [
+      "Prononciation des lettres"
+    ]
+  },
+  {
+    "n": 3,
+    "home": [
+      "Continuer mon programmePoursuivre les apprentissages",
+      "Les ateliersDécouvrir les activités",
+      "Je lis les motsÉcoute un son, réunis les morceaux et lis une étiquette.",
+      "J’écoute et je répondsÉcoute une consigne ou demande un objet.",
+      "J’écris les motsRegarde le geste puis écris sur l’ardoise ou le clavier Alif."
+    ],
+    "hub": [
+      "Assembler les mots",
+      "Associer les mots et les images",
+      "Copier les mots",
+      "Écouter et écrire les mots",
+      "Copier les phrases",
+      "Lire les phrases à voix haute",
+      "Suivre le modèle des syllabes",
+      "Lire une syllabe"
+    ]
+  },
+  {
+    "n": 4,
+    "home": [
+      "Mon programme 4PPoursuivre les apprentissages",
+      "Les ateliersDécouvrir les activités",
+      "Les motsMémoriser et assembler les mots du thème.",
+      "ÉcritureS’entraîner à écrire des mots et des phrases.",
+      "Lecture oraleLire à voix haute les phrases de l’atelier."
+    ],
+    "hub": [
+      "Assembler les mots",
+      "Associer les mots et les images",
+      "Copier les mots",
+      "Écouter et écrire les mots",
+      "Copier les phrases",
+      "Lire les phrases à voix haute"
+    ]
+  },
+  {
+    "n": 4,
+    "theme": "Les mots",
+    "id": "construire",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Assembler les mots"
+    ]
+  },
+  {
+    "n": 4,
+    "theme": "Les mots",
+    "id": "memoriser",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Associer les mots et les images"
+    ]
+  },
+  {
+    "n": 4,
+    "theme": "Écriture",
+    "id": "copier-mots",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Copier les mots"
+    ]
+  },
+  {
+    "n": 4,
+    "theme": "Écriture",
+    "id": "dictee",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Écouter et écrire les mots"
+    ]
+  },
+  {
+    "n": 4,
+    "theme": "Écriture",
+    "id": "copier-phrases",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Copier les phrases"
+    ]
+  },
+  {
+    "n": 4,
+    "theme": "Lecture orale",
+    "id": "lire",
+    "global": 1,
+    "local": 0,
+    "picker": 0,
+    "titles": [
+      "Lire les phrases à voix haute"
+    ]
+  },
+  {
+    "n": 5,
+    "home": [
+      "Mon programme 5PPoursuivre les apprentissages",
+      "Les ateliersDécouvrir les activités",
+      "Les motsMémoriser et assembler les mots du thème.",
+      "ÉcritureS’entraîner à écrire des mots et des phrases.",
+      "Lecture oraleLire à voix haute les phrases de l’atelier."
+    ],
+    "hub": [
+      "Assembler les mots",
+      "Associer les mots et les images",
+      "Copier les mots",
+      "Écouter et écrire les mots",
+      "Copier les phrases",
+      "Lire les phrases à voix haute"
+    ]
+  },
+  {
+    "n": 5,
+    "theme": "Les mots",
+    "id": "construire",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Assembler les mots"
+    ]
+  },
+  {
+    "n": 5,
+    "theme": "Les mots",
+    "id": "memoriser",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Associer les mots et les images"
+    ]
+  },
+  {
+    "n": 5,
+    "theme": "Écriture",
+    "id": "copier-mots",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Copier les mots"
+    ]
+  },
+  {
+    "n": 5,
+    "theme": "Écriture",
+    "id": "dictee",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Écouter et écrire les mots"
+    ]
+  },
+  {
+    "n": 5,
+    "theme": "Écriture",
+    "id": "copier-phrases",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Copier les phrases"
+    ]
+  },
+  {
+    "n": 5,
+    "theme": "Lecture orale",
+    "id": "lire",
+    "global": 1,
+    "local": 0,
+    "picker": 0,
+    "titles": [
+      "Lire les phrases à voix haute"
+    ]
+  },
+  {
+    "n": 6,
+    "home": [
+      "Continuer mon programmePoursuivre les apprentissages",
+      "Les ateliersDécouvrir les activités",
+      "Je lis et je vérifieRelis pour trouver un indice et expliquer le texte.",
+      "Je change les phrasesTransforme une phrase et vérifie ce qui a changé.",
+      "J’explique et je rédigeDis ton idée, écris pour quelqu’un et relis ton texte."
+    ],
+    "hub": [
+      "Assembler les mots",
+      "Associer les mots et les images",
+      "Copier les mots",
+      "Écouter et écrire les mots",
+      "Copier les phrases",
+      "Lire les phrases à voix haute"
+    ]
+  },
+  {
+    "n": 7,
+    "home": [
+      "Mon programme 7PPoursuivre les apprentissages",
+      "Les ateliersDécouvrir les activités",
+      "Les motsMémoriser et assembler les mots du thème.",
+      "ÉcritureS’entraîner à écrire des mots et des phrases.",
+      "Lecture oraleLire à voix haute les phrases de l’atelier."
+    ],
+    "hub": [
+      "Assembler les mots",
+      "Associer les mots et les images",
+      "Copier les mots",
+      "Écouter et écrire les mots",
+      "Copier les phrases",
+      "Lire les phrases à voix haute"
+    ]
+  },
+  {
+    "n": 7,
+    "theme": "Les mots",
+    "id": "construire",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Assembler les mots"
+    ]
+  },
+  {
+    "n": 7,
+    "theme": "Les mots",
+    "id": "memoriser",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Associer les mots et les images"
+    ]
+  },
+  {
+    "n": 7,
+    "theme": "Écriture",
+    "id": "copier-mots",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Copier les mots"
+    ]
+  },
+  {
+    "n": 7,
+    "theme": "Écriture",
+    "id": "dictee",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Écouter et écrire les mots"
+    ]
+  },
+  {
+    "n": 7,
+    "theme": "Écriture",
+    "id": "copier-phrases",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Copier les phrases"
+    ]
+  },
+  {
+    "n": 7,
+    "theme": "Lecture orale",
+    "id": "lire",
+    "global": 1,
+    "local": 0,
+    "picker": 0,
+    "titles": [
+      "Lire les phrases à voix haute"
+    ]
+  },
+  {
+    "n": 8,
+    "home": [
+      "Mon programme 8PPoursuivre les apprentissages",
+      "Les ateliersDécouvrir les activités",
+      "Les motsMémoriser et assembler les mots du thème.",
+      "ÉcritureS’entraîner à écrire des mots et des phrases.",
+      "Lecture oraleLire à voix haute les phrases de l’atelier."
+    ],
+    "hub": [
+      "Assembler les mots",
+      "Associer les mots et les images",
+      "Copier les mots",
+      "Écouter et écrire les mots",
+      "Copier les phrases",
+      "Lire les phrases à voix haute"
+    ]
+  },
+  {
+    "n": 8,
+    "theme": "Les mots",
+    "id": "construire",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Assembler les mots"
+    ]
+  },
+  {
+    "n": 8,
+    "theme": "Les mots",
+    "id": "memoriser",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Associer les mots et les images"
+    ]
+  },
+  {
+    "n": 8,
+    "theme": "Écriture",
+    "id": "copier-mots",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Copier les mots"
+    ]
+  },
+  {
+    "n": 8,
+    "theme": "Écriture",
+    "id": "dictee",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Écouter et écrire les mots"
+    ]
+  },
+  {
+    "n": 8,
+    "theme": "Écriture",
+    "id": "copier-phrases",
+    "global": 1,
+    "local": 1,
+    "picker": 0,
+    "titles": [
+      "Copier les phrases"
+    ]
+  },
+  {
+    "n": 8,
+    "theme": "Lecture orale",
+    "id": "lire",
+    "global": 1,
+    "local": 0,
+    "picker": 0,
+    "titles": [
+      "Lire les phrases à voix haute"
+    ]
+  }
+]

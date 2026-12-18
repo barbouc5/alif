@@ -1,0 +1,1 @@
+[AlifCurriculum][verify] OK : app="alif" (v1), langue="ar"/rtl (v1), 8 programme(s) auto-découvert(s) [1P, 2P, 3P, 4P, 5P, 6P, 7P, 8P] (v1, défaut 1P actif), 8 ressources pédagogiques JSON validées (v1 : 28 lettres, 75 animaux, 120 mots d'ardoise, 12 défis, 8 autocollants, 44 formes SVG, 21 nombres, 20 phrases FR).

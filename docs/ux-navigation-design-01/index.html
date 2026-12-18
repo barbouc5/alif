@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Alif · Revue du pilote</title>
+<link rel="icon" href="prototype/media/alif-logo.png">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#203751;background:#f3f7fb;font:16px/1.46 "Segoe UI",Arial,sans-serif}
+header,main,footer{max-width:1250px;margin:auto;padding:16px 26px}header,.head,nav,.levels{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{background:white;border-bottom:1px solid #d9e4f2}header img{width:50px;height:50px}header strong{margin-right:auto;font-size:19px}
+a{color:#1c558e;text-underline-offset:3px}a,button,select{font-weight:600}button,select,.link{font:inherit;font-weight:650;border:1px solid #cdddeb;border-radius:12px;min-height:44px;padding:9px 14px;background:white;color:#24527e;cursor:pointer;max-width:100%;text-decoration:none}
+.primary,[aria-pressed=true]{background:#2164b0;color:white;border-color:#2164b0}
+main{display:grid;grid-template-columns:310px minmax(0,1fr);gap:25px;padding-top:22px}
+h1{line-height:1.1;font-size:32px;letter-spacing:-.8px;margin:0 0 14px}h2{font-size:18px;margin:20px 0 9px}p{color:#466078;margin:8px 0;font-size:15px}
+aside{padding-top:9px}aside .link{display:inline-block;margin:4px 0}
+nav{gap:6px;margin:14px 0 11px}nav button,.levels a{font-size:14px;padding:9px 11px}
+.levels{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.levels a{padding:10px 0;text-align:center}
+.review{background:white;border-radius:22px;border:1px solid #d5e3f0;padding:15px}
+.head{justify-content:center}select{flex:1;min-width:0;font-size:15px}
+#frames{display:flex;align-items:flex-start;justify-content:center;gap:20px;margin-top:12px}
+figure{margin:0;min-width:0;text-align:center}
+figure img{display:block;max-width:100%;max-height:66vh;box-shadow:0 6px 17px #254a7320;border:1px solid #d3e1ed;border-radius:14px}
+figcaption{font-size:14px;font-weight:700;margin-bottom:8px}
+#comment{font-size:14px;margin:16px 4px 0}
+footer{display:flex;flex-wrap:wrap;gap:18px;font-size:14px}
+:focus-visible{outline:3px solid #b46513;outline-offset:2px}
+@media(max-width:850px){main{grid-template-columns:1fr;gap:14px}aside{padding:0}aside .more{display:none}main,header,footer{padding:12px}h1{font-size:25px}header strong{font-size:16px}header img{width:38px;height:38px}.head{gap:4px}select{font-size:14px;padding:7px}.review{padding:10px}#frames{gap:8px}}
+@media(max-width:480px){#frames{flex-direction:column;align-items:center}.head button{padding:8px;min-width:44px}header a{width:100%;text-align:center}}
+</style></head>
+<body>
+<header><img src="prototype/media/alif-logo.png" alt="Alif"><strong>Navigation · Revue du pilote</strong><a class="link primary" href="ALIF-NAVIGATION.html">Essayer la maquette →</a></header>
+<main>
+<aside>
+<h1>Choisir une leçon et la retrouver</h1>
+<p>Comparez les écrans, puis ouvrez le prototype pour essayer les cartes, les exercices et la reprise.</p>
+<nav aria-label="Vue"><button data-view="ref">Référence</button><button data-view="before">Avant / après</button><button data-view="demo">Activités</button><button data-view="sizes">Formats</button></nav>
+<select id="sizes" aria-label="Profil d’écran" hidden></select>
+<h2>Essayer un niveau</h2>
+<div class="levels"></div>
+<div class="more"><p>En 3P, ouvrez Mon programme, Notre bibliothèque puis J’écris une étiquette. Touchez Entraîne-toi, tracez une lettre, puis passez à la dictée.</p>
+<p>En 6P, filtrez Je lis et je vérifie sur Le coin lecture. Ouvrez une idée, puis touchez Retour.</p>
+<h2>Proposition distincte</h2>
+<a class="link" href="ALIF-NAVIGATION.html?niveau=1P">1P · Mini-jeux</a>
+<p>Les activités historiques de l’application restent intactes.</p>
+</div>
+</aside>
+<section class="review"><div class="head"><button id="prev" aria-label="Vue précédente">←</button><select id="route" aria-label="Écran"></select><button id="next" aria-label="Vue suivante">→</button></div><div id="frames" aria-live="polite"></div><p id="comment"></p></section>
+</main>
+<footer><a href="ALIF-UX-NAVIGATION-DESIGN-01-REPORT.md">Rapport de mission</a><a href="demonstrations.html">Diaporama des cinq parcours</a><a href="DUPLICATE-MENUS-INVENTORY.md">Menus concurrents</a><a href="FUTURE-IMPLEMENTATION-ROADMAP.md">Feuille de route</a></footer>
+<script>
+const $=s=>document.querySelector(s)
+const samples=['01-accueil','02-programme','03-unite','04-decouverte','05-comprends','06-ordre','07-erreur','08-bravo','09-aide','10-bilan','11-ardoise','12-clavier','13-reprise','14-ateliers','15-atelier','16-menu','17-redaction','18-lecture','19-retour','20-jeux','21-chasse','22-evaluation','23-progres','24-reglages','25-mode']
+const titles=['Accueil 3P','Mon programme','Notre bibliothèque','Découverte','Compréhension','Assembler les sons','Erreur et nouvel essai','Réussite','Aide du Fennec','Bilan de la leçon','Ardoise tactile','Clavier arabe','Reprise de la dictée','Les ateliers','Assembler les mots','Menu global','8P · Production','6P · Indice en contexte','6P · Retour au filtre','1P · Mini-jeux','1P · Chasse aux Lettres','Résultat de l’évaluation','Progression recalculée','Réglages','Mode en ligne simulé']
+const explain=['Le vrai profil de départ, le logo et le Fennec remplacent les valeurs illustratives. La collection d’écoute 3P retrouve sa place.','Les cinq unités du programme 3P sont dans l’ordre du curriculum. Le diagnostic et le bilan du niveau gardent une entrée distincte.','Les quatre leçons de l’unité sont suivies de son bilan. La grille remplace la liste imbriquée.','Le support de la porte et son audio Kore ouvrent la leçon. Les huit étapes réelles se répartissent entre les phases pédagogiques.']
+const before=[['captures/portrait-avant-accueil','captures/portrait-A1','Accueil 3P'],['captures/portrait-avant-menu','captures/portrait-A2','Programme'],['captures/portrait-avant-menu','captures/portrait-A3','Unité'],['captures/portrait-avant-lecon','captures/portrait-A4','Leçon'],['captures/portrait-avant-atelier','captures/portrait-C3','Atelier 2P'],['preuves/collection','captures/portrait-D2','Collection 6P'],['captures/jeu-1p','captures/portrait-E3','Variante 1P']]
+const formats={pilote:'Pilote · 430 × 932',petit:'Petit · 320 × 568',redmi:'Redmi · 393 × 873',rotation:'Redmi · 873 × 393',fire7p:'Fire 7 · 600 × 1024',fire7l:'Fire 7 · 1024 × 600',hd8p:'Fire HD 8 · 800 × 1280',hd8l:'Fire HD 8 · 1280 × 800',tablette:'Tablette · 768 × 1024',compact:'Compact · 360 × 640',court:'Paysage · 640 × 360'}
+const route=$('#route'),sizes=$('#sizes')
+sizes.innerHTML=Object.entries(formats).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')
+$('.levels').innerHTML=[2,3,4,5,6,7,8].map(n=>'<a class="link" href="ALIF-NAVIGATION.html?niveau='+n+'P">'+n+'P</a>').join('')
+let mode
+function show(view){
+ mode=view
+ document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.view===view))
+ sizes.hidden=mode!=='sizes'
+ const idx=mode==='ref'?[0,1,2,3]:mode==='sizes'?[0,3,10,11,16,17]:mode==='before'?before.map((_,i)=>i):samples.map((_,i)=>i)
+ route.innerHTML=idx.map(i=>'<option value="'+i+'">'+(mode==='before'?before[i][2]:titles[i])+'</option>').join('')
+ draw()
+}
+function frame(path,label){return '<figure><figcaption>'+label+'</figcaption><a href="'+path+'.png"><img src="'+path+'.png" alt="'+label+'"></a></figure>'}
+function draw(){
+ const i=Number(route.value),src='essais/'+(mode==='sizes'?sizes.value:'pilote')+'-'+samples[i]
+ $('#frames').innerHTML=mode==='before'?frame(before[i][0],'Alif · FIX-02')+frame(before[i][1],'Proposition'):mode==='ref'?frame('comparaison/pilote-'+(i+1),'Référence du pilote')+frame(src,'Maquette Alif'):frame(src,mode==='sizes'?formats[sizes.value]:titles[i])
+ $('#comment').textContent=mode==='ref'?explain[i]:'Captures Chrome sur fenêtres simulées. Ouvrez une image pour la voir à sa taille d’origine.'
+}
+function move(delta){route.selectedIndex=(route.selectedIndex+delta+route.length)%route.length;draw()}
+$('#prev').onclick=()=>move(-1);$('#next').onclick=()=>move(1);route.onchange=sizes.onchange=draw
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.view))
+show('ref')
+</script></body></html>
