@@ -65,7 +65,7 @@ export function LearningPage({ title, titleId, heading, context, detail, headerA
     </div>
     {phases?.length ? <LearningPhaseNavigation phases={phases} /> : null}
   </>;
-  return <section aria-labelledby={headingId} data-learning-page className="flex min-h-0 flex-1 flex-col">
+  return <section aria-labelledby={headingId} data-learning-page className={(embedded ? 'embedded ' : '')+'flex min-h-0 flex-1 flex-col'}>
     {embedded ? <>
       <div className="alif-nav"><div className="tool">{head}</div></div>
       {headerActions && <div className="flex flex-wrap justify-end gap-1 px-2">{headerActions}</div>}

@@ -170,7 +170,8 @@ function Manuscript({ task, compared, onCompare, onAnswer }: {
   </div>;
 }
 
-export function AnnualTaskPanel({ task, support, layout, soundEnabled, onAttempt, onContinue, assisted = false, onReview, continueTarget }: {
+export function AnnualTaskPanel({ writing, task, support, layout, soundEnabled, onAttempt, onContinue, assisted = false, onReview, continueTarget }: {
+  writing?: boolean;
   task: AnnualTask;
   support?: AnnualSupport;
   layout?: LearningModel;
@@ -352,7 +353,11 @@ export function AnnualTaskPanel({ task, support, layout, soundEnabled, onAttempt
             <Observation criteria={task.criteriaFr} onAnswer={answer} />
             <button type="button" className={annualButton} onClick={() => answer('practiced')}>Terminer sans évaluation</button>
           </>}
-        </div> : <Observation criteria={task.criteriaFr} onAnswer={answer} />)}
+        </div> : <>
+          {writing && <ArabicInput label="Mon brouillon" multiline maxLength={MAX_ANNUAL_WRITING_LENGTH}
+            value={levelProgress.annualWriting?.[task.id]?.draft ?? ''} onChange={editResponse} />}
+          <Observation criteria={task.criteriaFr} onAnswer={answer} />
+        </>)}
       {feedback === null && (listening || task.kind === 'observation' || task.kind === 'revision') && (
         <button type="button" className={annualButton} onClick={() => answer('skipped')}>Passer pour le moment</button>
       )}

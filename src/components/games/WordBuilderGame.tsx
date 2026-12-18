@@ -834,7 +834,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
         currentWord && (
           <div className="flex-1 min-h-0 flex flex-col justify-between bg-white border border-[#E2E8F0] rounded-3xl p-3 sm:p-5 gap-2.5">
             {/* Illustration + Target Word Banner */}
-            <div className="shrink-0 flex items-center justify-between gap-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl px-3.5 py-2.5">
+            <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl px-3.5 py-2.5">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border border-[#E2E8F0] p-1.5 flex items-center justify-center shrink-0">
                   <WordVisual
@@ -844,7 +844,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
                   />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] sm:text-xs font-medium text-[#64748B] truncate">
+                  <p className="text-[11px] sm:text-xs font-medium text-[#64748B] break-words">
                     {currentWord.entry.translit ||
                       (currentWord.entry.source === 'gemini-live'
                         ? entryHasAudio(currentWord.entry)
@@ -852,7 +852,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
                           : uiTranslate("screens.drawAnimalsView.text025")
                         : uiTranslate("screens.alphabetExplorer.text002", { p0: currentWord.letters.length }))}
                   </p>
-                  <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A] truncate">
+                  <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A] break-words">
                     {word(currentWord.entry.arabicWord, currentWord.entry.french)}
                   </h2>
                 </div>

@@ -34,6 +34,7 @@ export function ProgramChoices({ plan, level, location, collection, filter, setF
   filter?: string; setFilter: (id?: string) => void; bookmarkKey: string;
   open: (next: AnnualLocation, assessmentId?: string) => void;
 }) {
+  const { activeLanguage } = useCurriculum();
   const { levelProgress, pedagogicalProgress } = useProgress();
   const passed = pedagogicalProgress.byPath[ANNUAL_ASSESSMENT_PATH]?.completedStepIds ?? [];
   const recent = readBookmarks(bookmarkKey);
@@ -57,7 +58,7 @@ export function ProgramChoices({ plan, level, location, collection, filter, setF
       {assessment(unit.assessment.id, 'Bilan de l’unité')}
     </div>
     <details className="mt-4"><summary>Objectif de l’unité</summary>
-      <p lang="ar" dir="rtl">{unit.titleAr}</p><p>{unit.objectiveFr}</p>
+      <p lang={activeLanguage.bcp47} dir={activeLanguage.readingDirection}>{unit.titleAr}</p><p>{unit.objectiveFr}</p>
       {unit.sequences.map(s => <p key={s.id}>{s.titleFr}</p>)}
     </details>
   </MenuPage>;
@@ -80,7 +81,7 @@ export function ProgramChoices({ plan, level, location, collection, filter, setF
       <ul>{plan.prerequisitesFr.map(text => <li key={text}>{text}</li>)}</ul>
       {plan.units.map(u => {
         const lessons = u.sequences.flatMap(s => s.lessons);
-        const {passed, started} = unitProgress(lessons, levelProgress);
+        const {passed, started} = unitProgress(lessons, levelProgress, recent);
         const count = lessons.map(l => lessonStatus(l,levelProgress));
         return <p key={u.id}>{u.titleFr} · {started}/{lessons.length} commencées · {count.reduce((n,x)=>n+x.exercises,0)}/{count.reduce((n,x)=>n+x.total,0)} exercices réussis · {passed}/{lessons.length} bilans réussis</p>;
       })}

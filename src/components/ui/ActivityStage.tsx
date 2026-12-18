@@ -48,7 +48,7 @@ export const ActivityStage: React.FC<ActivityStageProps> = ({
       context={context === label ? undefined : context} detail={uiLegacy(subtitle)}
       headerActions={actions} model="workshop" embedded>
       <div className={`mx-auto flex min-h-0 w-full flex-1 flex-col px-2.5 py-1 sm:px-5 sm:py-2 ${maxWidthClass}`}>
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-y-contain">{children}</div>
+        <div className="engine-scroll flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">{children}</div>
         {footer && <ActivityFooter>{footer}</ActivityFooter>}
       </div>
     </LearningPage>;

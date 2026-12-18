@@ -204,3 +204,19 @@
   .arabic-input .answer-field{flex:1;min-width:0;margin-right:8px}
   .arabic-input [aria-label="Clavier arabe Alif"]{flex:2;min-width:295px}
 }
+
+.tool-body button,.tool-body select{min-height:44px}
+.tool-body .grid.flex-1{min-height:min-content}
+@media(max-height:550px){
+  [data-learning-page].embedded{overflow-y:auto;display:block}
+  .embedded .tool-body{height:410px;display:flex}
+}
+
+/* A closed sheet must stay invisible while a rotation changes its slide axis. */
+.alif-shell aside[role=dialog][aria-hidden=true]{visibility:hidden}
+.engine-scroll>div.flex-1{flex-basis:auto}
+@media(max-height:900px){
+  .lesson-body [data-learning-presentation=discover] section{padding-block:0}
+  .lesson-body [data-learning-presentation=discover] [lang=ar]{line-height:1.55;margin:0}
+  .lesson-tools{margin-top:2px}
+}

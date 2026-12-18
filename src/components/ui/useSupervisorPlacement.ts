@@ -5,7 +5,7 @@ type Placement = { avatar?: Position };
 const targetSize = 44;
 const gap = 6;
 const protectedZones = [
-  'header button', 'header button + div', 'header [role="status"]', 'header [role="alert"]', 'nav',
+  'header button', 'header [data-global-stars]', '.visit-footer button', 'header button + div', 'header [role="status"]', 'header [role="alert"]', 'nav',
   'main button', 'main a', 'main [role="button"]', 'main input', 'main select', 'main textarea',
   'main [contenteditable]', 'main canvas', 'main img:not([alt=""])', 'main video',
   'main h1', 'main h2', 'main h3', 'main p', 'main span[dir]', 'main summary', 'main [role="status"]', 'main [role="alert"]',
@@ -22,7 +22,7 @@ export function useSupervisorPlacement(root: HTMLElement | null, enabled: boolea
     if (!root || !enabled) return;
     const header = root.querySelector('header');
     const stage = root.querySelector('main');
-    const nav = root.querySelector('nav');
+    const nav = root.querySelector('.visit-footer');
     let frame = 0;
 
     function measure() {
@@ -30,9 +30,9 @@ export function useSupervisorPlacement(root: HTMLElement | null, enabled: boolea
       const width = document.documentElement.clientWidth;
       const height = window.innerHeight;
       const top = Math.ceil(header?.getBoundingClientRect().bottom ?? 0);
-      const bottom = Math.floor(nav?.getBoundingClientRect().top ?? height);
+      const bottom = Math.floor(root!.querySelector('.visit-footer')?.getBoundingClientRect().top ?? height);
       const bounds = Array.from(root!.querySelectorAll(protectedZones), (element) =>
-        element.getBoundingClientRect(),
+        element.closest('[aria-hidden="true"]') ? new DOMRect() : element.getBoundingClientRect(),
       ).filter((rect) => rect.width > 0 && rect.height > 0 &&
         rect.bottom > 0 && rect.top < height && rect.right > 0 && rect.left < width);
 

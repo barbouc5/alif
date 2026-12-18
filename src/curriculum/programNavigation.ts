@@ -15,10 +15,10 @@ export function lessonStatus(lesson: AnnualLesson, progress: LevelProgress) {
     exercises: successful.length, total: tasks.length };
 }
 
-export function unitProgress(lessons: readonly AnnualLesson[], progress: LevelProgress) {
+export function unitProgress(lessons: readonly AnnualLesson[], progress: LevelProgress, recent: readonly Bookmark[] = []) {
   const states = lessons.map(l => lessonStatus(l, progress));
   const passed = states.filter(s => s.passed).length;
-  return { started: states.filter(s => s.started || s.passed).length, passed,
+  return { started: states.filter((s,i) => s.started || s.passed || recent.some(r => r.lessonId === lessons[i].id)).length, passed,
     ratio: states.length ? Math.round(passed * 100 / states.length) : undefined };
 }
 
@@ -46,6 +46,7 @@ export function resumeProgram(plan: AnnualPlan, progress: LevelProgress, bookmar
     const status = lessonStatus(lesson, progress);
     if (status.passed || status.finished) return;
     if (item.taskId) {
+      if (lesson.learningSteps?.length && !lesson.learningSteps.some(step => 'taskId' in step && step.taskId === item.taskId)) return;
       const tasks = annualPracticeTasks(lesson);
       if (!tasks.some(t => t.id === item.taskId)) return;
       return { ...parent, taskId: item.taskId };
