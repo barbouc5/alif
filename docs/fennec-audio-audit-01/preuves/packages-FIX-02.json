@@ -1,0 +1,25 @@
+{
+  "Redmi": {
+    "file": "D:\\dev\\IA\\alif-curriculum-work\\ux-navigation-impl-01-fix-02\\deliverables\\Alif-UX-NAVIGATION-IMPL-01-FIX-02-Redmi.apk",
+    "sha": "d14903f93541aa4748c3f28fec8aa318549766ef16403fe486fc9ba6e2b84321",
+    "size": 29118735,
+    "date": "2026-12-18T14:31:28+01:00",
+    "files": 551,
+    "prefix": "assets/public/",
+    "extra": [
+      "cordova.js",
+      "cordova_plugins.js"
+    ],
+    "certificate": "1947f4a2d8debe732afd96791dd7828d33fb3b8c88ee671788530257e9838968"
+  },
+  "FireOS5": {
+    "file": "D:\\dev\\IA\\alif-curriculum-work\\ux-navigation-impl-01-fix-02\\deliverables\\Alif-UX-NAVIGATION-IMPL-01-FIX-02-FireOS5.apk",
+    "sha": "197436ae8e487d6af3589f1803482e2722208a6f05198a54796a4e1a2e5d56d5",
+    "size": 24684963,
+    "date": "2026-12-18T14:31:33+01:00",
+    "files": 547,
+    "prefix": "assets/alif/",
+    "extra": [],
+    "certificate": "1947f4a2d8debe732afd96791dd7828d33fb3b8c88ee671788530257e9838968"
+  }
+}

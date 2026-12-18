@@ -1,0 +1,241 @@
+﻿lot;niveau;activite;categorie;texte;fichier;lecture
+Redmi;1P;alphabet;consigne;Touche une lettre, une voyelle ou un mot pour l’écouter.;audio/fr/instructions/fr_inst_alphabet_explorer_196f01ee.mp3;ended
+Redmi;1P;alphabet;indice;Choisis une lettre et écoute son son plusieurs fois.;audio/fr/production/tts_7f446552abb5829f1e524e6e92b831d87ed3071ddd5ecda6c5fde658f9aaa998.mp3;ended
+Redmi;1P;numbers;consigne;Choisis un nombre et écoute son nom.;audio/fr/production/tts_f25dfb163e9c85318dac6681545f1b7d36c32ae44e5667d2fb92124509777391.mp3;ended
+Redmi;1P;numbers;indice;Compte les éléments un par un pour retrouver le nombre.;audio/fr/production/tts_bf2d6a15fcabc3d33c89688ac12cae54457200f221d4a603b48b7cccb92251dd.mp3;ended
+Redmi;1P;draw-animals;consigne;Colorie et dessine l’animal avec les couleurs de ton choix.;audio/fr/instructions/fr_inst_draw_animals_e06abea6.mp3;ended
+Redmi;1P;draw-animals;indice;Choisis une couleur et commence par une petite partie du dessin.;audio/fr/production/tts_998401fa4ea3d6b554725409216e5be0d3f9ce4330125b3ca86e189e3596e0f8.mp3;ended
+Redmi;1P;vocal;consigne;Écoute d’abord la lettre, puis appuie sur le micro pour la prononcer.;audio/fr/instructions/fr_inst_vocal_test_c650eda0.mp3;ended
+Redmi;1P;vocal;indice;Écoute le modèle, puis répète doucement à ton tour.;audio/fr/production/tts_800aaddbe018e769982f58a1e49fb5ef3c96418cee3a0cdf8d4be6a4d28188c7.mp3;ended
+Redmi;1P;letter-hunt;consigne;Écoute bien et touche la bonne lettre arabe.;audio/fr/instructions/fr_inst_letter_hunt_c9d1364a.mp3;ended
+Redmi;1P;letter-hunt;indice;Touche Écouter. Compare le son avec les lettres proposées.;audio/fr/production/tts_bc63317ebd443faba63beb7e8d4f1658ec69a4a261a6bb131cb5cee87e3200e1.mp3;ended
+Redmi;1P;word-builder;consigne;Écoute le mot et touche les lettres de droite à gauche.;audio/fr/instructions/fr_inst_word_builder_6ac8d527.mp3;ended
+Redmi;1P;word-builder;indice;Observe les lettres proposées en commençant à droite. Si tu hésites, utilise le bouton Indice de l’exercice.;audio/fr/production/tts_acbcb46b7d6dcca82788e4c09dca6d5cf9284578d1d8e77d45eb9bff0d42b454.mp3;ended
+Redmi;1P;calligraphy;consigne;Pars du point doré et suis les repères avec ton doigt.;audio/fr/instructions/fr_inst_calligraphy_652bcc07.mp3;ended
+Redmi;1P;calligraphy;indice;Suis les repères jusqu’au bout. Ajoute ensuite les points que tu vois sur le modèle.;audio/fr/production/tts_bf9ecfa090de01b9d7615e7f5b1d6babfcabaff63266181709fbc31d436b1a09.mp3;ended
+Redmi;1P;draw-missing-letter;consigne;Écoute le mot et dessine la lettre manquante sur l’ardoise.;audio/fr/instructions/fr_inst_draw_word_5f54b55c.mp3;ended
+Redmi;1P;draw-missing-letter;indice;Repère la place vide dans le mot et suis le guide de l’ardoise.;audio/fr/production/tts_64ce9ffc8e018a010575fbe4120e72a6dcd5fea751f6c9970b5a611d67387600.mp3;ended
+Redmi;1P;memory;consigne;Retourne deux cartes pour trouver les paires qui vont ensemble.;audio/fr/instructions/fr_inst_memory_b1d08aff.mp3;ended
+Redmi;1P;memory;indice;Souviens-toi de la place des cartes que tu as déjà retournées.;audio/fr/production/tts_6759b54db15a0704a20d14f0341b4398c49c7fb0c1ff19ab0d1541a098d44227.mp3;ended
+Redmi;1P;alphabet-order;consigne;Mélange les lettres puis remets l’alphabet dans le bon ordre.;audio/fr/instructions/fr_inst_alphabet_order_34836cbd.mp3;ended
+Redmi;1P;alphabet-order;indice;Cherche d’abord la première lettre du groupe. L’exercice propose un indice si tu hésites.;audio/fr/production/tts_026e92966b694288ba5815be9ababe5b831f2ab828e5005062e2900c09e75b62.mp3;ended
+Redmi;1P;treasure-chest;consigne;Associe chaque mot à son image.;audio/fr/production/tts_695a68da158acfafaf2cd5194a12267f9c142fbdbe94ef390a973eb909f3e7a8.mp3;ended
+Redmi;1P;treasure-chest;indice;Écoute un mot, puis regarde les images avant de le déplacer.;audio/fr/production/tts_bc137d4173d28aceb537cfac656674d750629b9f852ac1d634ef490d0d6f9f5d.mp3;ended
+Redmi;2P;alphabet;consigne;Touche une lettre, une voyelle ou un mot pour l’écouter.;audio/fr/instructions/fr_inst_alphabet_explorer_196f01ee.mp3;ended
+Redmi;2P;alphabet;indice;Choisis une lettre et écoute son son plusieurs fois.;audio/fr/production/tts_7f446552abb5829f1e524e6e92b831d87ed3071ddd5ecda6c5fde658f9aaa998.mp3;ended
+Redmi;2P;letter-hunt;consigne;Écoute le son et choisis la tuile qui correspond.;audio/fr/production/tts_5db7606c96f314b78aacb956602961295d2c768dfcb3a21198a0c4087c9837bb.mp3;ended
+Redmi;2P;letter-hunt;indice;Réécoute le son, puis regarde la forme et les petits signes des lettres.;audio/fr/production/tts_ac6a793c1a7eb606b439d38139e69c4370bd35368f0da4c5332c465836f26279.mp3;ended
+Redmi;2P;alphabet-order;consigne;Mélange les lettres puis remets l’alphabet dans le bon ordre.;audio/fr/instructions/fr_inst_alphabet_order_34836cbd.mp3;ended
+Redmi;2P;alphabet-order;indice;Cherche d’abord la première lettre du groupe. L’exercice propose un indice si tu hésites.;audio/fr/production/tts_026e92966b694288ba5815be9ababe5b831f2ab828e5005062e2900c09e75b62.mp3;ended
+Redmi;2P;word-builder;consigne;Écoute le mot et touche les lettres de droite à gauche.;audio/fr/instructions/fr_inst_word_builder_6ac8d527.mp3;ended
+Redmi;2P;word-builder;indice;Observe les lettres proposées en commençant à droite. Si tu hésites, utilise le bouton Indice de l’exercice.;audio/fr/production/tts_acbcb46b7d6dcca82788e4c09dca6d5cf9284578d1d8e77d45eb9bff0d42b454.mp3;ended
+Redmi;2P;memory;consigne;Retourne deux cartes pour trouver les paires qui vont ensemble.;audio/fr/instructions/fr_inst_memory_b1d08aff.mp3;ended
+Redmi;2P;memory;indice;Souviens-toi de la place des cartes que tu as déjà retournées.;audio/fr/production/tts_6759b54db15a0704a20d14f0341b4398c49c7fb0c1ff19ab0d1541a098d44227.mp3;ended
+Redmi;2P;draw-missing-letter;consigne;Écoute le mot et dessine la lettre manquante sur l’ardoise.;audio/fr/instructions/fr_inst_draw_word_5f54b55c.mp3;ended
+Redmi;2P;draw-missing-letter;indice;Repère la place vide dans le mot et suis le guide de l’ardoise.;audio/fr/production/tts_64ce9ffc8e018a010575fbe4120e72a6dcd5fea751f6c9970b5a611d67387600.mp3;ended
+Redmi;2P;calligraphy;consigne;Pars du point doré et suis les repères avec ton doigt.;audio/fr/instructions/fr_inst_calligraphy_652bcc07.mp3;ended
+Redmi;2P;calligraphy;indice;Suis les repères jusqu’au bout. Ajoute ensuite les points que tu vois sur le modèle.;audio/fr/production/tts_bf9ecfa090de01b9d7615e7f5b1d6babfcabaff63266181709fbc31d436b1a09.mp3;ended
+Redmi;2P;treasure-chest;consigne;Associe chaque mot à son image.;audio/fr/production/tts_695a68da158acfafaf2cd5194a12267f9c142fbdbe94ef390a973eb909f3e7a8.mp3;ended
+Redmi;2P;treasure-chest;indice;Écoute un mot, puis regarde les images avant de le déplacer.;audio/fr/production/tts_bc137d4173d28aceb537cfac656674d750629b9f852ac1d634ef490d0d6f9f5d.mp3;ended
+Redmi;2P;draw-animals;consigne;Colorie et dessine l’animal avec les couleurs de ton choix.;audio/fr/instructions/fr_inst_draw_animals_e06abea6.mp3;ended
+Redmi;2P;draw-animals;indice;Choisis une couleur et commence par une petite partie du dessin.;audio/fr/production/tts_998401fa4ea3d6b554725409216e5be0d3f9ce4330125b3ca86e189e3596e0f8.mp3;ended
+Redmi;2P;numbers;consigne;Choisis un nombre et écoute son nom.;audio/fr/production/tts_f25dfb163e9c85318dac6681545f1b7d36c32ae44e5667d2fb92124509777391.mp3;ended
+Redmi;2P;numbers;indice;Compte les éléments un par un pour retrouver le nombre.;audio/fr/production/tts_bf2d6a15fcabc3d33c89688ac12cae54457200f221d4a603b48b7cccb92251dd.mp3;ended
+Redmi;2P;vocal;consigne;Écoute d’abord la lettre, puis appuie sur le micro pour la prononcer.;audio/fr/instructions/fr_inst_vocal_test_c650eda0.mp3;ended
+Redmi;2P;vocal;indice;Écoute le modèle, puis répète doucement à ton tour.;audio/fr/production/tts_800aaddbe018e769982f58a1e49fb5ef3c96418cee3a0cdf8d4be6a4d28188c7.mp3;ended
+Redmi;3P;construire;consigne;Écoute le mot et touche les lettres de droite à gauche.;audio/fr/instructions/fr_inst_word_builder_6ac8d527.mp3;ended
+Redmi;3P;construire;indice;Observe les lettres proposées en commençant à droite. Si tu hésites, utilise le bouton Indice de l’exercice.;audio/fr/production/tts_acbcb46b7d6dcca82788e4c09dca6d5cf9284578d1d8e77d45eb9bff0d42b454.mp3;ended
+Redmi;3P;memoriser;consigne;Retourne deux cartes pour trouver les paires qui vont ensemble.;audio/fr/instructions/fr_inst_memory_b1d08aff.mp3;ended
+Redmi;3P;memoriser;indice;Souviens-toi de la place des cartes que tu as déjà retournées.;audio/fr/production/tts_6759b54db15a0704a20d14f0341b4398c49c7fb0c1ff19ab0d1541a098d44227.mp3;ended
+Redmi;3P;copier-mots;consigne;Recopie le modèle sur l’ardoise.;audio/fr/production/tts_423c64006ac8152b880a786a0baeb001430fa3b6b65f815638205ddce56aaa1a.mp3;ended
+Redmi;3P;copier-mots;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+Redmi;3P;dictee;consigne;Écoute, écris, puis compare avec le modèle.;audio/fr/production/tts_1e567fbad1ef779ef0c311d735a20b1849a8b2889454b27e4fef97837cbea64a.mp3;ended
+Redmi;3P;dictee;indice;Tu peux réécouter le modèle sonore avant d’écrire.;audio/fr/production/tts_b8622dcb957d591555b918d2552e19c418cd5efbf01ffd5ca446d0b2dcf39440.mp3;ended
+Redmi;3P;copier-phrases;consigne;Recopie le modèle sur l’ardoise.;audio/fr/production/tts_423c64006ac8152b880a786a0baeb001430fa3b6b65f815638205ddce56aaa1a.mp3;ended
+Redmi;3P;copier-phrases;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+Redmi;3P;lire;consigne;Lis toute la phrase à voix haute, puis relis la ponctuation.;audio/fr/production/tts_a07b7c4363092f123cd0abbc7651359a7a3f5243e9723ca40c2fa05b8dc44635.mp3;ended
+Redmi;3P;lire;indice;Si le bouton Écouter est disponible, écoute le modèle avant de répéter.;audio/fr/production/tts_626b9c81f4175f619226f164872ec882612b05b5f09c4681c91821c3ce505497.mp3;ended
+Redmi;3P;syllabes;consigne;Repasse sur le guide ou reproduis le modèle.;audio/fr/production/tts_1708a258dc9cb63c4e05aa71c99e810a4b0701a3f333ac9e2171cc0f41454d6c.mp3;ended
+Redmi;3P;syllabes;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+Redmi;3P;lire-syllabe;consigne;Lis la syllabe et respecte la durée de la voyelle.;;bouton absent
+Redmi;3P;lire-syllabe;indice;Si le bouton Écouter est disponible, écoute le modèle avant de répéter.;audio/fr/production/tts_626b9c81f4175f619226f164872ec882612b05b5f09c4681c91821c3ce505497.mp3;ended
+Redmi;4P;construire;consigne;Écoute le mot et touche les lettres de droite à gauche.;audio/fr/instructions/fr_inst_word_builder_6ac8d527.mp3;ended
+Redmi;4P;construire;indice;Observe les lettres proposées en commençant à droite. Si tu hésites, utilise le bouton Indice de l’exercice.;audio/fr/production/tts_acbcb46b7d6dcca82788e4c09dca6d5cf9284578d1d8e77d45eb9bff0d42b454.mp3;ended
+Redmi;4P;memoriser;consigne;Retourne deux cartes pour trouver les paires qui vont ensemble.;audio/fr/instructions/fr_inst_memory_b1d08aff.mp3;ended
+Redmi;4P;memoriser;indice;Souviens-toi de la place des cartes que tu as déjà retournées.;audio/fr/production/tts_6759b54db15a0704a20d14f0341b4398c49c7fb0c1ff19ab0d1541a098d44227.mp3;ended
+Redmi;4P;copier-mots;consigne;Recopie le modèle sur l’ardoise.;audio/fr/production/tts_423c64006ac8152b880a786a0baeb001430fa3b6b65f815638205ddce56aaa1a.mp3;ended
+Redmi;4P;copier-mots;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+Redmi;4P;dictee;consigne;Écoute, écris, puis compare avec le modèle.;audio/fr/production/tts_1e567fbad1ef779ef0c311d735a20b1849a8b2889454b27e4fef97837cbea64a.mp3;ended
+Redmi;4P;dictee;indice;Tu peux réécouter le modèle sonore avant d’écrire.;audio/fr/production/tts_b8622dcb957d591555b918d2552e19c418cd5efbf01ffd5ca446d0b2dcf39440.mp3;ended
+Redmi;4P;copier-phrases;consigne;Recopie le modèle sur l’ardoise.;audio/fr/production/tts_423c64006ac8152b880a786a0baeb001430fa3b6b65f815638205ddce56aaa1a.mp3;ended
+Redmi;4P;copier-phrases;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+Redmi;4P;lire;consigne;Lis toute la phrase à voix haute, puis relis la ponctuation.;audio/fr/production/tts_a07b7c4363092f123cd0abbc7651359a7a3f5243e9723ca40c2fa05b8dc44635.mp3;ended
+Redmi;4P;lire;indice;Si le bouton Écouter est disponible, écoute le modèle avant de répéter.;audio/fr/production/tts_626b9c81f4175f619226f164872ec882612b05b5f09c4681c91821c3ce505497.mp3;ended
+Redmi;5P;construire;consigne;Écoute le mot et touche les lettres de droite à gauche.;audio/fr/instructions/fr_inst_word_builder_6ac8d527.mp3;ended
+Redmi;5P;construire;indice;Observe les lettres proposées en commençant à droite. Si tu hésites, utilise le bouton Indice de l’exercice.;audio/fr/production/tts_acbcb46b7d6dcca82788e4c09dca6d5cf9284578d1d8e77d45eb9bff0d42b454.mp3;ended
+Redmi;5P;memoriser;consigne;Retourne deux cartes pour trouver les paires qui vont ensemble.;audio/fr/instructions/fr_inst_memory_b1d08aff.mp3;ended
+Redmi;5P;memoriser;indice;Souviens-toi de la place des cartes que tu as déjà retournées.;audio/fr/production/tts_6759b54db15a0704a20d14f0341b4398c49c7fb0c1ff19ab0d1541a098d44227.mp3;ended
+Redmi;5P;copier-mots;consigne;Recopie le modèle sur l’ardoise.;audio/fr/production/tts_423c64006ac8152b880a786a0baeb001430fa3b6b65f815638205ddce56aaa1a.mp3;ended
+Redmi;5P;copier-mots;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+Redmi;5P;dictee;consigne;Écoute, écris, puis compare avec le modèle.;audio/fr/production/tts_1e567fbad1ef779ef0c311d735a20b1849a8b2889454b27e4fef97837cbea64a.mp3;ended
+Redmi;5P;dictee;indice;Tu peux réécouter le modèle sonore avant d’écrire.;audio/fr/production/tts_b8622dcb957d591555b918d2552e19c418cd5efbf01ffd5ca446d0b2dcf39440.mp3;ended
+Redmi;5P;copier-phrases;consigne;Recopie le modèle sur l’ardoise.;audio/fr/production/tts_423c64006ac8152b880a786a0baeb001430fa3b6b65f815638205ddce56aaa1a.mp3;ended
+Redmi;5P;copier-phrases;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+Redmi;5P;lire;consigne;Lis toute la phrase à voix haute, puis relis la ponctuation.;audio/fr/production/tts_a07b7c4363092f123cd0abbc7651359a7a3f5243e9723ca40c2fa05b8dc44635.mp3;ended
+Redmi;5P;lire;indice;Si le bouton Écouter est disponible, écoute le modèle avant de répéter.;audio/fr/production/tts_626b9c81f4175f619226f164872ec882612b05b5f09c4681c91821c3ce505497.mp3;ended
+Redmi;6P;construire;consigne;Écoute le mot et touche les lettres de droite à gauche.;audio/fr/instructions/fr_inst_word_builder_6ac8d527.mp3;ended
+Redmi;6P;construire;indice;Observe les lettres proposées en commençant à droite. Si tu hésites, utilise le bouton Indice de l’exercice.;audio/fr/production/tts_acbcb46b7d6dcca82788e4c09dca6d5cf9284578d1d8e77d45eb9bff0d42b454.mp3;ended
+Redmi;6P;memoriser;consigne;Retourne deux cartes pour trouver les paires qui vont ensemble.;audio/fr/instructions/fr_inst_memory_b1d08aff.mp3;ended
+Redmi;6P;memoriser;indice;Souviens-toi de la place des cartes que tu as déjà retournées.;audio/fr/production/tts_6759b54db15a0704a20d14f0341b4398c49c7fb0c1ff19ab0d1541a098d44227.mp3;ended
+Redmi;6P;copier-mots;consigne;Recopie le modèle sur l’ardoise.;audio/fr/production/tts_423c64006ac8152b880a786a0baeb001430fa3b6b65f815638205ddce56aaa1a.mp3;ended
+Redmi;6P;copier-mots;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+Redmi;6P;dictee;consigne;Écoute, écris, puis compare avec le modèle.;audio/fr/production/tts_1e567fbad1ef779ef0c311d735a20b1849a8b2889454b27e4fef97837cbea64a.mp3;ended
+Redmi;6P;dictee;indice;Tu peux réécouter le modèle sonore avant d’écrire.;audio/fr/production/tts_b8622dcb957d591555b918d2552e19c418cd5efbf01ffd5ca446d0b2dcf39440.mp3;ended
+Redmi;6P;copier-phrases;consigne;Recopie le modèle sur l’ardoise.;audio/fr/production/tts_423c64006ac8152b880a786a0baeb001430fa3b6b65f815638205ddce56aaa1a.mp3;ended
+Redmi;6P;copier-phrases;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+Redmi;6P;lire;consigne;Lis toute la phrase à voix haute, puis relis la ponctuation.;audio/fr/production/tts_a07b7c4363092f123cd0abbc7651359a7a3f5243e9723ca40c2fa05b8dc44635.mp3;ended
+Redmi;6P;lire;indice;Si le bouton Écouter est disponible, écoute le modèle avant de répéter.;audio/fr/production/tts_626b9c81f4175f619226f164872ec882612b05b5f09c4681c91821c3ce505497.mp3;ended
+Redmi;7P;construire;consigne;Écoute le mot et touche les lettres de droite à gauche.;audio/fr/instructions/fr_inst_word_builder_6ac8d527.mp3;ended
+Redmi;7P;construire;indice;Observe les lettres proposées en commençant à droite. Si tu hésites, utilise le bouton Indice de l’exercice.;audio/fr/production/tts_acbcb46b7d6dcca82788e4c09dca6d5cf9284578d1d8e77d45eb9bff0d42b454.mp3;ended
+Redmi;7P;memoriser;consigne;Retourne deux cartes pour trouver les paires qui vont ensemble.;audio/fr/instructions/fr_inst_memory_b1d08aff.mp3;ended
+Redmi;7P;memoriser;indice;Souviens-toi de la place des cartes que tu as déjà retournées.;audio/fr/production/tts_6759b54db15a0704a20d14f0341b4398c49c7fb0c1ff19ab0d1541a098d44227.mp3;ended
+Redmi;7P;copier-mots;consigne;Recopie le modèle sur l’ardoise.;audio/fr/production/tts_423c64006ac8152b880a786a0baeb001430fa3b6b65f815638205ddce56aaa1a.mp3;ended
+Redmi;7P;copier-mots;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+Redmi;7P;dictee;consigne;Écoute, écris, puis compare avec le modèle.;audio/fr/production/tts_1e567fbad1ef779ef0c311d735a20b1849a8b2889454b27e4fef97837cbea64a.mp3;ended
+Redmi;7P;dictee;indice;Tu peux réécouter le modèle sonore avant d’écrire.;audio/fr/production/tts_b8622dcb957d591555b918d2552e19c418cd5efbf01ffd5ca446d0b2dcf39440.mp3;ended
+Redmi;7P;copier-phrases;consigne;Recopie le modèle sur l’ardoise.;audio/fr/production/tts_423c64006ac8152b880a786a0baeb001430fa3b6b65f815638205ddce56aaa1a.mp3;ended
+Redmi;7P;copier-phrases;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+Redmi;7P;lire;consigne;Lis toute la phrase à voix haute, puis relis la ponctuation.;audio/fr/production/tts_a07b7c4363092f123cd0abbc7651359a7a3f5243e9723ca40c2fa05b8dc44635.mp3;ended
+Redmi;7P;lire;indice;Si le bouton Écouter est disponible, écoute le modèle avant de répéter.;audio/fr/production/tts_626b9c81f4175f619226f164872ec882612b05b5f09c4681c91821c3ce505497.mp3;ended
+Redmi;8P;construire;consigne;Écoute le mot et touche les lettres de droite à gauche.;audio/fr/instructions/fr_inst_word_builder_6ac8d527.mp3;ended
+Redmi;8P;construire;indice;Observe les lettres proposées en commençant à droite. Si tu hésites, utilise le bouton Indice de l’exercice.;audio/fr/production/tts_acbcb46b7d6dcca82788e4c09dca6d5cf9284578d1d8e77d45eb9bff0d42b454.mp3;ended
+Redmi;8P;memoriser;consigne;Retourne deux cartes pour trouver les paires qui vont ensemble.;audio/fr/instructions/fr_inst_memory_b1d08aff.mp3;ended
+Redmi;8P;memoriser;indice;Souviens-toi de la place des cartes que tu as déjà retournées.;audio/fr/production/tts_6759b54db15a0704a20d14f0341b4398c49c7fb0c1ff19ab0d1541a098d44227.mp3;ended
+Redmi;8P;copier-mots;consigne;Recopie le modèle sur l’ardoise.;audio/fr/production/tts_423c64006ac8152b880a786a0baeb001430fa3b6b65f815638205ddce56aaa1a.mp3;ended
+Redmi;8P;copier-mots;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+Redmi;8P;dictee;consigne;Écoute, écris, puis compare avec le modèle.;audio/fr/production/tts_1e567fbad1ef779ef0c311d735a20b1849a8b2889454b27e4fef97837cbea64a.mp3;ended
+Redmi;8P;dictee;indice;Tu peux réécouter le modèle sonore avant d’écrire.;audio/fr/production/tts_b8622dcb957d591555b918d2552e19c418cd5efbf01ffd5ca446d0b2dcf39440.mp3;ended
+Redmi;8P;copier-phrases;consigne;Recopie le modèle sur l’ardoise.;audio/fr/production/tts_423c64006ac8152b880a786a0baeb001430fa3b6b65f815638205ddce56aaa1a.mp3;ended
+Redmi;8P;copier-phrases;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+Redmi;8P;lire;consigne;Lis toute la phrase à voix haute, puis relis la ponctuation.;audio/fr/production/tts_a07b7c4363092f123cd0abbc7651359a7a3f5243e9723ca40c2fa05b8dc44635.mp3;ended
+Redmi;8P;lire;indice;Si le bouton Écouter est disponible, écoute le modèle avant de répéter.;audio/fr/production/tts_626b9c81f4175f619226f164872ec882612b05b5f09c4681c91821c3ce505497.mp3;ended
+FireOS5;1P;alphabet;consigne;Touche une lettre, une voyelle ou un mot pour l’écouter.;audio/fr/instructions/fr_inst_alphabet_explorer_196f01ee.mp3;ended
+FireOS5;1P;alphabet;indice;Choisis une lettre et écoute son son plusieurs fois.;audio/fr/production/tts_7f446552abb5829f1e524e6e92b831d87ed3071ddd5ecda6c5fde658f9aaa998.mp3;ended
+FireOS5;1P;numbers;consigne;Choisis un nombre et écoute son nom.;audio/fr/production/tts_f25dfb163e9c85318dac6681545f1b7d36c32ae44e5667d2fb92124509777391.mp3;ended
+FireOS5;1P;numbers;indice;Compte les éléments un par un pour retrouver le nombre.;audio/fr/production/tts_bf2d6a15fcabc3d33c89688ac12cae54457200f221d4a603b48b7cccb92251dd.mp3;ended
+FireOS5;1P;draw-animals;consigne;Colorie et dessine l’animal avec les couleurs de ton choix.;audio/fr/instructions/fr_inst_draw_animals_e06abea6.mp3;ended
+FireOS5;1P;draw-animals;indice;Choisis une couleur et commence par une petite partie du dessin.;audio/fr/production/tts_998401fa4ea3d6b554725409216e5be0d3f9ce4330125b3ca86e189e3596e0f8.mp3;ended
+FireOS5;1P;vocal;consigne;Écoute d’abord la lettre, puis appuie sur le micro pour la prononcer.;audio/fr/instructions/fr_inst_vocal_test_c650eda0.mp3;ended
+FireOS5;1P;vocal;indice;Écoute le modèle, puis répète doucement à ton tour.;audio/fr/production/tts_800aaddbe018e769982f58a1e49fb5ef3c96418cee3a0cdf8d4be6a4d28188c7.mp3;ended
+FireOS5;1P;letter-hunt;consigne;Écoute bien et touche la bonne lettre arabe.;audio/fr/instructions/fr_inst_letter_hunt_c9d1364a.mp3;ended
+FireOS5;1P;letter-hunt;indice;Touche Écouter. Compare le son avec les lettres proposées.;audio/fr/production/tts_bc63317ebd443faba63beb7e8d4f1658ec69a4a261a6bb131cb5cee87e3200e1.mp3;ended
+FireOS5;1P;word-builder;consigne;Écoute le mot et touche les lettres de droite à gauche.;audio/fr/instructions/fr_inst_word_builder_6ac8d527.mp3;ended
+FireOS5;1P;word-builder;indice;Observe les lettres proposées en commençant à droite. Si tu hésites, utilise le bouton Indice de l’exercice.;audio/fr/production/tts_acbcb46b7d6dcca82788e4c09dca6d5cf9284578d1d8e77d45eb9bff0d42b454.mp3;ended
+FireOS5;1P;calligraphy;consigne;Pars du point doré et suis les repères avec ton doigt.;audio/fr/instructions/fr_inst_calligraphy_652bcc07.mp3;ended
+FireOS5;1P;calligraphy;indice;Suis les repères jusqu’au bout. Ajoute ensuite les points que tu vois sur le modèle.;audio/fr/production/tts_bf9ecfa090de01b9d7615e7f5b1d6babfcabaff63266181709fbc31d436b1a09.mp3;ended
+FireOS5;1P;draw-missing-letter;consigne;Écoute le mot et dessine la lettre manquante sur l’ardoise.;audio/fr/instructions/fr_inst_draw_word_5f54b55c.mp3;ended
+FireOS5;1P;draw-missing-letter;indice;Repère la place vide dans le mot et suis le guide de l’ardoise.;audio/fr/production/tts_64ce9ffc8e018a010575fbe4120e72a6dcd5fea751f6c9970b5a611d67387600.mp3;ended
+FireOS5;1P;memory;consigne;Retourne deux cartes pour trouver les paires qui vont ensemble.;audio/fr/instructions/fr_inst_memory_b1d08aff.mp3;ended
+FireOS5;1P;memory;indice;Souviens-toi de la place des cartes que tu as déjà retournées.;audio/fr/production/tts_6759b54db15a0704a20d14f0341b4398c49c7fb0c1ff19ab0d1541a098d44227.mp3;ended
+FireOS5;1P;alphabet-order;consigne;Mélange les lettres puis remets l’alphabet dans le bon ordre.;audio/fr/instructions/fr_inst_alphabet_order_34836cbd.mp3;ended
+FireOS5;1P;alphabet-order;indice;Cherche d’abord la première lettre du groupe. L’exercice propose un indice si tu hésites.;audio/fr/production/tts_026e92966b694288ba5815be9ababe5b831f2ab828e5005062e2900c09e75b62.mp3;ended
+FireOS5;1P;treasure-chest;consigne;Associe chaque mot à son image.;audio/fr/production/tts_695a68da158acfafaf2cd5194a12267f9c142fbdbe94ef390a973eb909f3e7a8.mp3;ended
+FireOS5;1P;treasure-chest;indice;Écoute un mot, puis regarde les images avant de le déplacer.;audio/fr/production/tts_bc137d4173d28aceb537cfac656674d750629b9f852ac1d634ef490d0d6f9f5d.mp3;ended
+FireOS5;2P;alphabet;consigne;Touche une lettre, une voyelle ou un mot pour l’écouter.;audio/fr/instructions/fr_inst_alphabet_explorer_196f01ee.mp3;ended
+FireOS5;2P;alphabet;indice;Choisis une lettre et écoute son son plusieurs fois.;audio/fr/production/tts_7f446552abb5829f1e524e6e92b831d87ed3071ddd5ecda6c5fde658f9aaa998.mp3;ended
+FireOS5;2P;letter-hunt;consigne;Écoute le son et choisis la tuile qui correspond.;audio/fr/production/tts_5db7606c96f314b78aacb956602961295d2c768dfcb3a21198a0c4087c9837bb.mp3;ended
+FireOS5;2P;letter-hunt;indice;Réécoute le son, puis regarde la forme et les petits signes des lettres.;audio/fr/production/tts_ac6a793c1a7eb606b439d38139e69c4370bd35368f0da4c5332c465836f26279.mp3;ended
+FireOS5;2P;alphabet-order;consigne;Mélange les lettres puis remets l’alphabet dans le bon ordre.;audio/fr/instructions/fr_inst_alphabet_order_34836cbd.mp3;ended
+FireOS5;2P;alphabet-order;indice;Cherche d’abord la première lettre du groupe. L’exercice propose un indice si tu hésites.;audio/fr/production/tts_026e92966b694288ba5815be9ababe5b831f2ab828e5005062e2900c09e75b62.mp3;ended
+FireOS5;2P;word-builder;consigne;Écoute le mot et touche les lettres de droite à gauche.;audio/fr/instructions/fr_inst_word_builder_6ac8d527.mp3;ended
+FireOS5;2P;word-builder;indice;Observe les lettres proposées en commençant à droite. Si tu hésites, utilise le bouton Indice de l’exercice.;audio/fr/production/tts_acbcb46b7d6dcca82788e4c09dca6d5cf9284578d1d8e77d45eb9bff0d42b454.mp3;ended
+FireOS5;2P;memory;consigne;Retourne deux cartes pour trouver les paires qui vont ensemble.;audio/fr/instructions/fr_inst_memory_b1d08aff.mp3;ended
+FireOS5;2P;memory;indice;Souviens-toi de la place des cartes que tu as déjà retournées.;audio/fr/production/tts_6759b54db15a0704a20d14f0341b4398c49c7fb0c1ff19ab0d1541a098d44227.mp3;ended
+FireOS5;2P;draw-missing-letter;consigne;Écoute le mot et dessine la lettre manquante sur l’ardoise.;audio/fr/instructions/fr_inst_draw_word_5f54b55c.mp3;ended
+FireOS5;2P;draw-missing-letter;indice;Repère la place vide dans le mot et suis le guide de l’ardoise.;audio/fr/production/tts_64ce9ffc8e018a010575fbe4120e72a6dcd5fea751f6c9970b5a611d67387600.mp3;ended
+FireOS5;2P;calligraphy;consigne;Pars du point doré et suis les repères avec ton doigt.;audio/fr/instructions/fr_inst_calligraphy_652bcc07.mp3;ended
+FireOS5;2P;calligraphy;indice;Suis les repères jusqu’au bout. Ajoute ensuite les points que tu vois sur le modèle.;audio/fr/production/tts_bf9ecfa090de01b9d7615e7f5b1d6babfcabaff63266181709fbc31d436b1a09.mp3;ended
+FireOS5;2P;treasure-chest;consigne;Associe chaque mot à son image.;audio/fr/production/tts_695a68da158acfafaf2cd5194a12267f9c142fbdbe94ef390a973eb909f3e7a8.mp3;ended
+FireOS5;2P;treasure-chest;indice;Écoute un mot, puis regarde les images avant de le déplacer.;audio/fr/production/tts_bc137d4173d28aceb537cfac656674d750629b9f852ac1d634ef490d0d6f9f5d.mp3;ended
+FireOS5;2P;draw-animals;consigne;Colorie et dessine l’animal avec les couleurs de ton choix.;audio/fr/instructions/fr_inst_draw_animals_e06abea6.mp3;ended
+FireOS5;2P;draw-animals;indice;Choisis une couleur et commence par une petite partie du dessin.;audio/fr/production/tts_998401fa4ea3d6b554725409216e5be0d3f9ce4330125b3ca86e189e3596e0f8.mp3;ended
+FireOS5;2P;numbers;consigne;Choisis un nombre et écoute son nom.;audio/fr/production/tts_f25dfb163e9c85318dac6681545f1b7d36c32ae44e5667d2fb92124509777391.mp3;ended
+FireOS5;2P;numbers;indice;Compte les éléments un par un pour retrouver le nombre.;audio/fr/production/tts_bf2d6a15fcabc3d33c89688ac12cae54457200f221d4a603b48b7cccb92251dd.mp3;ended
+FireOS5;2P;vocal;consigne;Écoute d’abord la lettre, puis appuie sur le micro pour la prononcer.;audio/fr/instructions/fr_inst_vocal_test_c650eda0.mp3;ended
+FireOS5;2P;vocal;indice;Écoute le modèle, puis répète doucement à ton tour.;audio/fr/production/tts_800aaddbe018e769982f58a1e49fb5ef3c96418cee3a0cdf8d4be6a4d28188c7.mp3;ended
+FireOS5;3P;construire;consigne;Écoute le mot et touche les lettres de droite à gauche.;audio/fr/instructions/fr_inst_word_builder_6ac8d527.mp3;ended
+FireOS5;3P;construire;indice;Observe les lettres proposées en commençant à droite. Si tu hésites, utilise le bouton Indice de l’exercice.;audio/fr/production/tts_acbcb46b7d6dcca82788e4c09dca6d5cf9284578d1d8e77d45eb9bff0d42b454.mp3;ended
+FireOS5;3P;memoriser;consigne;Retourne deux cartes pour trouver les paires qui vont ensemble.;audio/fr/instructions/fr_inst_memory_b1d08aff.mp3;ended
+FireOS5;3P;memoriser;indice;Souviens-toi de la place des cartes que tu as déjà retournées.;audio/fr/production/tts_6759b54db15a0704a20d14f0341b4398c49c7fb0c1ff19ab0d1541a098d44227.mp3;ended
+FireOS5;3P;copier-mots;consigne;Recopie le modèle sur l’ardoise.;audio/fr/production/tts_423c64006ac8152b880a786a0baeb001430fa3b6b65f815638205ddce56aaa1a.mp3;ended
+FireOS5;3P;copier-mots;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+FireOS5;3P;dictee;consigne;Écoute, écris, puis compare avec le modèle.;audio/fr/production/tts_1e567fbad1ef779ef0c311d735a20b1849a8b2889454b27e4fef97837cbea64a.mp3;ended
+FireOS5;3P;dictee;indice;Tu peux réécouter le modèle sonore avant d’écrire.;audio/fr/production/tts_b8622dcb957d591555b918d2552e19c418cd5efbf01ffd5ca446d0b2dcf39440.mp3;ended
+FireOS5;3P;copier-phrases;consigne;Recopie le modèle sur l’ardoise.;audio/fr/production/tts_423c64006ac8152b880a786a0baeb001430fa3b6b65f815638205ddce56aaa1a.mp3;ended
+FireOS5;3P;copier-phrases;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+FireOS5;3P;lire;consigne;Lis toute la phrase à voix haute, puis relis la ponctuation.;audio/fr/production/tts_a07b7c4363092f123cd0abbc7651359a7a3f5243e9723ca40c2fa05b8dc44635.mp3;ended
+FireOS5;3P;lire;indice;Si le bouton Écouter est disponible, écoute le modèle avant de répéter.;audio/fr/production/tts_626b9c81f4175f619226f164872ec882612b05b5f09c4681c91821c3ce505497.mp3;ended
+FireOS5;3P;syllabes;consigne;Repasse sur le guide ou reproduis le modèle.;audio/fr/production/tts_1708a258dc9cb63c4e05aa71c99e810a4b0701a3f333ac9e2171cc0f41454d6c.mp3;ended
+FireOS5;3P;syllabes;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+FireOS5;3P;lire-syllabe;consigne;Lis la syllabe et respecte la durée de la voyelle.;;bouton absent
+FireOS5;3P;lire-syllabe;indice;Si le bouton Écouter est disponible, écoute le modèle avant de répéter.;audio/fr/production/tts_626b9c81f4175f619226f164872ec882612b05b5f09c4681c91821c3ce505497.mp3;ended
+FireOS5;4P;construire;consigne;Écoute le mot et touche les lettres de droite à gauche.;audio/fr/instructions/fr_inst_word_builder_6ac8d527.mp3;ended
+FireOS5;4P;construire;indice;Observe les lettres proposées en commençant à droite. Si tu hésites, utilise le bouton Indice de l’exercice.;audio/fr/production/tts_acbcb46b7d6dcca82788e4c09dca6d5cf9284578d1d8e77d45eb9bff0d42b454.mp3;ended
+FireOS5;4P;memoriser;consigne;Retourne deux cartes pour trouver les paires qui vont ensemble.;audio/fr/instructions/fr_inst_memory_b1d08aff.mp3;ended
+FireOS5;4P;memoriser;indice;Souviens-toi de la place des cartes que tu as déjà retournées.;audio/fr/production/tts_6759b54db15a0704a20d14f0341b4398c49c7fb0c1ff19ab0d1541a098d44227.mp3;ended
+FireOS5;4P;copier-mots;consigne;Recopie le modèle sur l’ardoise.;audio/fr/production/tts_423c64006ac8152b880a786a0baeb001430fa3b6b65f815638205ddce56aaa1a.mp3;ended
+FireOS5;4P;copier-mots;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+FireOS5;4P;dictee;consigne;Écoute, écris, puis compare avec le modèle.;audio/fr/production/tts_1e567fbad1ef779ef0c311d735a20b1849a8b2889454b27e4fef97837cbea64a.mp3;ended
+FireOS5;4P;dictee;indice;Tu peux réécouter le modèle sonore avant d’écrire.;audio/fr/production/tts_b8622dcb957d591555b918d2552e19c418cd5efbf01ffd5ca446d0b2dcf39440.mp3;ended
+FireOS5;4P;copier-phrases;consigne;Recopie le modèle sur l’ardoise.;audio/fr/production/tts_423c64006ac8152b880a786a0baeb001430fa3b6b65f815638205ddce56aaa1a.mp3;ended
+FireOS5;4P;copier-phrases;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+FireOS5;4P;lire;consigne;Lis toute la phrase à voix haute, puis relis la ponctuation.;audio/fr/production/tts_a07b7c4363092f123cd0abbc7651359a7a3f5243e9723ca40c2fa05b8dc44635.mp3;ended
+FireOS5;4P;lire;indice;Si le bouton Écouter est disponible, écoute le modèle avant de répéter.;audio/fr/production/tts_626b9c81f4175f619226f164872ec882612b05b5f09c4681c91821c3ce505497.mp3;ended
+FireOS5;5P;construire;consigne;Écoute le mot et touche les lettres de droite à gauche.;audio/fr/instructions/fr_inst_word_builder_6ac8d527.mp3;ended
+FireOS5;5P;construire;indice;Observe les lettres proposées en commençant à droite. Si tu hésites, utilise le bouton Indice de l’exercice.;audio/fr/production/tts_acbcb46b7d6dcca82788e4c09dca6d5cf9284578d1d8e77d45eb9bff0d42b454.mp3;ended
+FireOS5;5P;memoriser;consigne;Retourne deux cartes pour trouver les paires qui vont ensemble.;audio/fr/instructions/fr_inst_memory_b1d08aff.mp3;ended
+FireOS5;5P;memoriser;indice;Souviens-toi de la place des cartes que tu as déjà retournées.;audio/fr/production/tts_6759b54db15a0704a20d14f0341b4398c49c7fb0c1ff19ab0d1541a098d44227.mp3;ended
+FireOS5;5P;copier-mots;consigne;Recopie le modèle sur l’ardoise.;audio/fr/production/tts_423c64006ac8152b880a786a0baeb001430fa3b6b65f815638205ddce56aaa1a.mp3;ended
+FireOS5;5P;copier-mots;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+FireOS5;5P;dictee;consigne;Écoute, écris, puis compare avec le modèle.;audio/fr/production/tts_1e567fbad1ef779ef0c311d735a20b1849a8b2889454b27e4fef97837cbea64a.mp3;ended
+FireOS5;5P;dictee;indice;Tu peux réécouter le modèle sonore avant d’écrire.;audio/fr/production/tts_b8622dcb957d591555b918d2552e19c418cd5efbf01ffd5ca446d0b2dcf39440.mp3;ended
+FireOS5;5P;copier-phrases;consigne;Recopie le modèle sur l’ardoise.;audio/fr/production/tts_423c64006ac8152b880a786a0baeb001430fa3b6b65f815638205ddce56aaa1a.mp3;ended
+FireOS5;5P;copier-phrases;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+FireOS5;5P;lire;consigne;Lis toute la phrase à voix haute, puis relis la ponctuation.;audio/fr/production/tts_a07b7c4363092f123cd0abbc7651359a7a3f5243e9723ca40c2fa05b8dc44635.mp3;ended
+FireOS5;5P;lire;indice;Si le bouton Écouter est disponible, écoute le modèle avant de répéter.;audio/fr/production/tts_626b9c81f4175f619226f164872ec882612b05b5f09c4681c91821c3ce505497.mp3;ended
+FireOS5;6P;construire;consigne;Écoute le mot et touche les lettres de droite à gauche.;audio/fr/instructions/fr_inst_word_builder_6ac8d527.mp3;ended
+FireOS5;6P;construire;indice;Observe les lettres proposées en commençant à droite. Si tu hésites, utilise le bouton Indice de l’exercice.;audio/fr/production/tts_acbcb46b7d6dcca82788e4c09dca6d5cf9284578d1d8e77d45eb9bff0d42b454.mp3;ended
+FireOS5;6P;memoriser;consigne;Retourne deux cartes pour trouver les paires qui vont ensemble.;audio/fr/instructions/fr_inst_memory_b1d08aff.mp3;ended
+FireOS5;6P;memoriser;indice;Souviens-toi de la place des cartes que tu as déjà retournées.;audio/fr/production/tts_6759b54db15a0704a20d14f0341b4398c49c7fb0c1ff19ab0d1541a098d44227.mp3;ended
+FireOS5;6P;copier-mots;consigne;Recopie le modèle sur l’ardoise.;audio/fr/production/tts_423c64006ac8152b880a786a0baeb001430fa3b6b65f815638205ddce56aaa1a.mp3;ended
+FireOS5;6P;copier-mots;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+FireOS5;6P;dictee;consigne;Écoute, écris, puis compare avec le modèle.;audio/fr/production/tts_1e567fbad1ef779ef0c311d735a20b1849a8b2889454b27e4fef97837cbea64a.mp3;ended
+FireOS5;6P;dictee;indice;Tu peux réécouter le modèle sonore avant d’écrire.;audio/fr/production/tts_b8622dcb957d591555b918d2552e19c418cd5efbf01ffd5ca446d0b2dcf39440.mp3;ended
+FireOS5;6P;copier-phrases;consigne;Recopie le modèle sur l’ardoise.;audio/fr/production/tts_423c64006ac8152b880a786a0baeb001430fa3b6b65f815638205ddce56aaa1a.mp3;ended
+FireOS5;6P;copier-phrases;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+FireOS5;6P;lire;consigne;Lis toute la phrase à voix haute, puis relis la ponctuation.;audio/fr/production/tts_a07b7c4363092f123cd0abbc7651359a7a3f5243e9723ca40c2fa05b8dc44635.mp3;ended
+FireOS5;6P;lire;indice;Si le bouton Écouter est disponible, écoute le modèle avant de répéter.;audio/fr/production/tts_626b9c81f4175f619226f164872ec882612b05b5f09c4681c91821c3ce505497.mp3;ended
+FireOS5;7P;construire;consigne;Écoute le mot et touche les lettres de droite à gauche.;audio/fr/instructions/fr_inst_word_builder_6ac8d527.mp3;ended
+FireOS5;7P;construire;indice;Observe les lettres proposées en commençant à droite. Si tu hésites, utilise le bouton Indice de l’exercice.;audio/fr/production/tts_acbcb46b7d6dcca82788e4c09dca6d5cf9284578d1d8e77d45eb9bff0d42b454.mp3;ended
+FireOS5;7P;memoriser;consigne;Retourne deux cartes pour trouver les paires qui vont ensemble.;audio/fr/instructions/fr_inst_memory_b1d08aff.mp3;ended
+FireOS5;7P;memoriser;indice;Souviens-toi de la place des cartes que tu as déjà retournées.;audio/fr/production/tts_6759b54db15a0704a20d14f0341b4398c49c7fb0c1ff19ab0d1541a098d44227.mp3;ended
+FireOS5;7P;copier-mots;consigne;Recopie le modèle sur l’ardoise.;audio/fr/production/tts_423c64006ac8152b880a786a0baeb001430fa3b6b65f815638205ddce56aaa1a.mp3;ended
+FireOS5;7P;copier-mots;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+FireOS5;7P;dictee;consigne;Écoute, écris, puis compare avec le modèle.;audio/fr/production/tts_1e567fbad1ef779ef0c311d735a20b1849a8b2889454b27e4fef97837cbea64a.mp3;ended
+FireOS5;7P;dictee;indice;Tu peux réécouter le modèle sonore avant d’écrire.;audio/fr/production/tts_b8622dcb957d591555b918d2552e19c418cd5efbf01ffd5ca446d0b2dcf39440.mp3;ended
+FireOS5;7P;copier-phrases;consigne;Recopie le modèle sur l’ardoise.;audio/fr/production/tts_423c64006ac8152b880a786a0baeb001430fa3b6b65f815638205ddce56aaa1a.mp3;ended
+FireOS5;7P;copier-phrases;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+FireOS5;7P;lire;consigne;Lis toute la phrase à voix haute, puis relis la ponctuation.;audio/fr/production/tts_a07b7c4363092f123cd0abbc7651359a7a3f5243e9723ca40c2fa05b8dc44635.mp3;ended
+FireOS5;7P;lire;indice;Si le bouton Écouter est disponible, écoute le modèle avant de répéter.;audio/fr/production/tts_626b9c81f4175f619226f164872ec882612b05b5f09c4681c91821c3ce505497.mp3;ended
+FireOS5;8P;construire;consigne;Écoute le mot et touche les lettres de droite à gauche.;audio/fr/instructions/fr_inst_word_builder_6ac8d527.mp3;ended
+FireOS5;8P;construire;indice;Observe les lettres proposées en commençant à droite. Si tu hésites, utilise le bouton Indice de l’exercice.;audio/fr/production/tts_acbcb46b7d6dcca82788e4c09dca6d5cf9284578d1d8e77d45eb9bff0d42b454.mp3;ended
+FireOS5;8P;memoriser;consigne;Retourne deux cartes pour trouver les paires qui vont ensemble.;audio/fr/instructions/fr_inst_memory_b1d08aff.mp3;ended
+FireOS5;8P;memoriser;indice;Souviens-toi de la place des cartes que tu as déjà retournées.;audio/fr/production/tts_6759b54db15a0704a20d14f0341b4398c49c7fb0c1ff19ab0d1541a098d44227.mp3;ended
+FireOS5;8P;copier-mots;consigne;Recopie le modèle sur l’ardoise.;audio/fr/production/tts_423c64006ac8152b880a786a0baeb001430fa3b6b65f815638205ddce56aaa1a.mp3;ended
+FireOS5;8P;copier-mots;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+FireOS5;8P;dictee;consigne;Écoute, écris, puis compare avec le modèle.;audio/fr/production/tts_1e567fbad1ef779ef0c311d735a20b1849a8b2889454b27e4fef97837cbea64a.mp3;ended
+FireOS5;8P;dictee;indice;Tu peux réécouter le modèle sonore avant d’écrire.;audio/fr/production/tts_b8622dcb957d591555b918d2552e19c418cd5efbf01ffd5ca446d0b2dcf39440.mp3;ended
+FireOS5;8P;copier-phrases;consigne;Recopie le modèle sur l’ardoise.;audio/fr/production/tts_423c64006ac8152b880a786a0baeb001430fa3b6b65f815638205ddce56aaa1a.mp3;ended
+FireOS5;8P;copier-phrases;indice;Observe le modèle ou suis les repères quand ils sont visibles.;audio/fr/production/tts_bff4ec581a244a16534b9cba41f056a17c9275d2055590b75692983624adafd4.mp3;ended
+FireOS5;8P;lire;consigne;Lis toute la phrase à voix haute, puis relis la ponctuation.;audio/fr/production/tts_a07b7c4363092f123cd0abbc7651359a7a3f5243e9723ca40c2fa05b8dc44635.mp3;ended
+FireOS5;8P;lire;indice;Si le bouton Écouter est disponible, écoute le modèle avant de répéter.;audio/fr/production/tts_626b9c81f4175f619226f164872ec882612b05b5f09c4681c91821c3ce505497.mp3;ended

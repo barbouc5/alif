@@ -1,0 +1,791 @@
+﻿lot;niveau;tache;action;texte;media_observe
+Redmi;2P;item-diagnostic-code;response;Bravo !;aucun
+Redmi;2P;item-diagnostic-oral;response;Tu pourras y revenir.;aucun
+Redmi;2P;item-final-nom;response;Tu pourras y revenir.;aucun
+Redmi;2P;item-final-famille-transfert;response;Tu pourras y revenir.;aucun
+Redmi;2P;item-final-couleurs-transfert;response;Tu pourras y revenir.;aucun
+Redmi;2P;nom-transfert;response;Tu pourras y revenir.;aucun
+Redmi;2P;famille-transfert;response;Tu pourras y revenir.;aucun
+Redmi;2P;nom-pratique;response;Tu pourras y revenir.;aucun
+Redmi;2P;nom-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;2P;famille-pratique;response;Tu pourras y revenir.;aucun
+Redmi;2P;famille-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;2P;sons-transfert;response;Tu pourras y revenir.;aucun
+Redmi;2P;points-transfert;response;Bravo !;aucun
+Redmi;2P;formes-transfert;response;Bravo !;aucun
+Redmi;2P;alphabet-entier-transfert;response;Bravo !;aucun
+Redmi;2P;sons-pratique;response;Tu pourras y revenir.;aucun
+Redmi;2P;sons-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;2P;points-pratique;response;Bravo !;aucun
+Redmi;2P;points-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;2P;formes-pratique;response;Bravo !;aucun
+Redmi;2P;formes-item-formatif;response;Bravo !;aucun
+Redmi;2P;alphabet-entier-pratique;response;Bravo !;aucun
+Redmi;2P;alphabet-entier-item-formatif;response;Bravo !;aucun
+Redmi;2P;voyelles-transfert;response;Tu pourras y revenir.;aucun
+Redmi;2P;couleurs-transfert;response;Tu pourras y revenir.;aucun
+Redmi;2P;voyelles-pratique;response;Tu pourras y revenir.;aucun
+Redmi;2P;voyelles-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;2P;couleurs-pratique;response;Tu pourras y revenir.;aucun
+Redmi;2P;couleurs-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;2P;animaux-mots-transfert;response;Tu pourras y revenir.;aucun
+Redmi;2P;nombres-transfert;response;Tu pourras y revenir.;aucun
+Redmi;2P;animaux-mots-pratique;response;Tu pourras y revenir.;aucun
+Redmi;2P;animaux-mots-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;2P;nombres-pratique;response;Tu pourras y revenir.;aucun
+Redmi;2P;nombres-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;3P;item-diagnostic-code;response;Bravo !;aucun
+Redmi;3P;item-diagnostic-consonne-doublee;response;Bravo !;aucun
+Redmi;3P;item-final-locatif;response;Bravo !;aucun
+Redmi;3P;item-final-courtes-longues-transfert;response;Bravo !;aucun
+Redmi;3P;item-final-ecriture-transfert;response;Tu pourras y revenir.;aucun
+Redmi;3P;demonstratifs-transfert;response;Bravo !;aucun
+Redmi;3P;tanwin-transfert;response;Bravo !;aucun
+Redmi;3P;classe-consigne-guide;response;Tu pourras y revenir.;aucun
+Redmi;3P;classe-consigne-essai;response;Tu pourras y revenir.;aucun
+Redmi;3P;classe-consignes-consolidation-fix1;response;Tu pourras y revenir.;aucun
+Redmi;3P;classe-consigne-bilan;response;Tu pourras y revenir.;aucun
+Redmi;3P;classe-consigne-transfert;response;Tu pourras y revenir.;aucun
+Redmi;3P;classe-demonstratif-guide;response;Bravo !;aucun
+Redmi;3P;demonstratifs-pratique;response;Bravo !;aucun
+Redmi;3P;demonstratifs-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+Redmi;3P;demonstratifs-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;3P;demonstratifs-nouvel-exemple;response;Tu pourras y revenir.;aucun
+Redmi;3P;jardin-tanwin-guide;response;Bravo !;aucun
+Redmi;3P;tanwin-pratique;response;Bravo !;aucun
+Redmi;3P;tanwin-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+Redmi;3P;tanwin-item-formatif;response;Bravo !;aucun
+Redmi;3P;tanwin-nouvel-exemple;response;Tu pourras y revenir.;aucun
+Redmi;3P;biblio-fin-lire;response;Tu pourras y revenir.;aucun
+Redmi;3P;biblio-fin-assembler;response;Tu peux t’entraîner encore.;aucun
+Redmi;3P;biblio-fin-ecrire;response;Tu pourras y revenir.;aucun
+Redmi;3P;biblio-fin-demander;response;Tu pourras y revenir.;aucun
+Redmi;3P;biblio-voyelles-guide;hint;Cherche le bloc qui contient ا.;aucun
+Redmi;3P;biblio-voyelles-guide;response;Tu peux t’entraîner encore.;aucun
+Redmi;3P;biblio-voyelles-essai;response;Bravo !;aucun
+Redmi;3P;biblio-son-bref-essai;response;Tu pourras y revenir.;aucun
+Redmi;3P;biblio-voyelles-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+Redmi;3P;biblio-voyelles-bilan-lire;response;Tu pourras y revenir.;aucun
+Redmi;3P;biblio-voyelles-bilan-entendre;response;Tu pourras y revenir.;aucun
+Redmi;3P;biblio-voyelles-carte-conte;response;Tu pourras y revenir.;aucun
+Redmi;3P;biblio-etiquette-guide;hint;Commence à droite par قَ.;aucun
+Redmi;3P;biblio-etiquette-guide;response;Tu peux t’entraîner encore.;aucun
+Redmi;3P;biblio-etiquette-essai;response;Tu peux t’entraîner encore.;aucun
+Redmi;3P;biblio-etiquette-lecture;response;Tu pourras y revenir.;aucun
+Redmi;3P;biblio-etiquette-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+Redmi;3P;biblio-etiquette-bilan-forme;response;Bravo !;aucun
+Redmi;3P;biblio-etiquette-transfert-sac;response;Tu peux t’entraîner encore.;aucun
+Redmi;3P;biblio-geste-copie;response;Tu pourras y revenir.;aucun
+Redmi;3P;biblio-dictee-crayon;response;Tu pourras y revenir.;aucun
+Redmi;3P;biblio-dictee-livre;response;Tu pourras y revenir.;aucun
+Redmi;3P;biblio-ecrire-consolidation-fix1;response;Tu pourras y revenir.;aucun
+Redmi;3P;biblio-ecrire-bilan-geste;response;Tu pourras y revenir.;aucun
+Redmi;3P;biblio-ecrire-transfert-maison;response;Tu pourras y revenir.;aucun
+Redmi;3P;biblio-demande-guide;response;Tu pourras y revenir.;aucun
+Redmi;3P;biblio-demande-essai;response;Tu pourras y revenir.;aucun
+Redmi;3P;biblio-demander-consolidation-fix1;response;Tu pourras y revenir.;aucun
+Redmi;3P;biblio-demande-bilan;response;Tu pourras y revenir.;aucun
+Redmi;3P;biblio-demande-transfert-dessin;response;Tu pourras y revenir.;aucun
+Redmi;3P;courtes-longues-transfert;response;Bravo !;aucun
+Redmi;3P;soukoune-transfert;response;Bravo !;aucun
+Redmi;3P;maison-voyelle-guide;response;Bravo !;aucun
+Redmi;3P;courtes-longues-pratique;response;Tu pourras y revenir.;aucun
+Redmi;3P;fusion-porte-pratique;hint;بَا donne la première partie.;aucun
+Redmi;3P;fusion-porte-pratique;response;Tu peux t’entraîner encore.;aucun
+Redmi;3P;fusion-porte-oral;response;Tu pourras y revenir.;aucun
+Redmi;3P;fusion-deux-syllabes-lion;response;Tu pourras y revenir.;aucun
+Redmi;3P;courtes-longues-consolidation-fix1;response;Tu pourras y revenir.;aucun
+Redmi;3P;courtes-longues-ecrit-transfert;response;Tu pourras y revenir.;aucun
+Redmi;3P;fusion-couronne-transfert;response;Tu pourras y revenir.;aucun
+Redmi;3P;maison-soukoune-guide;response;Tu peux t’entraîner encore.;aucun
+Redmi;3P;soukoune-pratique;response;Bravo !;aucun
+Redmi;3P;soukoune-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+Redmi;3P;soukoune-item-formatif;response;Bravo !;aucun
+Redmi;3P;soukoune-nouvel-exemple;response;Tu peux t’entraîner encore.;aucun
+Redmi;3P;liaison-transfert;response;Bravo !;aucun
+Redmi;3P;chadda-transfert;response;Bravo !;aucun
+Redmi;3P;marche-liaison-guide;response;Bravo !;aucun
+Redmi;3P;liaison-pratique;response;Tu peux t’entraîner encore.;aucun
+Redmi;3P;maison-construction;response;Tu peux t’entraîner encore.;aucun
+Redmi;3P;porte-lettre-liaison;response;Bravo !;aucun
+Redmi;3P;liaison-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+Redmi;3P;crayon-construction-transfert;response;Tu pourras y revenir.;aucun
+Redmi;3P;crayon-lecture-transfert;response;Tu pourras y revenir.;aucun
+Redmi;3P;marche-chadda-guide;response;Bravo !;aucun
+Redmi;3P;chadda-pratique;response;Tu pourras y revenir.;aucun
+Redmi;3P;chadda-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+Redmi;3P;chadda-item-formatif;response;Bravo !;aucun
+Redmi;3P;chadda-nouvel-exemple;response;Tu peux t’entraîner encore.;aucun
+Redmi;3P;locatif-transfert;response;Bravo !;aucun
+Redmi;3P;ecriture-transfert;response;Tu pourras y revenir.;aucun
+Redmi;3P;jardin-lieu-guide;response;Bravo !;aucun
+Redmi;3P;locatif-pratique;response;Bravo !;aucun
+Redmi;3P;locatif-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+Redmi;3P;locatif-item-formatif;response;Bravo !;aucun
+Redmi;3P;locatif-nouvel-exemple;response;Tu peux t’entraîner encore.;aucun
+Redmi;3P;atelier-ecriture-guide;response;Tu pourras y revenir.;aucun
+Redmi;3P;ecriture-pratique;response;Tu pourras y revenir.;aucun
+Redmi;3P;chaton-dictee-guidee;hint;On attend deux lettres et le signe qui marque la consonne doublée.;aucun
+Redmi;3P;chaton-dictee-guidee;response;Tu pourras y revenir.;aucun
+Redmi;3P;ecriture-consolidation-fix1;response;Tu pourras y revenir.;aucun
+Redmi;3P;mer-dictee-transfert;response;Tu pourras y revenir.;aucun
+Redmi;4P;item-diagnostic-code;response;Bravo !;aucun
+Redmi;4P;item-diagnostic-oral;response;Tu pourras y revenir.;aucun
+Redmi;4P;item-final-ordre;response;Bravo !;aucun
+Redmi;4P;item-final-duel-transfert;response;Bravo !;aucun
+Redmi;4P;item-final-adjectif-transfert;response;Tu pourras y revenir.;aucun
+Redmi;4P;consigne-transfert;response;Tu pourras y revenir.;aucun
+Redmi;4P;duel-transfert;response;Bravo !;aucun
+Redmi;4P;consigne-pratique;response;Tu pourras y revenir.;aucun
+Redmi;4P;consigne-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;4P;duel-pratique;response;Bravo !;aucun
+Redmi;4P;duel-item-formatif;response;Bravo !;aucun
+Redmi;4P;adjectif-transfert;response;Tu pourras y revenir.;aucun
+Redmi;4P;description-transfert;response;Bravo !;aucun
+Redmi;4P;adjectif-pratique;response;Bravo !;aucun
+Redmi;4P;adjectif-item-formatif;response;Bravo !;aucun
+Redmi;4P;description-pratique;response;Bravo !;aucun
+Redmi;4P;description-item-formatif;response;Bravo !;aucun
+Redmi;4P;actions-transfert;response;Bravo !;aucun
+Redmi;4P;itineraire-transfert;response;Bravo !;aucun
+Redmi;4P;actions-pratique;response;Bravo !;aucun
+Redmi;4P;actions-item-formatif;response;Bravo !;aucun
+Redmi;4P;itineraire-pratique;response;Bravo !;aucun
+Redmi;4P;itineraire-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;4P;questions-transfert;response;Bravo !;aucun
+Redmi;4P;dialogue-transfert;response;Tu pourras y revenir.;aucun
+Redmi;4P;questions-pratique;response;Bravo !;aucun
+Redmi;4P;questions-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;4P;dialogue-pratique;response;Tu pourras y revenir.;aucun
+Redmi;4P;dialogue-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;4P;ordre-transfert;response;Bravo !;aucun
+Redmi;4P;legende-transfert;response;Tu pourras y revenir.;aucun
+Redmi;4P;ordre-pratique;response;Tu peux t’entraîner encore.;aucun
+Redmi;4P;ordre-item-formatif;response;Bravo !;aucun
+Redmi;4P;legende-pratique;response;Tu pourras y revenir.;aucun
+Redmi;4P;legende-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;5P;item-diagnostic-code;response;Bravo !;aucun
+Redmi;5P;item-diagnostic-oral;response;Tu pourras y revenir.;aucun
+Redmi;5P;item-final-conseil;response;Tu pourras y revenir.;aucun
+Redmi;5P;item-final-negation-transfert;response;Bravo !;aucun
+Redmi;5P;item-final-commander-transfert;response;Tu pourras y revenir.;aucun
+Redmi;5P;commander-transfert;response;Tu pourras y revenir.;aucun
+Redmi;5P;deux-phrases-transfert;response;Tu pourras y revenir.;aucun
+Redmi;5P;commander-pratique;response;Tu pourras y revenir.;aucun
+Redmi;5P;commander-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;5P;deux-phrases-pratique;response;Tu peux t’entraîner encore.;aucun
+Redmi;5P;deux-phrases-item-formatif;response;Bravo !;aucun
+Redmi;5P;sentiments-transfert;response;Tu pourras y revenir.;aucun
+Redmi;5P;negation-transfert;response;Bravo !;aucun
+Redmi;5P;sentiments-pratique;response;Bravo !;aucun
+Redmi;5P;sentiments-item-formatif;response;Bravo !;aucun
+Redmi;5P;negation-pratique;response;Bravo !;aucun
+Redmi;5P;negation-item-formatif;response;Bravo !;aucun
+Redmi;5P;present-transfert;response;Bravo !;aucun
+Redmi;5P;chronique-transfert;response;Bravo !;aucun
+Redmi;5P;present-pratique;response;Bravo !;aucun
+Redmi;5P;present-item-formatif;response;Bravo !;aucun
+Redmi;5P;chronique-pratique;response;Bravo !;aucun
+Redmi;5P;chronique-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;5P;indices-transfert;response;Tu pourras y revenir.;aucun
+Redmi;5P;ta-transfert;response;Bravo !;aucun
+Redmi;5P;indices-pratique;response;Tu pourras y revenir.;aucun
+Redmi;5P;indices-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;5P;ta-pratique;response;Bravo !;aucun
+Redmi;5P;ta-item-formatif;response;Bravo !;aucun
+Redmi;5P;pluriel-transfert;response;Bravo !;aucun
+Redmi;5P;conseil-transfert;response;Tu pourras y revenir.;aucun
+Redmi;5P;pluriel-pratique;response;Bravo !;aucun
+Redmi;5P;pluriel-item-formatif;response;Bravo !;aucun
+Redmi;5P;conseil-pratique;response;Tu pourras y revenir.;aucun
+Redmi;5P;conseil-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;6P;item-diagnostic-code;response;Bravo !;aucun
+Redmi;6P;item-diagnostic-oral;response;Tu pourras y revenir.;aucun
+Redmi;6P;item-final-paragraphe;response;Tu pourras y revenir.;aucun
+Redmi;6P;item-final-documentaire-transfert;response;Bravo !;aucun
+Redmi;6P;item-final-lecture-fluide-transfert;response;Tu pourras y revenir.;aucun
+Redmi;6P;niveau-six-pronom;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;agent-transfert;response;Bravo !;aucun
+Redmi;6P;temps-transfert;response;Tu pourras y revenir.;aucun
+Redmi;6P;accord-bilan-metiers;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;classe-fin-pronom;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;classe-agent-guide;response;Bravo !;aucun
+Redmi;6P;agent-pratique;response;Bravo !;aucun
+Redmi;6P;agent-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;agent-item-formatif;response;Bravo !;aucun
+Redmi;6P;agent-nouvel-exemple;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;classe-reprise-guide;response;Bravo !;aucun
+Redmi;6P;classe-reprise-essai;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;reprises-consolidation-fix1;response;Bravo !;aucun
+Redmi;6P;classe-reprise-bilan;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;classe-reprise-transfert;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;classe-temps-guide;hint;تَ est au début du verbe.;aucun
+Redmi;6P;classe-temps-guide;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;temps-pratique;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;affiche-verbe-present;hint;La forme commence par ي.;aucun
+Redmi;6P;affiche-verbe-present;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;affiche-duel-modele;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;temps-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;lecture-verbe-transfert;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;accord-duel-transfert;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;coin-fin-cause;response;Bravo !;aucun
+Redmi;6P;coin-fin-sujet;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;coin-fin-oral;response;Tu pourras y revenir.;aucun
+Redmi;6P;coin-fin-note;response;Tu pourras y revenir.;aucun
+Redmi;6P;coin-indice-guide;response;Bravo !;aucun
+Redmi;6P;coin-indice-lieu;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;coin-indice-raison;response;Tu pourras y revenir.;aucun
+Redmi;6P;coin-indice-consolidation-fix1;response;Bravo !;aucun
+Redmi;6P;coin-indice-bilan-citation;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;coin-sujet-guide;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;coin-sujet-essai;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;coin-sujet-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;coin-sujet-bilan-changer;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;coin-transfert-sujet;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;coin-oral-guide;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;coin-oral-essai;response;Tu pourras y revenir.;aucun
+Redmi;6P;coin-expliquer-consolidation-fix1;response;Tu pourras y revenir.;aucun
+Redmi;6P;coin-oral-bilan;response;Tu pourras y revenir.;aucun
+Redmi;6P;coin-note-consolidation-fix1;response;Bravo !;aucun
+Redmi;6P;coin-note-guide;response;Bravo !;aucun
+Redmi;6P;coin-note-versions;response;Tu pourras y revenir.;aucun
+Redmi;6P;coin-note-bilan-relecture;response;Tu pourras y revenir.;aucun
+Redmi;6P;coin-transfert-note;response;Tu pourras y revenir.;aucun
+Redmi;6P;coin-bilan-guide;response;Bravo !;aucun
+Redmi;6P;coin-bilan-essai;response;Tu pourras y revenir.;aucun
+Redmi;6P;coin-nouveau-dossier-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;coin-dossier-bilan-indice;response;Tu pourras y revenir.;aucun
+Redmi;6P;coin-dossier-bilan-oral;response;Tu pourras y revenir.;aucun
+Redmi;6P;coin-transfert-lieu;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;coin-transfert-cause;response;Tu pourras y revenir.;aucun
+Redmi;6P;coin-transfert-explication;response;Tu pourras y revenir.;aucun
+Redmi;6P;regle-transfert;response;Tu pourras y revenir.;aucun
+Redmi;6P;notice-transfert;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;jeu-regle-ecoute-guide;response;Tu pourras y revenir.;aucun
+Redmi;6P;regle-pratique;response;Tu pourras y revenir.;aucun
+Redmi;6P;regle-consolidation-fix1;response;Tu pourras y revenir.;aucun
+Redmi;6P;regle-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;6P;regle-nouvel-exemple;response;Tu pourras y revenir.;aucun
+Redmi;6P;jeu-notice-guide;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;notice-pratique;response;Tu pourras y revenir.;aucun
+Redmi;6P;notice-consolidation-fix1;response;Tu pourras y revenir.;aucun
+Redmi;6P;notice-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;6P;notice-nouvel-exemple;response;Tu pourras y revenir.;aucun
+Redmi;6P;documentaire-transfert;response;Bravo !;aucun
+Redmi;6P;lecture-fluide-transfert;response;Tu pourras y revenir.;aucun
+Redmi;6P;jardin-indice-guide;response;Bravo !;aucun
+Redmi;6P;documentaire-pratique;hint;Relis la phrase qui commence par فِي البِدَايَةِ.;aucun
+Redmi;6P;documentaire-pratique;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;jardin-indice-lumiere;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;jardin-idee-generale;response;Bravo !;aucun
+Redmi;6P;jardin-justification-ouverte;response;Tu pourras y revenir.;aucun
+Redmi;6P;documentaire-consolidation-fix1;response;Bravo !;aucun
+Redmi;6P;affiche-lieu-transfert;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;affiche-indice-transfert;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;nature-groupes-guide;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;lecture-fluide-pratique;response;Tu pourras y revenir.;aucun
+Redmi;6P;lecture-fluide-consolidation-fix1;response;Tu pourras y revenir.;aucun
+Redmi;6P;lecture-fluide-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;6P;lecture-fluide-nouvel-exemple;response;Tu pourras y revenir.;aucun
+Redmi;6P;voyelles-contexte-transfert;response;Bravo !;aucun
+Redmi;6P;hamza-transfert;response;Bravo !;aucun
+Redmi;6P;ville-contexte-guide;response;Bravo !;aucun
+Redmi;6P;voyelles-contexte-pratique;response;Bravo !;aucun
+Redmi;6P;voyelles-contexte-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;voyelles-contexte-item-formatif;response;Bravo !;aucun
+Redmi;6P;voyelles-contexte-nouvel-exemple;response;Bravo !;aucun
+Redmi;6P;ville-hamza-guide;hint;Le modèle joint وَ et اشترى.;aucun
+Redmi;6P;ville-hamza-guide;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;hamza-pratique;response;Bravo !;aucun
+Redmi;6P;hamza-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;hamza-item-formatif;response;Bravo !;aucun
+Redmi;6P;hamza-nouvel-exemple;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;idee-transfert;response;Tu pourras y revenir.;aucun
+Redmi;6P;paragraphe-transfert;response;Tu pourras y revenir.;aucun
+Redmi;6P;journal-titre-guide;response;Bravo !;aucun
+Redmi;6P;idee-pratique;response;Bravo !;aucun
+Redmi;6P;idee-consolidation-fix1;response;Bravo !;aucun
+Redmi;6P;idee-item-formatif;response;Bravo !;aucun
+Redmi;6P;idee-nouvel-exemple;response;Tu pourras y revenir.;aucun
+Redmi;6P;journal-paragraphe-guide;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;paragraphe-pratique;response;Tu peux t’entraîner encore.;aucun
+Redmi;6P;jardin-revision-texte;response;Tu pourras y revenir.;aucun
+Redmi;6P;paragraphe-consolidation-fix1;response;Tu pourras y revenir.;aucun
+Redmi;6P;coin-lecture-revision-transfert;response;Tu pourras y revenir.;aucun
+Redmi;7P;item-diagnostic-code;response;Bravo !;aucun
+Redmi;7P;item-diagnostic-oral;response;Tu pourras y revenir.;aucun
+Redmi;7P;item-final-avis-oral;response;Tu pourras y revenir.;aucun
+Redmi;7P;item-final-inference-transfert;response;Bravo !;aucun
+Redmi;7P;item-final-expliquer-transfert;response;Tu pourras y revenir.;aucun
+Redmi;7P;inference-transfert;response;Bravo !;aucun
+Redmi;7P;reformuler-transfert;response;Tu pourras y revenir.;aucun
+Redmi;7P;inference-pratique;response;Bravo !;aucun
+Redmi;7P;inference-item-formatif;response;Bravo !;aucun
+Redmi;7P;reformuler-pratique;response;Tu pourras y revenir.;aucun
+Redmi;7P;reformuler-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;7P;causes-transfert;response;Bravo !;aucun
+Redmi;7P;expliquer-transfert;response;Tu pourras y revenir.;aucun
+Redmi;7P;causes-pratique;response;Bravo !;aucun
+Redmi;7P;causes-item-formatif;response;Bravo !;aucun
+Redmi;7P;expliquer-pratique;response;Tu pourras y revenir.;aucun
+Redmi;7P;expliquer-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;7P;anaphores-transfert;response;Bravo !;aucun
+Redmi;7P;passe-negatif-transfert;response;Bravo !;aucun
+Redmi;7P;anaphores-pratique;response;Bravo !;aucun
+Redmi;7P;anaphores-item-formatif;response;Bravo !;aucun
+Redmi;7P;passe-negatif-pratique;response;Bravo !;aucun
+Redmi;7P;passe-negatif-item-formatif;response;Bravo !;aucun
+Redmi;7P;faits-transfert;response;Bravo !;aucun
+Redmi;7P;adresse-transfert;response;Bravo !;aucun
+Redmi;7P;faits-pratique;response;Bravo !;aucun
+Redmi;7P;faits-item-formatif;response;Bravo !;aucun
+Redmi;7P;adresse-pratique;response;Tu pourras y revenir.;aucun
+Redmi;7P;adresse-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;7P;avis-oral-transfert;response;Tu pourras y revenir.;aucun
+Redmi;7P;accord-transfert;response;Bravo !;aucun
+Redmi;7P;avis-oral-pratique;response;Tu pourras y revenir.;aucun
+Redmi;7P;avis-oral-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;7P;accord-pratique;response;Bravo !;aucun
+Redmi;7P;accord-item-formatif;response;Bravo !;aucun
+Redmi;7P;ponctuation-transfert;response;Tu pourras y revenir.;aucun
+Redmi;7P;synthese-transfert;response;Tu pourras y revenir.;aucun
+Redmi;7P;ponctuation-pratique;response;Bravo !;aucun
+Redmi;7P;ponctuation-item-formatif;response;Bravo !;aucun
+Redmi;7P;synthese-pratique;response;Bravo !;aucun
+Redmi;7P;synthese-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;8P;item-diagnostic-code;response;Bravo !;aucun
+Redmi;8P;item-diagnostic-oral;response;Tu pourras y revenir.;aucun
+Redmi;8P;item-final-proposition;response;Tu pourras y revenir.;aucun
+Redmi;8P;item-final-ambiguite-transfert;response;Bravo !;aucun
+Redmi;8P;item-final-strategie-transfert;response;Tu pourras y revenir.;aucun
+Redmi;8P;ambiguite-transfert;response;Bravo !;aucun
+Redmi;8P;strategie-transfert;response;Tu pourras y revenir.;aucun
+Redmi;8P;ambiguite-pratique;response;Bravo !;aucun
+Redmi;8P;ambiguite-item-formatif;response;Bravo !;aucun
+Redmi;8P;strategie-pratique;response;Bravo !;aucun
+Redmi;8P;strategie-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;8P;dates-transfert;response;Bravo !;aucun
+Redmi;8P;rapport-transfert;response;Tu pourras y revenir.;aucun
+Redmi;8P;dates-pratique;response;Bravo !;aucun
+Redmi;8P;dates-item-formatif;response;Bravo !;aucun
+Redmi;8P;rapport-pratique;response;Tu pourras y revenir.;aucun
+Redmi;8P;rapport-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;8P;relatives-transfert;response;Bravo !;aucun
+Redmi;8P;reprises-transfert;response;Bravo !;aucun
+Redmi;8P;relatives-pratique;response;Bravo !;aucun
+Redmi;8P;relatives-item-formatif;response;Bravo !;aucun
+Redmi;8P;reprises-pratique;response;Bravo !;aucun
+Redmi;8P;reprises-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;8P;positions-transfert;response;Tu pourras y revenir.;aucun
+Redmi;8P;argument-transfert;response;Tu pourras y revenir.;aucun
+Redmi;8P;positions-pratique;response;Tu pourras y revenir.;aucun
+Redmi;8P;positions-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;8P;argument-pratique;response;Tu pourras y revenir.;aucun
+Redmi;8P;argument-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;8P;hamza-finales-transfert;response;Bravo !;aucun
+Redmi;8P;enchainee-transfert;response;Tu pourras y revenir.;aucun
+Redmi;8P;hamza-finales-pratique;response;Bravo !;aucun
+Redmi;8P;hamza-finales-item-formatif;response;Bravo !;aucun
+Redmi;8P;enchainee-pratique;response;Bravo !;aucun
+Redmi;8P;enchainee-item-formatif;response;Bravo !;aucun
+Redmi;8P;synthese-transfert;response;Tu pourras y revenir.;aucun
+Redmi;8P;proposition-transfert;response;Tu pourras y revenir.;aucun
+Redmi;8P;synthese-pratique;response;Bravo !;aucun
+Redmi;8P;synthese-item-formatif;response;Tu pourras y revenir.;aucun
+Redmi;8P;proposition-pratique;response;Tu pourras y revenir.;aucun
+Redmi;8P;proposition-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;2P;item-diagnostic-code;response;Bravo !;aucun
+FireOS5;2P;item-diagnostic-oral;response;Tu pourras y revenir.;aucun
+FireOS5;2P;item-final-nom;response;Tu pourras y revenir.;aucun
+FireOS5;2P;item-final-famille-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;2P;item-final-couleurs-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;2P;nom-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;2P;famille-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;2P;nom-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;2P;nom-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;2P;famille-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;2P;famille-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;2P;sons-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;2P;points-transfert;response;Bravo !;aucun
+FireOS5;2P;formes-transfert;response;Bravo !;aucun
+FireOS5;2P;alphabet-entier-transfert;response;Bravo !;aucun
+FireOS5;2P;sons-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;2P;sons-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;2P;points-pratique;response;Bravo !;aucun
+FireOS5;2P;points-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;2P;formes-pratique;response;Bravo !;aucun
+FireOS5;2P;formes-item-formatif;response;Bravo !;aucun
+FireOS5;2P;alphabet-entier-pratique;response;Bravo !;aucun
+FireOS5;2P;alphabet-entier-item-formatif;response;Bravo !;aucun
+FireOS5;2P;voyelles-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;2P;couleurs-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;2P;voyelles-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;2P;voyelles-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;2P;couleurs-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;2P;couleurs-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;2P;animaux-mots-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;2P;nombres-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;2P;animaux-mots-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;2P;animaux-mots-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;2P;nombres-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;2P;nombres-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;3P;item-diagnostic-code;response;Bravo !;aucun
+FireOS5;3P;item-diagnostic-consonne-doublee;response;Bravo !;aucun
+FireOS5;3P;item-final-locatif;response;Bravo !;aucun
+FireOS5;3P;item-final-courtes-longues-transfert;response;Bravo !;aucun
+FireOS5;3P;item-final-ecriture-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;3P;demonstratifs-transfert;response;Bravo !;aucun
+FireOS5;3P;tanwin-transfert;response;Bravo !;aucun
+FireOS5;3P;classe-consigne-guide;response;Tu pourras y revenir.;aucun
+FireOS5;3P;classe-consigne-essai;response;Tu pourras y revenir.;aucun
+FireOS5;3P;classe-consignes-consolidation-fix1;response;Tu pourras y revenir.;aucun
+FireOS5;3P;classe-consigne-bilan;response;Tu pourras y revenir.;aucun
+FireOS5;3P;classe-consigne-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;3P;classe-demonstratif-guide;response;Bravo !;aucun
+FireOS5;3P;demonstratifs-pratique;response;Bravo !;aucun
+FireOS5;3P;demonstratifs-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+FireOS5;3P;demonstratifs-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;3P;demonstratifs-nouvel-exemple;response;Tu pourras y revenir.;aucun
+FireOS5;3P;jardin-tanwin-guide;response;Bravo !;aucun
+FireOS5;3P;tanwin-pratique;response;Bravo !;aucun
+FireOS5;3P;tanwin-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+FireOS5;3P;tanwin-item-formatif;response;Bravo !;aucun
+FireOS5;3P;tanwin-nouvel-exemple;response;Tu pourras y revenir.;aucun
+FireOS5;3P;biblio-fin-lire;response;Tu pourras y revenir.;aucun
+FireOS5;3P;biblio-fin-assembler;response;Tu peux t’entraîner encore.;aucun
+FireOS5;3P;biblio-fin-ecrire;response;Tu pourras y revenir.;aucun
+FireOS5;3P;biblio-fin-demander;response;Tu pourras y revenir.;aucun
+FireOS5;3P;biblio-voyelles-guide;hint;Cherche le bloc qui contient ا.;aucun
+FireOS5;3P;biblio-voyelles-guide;response;Tu peux t’entraîner encore.;aucun
+FireOS5;3P;biblio-voyelles-essai;response;Bravo !;aucun
+FireOS5;3P;biblio-son-bref-essai;response;Tu pourras y revenir.;aucun
+FireOS5;3P;biblio-voyelles-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+FireOS5;3P;biblio-voyelles-bilan-lire;response;Tu pourras y revenir.;aucun
+FireOS5;3P;biblio-voyelles-bilan-entendre;response;Tu pourras y revenir.;aucun
+FireOS5;3P;biblio-voyelles-carte-conte;response;Tu pourras y revenir.;aucun
+FireOS5;3P;biblio-etiquette-guide;hint;Commence à droite par قَ.;aucun
+FireOS5;3P;biblio-etiquette-guide;response;Tu peux t’entraîner encore.;aucun
+FireOS5;3P;biblio-etiquette-essai;response;Tu peux t’entraîner encore.;aucun
+FireOS5;3P;biblio-etiquette-lecture;response;Tu pourras y revenir.;aucun
+FireOS5;3P;biblio-etiquette-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+FireOS5;3P;biblio-etiquette-bilan-forme;response;Bravo !;aucun
+FireOS5;3P;biblio-etiquette-transfert-sac;response;Tu peux t’entraîner encore.;aucun
+FireOS5;3P;biblio-geste-copie;response;Tu pourras y revenir.;aucun
+FireOS5;3P;biblio-dictee-crayon;response;Tu pourras y revenir.;aucun
+FireOS5;3P;biblio-dictee-livre;response;Tu pourras y revenir.;aucun
+FireOS5;3P;biblio-ecrire-consolidation-fix1;response;Tu pourras y revenir.;aucun
+FireOS5;3P;biblio-ecrire-bilan-geste;response;Tu pourras y revenir.;aucun
+FireOS5;3P;biblio-ecrire-transfert-maison;response;Tu pourras y revenir.;aucun
+FireOS5;3P;biblio-demande-guide;response;Tu pourras y revenir.;aucun
+FireOS5;3P;biblio-demande-essai;response;Tu pourras y revenir.;aucun
+FireOS5;3P;biblio-demander-consolidation-fix1;response;Tu pourras y revenir.;aucun
+FireOS5;3P;biblio-demande-bilan;response;Tu pourras y revenir.;aucun
+FireOS5;3P;biblio-demande-transfert-dessin;response;Tu pourras y revenir.;aucun
+FireOS5;3P;courtes-longues-transfert;response;Bravo !;aucun
+FireOS5;3P;soukoune-transfert;response;Bravo !;aucun
+FireOS5;3P;maison-voyelle-guide;response;Bravo !;aucun
+FireOS5;3P;courtes-longues-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;3P;fusion-porte-pratique;hint;بَا donne la première partie.;aucun
+FireOS5;3P;fusion-porte-pratique;response;Tu peux t’entraîner encore.;aucun
+FireOS5;3P;fusion-porte-oral;response;Tu pourras y revenir.;aucun
+FireOS5;3P;fusion-deux-syllabes-lion;response;Tu pourras y revenir.;aucun
+FireOS5;3P;courtes-longues-consolidation-fix1;response;Tu pourras y revenir.;aucun
+FireOS5;3P;courtes-longues-ecrit-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;3P;fusion-couronne-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;3P;maison-soukoune-guide;response;Tu peux t’entraîner encore.;aucun
+FireOS5;3P;soukoune-pratique;response;Bravo !;aucun
+FireOS5;3P;soukoune-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+FireOS5;3P;soukoune-item-formatif;response;Bravo !;aucun
+FireOS5;3P;soukoune-nouvel-exemple;response;Tu peux t’entraîner encore.;aucun
+FireOS5;3P;liaison-transfert;response;Bravo !;aucun
+FireOS5;3P;chadda-transfert;response;Bravo !;aucun
+FireOS5;3P;marche-liaison-guide;response;Bravo !;aucun
+FireOS5;3P;liaison-pratique;response;Tu peux t’entraîner encore.;aucun
+FireOS5;3P;maison-construction;response;Tu peux t’entraîner encore.;aucun
+FireOS5;3P;porte-lettre-liaison;response;Bravo !;aucun
+FireOS5;3P;liaison-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+FireOS5;3P;crayon-construction-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;3P;crayon-lecture-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;3P;marche-chadda-guide;response;Bravo !;aucun
+FireOS5;3P;chadda-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;3P;chadda-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+FireOS5;3P;chadda-item-formatif;response;Bravo !;aucun
+FireOS5;3P;chadda-nouvel-exemple;response;Tu peux t’entraîner encore.;aucun
+FireOS5;3P;locatif-transfert;response;Bravo !;aucun
+FireOS5;3P;ecriture-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;3P;jardin-lieu-guide;response;Bravo !;aucun
+FireOS5;3P;locatif-pratique;response;Bravo !;aucun
+FireOS5;3P;locatif-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+FireOS5;3P;locatif-item-formatif;response;Bravo !;aucun
+FireOS5;3P;locatif-nouvel-exemple;response;Tu peux t’entraîner encore.;aucun
+FireOS5;3P;atelier-ecriture-guide;response;Tu pourras y revenir.;aucun
+FireOS5;3P;ecriture-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;3P;chaton-dictee-guidee;hint;On attend deux lettres et le signe qui marque la consonne doublée.;aucun
+FireOS5;3P;chaton-dictee-guidee;response;Tu pourras y revenir.;aucun
+FireOS5;3P;ecriture-consolidation-fix1;response;Tu pourras y revenir.;aucun
+FireOS5;3P;mer-dictee-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;4P;item-diagnostic-code;response;Bravo !;aucun
+FireOS5;4P;item-diagnostic-oral;response;Tu pourras y revenir.;aucun
+FireOS5;4P;item-final-ordre;response;Bravo !;aucun
+FireOS5;4P;item-final-duel-transfert;response;Bravo !;aucun
+FireOS5;4P;item-final-adjectif-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;4P;consigne-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;4P;duel-transfert;response;Bravo !;aucun
+FireOS5;4P;consigne-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;4P;consigne-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;4P;duel-pratique;response;Bravo !;aucun
+FireOS5;4P;duel-item-formatif;response;Bravo !;aucun
+FireOS5;4P;adjectif-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;4P;description-transfert;response;Bravo !;aucun
+FireOS5;4P;adjectif-pratique;response;Bravo !;aucun
+FireOS5;4P;adjectif-item-formatif;response;Bravo !;aucun
+FireOS5;4P;description-pratique;response;Bravo !;aucun
+FireOS5;4P;description-item-formatif;response;Bravo !;aucun
+FireOS5;4P;actions-transfert;response;Bravo !;aucun
+FireOS5;4P;itineraire-transfert;response;Bravo !;aucun
+FireOS5;4P;actions-pratique;response;Bravo !;aucun
+FireOS5;4P;actions-item-formatif;response;Bravo !;aucun
+FireOS5;4P;itineraire-pratique;response;Bravo !;aucun
+FireOS5;4P;itineraire-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;4P;questions-transfert;response;Bravo !;aucun
+FireOS5;4P;dialogue-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;4P;questions-pratique;response;Bravo !;aucun
+FireOS5;4P;questions-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;4P;dialogue-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;4P;dialogue-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;4P;ordre-transfert;response;Bravo !;aucun
+FireOS5;4P;legende-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;4P;ordre-pratique;response;Tu peux t’entraîner encore.;aucun
+FireOS5;4P;ordre-item-formatif;response;Bravo !;aucun
+FireOS5;4P;legende-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;4P;legende-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;5P;item-diagnostic-code;response;Bravo !;aucun
+FireOS5;5P;item-diagnostic-oral;response;Tu pourras y revenir.;aucun
+FireOS5;5P;item-final-conseil;response;Tu pourras y revenir.;aucun
+FireOS5;5P;item-final-negation-transfert;response;Bravo !;aucun
+FireOS5;5P;item-final-commander-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;5P;commander-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;5P;deux-phrases-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;5P;commander-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;5P;commander-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;5P;deux-phrases-pratique;response;Tu peux t’entraîner encore.;aucun
+FireOS5;5P;deux-phrases-item-formatif;response;Bravo !;aucun
+FireOS5;5P;sentiments-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;5P;negation-transfert;response;Bravo !;aucun
+FireOS5;5P;sentiments-pratique;response;Bravo !;aucun
+FireOS5;5P;sentiments-item-formatif;response;Bravo !;aucun
+FireOS5;5P;negation-pratique;response;Bravo !;aucun
+FireOS5;5P;negation-item-formatif;response;Bravo !;aucun
+FireOS5;5P;present-transfert;response;Bravo !;aucun
+FireOS5;5P;chronique-transfert;response;Bravo !;aucun
+FireOS5;5P;present-pratique;response;Bravo !;aucun
+FireOS5;5P;present-item-formatif;response;Bravo !;aucun
+FireOS5;5P;chronique-pratique;response;Bravo !;aucun
+FireOS5;5P;chronique-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;5P;indices-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;5P;ta-transfert;response;Bravo !;aucun
+FireOS5;5P;indices-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;5P;indices-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;5P;ta-pratique;response;Bravo !;aucun
+FireOS5;5P;ta-item-formatif;response;Bravo !;aucun
+FireOS5;5P;pluriel-transfert;response;Bravo !;aucun
+FireOS5;5P;conseil-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;5P;pluriel-pratique;response;Bravo !;aucun
+FireOS5;5P;pluriel-item-formatif;response;Bravo !;aucun
+FireOS5;5P;conseil-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;5P;conseil-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;6P;item-diagnostic-code;response;Bravo !;aucun
+FireOS5;6P;item-diagnostic-oral;response;Tu pourras y revenir.;aucun
+FireOS5;6P;item-final-paragraphe;response;Tu pourras y revenir.;aucun
+FireOS5;6P;item-final-documentaire-transfert;response;Bravo !;aucun
+FireOS5;6P;item-final-lecture-fluide-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;6P;niveau-six-pronom;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;agent-transfert;response;Bravo !;aucun
+FireOS5;6P;temps-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;6P;accord-bilan-metiers;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;classe-fin-pronom;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;classe-agent-guide;response;Bravo !;aucun
+FireOS5;6P;agent-pratique;response;Bravo !;aucun
+FireOS5;6P;agent-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;agent-item-formatif;response;Bravo !;aucun
+FireOS5;6P;agent-nouvel-exemple;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;classe-reprise-guide;response;Bravo !;aucun
+FireOS5;6P;classe-reprise-essai;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;reprises-consolidation-fix1;response;Bravo !;aucun
+FireOS5;6P;classe-reprise-bilan;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;classe-reprise-transfert;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;classe-temps-guide;hint;تَ est au début du verbe.;aucun
+FireOS5;6P;classe-temps-guide;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;temps-pratique;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;affiche-verbe-present;hint;La forme commence par ي.;aucun
+FireOS5;6P;affiche-verbe-present;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;affiche-duel-modele;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;temps-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;lecture-verbe-transfert;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;accord-duel-transfert;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;coin-fin-cause;response;Bravo !;aucun
+FireOS5;6P;coin-fin-sujet;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;coin-fin-oral;response;Tu pourras y revenir.;aucun
+FireOS5;6P;coin-fin-note;response;Tu pourras y revenir.;aucun
+FireOS5;6P;coin-indice-guide;response;Bravo !;aucun
+FireOS5;6P;coin-indice-lieu;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;coin-indice-raison;response;Tu pourras y revenir.;aucun
+FireOS5;6P;coin-indice-consolidation-fix1;response;Bravo !;aucun
+FireOS5;6P;coin-indice-bilan-citation;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;coin-sujet-guide;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;coin-sujet-essai;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;coin-sujet-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;coin-sujet-bilan-changer;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;coin-transfert-sujet;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;coin-oral-guide;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;coin-oral-essai;response;Tu pourras y revenir.;aucun
+FireOS5;6P;coin-expliquer-consolidation-fix1;response;Tu pourras y revenir.;aucun
+FireOS5;6P;coin-oral-bilan;response;Tu pourras y revenir.;aucun
+FireOS5;6P;coin-note-consolidation-fix1;response;Bravo !;aucun
+FireOS5;6P;coin-note-guide;response;Bravo !;aucun
+FireOS5;6P;coin-note-versions;response;Tu pourras y revenir.;aucun
+FireOS5;6P;coin-note-bilan-relecture;response;Tu pourras y revenir.;aucun
+FireOS5;6P;coin-transfert-note;response;Tu pourras y revenir.;aucun
+FireOS5;6P;coin-bilan-guide;response;Bravo !;aucun
+FireOS5;6P;coin-bilan-essai;response;Tu pourras y revenir.;aucun
+FireOS5;6P;coin-nouveau-dossier-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;coin-dossier-bilan-indice;response;Tu pourras y revenir.;aucun
+FireOS5;6P;coin-dossier-bilan-oral;response;Tu pourras y revenir.;aucun
+FireOS5;6P;coin-transfert-lieu;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;coin-transfert-cause;response;Tu pourras y revenir.;aucun
+FireOS5;6P;coin-transfert-explication;response;Tu pourras y revenir.;aucun
+FireOS5;6P;regle-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;6P;notice-transfert;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;jeu-regle-ecoute-guide;response;Tu pourras y revenir.;aucun
+FireOS5;6P;regle-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;6P;regle-consolidation-fix1;response;Tu pourras y revenir.;aucun
+FireOS5;6P;regle-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;6P;regle-nouvel-exemple;response;Tu pourras y revenir.;aucun
+FireOS5;6P;jeu-notice-guide;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;notice-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;6P;notice-consolidation-fix1;response;Tu pourras y revenir.;aucun
+FireOS5;6P;notice-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;6P;notice-nouvel-exemple;response;Tu pourras y revenir.;aucun
+FireOS5;6P;documentaire-transfert;response;Bravo !;aucun
+FireOS5;6P;lecture-fluide-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;6P;jardin-indice-guide;response;Bravo !;aucun
+FireOS5;6P;documentaire-pratique;hint;Relis la phrase qui commence par فِي البِدَايَةِ.;aucun
+FireOS5;6P;documentaire-pratique;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;jardin-indice-lumiere;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;jardin-idee-generale;response;Bravo !;aucun
+FireOS5;6P;jardin-justification-ouverte;response;Tu pourras y revenir.;aucun
+FireOS5;6P;documentaire-consolidation-fix1;response;Bravo !;aucun
+FireOS5;6P;affiche-lieu-transfert;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;affiche-indice-transfert;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;nature-groupes-guide;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;lecture-fluide-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;6P;lecture-fluide-consolidation-fix1;response;Tu pourras y revenir.;aucun
+FireOS5;6P;lecture-fluide-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;6P;lecture-fluide-nouvel-exemple;response;Tu pourras y revenir.;aucun
+FireOS5;6P;voyelles-contexte-transfert;response;Bravo !;aucun
+FireOS5;6P;hamza-transfert;response;Bravo !;aucun
+FireOS5;6P;ville-contexte-guide;response;Bravo !;aucun
+FireOS5;6P;voyelles-contexte-pratique;response;Bravo !;aucun
+FireOS5;6P;voyelles-contexte-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;voyelles-contexte-item-formatif;response;Bravo !;aucun
+FireOS5;6P;voyelles-contexte-nouvel-exemple;response;Bravo !;aucun
+FireOS5;6P;ville-hamza-guide;hint;Le modèle joint وَ et اشترى.;aucun
+FireOS5;6P;ville-hamza-guide;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;hamza-pratique;response;Bravo !;aucun
+FireOS5;6P;hamza-consolidation-fix1;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;hamza-item-formatif;response;Bravo !;aucun
+FireOS5;6P;hamza-nouvel-exemple;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;idee-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;6P;paragraphe-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;6P;journal-titre-guide;response;Bravo !;aucun
+FireOS5;6P;idee-pratique;response;Bravo !;aucun
+FireOS5;6P;idee-consolidation-fix1;response;Bravo !;aucun
+FireOS5;6P;idee-item-formatif;response;Bravo !;aucun
+FireOS5;6P;idee-nouvel-exemple;response;Tu pourras y revenir.;aucun
+FireOS5;6P;journal-paragraphe-guide;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;paragraphe-pratique;response;Tu peux t’entraîner encore.;aucun
+FireOS5;6P;jardin-revision-texte;response;Tu pourras y revenir.;aucun
+FireOS5;6P;paragraphe-consolidation-fix1;response;Tu pourras y revenir.;aucun
+FireOS5;6P;coin-lecture-revision-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;7P;item-diagnostic-code;response;Bravo !;aucun
+FireOS5;7P;item-diagnostic-oral;response;Tu pourras y revenir.;aucun
+FireOS5;7P;item-final-avis-oral;response;Tu pourras y revenir.;aucun
+FireOS5;7P;item-final-inference-transfert;response;Bravo !;aucun
+FireOS5;7P;item-final-expliquer-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;7P;inference-transfert;response;Bravo !;aucun
+FireOS5;7P;reformuler-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;7P;inference-pratique;response;Bravo !;aucun
+FireOS5;7P;inference-item-formatif;response;Bravo !;aucun
+FireOS5;7P;reformuler-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;7P;reformuler-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;7P;causes-transfert;response;Bravo !;aucun
+FireOS5;7P;expliquer-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;7P;causes-pratique;response;Bravo !;aucun
+FireOS5;7P;causes-item-formatif;response;Bravo !;aucun
+FireOS5;7P;expliquer-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;7P;expliquer-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;7P;anaphores-transfert;response;Bravo !;aucun
+FireOS5;7P;passe-negatif-transfert;response;Bravo !;aucun
+FireOS5;7P;anaphores-pratique;response;Bravo !;aucun
+FireOS5;7P;anaphores-item-formatif;response;Bravo !;aucun
+FireOS5;7P;passe-negatif-pratique;response;Bravo !;aucun
+FireOS5;7P;passe-negatif-item-formatif;response;Bravo !;aucun
+FireOS5;7P;faits-transfert;response;Bravo !;aucun
+FireOS5;7P;adresse-transfert;response;Bravo !;aucun
+FireOS5;7P;faits-pratique;response;Bravo !;aucun
+FireOS5;7P;faits-item-formatif;response;Bravo !;aucun
+FireOS5;7P;adresse-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;7P;adresse-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;7P;avis-oral-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;7P;accord-transfert;response;Bravo !;aucun
+FireOS5;7P;avis-oral-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;7P;avis-oral-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;7P;accord-pratique;response;Bravo !;aucun
+FireOS5;7P;accord-item-formatif;response;Bravo !;aucun
+FireOS5;7P;ponctuation-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;7P;synthese-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;7P;ponctuation-pratique;response;Bravo !;aucun
+FireOS5;7P;ponctuation-item-formatif;response;Bravo !;aucun
+FireOS5;7P;synthese-pratique;response;Bravo !;aucun
+FireOS5;7P;synthese-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;8P;item-diagnostic-code;response;Bravo !;aucun
+FireOS5;8P;item-diagnostic-oral;response;Tu pourras y revenir.;aucun
+FireOS5;8P;item-final-proposition;response;Tu pourras y revenir.;aucun
+FireOS5;8P;item-final-ambiguite-transfert;response;Bravo !;aucun
+FireOS5;8P;item-final-strategie-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;8P;ambiguite-transfert;response;Bravo !;aucun
+FireOS5;8P;strategie-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;8P;ambiguite-pratique;response;Bravo !;aucun
+FireOS5;8P;ambiguite-item-formatif;response;Bravo !;aucun
+FireOS5;8P;strategie-pratique;response;Bravo !;aucun
+FireOS5;8P;strategie-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;8P;dates-transfert;response;Bravo !;aucun
+FireOS5;8P;rapport-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;8P;dates-pratique;response;Bravo !;aucun
+FireOS5;8P;dates-item-formatif;response;Bravo !;aucun
+FireOS5;8P;rapport-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;8P;rapport-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;8P;relatives-transfert;response;Bravo !;aucun
+FireOS5;8P;reprises-transfert;response;Bravo !;aucun
+FireOS5;8P;relatives-pratique;response;Bravo !;aucun
+FireOS5;8P;relatives-item-formatif;response;Bravo !;aucun
+FireOS5;8P;reprises-pratique;response;Bravo !;aucun
+FireOS5;8P;reprises-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;8P;positions-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;8P;argument-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;8P;positions-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;8P;positions-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;8P;argument-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;8P;argument-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;8P;hamza-finales-transfert;response;Bravo !;aucun
+FireOS5;8P;enchainee-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;8P;hamza-finales-pratique;response;Bravo !;aucun
+FireOS5;8P;hamza-finales-item-formatif;response;Bravo !;aucun
+FireOS5;8P;enchainee-pratique;response;Bravo !;aucun
+FireOS5;8P;enchainee-item-formatif;response;Bravo !;aucun
+FireOS5;8P;synthese-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;8P;proposition-transfert;response;Tu pourras y revenir.;aucun
+FireOS5;8P;synthese-pratique;response;Bravo !;aucun
+FireOS5;8P;synthese-item-formatif;response;Tu pourras y revenir.;aucun
+FireOS5;8P;proposition-pratique;response;Tu pourras y revenir.;aucun
+FireOS5;8P;proposition-item-formatif;response;Tu pourras y revenir.;aucun

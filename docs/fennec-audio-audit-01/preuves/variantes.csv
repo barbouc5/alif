@@ -1,0 +1,309 @@
+﻿source;langue;niveaux;texte;mp3_exact
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Alif » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Alif »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Alif (أ).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Bâ » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Bâ »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Bâ (ب).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Tâ » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Tâ »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Tâ (ت).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Thâ » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Thâ »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Thâ (ث).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Jîm » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Jîm »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Jîm (ج).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Hâ » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Hâ »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Hâ (ح).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Khâ » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Khâ »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Khâ (خ).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Dâl » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Dâl »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Dâl (د).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Dhâl » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Dhâl »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Dhâl (ذ).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Râ » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Râ »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Râ (ر).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Zây » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Zây »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Zây (ز).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Sîn » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Sîn »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Sîn (س).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Shîn » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Shîn »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Shîn (ش).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Sâd » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Sâd »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Sâd (ص).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Dâd » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Dâd »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Dâd (ض).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Tâ (grave) » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Tâ (grave) »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Tâ (grave) (ط).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Dhâ (grave) » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Dhâ (grave) »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Dhâ (grave) (ظ).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « ‘Ayn » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « ‘Ayn »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est ‘Ayn (ع).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Ghayn » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Ghayn »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Ghayn (غ).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Fâ » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Fâ »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Fâ (ف).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Qâf » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Qâf »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Qâf (ق).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Kâf » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Kâf »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Kâf (ك).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Lâm » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Lâm »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Lâm (ل).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Mîm » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Mîm »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Mîm (م).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Nûn » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Nûn »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Nûn (ن).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Hâ (doux) » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Hâ (doux) »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Hâ (doux) (ه).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Wâw » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Wâw »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Wâw (و).;—
+template.fr.feedback.vocalCorrect;fr;1P,2P;Bravo ! « Yâ » (+1 point);—
+template.fr.feedback.vocalIncorrect;fr;1P,2P;Essaie encore ! Ce n’était pas « Yâ »;—
+template.hunt;fr+ar;1P,2P;Bravo ! C’est Yâ (ي).;—
+template.fr.feedback.tracePassed;fr;1P;Bravo ! +3 étoiles gagnées.;—
+template.animals;fr;1P;Bravo ! +2 étoiles.;—
+template.missing;fr+ar;1P;Bravo ! أَسَد (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! أَمِير (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! أَرْنَب (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! أَنَانَاس (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! بَيْت (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! جَبَل (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! كِتَاب (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! بَاب (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! بَحْر (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! تُفَّاح (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! كِتَاب (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! بَيْت (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! تَاج (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! تَمْر (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! ثَعْلَب (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! ثَمَر (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! ثَلْج (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! ثَوْب (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! جَمَل (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! نَجْم (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! تَاج (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! جَبَل (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! جَزَر (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! حُوت (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! تُفَّاح (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! بَحْر (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! حِصَان (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! حَلِيب (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! خُرُوف (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! نَخْلَة (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! خُبْز (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! خَيْمَة (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! دِيك (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! أَسَد (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! وَرْد (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! دَفْتَر (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! دُبّ (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! ذَهَب (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! ذِئْب (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! ذُرَة (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! أُذُن (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! رُمَّان (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! قَمَر (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! طَيْر (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! رِيشَة (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! وَرْد (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! زَهْرَة (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! كَنْز (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! زَرَافَة (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! زَيْتُون (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! سَمَك (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! أَسَد (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! شَمْس (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! سَحَاب (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! سَاعَة (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! شَمْس (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! شَجَرَة (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! رِيشَة (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! فَرَاشَة (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! صَقْر (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! قَصْر (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! صَابُون (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! صُنْدُوق (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! ضَوْء (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! أَرْض (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! ضِفْدَع (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! بَيْض (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! طَيْر (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! مَطَر (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! طَمَاطِم (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! طَبْل (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! ظَرْف (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! ظِلّ (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! ظَبْي (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! نَظَّارَة (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! عَسَل (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! ثَعْلَب (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! عِنَب (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! عُصْفُور (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! غَابَة (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! غَزَال (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! غَيْمَة (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! غُصْن (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! فَانُوس (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! تُفَّاح (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! فِيل (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! فَرَاشَة (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! قَمَر (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! صَقْر (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! قَلَم (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! قِطّ (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! كِتَاب (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! مَلِك (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! سَمَك (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! كُرْسِي (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! لَيْمُون (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! جَمَل (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! عَسَل (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! لُعْبَة (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! مَلِك (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! قَمَر (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! سَمَك (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! مَوْز (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! نَجْم (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! فَانُوس (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! رُمَّان (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! نَحْلَة (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! هِلَال (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! زَهْرَة (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! ذَهَب (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! هَدِيَّة (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! هَرَم (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! وَرْد (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! فَانُوس (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! حُوت (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! وَلَد (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! يَاسَمِين (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! بَيْت (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! طَيْر (+3 étoiles);—
+template.missing;fr+ar;1P;Bravo ! يَد (+3 étoiles);—
+template.fr.feedback.tracePassed;fr;2P;Bravo ! +2 étoiles gagnées.;—
+template.animals;fr;2P;Bravo ! +2 étoiles.;—
+template.missing;fr+ar;2P;Bravo ! جَبَل (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! كِتَاب (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! كِتَاب (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! بَيْت (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! نَجْم (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! تَاج (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! تُفَّاح (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! بَحْر (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! نَخْلَة (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! أَسَد (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! وَرْد (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! أُذُن (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! قَمَر (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! طَيْر (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! وَرْد (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! كَنْز (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! أَسَد (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! شَمْس (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! رِيشَة (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! فَرَاشَة (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! قَصْر (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! أَرْض (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! بَيْض (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! مَطَر (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! نَظَّارَة (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! ثَعْلَب (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! تُفَّاح (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! صَقْر (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! مَلِك (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! سَمَك (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! جَمَل (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! عَسَل (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! قَمَر (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! سَمَك (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! فَانُوس (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! رُمَّان (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! زَهْرَة (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! ذَهَب (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! فَانُوس (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! حُوت (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! بَيْت (+2 étoiles);—
+template.missing;fr+ar;2P;Bravo ! طَيْر (+2 étoiles);—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Alif” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Alif”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Bâ” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Bâ”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Tâ” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Tâ”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Thâ” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Thâ”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Jîm” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Jîm”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Hâ” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Hâ”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Khâ” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Khâ”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Dâl” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Dâl”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Dhâl” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Dhâl”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Râ” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Râ”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Zây” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Zây”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Sîn” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Sîn”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Shîn” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Shîn”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Sâd” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Sâd”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Dâd” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Dâd”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Tâ (grave)” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Tâ (grave)”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Dhâ (grave)” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Dhâ (grave)”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “‘Ayn” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “‘Ayn”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Ghayn” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Ghayn”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Fâ” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Fâ”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Qâf” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Qâf”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Kâf” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Kâf”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Lâm” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Lâm”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Mîm” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Mîm”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Nûn” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Nûn”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Hâ (doux)” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Hâ (doux)”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Wâw” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Wâw”.;—
+template.en.feedback.vocalCorrect;en;1P,2P;Well done! “Yâ” (+1 point);—
+template.en.feedback.vocalIncorrect;en;1P,2P;Try again! That wasn’t “Yâ”.;—
+template.en.feedback.tracePassed;en;1P;Well done! You earned 3 stars.;—
+template.en.feedback.tracePassed;en;2P;Well done! You earned 2 stars.;—

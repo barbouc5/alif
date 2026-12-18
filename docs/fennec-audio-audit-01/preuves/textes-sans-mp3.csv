@@ -1,0 +1,1135 @@
+﻿decision;langue;texte_exact;niveaux;categories;ids
+hors proposition;ar;أحتاج إلى المساعدة في قراءة هذه الرسالة.;7P;écoute;7P/diagnostic/tasks/1/listening/scriptAr
+hors proposition;ar;أضعتُ بطاقتي ولا أعرف أين تركتُها.;7P;écoute;7P/units/0/sequences/1/lessons/0/assessment/tasks/0/listening/scriptAr
+hors proposition;ar;أضف علامتي الترقيم.;7P;consigne arabe;7P/units/5/assessment/tasks/0/promptAr
+hors proposition;ar;أعد صياغة المشكلة واقترح حلًّا.;7P;consigne arabe;7P/units/0/sequences/1/lessons/0/practice/promptAr
+hors proposition;ar;أعد كتابة الجملة الثانية ليكون رامي هو المتحدّث.;8P;consigne arabe;8P/units/2/sequences/1/lessons/0/assessment/tasks/0/promptAr
+hors proposition;ar;أكمل: التلاميذ ___ حضروا كتبوا ملخّصًا.;8P;consigne tâche;8P/units/2/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;ar;أكمل: الجسر ___ عبرناه قديم.;8P;consigne tâche;8P/units/2/assessment/tasks/0/promptFr
+hors proposition;ar;أكمل: القصّة ___ قرأناها قصيرة.;8P;consigne tâche;8P/units/2/sequences/0/lessons/0/practice/promptFr
+hors proposition;ar;أكمل: انتظرنا قليلًا، ___ واصلنا الطريق.;8P;consigne tâche;8P/units/4/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;ar;أكمل: هاتان شجرتان ___.;7P;consigne tâche;7P/units/4/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;ar;أكمل: هذه أزهارٌ ___.;7P;consigne tâche;7P/units/4/sequences/1/lessons/0/practice/promptFr
+hors proposition;ar;أنا قلق لأنني سأقرأ أمام الصف.;7P;écoute;7P/units/0/sequences/1/lessons/0/practice/listening/scriptAr
+hors proposition;ar;أي اقتراح يناسب المشكلة؟;7P;consigne arabe;7P/units/0/assessment/tasks/1/promptAr
+hors proposition;ar;أي جزء في النص رأي؟;7P;consigne tâche;7P/units/3/assessment/tasks/0/promptFr
+hors proposition;ar;أي جزء يبيّن السبب؟;7P;consigne arabe;7P/diagnostic/tasks/0/promptAr
+hors proposition;ar;أي جملة تخبرنا بأن الرسالة لم تُكتب؟;7P;consigne tâche;7P/units/2/assessment/tasks/1/promptFr
+hors proposition;ar;أي جملة يمكن التحقق منها في جدول؟;7P;consigne tâche;7P/units/3/sequences/0/lessons/0/practice/promptFr
+hors proposition;ar;أي صياغة توضح أنّ نور قرأت؟;8P;consigne tâche;8P/units/2/assessment/tasks/1/promptFr
+hors proposition;ar;أي صياغة تُبيّن أنّ سلمى تأخّرت؟;8P;consigne tâche;8P/units/2/sequences/1/lessons/0/practice/promptFr
+hors proposition;ar;أي عبارة تقدّم دليلًا يمكن التحقق منه؟;8P;consigne arabe;8P/diagnostic/tasks/0/promptAr
+hors proposition;ar;أي علامة تلائم هذا السؤال؟;7P;consigne tâche;7P/units/5/sequences/0/lessons/0/practice/promptFr
+hors proposition;ar;أي كلمة تبيّن السبب؟;8P;consigne tâche;8P/units/4/sequences/1/lessons/0/practice/promptFr
+hors proposition;ar;أي كلمة فعل؟;6P;consigne arabe;6P/diagnostic/tasks/0/promptAr
+hors proposition;ar;أي ملخّص يحافظ على الفكرة؟;7P;consigne tâche;7P/units/5/sequences/1/lessons/0/practice/promptFr
+hors proposition;ar;أين سيكون اللقاء بعد التحديث؟;8P;consigne tâche;8P/units/1/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;ar;أَكَلَتْ مَرْيَمُ تُفَّاحَةً حَمْرَاءَ.;5P;modèle sentence;ressource.tts_59f8b7d2eeee2a5c9ba093df8c388bbb238f51d8d114112f119bc24514783ce8
+hors proposition;ar;أَيْنَ الْكِتَابُ؟;3P;consigne tâche;3P/units/4/assessment/tasks/0/promptFr
+hors proposition;ar;أَيْنَ تَخْتَبِئُ السُّلَحْفَاةُ أَوَّلًا؟;6P;consigne arabe;6P/finalAssessment/tasks/1/promptAr
+hors proposition;ar;أَيْنَ تَرَى الْهَمْزَةَ؟;6P;consigne arabe;6P/units/4/sequences/1/lessons/0/practice/promptAr
+hors proposition;ar;أَيْنَ تَعِيشُ الضِّفْدَعَةُ؟;6P;consigne arabe;6P/units/3/assessment/tasks/0/promptAr
+hors proposition;ar;أَيْنَ يَقِفُ اللَّاعِبُ؟;6P;consigne arabe;6P/units/2/sequences/0/lessons/0/practice/promptAr
+hors proposition;ar;أُرِيدُ خُبْزًا وَحَلِيبًا، مِنْ فَضْلِكَ.;5P;écoute;5P/units/0/sequences/0/lessons/0/practice/listening/scriptAr
+hors proposition;ar;أُرِيدُ مَاءً وَخُبْزًا، مِنْ فَضْلِكِ.;5P;écoute;5P/units/0/sequences/0/lessons/0/assessment/tasks/0/listening/scriptAr
+hors proposition;ar;أُرِيدُ مَاءً، مِنْ فَضْلِكَ.;5P;écoute;5P/diagnostic/tasks/1/listening/scriptAr
+hors proposition;ar;إلى أين وصلت ليلى أولًا؟;6P;consigne arabe;6P/units/4/sequences/0/lessons/0/practice/promptAr
+hors proposition;ar;إلى ماذا يعود الضمير في «فتحتها»؟;7P;consigne tâche;7P/units/2/sequences/0/lessons/0/practice/promptFr
+hors proposition;ar;إِذَا هَبَّتِ الرِّيحُ، نَخْتَارُ مَكَانًا مَحْمِيًّا لِنَنْصِبَ الْخَيْمَةَ.;8P;modèle sentence;ressource.tts_89eb50ba7012e36cdbd17aebd3ccb2e27667f4bf462e32c9e082a4051b6322e7
+hors proposition;ar;اختر إكمال «جُزْـ…».;8P;consigne tâche;8P/units/4/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;ar;اختر السطر الواضح.;7P;consigne tâche;7P/units/5/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;ar;اختر الكلمة المكتوبة كتابة صحيحة.;8P;consigne tâche;8P/units/4/assessment/tasks/0/promptFr
+hors proposition;ar;اختر كتابة الكلمة بمعنى «ضفّة البحر».;8P;consigne tâche;8P/units/4/sequences/0/lessons/0/practice/promptFr
+hors proposition;ar;اختر مشروعًا واشرح سبب اختيارك.;7P;consigne arabe;7P/units/4/assessment/tasks/0/promptAr
+hors proposition;ar;اختر نفي حضور سامر أمس.;7P;consigne tâche;7P/units/2/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;ar;اختر نفي وصول الحافلة.;7P;consigne tâche;7P/units/2/sequences/1/lessons/0/practice/promptFr
+hors proposition;ar;اخْتَرِ الْكِتَابَةَ الصَّحِيحَةَ.;6P;consigne arabe;6P/units/4/sequences/1/lessons/0/assessment/tasks/0/promptAr | 6P/units/4/assessment/tasks/1/promptAr
+hors proposition;ar;اخْتَرْ عُنْوَانًا.;6P;consigne arabe;6P/units/5/sequences/0/lessons/0/practice/promptAr
+hors proposition;ar;اذكر نقطة اتّفاق ثم اقترح بديلًا وعلّل.;8P;consigne arabe;8P/units/3/assessment/tasks/1/promptAr
+hors proposition;ar;استمع وأجب ليلى.;7P;consigne arabe;7P/units/0/sequences/1/lessons/0/assessment/tasks/0/promptAr
+hors proposition;ar;اشرح في جملتين كيف توفّر الماء.;7P;consigne arabe;7P/units/1/sequences/1/lessons/0/practice/promptAr
+hors proposition;ar;اعرض رأيك واعترف بميزة للرأي الآخر.;8P;consigne arabe;8P/units/3/sequences/1/lessons/0/practice/promptAr
+hors proposition;ar;اقترح تحسينًا لساحة المدرسة وأجب عن سؤال زميلك.;7P;consigne arabe;7P/finalAssessment/tasks/0/promptAr
+hors proposition;ar;اقترح عنوانًا واذكر دليلًا.;6P;consigne arabe;6P/units/5/assessment/tasks/0/promptAr
+hors proposition;ar;اقترح مشروعًا للساحة وحدّد أول خطوة.;8P;consigne arabe;8P/units/5/assessment/tasks/1/promptAr
+hors proposition;ar;اقترح مكانًا للزراعة وعلّل.;7P;consigne arabe;7P/units/4/sequences/0/lessons/0/practice/promptAr
+hors proposition;ar;اقترح مكانًا وأجب عن سؤال: لماذا؟;7P;consigne arabe;7P/units/4/sequences/0/lessons/0/assessment/tasks/0/promptAr
+hors proposition;ar;اكتب إشعارًا بالموعد الجديد.;8P;consigne arabe;8P/units/1/assessment/tasks/1/promptAr
+hors proposition;ar;اكتب إلى مجلس الصفّ. قارن بين الاقتراحين واختر أحدهما وعلّل.;8P;consigne arabe;8P/finalAssessment/tasks/0/promptAr
+hors proposition;ar;اكتب اقتراحًا للصفّ ثم راجع نصّك.;8P;consigne arabe;8P/units/5/sequences/1/lessons/0/assessment/tasks/0/promptAr
+hors proposition;ar;اكتب تصحيحًا للدعوة.;8P;consigne arabe;8P/units/1/sequences/1/lessons/0/practice/promptAr
+hors proposition;ar;اكتب تفسيرًا قصيرًا مع مثال.;7P;consigne arabe;7P/units/1/sequences/1/lessons/0/assessment/tasks/0/promptAr
+hors proposition;ar;اكتب جملتين فيهما سبب وتعاقب.;8P;consigne arabe;8P/units/4/assessment/tasks/1/promptAr
+hors proposition;ar;اكتب دعوةً إلى لقاء للقراءة.;7P;consigne arabe;7P/units/3/sequences/1/lessons/0/assessment/tasks/0/promptAr
+hors proposition;ar;اكتب دعوةً إلى ورشة.;7P;consigne arabe;7P/units/3/sequences/1/lessons/0/practice/promptAr
+hors proposition;ar;اكتب رسالة التصحيح إلى الصفّ.;8P;consigne arabe;8P/units/1/sequences/1/lessons/0/assessment/tasks/0/promptAr
+hors proposition;ar;اكتب فقرة قصيرة عما حدث.;6P;consigne arabe;6P/units/5/assessment/tasks/1/promptAr
+hors proposition;ar;اكتب فقرة قصيرة عن تبادل الكتب في الصف.;6P;consigne arabe;6P/finalAssessment/tasks/0/promptAr
+hors proposition;ar;اكتب مسوّدة تقترح فيها ركنًا للقراءة.;8P;consigne arabe;8P/units/5/sequences/1/lessons/0/practice/promptAr
+hors proposition;ar;الْقَلَمُ فَوْقَ الْكِتَابِ.;4P;modèle sentence;ressource.tts_38de7cfa1d13aec56eaf0b90be3c565a70c8947e37c6fbbbb481c26c8f9056be
+hors proposition;ar;الْقِطُّ عِنْدَ الْبَابِ.;3P;modèle sentence;ressource.tts_1094ab0eac1378d41c0f24c69125a1bf526156a3e727f82ec15641d646228d58
+hors proposition;ar;اُكْتُبْ تَعْلِيمَتَيْنِ.;6P;consigne arabe;6P/units/2/sequences/1/lessons/0/practice/promptAr
+hors proposition;ar;اُكْتُبْ جُمْلَتَيْنِ عَنْ مِهْنَةٍ.;6P;consigne arabe;6P/units/0/assessment/tasks/1/promptAr
+hors proposition;ar;اُكْتُبْ قَاعِدَتَيْنِ لِلُّعْبَةِ.;6P;consigne arabe;6P/units/2/sequences/1/lessons/0/assessment/tasks/0/promptAr
+hors proposition;ar;اِرْفَعْ يَدَكَ.;4P;écoute;4P/units/0/sequences/0/lessons/0/practice/listening/scriptAr | 4P/diagnostic/tasks/1/listening/scriptAr
+hors proposition;ar;اِسْمَعْ وَنَفِّذْ.;6P;consigne arabe;6P/units/2/assessment/tasks/0/promptAr
+hors proposition;ar;اِقْرَأْ بِصَوْتٍ مَسْمُوعٍ.;6P;consigne arabe;6P/units/3/sequences/1/lessons/0/practice/promptAr | 6P/units/3/sequences/1/lessons/0/assessment/tasks/0/promptAr
+hors proposition;ar;اِقْرَأْ وَتَوَقَّفْ فِي مَكَانٍ مُنَاسِبٍ.;6P;consigne arabe;6P/units/3/assessment/tasks/1/promptAr | 6P/finalAssessment/tasks/2/promptAr
+hors proposition;ar;بَا;3P;modèle syllable;ressource.tts_760b6efcf36c679443e940e2cdf654e2de5bf32bbea9252125e96b74dfd8b2da
+hors proposition;ar;بِي;3P;modèle syllable;ressource.tts_5ed6472a2261cf7436e2cf6409354ec673b734c2e897ec33dc795b04ef962860
+hors proposition;ar;تُحَلِّقُ النَّحْلَةُ مِنْ زَهْرَةٍ إِلَى أُخْرَى لِتَجْمَعَ الرَّحِيقَ.;7P;modèle sentence;ressource.tts_9334bdef9e6f9717f40965fe2c9000ad0a5c437cdfe456f0bc0e4f2835ae3885
+hors proposition;ar;جَنَاحَا الْفَرَاشَةِ أَعْرَضُ مِنْ جَنَاحَيِ النَّحْلَةِ.;7P;modèle sentence;ressource.tts_b3e1f774933fb0185c171e47fa69fb1d6350c7e0c34a4b8f2e7559ad83150a0d
+hors proposition;ar;دافع عن اختيارك بعد تلخيص رأي زميلك.;8P;consigne arabe;8P/units/3/sequences/1/lessons/0/assessment/tasks/0/promptAr
+hors proposition;ar;ذَهَبَ رَامِي إِلَى الْمَرْكَزِ الصِّحِّيِّ. هُوَ يَنْتَظِرُ الطَّبِيبَةَ.;5P;écoute;5P/units/3/assessment/tasks/0/listening/scriptAr
+hors proposition;ar;رامي: أفضل القراءة في الساحة لأن الهواء منعش. سلمى: أفضّل القراءة في المكتبة لأن المكان هادئ.;8P;écoute;8P/units/3/sequences/0/lessons/0/practice/listening/scriptAr | 8P/units/3/sequences/0/lessons/0/assessment/tasks/0/listening/scriptAr
+hors proposition;ar;رَأَيْنَا ضِفْدَعًا بَيْنَ النَّبَاتَاتِ قُرْبَ الْمَاءِ.;7P;modèle sentence;ressource.tts_6ebed04ce5baa0f5a7587cecaa8ff3f7d2c45abda7efcbe3ac9479f8b6820964
+hors proposition;ar;رَامِي: أُرِيدُ أَنْ أَرْسُمَ. لَيْلَى: أُرِيدُ أَنْ أَقْرَأَ.;4P;écoute;4P/units/3/assessment/tasks/1/listening/scriptAr
+hors proposition;ar;رَامِي: رَأْسِي يُؤْلِمُنِي. الطَّبِيبَةُ: تَفَضَّلْ، اجْلِسْ هُنَا.;5P;écoute;5P/units/3/sequences/0/lessons/0/practice/listening/scriptAr
+hors proposition;ar;رَتِّبِ الْخُطْوَتَيْنِ.;6P;consigne arabe;6P/units/2/assessment/tasks/1/promptAr
+hors proposition;ar;شَرِبَ سَامِي الْحَلِيبَ بَعْدَ أَنْ أَكَلَ الْخُبْزَ.;5P;modèle sentence;ressource.tts_a1f6ef471ef9042774a82bb27798c31c7707c1c0a22791beaba6a941e506de7d
+hors proposition;ar;طُيُور;2P;écoute;2P/units/3/assessment/tasks/1/listening/scriptAr
+hors proposition;ar;ظَهَرَ الْقَمَرُ بَعْدَ أَنْ غَابَتِ الشَّمْسُ.;6P;modèle sentence;ressource.tts_327a2e7c2f7c6d3a851be671911087cef48e5adf787b0216f86b4dc21f34000b
+hors proposition;ar;علّل إغلاق الصنبور عند استعمال الصابون.;7P;consigne arabe;7P/units/1/assessment/tasks/1/promptAr | 7P/finalAssessment/tasks/2/promptAr
+hors proposition;ar;عَلَى الرَّغْمِ مِنْ كَثْرَةِ السَّحَابِ، رَأَيْنَا نَجْمًا فَوْقَ الْبَحْرِ.;8P;modèle sentence;ressource.tts_6acd3dd70001ab71daa18d6e43f21c37c91e56c45b8833e2a1a9838b17510c91
+hors proposition;ar;عِنْدَ السَّاعَةِ الثَّامِنَةِ تَبْدَأُ الدُّرُوسُ.;4P;modèle sentence;ressource.tts_cdb9e10006d3ba1879c1c45404ebe4ed0fc4fcabbd3c8a88659991ec5c812960
+hors proposition;ar;عِنْدَمَا اقْتَرَبْنَا، طَارَ الْعُصْفُورُ مِنَ الْغُصْنِ.;7P;modèle sentence;ressource.tts_1bf4d57b84ef1288aacf6af33ed889a6ed30f61e723b6860fabb0314e2e6247a
+hors proposition;ar;غَطَّى الثَّلْجُ قِمَّةَ الْجَبَلِ، فَبَدَتْ بَيْضَاءَ.;6P;modèle sentence;ressource.tts_5bcca2a4d200cf89dbb6dca120059001868a97b52a119650352089b2242e582e
+hors proposition;ar;فَتَحَتْ لَيْلَى دَفْتَرَهَا.;4P;modèle sentence;ressource.tts_e1ffa67400ef1e4eff3ddac64fe4919274acc7aad78d9d97472e90e3f1f150cd
+hors proposition;ar;فِي السَّلَّةِ مَوْزٌ وَعِنَبٌ.;5P;modèle sentence;ressource.tts_28faf77d4cb0f6b5206b69da8edbad168e2280e0550e3efbde494f2f8f8c5f2b
+hors proposition;ar;قَبْلَ أَنْ نَصْعَدَ الْجَبَلَ، رَسَمْنَا مَسَارَنَا فِي الدَّفْتَرِ.;8P;modèle sentence;ressource.tts_dcf2c33fa7dd19bb9972d53d0e3ceaa0652a5ec89682bf9f1c136da53241ea49
+hors proposition;ar;قِفْ أَمَامَ الْخَطِّ.;6P;écoute;6P/diagnostic/tasks/1/listening/scriptAr
+hors proposition;ar;قِفْ خَلْفَ الْخَطِّ.;6P;écoute;6P/units/2/sequences/0/lessons/0/practice/listening/scriptAr
+hors proposition;ar;قِفْ خَلْفَ الْخَطِّ. بَعْدَ الإِشَارَةِ مَرِّرِ الْكُرَةَ.;6P;écoute;6P/units/2/assessment/tasks/0/listening/scriptAr
+hors proposition;ar;كيف تقرأ «علم» هنا؟;8P;consigne tâche;8P/units/0/sequences/0/lessons/0/practice/promptFr | 8P/units/0/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;ar;كيف تقرأ «كتب» هنا؟;8P;consigne tâche;8P/units/0/assessment/tasks/0/promptFr | 8P/finalAssessment/tasks/1/promptFr
+hors proposition;ar;كَتَبْتُ فِي الدَّفْتَرِ مَا رَأَيْتُهُ حَتَّى أَتَذَكَّرَهُ عِنْدَ عَوْدَتِي.;8P;modèle sentence;ressource.tts_c600baf829b6a7c7084c180772a86c2c0a337785372cccf84ce97ad3567d63c1
+hors proposition;ar;لا أجد بطاقتي.;7P;écoute;7P/units/0/assessment/tasks/1/listening/scriptAr
+hors proposition;ar;لخّص الرأيين في جملتين.;8P;consigne arabe;8P/units/5/sequences/0/lessons/0/assessment/tasks/0/promptAr
+hors proposition;ar;لخّص الرأيين واذكر سبب كلّ اختيار.;8P;consigne arabe;8P/units/3/assessment/tasks/0/promptAr
+hors proposition;ar;لخّص الرأيين.;8P;consigne arabe;8P/units/5/assessment/tasks/0/promptAr
+hors proposition;ar;لخّص العمل ونتيجته.;7P;consigne arabe;7P/units/5/assessment/tasks/1/promptAr
+hors proposition;ar;لخّص النصّ في جملة أو جملتين.;7P;consigne arabe;7P/units/5/sequences/1/lessons/0/assessment/tasks/0/promptAr
+hors proposition;ar;لماذا أسرعت نور؟ اذكر دليلًا.;8P;consigne arabe;8P/units/0/assessment/tasks/1/promptAr | 8P/finalAssessment/tasks/2/promptAr
+hors proposition;ar;لماذا توقّف سامي؟;6P;consigne arabe;6P/units/4/assessment/tasks/0/promptAr
+hors proposition;ar;لماذا رفع سامي صوته؟;7P;consigne arabe;7P/units/0/assessment/tasks/0/promptAr | 7P/finalAssessment/tasks/1/promptAr
+hors proposition;ar;لماذا فاض الماء؟;7P;consigne tâche;7P/units/1/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;ar;لماذا يفضّل رامي الساحة؟;8P;consigne tâche;8P/units/3/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;ar;لَامِسْ رَأْسَكَ.;4P;écoute;4P/units/0/sequences/0/lessons/0/assessment/tasks/0/listening/scriptAr
+hors proposition;ar;لَامِسْ رَأْسَكَ، ثُمَّ ارْفَعْ يَدَكَ.;4P;écoute;4P/units/0/assessment/tasks/0/listening/scriptAr
+hors proposition;ar;لَمَّا تَوَقَّفَ الْمَطَرُ، خَرَجَتْ لَيْلَى لِتَرَى الشَّجَرَةَ.;6P;modèle sentence;ressource.tts_442326a43604fc296d6aef59754d803bb2d8793610428c01ce07875aa43f2502
+hors proposition;ar;لَيْلَى: أُحِبُّ الرَّسْمَ. سَامِرٌ: أُفَضِّلُ الْقِرَاءَةَ.;4P;écoute;4P/units/3/sequences/1/lessons/0/practice/listening/scriptAr
+hors proposition;ar;لِأَنَّ الْأَرْضَ مُبْتَلَّةٌ، نَمْشِي بِبُطْءٍ.;6P;modèle sentence;ressource.tts_22eab0b6667dcdad8e9fcd2baaec6e8beb4b8126593f135a3aae05c4aeea28d4
+hors proposition;ar;ما التفسير الأرجح لانقطاع اللعب؟;8P;consigne tâche;8P/units/0/sequences/1/lessons/0/practice/promptFr
+hors proposition;ar;ما الدليل على رغبة نور في المساعدة؟;7P;consigne arabe;7P/units/0/sequences/0/lessons/0/assessment/tasks/0/promptAr
+hors proposition;ar;ما الذي تغيّر؟;8P;consigne tâche;8P/units/1/sequences/0/lessons/0/practice/promptFr
+hors proposition;ar;ما الشيء الذي خرجت منه الرسالة؟;7P;consigne tâche;7P/units/2/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;ar;ما العبارة التي تعبّر عن رأي؟;7P;consigne tâche;7P/units/3/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;ar;ما العبارة المطابقة؟;7P;consigne tâche;7P/units/4/assessment/tasks/1/promptFr
+hors proposition;ar;ما العنوان الصحيح الآن؟;8P;consigne tâche;8P/units/1/assessment/tasks/0/promptFr
+hors proposition;ar;ما المعلومة الناقصة في الدعوة؟;7P;consigne tâche;7P/units/3/assessment/tasks/1/promptFr
+hors proposition;ar;ما الموضوع المشترك؟;8P;consigne tâche;8P/units/5/sequences/0/lessons/0/practice/promptFr
+hors proposition;ar;ما النتيجة؟;7P;consigne tâche;7P/units/1/assessment/tasks/0/promptFr
+hors proposition;ar;ما الْعُنْوَانُ الْمُنَاسِبُ؟;6P;consigne arabe;6P/units/5/sequences/0/lessons/0/assessment/tasks/0/promptAr
+hors proposition;ar;ما سبب امتلاء الدلو؟;7P;consigne tâche | consigne arabe;7P/units/1/sequences/0/lessons/0/practice/promptFr | 7P/units/1/sequences/0/lessons/0/practice/promptAr
+hors proposition;ar;ماذا اشترى رامي؟;6P;consigne arabe;6P/units/4/sequences/0/lessons/0/assessment/tasks/0/promptAr
+hors proposition;ar;ماذا حدث على الأرجح؟ اذكر دليلًا.;8P;consigne arabe;8P/units/0/sequences/1/lessons/0/assessment/tasks/0/promptAr
+hors proposition;ar;ماذا قرأت ليلى من جديد؟;7P;consigne tâche;7P/units/2/assessment/tasks/0/promptFr
+hors proposition;ar;ماذا يمكن أن تشعر مريم؟;7P;consigne arabe;7P/units/0/sequences/0/lessons/0/practice/promptAr
+hors proposition;ar;من يفضّل الاجتماع صباحًا؟;8P;consigne tâche;8P/diagnostic/tasks/1/promptFr
+hors proposition;ar;من يفضّل المكتبة؟;8P;consigne tâche;8P/units/3/sequences/0/lessons/0/practice/promptFr
+hors proposition;ar;مَاذَا بَاعَ الْخَبَّازُ؟;6P;consigne arabe;6P/units/0/sequences/0/lessons/0/assessment/tasks/0/promptAr
+hors proposition;ar;مَاذَا خَاطَتِ الْخَيَّاطَةُ؟;6P;consigne arabe;6P/units/0/assessment/tasks/0/promptAr
+hors proposition;ar;مَتَى يُمَرِّرُ الْكُرَةَ؟;6P;consigne arabe;6P/units/2/sequences/0/lessons/0/assessment/tasks/0/promptAr
+hors proposition;ar;مَرِّرِ الْكُرَةَ إِلَى زَمِيلِكَ بَعْدَ الإِشَارَةِ.;6P;écoute;6P/units/2/sequences/0/lessons/0/assessment/tasks/0/listening/scriptAr
+hors proposition;ar;مَنْ أَصْلَحَ الدَّرَّاجَةَ؟;6P;consigne arabe;6P/units/0/sequences/0/lessons/0/practice/promptAr
+hors proposition;ar;نور: أفضل الاجتماع صباحًا. رامي: أفضّل أن نلتقي مساءً.;8P;écoute;8P/diagnostic/tasks/1/listening/scriptAr
+hors proposition;ar;نور: أفضّل الورشة صباحًا لأن الحافلات متوفرة. سامي: أفضّلها بعد الظهر حتى نستطيع دعوة العائلات.;8P;écoute;8P/units/3/assessment/tasks/0/listening/scriptAr
+hors proposition;ar;نُورٌ: أُرِيدُ أَنْ أَلْعَبَ. سَامِرٌ: أُرِيدُ أَنْ أَرْسُمَ.;4P;écoute;4P/units/3/sequences/1/lessons/0/assessment/tasks/0/listening/scriptAr
+hors proposition;ar;نُورٌ: يَدِي تُؤْلِمُنِي. الطَّبِيبَةُ: أَرِينِي يَدَكِ.;5P;écoute;5P/units/3/sequences/0/lessons/0/assessment/tasks/0/listening/scriptAr
+hors proposition;ar;هَذَا أَرْنَبٌ صَغِيرٌ.;3P;modèle sentence;ressource.tts_8f3be71a1081649dbeb179c8c474796412e28b10fc3d841839fd5127cc0cacb5
+hors proposition;ar;هَذَا بَيْتٌ.;3P;modèle sentence;ressource.tts_1a7a96d7df48434a192e8e1980f3c898bd5735a6d6a21daa33f2afdf9c9694cd
+hors proposition;ar;وَضَعَ سَامِي الْكِتَابَ فِي الصُّنْدُوقِ.;4P;modèle sentence;ressource.tts_c4dbe65df8eb5c6c9536a6e4f7b8b59e2a0c0a838be35f47f425d17bb86a0d20
+hors proposition;ar;يَرَى الْأَرْنَبُ الثَّعْلَبَ.;3P;modèle sentence;ressource.tts_f79bf625eb80901371785aa641cf58e1a688c0263d3c792dfa1ca769d696d12c
+hors proposition;ar;يَضَعُ الطَّاهِي الطَّمَاطِمَ فِي الطَّبَقِ.;5P;modèle sentence;ressource.tts_398c6cabeed64b9ec13b568571319a72c4b24d923ef9710c43a7b07dac8d9cde
+hors proposition;en;A big, elegant hook that dives in a curve.;1P,2P;indice;tip.en.resources.alphabet.letters.lam.tipFr
+hors proposition;en;A duck swimming with two small dots under his stomach.;1P,2P;indice;tip.en.resources.alphabet.letters.ya.tipFr
+hors proposition;en;A large L turned to the left, with a mini-wave inside.;1P,2P;indice;tip.en.resources.alphabet.letters.kaf.tipFr
+hors proposition;en;A large elongated loop followed by a deep bowl.;1P,2P;indice;tip.en.resources.alphabet.letters.sad.tipFr
+hors proposition;en;A large rounded wave with 1 precious point in its belly.;1P,2P;indice;tip.en.resources.alphabet.letters.jim.tipFr
+hors proposition;en;A loop with a large vertical mast on the right.;1P,2P;indice;tip.en.resources.alphabet.letters.ta_emph.tipFr
+hors proposition;en;A nice ribbon in a drop of water without a dot.;1P,2P;indice;tip.en.resources.alphabet.letters.ha_round.tipFr
+hors proposition;en;A round head placed on a sloping slide.;1P,2P;indice;tip.en.resources.alphabet.letters.waw.tipFr
+hors proposition;en;A slide that gently slides to the left.;1P,2P;indice;tip.en.resources.alphabet.letters.ra.tipFr
+hors proposition;en;A small boat smiling with 1 hidden point below.;1P,2P;indice;tip.en.resources.alphabet.letters.ba.tipFr
+hors proposition;en;A small corner open to the left, without a point.;1P,2P;indice;tip.en.resources.alphabet.letters.dal.tipFr
+hors proposition;en;A small half moon at the top placed on a large half moon at the bottom.;1P,2P;indice;tip.en.resources.alphabet.letters.ayn.tipFr
+hors proposition;en;A small loop that descends straight down like a tail of kites.;1P,2P;indice;tip.en.resources.alphabet.letters.mim.tipFr
+hors proposition;en;A small round head to the right, followed by a boat at 1 point above.;1P,2P;indice;tip.en.resources.alphabet.letters.fa.tipFr
+hors proposition;en;A well-rounded bowl filled with only one pearl in the middle.;1P,2P;indice;tip.en.resources.alphabet.letters.nun.tipFr
+hors proposition;en;Compares the form with the template and checks the letter points.;1P,2P;aide;essential.dots.en
+hors proposition;en;Compares the shape with the model and completes the plot.;1P,2P;aide;essential.shape.en
+hors proposition;en;Large straight bar like a palm, surmounted by a small hamza.;1P,2P;indice;tip.en.resources.alphabet.letters.alif.tipFr
+hors proposition;en;Like Sîn, but with 3 points laid like a small cloud.;1P,2P;indice;tip.en.resources.alphabet.letters.shin.tipFr
+hors proposition;en;Like Ta, with a small dot right next to the mast.;1P,2P;indice;tip.en.resources.alphabet.letters.dha_emph.tipFr
+hors proposition;en;Like ‘Ayn, with 1 point at the top.;1P,2P;indice;tip.en.resources.alphabet.letters.ghayn.tipFr
+hors proposition;en;Round head with a rounder bowl and 2 points above.;1P,2P;indice;tip.en.resources.alphabet.letters.qaf.tipFr
+hors proposition;en;Same as the Dâl, with a hat-point above.;1P,2P;indice;tip.en.resources.alphabet.letters.dhal.tipFr
+hors proposition;en;Same boat as Bâ, but with 2 eyes (points) inside.;1P,2P;indice;tip.en.resources.alphabet.letters.ta.tipFr
+hors proposition;en;The Râ slide with 1 small star at the top.;1P,2P;indice;tip.en.resources.alphabet.letters.zay.tipFr
+hors proposition;en;The same curve as Ha, but with 1 point at the top.;1P,2P;indice;tip.en.resources.alphabet.letters.kha.tipFr
+hors proposition;en;The sister of the Jîm, all smooth and with no points.;1P,2P;indice;tip.en.resources.alphabet.letters.ha.tipFr
+hors proposition;en;The unique letter of the Arabic language: Sad with 1 point above.;1P,2P;indice;tip.en.resources.alphabet.letters.dad.tipFr
+hors proposition;en;Three small waves followed by a large deep bowl.;1P,2P;indice;tip.en.resources.alphabet.letters.sin.tipFr
+hors proposition;en;Three-point triangle boat, pronounced by placing the tip of the tongue.;1P,2P;indice;tip.en.resources.alphabet.letters.tha.tipFr
+hors proposition;fr;Ajoute la voyelle précédente au crayon dans le modèle avant de choisir le support.;8P;remédiation;8P/units/4/sequences/0/lessons/0/remediationFr
+hors proposition;fr;Aligne d’abord un puis deux jetons. Déplace-les un par un quand tu comptes.;2P;remédiation;2P/units/3/sequences/1/lessons/0/remediationFr
+hors proposition;fr;Anticipe d’après le titre. Lis pour trouver le lieu et relis pour expliquer la décision.;6P;consigne;6P/units/3/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Apprends le geste puis écris le mot entendu.;3P;consigne;3P/units/1/sequences/0/lessons/2/instructionFr
+hors proposition;fr;Après le livre et le cahier, quelle formulation indique sans ambiguïté qu’il prend le cahier ?;6P;consigne tâche;6P/units/0/sequences/0/lessons/1/practiceFollowUps/1/promptFr
+hors proposition;fr;Après l’écoute, choisis l’ardoise ou le clavier Alif.;3P,6P;consigne;inline.choose
+hors proposition;fr;Assemble la nouvelle étiquette du bureau.;3P;consigne tâche;3P/units/1/assessment/tasks/1/promptFr
+hors proposition;fr;Assemble le début qui dure et la consonne finale.;3P;consigne tâche;3P/units/1/sequences/0/lessons/0/practice/promptFr
+hors proposition;fr;Assemble le groupe et lis-le sans voyelle ajoutée.;3P;consigne tâche;3P/units/2/sequences/1/lessons/0/practiceFollowUps/0/promptFr
+hors proposition;fr;Assemble les deux instructions dans l’ordre du jeu.;6P;consigne tâche;6P/units/2/sequences/1/lessons/0/practiceFollowUps/0/promptFr
+hors proposition;fr;Assemble les lettres entendues, puis lis ce nouveau mot.;3P;consigne tâche;3P/units/3/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Assemble les lettres. Observe les lettres qui se lient et celles après lesquelles la liaison s’arrête.;3P;consigne;3P/units/3/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Assemble les trois parties de « carottes ». Lis ensuite ce que tu obtiens.;3P;consigne tâche;3P/units/3/sequences/0/lessons/0/practice/promptFr
+hors proposition;fr;Assemble un mini-message qui donne le problème, la décision et son résultat.;6P;consigne tâche;6P/units/1/sequences/0/lessons/4/practiceFollowUps/1/promptFr
+hors proposition;fr;Associe une raison à chaque voix, puis résume l’avis de l’autre avant de répondre.;8P;consigne;8P/units/3/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Au jardin, prépare des étiquettes pour qu’un camarade retrouve les objets.;3P;explication;3P/units/4/sequences/0/lessons/0/learningSteps/0/bodyFr | 3P/units/4/sequences/1/lessons/0/learningSteps/0/bodyFr
+hors proposition;fr;Au prêt de matériel de dessin, demande une règle. L’adulte peut d’abord montrer l’objet et donner son nom.;3P;consigne tâche;3P/units/1/sequences/0/lessons/3/transfer/tasks/0/promptFr
+hors proposition;fr;Au vestiaire, écoute puis montre l’objet.;3P;consigne tâche;3P/units/0/sequences/0/lessons/0/transfer/tasks/0/promptFr
+hors proposition;fr;Avant la situation nouvelle, entraîne-toi à classer une phrase. Pendant le transfert, garde la démarche et appuie-toi sur les faits du nouveau dossier.;6P;explication;6P/units/1/sequences/0/lessons/4/learningSteps/1/bodyFr
+hors proposition;fr;Avec deux crayons, répète « crayon rouge » et « crayon bleu » en arabe. Change le crayon, puis le mot de couleur.;2P;consigne;2P/units/2/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Avec un adulte, joue un prêt. Demande un livre. Que se passe-t-il si on te tend un crayon ?;3P;explication;3P/units/1/sequences/0/lessons/3/learningSteps/0/bodyFr
+hors proposition;fr;Bateau à 3 points en triangle, prononcé en plaçant le bout de la langue.;1P,2P;indice;tip.fr.resources.alphabet.letters.tha.tipFr
+hors proposition;fr;Change Adel en Maryam. Garde ce qu’il portait.;6P;consigne tâche;6P/units/1/sequences/0/lessons/1/practiceFollowUps/1/promptFr
+hors proposition;fr;Change le temps sans changer le sujet. Dans un second exercice, accorde ensemble le nom et l’adjectif au duel.;6P;consigne;6P/units/0/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Cherche ce qui change et ce qui reste. Appuie ta réponse sur le mot qui signale la mise à jour.;8P;consigne;8P/units/1/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Cherche ce qui est près de la porte et décris où il se trouve.;3P;explication;3P/units/2/sequences/0/lessons/0/learningSteps/0/bodyFr | 3P/units/2/sequences/1/lessons/0/learningSteps/0/bodyFr
+hors proposition;fr;Cherche combien de points chaque lettre porte, puis trace son corps et ajoute ses points.;2P;consigne;2P/units/1/sequences/0/lessons/1/instructionFr
+hors proposition;fr;Cherche d’abord le dernier nom qui convient au sens et à la forme.;6P;explication;6P/units/0/sequences/0/lessons/1/learningSteps/0/bodyFr
+hors proposition;fr;Cherche d’abord le sujet. Quand le nombre change, vérifie séparément la fin du nom et celle de l’adjectif.;6P;remédiation;6P/units/0/sequences/1/lessons/0/remediationFr
+hors proposition;fr;Cherche le groupe de temps qui précède la pluie.;4P;correction;4P/units/1/assessment/tasks/1/feedbackFr
+hors proposition;fr;Cherche les points et regarde les deux bouts du mot.;2P;correction;2P/diagnostic/tasks/0/feedbackFr
+hors proposition;fr;Cherche un fait qui rend la décision compréhensible.;6P;correction;6P/units/3/sequences/0/lessons/0/practiceFollowUps/3/feedbackFr
+hors proposition;fr;Chercher la carte répond à la difficulté rapportée.;7P;correction;7P/units/0/assessment/tasks/1/feedbackFr
+hors proposition;fr;Choisis entre deux projets, jardin ou coin lecture, puis explique ton choix.;7P;consigne tâche;7P/units/4/assessment/tasks/0/promptFr
+hors proposition;fr;Choisis la phrase qui présente d’abord le pain.;5P;consigne tâche;5P/units/0/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Choisis la phrase qui résume le mieux le passage.;6P;consigne tâche;6P/units/3/sequences/0/lessons/0/practiceFollowUps/1/promptFr
+hors proposition;fr;Choisis un titre qui recouvre l’ensemble des phrases. Justifie en retrouvant le résultat.;6P;consigne;6P/units/5/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Choisis une famille dans l’Abécédaire. Écoute ses lettres, trie-les par forme ou par point, puis trace-en une. Au fil des séances, explore les huit familles.;2P;consigne;2P/units/1/sequences/1/lessons/1/instructionFr
+hors proposition;fr;Choisis « Je ne lis pas ».;5P;consigne tâche;5P/units/1/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Choisis « deux mains ».;4P;consigne tâche;4P/units/0/assessment/tasks/1/promptFr | 4P/finalAssessment/tasks/1/promptFr
+hors proposition;fr;Cite les mots qui montrent que les visiteurs ne pouvaient pas voir l’affiche.;6P;consigne tâche;6P/units/3/sequences/0/lessons/0/assessment/tasks/1/promptFr
+hors proposition;fr;Clarifie de quel objet tu parles dans un récit.;6P;consigne;6P/units/0/sequences/0/lessons/1/instructionFr
+hors proposition;fr;Combien de jetons pose-t-on ?;2P;consigne tâche;2P/units/3/sequences/1/lessons/0/practice/promptFr | 2P/units/3/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Comme Sîn, mais avec 3 points posés comme un petit nuage.;1P,2P;indice;tip.fr.resources.alphabet.letters.shin.tipFr
+hors proposition;fr;Comme Tâ, avec 1 petit point juste à côté du mât.;1P,2P;indice;tip.fr.resources.alphabet.letters.dha_emph.tipFr
+hors proposition;fr;Comme ‘Ayn, avec 1 point tout en haut.;1P,2P;indice;tip.fr.resources.alphabet.letters.ghayn.tipFr
+hors proposition;fr;Commence par des images ou des jouets. Nomme deux animaux et inverse l’ordre.;2P;remédiation;2P/units/3/sequences/0/lessons/0/remediationFr
+hors proposition;fr;Commence par délimiter la question puis l’affirmation.;7P;correction;7P/units/5/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr;Commence par le problème, explique l’action et termine par son effet.;6P;correction;6P/units/1/sequences/0/lessons/4/practiceFollowUps/1/feedbackFr
+hors proposition;fr;Comment est le ciel aujourd’hui ?;4P;consigne tâche;4P/units/1/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr;Compare la copie avec modèle et la dictée. En dictée, écoute et écris avant de voir le mot.;3P;consigne;3P/units/4/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Compare la fin des mots à la pause et en continu. Vérifie ensuite la graphie dans le modèle.;5P;consigne;5P/units/3/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Compare la forme avec le modèle et complète le tracé.;1P,2P;aide;essential.shape.fr
+hors proposition;fr;Compare la forme avec le modèle et vérifie les points de la lettre.;1P,2P;aide;essential.dots.fr
+hors proposition;fr;Compare la forme du verbe avec les mots qui indiquent hier ou maintenant.;6P;explication;6P/units/0/sequences/1/lessons/0/learningSteps/1/bodyFr
+hors proposition;fr;Compare le brouillon aux sources, une donnée à la fois.;8P;remédiation;8P/units/1/sequences/1/lessons/0/remediationFr
+hors proposition;fr;Compare le début des verbes à l’écrit. Quand tu relies, observe si le début garde l’arrêt de la hamza.;6P;explication;6P/units/4/sequences/1/lessons/0/learningSteps/1/bodyFr
+hors proposition;fr;Compare les trois terminaisons côte à côte. Repère la marque avant de la prononcer avec le lecteur.;3P;remédiation;3P/units/0/sequences/1/lessons/0/remediationFr
+hors proposition;fr;Compare un pluriel non humain avec un duel en position sujet. Vérifie la forme de l’adjectif dans les deux cas.;7P;consigne;7P/units/4/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Compare une réponse qui donne juste le lieu et une réponse qui explique pourquoi. Après la relance, montre un indice qui aide ton camarade à croire l’explication.;6P;explication;6P/units/1/sequences/0/lessons/2/learningSteps/1/bodyFr
+hors proposition;fr;Comparer l’éclairage permet de vérifier la raison proposée.;6P;correction;6P/units/3/sequences/0/lessons/0/practiceFollowUps/4/feedbackFr
+hors proposition;fr;Conseilles-tu le même récit à quelqu’un qui aime les animaux ? Explique.;5P;consigne tâche;5P/units/4/assessment/tasks/1/promptFr
+hors proposition;fr;Construis la phrase qui décrit deux petites affiches.;6P;consigne tâche;6P/units/0/sequences/1/lessons/0/practiceFollowUps/1/promptFr
+hors proposition;fr;Construis le mot du livre. Cherche le bloc qui contient la voyelle longue.;3P;consigne tâche;3P/units/1/sequences/0/lessons/0/practiceFollowUps/2/promptFr
+hors proposition;fr;Construis le mot pour un outil à mettre sur la table.;3P;consigne tâche;3P/units/3/sequences/0/lessons/0/practiceFollowUps/3/promptFr
+hors proposition;fr;Construis « Le repas est prêt ».;5P;consigne tâche;5P/units/0/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr;Copie la carte sur l’ardoise. Compare les points et les liaisons.;3P;consigne tâche;3P/units/1/sequences/0/lessons/2/practice/promptFr
+hors proposition;fr;Copie le groupe de mots qui indique que le lieu manque de lumière.;6P;consigne tâche;6P/units/3/sequences/0/lessons/0/practiceFollowUps/0/promptFr
+hors proposition;fr;Dans ce nouveau mot, écris la première syllabe, avec ses signes.;3P;consigne tâche;3P/units/2/sequences/1/lessons/0/transfer/tasks/0/promptFr
+hors proposition;fr;Dans chaque groupe, l’adjectif suit le nom. Essaie avec un dessin de soleil ou de pluie.;4P;consigne;4P/units/1/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Dans la classe, montre l’objet qu’un camarade cherche.;3P;explication;3P/units/0/sequences/0/lessons/1/learningSteps/0/bodyFr | 3P/units/0/sequences/1/lessons/0/learningSteps/0/bodyFr
+hors proposition;fr;Dans la lecture liée, essaie d’entendre -un, -an, -in. À la pause, certaines terminaisons changent ou disparaissent.;3P;consigne;3P/units/0/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Dans la paire, surligne le verbe et retrouve la nouvelle personne. Vérifie que l’objet reste le même. Compare avec un contre-exemple où l’on a changé l’objet par erreur.;6P;explication;6P/units/1/sequences/0/lessons/1/learningSteps/1/bodyFr
+hors proposition;fr;Dans la seconde phrase, écris le produit acheté.;6P;consigne tâche;6P/units/4/sequences/0/lessons/0/practiceFollowUps/1/promptFr
+hors proposition;fr;Dans le premier exemple, on commence par un nom. Dans le deuxième, on commence par l’action. Propose un autre début.;5P;consigne;5P/units/0/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Dans quel groupe retrouve-t-on le son bref « bi » ?;3P;consigne tâche;3P/diagnostic/tasks/0/promptFr
+hors proposition;fr;Dans quel mot voit-on la hamza initiale écrite ?;6P;consigne tâche;6P/units/4/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr;Demande deux aliments en arabe. Ton partenaire les répète, puis tu confirmes.;5P;consigne tâche;5P/units/0/assessment/tasks/0/promptFr | 5P/finalAssessment/tasks/2/promptFr
+hors proposition;fr;Demande le livre puis attends que le partenaire te le remette.;3P;consigne tâche;3P/units/1/assessment/tasks/3/promptFr
+hors proposition;fr;Demande successivement un livre et un crayon. Après le premier tour, échange les rôles.;3P;consigne tâche;3P/units/1/sequences/0/lessons/3/practiceFollowUps/1/promptFr
+hors proposition;fr;Demande un crayon à ton partenaire. Puis échangez les rôles.;3P;consigne tâche;3P/units/1/sequences/0/lessons/3/practiceFollowUps/0/promptFr
+hors proposition;fr;Demande un objet et écoute la réponse.;3P;consigne;3P/units/1/sequences/0/lessons/3/instructionFr
+hors proposition;fr;Dessine un enfant qui plante. Écris une légende en arabe.;4P;consigne tâche;4P/units/4/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Dessine un geste du récit, puis écris une phrase qui l’explique. Marque la fin.;4P;consigne;4P/units/4/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Dessine une flèche entre cause et conséquence. Lis les deux groupes dans le sens de la flèche.;7P;remédiation;7P/units/1/sequences/0/lessons/0/remediationFr
+hors proposition;fr;Dessine une, deux puis trois piles. Place les cartes de formes sous la bonne pile.;5P;remédiation;5P/units/4/sequences/0/lessons/0/remediationFr
+hors proposition;fr;Deux voix, deux cartes. Reliez chaque prénom au loisir entendu.;4P;consigne;4P/units/3/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Dis d’abord qui fait quoi. Copie la structure avec trois cartes séparées avant de l’écrire.;4P;remédiation;4P/units/4/sequences/1/lessons/0/remediationFr
+hors proposition;fr;Dis en quelques mots ce qui change entre le début et la fin du texte.;6P;remédiation;6P/units/5/sequences/0/lessons/0/remediationFr
+hors proposition;fr;Dis le départ, la raison et le lieu actuel avant de donner la parole.;6P;correction;6P/units/1/sequences/0/lessons/2/practice/feedbackFr
+hors proposition;fr;Dis le lieu et le moment, puis mime l’action de la règle.;6P;consigne;6P/units/2/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Dis le mot par morceaux. Écris de droite à gauche et vérifie les points.;3P;explication;3P/units/4/sequences/1/lessons/0/learningSteps/1/bodyFr
+hors proposition;fr;Dis où est le crayon, à l’intérieur du sac.;3P;consigne tâche;3P/units/4/sequences/0/lessons/0/practiceFollowUps/0/promptFr
+hors proposition;fr;Donne le sujet commun et la raison propre à chaque texte. Une reformulation courte suffit.;8P;consigne;8P/units/5/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Donne un titre en arabe pour ce court article. Justifie-le par un élément de l’article.;6P;consigne tâche;6P/units/5/sequences/0/lessons/0/transfer/tasks/0/promptFr
+hors proposition;fr;Découpe chaque phrase en trois groupes au maximum. Ne mélange les cartes qu’après avoir lu les deux modèles.;5P;remédiation;5P/units/0/sequences/1/lessons/0/remediationFr
+hors proposition;fr;Découpe une règle en repères. Où attendre ? Quand partir ? Quelle action accomplir ? Rejoue le geste si un repère manque.;6P;explication;6P/units/2/sequences/0/lessons/0/learningSteps/3/bodyFr
+hors proposition;fr;Décris la météo avec une phrase nominale.;4P;consigne tâche;4P/units/1/assessment/tasks/0/promptFr | 4P/finalAssessment/tasks/2/promptFr
+hors proposition;fr;Défends l’horaire d’un atelier. Reformule un argument de l’autre personne avant de répondre.;8P;consigne tâche;8P/units/3/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Elle demande une aide pour lire sa lettre.;7P;correction;7P/diagnostic/tasks/1/feedbackFr
+hors proposition;fr;Emprunte un livre avec un nouveau partenaire.;3P;consigne tâche;3P/units/1/sequences/0/lessons/3/assessment/tasks/0/promptFr
+hors proposition;fr;En lecture liée, la marque finale peut ajouter un petit son n. Repère d’abord le signe avant de lire.;3P;explication;3P/units/0/sequences/1/lessons/0/learningSteps/1/bodyFr
+hors proposition;fr;Entoure la même lettre sur trois cartes. Suis-la du doigt sans lire le reste.;2P;remédiation;2P/units/1/sequences/1/lessons/0/remediationFr
+hors proposition;fr;Entoure le nom et souligne le relatif de la même couleur. Compare deux phrases à la fois.;8P;remédiation;8P/units/2/sequences/0/lessons/0/remediationFr
+hors proposition;fr;Entoure mentalement le sujet et le verbe. Réponds « qui change ? » puis « qu’est-ce qui reste ? ».;6P;remédiation;6P/units/1/sequences/0/lessons/1/remediationFr
+hors proposition;fr;Entre la cueillette et le dernier geste, elle met la fleur dans le verre.;4P;correction;4P/finalAssessment/tasks/0/feedbackFr
+hors proposition;fr;Essaie de droite à gauche !;1P,2P,3P,4P,5P,6P,7P,8P;consigne;essential.rtl.fr
+hors proposition;fr;Essaie les deux lectures avec les signes, puis reviens à la version non vocalisée.;8P;remédiation;8P/units/0/sequences/0/lessons/0/remediationFr
+hors proposition;fr;Essaie les deux noms à la place du pronom et choisis le nom voulu.;8P;remédiation;8P/units/2/sequences/1/lessons/0/remediationFr
+hors proposition;fr;Explique avec une phrase en arabe pourquoi le pot a été déplacé.;6P;consigne tâche;6P/units/3/sequences/0/lessons/0/practiceFollowUps/2/promptFr
+hors proposition;fr;Explique ce qui a pu se passer et indique un indice.;8P;consigne tâche;8P/units/0/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Explique en deux phrases un geste pour économiser l’eau.;7P;consigne tâche;7P/units/1/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr;Explique la décision à un autre camarade et réponds à sa relance.;6P;consigne tâche;6P/units/1/sequences/0/lessons/2/assessment/tasks/0/promptFr
+hors proposition;fr;Explique la décision à un partenaire qui ne voit pas le texte. Laisse-le te demander « pourquoi ? ».;6P;consigne tâche;6P/units/1/sequences/0/lessons/2/practiceFollowUps/0/promptFr
+hors proposition;fr;Explique la nouvelle organisation et montre la cause dans le texte.;6P;consigne tâche;6P/units/1/sequences/0/lessons/4/transfer/tasks/1/promptFr
+hors proposition;fr;Explique la règle à un joueur en retard.;6P;consigne tâche;6P/units/1/sequences/0/lessons/4/transfer/tasks/2/promptFr
+hors proposition;fr;Explique pourquoi on ferme le robinet pendant que l’on se savonne les mains.;7P;consigne tâche;7P/units/1/assessment/tasks/1/promptFr | 7P/finalAssessment/tasks/2/promptFr
+hors proposition;fr;Explique ton choix à un camarade.;6P;consigne tâche;6P/units/1/sequences/0/lessons/4/assessment/tasks/1/promptFr
+hors proposition;fr;Exprime ton choix et reconnais un avantage de l’autre lieu.;8P;consigne tâche;8P/units/3/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr;Exécute les deux consignes dans l’ordre.;4P;consigne tâche;4P/units/0/assessment/tasks/0/promptFr
+hors proposition;fr;Fabrique la carte du sac de prêt.;3P;consigne tâche;3P/units/1/sequences/0/lessons/1/transfer/tasks/0/promptFr
+hors proposition;fr;Fabrique la phrase qui montre le livre.;3P;consigne tâche;3P/units/0/sequences/0/lessons/1/practiceFollowUps/1/promptFr
+hors proposition;fr;Fais bouger un jouet sur un plan à partir d’une phrase lue, puis échange les rôles.;3P;remédiation;3P/units/4/sequences/0/lessons/0/remediationFr
+hors proposition;fr;Fais compléter les deux débuts de phrases avec le titre puis un élément précis du récit.;5P;remédiation;5P/units/4/sequences/1/lessons/0/remediationFr
+hors proposition;fr;Fais comprendre ta décision, puis applique la méthode à une nouvelle situation.;6P;consigne;6P/units/1/sequences/0/lessons/4/instructionFr
+hors proposition;fr;Fais deux colonnes aujourd’hui et demain, puis place un symbole météo dans chacune.;4P;remédiation;4P/units/1/sequences/1/lessons/0/remediationFr
+hors proposition;fr;Fais deux lignes pour les versions et deux colonnes pour le jour et le lieu.;8P;remédiation;8P/units/1/sequences/0/lessons/0/remediationFr
+hors proposition;fr;Fais lire ce modèle à voix haute par ton partenaire, puis écoute sa question.;6P;explication;6P/units/1/sequences/0/lessons/2/learningSteps/0/bodyFr
+hors proposition;fr;Fais parler une figurine et présente-la.;2P;consigne tâche;2P/units/0/sequences/0/lessons/0/practice/promptFr
+hors proposition;fr;Fais trois colonnes avec sujet commun, avis A et avis B avant de rédiger.;8P;remédiation;8P/units/5/sequences/0/lessons/0/remediationFr
+hors proposition;fr;Fais trois gestes. Pointe en haut pour la fatha, en bas pour la kasra, puis dessine la petite boucle de la damma.;2P;consigne;2P/units/2/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Fais un brouillon pour proposer un coin lecture.;8P;consigne tâche;8P/units/5/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr;Fais une liste d’actions à l’oral, puis numérote et écris deux phrases.;6P;remédiation;6P/units/2/sequences/1/lessons/0/remediationFr
+hors proposition;fr;Fais une petite pause sans séparer un groupe.;6P;correction;6P/units/3/sequences/1/lessons/0/practiceFollowUps/0/feedbackFr
+hors proposition;fr;Forme le mot étoile. Ne rajoute aucune voyelle entre les deux blocs.;3P;consigne tâche;3P/units/2/sequences/1/lessons/0/practiceFollowUps/1/promptFr
+hors proposition;fr;Formule une hypothèse puis cite un détail précis. Deux explications restent possibles si les indices les permettent.;8P;consigne;8P/units/0/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Frappe une fois sur la table pendant le maintien de la consonne. Ensuite relis le mot sans t’arrêter.;3P;remédiation;3P/units/3/sequences/1/lessons/0/remediationFr
+hors proposition;fr;Garde deux cartes voisines. Compare leur corps et leurs points, écoute-les dans l’Abécédaire, puis retrouve-les mélangées.;2P;remédiation;2P/units/1/sequences/1/lessons/1/remediationFr
+hors proposition;fr;Garde le groupe, l’action centrale et son but. Reformule en une ou deux phrases.;7P;consigne;7P/units/5/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Grande barre droite comme un palmier, surmontée d’une petite hamza.;1P,2P;indice;tip.fr.resources.alphabet.letters.alif.tipFr
+hors proposition;fr;Identique au Dâl, avec 1 chapeau-point au-dessus.;1P,2P;indice;tip.fr.resources.alphabet.letters.dhal.tipFr
+hors proposition;fr;Informe la classe d’un nouveau lieu, avec l’heure inchangée.;8P;consigne tâche;8P/units/1/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Infère pourquoi Nour accélère, puis donne un indice.;8P;consigne tâche;8P/units/0/assessment/tasks/1/promptFr | 8P/finalAssessment/tasks/2/promptFr
+hors proposition;fr;Invite un ami à un atelier en indiquant jour, heure et lieu.;7P;consigne tâche;7P/units/3/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr;Je cherche ce qui explique ce changement.;6P;exemple guidé;6P/units/3/sequences/0/lessons/0/learningSteps/2/frames/1
+hors proposition;fr;Je choisis un titre qui couvre l’action entière.;6P;exemple guidé;6P/units/5/sequences/0/lessons/0/learningSteps/2/frames/2
+hors proposition;fr;Je cite ou je reformule une phrase utile.;6P;exemple guidé;6P/units/3/sequences/0/lessons/0/learningSteps/2/frames/2
+hors proposition;fr;Je dis où la trouver et je laisse mon partenaire me poser une question.;6P;exemple guidé;6P/units/1/sequences/0/lessons/2/learningSteps/0/frames/2
+hors proposition;fr;Je dis où était la caisse.;6P;exemple guidé;6P/units/1/sequences/0/lessons/2/learningSteps/0/frames/0
+hors proposition;fr;Je fais jouer la notice à quelqu’un pour vérifier qu’il la comprend.;6P;exemple guidé;6P/units/2/sequences/1/lessons/0/learningSteps/2/frames/2
+hors proposition;fr;Je garde la personne et je change la forme du verbe.;6P;exemple guidé;6P/units/0/sequences/1/lessons/0/learningSteps/2/frames/2
+hors proposition;fr;Je lis qui agit et où.;6P;exemple guidé;6P/units/5/sequences/0/lessons/0/learningSteps/2/frames/0
+hors proposition;fr;Je relis comme si je venais d’arriver. Est-ce que je comprends la décision ?;6P;exemple guidé;6P/units/1/sequences/0/lessons/3/learningSteps/0/frames/2
+hors proposition;fr;Je relis tout le groupe et je vérifie que cela a un sens.;6P;exemple guidé;6P/units/4/sequences/0/lessons/0/learningSteps/2/frames/2
+hors proposition;fr;Je repère le changement à la fin.;6P;exemple guidé;6P/units/5/sequences/0/lessons/0/learningSteps/2/frames/1
+hors proposition;fr;Je repère le changement.;6P;exemple guidé;6P/units/3/sequences/0/lessons/0/learningSteps/2/frames/0
+hors proposition;fr;Je vérifie ma version;6P;consigne;inline.review
+hors proposition;fr;Jouez la commande à deux. Reformule ce qui a été demandé avant d’apporter les objets.;5P;consigne;5P/units/0/sequences/0/lessons/0/instructionFr
+hors proposition;fr;La cause aide le lecteur absent à comprendre la décision.;6P;correction;6P/units/1/sequences/0/lessons/3/practice/feedbackFr
+hors proposition;fr;La chadda indique une consonne doublée.;4P;correction;4P/diagnostic/tasks/0/feedbackFr
+hors proposition;fr;La chadda marque le doublement de la consonne.;3P;correction;3P/diagnostic/tasks/1/feedbackFr
+hors proposition;fr;La consonne précédente porte le soukoun, d’où la hamza sur la ligne.;8P;correction;8P/units/4/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr;La damma se place au-dessus de la lettre.;2P;correction;2P/units/2/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr;La deuxième voix donne la consigne.;5P;correction;5P/units/3/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr;La difficulté d’entrer explique la décision. La fenêtre indique le lieu.;6P;correction;6P/units/1/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr;La fatha est un petit trait au-dessus.;2P;correction;2P/units/2/assessment/tasks/0/feedbackFr
+hors proposition;fr;La fatḥa seule donne le son bref. L’alif prolonge a.;3P;correction;3P/units/2/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr;La finale du verbe change. L’objet reste le même.;6P;correction;6P/units/1/assessment/tasks/1/feedbackFr
+hors proposition;fr;La gêne explique la décision.;6P;correction;6P/units/1/assessment/tasks/0/feedbackFr
+hors proposition;fr;La kasra est sous la lettre.;3P;correction;3P/diagnostic/tasks/0/feedbackFr
+hors proposition;fr;La kasra se place sous la lettre.;2P;correction;2P/units/2/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr;La lettre unique de la langue arabe : Sâd avec 1 point au-dessus.;1P,2P;indice;tip.fr.resources.alphabet.letters.dad.tipFr
+hors proposition;fr;La même courbe que Hâ, mais avec 1 point posé tout en haut.;1P,2P;indice;tip.fr.resources.alphabet.letters.kha.tipFr
+hors proposition;fr;La note indique seulement le nouveau lieu. Qu’est-ce qui la rend plus utile ?;6P;consigne tâche;6P/units/1/sequences/0/lessons/3/practice/promptFr
+hors proposition;fr;La phrase indique que l’affiche était cachée lorsque la porte s’ouvrait.;6P;correction;6P/units/3/sequences/0/lessons/0/assessment/tasks/1/feedbackFr
+hors proposition;fr;La phrase mise en évidence dit que des élèves entrent difficilement. C’est mon indice.;6P;exemple guidé;6P/units/1/sequences/0/lessons/0/learningSteps/1/frames/1
+hors proposition;fr;La première phrase donne le lieu de départ.;6P;exemple guidé;6P/units/1/sequences/0/lessons/0/learningSteps/1/frames/0
+hors proposition;fr;La première phrase donne le lieu de vie.;6P;correction;6P/units/3/assessment/tasks/0/feedbackFr
+hors proposition;fr;La première phrase situe la cachette sous la pierre.;6P;correction;6P/finalAssessment/tasks/1/feedbackFr
+hors proposition;fr;La proposition conserve l’action et sa raison.;7P;correction;7P/units/5/sequences/1/lessons/0/practice/feedbackFr
+hors proposition;fr;La proposition de travailler ensemble est explicite.;7P;correction;7P/units/0/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr;La sœur du Jîm, toute lisse et sans aucun point.;1P,2P;indice;tip.fr.resources.alphabet.letters.ha.tipFr
+hors proposition;fr;La visite organise les trois actions.;6P;correction;6P/units/5/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr;La voix basse et la feuille cachée suggèrent de l’inquiétude.;7P;correction;7P/units/0/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr;Laquelle s’écrit sans hamza visible sur l’alif ?;6P;consigne tâche;6P/units/4/assessment/tasks/1/promptFr
+hors proposition;fr;Le boulanger vend. Le pain est ce qu’il vend.;6P;correction;6P/units/0/sequences/0/lessons/0/practiceFollowUps/0/feedbackFr
+hors proposition;fr;Le complément désigne ici l’objet vendu.;6P;correction;6P/units/0/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr;Le crayon reste le même. L’indice change quand il passe de l’intérieur du sac à un endroit près de la porte.;3P;explication;3P/units/4/sequences/0/lessons/0/learningSteps/3/bodyFr
+hors proposition;fr;Le deuxième début de phrase donne le moment.;5P;correction;5P/units/2/sequences/1/lessons/0/practice/feedbackFr
+hors proposition;fr;Le double signe sous le mot marque -in.;3P;correction;3P/units/0/sequences/1/lessons/0/practice/feedbackFr
+hors proposition;fr;Le duel désigne deux éléments.;5P;correction;5P/units/4/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr;Le joueur doit poser la balle avant de la pousser.;6P;correction;6P/units/2/sequences/1/lessons/0/practiceFollowUps/0/feedbackFr
+hors proposition;fr;Le jugement d’intérêt dépend du spectateur.;7P;correction;7P/units/3/assessment/tasks/0/feedbackFr
+hors proposition;fr;Le lecteur découvre le fait, sa cause et la suite.;6P;correction;6P/units/5/sequences/1/lessons/0/practiceFollowUps/1/feedbackFr
+hors proposition;fr;Le lieu actuel remplit un autre besoin du lecteur.;6P;correction;6P/units/1/sequences/0/lessons/3/practiceFollowUps/1/feedbackFr
+hors proposition;fr;Le manteau mouillé est le meilleur indice disponible.;8P;correction;8P/units/0/sequences/1/lessons/0/practice/feedbackFr
+hors proposition;fr;Le mot commence à droite et se termine à gauche.;2P;correction;2P/units/1/sequences/1/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr;Le mot peut contenir une seule lettre écrite et deux temps de voix à cet endroit. Le premier ferme le groupe, le second ouvre la suite.;3P;explication;3P/units/3/sequences/1/lessons/0/learningSteps/3/bodyFr
+hors proposition;fr;Le même bateau que Bâ, mais avec 2 yeux (points) à l’intérieur.;1P,2P;indice;tip.fr.resources.alphabet.letters.ta.tipFr
+hors proposition;fr;Le nom de la personne n’est pas placé au même endroit que dans les exemples. Écris le nom de celui qui porte le sac.;6P;consigne tâche;6P/units/0/sequences/0/lessons/0/transfer/tasks/0/promptFr
+hors proposition;fr;Le nom et l’adjectif marquent tous deux le duel.;6P;correction;6P/units/0/sequences/1/lessons/0/practiceFollowUps/1/feedbackFr
+hors proposition;fr;Le nom et l’adjectif passent au duel.;6P;correction;6P/units/0/assessment/tasks/2/feedbackFr
+hors proposition;fr;Le pain donne un indice de ce qu’elle a acheté.;6P;correction;6P/units/4/sequences/0/lessons/0/practiceFollowUps/0/feedbackFr
+hors proposition;fr;Le passage de jeudi à vendredi change le jour.;8P;correction;8P/units/1/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr;Le passage est libre après le déplacement. La première phrase décrit le départ.;6P;correction;6P/units/1/sequences/0/lessons/0/practiceFollowUps/2/feedbackFr
+hors proposition;fr;Le personnage qui fait l’action suit le verbe.;4P;correction;4P/units/2/assessment/tasks/0/feedbackFr
+hors proposition;fr;Le petit cercle du soukoun signifie qu’il n’y a pas de voyelle sur cette lettre.;3P;correction;3P/units/2/sequences/1/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr;Le peu de lumière est le fait que Leïla remarque avant de déplacer le pot.;6P;correction;6P/units/3/sequences/0/lessons/0/practiceFollowUps/0/feedbackFr
+hors proposition;fr;Le pluriel de ce mot modifie sa forme interne.;5P;correction;5P/units/4/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr;Le pluriel non humain s’accorde ici au féminin singulier.;7P;correction;7P/units/4/sequences/1/lessons/0/practice/feedbackFr
+hors proposition;fr;Le point d’interrogation arabe termine une question.;7P;correction;7P/units/5/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr;Le premier emplacement est près de la porte.;6P;correction;6P/units/3/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr;Le premier mot montre et le second nomme le livre.;3P;correction;3P/units/0/sequences/0/lessons/1/practiceFollowUps/1/feedbackFr
+hors proposition;fr;Le premier titre relie le nettoyage et le résultat.;6P;correction;6P/units/5/sequences/0/lessons/0/practiceFollowUps/0/feedbackFr
+hors proposition;fr;Le pronom renvoie ici au livre.;6P;correction;6P/units/0/sequences/0/lessons/1/practice/feedbackFr
+hors proposition;fr;Le prénom explicite l’agent de l’action.;8P;correction;8P/units/2/assessment/tasks/1/feedbackFr
+hors proposition;fr;Le prénom supprime l’ambiguïté dans ce contexte.;8P;correction;8P/units/2/sequences/1/lessons/0/practice/feedbackFr
+hors proposition;fr;Le robinet ouvert cause le remplissage.;7P;correction;7P/units/1/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr;Le second bloc ferme la syllabe.;3P;correction;3P/units/2/sequences/1/lessons/0/practiceFollowUps/0/feedbackFr
+hors proposition;fr;Le second message donne le lieu actuel.;8P;correction;8P/units/1/assessment/tasks/0/feedbackFr
+hors proposition;fr;Le son entendu est bref. Écris la kasra sous la lettre.;3P;correction;3P/units/2/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr;Le sujet commun est la cour nettoyée.;6P;correction;6P/units/5/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr;Le sujet et le verbe changent, les livres restent les mêmes.;6P;correction;6P/units/1/sequences/0/lessons/1/practice/feedbackFr
+hors proposition;fr;Le texte raconte surtout le déplacement du pot après la remarque sur la lumière.;6P;correction;6P/units/3/sequences/0/lessons/0/practiceFollowUps/1/feedbackFr
+hors proposition;fr;Le titre doit convenir au début et à la fin. Écarte celui qui ne raconte qu’un objet aperçu ou une étape.;6P;explication;6P/units/5/sequences/0/lessons/0/learningSteps/3/bodyFr
+hors proposition;fr;Le titre retenu dit l’action commune et son résultat.;6P;correction;6P/units/5/sequences/0/lessons/0/practiceFollowUps/1/feedbackFr
+hors proposition;fr;Le toboggan Râ avec 1 petite étoile au sommet.;1P,2P;indice;tip.fr.resources.alphabet.letters.zay.tipFr
+hors proposition;fr;Le trajet commence où ?;4P;consigne tâche;4P/units/2/assessment/tasks/1/promptFr
+hors proposition;fr;Le verbe change avec le sujet. La caisse reste le même objet.;6P;correction;6P/units/1/sequences/0/lessons/1/practiceFollowUps/1/feedbackFr
+hors proposition;fr;Le verbe indique ce que fait Samir.;6P;correction;6P/diagnostic/tasks/0/feedbackFr
+hors proposition;fr;Les deux avis portent sur le lieu du jardin.;8P;correction;8P/units/5/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr;Les deux dammas indiquent -un en lecture liée.;3P;correction;3P/units/0/sequences/1/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr;Les deux fathas indiquent -an en lecture liée.;3P;correction;3P/units/0/assessment/tasks/1/feedbackFr
+hors proposition;fr;Les deux noms sont masculins. Nommer le cahier évite de confondre les deux.;6P;correction;6P/units/0/sequences/0/lessons/1/practiceFollowUps/1/feedbackFr
+hors proposition;fr;Les parties sont mélangées. Construis le mot livre.;3P;consigne tâche;3P/units/1/sequences/0/lessons/1/practiceFollowUps/0/promptFr
+hors proposition;fr;Les trois lettres se lient dans ce mot.;3P;correction;3P/units/1/sequences/0/lessons/1/practice/feedbackFr
+hors proposition;fr;Lis ces deux phrases à voix haute.;6P;consigne tâche;6P/units/3/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Lis cette annonce à quelqu’un. Regroupe les mots qui vont ensemble.;6P;consigne tâche;6P/units/3/sequences/1/lessons/0/transfer/tasks/0/promptFr
+hors proposition;fr;Lis cette étiquette d’un conte et montre ce qui fait durer le son.;3P;consigne tâche;3P/units/1/sequences/0/lessons/0/transfer/tasks/0/promptFr
+hors proposition;fr;Lis deux fois. Trouve ce qui change, puis pourquoi.;6P;consigne;6P/units/1/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Lis d’abord l’objet, puis le repère et le nom du contenant.;3P;correction;3P/units/4/sequences/0/lessons/0/practiceFollowUps/1/feedbackFr
+hors proposition;fr;Lis la carte et montre la lettre qui prolonge le son.;3P;consigne tâche;3P/units/1/assessment/tasks/0/promptFr
+hors proposition;fr;Lis la carte sans aide et montre l’alif.;3P;consigne tâche;3P/units/1/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Lis la phrase. Enchaîne les deux derniers mots et fais entendre la fin de « oiseau » sans t’arrêter.;3P;consigne tâche;3P/units/0/sequences/1/lessons/0/transfer/tasks/0/promptFr
+hors proposition;fr;Lis la phrase. Où est le livre ?;3P;consigne tâche;3P/finalAssessment/tasks/0/promptFr
+hors proposition;fr;Lis le mot construit, puis montre l’endroit où la liaison s’arrête.;3P;consigne tâche;3P/units/1/sequences/0/lessons/1/practiceFollowUps/1/promptFr
+hors proposition;fr;Lis le mot d’une seule fois.;3P;consigne tâche;3P/units/2/sequences/0/lessons/0/practiceFollowUps/1/promptFr
+hors proposition;fr;Lis le mot que tu as construit et montre une liaison.;3P;consigne tâche;3P/units/3/sequences/0/lessons/0/assessment/tasks/1/promptFr
+hors proposition;fr;Lis le nouveau mot, puis montre où la voyelle s’allonge.;3P;consigne tâche;3P/units/2/sequences/0/lessons/0/assessment/tasks/1/promptFr
+hors proposition;fr;Lis le premier mot avec le second. La marque finale peut faire entendre n quand tu enchaînes. À la pause, reprends l’exemple avec le modèle de l’adulte.;3P;explication;3P/units/0/sequences/1/lessons/0/learningSteps/3/bodyFr
+hors proposition;fr;Lis les mots connus sans ajouter de signes. Vérifie le sens avec la suite de la phrase.;6P;consigne;6P/units/4/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Lis l’invitation en te demandant qui invite qui, à quoi, quand et où. Vérifie les informations avant d’envoyer.;7P;consigne;7P/units/3/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Lis par groupes. Entoure le mot qui signifie aujourd’hui et celui qui annonce demain.;4P;consigne;4P/units/1/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Lis pour comprendre une décision au jardin de l’école ou observer un animal.;6P;explication;6P/units/3/sequences/0/lessons/0/learningSteps/0/bodyFr | 6P/units/3/sequences/1/lessons/0/learningSteps/0/bodyFr
+hors proposition;fr;Lis seulement les connecteurs et nomme la relation. Lorsque tu réécris, vérifie que la cause ou la chronologie reste exacte.;8P;consigne;8P/units/4/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Lis une paire à la fois. Entoure le nombre d’objets, puis la terminaison de l’adjectif.;7P;remédiation;7P/units/4/sequences/1/lessons/0/remediationFr
+hors proposition;fr;Lis une phrase nouvelle et indique un endroit où faire une pause.;6P;consigne tâche;6P/units/3/assessment/tasks/1/promptFr | 6P/finalAssessment/tasks/2/promptFr
+hors proposition;fr;Lis une phrase par groupes de sens.;6P;consigne tâche;6P/units/3/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr;Lis à voix haute la question et la réponse. Écris le signe de fin correspondant à chacune.;7P;consigne;7P/units/5/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Lève un doigt pour l’action, un autre pour la personne qui la fait. Lis la phrase entière pour vérifier.;4P;consigne;4P/units/2/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Légende un dessin où deux enfants regardent un plant.;4P;consigne tâche;4P/units/4/assessment/tasks/1/promptFr
+hors proposition;fr;L’activité et le jour sont indiqués, mais le lieu manque.;7P;correction;7P/units/3/assessment/tasks/1/feedbackFr
+hors proposition;fr;L’adjectif suit ici le duel féminin au nominatif.;7P;correction;7P/units/4/sequences/1/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr;L’adulte dit deux répliques avec deux voix. Associe chacune à un personnage.;5P;remédiation;5P/units/3/sequences/0/lessons/0/remediationFr
+hors proposition;fr;L’adulte dit une couleur. Montre-la.;2P;consigne tâche;2P/units/2/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr;L’adulte lit une des deux formes. Choisis celle que tu entends.;3P;consigne tâche;3P/units/1/sequences/0/lessons/0/assessment/tasks/1/promptFr
+hors proposition;fr;L’adulte te montre un crayon bleu. Dis « un crayon bleu ».;2P;consigne tâche;2P/units/2/assessment/tasks/1/promptFr | 2P/finalAssessment/tasks/2/promptFr
+hors proposition;fr;L’affiche était derrière la porte.;6P;correction;6P/units/3/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr;L’alif prolonge la voyelle dans la deuxième forme.;3P;correction;3P/units/1/sequences/0/lessons/0/assessment/tasks/1/feedbackFr
+hors proposition;fr;L’encouragement et le changement de voix permettent cette interprétation.;7P;correction;7P/units/0/assessment/tasks/0/feedbackFr | 7P/finalAssessment/tasks/1/feedbackFr
+hors proposition;fr;L’ouverture précède la sortie.;4P;correction;4P/units/4/assessment/tasks/0/feedbackFr
+hors proposition;fr;Mets les actions sur trois cartes. Raconte chaque image puis remets les cartes dans l’ordre.;4P;remédiation;4P/units/4/sequences/0/lessons/0/remediationFr
+hors proposition;fr;Mime les consignes dans l’ordre.;6P;consigne tâche;6P/units/2/assessment/tasks/0/promptFr
+hors proposition;fr;Montre deux crayons, un bleu et un rouge. Nomme leur couleur en arabe.;2P;consigne tâche;2P/units/2/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Montre la casquette dans le jeu.;3P;consigne tâche;3P/units/0/sequences/0/lessons/1/practiceFollowUps/0/promptFr
+hors proposition;fr;Montre la porte. Regarde ensuite la carte du livre.;3P;explication;3P/units/1/sequences/0/lessons/0/learningSteps/0/bodyFr
+hors proposition;fr;Montre l’objet voulu. Avec le modèle, remplace seulement son nom dans la demande.;3P;remédiation;3P/units/1/sequences/0/lessons/3/remediationFr
+hors proposition;fr;Nour mentionne le matin.;8P;correction;8P/diagnostic/tasks/1/feedbackFr
+hors proposition;fr;Observe le sujet et la fin du verbe au passé.;6P;explication;6P/units/1/sequences/0/lessons/1/learningSteps/0/bodyFr
+hors proposition;fr;On ouvre la sacoche avant d’en sortir la lettre.;7P;correction;7P/units/2/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr;On peut comparer l’heure au tableau.;7P;correction;7P/units/3/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr;Organise un jeu. La règle doit permettre à un nouveau joueur de participer.;6P;explication;6P/units/2/sequences/0/lessons/0/learningSteps/0/bodyFr | 6P/units/2/sequences/1/lessons/0/learningSteps/0/bodyFr
+hors proposition;fr;Où Leïla va-t-elle d’abord ?;6P;consigne tâche;6P/units/4/sequences/0/lessons/0/practice/promptFr
+hors proposition;fr;Où est Rami ?;5P;consigne tâche;5P/units/3/assessment/tasks/0/promptFr
+hors proposition;fr;Où est le chat ?;3P;consigne tâche;3P/units/4/sequences/0/lessons/0/practice/promptFr
+hors proposition;fr;Où est le chien ?;3P;consigne tâche;3P/units/4/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Où faut-il se placer ?;6P;consigne tâche;6P/diagnostic/tasks/1/promptFr
+hors proposition;fr;Où la caisse est-elle maintenant ? Réponds en arabe.;6P;consigne tâche;6P/units/1/sequences/0/lessons/0/practiceFollowUps/0/promptFr
+hors proposition;fr;Où la tortue se cache-t-elle d’abord ?;6P;consigne tâche;6P/finalAssessment/tasks/1/promptFr
+hors proposition;fr;Où la voyelle dure-t-elle dans le mot ?;3P;consigne tâche;3P/units/1/sequences/0/lessons/0/practiceFollowUps/0/promptFr
+hors proposition;fr;Où se place le joueur ?;6P;consigne tâche;6P/units/2/sequences/0/lessons/0/practice/promptFr
+hors proposition;fr;Où sont rangées les balles maintenant ?;6P;consigne tâche;6P/units/1/sequences/0/lessons/4/transfer/tasks/0/promptFr
+hors proposition;fr;Où vit la grenouille avant de se déplacer ?;6P;consigne tâche;6P/units/3/assessment/tasks/0/promptFr
+hors proposition;fr;Où était le pot au début ? Réponds en deux ou trois mots.;6P;consigne tâche;6P/units/3/sequences/0/lessons/0/practice/promptFr
+hors proposition;fr;Où était l’affiche au début ? Réponds en deux ou trois mots.;6P;consigne tâche;6P/units/3/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Partir du verbe aide à repérer « qui fait ? ». Dans ces deux phrases, le nom du métier change et l’objet reste à la fin.;6P;explication;6P/units/0/sequences/0/lessons/0/learningSteps/3/bodyFr
+hors proposition;fr;Place le début avant le dernier son, puis lis le mot sans t’arrêter.;3P;consigne tâche;3P/units/2/sequences/0/lessons/0/practiceFollowUps/0/promptFr
+hors proposition;fr;Place le moment, le fait puis le lieu.;6P;consigne tâche;6P/units/3/sequences/1/lessons/0/practiceFollowUps/0/promptFr
+hors proposition;fr;Place les tuiles pour dire « le crayon est dans le sac ».;3P;consigne tâche;3P/units/4/sequences/0/lessons/0/practiceFollowUps/1/promptFr
+hors proposition;fr;Place un sac et un crayon près de toi. Écoute avec un adulte.;3P;explication;3P/units/0/sequences/0/lessons/0/learningSteps/0/bodyFr
+hors proposition;fr;Pose ton crayon à droite et compare tes lettres après le tracé.;3P;explication;3P/units/1/sequences/0/lessons/2/learningSteps/0/bodyFr
+hors proposition;fr;Pose trois questions. Quelle est l’action, qui la fait et sur quoi porte-t-elle ?;6P;consigne;6P/units/0/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Pose un jeton après chaque question. Ajoute les signes en relisant.;7P;remédiation;7P/units/5/sequences/0/lessons/0/remediationFr
+hors proposition;fr;Pose un, deux ou trois petits jetons à l’endroit des points avant de tracer.;2P;remédiation;2P/units/1/sequences/0/lessons/1/remediationFr
+hors proposition;fr;Pose une question sur un jeu et réponds en changeant de rôle.;4P;consigne tâche;4P/units/3/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Pour donner un titre fidèle, résume l’action commune à toutes les phrases.;6P;explication;6P/units/5/sequences/0/lessons/0/learningSteps/1/bodyFr
+hors proposition;fr;Pour montrer ce que tu as dans ton sac, présente la clé puis la trousse en arabe.;3P;consigne tâche;3P/units/0/sequences/0/lessons/1/transfer/tasks/0/promptFr
+hors proposition;fr;Pour repérer l’agent, commence par le verbe et demande qui fait cette action.;6P;explication;6P/units/0/sequences/0/lessons/0/learningSteps/1/bodyFr
+hors proposition;fr;Pour vérifier l’explication du jardin, quelle information te serait utile ?;6P;consigne tâche;6P/units/3/sequences/0/lessons/0/practiceFollowUps/4/promptFr
+hors proposition;fr;Pourquoi Sami parle-t-il probablement plus fort à la fin ?;7P;consigne tâche;7P/units/0/assessment/tasks/0/promptFr | 7P/finalAssessment/tasks/1/promptFr
+hors proposition;fr;Pourquoi Sami s’arrête-t-il ?;6P;consigne tâche;6P/units/4/assessment/tasks/0/promptFr
+hors proposition;fr;Prends deux personnages. L’adulte nomme l’un puis l’autre, dans un ordre différent.;2P;remédiation;2P/units/0/sequences/1/lessons/0/remediationFr
+hors proposition;fr;Propose par écrit une action de classe et relis-la.;8P;consigne tâche;8P/units/5/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Propose un récit à quelqu’un et donne une raison précise. Puis écris la recommandation en deux phrases.;5P;consigne;5P/units/4/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Propose un titre et donne un indice qui le justifie.;6P;consigne tâche;6P/units/5/assessment/tasks/0/promptFr
+hors proposition;fr;Propose à l’oral une amélioration de la cour et réponds à une question posée par ton partenaire.;7P;consigne tâche;7P/finalAssessment/tasks/0/promptFr
+hors proposition;fr;Prépare deux vignettes matin et après-midi. Dis chaque phrase avant de l’écrire.;5P;remédiation;5P/units/2/sequences/1/lessons/0/remediationFr
+hors proposition;fr;Prépare le fait, son motif, puis ce qui a changé. À la relecture, vérifie à qui renvoie chaque pronom.;6P;explication;6P/units/5/sequences/1/lessons/0/learningSteps/1/bodyFr
+hors proposition;fr;Prépare tes idées avant d’écrire.;6P;explication;6P/units/1/sequences/0/lessons/3/learningSteps/0/bodyFr
+hors proposition;fr;Prépare trois idées et réponds à une relance.;6P;consigne;6P/units/1/sequences/0/lessons/2/instructionFr
+hors proposition;fr;Prépare un itinéraire et raconte ce que quelqu’un a fait en chemin.;6P;explication;6P/units/4/sequences/0/lessons/0/learningSteps/0/bodyFr | 6P/units/4/sequences/1/lessons/0/learningSteps/0/bodyFr
+hors proposition;fr;Prépare un message pour un camarade absent et précise une idée à la relecture.;6P;consigne;6P/units/1/sequences/0/lessons/3/instructionFr
+hors proposition;fr;Prépare une chasse aux objets pour une autre classe. Écris deux consignes, puis relis-les et précise un lieu ou le moment de la seconde action.;6P;consigne tâche;6P/units/2/sequences/1/lessons/0/transfer/tasks/0/promptFr
+hors proposition;fr;Prépare une petite liste de courses. Les mots doivent rester lisibles pour quelqu’un d’autre.;3P;explication;3P/units/3/sequences/0/lessons/0/learningSteps/0/bodyFr | 3P/units/3/sequences/1/lessons/0/learningSteps/0/bodyFr
+hors proposition;fr;Présente la décision au camarade absent.;6P;consigne tâche;6P/units/1/assessment/tasks/2/promptFr
+hors proposition;fr;Présente la situation, explique la cause et raconte la décision. Écris ton brouillon, puis précise un lien en relisant.;6P;consigne;6P/units/5/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Présente le lieu, explique la raison et termine par ce qui a changé.;6P;correction;6P/units/5/sequences/1/lessons/0/practice/feedbackFr
+hors proposition;fr;Présente les émotions de deux personnages.;5P;consigne tâche;5P/units/1/assessment/tasks/0/promptFr
+hors proposition;fr;Présente l’indice que tu as retenu.;6P;consigne tâche;6P/units/1/sequences/0/lessons/4/assessment/tasks/0/promptFr
+hors proposition;fr;Présente ta note révisée et explique ce que ta retouche apporte.;6P;consigne tâche;6P/units/1/sequences/0/lessons/3/assessment/tasks/0/promptFr
+hors proposition;fr;Présente ton message et réponds à « comment le sais-tu ? ».;6P;consigne tâche;6P/units/1/sequences/0/lessons/4/practiceFollowUps/0/promptFr
+hors proposition;fr;Présente un endroit pour cultiver des plantes.;7P;consigne tâche;7P/units/4/sequences/0/lessons/0/practice/promptFr
+hors proposition;fr;Présente un lieu pour le jardin puis réponds à « pourquoi ? ».;7P;consigne tâche;7P/units/4/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Présente un vêtement masculin et un vêtement féminin avec les deux modèles.;3P;consigne tâche;3P/units/0/sequences/0/lessons/1/assessment/tasks/0/promptFr
+hors proposition;fr;Présente une proposition différente tout en conservant un point d’accord.;8P;consigne tâche;8P/units/3/assessment/tasks/1/promptFr
+hors proposition;fr;Présente à ta classe le travail d’une personne et précise le moment de son action.;6P;explication;6P/units/0/sequences/0/lessons/0/learningSteps/0/bodyFr | 6P/units/0/sequences/1/lessons/0/learningSteps/0/bodyFr
+hors proposition;fr;Quand certains signes manquent, lis jusqu’au bout puis reviens sur le mot que tu hésites à lire.;6P;explication;6P/units/4/sequences/0/lessons/0/learningSteps/1/bodyFr
+hors proposition;fr;Quand joue la personne ?;5P;consigne tâche;5P/units/2/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr;Quand passe-t-il le ballon ?;6P;consigne tâche;6P/units/2/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Que demande la phrase ?;4P;consigne tâche;4P/units/0/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Que dit la personne qui dessine elle-même ?;5P;consigne tâche;5P/units/2/assessment/tasks/0/promptFr
+hors proposition;fr;Que peut ressentir Mariam ?;7P;consigne tâche;7P/units/0/sequences/0/lessons/0/practice/promptFr
+hors proposition;fr;Que recherches-tu pour expliquer une décision ?;6P;consigne tâche;6P/units/3/sequences/0/lessons/0/practiceFollowUps/3/promptFr
+hors proposition;fr;Que se passe-t-il entre les deux autres actions ?;4P;consigne tâche;4P/finalAssessment/tasks/0/promptFr
+hors proposition;fr;Que vend le boulanger ?;6P;consigne tâche;6P/units/0/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Quel animal est nommé ?;2P;consigne tâche;2P/units/3/sequences/0/lessons/0/practice/promptFr | 2P/units/3/sequences/0/lessons/0/assessment/tasks/0/promptFr | 2P/units/3/assessment/tasks/0/promptFr
+hors proposition;fr;Quel conseil répond à ce souci ?;7P;consigne tâche;7P/units/0/assessment/tasks/1/promptFr
+hors proposition;fr;Quel détail montre que Nour veut aider ?;7P;consigne tâche;7P/units/0/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Quel extrait fournit un indice plutôt qu’un avis ?;8P;consigne tâche;8P/diagnostic/tasks/0/promptFr
+hors proposition;fr;Quel geste entends-tu ?;4P;consigne tâche;4P/diagnostic/tasks/1/promptFr
+hors proposition;fr;Quel geste faut-il faire ?;4P;consigne tâche;4P/units/0/sequences/0/lessons/0/practice/promptFr
+hors proposition;fr;Quel groupe donne la raison ?;7P;consigne tâche;7P/diagnostic/tasks/0/promptFr
+hors proposition;fr;Quel groupe est l’action dans cette phrase ?;6P;consigne tâche;6P/diagnostic/tasks/0/promptFr
+hors proposition;fr;Quel loisir a choisi Rami ?;4P;consigne tâche;4P/units/3/assessment/tasks/1/promptFr
+hors proposition;fr;Quel mot contient une chadda ?;4P;consigne tâche;4P/diagnostic/tasks/0/promptFr
+hors proposition;fr;Quel mot désigne plusieurs livres ?;5P;consigne tâche;5P/units/4/assessment/tasks/0/promptFr
+hors proposition;fr;Quel mot entends-tu ?;2P,3P;consigne tâche;2P/units/0/sequences/1/lessons/0/practice/promptFr | 2P/units/0/sequences/1/lessons/0/assessment/tasks/0/promptFr | 2P/diagnostic/tasks/1/promptFr | 3P/units/3/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr;Quel mot finit par une tāʾ marbūṭa ?;5P;consigne tâche;5P/units/3/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr;Quel mot indique la partie du corps ?;5P;consigne tâche;5P/units/3/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Quel mot introduit la destination ?;4P;consigne tâche;4P/units/2/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr;Quel mot porte le tanwin -an ?;3P;consigne tâche;3P/units/0/assessment/tasks/1/promptFr
+hors proposition;fr;Quel mot porte le tanwin -in ?;3P;consigne tâche;3P/units/0/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr;Quel mot porte le tanwin -un ?;3P;consigne tâche;3P/units/0/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Quel mot t’aide à comprendre ce qu’a fait Leïla au marché ?;6P;consigne tâche;6P/units/4/sequences/0/lessons/0/practiceFollowUps/0/promptFr
+hors proposition;fr;Quel mot veut dire « deux oreilles » ?;4P;consigne tâche;4P/units/0/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Quel mot veut dire « deux yeux » ?;4P;consigne tâche;4P/units/0/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr;Quel signe indique une consonne sans voyelle ?;3P;consigne tâche;3P/units/2/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Quel son entends-tu en premier ?;2P;consigne tâche;2P/units/1/sequences/0/lessons/0/practice/promptFr | 2P/units/1/sequences/0/lessons/0/assessment/tasks/0/promptFr | 2P/units/1/assessment/tasks/0/promptFr
+hors proposition;fr;Quel temps est annoncé pour demain ?;4P;consigne tâche;4P/units/1/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Quel titre convient ?;6P;consigne tâche;6P/units/5/sequences/0/lessons/0/practice/promptFr
+hors proposition;fr;Quel titre correspond au récit sur la cour ?;6P;consigne tâche;6P/units/5/sequences/0/lessons/0/practiceFollowUps/0/promptFr
+hors proposition;fr;Quel titre reste juste après la dernière phrase ?;6P;consigne tâche;6P/units/5/sequences/0/lessons/0/practiceFollowUps/1/promptFr
+hors proposition;fr;Quel titre résume le texte ?;6P;consigne tâche;6P/units/5/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Quelle action a lieu plus tard ?;5P;consigne tâche;5P/units/2/assessment/tasks/1/promptFr
+hors proposition;fr;Quelle action vient en premier ?;4P;consigne tâche;4P/units/4/assessment/tasks/0/promptFr
+hors proposition;fr;Quelle aide demande la personne ?;7P;consigne tâche;7P/diagnostic/tasks/1/promptFr
+hors proposition;fr;Quelle boisson la personne demande-t-elle ?;5P;consigne tâche;5P/units/0/sequences/0/lessons/0/assessment/tasks/0/promptFr | 5P/diagnostic/tasks/1/promptFr
+hors proposition;fr;Quelle est l’action de Leïla ?;4P;consigne tâche;4P/units/2/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Quelle forme désigne deux livres ?;5P;consigne tâche;5P/units/4/sequences/0/lessons/0/practice/promptFr
+hors proposition;fr;Quelle information prouve qu’il fallait déplacer la caisse ?;6P;consigne tâche;6P/units/1/assessment/tasks/0/promptFr
+hors proposition;fr;Quelle lettre a deux points au-dessus ?;2P;consigne tâche;2P/units/1/sequences/0/lessons/1/practice/promptFr
+hors proposition;fr;Quelle phrase aide à vérifier que le déplacement a eu l’effet attendu ?;6P;consigne tâche;6P/units/1/sequences/0/lessons/0/practiceFollowUps/2/promptFr
+hors proposition;fr;Quelle phrase signifie maintenant « Je veux dessiner » ?;5P;consigne tâche;5P/units/1/assessment/tasks/1/promptFr | 5P/finalAssessment/tasks/1/promptFr
+hors proposition;fr;Quelle question appelle oui ou non ?;4P;consigne tâche;4P/units/3/sequences/0/lessons/0/practice/promptFr
+hors proposition;fr;Quelle question appelle une réponse par oui ou non ?;5P;consigne tâche;5P/diagnostic/tasks/0/promptFr
+hors proposition;fr;Quelle réponse exprime le refus ?;4P;consigne tâche;4P/units/3/assessment/tasks/0/promptFr
+hors proposition;fr;Quelle syllabe se prononce avec ou long ?;3P;consigne tâche;3P/finalAssessment/tasks/1/promptFr
+hors proposition;fr;Quelle syllabe se prononce avec â long ?;3P;consigne tâche;3P/units/2/assessment/tasks/0/promptFr
+hors proposition;fr;Quels aliments faut-il apporter ?;5P;consigne tâche;5P/units/0/sequences/0/lessons/0/practice/promptFr
+hors proposition;fr;Qui a été nommé ?;2P;consigne tâche;2P/units/0/assessment/tasks/1/promptFr | 2P/finalAssessment/tasks/1/promptFr
+hors proposition;fr;Qui conduit ?;4P;consigne tâche;4P/units/2/assessment/tasks/0/promptFr
+hors proposition;fr;Qui demande de s’asseoir ?;5P;consigne tâche;5P/units/3/sequences/0/lessons/0/practice/promptFr
+hors proposition;fr;Qui monte dans le bus ?;4P;consigne tâche;4P/units/2/sequences/0/lessons/0/practice/promptFr
+hors proposition;fr;Qui préfère lire ?;4P;consigne tâche;4P/units/3/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr;Qui répare ?;6P;consigne tâche;6P/units/0/sequences/0/lessons/0/practice/promptFr
+hors proposition;fr;Qui veut jouer ?;4P;consigne tâche;4P/units/3/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Qu’achète Rami ?;6P;consigne tâche;6P/units/4/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Qu’est-ce que la couturière a cousu ?;6P;consigne tâche;6P/units/0/assessment/tasks/0/promptFr
+hors proposition;fr;Qu’est-ce qui arrive à la fin ?;4P;consigne tâche;4P/units/4/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Range les étapes d’un compte rendu du jardin.;6P;consigne tâche;6P/units/5/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr;Recommande un livre à un nouvel élève et explique pourquoi en deux ou trois phrases.;5P;consigne tâche;5P/finalAssessment/tasks/0/promptFr
+hors proposition;fr;Recommande un projet pour mieux utiliser la cour et indique une première étape.;8P;consigne tâche;8P/units/5/assessment/tasks/1/promptFr
+hors proposition;fr;Recommande à voix haute un livre réel ou inventé.;5P;consigne tâche;5P/units/4/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr;Recompose le mot de la maison, puis lis-le.;3P;consigne tâche;3P/units/3/sequences/0/lessons/0/practiceFollowUps/0/promptFr
+hors proposition;fr;Reconnais un point de l’autre position, puis exprime ton choix et une raison. Tu peux changer d’avis selon la réponse.;8P;consigne;8P/units/3/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Reconstruis la phrase au présent.;6P;consigne tâche;6P/units/0/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr;Recopie la dernière lettre de deux exemples, puis classe les mots selon la graphie.;5P;remédiation;5P/units/3/sequences/1/lessons/0/remediationFr
+hors proposition;fr;Recopie les deux mots qui disent comment les élèves avaient du mal à entrer.;6P;consigne tâche;6P/units/1/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Recopie une question et une réponse avec la ponctuation appropriée.;7P;consigne tâche;7P/units/5/assessment/tasks/0/promptFr
+hors proposition;fr;Redis le nom de l’objet après l’adulte, puis écoute la consigne à nouveau.;3P;remédiation;3P/units/0/sequences/0/lessons/0/remediationFr
+hors proposition;fr;Reformule le souci et propose une aide en arabe.;7P;consigne tâche;7P/units/0/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr;Reformule les deux choix et leurs raisons.;8P;consigne tâche;8P/units/3/assessment/tasks/0/promptFr
+hors proposition;fr;Regarde la lettre qui prolonge le son.;3P;consigne tâche;3P/units/2/sequences/0/lessons/0/practiceFollowUps/3/promptFr
+hors proposition;fr;Regarde la voyelle de la lettre qui précède la hamza finale. Compare les quatre mots avec leurs modèles.;8P;consigne;8P/units/4/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Regarde le crayon, puis compare à la porte.;3P;explication;3P/units/1/sequences/0/lessons/1/learningSteps/1/bodyFr
+hors proposition;fr;Relis cette phrase avant d’expliquer la décision.;6P;explication;6P/units/1/sequences/0/lessons/0/learningSteps/1/bodyFr
+hors proposition;fr;Relis la note révisée devant le lecteur et montre un changement utile.;6P;consigne tâche;6P/units/1/assessment/tasks/3/promptFr
+hors proposition;fr;Relis la phrase sur le rangement.;6P;correction;6P/units/1/sequences/0/lessons/4/transfer/tasks/0/feedbackFr
+hors proposition;fr;Relis la phrase à voix haute, puis recommence avec deux pauses qui aident ton partenaire à comprendre.;6P;consigne tâche;6P/units/3/sequences/1/lessons/0/practiceFollowUps/1/promptFr
+hors proposition;fr;Relis la question avant le passage. Un contraste entre deux lieux peut t’aider à comprendre la décision.;6P;explication;6P/units/3/sequences/0/lessons/0/learningSteps/1/bodyFr
+hors proposition;fr;Relis les quatre lettres dans l’ordre.;3P;correction;3P/units/1/assessment/tasks/2/feedbackFr
+hors proposition;fr;Relis où Maryam l’a déplacée.;6P;correction;6P/units/1/sequences/0/lessons/0/practiceFollowUps/0/feedbackFr
+hors proposition;fr;Relis ta note comme un élève absent. Indique le lieu, puis précise ce qui gênait les élèves.;6P;remédiation;6P/units/1/sequences/0/lessons/3/remediationFr
+hors proposition;fr;Relis une phrase qui donne le lieu et une autre qui donne la cause. Classe-les avant de répondre.;6P;remédiation;6P/units/1/sequences/0/lessons/0/remediationFr
+hors proposition;fr;Relis. Quelle phrase donne le meilleur indice sur la raison ?;6P;consigne tâche;6P/units/1/sequences/0/lessons/0/practice/promptFr
+hors proposition;fr;Relève deux gestes qui suggèrent l’émotion, puis explique l’effet de la proposition de Nour.;7P;consigne;7P/units/0/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Relève les expressions de temps, puis écris deux phrases sur une journée, réelle ou inventée.;5P;consigne;5P/units/2/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Remets ces idées dans l’ordre pour un camarade absent.;6P;consigne tâche;6P/units/1/sequences/0/lessons/2/practice/promptFr
+hors proposition;fr;Remets ces repères dans l’ordre du compte rendu.;6P;consigne tâche;6P/units/5/sequences/1/lessons/0/practiceFollowUps/1/promptFr
+hors proposition;fr;Remets des barres au crayon aux pauses possibles. Recommence sans chercher à battre un temps.;6P;remédiation;6P/units/3/sequences/1/lessons/0/remediationFr
+hors proposition;fr;Remets les deux consignes dans l’ordre de la notice.;6P;consigne tâche;6P/units/2/assessment/tasks/1/promptFr
+hors proposition;fr;Remets les signes sur un mot difficile, relis la phrase, puis retire les signes ajoutés.;6P;remédiation;6P/units/4/sequences/0/lessons/0/remediationFr
+hors proposition;fr;Remets les trois actions du récit dans l’ordre.;4P;consigne tâche;4P/units/4/sequences/0/lessons/0/practice/promptFr
+hors proposition;fr;Remplace Adel par Maryam.;6P;consigne tâche;6P/units/1/assessment/tasks/1/promptFr
+hors proposition;fr;Remplace Khalid par Salma. Assemble la phrase qui garde les livres rangés.;6P;consigne tâche;6P/units/1/sequences/0/lessons/1/practice/promptFr
+hors proposition;fr;Remplace Khalid par Salma. Garde l’action et la porte.;6P;consigne tâche;6P/units/1/sequences/0/lessons/1/practiceFollowUps/0/promptFr
+hors proposition;fr;Remplace Salma par Sami et garde l’action.;6P;consigne tâche;6P/units/1/sequences/0/lessons/1/transfer/tasks/0/promptFr
+hors proposition;fr;Remplace Sami par Maryam. Garde le livre.;6P;consigne tâche;6P/units/1/sequences/0/lessons/1/assessment/tasks/0/promptFr
+hors proposition;fr;Remplace provisoirement le pronom par son nom. Relis pour vérifier la scène.;7P;remédiation;7P/units/2/sequences/0/lessons/0/remediationFr
+hors proposition;fr;Reprends ce que l’autre vient de dire et propose une aide liée à sa difficulté.;7P;consigne;7P/units/0/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Reprends la bonne information puis indique clairement ce qui était différent. Vérifie la date et le lieu.;8P;consigne;8P/units/1/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Repère la préposition puis le nom du lieu.;3P;correction;3P/finalAssessment/tasks/0/feedbackFr
+hors proposition;fr;Repère le nom avant le relatif, puis vérifie le genre et le nombre. Lis aussi la phrase sans relative.;8P;consigne;8P/units/2/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Repère le verbe et les mots voisins. Garde la forme qui rend la scène compréhensible. Relis ensuite une phrase avec moins de signes.;6P;explication;6P/units/4/sequences/0/lessons/0/learningSteps/3/bodyFr
+hors proposition;fr;Retrace la lettre où manque le point, puis écris tout le mot une autre fois sans modèle.;3P;remédiation;3P/units/1/sequences/0/lessons/2/remediationFr
+hors proposition;fr;Retrouve d’abord le lieu. Relis la phrase qui explique ce que Leïla a remarqué, puis relie ce fait à son action.;6P;remédiation;6P/units/3/sequences/0/lessons/0/remediationFr
+hors proposition;fr;Retrouve le crayon et le livre parmi ces mots. Pointe les objets réels si tu les as.;3P;explication;3P/units/1/sequences/0/lessons/1/learningSteps/0/bodyFr
+hors proposition;fr;Retrouve le lieu, la cause et l’indice. Donne ensuite la parole au camarade.;6P;explication;6P/units/1/sequences/0/lessons/4/learningSteps/0/bodyFr
+hors proposition;fr;Retrouve à quel objet appartient une étiquette.;3P;consigne;3P/units/1/sequences/0/lessons/1/instructionFr
+hors proposition;fr;Reviens au dossier du coin lecture avant de reprendre la situation inédite, sans regarder sa solution.;6P;remédiation;6P/units/1/sequences/0/lessons/4/remediationFr
+hors proposition;fr;Reviens au nom masculin singulier, puis relis la phrase transformée pour vérifier l’objet.;6P;remédiation;6P/units/0/sequences/0/lessons/1/remediationFr
+hors proposition;fr;Rédige puis révise un compte rendu pour la classe. Explique pourquoi le coffre a été déplacé.;6P;consigne tâche;6P/units/5/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Rédige trois phrases sur le déplacement du pot. Relis et rends la cause plus claire.;6P;consigne tâche;6P/units/5/sequences/1/lessons/0/practiceFollowUps/0/promptFr
+hors proposition;fr;Rédige un autre compte rendu : la classe a déplacé une table pour libérer un passage. À la relecture, clarifie une cause ou un référent.;6P;consigne tâche;6P/units/5/sequences/1/lessons/0/practiceFollowUps/2/promptFr
+hors proposition;fr;Rédige un avis quand la rencontre est reportée du matin à l’après-midi.;8P;consigne tâche;8P/units/1/assessment/tasks/1/promptFr
+hors proposition;fr;Rédige une correction quand une date change.;8P;consigne tâche;8P/units/1/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr;Réponds à Leïla en reformulant son souci puis en proposant une action.;7P;consigne tâche;7P/units/0/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Résume le récit en une ou deux phrases.;7P;consigne tâche;7P/units/5/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Résume les deux avis en deux phrases.;8P;consigne tâche;8P/units/5/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Résume l’action et son résultat, puis relis ton résumé.;7P;consigne tâche;7P/units/5/assessment/tasks/1/promptFr
+hors proposition;fr;Réunis ces deux sons sur une seule lettre. Garde la voyelle du second son et indique que la consonne double.;3P;consigne tâche;3P/units/3/sequences/1/lessons/0/transfer/tasks/0/promptFr
+hors proposition;fr;Réécoute chaque réplique séparément. Note seulement le lieu et la raison.;8P;remédiation;8P/units/3/sequences/0/lessons/0/remediationFr
+hors proposition;fr;Réécoute le début du mot. Vérifie chaque lettre de droite à gauche, puis écris le mot dans un nouvel essai.;3P;remédiation;3P/units/4/sequences/1/lessons/0/remediationFr
+hors proposition;fr;Réécoute une réplique à la fois et montre la bonne personne avant de nommer le loisir.;4P;remédiation;4P/units/3/sequences/1/lessons/0/remediationFr
+hors proposition;fr;Réécris la deuxième phrase pour dire que Rami parle.;8P;consigne tâche;8P/units/2/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Salma invoque le calme.;8P;correction;8P/units/3/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr;Salue une autre personne et présente-toi.;2P;consigne tâche;2P/units/0/assessment/tasks/0/promptFr
+hors proposition;fr;Si le lieu est clair mais le motif manque, ajoute ce qui gênait les élèves avant de refaire l’explication.;6P;remédiation;6P/units/1/sequences/0/lessons/2/remediationFr
+hors proposition;fr;Souligne le verbe au début avant de chercher le personnage.;4P;remédiation;4P/units/2/sequences/0/lessons/0/remediationFr
+hors proposition;fr;Souligne une action et un but. Cache le texte et redis-les avec tes mots.;7P;remédiation;7P/units/5/sequences/1/lessons/0/remediationFr
+hors proposition;fr;Sous chaque pronom, souligne seulement la première lettre du verbe et prononce toute la phrase.;5P;remédiation;5P/units/2/sequences/0/lessons/0/remediationFr
+hors proposition;fr;Surligne l’horaire vérifiable, puis repère les mots qui indiquent l’opinion d’une personne.;7P;consigne;7P/units/3/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Ta note dit pourquoi, mais l’absent ne sait pas où aller. Quelle retouche est utile ?;6P;consigne tâche;6P/units/1/sequences/0/lessons/3/practiceFollowUps/1/promptFr
+hors proposition;fr;Teste chaque phrase en demandant si une autre personne pourrait avoir un avis différent.;7P;remédiation;7P/units/3/sequences/0/lessons/0/remediationFr
+hors proposition;fr;Teste la règle avec quelqu’un. Utilise un verbe d’action et des repères d’ordre.;6P;consigne;6P/units/2/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Touche la syllabe entendue.;2P;consigne tâche;2P/units/2/sequences/0/lessons/0/practice/promptFr | 2P/units/2/sequences/0/lessons/0/assessment/tasks/0/promptFr | 2P/units/2/assessment/tasks/0/promptFr
+hors proposition;fr;Trace d’abord le corps du mot. Relis le mot de droite à gauche, puis repère où mettre les points et où reprendre le geste.;3P;explication;3P/units/1/sequences/0/lessons/2/learningSteps/1/bodyFr
+hors proposition;fr;Trace une flèche de chaque pronom vers l’objet ou la personne qu’il reprend. Vérifie aussi le sens.;7P;consigne;7P/units/2/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Trace une flèche entre deux lieux, puis dis et copie une phrase qui suit la flèche.;4P;consigne;4P/units/2/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Transforme la phrase au présent. Écris seulement le verbe.;6P;consigne tâche;6P/units/0/sequences/1/lessons/0/practiceFollowUps/0/promptFr
+hors proposition;fr;Transforme le verbe au présent et écris seulement ce verbe.;6P;consigne tâche;6P/units/0/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Transforme une phrase et garde le même événement.;6P;consigne;6P/units/1/sequences/0/lessons/1/instructionFr
+hors proposition;fr;Trois petites vagues suivies d’un grand bol profond.;1P,2P;indice;tip.fr.resources.alphabet.letters.sin.tipFr
+hors proposition;fr;Tu aides à ranger la classe. Écris en arabe où se trouve le livre.;3P;consigne tâche;3P/units/4/sequences/0/lessons/0/transfer/tasks/0/promptFr
+hors proposition;fr;Tête ronde avec un bol plus rond et 2 points au-dessus.;1P,2P;indice;tip.fr.resources.alphabet.letters.qaf.tipFr
+hors proposition;fr;Un adulte montre chaque geste pendant la première écoute. Rejouez avec les mains immobiles au départ.;4P;consigne;4P/units/0/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Un adulte peut lire les deux voix. Montre l’objet au moment de la réponse.;3P;explication;3P/units/1/sequences/0/lessons/3/learningSteps/1/bodyFr
+hors proposition;fr;Un adulte salue, se présente puis t’invite à répondre. Changez de rôle.;2P;consigne;2P/units/0/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Un adulte te dit bonjour. Réponds puis dis ton prénom.;2P;consigne tâche;2P/units/0/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Un agent nommé puis une lettre à écrire guident la lecture.;8P;correction;8P/units/0/assessment/tasks/0/feedbackFr | 8P/finalAssessment/tasks/1/feedbackFr
+hors proposition;fr;Un bol bien rond rempli d’une seule perle au milieu.;1P,2P;indice;tip.fr.resources.alphabet.letters.nun.tipFr
+hors proposition;fr;Un canard qui nage avec 2 petits points sous le ventre.;1P,2P;indice;tip.fr.resources.alphabet.letters.ya.tipFr
+hors proposition;fr;Un détail peut situer la scène sans expliquer l’action. Cherche le problème et vérifie ensuite que le résultat est compatible avec ton interprétation.;6P;explication;6P/units/3/sequences/0/lessons/0/learningSteps/3/bodyFr
+hors proposition;fr;Un fait donne un lieu. Un indice éclaire le problème. Pour justifier, cite la phrase utile et explique en quoi elle répond à la question.;6P;explication;6P/units/1/sequences/0/lessons/0/learningSteps/2/bodyFr
+hors proposition;fr;Un grand L tourné vers la gauche, avec une mini-vague à l’intérieur.;1P,2P;indice;tip.fr.resources.alphabet.letters.kaf.tipFr
+hors proposition;fr;Un grand hameçon élégant qui plonge en courbe.;1P,2P;indice;tip.fr.resources.alphabet.letters.lam.tipFr
+hors proposition;fr;Un indice relie la décision au problème.;6P;correction;6P/units/1/sequences/0/lessons/4/practice/feedbackFr
+hors proposition;fr;Un joli ruban en goutte d’eau sans point.;1P,2P;indice;tip.fr.resources.alphabet.letters.ha_round.tipFr
+hors proposition;fr;Un oiseau ou plusieurs ?;2P;consigne tâche;2P/units/3/assessment/tasks/1/promptFr
+hors proposition;fr;Un partenaire pense que les livres ont bougé pour être mieux éclairés. Corrige cette idée à l’oral.;6P;consigne tâche;6P/units/1/sequences/0/lessons/2/practiceFollowUps/1/promptFr
+hors proposition;fr;Un petit bateau souriant avec 1 point caché en dessous.;1P,2P;indice;tip.fr.resources.alphabet.letters.ba.tipFr
+hors proposition;fr;Un petit coin ouvert vers la gauche, sans point.;1P,2P;indice;tip.fr.resources.alphabet.letters.dal.tipFr
+hors proposition;fr;Un toboggan qui glisse doucement vers la gauche.;1P,2P;indice;tip.fr.resources.alphabet.letters.ra.tipFr
+hors proposition;fr;Une boucle avec un grand mât vertical sur la droite.;1P,2P;indice;tip.fr.resources.alphabet.letters.ta_emph.tipFr
+hors proposition;fr;Une durée observée fournit ici un élément vérifiable.;8P;correction;8P/diagnostic/tasks/0/feedbackFr
+hors proposition;fr;Une grande boucle allongée suivie d’un bol profond.;1P,2P;indice;tip.fr.resources.alphabet.letters.sad.tipFr
+hors proposition;fr;Une grande vague arrondie avec 1 point précieux dans son ventre.;1P,2P;indice;tip.fr.resources.alphabet.letters.jim.tipFr
+hors proposition;fr;Une notice indique ce qu’on fait d’abord et ce qu’on fait ensuite.;6P;explication;6P/units/2/sequences/1/lessons/0/learningSteps/1/bodyFr
+hors proposition;fr;Une pause aide le lecteur à garder ensemble ce qui va ensemble.;6P;explication;6P/units/3/sequences/1/lessons/0/learningSteps/1/bodyFr
+hors proposition;fr;Une petite boucle qui descend tout droit comme une queue de cerf-volant.;1P,2P;indice;tip.fr.resources.alphabet.letters.mim.tipFr
+hors proposition;fr;Une petite demi-lune en haut posée sur une grande demi-lune en bas.;1P,2P;indice;tip.fr.resources.alphabet.letters.ayn.tipFr
+hors proposition;fr;Une petite tête ronde à droite, suivie d’un bateau à 1 point en haut.;1P,2P;indice;tip.fr.resources.alphabet.letters.fa.tipFr
+hors proposition;fr;Une seule information doit expliquer le déplacement. Laquelle ?;6P;consigne tâche;6P/units/1/sequences/0/lessons/4/practice/promptFr
+hors proposition;fr;Une tête ronde posée sur un toboggan incliné.;1P,2P;indice;tip.fr.resources.alphabet.letters.waw.tipFr
+hors proposition;fr;Utilise des cartes d’aliments. Remplace un seul aliment à la fois et reformule.;5P;remédiation;5P/units/0/sequences/0/lessons/0/remediationFr
+hors proposition;fr;Utilise trois cartes distinctes. Remplace d’abord seulement l’objet dans le modèle.;6P;remédiation;6P/units/0/sequences/0/lessons/0/remediationFr
+hors proposition;fr;Utilise un brouillon avec quatre cases : personne, événement, moment et lieu.;7P;remédiation;7P/units/3/sequences/1/lessons/0/remediationFr
+hors proposition;fr;Utilise un brouillon en quatre lignes : destinataire, proposition, raison, action. Relis une ligne à la fois.;8P;remédiation;8P/units/5/sequences/1/lessons/0/remediationFr
+hors proposition;fr;Vérifie le nouveau sujet et la forme du verbe.;6P;correction;6P/units/1/sequences/0/lessons/1/transfer/tasks/0/feedbackFr
+hors proposition;fr;Vérifie à quel personnage s’applique chaque pronom. Réintroduis un nom quand deux lectures restent possibles.;8P;consigne;8P/units/2/sequences/1/lessons/0/instructionFr
+hors proposition;fr;À la pause, on prononce bāb, sans voyelle après le dernier b.;3P;correction;3P/units/2/sequences/0/lessons/0/practiceFollowUps/0/feedbackFr
+hors proposition;fr;À la relecture, demande ce qu’un camarade absent pourrait encore ignorer. Révise d’abord l’information importante, puis relis les reprises et la ponctuation.;6P;explication;6P/units/1/sequences/0/lessons/3/learningSteps/1/bodyFr
+hors proposition;fr;À quel moment pleut-il ?;4P;consigne tâche;4P/units/1/assessment/tasks/1/promptFr
+hors proposition;fr;Écoute ce nouveau mot et écris ses trois lettres.;3P;consigne tâche;3P/units/4/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Écoute la nouvelle règle du jeu. À quel moment le joueur peut-il ouvrir la boîte ?;6P;consigne tâche;6P/units/2/sequences/0/lessons/0/transfer/tasks/0/promptFr
+hors proposition;fr;Écoute la première consigne seule, puis la seconde. Relie chaque verbe à un geste.;6P;remédiation;6P/units/2/sequences/0/lessons/0/remediationFr
+hors proposition;fr;Écoute la règle entière. Repère d’abord ce qui déclenche l’action, puis ce que le joueur doit faire.;6P;explication;6P/units/2/sequences/0/lessons/0/learningSteps/1/bodyFr
+hors proposition;fr;Écoute le mot de ce conte et écris l’étiquette.;3P;consigne tâche;3P/units/1/sequences/0/lessons/2/transfer/tasks/0/promptFr
+hors proposition;fr;Écoute le mot du jardin. Écris-le, puis compare sa dernière lettre au modèle.;3P;consigne tâche;3P/units/4/sequences/1/lessons/0/practiceFollowUps/2/promptFr
+hors proposition;fr;Écoute le mot et écris-le en arabe.;3P;consigne tâche;3P/units/4/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr;Écoute le mot porte et découvre comment l’alif prolonge le son.;3P;consigne;3P/units/1/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Écoute le mot, redis ses parties, puis écris-le.;3P;consigne tâche;3P/units/1/sequences/0/lessons/2/practiceFollowUps/0/promptFr
+hors proposition;fr;Écoute le son bref. Compare avec le son long, puis assemble les parties et lis le mot d’un seul souffle.;3P;consigne;3P/units/2/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Écoute les mots de l’adulte, puis dis-les avec lui. Montre le personnage correspondant sur une photo ou un dessin.;2P;consigne;2P/units/0/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Écoute les noms. Montre l’animal sur une image ou mime-le, puis cherche la première lettre.;2P;consigne;2P/units/3/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Écoute l’adulte dire les mots. Pour les deux premiers, rapproche tes lèvres au début de chaque mot.;2P;consigne;2P/units/1/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Écoute l’adulte puis choisis le moment de la passe.;6P;consigne tâche;6P/units/2/sequences/0/lessons/0/practiceFollowUps/0/promptFr
+hors proposition;fr;Écoute l’adulte. Quel objet faut-il montrer ?;3P;consigne tâche;3P/units/0/sequences/0/lessons/0/practice/promptFr
+hors proposition;fr;Écoute pour savoir quel objet montrer.;3P;consigne;3P/units/0/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Écoute puis fais jouer cette règle, sans regarder le texte.;6P;consigne tâche;6P/units/2/sequences/0/lessons/0/practiceFollowUps/1/promptFr
+hors proposition;fr;Écoute puis montre le bon objet sans que l’adulte le désigne.;3P;consigne tâche;3P/units/0/sequences/0/lessons/0/practiceFollowUps/0/promptFr
+hors proposition;fr;Écoute puis montre le bon objet.;3P;consigne tâche;3P/units/0/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Écoute puis montre le son entendu.;3P;consigne tâche;3P/units/2/sequences/0/lessons/0/practice/promptFr
+hors proposition;fr;Écoute puis prépare l’étiquette du livre.;3P;consigne tâche;3P/units/1/assessment/tasks/2/promptFr
+hors proposition;fr;Écoute puis touche la forme que tu entends.;3P;consigne tâche;3P/units/1/sequences/0/lessons/0/practiceFollowUps/1/promptFr
+hors proposition;fr;Écoute puis écris le mot avec la kasra et la chadda.;3P;consigne tâche;3P/units/4/sequences/1/lessons/0/practiceFollowUps/0/promptFr
+hors proposition;fr;Écoute puis écris le premier mot de cette nouvelle série, sans modèle.;3P;consigne tâche;3P/units/1/sequences/0/lessons/2/practiceFollowUps/2/promptFr
+hors proposition;fr;Écoute toute la consigne. Fais le geste avec les objets que tu as devant toi.;3P;consigne tâche;3P/units/0/sequences/0/lessons/0/practiceFollowUps/1/promptFr
+hors proposition;fr;Écoute une demande puis montre l’objet.;3P;consigne tâche;3P/units/1/sequences/0/lessons/3/practice/promptFr
+hors proposition;fr;Écoute une personne à la fois. Dis qui demande de s’asseoir et qui parle de sa tête.;5P;consigne;5P/units/3/sequences/0/lessons/0/instructionFr
+hors proposition;fr;Écoute « lion », puis assemble ses deux syllabes et redis le mot.;3P;consigne tâche;3P/units/2/sequences/0/lessons/0/practiceFollowUps/2/promptFr
+hors proposition;fr;Écoute, dis le mot et garde les lettres en mémoire. Après la réponse, compare leur ordre. Vérifie ensuite les lettres qui portent un point.;3P;explication;3P/units/4/sequences/1/lessons/0/learningSteps/3/bodyFr
+hors proposition;fr;Écoute. Prépare l’étiquette sans regarder le modèle.;3P;consigne tâche;3P/units/1/sequences/0/lessons/2/practiceFollowUps/1/promptFr
+hors proposition;fr;Écoute. Quel mot entendu commence avec la voyelle brève ?;3P;consigne tâche;3P/units/2/sequences/0/lessons/0/practiceFollowUps/4/promptFr
+hors proposition;fr;Écris cette phrase pour deux fenêtres. Le point final est facultatif.;6P;consigne tâche;6P/units/0/assessment/tasks/2/promptFr
+hors proposition;fr;Écris dans le journal de classe pour un lecteur qui ne connaît pas la scène.;6P;explication;6P/units/5/sequences/0/lessons/0/learningSteps/0/bodyFr | 6P/units/5/sequences/1/lessons/0/learningSteps/0/bodyFr
+hors proposition;fr;Écris deux consignes pour passer une balle en sécurité.;6P;consigne tâche;6P/units/2/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Écris deux consignes pour un jeu imaginaire.;6P;consigne tâche;6P/units/2/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr;Écris deux consignes pour un nouveau joueur. Relis et ajoute un repère de temps ou de lieu.;6P;consigne tâche;6P/units/2/sequences/1/lessons/0/practiceFollowUps/1/promptFr
+hors proposition;fr;Écris deux phrases liant une cause et une suite d’actions.;8P;consigne tâche;8P/units/4/assessment/tasks/1/promptFr
+hors proposition;fr;Écris deux phrases pour conseiller une histoire à un ami.;5P;consigne tâche;5P/units/4/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Écris deux phrases sur ta journée.;5P;consigne tâche;5P/units/2/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Écris la lettre après laquelle la liaison s’arrête dans ce mot.;3P;consigne tâche;3P/units/3/sequences/0/lessons/0/practiceFollowUps/1/promptFr
+hors proposition;fr;Écris la phrase au duel. Le point final est facultatif.;6P;consigne tâche;6P/units/0/sequences/1/lessons/0/assessment/tasks/1/promptFr
+hors proposition;fr;Écris le mot entendu, puis relis-le.;3P;consigne tâche;3P/units/4/assessment/tasks/1/promptFr | 3P/finalAssessment/tasks/2/promptFr
+hors proposition;fr;Écris le verbe pour « elle écrit maintenant ».;6P;consigne tâche;6P/units/0/sequences/1/lessons/0/practiceFollowUps/3/promptFr
+hors proposition;fr;Écris les consignes pour quelqu’un qui n’a jamais joué. Teste-les dans l’ordre, puis ajoute le repère que ton lecteur a dû deviner.;6P;explication;6P/units/2/sequences/1/lessons/0/learningSteps/3/bodyFr
+hors proposition;fr;Écris l’étiquette entendue sur l’ardoise.;3P;consigne tâche;3P/units/1/sequences/0/lessons/2/assessment/tasks/0/promptFr
+hors proposition;fr;Écris pour un destinataire précis. Présente la proposition, une raison et une action possible, puis relis les reprises et la ponctuation.;8P;consigne;8P/units/5/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Écris pourquoi la caisse a été déplacée. Montre ensuite la phrase qui te le fait dire.;6P;consigne tâche;6P/units/1/sequences/0/lessons/0/practiceFollowUps/1/promptFr
+hors proposition;fr;Écris quatre à six phrases au conseil de classe. Compare les deux propositions, choisis-en une et donne une première étape.;8P;consigne tâche;8P/finalAssessment/tasks/0/promptFr
+hors proposition;fr;Écris sur l’ardoise.;3P,6P;consigne;inline.slate
+hors proposition;fr;Écris ta réponse sur l’ardoise, puis compare-la au modèle.;3P,6P;consigne;inline.write
+hors proposition;fr;Écris trois ou quatre phrases pour raconter un échange de livres dans la classe.;6P;consigne tâche;6P/finalAssessment/tasks/0/promptFr
+hors proposition;fr;Écris trois phrases pour ton camarade. Relis pour vérifier où il doit aller et pourquoi les livres ont bougé.;6P;consigne tâche;6P/units/1/sequences/0/lessons/3/practiceFollowUps/0/promptFr
+hors proposition;fr;Écris un compte rendu bref de plantation ou de rangement.;6P;consigne tâche;6P/units/5/assessment/tasks/1/promptFr
+hors proposition;fr;Écris un résumé des deux avis sur le trajet.;8P;consigne tâche;8P/units/5/assessment/tasks/0/promptFr
+hors proposition;fr;Écris une action et sa raison, puis ajoute un exemple observable.;7P;consigne;7P/units/1/sequences/1/lessons/0/instructionFr
+hors proposition;fr;Écris une courte note pour le joueur en retard. Améliore une information en la relisant.;6P;consigne tâche;6P/units/1/sequences/0/lessons/3/transfer/tasks/0/promptFr
+hors proposition;fr;Écris une description du repas et une action liée au repas.;5P;consigne tâche;5P/units/0/assessment/tasks/1/promptFr
+hors proposition;fr;Écris une explication pour une affiche de classe en incluant un exemple.;7P;consigne tâche;7P/units/1/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Écris une invitation pour une rencontre de lecture.;7P;consigne tâche;7P/units/3/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr;Écris une légende pour l’arrosage.;4P;consigne tâche;4P/units/4/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr;Énonce ton choix, donne une raison et écoute une question de ton partenaire.;7P;consigne;7P/units/4/sequences/0/lessons/0/instructionFr
+hors proposition;fr+ar;Ajoute وَ à أَكَلَ en gardant la graphie du début.;6P;consigne tâche;6P/units/4/sequences/1/lessons/0/practiceFollowUps/1/promptFr
+hors proposition;fr+ar;Appuie légèrement sur le son marqué par la chadda. Écoute un adulte lire تُفَّاح et سُكَّر.;3P;consigne;3P/units/3/sequences/1/lessons/0/instructionFr
+hors proposition;fr+ar;Après avoir assemblé l’étiquette, écris le mot sans déplacer le dernier ب.;3P;consigne tâche;3P/units/1/sequences/0/lessons/1/practiceFollowUps/2/promptFr
+hors proposition;fr+ar;Après le soukoun, enchaîne تَ puis ب.;3P;correction;3P/units/1/assessment/tasks/1/feedbackFr
+hors proposition;fr+ar;Après ق puis ل, garde م au bout du mot. Le mot lié apparaît sous tes tuiles.;3P;correction;3P/units/3/sequences/0/lessons/0/practiceFollowUps/3/feedbackFr
+hors proposition;fr+ar;Après وَ, conserve l’alif de اشترى sans ajouter le signe de hamza.;6P;correction;6P/units/4/sequences/1/lessons/0/practiceFollowUps/0/feedbackFr
+hors proposition;fr+ar;Associe la phrase à un lieu. Pose le doigt sur عِنْدَ et فِي pour repérer les indices.;3P;consigne;3P/units/4/sequences/0/lessons/0/instructionFr
+hors proposition;fr+ar;Au dernier tour, salue, dis ton prénom et montre le signe ب dans بَاب.;2P;consigne tâche;2P/finalAssessment/tasks/0/promptFr
+hors proposition;fr+ar;Au terrain, reprends الكُرَةَ avec le pronom qui convient. Donne le verbe et le pronom.;6P;consigne tâche;6P/units/0/sequences/0/lessons/1/transfer/tasks/0/promptFr
+hors proposition;fr+ar;Avec Salma, écris فَتَحَتْ. Le reste de l’action est conservé.;6P;correction;6P/units/1/sequences/0/lessons/1/practiceFollowUps/0/feedbackFr
+hors proposition;fr+ar;Avec سامر au présent, on écrit يُعَلِّقُ.;6P;correction;6P/units/0/sequences/1/lessons/0/practiceFollowUps/0/feedbackFr
+hors proposition;fr+ar;Avec مريم comme sujet, la forme est تَقْرَأُ et garde sa hamza.;6P;correction;6P/units/0/sequences/1/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;Certaines lettres comme ز ne s’attachent pas à la lettre qui vient après elles.;3P;explication;3P/units/3/sequences/0/lessons/0/learningSteps/1/bodyFr
+hors proposition;fr+ar;Ces mots éclairent la difficulté lorsqu’on relit لَمْ يَسْتَطِعْ.;6P;correction;6P/units/1/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;Change le personnage et écoute le début du verbe. Réessaie avec أَقْرَأُ.;5P;consigne;5P/units/2/sequences/0/lessons/0/instructionFr
+hors proposition;fr+ar;Cherche d’abord la situation qui provoque le changement, puis repère فـ et لأنّ.;7P;consigne;7P/units/1/sequences/0/lessons/0/instructionFr
+hors proposition;fr+ar;Cherche la consonne doublée dans تُفَّاح.;3P;consigne tâche;3P/units/3/sequences/1/lessons/0/practiceFollowUps/0/promptFr
+hors proposition;fr+ar;Cherche le groupe introduit par لأن.;7P;correction;7P/diagnostic/tasks/0/feedbackFr
+hors proposition;fr+ar;Cherche une phrase trop vague. Ajoute la cause du déplacement avec لِأَنَّ, puis relis les deux versions.;6P;remédiation;6P/units/5/sequences/1/lessons/0/remediationFr
+hors proposition;fr+ar;Cherche م au début à droite, au milieu puis à la fin à gauche. Explore aussi les familles ج ح خ et س ش dans l’Abécédaire.;2P;consigne;2P/units/1/sequences/1/lessons/0/instructionFr
+hors proposition;fr+ar;Choisis le pluriel de قِصَّةٌ.;5P;consigne tâche;5P/units/4/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr+ar;Commence par le fait. Relie une cause avec لِأَنَّ et un événement suivant avec ثُمَّ. Si le lecteur risque de confondre deux objets, répète le nom précis.;6P;explication;6P/units/5/sequences/1/lessons/0/learningSteps/3/bodyFr
+hors proposition;fr+ar;Commence par « أظنّ أن… » et « الدليل… ». Cherche le détail dans la phrase, puis vérifie sa pertinence.;8P;remédiation;8P/units/0/sequences/1/lessons/0/remediationFr
+hors proposition;fr+ar;Commence par حَ et garde le dernier signe de la carte.;3P;correction;3P/units/1/sequences/0/lessons/1/transfer/tasks/0/feedbackFr
+hors proposition;fr+ar;Compare le premier mot de chaque phrase. Avec les noms de ces exemples, change هَذَا en هَذِهِ quand tu passes du crayon à la trousse.;3P;explication;3P/units/0/sequences/0/lessons/1/learningSteps/3/bodyFr
+hors proposition;fr+ar;Compare les deux occurrences non vocalisées de علم. Retrouve une lecture cohérente avec l’objet ou l’action de la phrase.;8P;consigne;8P/units/0/sequences/0/lessons/0/instructionFr
+hors proposition;fr+ar;Compare un indice du corps et un indice des paroles. Formule une hypothèse avec لعلّ.;7P;remédiation;7P/units/0/sequences/0/lessons/0/remediationFr
+hors proposition;fr+ar;Complète ___ حِذَاءٌ.;3P;consigne tâche;3P/units/0/assessment/tasks/0/promptFr
+hors proposition;fr+ar;Complète après الآنَ pour dire « elle plante ».;6P;consigne tâche;6P/units/0/sequences/1/lessons/0/practiceFollowUps/2/promptFr
+hors proposition;fr+ar;Complète la phrase ___ قُبَّعَةٌ.;3P;consigne tâche;3P/units/0/sequences/0/lessons/1/practice/promptFr
+hors proposition;fr+ar;Complète بِنْـ__ dans « une fille ».;5P;consigne tâche;5P/units/3/assessment/tasks/1/promptFr
+hors proposition;fr+ar;Complète سَمَاءٌ ___.;4P;consigne tâche;4P/units/1/sequences/0/lessons/0/practice/promptFr
+hors proposition;fr+ar;Complète مَدْرَسَـ__.;5P;consigne tâche;5P/units/3/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr+ar;Complète هُوَ ___.;5P;consigne tâche;5P/units/1/sequences/0/lessons/0/assessment/tasks/0/promptFr | 5P/units/2/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr+ar;Complète هِيَ ___.;5P;consigne tâche;5P/units/1/sequences/0/lessons/0/practice/promptFr | 5P/units/2/sequences/0/lessons/0/practice/promptFr
+hors proposition;fr+ar;Complète يَوْمٌ ___.;4P;consigne tâche;4P/units/1/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr+ar;Compte trois jetons en arabe. Écoute طَيْر pour un oiseau et طُيُور pour plusieurs, puis change les jetons.;2P;consigne;2P/units/3/sequences/1/lessons/0/instructionFr
+hors proposition;fr+ar;Continue après l’alif sans relier le dernier ب.;3P;correction;3P/units/1/sequences/0/lessons/1/practiceFollowUps/0/feedbackFr
+hors proposition;fr+ar;Copie seulement le premier mot de بِثَوْبٍ جَدِيدٍ. Garde son signe final.;3P;consigne tâche;3P/units/0/sequences/1/lessons/0/practiceFollowUps/1/promptFr
+hors proposition;fr+ar;Copie قَلَم sur l’ardoise et compare les points.;3P;consigne tâche;3P/units/4/sequences/1/lessons/0/practiceFollowUps/1/promptFr
+hors proposition;fr+ar;Dans cet exemple, أَكَلَ garde la hamza écrite après وَ. اشْتَرَى commence par un alif qui se lit en début d’énoncé et dont le son d’attaque disparaît en liaison.;6P;explication;6P/units/4/sequences/1/lessons/0/learningSteps/3/bodyFr
+hors proposition;fr+ar;Dans la première phrase, سَامِرٌ suit رَكِبَ.;4P;correction;4P/units/2/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;Dans quel exemple le son ب est-il doublé ?;3P;consigne tâche;3P/diagnostic/tasks/1/promptFr
+hors proposition;fr+ar;Dans quel mot la liaison se coupe-t-elle après ا ?;3P;consigne tâche;3P/units/3/assessment/tasks/0/promptFr
+hors proposition;fr+ar;Dans quel mot le soukoun est-il sur ي ?;3P;consigne tâche;3P/units/2/assessment/tasks/1/promptFr
+hors proposition;fr+ar;Dans une annonce, tu relies deux actions. Écris les deux verbes précédés chacun de وَ, avec un espace entre eux.;6P;consigne tâche;6P/units/4/sequences/1/lessons/0/transfer/tasks/0/promptFr
+hors proposition;fr+ar;Dans بَ, la petite marque indique une voyelle brève. Dans بَا, l’alif prolonge ce son.;3P;explication;3P/units/2/sequences/0/lessons/0/learningSteps/1/bodyFr
+hors proposition;fr+ar;Dans بَاب la première voyelle dure. Dans بَحْر la première voyelle est brève. Les deux mots commencent avec la même consonne.;3P;explication;3P/units/2/sequences/0/lessons/0/learningSteps/3/bodyFr
+hors proposition;fr+ar;Dans بَاب, l’alif ne se lie pas au dernier ب.;3P;correction;3P/units/3/sequences/0/lessons/0/practiceFollowUps/1/feedbackFr
+hors proposition;fr+ar;Dans بَاب, l’alif ne se lie pas au ب qui le suit.;3P;exemple guidé;3P/units/1/sequences/0/lessons/1/learningSteps/1/frames/2
+hors proposition;fr+ar;Dans بَحْر tu fermes rapidement le premier groupe. Dans بَاب la voyelle dure.;3P;correction;3P/units/2/sequences/0/lessons/0/practiceFollowUps/4/feedbackFr
+hors proposition;fr+ar;Dans بِ, le petit trait est sous la lettre.;3P;correction;3P/units/1/sequences/0/lessons/0/practiceFollowUps/1/feedbackFr
+hors proposition;fr+ar;Dans تَا, l’alif prolonge la voyelle.;3P;correction;3P/units/1/sequences/0/lessons/0/practiceFollowUps/0/feedbackFr
+hors proposition;fr+ar;Dans تُفَّاح, écris la lettre ف, sa chadda et sa voyelle.;3P;consigne tâche;3P/units/3/sequences/1/lessons/0/practiceFollowUps/1/promptFr
+hors proposition;fr+ar;Dans ثَوْبٌ جَدِيدٌ, quel signe complète le premier mot ?;3P;consigne tâche;3P/units/0/sequences/1/lessons/0/practiceFollowUps/0/promptFr
+hors proposition;fr+ar;Dans جَزَر, ج se lie à ز. Après ز, la liaison s’arrête. Essaie ensuite avec une autre lettre de coupure.;3P;remédiation;3P/units/3/sequences/0/lessons/0/remediationFr
+hors proposition;fr+ar;Dans حَمَلَ الوَلَدُ الصُّنْدُوقَ, écris seulement celui qui agit.;6P;consigne tâche;6P/units/0/sequences/0/lessons/0/practiceFollowUps/1/promptFr
+hors proposition;fr+ar;Dans حَمَّام, quelle consonne est doublée ?;3P;consigne tâche;3P/units/3/assessment/tasks/1/promptFr
+hors proposition;fr+ar;Dans قَلَم, les trois lettres se tiennent.;3P;exemple guidé;3P/units/1/sequences/0/lessons/1/learningSteps/1/frames/1
+hors proposition;fr+ar;Dans قَمَر, م est entre ق et ر.;2P;correction;2P/units/1/sequences/1/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;Dans نَقَلَتْهُ, que reprend هُ ?;6P;consigne tâche;6P/units/0/sequences/0/lessons/1/practice/promptFr
+hors proposition;fr+ar;Demande à l’adulte de nommer la couleur d’un crayon à la fois. Redites ensemble قَلَمٌ أَحْمَرُ.;2P;remédiation;2P/units/2/sequences/1/lessons/0/remediationFr
+hors proposition;fr+ar;Dessine trois cases et place l’action annoncée par ثُمَّ au milieu.;4P;consigne;4P/units/4/sequences/0/lessons/0/instructionFr
+hors proposition;fr+ar;Dis بَاب très lentement avec l’adulte. Répète le premier son, puis le mot entier.;2P;remédiation;2P/units/1/sequences/0/lessons/0/remediationFr
+hors proposition;fr+ar;Fais deux cartes نَعَمْ et لَا. L’adulte change de carte et tu adaptes la réponse.;4P;remédiation;4P/units/3/sequences/0/lessons/0/remediationFr
+hors proposition;fr+ar;Fais parler deux figurines. Une figurine dit أَنَا et son prénom, l’autre fait pareil.;2P;remédiation;2P/units/0/sequences/0/lessons/0/remediationFr
+hors proposition;fr+ar;Fais une phrase action puis une phrase cause. Relie-les avec لأنّ si le sens reste clair.;7P;remédiation;7P/units/1/sequences/1/lessons/0/remediationFr
+hors proposition;fr+ar;Garde le signe sur أ après le وَ.;6P;correction;6P/units/4/sequences/1/lessons/0/practiceFollowUps/1/feedbackFr
+hors proposition;fr+ar;Garde l’ordre ب ي ت. Compare les points du ي et du ت.;3P;correction;3P/units/1/sequences/0/lessons/2/practiceFollowUps/2/feedbackFr
+hors proposition;fr+ar;Garde seulement بَ et بِ au premier tour. Ajoute بُ quand les deux premiers sons sont stables.;2P;remédiation;2P/units/2/sequences/0/lessons/0/remediationFr
+hors proposition;fr+ar;Garde « de la ruche » dans un même groupe. Compare النَّحْلَة, où la consonne solaire s’entend renforcée, et الْخَلِيَّة, où le lām s’entend.;6P;explication;6P/units/3/sequences/1/lessons/0/learningSteps/3/bodyFr
+hors proposition;fr+ar;Garde ة à la fin. Compare-la à ه et ajoute ses deux points.;3P;correction;3P/units/4/sequences/1/lessons/0/practiceFollowUps/2/feedbackFr
+hors proposition;fr+ar;Glisse ton doigt le long du mot. Dans جَزَر, le doigt s’arrête après ز. Dans قَلَم, tu peux suivre la liaison entre les trois lettres.;3P;explication;3P/units/3/sequences/0/lessons/0/learningSteps/3/bodyFr
+hors proposition;fr+ar;J’explique le motif avec لِأَنَّ.;6P;exemple guidé;6P/units/1/sequences/0/lessons/2/learningSteps/0/frames/1
+hors proposition;fr+ar;La balle est reprise par هَا.;6P;correction;6P/units/0/sequences/0/lessons/1/transfer/tasks/0/feedbackFr
+hors proposition;fr+ar;La chadda est le petit signe sur ك.;3P;correction;3P/units/3/sequences/1/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;La chadda est placée sur ف.;3P;correction;3P/units/3/sequences/1/lessons/0/practiceFollowUps/0/feedbackFr
+hors proposition;fr+ar;La chadda est sur ف dans تُفَّاح.;3P;correction;3P/units/3/sequences/1/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;La chadda ّ double le ف et la fatha َ donne la voyelle au second temps.;3P;correction;3P/units/3/sequences/1/lessons/0/practiceFollowUps/1/feedbackFr
+hors proposition;fr+ar;La description commence par الطَّعَامُ et indique ensuite جَاهِزٌ.;5P;correction;5P/units/0/sequences/1/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;La fatha précédente est compatible avec l’alif dans مبدَأ.;8P;correction;8P/units/4/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;La hamza de أَكَلَ apparaît au-dessus de l’alif.;6P;correction;6P/units/4/sequences/1/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;La kasra est sous ق. La chadda marque le redoublement de ط.;3P;correction;3P/units/4/sequences/1/lessons/0/practiceFollowUps/0/feedbackFr
+hors proposition;fr+ar;La kasra précédente correspond ici au support ئ.;8P;correction;8P/units/4/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;La lettre finale de طَبِيبَة est ة.;5P;correction;5P/units/3/sequences/1/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;La marque ٌ termine ici le mot ثَوْبٌ.;3P;correction;3P/units/0/sequences/1/lessons/0/practiceFollowUps/0/feedbackFr
+hors proposition;fr+ar;La négation passée s’exprime ici avec لم.;7P;correction;7P/units/2/assessment/tasks/1/feedbackFr
+hors proposition;fr+ar;La phrase commence par le nom الْخُبْزُ.;5P;correction;5P/units/0/sequences/1/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;La première syllabe est يَكْ. Le soukoun ferme la syllabe sur ك.;3P;correction;3P/units/2/sequences/1/lessons/0/transfer/tasks/0/feedbackFr
+hors proposition;fr+ar;La raison de Rami suit لأنّ dans la première réplique.;8P;correction;8P/units/3/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;La reprise قرأتها renvoie ici à l’histoire.;7P;correction;7P/units/2/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;Le complément de اشترى donne l’achat.;6P;correction;6P/units/4/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;Le dernier ب reste séparé de l’alif.;3P;correction;3P/units/1/sequences/0/lessons/1/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;Le début أُرِيدُ peut rester. Remplace le nom de l’objet et attends la réponse du partenaire avant de rejouer.;3P;explication;3P/units/1/sequences/0/lessons/3/learningSteps/2/bodyFr
+hors proposition;fr+ar;Le féminin singulier prend ici ة.;5P;correction;5P/units/1/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;Le groupe qui suit لأن donne la raison.;6P;correction;6P/units/4/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;Le joueur attend que son camarade lève la main. حَتَّى fixe la limite.;6P;correction;6P/units/2/sequences/0/lessons/0/transfer/tasks/0/feedbackFr
+hors proposition;fr+ar;Le lieu est donné après فِي.;5P;correction;5P/units/3/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;Le lieu est maintenu par l’expression لم يتغيّر.;8P;correction;8P/units/1/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;Le livre est près de la fenêtre : عِنْدَ النَّافِذَةِ.;3P;correction;3P/units/4/sequences/0/lessons/0/transfer/tasks/0/feedbackFr
+hors proposition;fr+ar;Le mot qui suit اشترى désigne ce qu’il achète.;6P;correction;6P/units/4/sequences/0/lessons/0/practiceFollowUps/1/feedbackFr
+hors proposition;fr+ar;Le mot بِنْت se termine par ت.;5P;correction;5P/units/3/assessment/tasks/1/feedbackFr
+hors proposition;fr+ar;Le mot علما est peu vocalisé. Lis la deuxième phrase et choisis le sens qui convient ici.;6P;consigne tâche;6P/units/4/sequences/0/lessons/0/transfer/tasks/0/promptFr
+hors proposition;fr+ar;Le mot يرفرف indique quelque chose qui flotte au vent : ici, un drapeau.;6P;correction;6P/units/4/sequences/0/lessons/0/transfer/tasks/0/feedbackFr
+hors proposition;fr+ar;Le nom de la personne suit le verbe أَصْلَحَ.;6P;correction;6P/units/0/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;Le nouveau mot est قَلَم. Les trois lettres peuvent se lier ici.;3P;correction;3P/units/3/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;Le pluriel non humain كتب prend ici un adjectif au féminin singulier.;7P;correction;7P/units/4/assessment/tasks/1/feedbackFr
+hors proposition;fr+ar;Le premier lieu suit وَصَلَتْ.;6P;correction;6P/units/4/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;Le premier لَا répond, le deuxième nie le verbe.;4P;correction;4P/units/3/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;Le pronom évite une répétition si le lecteur sait de quel objet il s’agit. Compare هُ avec le livre et هَا avec la fenêtre. Quand deux objets du même genre sont possibles, répète le nom.;6P;explication;6P/units/0/sequences/0/lessons/1/learningSteps/2/bodyFr
+hors proposition;fr+ar;Le pronom هَا reprend le sac.;6P;correction;6P/units/0/assessment/tasks/3/feedbackFr
+hors proposition;fr+ar;Le pronom هُ garde le même référent.;6P;correction;6P/units/0/sequences/0/lessons/1/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;Le signe est placé sur ي dans بَيْت.;3P;correction;3P/units/2/assessment/tasks/1/feedbackFr
+hors proposition;fr+ar;Le soukoun garde ج dans le premier bloc.;3P;correction;3P/units/2/sequences/1/lessons/0/practiceFollowUps/1/feedbackFr
+hors proposition;fr+ar;Le soukoun sur ت bloque l’ajout d’une voyelle.;3P;correction;3P/units/2/sequences/1/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;Le soukoun ْ indique que tu ne prononces pas de voyelle après la consonne.;3P;explication;3P/units/2/sequences/1/lessons/0/learningSteps/1/bodyFr
+hors proposition;fr+ar;Le verbe commence ici par تَ avec هِيَ.;5P;correction;5P/units/2/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;Le verbe commence ici par يَ avec هُوَ.;5P;correction;5P/units/2/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;Le wāw prolonge la damma dans لُو.;3P;correction;3P/finalAssessment/tasks/1/feedbackFr
+hors proposition;fr+ar;Le ت initial marque la forme utilisée ici au présent.;6P;correction;6P/units/0/sequences/1/lessons/0/practiceFollowUps/2/feedbackFr
+hors proposition;fr+ar;Le ز ne se lie pas au ر.;3P;correction;3P/units/3/sequences/0/lessons/0/practiceFollowUps/2/feedbackFr
+hors proposition;fr+ar;Les deux mots prennent la marque du duel : الحَقِيبَتَانِ ثَقِيلَتَانِ.;6P;correction;6P/units/0/sequences/1/lessons/0/assessment/tasks/1/feedbackFr
+hors proposition;fr+ar;Les deux ر deviennent رُّ. La chadda indique le doublement et la damma conserve le son ou.;3P;correction;3P/units/3/sequences/1/lessons/0/transfer/tasks/0/feedbackFr
+hors proposition;fr+ar;Les lettres de قَلَم sont liées. L’alif ne se lie pas à la lettre qui le suit. Vérifie la position de la coupure sans perdre la dernière consonne.;3P;explication;3P/units/1/sequences/0/lessons/1/learningSteps/2/bodyFr
+hors proposition;fr+ar;Les lèvres se ferment au début de بَاب.;2P;correction;2P/units/1/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;Les trois points de ث sont visibles à droite du mot.;2P;correction;2P/units/1/assessment/tasks/1/feedbackFr
+hors proposition;fr+ar;Leïla reste le sujet. Le présent s’écrit تَزْرَعُ.;6P;correction;6P/units/0/sequences/1/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;Lis d’abord نَ. Ajoute جْ en fermant la voix sur ج. Garde le silence après cette consonne avant d’enchaîner le reste du mot.;3P;explication;3P/units/2/sequences/1/lessons/0/learningSteps/3/bodyFr
+hors proposition;fr+ar;Lis le nom seul puis rapproche sa carte adjectif. Observe la finale ة de صَافِيَة.;4P;remédiation;4P/units/1/sequences/0/lessons/0/remediationFr
+hors proposition;fr+ar;Lis بَ puis pose le doigt au moment de t’arrêter sur تْ. Réessaie avec بَيْت.;3P;remédiation;3P/units/2/sequences/1/lessons/0/remediationFr
+hors proposition;fr+ar;L’action est porter. الصُّنْدُوقَ répond à « quoi ? ».;6P;correction;6P/units/0/sequences/0/lessons/0/practiceFollowUps/1/feedbackFr
+hors proposition;fr+ar;L’alif de اشترى porte une hamzat al-waṣl.;6P;correction;6P/units/4/assessment/tasks/1/feedbackFr
+hors proposition;fr+ar;L’alif de بَاب ne s’attache pas au ب qui le suit.;3P;correction;3P/units/3/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;L’alif de دَا prolonge la voyelle.;3P;correction;3P/units/2/sequences/0/lessons/0/practiceFollowUps/3/feedbackFr
+hors proposition;fr+ar;L’alif suit la fatha dans بَا.;3P;correction;3P/units/2/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;Montre le mot qui commence par م.;2P;consigne tâche;2P/units/1/assessment/tasks/2/promptFr
+hors proposition;fr+ar;Montre le signe que tu reconnais dans بَاب.;2P;consigne tâche;2P/diagnostic/tasks/0/promptFr
+hors proposition;fr+ar;Montre un vêtement et dis le modèle. Échangez les objets et posez la question مَا هَذَا؟ ou مَا هَذِهِ؟.;3P;consigne;3P/units/0/sequences/0/lessons/1/instructionFr
+hors proposition;fr+ar;Observe que هُوَ et هِيَ changent la forme de l’adjectif. Mime un sentiment, puis nomme-le.;5P;consigne;5P/units/1/sequences/0/lessons/0/instructionFr
+hors proposition;fr+ar;On ajoute ـانِ à أُذُن dans ce modèle.;4P;correction;4P/units/0/sequences/1/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;On emploie هَذِهِ avec قُبَّعَة.;3P;correction;3P/units/0/sequences/0/lessons/1/practice/feedbackFr
+hors proposition;fr+ar;On retire le لَا placé juste devant أُرِيدُ.;5P;correction;5P/units/1/assessment/tasks/1/feedbackFr | 5P/finalAssessment/tasks/1/feedbackFr
+hors proposition;fr+ar;On écrit ب puis ح puis ر. Les voyelles courtes ne sont pas exigées ici.;3P;correction;3P/units/4/sequences/1/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;On écrit جَزَر. ز ne se lie pas à la lettre suivante.;3P;correction;3P/units/3/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;Où est la chadda dans سُكَّر ?;3P;consigne tâche;3P/units/3/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr+ar;Où est م dans قَلَم ?;2P;consigne tâche;2P/units/1/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr+ar;Où est م dans قَمَر ?;2P;consigne tâche;2P/units/1/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr+ar;Où se trouve la coupure dans جَزَر ?;3P;consigne tâche;3P/units/3/sequences/0/lessons/0/practiceFollowUps/2/promptFr
+hors proposition;fr+ar;Plie puis déplie deux doigts en disant les deux formes. Commence avec عَيْنٌ.;4P;remédiation;4P/units/0/sequences/1/lessons/0/remediationFr
+hors proposition;fr+ar;Pose la voix sur la dernière consonne de بَتْ sans ajouter de voyelle. Repère le petit cercle.;3P;consigne;3P/units/2/sequences/1/lessons/0/instructionFr
+hors proposition;fr+ar;Pose une carte مِنْ au départ et une carte إِلَى à l’arrivée.;4P;remédiation;4P/units/2/sequences/1/lessons/0/remediationFr
+hors proposition;fr+ar;Pose لَمْ sur une carte puis ajoute يَحْضُرْ. Compare la forme avec حَضَرَ.;7P;remédiation;7P/units/2/sequences/1/lessons/0/remediationFr
+hors proposition;fr+ar;Prends une carte لَا et place-la juste devant le verbe sur une bande de papier.;5P;remédiation;5P/units/1/sequences/1/lessons/0/remediationFr
+hors proposition;fr+ar;Prononce le début, puis compare les lettres qui se lient dans قَلَم et celles qui se séparent dans كِتَاب.;3P;remédiation;3P/units/1/sequences/0/lessons/1/remediationFr
+hors proposition;fr+ar;Prononce بَ puis allonge la même voyelle dans بَا. Assemble à nouveau les parties dans leur ordre.;3P;remédiation;3P/units/2/sequences/0/lessons/0/remediationFr
+hors proposition;fr+ar;Prépare deux cartes : في رأيي puis لأنّ. Répète avec une seule raison observable.;7P;remédiation;7P/units/4/sequences/0/lessons/0/remediationFr
+hors proposition;fr+ar;Prépare deux cartes هَذَا et هَذِهِ. Place un dessin de vêtement sous la bonne carte.;3P;remédiation;3P/units/0/sequences/0/lessons/1/remediationFr
+hors proposition;fr+ar;Prépare deux colonnes avec هُوَ et هِيَ. Mets un adjectif sous chaque colonne puis dis la phrase.;5P;remédiation;5P/units/1/sequences/0/lessons/0/remediationFr
+hors proposition;fr+ar;Prépare trois cartes : أفهم أن… / لكن… / لأنّ… Prends le temps de construire la réponse.;8P;remédiation;8P/units/3/sequences/1/lessons/0/remediationFr
+hors proposition;fr+ar;Quand tu vois ّ, retiens le son de la consonne puis ouvre la voyelle.;3P;explication;3P/units/3/sequences/1/lessons/0/learningSteps/1/bodyFr
+hors proposition;fr+ar;Quel mot commence par ث ?;2P;consigne tâche;2P/units/1/assessment/tasks/1/promptFr
+hors proposition;fr+ar;Quel mot transforme أُرِيدُ en refus ?;5P;consigne tâche;5P/units/1/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr+ar;Quelle graphie conserve la hamza après وَ ?;6P;consigne tâche;6P/units/4/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr+ar;Quelle lettre a trois points au-dessus du même corps que س ?;2P;consigne tâche;2P/units/1/sequences/1/lessons/1/assessment/tasks/0/promptFr
+hors proposition;fr+ar;Quelle lettre a un point au-dessus du même corps que د ?;2P;consigne tâche;2P/units/1/assessment/tasks/3/promptFr
+hors proposition;fr+ar;Quelle lettre a un point au-dessus du même corps que ع ?;2P;consigne tâche;2P/units/1/sequences/1/lessons/1/practice/promptFr
+hors proposition;fr+ar;Quelle syllabe finit sur ت sans voyelle ?;3P;consigne tâche;3P/units/2/sequences/1/lessons/0/practice/promptFr
+hors proposition;fr+ar;Qui vend dans بَاعَ الْخَبَّازُ الْخُبْزَ ?;6P;consigne tâche;6P/units/0/sequences/0/lessons/0/practiceFollowUps/0/promptFr
+hors proposition;fr+ar;Relie un point à عَيْنٌ, deux points à عَيْنَانِ. Avec les oreilles, cherche la même terminaison.;4P;consigne;4P/units/0/sequences/1/lessons/0/instructionFr
+hors proposition;fr+ar;Relis de droite à gauche. L’alif touche la lettre précédente, puis le ب reste séparé.;3P;correction;3P/units/1/sequences/0/lessons/1/practiceFollowUps/2/feedbackFr
+hors proposition;fr+ar;Relis les deux mots après وَ et vérifie la forme écrite dans le modèle.;6P;remédiation;6P/units/4/sequences/1/lessons/0/remediationFr
+hors proposition;fr+ar;Relis trois fois en groupant les mots. Observe l’article et écoute la différence entre النَّحْلَة et الْخَلِيَّة dans la lecture liée.;6P;consigne;6P/units/3/sequences/1/lessons/0/instructionFr
+hors proposition;fr+ar;Relis ك ت ا ب. Le dernier ب vient après la coupure.;3P;correction;3P/units/1/sequences/0/lessons/2/practiceFollowUps/1/feedbackFr
+hors proposition;fr+ar;Remplace الكِتَابَ par un pronom attaché au verbe.;6P;consigne tâche;6P/units/0/sequences/0/lessons/1/practiceFollowUps/0/promptFr
+hors proposition;fr+ar;Reprends الحَقِيبَةَ par un pronom dans le verbe de la seconde action.;6P;consigne tâche;6P/units/0/assessment/tasks/3/promptFr
+hors proposition;fr+ar;Reprends الدَّفْتَرَ dans le second verbe.;6P;consigne tâche;6P/finalAssessment/tasks/3/promptFr
+hors proposition;fr+ar;Reprends القَلَمَ par un pronom. Donne seulement le verbe et le pronom.;6P;consigne tâche;6P/units/0/sequences/0/lessons/1/assessment/tasks/0/promptFr
+hors proposition;fr+ar;Repère la finale تْ et conserve le livre.;6P;correction;6P/units/1/sequences/0/lessons/1/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;Repère la forme conjuguée après لَمْ. Exerce-toi d’abord avec حَضَرَ, verbe régulier dans ce modèle.;7P;consigne;7P/units/2/sequences/1/lessons/0/instructionFr
+hors proposition;fr+ar;Repère le duel en ـانِ dans ce contexte. Observe les changements internes de كِتَاب à كُتُب.;5P;consigne;5P/units/4/sequences/0/lessons/0/instructionFr
+hors proposition;fr+ar;Repère les deux aliments reliés par وَ.;5P;correction;5P/units/0/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;Repère où se place لَا. Transforme le souhait en refus, puis transforme un refus en souhait.;5P;consigne;5P/units/1/sequences/1/lessons/0/instructionFr
+hors proposition;fr+ar;Repère أَمْسِ et الآنَ. Le pronom indique la même personne dans les deux phrases. Dans une autre transformation, le nombre peut changer le nom et l’adjectif ensemble.;6P;explication;6P/units/0/sequences/1/lessons/0/learningSteps/3/bodyFr
+hors proposition;fr+ar;Repère ق, puis ل, puis م. Tu peux corriger un seul morceau.;3P;correction;3P/units/1/sequences/0/lessons/2/practiceFollowUps/0/feedbackFr
+hors proposition;fr+ar;Retrouve l’ordre des parties de قَلَم.;3P;consigne tâche;3P/units/1/sequences/0/lessons/1/practice/promptFr
+hors proposition;fr+ar;Réécoute la voyelle brève, puis l’attaque de بَاب. Relis sans ajouter de voyelle finale.;3P;remédiation;3P/units/1/sequences/0/lessons/0/remediationFr
+hors proposition;fr+ar;Sous le dernier ب, garde ٍ. La marque change d’un groupe à l’autre.;3P;correction;3P/units/0/sequences/1/lessons/0/practiceFollowUps/1/feedbackFr
+hors proposition;fr+ar;Sépare les phrases sur des bandes avant de choisir entre لأن, ثم et لكن.;8P;remédiation;8P/units/4/sequences/1/lessons/0/remediationFr
+hors proposition;fr+ar;Tiens la voyelle du premier bloc puis ferme avec بْ.;3P;correction;3P/units/1/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;Trace un trajet puis écris une phrase avec مِنْ et إِلَى.;4P;consigne tâche;4P/units/2/sequences/1/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr+ar;Trace ب puis ت sur une feuille.;2P;consigne tâche;2P/units/1/sequences/0/lessons/1/assessment/tasks/0/promptFr
+hors proposition;fr+ar;Un enfant pose la question, l’autre répond. Variez l’activité avec الْقِرَاءَة ou اللَّعِب.;4P;consigne;4P/units/3/sequences/0/lessons/0/instructionFr
+hors proposition;fr+ar;Un geste à la fois. L’adulte peut isoler يَد puis reprendre la phrase.;4P;remédiation;4P/units/0/sequences/0/lessons/0/remediationFr
+hors proposition;fr+ar;Utilise le début أفهم أنك… puis propose une seule action.;7P;remédiation;7P/units/0/sequences/1/lessons/0/remediationFr
+hors proposition;fr+ar;Vérifie le ب au début et à la fin, et l’alif qui allonge la voyelle.;3P;correction;3P/units/4/sequences/1/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;Vérifie د, ا, ر en reprenant le mot lentement.;3P;correction;3P/units/1/sequences/0/lessons/2/transfer/tasks/0/feedbackFr
+hors proposition;fr+ar;À la pause, أَ et سَدْ donnent أَسَدْ. Enchaîne les deux syllabes.;3P;correction;3P/units/2/sequences/0/lessons/0/practiceFollowUps/2/feedbackFr
+hors proposition;fr+ar;À quel endroit faut-il lever le crayon dans كِتَاب ?;3P;consigne tâche;3P/units/1/sequences/0/lessons/1/assessment/tasks/0/promptFr
+hors proposition;fr+ar;Écoute ce nouveau son. Écris ب avec la voyelle entendue et ajoute ي seulement si elle est longue.;3P;consigne tâche;3P/units/2/sequences/0/lessons/0/assessment/tasks/0/promptFr
+hors proposition;fr+ar;Écoute la fin de أُمّ.;2P;correction;2P/units/0/assessment/tasks/1/feedbackFr | 2P/finalAssessment/tasks/1/feedbackFr
+hors proposition;fr+ar;Écoute le début de كِتَاب.;2P;correction;2P/units/1/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;Écoute le début du mot porte. Avec un adulte, compare بَ et بَا au même débit.;3P;explication;3P/units/1/sequences/0/lessons/0/learningSteps/2/bodyFr
+hors proposition;fr+ar;Écoute le nom des objets. Quand un adulte dit أَشِرْ, montre. S’il dit خُذْ, prends. Écoute jusqu’au nom de l’objet.;3P;explication;3P/units/0/sequences/0/lessons/0/learningSteps/2/bodyFr
+hors proposition;fr+ar;Écoute le son bref. Regarde بَا. Dans cet exemple, l’alif prolonge la voyelle.;3P;explication;3P/units/1/sequences/0/lessons/0/learningSteps/1/bodyFr
+hors proposition;fr+ar;Écoute un adulte dire les mots seuls, puis après وَ. Compare le début de أَكَلَ et celui de اِشْتَرَى.;6P;consigne;6P/units/4/sequences/1/lessons/0/instructionFr
+hors proposition;fr+ar;Écoute بَ, puis le début de بَاب. Garde la bouche ouverte un peu plus longtemps dans بَا. Compare aussi بِ, dont la marque est sous la lettre.;3P;explication;3P/units/1/sequences/0/lessons/0/learningSteps/3/bodyFr
+hors proposition;fr+ar;Écris deux phrases à propos d’un même métier, l’une avec أَمْسِ, l’autre avec الْآنَ.;6P;consigne tâche;6P/units/0/assessment/tasks/1/promptFr
+hors proposition;fr+ar;Écris « et il a acheté » en joignant وَ au verbe.;6P;consigne tâche;6P/units/4/sequences/1/lessons/0/practiceFollowUps/0/promptFr
+hors proposition;fr+ar;أجمل reflète ici l’appréciation de la personne.;7P;correction;7P/units/3/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;أمام désigne l’espace devant la ligne.;6P;correction;6P/diagnostic/tasks/1/feedbackFr
+hors proposition;fr+ar;أَحْمَرُ veut dire rouge.;2P;correction;2P/units/2/sequences/1/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;أَخ signifie frère.;2P;correction;2P/units/0/sequences/1/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;أَخَذَ conserve la hamza écrite et اِنْطَلَقَ garde l’alif sans hamza : وَأَخَذَ وَانْطَلَقَ.;6P;correction;6P/units/4/sequences/1/lessons/0/transfer/tasks/0/feedbackFr
+hors proposition;fr+ar;أَرْسُمُ évoque le dessin.;4P;correction;4P/units/3/assessment/tasks/1/feedbackFr
+hors proposition;fr+ar;أَشِرْ إِلَى… · Je prépare mon doigt pour montrer.;3P;exemple guidé;3P/units/0/sequences/0/lessons/0/learningSteps/1/frames/0
+hors proposition;fr+ar;أَصْلَحَ · Je trouve l’action réparer.;6P;exemple guidé;6P/units/0/sequences/0/lessons/0/learningSteps/2/frames/0
+hors proposition;fr+ar;أَكَلَ garde sa hamza initiale dans cet exemple.;6P;correction;6P/units/4/sequences/1/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;أَكَلَ · La hamza est écrite.;6P;exemple guidé;6P/units/4/sequences/1/lessons/0/learningSteps/2/frames/0
+hors proposition;fr+ar;أَمْسِ زَرَعَتْ. · L’action s’est passée hier.;6P;exemple guidé;6P/units/0/sequences/1/lessons/0/learningSteps/2/frames/0
+hors proposition;fr+ar;أَنَا correspond au début أَ dans ce modèle.;5P;correction;5P/units/2/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;أَوَّلًا · Je pose la balle.;6P;exemple guidé;6P/units/2/sequences/1/lessons/0/learningSteps/2/frames/0
+hors proposition;fr+ar;أَيْنَ الْقَلَمُ؟ · Je demande où est le crayon.;3P;exemple guidé;3P/units/4/sequences/0/lessons/0/learningSteps/2/frames/2
+hors proposition;fr+ar;أُرِيدُ قَلَمًا. · Je peux changer l’objet en gardant la demande.;3P;exemple guidé;3P/units/1/sequences/0/lessons/3/learningSteps/1/frames/2
+hors proposition;fr+ar;أُرِيدُ كِتَابًا، مِنْ فَضْلِكَ. · Je nomme l’objet demandé.;3P;exemple guidé;3P/units/1/sequences/0/lessons/3/learningSteps/1/frames/0
+hors proposition;fr+ar;أُمّ signifie maman.;2P;correction;2P/units/0/sequences/1/lessons/0/practice/feedbackFr | 2P/diagnostic/tasks/1/feedbackFr
+hors proposition;fr+ar;إلى السوق · Le marché éclaire la scène.;6P;exemple guidé;6P/units/4/sequences/0/lessons/0/learningSteps/2/frames/1
+hors proposition;fr+ar;إِلَى introduit l’arrivée dans ce modèle.;4P;correction;4P/units/2/sequences/1/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;اشترت خبزًا · Le pain donne un indice sur l’action.;6P;exemple guidé;6P/units/4/sequences/0/lessons/0/learningSteps/2/frames/0
+hors proposition;fr+ar;الآنَ تَزْرَعُ. · Elle se déroule maintenant.;6P;exemple guidé;6P/units/0/sequences/1/lessons/0/learningSteps/2/frames/1
+hors proposition;fr+ar;التي reprend القصّة, singulier féminin.;8P;correction;8P/units/2/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;الحَقِيبَةِ · Je cherche le sac avant de le montrer.;3P;exemple guidé;3P/units/0/sequences/0/lessons/0/learningSteps/1/frames/1
+hors proposition;fr+ar;الدَّرَّاجَةَ · Voici ce qui est réparé.;6P;exemple guidé;6P/units/0/sequences/0/lessons/0/learningSteps/2/frames/2
+hors proposition;fr+ar;الذي reprend الجسر, singulier masculin.;8P;correction;8P/units/2/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;الذين reprend le groupe de personnes.;8P;correction;8P/units/2/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;الكِتَابَ · Je nomme une première fois l’objet.;6P;exemple guidé;6P/units/0/sequences/0/lessons/1/learningSteps/1/frames/0
+hors proposition;fr+ar;المَمَرُّ désigne le passage qui permet d’entrer. Lis pour repérer ce qui change.;6P;explication;6P/units/1/sequences/0/lessons/0/learningSteps/0/bodyFr
+hors proposition;fr+ar;الْمِيكَانِيكِيُّ · Voici qui répare.;6P;exemple guidé;6P/units/0/sequences/0/lessons/0/learningSteps/2/frames/1
+hors proposition;fr+ar;الْيَوْمَ indique la première phrase.;4P;correction;4P/units/1/sequences/1/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;اِثْنَان signifie deux.;2P;correction;2P/units/3/sequences/1/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;اِشْتَرَى · L’alif initial se lit autrement quand on enchaîne.;6P;exemple guidé;6P/units/4/sequences/1/lessons/0/learningSteps/2/frames/1
+hors proposition;fr+ar;ب a un point dessous, ت en a deux au-dessus et ث en a trois.;2P;correction;2P/units/1/sequences/0/lessons/1/practice/feedbackFr
+hors proposition;fr+ar;ب et ي se lient à la lettre suivante.;3P;correction;3P/units/3/sequences/0/lessons/0/practiceFollowUps/0/feedbackFr
+hors proposition;fr+ar;بـ · Commence à droite, puis place un point dessous.;3P;exemple guidé;3P/units/1/sequences/0/lessons/2/learningSteps/0/frames/0
+hors proposition;fr+ar;بَ · Commence ici.;3P;exemple guidé;3P/units/2/sequences/1/lessons/0/learningSteps/2/frames/0
+hors proposition;fr+ar;بَ · Je lis le son sans le tenir.;3P;exemple guidé;3P/units/2/sequences/0/lessons/0/learningSteps/2/frames/0
+hors proposition;fr+ar;بَ · J’écris la première consonne et son point.;3P;exemple guidé;3P/units/4/sequences/1/lessons/0/learningSteps/2/frames/0
+hors proposition;fr+ar;بَا + بْ ← بَابْ · En pause, je lis le mot d’un seul geste.;3P;exemple guidé;3P/units/1/sequences/0/lessons/0/learningSteps/2/frames/2
+hors proposition;fr+ar;بَا · Je prolonge le son.;3P;exemple guidé;3P/units/2/sequences/0/lessons/0/learningSteps/2/frames/1
+hors proposition;fr+ar;بَا · Je tiens la voyelle.;3P;exemple guidé;3P/units/1/sequences/0/lessons/0/learningSteps/2/frames/0
+hors proposition;fr+ar;بَا · Monte pour l’alif. Lève ton crayon après lui.;3P;exemple guidé;3P/units/1/sequences/0/lessons/2/learningSteps/0/frames/1
+hors proposition;fr+ar;بَاب · Reprends le ب à gauche. Si un trait déborde, annule ce trait puis recommence.;3P;exemple guidé;3P/units/1/sequences/0/lessons/2/learningSteps/0/frames/2
+hors proposition;fr+ar;بَتْ · Lis d’un seul geste.;3P;exemple guidé;3P/units/2/sequences/1/lessons/0/learningSteps/2/frames/2
+hors proposition;fr+ar;بَعْدَ indique ce qui se passe ensuite.;6P;correction;6P/units/2/sequences/0/lessons/0/practiceFollowUps/0/feedbackFr
+hors proposition;fr+ar;بَعْدَ indique l’action qui suit le signal.;6P;correction;6P/units/2/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;بَعْدَ أَيَّامٍ annonce le dernier événement.;4P;correction;4P/units/4/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;بَعْدَ الإِشَارَةِ · Je repère le signal.;6P;exemple guidé;6P/units/2/sequences/0/lessons/0/learningSteps/2/frames/0
+hors proposition;fr+ar;بَعْدَ ذَلِكَ، خَلَا المَمَرُّ. · La dernière phrase permet de vérifier le résultat.;6P;exemple guidé;6P/units/1/sequences/0/lessons/0/learningSteps/1/frames/3
+hors proposition;fr+ar;بَيْت commence comme بَاب.;2P;correction;2P/units/1/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;بْ · Je ferme sans ajouter une voyelle.;3P;exemple guidé;3P/units/1/sequences/0/lessons/0/learningSteps/2/frames/1
+hors proposition;fr+ar;ت · Je ferme le mot et je vérifie les deux points de ت.;3P;exemple guidé;3P/units/4/sequences/1/lessons/0/learningSteps/2/frames/2
+hors proposition;fr+ar;تَا garde l’alif qui prolonge le son. Un dernier ب ferme le mot.;3P;correction;3P/units/1/sequences/0/lessons/0/practiceFollowUps/2/feedbackFr
+hors proposition;fr+ar;تَخْرُجُ النَّحْلَةُ · Je garde le verbe et le sujet ensemble.;6P;exemple guidé;6P/units/3/sequences/1/lessons/0/learningSteps/2/frames/1
+hors proposition;fr+ar;تَفَضَّلْ. · Je tends l’objet et je laisse l’autre répondre.;3P;exemple guidé;3P/units/1/sequences/0/lessons/3/learningSteps/1/frames/1
+hors proposition;fr+ar;تَكْتُبُ renvoie ici à la même personne et change le moment.;6P;correction;6P/units/0/sequences/1/lessons/0/practiceFollowUps/3/feedbackFr
+hors proposition;fr+ar;تُفَّاح · Les deux ف s’écrivent ensemble avec la chadda.;3P;exemple guidé;3P/units/3/sequences/1/lessons/0/learningSteps/2/frames/2
+hors proposition;fr+ar;تْ · Ferme avec ت, sans ajouter تَ.;3P;exemple guidé;3P/units/2/sequences/1/lessons/0/learningSteps/2/frames/1
+hors proposition;fr+ar;ثم permet d’enchaîner les deux actions.;8P;correction;8P/units/4/sequences/1/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;ثَانِيًا marque la deuxième action.;6P;correction;6P/units/2/assessment/tasks/1/feedbackFr
+hors proposition;fr+ar;ثَانِيًا · Je la pousse.;6P;exemple guidé;6P/units/2/sequences/1/lessons/0/learningSteps/2/frames/1
+hors proposition;fr+ar;ثَلَاثَة signifie trois.;2P;correction;2P/units/3/sequences/1/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;ثَوْبًا est l’objet de l’action.;6P;correction;6P/units/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;ثَوْبٌ جَدِيدٌ · J’observe la marque ٌ sur le premier mot.;3P;exemple guidé;3P/units/0/sequences/1/lessons/0/learningSteps/2/frames/0
+hors proposition;fr+ar;ثُمَّ annonce ici l’arrosage.;4P;correction;4P/units/4/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;ثُمَّ · J’explique ce qui s’est passé ensuite.;6P;exemple guidé;6P/units/5/sequences/1/lessons/0/learningSteps/2/frames/2
+hors proposition;fr+ar;جَزَ · Le ز reçoit la liaison du ج.;3P;exemple guidé;3P/units/3/sequences/0/lessons/0/learningSteps/2/frames/1
+hors proposition;fr+ar;جَزَر · Le ر se place après la coupure.;3P;exemple guidé;3P/units/3/sequences/0/lessons/0/learningSteps/2/frames/2
+hors proposition;fr+ar;جَـ · Je commence ici.;3P;exemple guidé;3P/units/3/sequences/0/lessons/0/learningSteps/2/frames/0
+hors proposition;fr+ar;جَمَل veut dire chameau.;2P;correction;2P/units/3/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;حَقِيبَة nomme le sac.;3P;correction;3P/units/0/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;حِذَاء est masculin.;3P;correction;3P/units/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;خَالِدٌ fait l’action même s’il vient après الحَقِيبَةَ, l’objet transporté.;6P;correction;6P/units/0/sequences/0/lessons/0/transfer/tasks/0/feedbackFr
+hors proposition;fr+ar;خَرُوف veut dire mouton.;2P;correction;2P/units/3/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;خَلْفَ signifie derrière.;6P;correction;6P/units/2/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;دَ / دَا · La même méthode aide avec une autre lettre.;3P;exemple guidé;3P/units/2/sequences/0/lessons/0/learningSteps/2/frames/2
+hors proposition;fr+ar;دِيك veut dire coq.;2P;correction;2P/units/3/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;ذ et د partagent le même corps isolé.;2P;correction;2P/units/1/assessment/tasks/3/feedbackFr
+hors proposition;fr+ar;ذَهَبَتْ est le verbe au début.;4P;correction;4P/units/2/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;رفع et بلده indiquent un objet concret, le drapeau.;8P;correction;8P/units/0/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;رَأْس désigne la tête.;4P;correction;4P/units/0/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;سَامِرٌ dit أُفَضِّلُ الْقِرَاءَةَ.;4P;correction;4P/units/3/sequences/1/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;سَمَاء est féminin.;4P;correction;4P/units/1/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;ش porte trois points au-dessus du corps de س.;2P;correction;2P/units/1/sequences/1/lessons/1/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;طُيُور désigne plusieurs oiseaux.;2P;correction;2P/units/3/assessment/tasks/1/feedbackFr
+hors proposition;fr+ar;عَلَى indique le support.;3P;correction;3P/units/4/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;عِنْدَ situe le chat près de la porte.;3P;correction;3P/units/4/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;عِنْدَ الْبَابِ · Près de la porte.;3P;exemple guidé;3P/units/4/sequences/0/lessons/0/learningSteps/2/frames/0
+hors proposition;fr+ar;غ et ع partagent le même corps isolé.;2P;correction;2P/units/1/sequences/1/lessons/1/practice/feedbackFr
+hors proposition;fr+ar;غَدًا introduit le temps de demain.;4P;correction;4P/units/1/sequences/1/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;ـانِ marque ici le duel.;4P;correction;4P/units/0/sequences/1/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;فـ introduit le résultat après la disparition de l’eau.;7P;correction;7P/units/1/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;فَ · Je repars avec la voyelle.;3P;exemple guidé;3P/units/3/sequences/1/lessons/0/learningSteps/2/frames/1
+hors proposition;fr+ar;فِي place un objet à l’intérieur. Ici, عِنْدَ dit qu’il est près d’un repère.;3P;explication;3P/units/4/sequences/0/lessons/0/learningSteps/1/bodyFr
+hors proposition;fr+ar;فِي signifie dans.;3P;correction;3P/units/4/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;فِي situe le crayon à l’intérieur du sac.;3P;correction;3P/units/4/sequences/0/lessons/0/practiceFollowUps/0/feedbackFr
+hors proposition;fr+ar;فِي البِدَايَةِ · Je situe ce qui s’est passé.;6P;exemple guidé;6P/units/5/sequences/1/lessons/0/learningSteps/2/frames/0
+hors proposition;fr+ar;فِي الصَّبَاحِ · Cette partie indique le moment.;6P;exemple guidé;6P/units/3/sequences/1/lessons/0/learningSteps/2/frames/0
+hors proposition;fr+ar;فِي الْحَدِيقَةِ · Dans le jardin.;3P;exemple guidé;3P/units/4/sequences/0/lessons/0/learningSteps/2/frames/1
+hors proposition;fr+ar;فْ · Je ferme le premier morceau.;3P;exemple guidé;3P/units/3/sequences/1/lessons/0/learningSteps/2/frames/0
+hors proposition;fr+ar;قَ + لَ + م ← قَلَم · Je réunis les parties dans l’ordre.;3P;exemple guidé;3P/units/1/sequences/0/lessons/1/learningSteps/1/frames/0
+hors proposition;fr+ar;قُبَّعَةٌ nomme la casquette.;3P;correction;3P/units/0/sequences/0/lessons/1/practiceFollowUps/0/feedbackFr
+hors proposition;fr+ar;قُبَّعَةٌ زَرْقَاءُ · J’enchaîne les deux mots.;3P;exemple guidé;3P/units/0/sequences/1/lessons/0/learningSteps/2/frames/1
+hors proposition;fr+ar;كُتُب est le pluriel de كِتَاب.;5P;correction;5P/units/4/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;كِتَابًا nomme le livre demandé.;3P;correction;3P/units/1/sequences/0/lessons/3/practice/feedbackFr
+hors proposition;fr+ar;لأن introduit ici la cause du débordement.;7P;correction;7P/units/1/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;لأن introduit la raison du retard.;8P;correction;8P/units/4/sequences/1/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;لم donne ici le sens négatif passé.;7P;correction;7P/units/2/sequences/1/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;لم est suivi du présent dans la forme employée ici.;7P;correction;7P/units/2/sequences/1/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;لَا placé devant أُرِيدُ nie le souhait.;5P;correction;5P/units/1/sequences/1/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;لَا précède le verbe أَقْرَأُ.;5P;correction;5P/units/1/sequences/1/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;لِأَنَّ · Je donne une cause.;6P;exemple guidé;6P/units/5/sequences/1/lessons/0/learningSteps/2/frames/1
+hors proposition;fr+ar;لِأَنَّ الصُّنْدُوقَ كَانَ يَسُدُّ المَمَرَّ. · La fenêtre indique la destination.;6P;exemple guidé;6P/units/1/sequences/0/lessons/0/learningSteps/1/frames/2
+hors proposition;fr+ar;لِأَنَّهُ كَانَ يَسُدُّ المَمَرَّ. · J’ajoute la cause qui manquait.;6P;exemple guidé;6P/units/1/sequences/0/lessons/3/learningSteps/0/frames/1
+hors proposition;fr+ar;م est à droite dans مَاء.;2P;correction;2P/units/1/assessment/tasks/2/feedbackFr
+hors proposition;fr+ar;منها renvoie à la sacoche.;7P;correction;7P/units/2/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;موعد الرحلة est l’information que le personnage a apprise.;8P;correction;8P/units/0/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;مَاء est l’eau.;5P;correction;5P/diagnostic/tasks/1/feedbackFr
+hors proposition;fr+ar;مَاءً désigne l’eau.;5P;correction;5P/units/0/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;مَدْرَسَة s’écrit avec ة.;5P;correction;5P/units/3/sequences/1/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;مَرِّرِ الْكُرَةَ · Je sais quoi faire après lui.;6P;exemple guidé;6P/units/2/sequences/0/lessons/0/learningSteps/2/frames/1
+hors proposition;fr+ar;مَسَاءً correspond au soir.;5P;correction;5P/units/2/assessment/tasks/1/feedbackFr
+hors proposition;fr+ar;مِنَ الْخَلِيَّةِ · Je termine par le lieu.;6P;exemple guidé;6P/units/3/sequences/1/lessons/0/learningSteps/2/frames/2
+hors proposition;fr+ar;مِنْ donne le point de départ.;4P;correction;4P/units/2/assessment/tasks/1/feedbackFr
+hors proposition;fr+ar;مَّ réunit مْ et مَ.;3P;correction;3P/units/3/assessment/tasks/1/feedbackFr
+hors proposition;fr+ar;نَقَلَ عَادِلٌ الصُّنْدُوقَ. · Adel fait l’action.;6P;exemple guidé;6P/units/1/sequences/0/lessons/1/learningSteps/0/frames/0
+hors proposition;fr+ar;نَقَلَتْ مَرْيَمُ الصُّنْدُوقَ. · Maryam fait la même action.;6P;exemple guidé;6P/units/1/sequences/0/lessons/1/learningSteps/0/frames/1
+hors proposition;fr+ar;نَقَلَتْهُ · هُ reprend le livre déjà connu.;6P;exemple guidé;6P/units/0/sequences/0/lessons/1/learningSteps/1/frames/1
+hors proposition;fr+ar;نَقَلَتْهُ مَرْيَمُ. · Ici هُ reprend le mot الصُّنْدُوق.;6P;exemple guidé;6P/units/1/sequences/0/lessons/1/learningSteps/0/frames/2
+hors proposition;fr+ar;نَقَلْنَا الصُّنْدُوقَ. هُوَ عِنْدَ النَّافِذَةِ. · Le lecteur sait où aller.;6P;exemple guidé;6P/units/1/sequences/0/lessons/3/learningSteps/0/frames/0
+hors proposition;fr+ar;نُورٌ emploie أُرِيدُ أَنْ أَلْعَبَ.;4P;correction;4P/units/3/sequences/1/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;هَذَا et هَذِهِ servent à montrer un objet proche. Regarde le nom qui suit.;3P;explication;3P/units/0/sequences/0/lessons/1/learningSteps/1/bodyFr
+hors proposition;fr+ar;هَذَا ثَوْبٌ. · Je montre le vêtement.;3P;exemple guidé;3P/units/0/sequences/0/lessons/1/learningSteps/2/frames/0
+hors proposition;fr+ar;هَذِهِ حَقِيبَةٌ. · Je peux montrer le sac aussi.;3P;exemple guidé;3P/units/0/sequences/0/lessons/1/learningSteps/2/frames/2
+hors proposition;fr+ar;هَذِهِ قُبَّعَةٌ. · Je montre la casquette.;3P;exemple guidé;3P/units/0/sequences/0/lessons/1/learningSteps/2/frames/1
+hors proposition;fr+ar;هَلْ annonce une question fermée.;5P;correction;5P/diagnostic/tasks/0/feedbackFr
+hors proposition;fr+ar;هَلْ ouvre ici une question fermée.;4P;correction;4P/units/3/sequences/0/lessons/0/practice/feedbackFr
+hors proposition;fr+ar;هُ reprend ici le cahier.;6P;correction;6P/finalAssessment/tasks/3/feedbackFr
+hors proposition;fr+ar;هُ reprend un nom masculin singulier déjà présenté.;6P;correction;6P/units/0/sequences/0/lessons/1/practiceFollowUps/0/feedbackFr
+hors proposition;fr+ar;هُوَ désigne ici un garçon seul.;5P;correction;5P/units/1/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;وَاشْتَرَى · Je vérifie ce qui est écrit après وَ.;6P;exemple guidé;6P/units/4/sequences/1/lessons/0/learningSteps/2/frames/2
+hors proposition;fr+ar;يَد désigne la main.;4P;correction;4P/units/0/sequences/0/lessons/0/practice/feedbackFr | 4P/diagnostic/tasks/1/feedbackFr
+hors proposition;fr+ar;يَدَانِ désigne exactement deux mains.;4P;correction;4P/units/0/assessment/tasks/1/feedbackFr | 4P/finalAssessment/tasks/1/feedbackFr
+hors proposition;fr+ar;يَدِي signifie « ma main ».;5P;correction;5P/units/3/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;يَوْم est masculin singulier.;4P;correction;4P/units/1/sequences/0/lessons/0/assessment/tasks/0/feedbackFr
+hors proposition;fr+ar;يْ · Je garde les deux points du ي.;3P;exemple guidé;3P/units/4/sequences/1/lessons/0/learningSteps/2/frames/1
+lot 1;fr;Bravo !;2P,3P,4P,5P,6P,7P,8P;réussite;annual.correct.fr
+lot 1;fr;Lis la syllabe et respecte la durée de la voyelle.;3P;consigne;config.3P.lire-syllabe.fr | panneau.3P.lire-syllabe.0
+lot 1;fr;On attend deux lettres et le signe qui marque la consonne doublée.;3P;indice;3P/units/4/sequences/1/lessons/0/practiceFollowUps/0/hintFr
+lot 1;fr;Tu peux t’entraîner encore.;2P,3P,4P,5P,6P,7P,8P;encouragement;annual.review.fr
+lot 1;fr;Tu pourras y revenir.;2P,3P,4P,5P,6P,7P,8P;encouragement;annual.skipped.fr
+lot 1;fr+ar;Cherche le bloc qui contient ا.;3P;indice;3P/units/1/sequences/0/lessons/0/practice/hintFr
+lot 1;fr+ar;Commence à droite par قَ.;3P;indice;3P/units/1/sequences/0/lessons/1/practice/hintFr
+lot 1;fr+ar;La forme commence par ي.;6P;indice;6P/units/0/sequences/1/lessons/0/practiceFollowUps/0/hintFr
+lot 1;fr+ar;Le modèle joint وَ et اشترى.;6P;indice;6P/units/4/sequences/1/lessons/0/practiceFollowUps/0/hintFr
+lot 1;fr+ar;Relis la phrase qui commence par فِي البِدَايَةِ.;6P;indice;6P/units/3/sequences/0/lessons/0/practice/hintFr
+lot 1;fr+ar;بَا donne la première partie.;3P;indice;3P/units/2/sequences/0/lessons/0/practiceFollowUps/0/hintFr
+lot 1;fr+ar;تَ est au début du verbe.;6P;indice;6P/units/0/sequences/1/lessons/0/practiceFollowUps/2/hintFr
+lot 2;fr;Compare avec le modèle.;3P,4P,5P,6P,7P,8P;aide;essential.compare.fr
+lot 2;fr;Nouvelle lettre maîtrisée !;1P,2P;récompense;reward.fr.legacy.progressContext.message.2
