@@ -49,12 +49,19 @@ public final class MainActivity extends Activity {
         webView.loadUrl(APP_ORIGIN + "/");
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::onBackPressed);
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::navigateBack);
         }
     }
 
+    // API 22–32 has no OnBackInvokedDispatcher. On 33+ the registered
+    // platform callback above handles gesture navigation without AndroidX.
+    @android.annotation.SuppressLint("GestureBackNavigation")
     @Override
     public void onBackPressed() {
+        navigateBack();
+    }
+
+    private void navigateBack() {
         webView.evaluateJavascript("window.dispatchEvent(new Event('alif-back'))", null);
     }
 
