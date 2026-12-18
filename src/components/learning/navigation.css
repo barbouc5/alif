@@ -213,7 +213,8 @@
 }
 
 /* A closed sheet must stay invisible while a rotation changes its slide axis. */
-.alif-shell aside[role=dialog][aria-hidden=true]{visibility:hidden}
+/* Audio settings also render through a portal on document.body. */
+aside[role=dialog][aria-hidden=true]{visibility:hidden}
 .engine-scroll>div.flex-1{flex-basis:auto}
 @media(max-height:900px){
   .lesson-body [data-learning-presentation=discover] section{padding-block:0}
