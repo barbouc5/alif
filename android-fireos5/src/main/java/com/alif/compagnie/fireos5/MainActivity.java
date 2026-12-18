@@ -47,6 +47,15 @@ public final class MainActivity extends Activity {
         webView.setWebChromeClient(new LocalChromeClient());
         setContentView(webView);
         webView.loadUrl(APP_ORIGIN + "/");
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::onBackPressed);
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        webView.evaluateJavascript("window.dispatchEvent(new Event('alif-back'))", null);
     }
 
     private static boolean isLocal(Uri uri) {

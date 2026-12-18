@@ -8,6 +8,12 @@ export function subscribeModalLayers(listener: () => void) {
   return () => { modalListeners.delete(listener); };
 }
 
+export function closeTopModal() {
+  if (!modalStack.length) return false;
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+  return true;
+}
+
 export function hasExerciseDialog() {
   return modalStack.some((modal) => modal.id !== 'alif-supervisor-panel');
 }
