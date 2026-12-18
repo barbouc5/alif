@@ -24,7 +24,8 @@ export const PROGRESS_STORAGE_KEY_V1 = 'alif_compagnie_progress_v1';
 export const PROGRESS_STORAGE_KEY_V2 = 'alif_compagnie_progress_v2';
 export const PROGRESS_SCHEMA_VERSION = 2 as const;
 
-const MAX_ANNUAL_WRITING_TASKS = 12;
+// Include short-answer drafts without displacing the existing long productions.
+const MAX_ANNUAL_WRITING_TASKS = 128;
 const ANNUAL_WRITING_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 export interface AnnualWritingVersions {

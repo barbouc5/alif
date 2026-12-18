@@ -1,8 +1,7 @@
 import { useLayoutEffect, useState } from 'react';
 
 type Position = { left: number; top: number };
-type BubblePosition = Position & { width: number };
-type Placement = { avatar?: Position; bubble?: BubblePosition };
+type Placement = { avatar?: Position };
 const targetSize = 44;
 const gap = 6;
 const protectedZones = [
@@ -17,7 +16,7 @@ function samePosition(first?: Position, second?: Position) {
   return first?.left === second?.left && first?.top === second?.top;
 }
 
-export function useSupervisorPlacement(root: HTMLElement | null, bubble: HTMLElement | null, enabled: boolean, withAvatar: boolean) {
+export function useSupervisorPlacement(root: HTMLElement | null, enabled: boolean) {
   const [placement, setPlacement] = useState<Placement>({});
   useLayoutEffect(() => {
     if (!root || !enabled) return;
@@ -48,61 +47,23 @@ export function useSupervisorPlacement(root: HTMLElement | null, bubble: HTMLEle
       const left = gap;
       const right = width - gap - targetSize;
       const brand = header?.querySelector('[data-supervisor-brand], button:only-child')?.getBoundingClientRect();
-      const floating = withAvatar ? find([
+      const floating = find([
         { left: right, top: bottom - targetSize - gap },
         { left, top: bottom - targetSize - gap },
         { left: right, top: top + gap },
         { left, top: top + gap },
         // The natural gap next to the logo can fit on dense pages.
         { left: Math.ceil(brand?.right ?? 48) + 2, top: 2 },
-      ], targetSize, targetSize) : undefined;
-      const slot = withAvatar ? root!.querySelector(
+      ], targetSize, targetSize);
+      const slot = root!.querySelector(
         '[data-supervisor-home-anchor], [data-supervisor-learning-anchor]',
-      )?.getBoundingClientRect() : undefined;
+      )?.getBoundingClientRect();
       const anchored = slot && slot.width && slot.top >= top ? find([{
         left: Math.round(slot.left + (slot.width - targetSize) / 2),
         top: Math.round(slot.top + (slot.height - targetSize) / 2),
       }], targetSize, targetSize) : undefined;
-      const floatingAvatar = floating ?? anchored;
-      let adjacent: Position | undefined;
-      let message: BubblePosition | undefined;
-      if (bubble) {
-        const currentWidth = bubble.style.width;
-        for (const size of ['max-content', '154px', '96px']) {
-          bubble.style.width = size;
-          const { width: w, height: h } = bubble.getBoundingClientRect();
-          const end = Math.floor(width - w - gap);
-          const lanes = [end, Math.round((width - w) / 2), left];
-          const near = floatingAvatar ? [
-            { left: Math.max(left, Math.min(end, floatingAvatar.left)), top: floatingAvatar.top + targetSize + gap },
-            { left: Math.max(left, Math.min(end, floatingAvatar.left)), top: floatingAvatar.top - h - gap },
-          ] : [];
-          // Try the edges and the gaps between the visible controls.
-          const bands = [...new Set([top + gap, bottom - h - gap, ...bounds.flatMap((rect) => [
-            Math.ceil(rect.bottom) + gap, Math.floor(rect.top) - h - gap,
-          ])])].filter((y) => y >= top && y + h <= bottom);
-          const position = find([...near, ...bands.flatMap((y) => lanes.map((x) => ({ left: x, top: y })))], w, h, floatingAvatar);
-          if (position) {
-            message = { ...position, width: w };
-            if (anchored) {
-              const { left: x, top: y } = position;
-              adjacent = find([
-                { left: x - targetSize - gap, top: y },
-                { left: x + w + gap, top: y },
-                { left: x, top: y - targetSize - gap },
-                { left: x, top: y + h + gap },
-              ], targetSize, targetSize);
-            }
-            break;
-          }
-        }
-        bubble.style.width = currentWidth;
-      }
-
-      const avatar = message ? adjacent ?? floatingAvatar : anchored ?? floating;
-      setPlacement((previous) => samePosition(previous.avatar, avatar) &&
-        samePosition(previous.bubble, message) && previous.bubble?.width === message?.width
-        ? previous : { avatar, bubble: message });
+      const avatar = anchored ?? floating;
+      setPlacement(previous => samePosition(previous.avatar,avatar) ? previous : {avatar});
     }
 
     function schedule() {
@@ -110,7 +71,7 @@ export function useSupervisorPlacement(root: HTMLElement | null, bubble: HTMLEle
     }
 
     const sizes = new ResizeObserver(schedule);
-    for (const element of [root, header, stage, nav, bubble]) if (element) sizes.observe(element);
+    for (const element of [root, header, stage, nav]) if (element) sizes.observe(element);
     const changes = new MutationObserver(schedule);
     changes.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['open', 'hidden', 'aria-hidden'] });
     window.addEventListener('resize', schedule);
@@ -123,6 +84,6 @@ export function useSupervisorPlacement(root: HTMLElement | null, bubble: HTMLEle
       window.removeEventListener('resize', schedule);
       document.removeEventListener('scroll', schedule, true);
     };
-  }, [root, bubble, enabled, withAvatar]);
+  }, [root, enabled]);
   return enabled ? placement : {};
 }

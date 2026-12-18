@@ -55,6 +55,7 @@ import { LetterPickerGrid } from './ui/LetterPickerGrid';
 import { SlidingPanel } from './ui/SlidingPanel';
 
 interface AlphabetExplorerProps {
+  selection?: { letter?: string };
   activityId?: ActivityInstanceId;
   onPracticeTrace?: (letterId: string) => void;
   onPlayChapter?: (chapterNumber: number) => void;
@@ -63,6 +64,7 @@ interface AlphabetExplorerProps {
 
 export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
   activityId,
+  selection,
   onPracticeTrace,
   onPlayChapter,
   onBack,
@@ -119,7 +121,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
       ? audioConfig.mode
       : 'mp3';
 
-  const [selectedId, setSelectedId] = useState<string>(letters[0].id);
+  const [selectedId, setSelectedId] = useState<string>(() => letters.find(item => item.id === selection?.letter)?.id ?? letters[0].id);
   const [isChaptersOpen, setIsChaptersOpen] = useState(false);
   const [isRefreshingWord, setIsRefreshingWord] = useState(false);
 
@@ -368,6 +370,7 @@ export const AlphabetExplorer: React.FC<AlphabetExplorerProps> = ({
     selectionSeqRef.current += 1;
     activeLetterIdRef.current = item.id;
     stopSpeech();
+    if (selection) selection.letter = item.id;
     setSelectedId(item.id);
     if (closeAfterSelect) {
       setIsChaptersOpen(false);

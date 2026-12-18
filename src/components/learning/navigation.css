@@ -1,0 +1,206 @@
+/* Dimensions and colour scales from the approved prototype, scoped to navigation. */
+.alif-shell{max-width:1060px;margin:auto;background:#f8fbfe;color:#243b53;--line:#d3e1ef;--grey:#50667d}
+.alif-nav{font:16px/1.38 "Segoe UI",Arial,sans-serif}
+.alif-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.alif-nav button,.alif-nav select,.alif-nav summary{font:inherit;color:inherit;touch-action:manipulation}
+.alif-nav button,.alif-nav select,.alif-nav summary{background:#eff5fb;border:1px solid #ccdeef;padding:8px 13px;border-radius:13px;font-weight:650;cursor:pointer;min-height:46px;min-width:46px}
+.alif-nav button,.alif-nav summary{display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.22;overflow-wrap:anywhere}
+.alif-nav button:active{transform:translateY(2px)}
+.alif-nav button:disabled{opacity:.46;cursor:default}
+.alif-nav button[aria-pressed=true],.alif-nav .tabs [aria-current=step]{background:#e1efff;border-color:#639fe6;box-shadow:inset 0 -3px #6ca7ef;color:#144f94}
+.alif-nav :focus-visible{outline:3px solid #af5900;outline-offset:1px}
+.alif-nav h1:focus{outline:none}
+.alif-nav svg,.alif-nav img{width:21px;height:21px;flex-shrink:0}
+[data-alif-shell].alif-nav,.visit-footer.alif-nav,.alif-nav .hero,.alif-nav .heading,.alif-nav .rank,.alif-nav .stepbar,.alif-nav .filters, .alif-nav .tools{display:flex;align-items:center;gap:8px}
+[data-alif-shell].alif-nav,.visit-footer.alif-nav{flex:none;background:white;padding:8px 20px;border-bottom:1px solid var(--line)}
+[data-alif-shell].alif-nav button{padding:6px 10px}
+[data-alif-shell].alif-nav button{border:0;font-size:15px;color:#344e69}
+[data-alif-shell].alif-nav .brand,.alif-nav .logo{margin-right:auto;background:white;color:#285d95;font-size:18px;padding:0}
+.alif-nav .brand svg{width:25px;height:25px}
+.alif-nav .logo img{width:43px;height:43px}
+.alif-nav .stars{background:#fff3d5;color:#814f00}
+.alif-nav .stars svg{fill:#ffca28;color:#ed9c04}
+.alif-nav .mode{color:#226045;background:#e5f7ec;font-size:13px}
+.alif-nav .mode:before{content:"";width:7px;height:7px;background:#328161;border-radius:50%}
+.alif-nav .alif-wrap{max-width:960px;margin:auto;padding:20px 24px 28px}
+.visit-footer.alif-nav{border-top:1px solid var(--line);padding:9px 18px;gap:12px}
+.visit-footer.alif-nav:empty{display:none}
+.visit-footer.alif-nav button{flex:1;min-height:48px}
+.alif-nav h1,.alif-nav h2,.alif-nav p{margin:0;overflow-wrap:anywhere}
+.alif-nav h1{font-size:29px;letter-spacing:-.6px;line-height:1.15;margin:4px 0}
+.alif-nav h2{font-size:21px;line-height:1.23}
+.alif-nav p,.alif-nav small,.alif-nav .rank{color:var(--grey)}
+.alif-nav small,.alif-nav .rank{font-size:14px}
+.alif-nav small{display:block}
+.alif-nav .hero,.alif-nav .heading{justify-content:space-between;gap:12px;margin-bottom:18px}
+.alif-nav .hero{justify-content:flex-start}
+.alif-nav .heading small{font-weight:700;color:#2a6196}
+.alif-nav .heading p{margin-top:6px}
+.alif-nav .rank{font-weight:650;flex-wrap:wrap}
+.alif-nav select{background:white;font-size:16px;padding:6px 9px}
+.alif-nav .fox-slot{flex:none;border-radius:26px;background:#fff2db;border:1px solid #f6d59f;padding:5px;transform:rotate(4deg);height:82px;width:82px}
+.alif-nav .fox-slot .alif-fennec{width:90%;height:90%}
+.alif-nav .resume{background:#e6f4ff;border:1px solid #a8d1f4;width:100%;text-align:left;margin-bottom:16px;gap:12px;padding:12px 15px;min-height:66px}
+.alif-nav .resume small{margin-top:4px;font-weight:500}
+.alif-nav .resume svg:first-child{color:white;fill:white;background:#ff9718;border-radius:9px;padding:6px;width:36px;height:36px;box-shadow:0 3px #e48414}
+.alif-nav .resume svg:last-child{margin-left:auto;color:#325779}
+.alif-nav .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.alif-nav .card{flex-direction:column;position:relative;padding:14px 10px;min-height:158px;font-size:18px;font-weight:700;background:var(--bg);border:1px solid var(--edge);border-bottom-width:5px;border-radius:21px;box-shadow:0 4px 8px #1a3c5906;gap:6px}
+.alif-nav .card>*{max-width:100%}
+.alif-nav .card small{font-size:13px;font-weight:500}
+.alif-nav .card b{background:#ffffffdb;border-radius:9px;color:#405a75;padding:4px 7px;font-size:12px;align-self:flex-start}
+.alif-nav .symbol{height:59px;display:flex;align-items:center}
+.alif-nav .symbol svg,.alif-nav .symbol img{width:58px;height:58px;color:var(--ink);object-fit:contain}
+.alif-nav .symbol .lucide{stroke-width:1.9;fill:#ffffff70;width:51px;height:51px}
+.alif-nav .card:nth-child(6n+1){--bg:#e5f2ff;--edge:#b2d6ff;--ink:#277ada}
+.alif-nav .card:nth-child(6n+2){--bg:#e5f8ea;--edge:#addfbd;--ink:#16805f}
+.alif-nav .card:nth-child(6n+3){--bg:#fff0dc;--edge:#f4cd98;--ink:#b46517}
+.alif-nav .card:nth-child(6n+4){--bg:#f0eaff;--edge:#d3c0f7;--ink:#8051c3}
+.alif-nav .card:nth-child(6n+5){--bg:#e2f8f2;--edge:#a5e2d0;--ink:#117666}
+.alif-nav .card:nth-child(6n+6){--bg:#ffeaee;--edge:#f3bdcf;--ink:#bd456e}
+.alif-nav .progress{display:flex;align-items:center;gap:7px;font-size:12px;color:#435b70;width:90%;max-width:160px}
+.alif-nav .progress span{background:white;border-radius:12px;flex:1;overflow:hidden}
+.alif-nav .progress i{display:block;height:7px;background:var(--ink)}
+.alif-nav .program h2{margin:20px 0 12px}
+.alif-nav .filters, .alif-nav .tools{justify-content:center;flex-wrap:wrap}
+.alif-nav .filters{margin-bottom:15px}
+.alif-nav .filters button{font-size:14px}
+.alif-nav .lesson .alif-wrap,.alif-nav .tool .alif-wrap,.alif-nav .progress .alif-wrap{max-width:800px}
+.alif-nav .lesson .alif-wrap,.alif-nav .tool .alif-wrap{display:flex;flex-direction:column;min-height:100%}
+.alif-nav .lesson .heading,.alif-nav .tool .heading{margin-bottom:14px}
+.alif-nav .lesson h1,.alif-nav .tool h1{font-size:25px}
+.alif-nav .lesson .fox-slot,.alif-nav .tool .fox-slot{width:56px;height:56px;border-radius:18px}
+.alif-nav .tabs{display:flex;gap:5px;margin-bottom:14px}
+.alif-nav .tabs button{flex:1;flex-direction:column;background:white;font-size:14px;padding:9px 0;min-width:0;gap:5px}
+.alif-nav .tabs button:nth-last-child(2){flex:1.13}
+.alif-nav .tabs svg{color:#386b99}
+.alif-nav .tabs button:last-child svg{color:#ac660b}
+.alif-nav .stepbar{justify-content:space-between;margin-top:15px}
+.alif-nav .stepbar button,.alif-nav .stepbar>span{flex:1}
+.alif-nav .stepbar small{font-size:13px}
+.alif-nav .stepbar .primary{flex-direction:row-reverse}
+.alif-nav .primary{background:#296fc7;color:white;border:1px solid #205eac;box-shadow:0 3px #184d91}
+.alif-nav summary{font-size:14px}
+@media(min-width:710px){.alif-nav .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.alif-nav .card{min-height:188px;font-size:20px}.alif-nav .symbol svg,.alif-nav .symbol img{height:68px;width:68px}.alif-nav .symbol{height:70px}.alif-nav .hero,.alif-nav .heading{margin-bottom:22px}.alif-nav h1{font-size:34px}.alif-nav .resume{font-size:18px}}
+@media(min-width:1000px){.alif-nav .cards{grid-template-columns:repeat(4,minmax(0,1fr))}.alif-nav .home .cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:500px){
+ [data-alif-shell].alif-nav{padding:8px 12px;gap:5px}.alif-nav .alif-wrap{padding:16px 18px 20px}.alif-nav .hero,.alif-nav .heading{gap:10px;margin-bottom:15px}
+ .alif-nav .card{min-height:147px;font-size:17px;padding:12px 9px}.alif-nav .symbol,.alif-nav .symbol svg,.alif-nav .symbol img{width:53px;height:53px}.alif-nav .cards{gap:12px}
+ .alif-nav .rank{font-size:13px;gap:6px}.alif-nav .fox-slot{width:74px;height:74px}
+ .alif-nav .tabs button{font-size:12px}.alif-nav .stepbar button{font-size:14px;padding:7px}.alif-nav .stepbar{gap:5px}
+}
+@media(max-width:389px),(max-height:700px){
+ .alif-nav button,.alif-nav select,.alif-nav summary{min-width:44px;min-height:44px}
+ [data-alif-shell].alif-nav{padding:5px 6px;gap:4px}[data-alif-shell].alif-nav button{padding:5px 7px;gap:3px}.alif-nav .brand{font-size:15px!important}.alif-nav .brand svg{width:20px}.alif-nav .mode{font-size:12px}
+ .alif-nav .alif-wrap{padding:12px 11px 17px}.alif-nav .hero,.alif-nav .heading{gap:8px;margin-bottom:11px}
+ .alif-nav .fox-slot{height:60px;width:60px;border-radius:18px}
+ .alif-nav .rank,.alif-nav .heading small{font-size:12px}.alif-nav .hero p,.alif-nav .heading p{font-size:14px}.alif-nav h1{font-size:24px;margin:2px 0}
+ .alif-nav .resume{font-size:15px;margin-bottom:12px;padding:9px;gap:8px}.alif-nav .resume small{font-size:12px}
+ .alif-nav .cards{gap:10px}.alif-nav .card{font-size:15px;min-height:132px;padding:10px 6px;gap:5px}.alif-nav .card small{font-size:12px}
+ .alif-nav .symbol,.alif-nav .symbol svg,.alif-nav .symbol img,.alif-nav .symbol .lucide{width:45px;height:45px}
+ .alif-nav .lesson h1,.alif-nav .tool h1{font-size:20px}
+ .alif-nav .lesson .fox-slot,.alif-nav .tool .fox-slot{width:46px;height:46px}
+ .alif-nav .tabs{gap:3px;margin-bottom:10px}.alif-nav .tabs button{font-size:11px;gap:3px;padding:6px 0}
+ .visit-footer.alif-nav{padding:6px 10px}.visit-footer.alif-nav button{min-height:44px}.alif-nav .stepbar{margin-top:10px}.alif-nav .stepbar small{font-size:12px}
+}
+@media(max-width:345px){
+ .alif-nav .mode:before{display:none}[data-alif-shell].alif-nav button{padding:4px}.alif-nav .rank{font-size:11px}.alif-nav .hero .fox-slot{height:49px;width:49px}
+ .alif-nav .tabs button{font-size:10.5px}.alif-nav .stepbar button{font-size:13px;padding:4px;gap:2px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ .alif-nav .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.alif-nav .card{min-height:104px}.alif-nav .symbol,.alif-nav .symbol img,.alif-nav .symbol svg,.alif-nav .symbol .lucide{width:36px;height:36px}
+ .alif-nav .alif-wrap{padding:8px 14px 12px}.alif-nav .hero{margin-bottom:8px}.alif-nav .hero h1,.alif-nav .hero p{display:inline;margin-right:6px}.alif-nav .hero .fox-slot{height:53px;width:53px}
+ .alif-nav .heading,.alif-nav .lesson .heading,.alif-nav .tool .heading{margin-bottom:6px}.alif-nav .heading p{margin:0}
+ .alif-nav .tabs button{flex-direction:row;gap:6px;font-size:13px}
+ [data-alif-shell].alif-nav{padding:2px 12px}.visit-footer.alif-nav{padding:3px 12px}
+}
+
+
+@media(max-height:700px) and (orientation:portrait){
+ .alif-nav .lesson .alif-wrap{padding-top:8px;padding-bottom:6px}
+ .alif-nav .lesson .heading{margin-bottom:8px}
+ .alif-nav .stepbar{margin-top:7px}
+}
+@media(min-width:390px) and (max-width:500px){.alif-nav .tabs button{font-size:11.8px}.alif-nav .hero .rank{font-size:13px}}
+
+[data-alif-shell].alif-nav>div{width:100%}
+[data-alif-shell].alif-nav [data-supervisor-brand]{padding:0;background:white}
+[data-supervisor-brand] img{width:43px;height:43px}
+[data-alif-shell].alif-nav .stars{min-height:44px;padding:6px;border-radius:13px;font-size:15px}
+[data-alif-shell].alif-nav button[data-global-mode="local"]{background:#e5f7ec;color:#226045}
+.alif-nav .fox-slot{display:block}
+.alif-nav .cards .card{display:flex;text-align:center}
+.alif-nav .cards .symbol{justify-content:center}
+.alif-nav .cards .symbol svg{flex-shrink:1}
+.alif-nav .program h2{font-weight:700}
+@media(max-width:389px){
+  [data-alif-shell].alif-nav button[data-global-mode]{padding:3px;font-size:12px}
+  [data-alif-shell].alif-nav [data-global-mode] svg{display:none}
+  [data-alif-shell].alif-nav .stars{font-size:12px;padding:2px;gap:1px}
+}
+
+/* The reader scrolls as a whole. Historical workshop engines retain their own sized workspace. */
+.lesson-wrap{max-width:800px;margin:auto;padding:20px 24px 28px;display:flex;flex-direction:column;min-height:100%}
+.lesson-body,.tool-body{background:white;border:1px solid #d3e1ef;border-radius:22px;min-width:0;overflow-wrap:anywhere}
+.lesson-body{padding:20px 16px;display:flex;flex-direction:column;justify-content:center;flex:1 0 auto;font:16px/1.38 "Segoe UI",Arial,sans-serif}
+.lesson-body h2{text-align:center;flex:1;font-size:21px;line-height:1.23}
+.lesson-body [lang=ar]{line-height:1.9;color:#174f8d}
+.lesson-body [data-learning-presentation]{text-align:center}
+.lesson-body [data-learning-presentation=discover] [lang=ar]{font-size:36px;text-align:center}
+.lesson-body [data-learning-presentation=discover] section{display:flex;flex-direction:column;align-items:center}
+.lesson-body [data-learning-presentation=discover] section>div[role=img],.lesson-body figure,.lesson-body [data-learning-presentation=discover] section>img{order:-1;background:#eff6ff;border-radius:21px;width:100%;max-width:260px;margin:auto;padding:10px;height:134px;object-fit:contain}
+.lesson-body figure>*{width:100%;height:100%}
+.lesson-body [data-learning-presentation=discover] section>div:first-child{order:2;flex-direction:column}
+.lesson-body [data-learning-presentation=discover] [data-catalog-audio]:after{content:"Écouter";margin-left:6px}
+.lesson-body [data-learning-presentation=discover] [data-catalog-audio]{padding:8px 13px}
+.lesson-body button{min-height:44px}
+.lesson-tools{margin-top:12px;text-align:center}
+.lesson-tools summary{padding:10px;min-height:44px;cursor:pointer;color:#295780}
+.alif-nav .stepbar>div{flex:1;display:flex}
+.alif-nav .stepbar>div button{width:100%;background:#296fc7;color:white;box-shadow:0 3px #184d91}
+.tool-body{margin:0 10px 8px;overflow:hidden}
+.alif-nav .tool{padding:10px 16px 0}
+.alif-nav .tool .heading{margin-bottom:8px}
+[aria-label="Clavier arabe Alif"] [dir=rtl]{grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
+@media(max-width:500px){.lesson-wrap{padding:16px 18px 20px}.lesson-body{padding:16px 11px}}
+@media(max-width:389px),(max-height:700px){
+  .lesson-wrap{padding:8px 11px 10px}
+  .lesson-body{padding:10px 9px}
+  .lesson-body h2{font-size:19px}
+  .lesson-body [data-learning-presentation=discover] section>div[role=img],.lesson-body figure,.lesson-body [data-learning-presentation=discover] section>img{height:80px;padding:3px;max-width:210px}
+  .alif-nav .tool{padding:5px 10px 0}
+}
+@media(max-height:550px){
+  .alif-nav .tool h1{font-size:17px}
+  .alif-nav .tool .heading{margin-bottom:4px}
+  .lesson-body [data-learning-presentation=discover] section{display:grid;grid-template-columns:1fr 1fr}
+  .lesson-body [data-learning-presentation=discover] section>div[role=img],.lesson-body [data-learning-presentation=discover] section>img{grid-row:1/3}
+}
+
+.alif-nav h1,.alif-nav h2{font-weight:700}
+.alif-nav [data-global-stars]{min-width:44px;justify-content:center}
+.alif-nav [data-global-mode=local]:before{content:"";width:7px;height:7px;background:#328161;border-radius:50%}
+.alif-nav [data-global-mode=local] svg{display:none}
+.alif-nav [data-global-mode=local]{gap:3px}
+.alif-nav [data-global-menu]{min-width:44px}
+.alif-nav .stepbar small{white-space:nowrap}
+@media(max-width:345px){
+  .alif-nav [data-global-mode=local]:before{display:none}
+  .alif-nav [data-global-stars]{min-width:34px}
+  .alif-nav .stepbar button svg{display:none}
+}
+@media(max-height:700px){
+  .lesson-body [data-learning-presentation=discover] section{padding:0;margin:0}
+  .lesson-body [data-learning-presentation=discover] [lang=ar]{font-size:32px;line-height:1.45;margin:0}
+  .lesson-body [data-learning-presentation=discover] section>div:first-child{gap:3px;margin:0}
+  .lesson-body [data-learning-presentation=discover]>p{font-size:15px;line-height:1.38;margin:4px 0 0}
+  .lesson-tools{margin:0}
+  .lesson-tools summary{font-size:14px}
+}
+.arabic-input [aria-label="Touches à afficher"] button{overflow-wrap:anywhere}
+@media(max-height:740px){.arabic-input .answer-field{position:sticky;top:0;z-index:1;background:white}}
+@media(orientation:landscape) and (max-height:550px) and (min-width:560px){
+  .arabic-input{display:flex;align-items:flex-start}
+  .arabic-input .answer-field{flex:1;min-width:0;margin-right:8px}
+  .arabic-input [aria-label="Clavier arabe Alif"]{flex:2;min-width:295px}
+}

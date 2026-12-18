@@ -20,10 +20,8 @@ const controls = 'min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 
 
 export function PedagogicalSupervisorProvider({ children }: { children: ReactNode }) {
   const { t: uiTranslate, legacy: uiLegacy, audio, audioKeyForText, locale, plural } = useUiLocale();
-  const { supervisorPreferences: preferences, progress, rewardToast, schoolLevelId } = useProgress();
-  const learning = schoolLevelId !== '1P';
+  const { supervisorPreferences: preferences, progress, rewardToast } = useProgress();
   const instanceId = useId();
-  const [bubble, setBubble] = useState<HTMLDivElement | null>(null);
   const [source, setSourceState] = useState<{ context: ActivePedagogicalContext | null; page: string }>({ context: null, page: 'home' });
   const sourceRef = useRef(source);
   const [notice, setNotice] = useState<SupervisorNotice | null>(null);
@@ -43,8 +41,8 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
   const lastReward = useRef<number | null>(null);
   const microphone = source.context?.microphoneActive === true;
   const hidden = dialog || working || !foreground;
-  const latest = useRef({ preferences, sound: progress.soundEnabled, hidden, microphone, open, uiTranslate, uiLegacy, audio, locale, learning });
-  latest.current = { preferences, sound: progress.soundEnabled, hidden, microphone, open, uiTranslate, uiLegacy, audio, locale, learning };
+  const latest = useRef({ preferences, sound: progress.soundEnabled, hidden, microphone, open, uiTranslate, uiLegacy, audio, locale });
+  latest.current = { preferences, sound: progress.soundEnabled, hidden, microphone, open, uiTranslate, uiLegacy, audio, locale };
 
   const cancelSpeech = useCallback(() => {
     playback.current?.abort();
@@ -115,7 +113,7 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
     const text = event.text ?? (messageKey ? latest.current.uiTranslate(messageKey, event.values) : undefined);
     if (text) setNotice((previous) => updateSupervisorNotice(
       previous, { ...event, messageKey, text }, event.text ? 'activity' : 'audio', performance.now(),
-      latest.current.learning ? learningNoticeDuration(event.kind, text.length) : undefined,
+      learningNoticeDuration(event.kind, text.length),
     ));
   }, [speak]);
 
@@ -143,11 +141,11 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
 
   useEffect(() => {
     if (!notice) return;
-    const delay = noticeExpiry(notice, learning ? null : speech, performance.now());
+    const delay = noticeExpiry(notice, null, performance.now());
     if (delay === null) return;
     const timer = window.setTimeout(() => withdraw(notice.event.id), delay);
     return () => window.clearTimeout(timer);
-  }, [notice, speech, withdraw, learning]);
+  }, [notice, speech, withdraw]);
 
   const displayedKind = notice?.event.kind;
   const reactionKind = displayedKind && allowsIntervention(preferences, displayedKind)
@@ -244,8 +242,7 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
   const showText = Boolean(!hidden && !microphone && !open &&
     text && displayed && showsPedagogicalMessage(preferences, displayed.kind));
   const portalHost = typeof document === 'undefined' ? null : document.body;
-  const placement = useSupervisorPlacement(portalHost?.querySelector('#root') ?? null, bubble,
-    !hidden && (preferences.enabled || (!learning && showText)), preferences.enabled);
+  const placement = useSupervisorPlacement(portalHost?.querySelector('#root') ?? null, !hidden && preferences.enabled);
   const dismissNotice = () => {
     setNotice(null);
     if (notice && noticeExpiry(notice, speech, performance.now()) === null) cancelSpeech();
@@ -271,10 +268,15 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
   return (
     <SupervisorContext.Provider value={controller}>
       {children}
-      {portalHost && learning && showText && displayed && text && createPortal(
-        <LearningNotification kind={displayed.kind} text={text} close={dismissNotice} />, portalHost
+      {portalHost && showText && displayed && text && createPortal(
+        <LearningNotification kind={displayed.kind} text={text} close={dismissNotice}>
+          {displayed.detail && <p>{uiLegacy(displayed.detail)}</p>}
+          {award?.stars && !text.includes(`+${award.stars} étoile`) ? <span className="ms-2">
+            {locale.id === 'fr' ? uiTranslate("screens.pedagogicalSupervisor.text001", {p0:award.stars}) : plural('rewards.stars',award.stars)}
+          </span> : null}
+        </LearningNotification>, portalHost
       )}
-      {portalHost && (preferences.enabled || (!learning && showText)) && createPortal(
+      {portalHost && preferences.enabled && createPortal(
         <div className="pointer-events-none fixed inset-0 z-30" data-supervisor-layer="">
           {preferences.enabled && <button ref={launcher} type="button" aria-label={uiTranslate("screens.pedagogicalSupervisor.text003")} aria-haspopup="dialog"
             aria-controls={open ? panelId : undefined} aria-expanded={open}
@@ -285,23 +287,6 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
             className="alif-supervisor absolute h-11 w-11 items-center justify-center rounded-md bg-transparent focus-visible:outline-2 focus-visible:outline-sky-700">
             <FennecHead />
           </button>}
-          {!learning && showText && (
-            <div ref={setBubble} data-supervisor-bubble={placement.bubble ? 'visible' : 'waiting'}
-              style={placement.bubble} className="alif-supervisor-bubble absolute flex flex-wrap items-center justify-end gap-x-1 rounded-2xl border border-sky-200 bg-white py-0.5 pe-0.5 ps-2.5 text-xs text-sky-950 shadow-sm">
-              <div dir="auto" role="status" aria-live="polite" data-supervisor-feedback="" className="min-w-0 break-words">
-                <strong>{text}</strong>
-                {displayed?.detail && <p>{uiLegacy(displayed.detail)}</p>}
-                {award?.stars && !displayed?.text?.includes(`+${award.stars} étoile`)
-                  ? <span className="ms-2 text-amber-800">{locale.id === 'fr'
-                    ? uiTranslate("screens.pedagogicalSupervisor.text001", { p0: award.stars })
-                    : plural('rewards.stars', award.stars)}</span> : null}
-              </div>
-              <button type="button" aria-label={uiTranslate("screens.pedagogicalSupervisor.text004")} onClick={dismissNotice}
-                className="pointer-events-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-sky-50">
-                <X className="h-4 w-4" aria-hidden />
-              </button>
-            </div>
-          )}
         </div>, portalHost
       )}
       {portalHost && preferences.enabled && open && !hidden && !microphone && createPortal(

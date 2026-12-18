@@ -3,6 +3,7 @@ import type { ActivityLaunchResolution } from '../../curriculum/navigationConfig
 import type { Bookmark } from '../../curriculum/programNavigation';
 import type { AnnualLocation } from '../../curriculum/annualPlan';
 import { stopSpeech } from '../../utils/soundEngine';
+import type { ReaderPosition } from '../AnnualProgramPage';
 import { closeTopModal } from '../ui/useModalFocus';
 
 type Page =
@@ -11,8 +12,8 @@ type Page =
   | { kind: 'activity'; launch: Extract<ActivityLaunchResolution, {ok: true}> }
   | { kind: 'annual'; categoryId?: string; location: AnnualLocation; assessmentId?: string; resume?: Bookmark };
 
-type Visit = Page & { key: number; filter?: string; scroll?: number; focus?: string };
-const home: Visit = { kind: 'home', key: 0 };
+type Visit = Page & { memory: { reader?: ReaderPosition; letter?: string }; key: number; filter?: string; scroll?: number; focus?: string };
+const home: Visit = { kind: 'home', key: 0, memory:{} };
 
 export function useVisits(exit: () => void, clearPath: () => void) {
   const serial = useRef(0);
@@ -36,7 +37,7 @@ export function useVisits(exit: () => void, clearPath: () => void) {
       stack.current.push({ ...current.current, focus: focus?.dataset.visit,
         scroll: document.querySelector('[data-visit-scroll]')?.scrollTop });
     }
-    change({ ...page, key: ++serial.current });
+    change({ ...page, memory:{}, key: ++serial.current });
   }
   function back() {
     if (closeTopModal() || current.current.key !== visit.key) return;

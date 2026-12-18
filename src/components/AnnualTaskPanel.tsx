@@ -187,7 +187,12 @@ export function AnnualTaskPanel({ task, support, layout, soundEnabled, onAttempt
   const [audioStatus, setAudioStatus] = useState<'idle' | 'playing' | 'heard' | 'unavailable'>('idle');
   const [reading, setReading] = useState<'neutral' | 'assisted' | null>(null);
   const [order, setOrder] = useState<number[]>([]);
-  const [response, setResponse] = useState('');
+  const { levelProgress, saveAnnualWriting } = useProgress();
+  const [response, setResponse] = useState(() => task.kind === 'short-answer' ? levelProgress.annualWriting?.[task.id]?.draft ?? '' : '');
+  function editResponse(value: string) {
+    setResponse(value);
+    saveAnnualWriting(task.id, { draft:value });
+  }
   const [hintUsed, setHintUsed] = useState(false);
   const [retried, setRetried] = useState(false);
   const [handwriting, setHandwriting] = useState(false);
@@ -206,6 +211,7 @@ export function AnnualTaskPanel({ task, support, layout, soundEnabled, onAttempt
   function answer(outcome: AnnualOutcome, helped = false) {
     if (outcomeRef.current !== null || continued.current) return;
     stopSpeech();
+    if (task.kind === 'short-answer' && outcome !== 'skipped') saveAnnualWriting(task.id,{draft:''});
     feedbackNumber.current += 1;
     outcomeRef.current = outcome;
     setFeedback(outcome);
@@ -333,7 +339,7 @@ export function AnnualTaskPanel({ task, support, layout, soundEnabled, onAttempt
               event.preventDefault();
               if (response.trim()) answer(matchesAnnualAnswer(response, task) ? 'correct' : 'review');
             }}>
-              <ArabicInput label="Ta réponse en arabe" maxLength={MAX_SHORT_ANSWER_LENGTH} value={response} onChange={setResponse} />
+              <ArabicInput label="Ta réponse en arabe" maxLength={MAX_SHORT_ANSWER_LENGTH} value={response} onChange={editResponse} />
               <button type="submit" className={annualPrimary} disabled={!response.trim()}>Vérifier ma réponse</button>
             </form>}
         </div>

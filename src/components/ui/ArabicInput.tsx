@@ -73,10 +73,11 @@ export function ArabicInput({ label, value, onChange, maxLength, multiline = fal
     },
   };
   return (
-    <div className="space-y-2">
-      <label htmlFor={id} className="font-semibold">{label}</label>
+    <div className="arabic-input space-y-2">
+      <div className="answer-field"><label htmlFor={id} className="font-semibold">{label}</label>
       {multiline ? <textarea {...fieldProps} rows={3} ref={(node) => { field.current = node; }} />
         : <input {...fieldProps} type="text" ref={(node) => { field.current = node; }} />}
+      </div>
       {systemKeyboard ? (
         <button type="button" className={`${keyStyle} px-3 text-sm`} onClick={() => setSystemKeyboard(false)}>Revenir au clavier Alif</button>
       ) : (

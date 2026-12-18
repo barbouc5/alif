@@ -1,9 +1,9 @@
 import type { AnnualLearningStep, AnnualLesson, AnnualSupport, AnnualTask } from './annualPlan';
 
 export const learningPhaseLabels = {
-  discover: 'Découvrir',
-  understand: 'Comprendre',
-  practice: 'S’entraîner',
+  discover: 'Découvre',
+  understand: 'Comprends',
+  practice: 'Entraîne-toi',
   review: 'Bilan',
 } as const;
 

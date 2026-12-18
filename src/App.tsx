@@ -1,7 +1,7 @@
 import { useUiLocale } from './curriculum/UiLocaleContext';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowRight,
+  ArrowRight, Home, ArrowLeft,
   CheckCircle2,
   Compass,
   HardDrive,
@@ -19,11 +19,10 @@ import { ActivePedagogyProvider } from './curriculum/ActivePedagogyContext';
 import { CurriculumManager, curriculumManager } from './curriculum/curriculumRegistry';
 import { resolveLearningPathStepById } from './curriculum/learningPaths';
 import { resolveAlphabetConfig } from './curriculum/activityConfig';
-import { GAME_TO_ACTIVITY_ID, SECTION_TO_ACTIVITY_ID, resolveActivityLaunchTarget, resolveAlphabetShortcut, resolveCurriculumNavEntries } from './curriculum/navigationConfig';
+import { GAME_TO_ACTIVITY_ID, SECTION_TO_ACTIVITY_ID, resolveActivityLaunchTarget, resolveAlphabetShortcut, resolveCurriculumNavEntries, resolveHomePresentation, getEnabledImplementedActivityIds } from './curriculum/navigationConfig';
 import { annualLessons, type AnnualLocation } from './curriculum/annualPlan';
 import type { ActivityInstanceId } from './curriculum/types';
 import { AppSection, GameId, HomeView } from './components/HomeView';
-import { MiniGamesHub } from './components/MiniGamesHub';
 import { AlphabetExplorer } from './components/AlphabetExplorer';
 import { NumbersView } from './components/NumbersView';
 import { DrawAnimalsView } from './components/DrawAnimalsView';
@@ -41,8 +40,6 @@ import { AudioConfigModal } from './components/AudioConfigModal';
 import { LearningPathsModal } from './components/LearningPathsModal';
 import { AnnualProgramPage } from './components/AnnualProgramPage';
 import { ProgressionOverviewModal } from './components/ProgressionOverviewModal';
-import { BottomPedagogicalNav } from './components/ui/BottomPedagogicalNav';
-import { PedagogicalSubnavContext } from './components/ui/PedagogicalSubnav';
 import { SettingsPanel } from './components/ui/SettingsPanel';
 import { AlifAbout } from './components/ui/AlifAbout';
 import { ExitAppModal } from './components/ui/ExitAppModal';
@@ -56,15 +53,9 @@ import { UiLocaleProvider } from './curriculum/UiLocaleContext';
 import { GlobalNavigation } from './components/learning/GlobalNavigation';
 import { LearningInteractionHost } from './components/learning/LearningInteractionHost';
 
-type AnnualMenuSession = {
-  levelId: string;
-  categoryId: string;
-  entryLessonId?: string;
-  contextId?: string;
-  location: AnnualLocation;
-  restoreOrigin: () => void;
-  leftOrigin: boolean;
-};
+import { useVisits } from './components/learning/useVisits';
+import { ActivityChoices, ProgramChoices } from './components/learning/ChoicePages';
+import { readBookmarks, resumeProgram } from './curriculum/programNavigation';
 
 const AppShell: React.FC = () => {
   const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
@@ -84,34 +75,41 @@ const AppShell: React.FC = () => {
   const supervisor = useSupervisor();
   const audioConfig = useAudioConfig();
   const enrichmentStatus = useEnrichmentStatus();
-  const [section, setSection] = useState<AppSection>('home');
-  const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
-  const [activeGame, setActiveGame] = useState<GameId | null>(null);
-  const [activeActivityId, setActiveActivityId] = useState<ActivityInstanceId | null>(null);
-  const [activityLaunch, setActivityLaunch] = useState(0);
-  const [activityDifficultyId, setActivityDifficultyId] = useState<string | undefined>(undefined);
-  const [traceLetterId, setTraceLetterId] = useState<string | undefined>(undefined);
-  const [huntChapter, setHuntChapter] = useState<number | 'all'>(1);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isAudioConfigOpen, setIsAudioConfigOpen] = useState(false);
   const [isLearningPathsOpen, setIsLearningPathsOpen] = useState(false);
-  const [annualVisit, setAnnualVisit] = useState(0);
-  const [annualLocation, setAnnualLocation] = useState<AnnualLocation>({});
-  const [annualAssessmentEntryId, setAnnualAssessmentEntryId] = useState<string>();
-  const [annualMenuSession, setAnnualMenuSession] = useState<AnnualMenuSession | null>(null);
-  const menuSession = annualMenuSession?.levelId === schoolLevelId ? annualMenuSession : null;
-  const annualOpener = useRef<HTMLElement | null>(null);
-  const [annualActivityId, setAnnualActivityId] = useState<ActivityInstanceId | null>(null);
   const [isProgressionOpen, setIsProgressionOpen] = useState(false);
   const [exitModalMode, setExitModalMode] = useState<'confirm' | 'closed' | null>(null);
   const [isExiting, setIsExiting] = useState(false);
   const [exitSaveFailed, setExitSaveFailed] = useState(false);
 
-  const categories = useMemo(() => resolveCurriculumNavEntries(
-    activeCurriculum, resolveAlphabetConfig(activeCurriculum).letters.length, 'dock'
-  ), [activeCurriculum]);
-  const collection = categories.find((item) => item.id === menuSession?.categoryId && item.annualCollection);
-  const activeCategory = categories.find((item) => item.id === activeCategoryId);
+  const { visit, open, update, back } = useVisits(() => {
+    setExitSaveFailed(false);
+    setExitModalMode('confirm');
+  }, () => setActivePathContext(null));
+  const isHomeView = visit.kind === 'home';
+  const activityLaunch = visit.key;
+  const launch = visit.kind === 'activity' ? visit.launch : undefined;
+  const activeGame = launch?.routeKind === 'game' ? launch.routeTargetId : null;
+  const section = launch?.routeKind === 'section' ? launch.routeTargetId : 'games';
+  const activeActivityId = launch?.activityId ?? null;
+  const activityDifficultyId = launch?.difficultyId;
+  const traceLetterId = launch?.letterId;
+  const huntChapter = launch?.chapter ?? 1;
+  const plan = activeCurriculum.annualPlan;
+  const annualPage = visit.kind === 'annual' && plan;
+  const location = visit.kind === 'annual' ? visit.location : {};
+  const categoryId = visit.kind === 'annual' || visit.kind === 'group' ? visit.categoryId : undefined;
+  const alphabetCount = resolveAlphabetConfig(activeCurriculum).letters.length;
+  const categories = useMemo(() => resolveCurriculumNavEntries(activeCurriculum, alphabetCount, 'dock'), [activeCurriculum, alphabetCount]);
+  const allCategories = useMemo(() => [...categories, ...resolveCurriculumNavEntries(activeCurriculum, alphabetCount, 'home')], [categories,activeCurriculum,alphabetCount]);
+  const category = allCategories.find(item => item.id === categoryId);
+  const tools = useMemo(() => [...getEnabledImplementedActivityIds(activeCurriculum)], [activeCurriculum]);
+  const home = resolveHomePresentation(activeCurriculum);
+  const hub = home.secondaryCtaAvailable && home.secondaryCtaTarget.kind === 'section' && home.secondaryCtaTarget.section === 'games';
+  const bookmarkKey = ['alif.navigation.v1',schoolLevelId,activeCurriculum.metadata.id,activeCurriculum.metadata.version,resetId].join(':');
+  const resume = plan && resumeProgram(plan, levelProgress, readBookmarks(bookmarkKey));
+  const resumeTitle = plan && annualLessons(plan).find(item => item.id === resume?.lessonId)?.titleFr;
   const traceShortcut = section === 'alphabet' && resolveAlphabetShortcut(activeCurriculum, activeActivityId, 'traceActivityId');
   const quizShortcut = section === 'alphabet' && resolveAlphabetShortcut(activeCurriculum, activeActivityId, 'quizActivityId');
 
@@ -144,169 +142,50 @@ const AppShell: React.FC = () => {
     return stopSpeech;
   }, []);
 
-  const resetNavigation = (next: AppSection) => {
-    stopSpeech();
-    setActivePathContext(null);
-    setAnnualActivityId(null);
-    setActiveCategoryId(null);
-    setActiveGame(null);
-    setActiveActivityId(null);
-    setActivityDifficultyId(undefined);
-    setTraceLetterId(undefined);
-    setSection(next);
-  };
-
-  const handleStartActivity = (
-    activityId: ActivityInstanceId,
-    options?: {
-      difficultyId?: string;
-      chapter?: number | 'all';
-      letterId?: string;
-      preservePathContext?: boolean;
-      preserveAnnualMenuSession?: boolean;
-    }
-  ): boolean => {
-    const launch = resolveActivityLaunchTarget(activeCurriculum, activityId, options);
-    if (!launch.ok) {
-      console.warn(
-        `[AlifNav] Refus d'ouverture de l'instance "${activityId}" (${launch.code}): ${launch.message}`
-      );
-      return false;
-    }
-
-    stopSpeech();
-    setAnnualActivityId(null);
-    if (activeCurriculum.annualPlan) setIsLearningPathsOpen(false);
-    if (!options?.preserveAnnualMenuSession) setAnnualMenuSession(null);
-    setActivityLaunch((launchNumber) => launchNumber + 1);
-    const parent = categories.find((category) => category.activityIds.includes(launch.activityId));
-    setActiveCategoryId(parent?.id ?? null);
-    if (!options?.preservePathContext) {
-      setActivePathContext(null);
-    }
-
-    if (launch.routeKind === 'game') {
-      setTraceLetterId(launch.letterId);
-      setHuntChapter(launch.chapter ?? 1);
-      setActiveActivityId(launch.activityId);
-      setActivityDifficultyId(launch.difficultyId);
-      setSection('games');
-      setActiveGame(launch.routeTargetId as GameId);
-      return true;
-    }
-
-    setActiveGame(null);
-    setTraceLetterId(undefined);
-    setActiveActivityId(launch.activityId);
-    setActivityDifficultyId(launch.difficultyId);
-    setSection(launch.routeTargetId as AppSection);
+  const handleStartActivity = (id: ActivityInstanceId, options?: {
+    difficultyId?: string; chapter?: number | 'all'; letterId?: string; preservePathContext?: boolean;
+  }) => {
+    const target = resolveActivityLaunchTarget(activeCurriculum, id, options);
+    if (!target.ok) return false;
+    setIsLearningPathsOpen(false);
+    open({ kind:'activity', launch:target });
     return true;
   };
-
   const handleNavigate = (next: AppSection) => {
-    setAnnualMenuSession(null);
-    if (activeCurriculum.annualPlan) setIsLearningPathsOpen(false);
-    const activityId = SECTION_TO_ACTIVITY_ID[next];
-    if (activityId) handleStartActivity(activityId);
-    else resetNavigation(next);
+    if (next === 'home') open({ kind:'home' });
+    else if (next === 'games') {
+      if (tools.length === 1) handleStartActivity(tools[0]);
+      else if (tools.length) open({ kind:'group' });
+    } else {
+      const id = SECTION_TO_ACTIVITY_ID[next];
+      if (id) handleStartActivity(id);
+    }
   };
-
-  const handleStartGame = (game: GameId, options?: { letterId?: string; chapter?: number | 'all' }) => {
+  const handleStartGame = (game: GameId, options?: { letterId?: string; chapter?: number | 'all' }) =>
     handleStartActivity(GAME_TO_ACTIVITY_ID[game], options);
-  };
 
-  const handleOpenGuidedProgram = (resume = false) => {
-    setAnnualMenuSession(null);
-    setAnnualActivityId(null);
-    setAnnualAssessmentEntryId(undefined);
-    const plan = activeCurriculum.annualPlan;
-    const lessons = plan ? annualLessons(plan) : [];
-    const resumable = resume ? lessons.find((lesson) => {
-      const position = levelProgress.annualLearning?.[lesson.id];
-      return Boolean(position && !position.finished && (!lesson.learningSteps?.length || lesson.learningSteps.some((step) => step.id === position.stepId)));
-    }) : undefined;
-    const lesson = resumable ?? lessons[0];
-    const position = resume && resumable && lesson?.id === resumable.id
-      ? levelProgress.annualLearning?.[lesson.id] : undefined;
-    const stepId = lesson?.learningSteps?.some((step) => step.id === position?.stepId)
-      ? position?.stepId : lesson?.learningSteps?.[0]?.id;
-    const location = lesson ? {
-      unitId: plan!.units.find((unit) => unit.sequences.some((sequence) => sequence.lessons.includes(lesson)))?.id,
-      lessonId: lesson.id,
-      ...(stepId ? { stepId } : {}),
-    } : {};
-    setAnnualLocation(location);
-    annualOpener.current = document.activeElement as HTMLElement | null;
-    setAnnualVisit((visit) => visit + 1);
-    setIsLearningPathsOpen(true);
-  };
-
-  const handleOpenProgramLocation = (location: AnnualLocation) => {
-    setAnnualMenuSession(null);
-    setAnnualAssessmentEntryId(undefined);
-    setAnnualActivityId(null);
-    setAnnualLocation(location);
-    setAnnualVisit((visit) => visit + 1);
-    setIsLearningPathsOpen(true);
-  };
-
-  const handleOpenProgramAssessment = (assessmentId: string, location?: AnnualLocation) => {
-    setAnnualMenuSession(null);
-    setAnnualActivityId(null);
-    if (location) setAnnualLocation(location);
-    setAnnualAssessmentEntryId(assessmentId);
-    setAnnualVisit((visit) => visit + 1);
-    setIsLearningPathsOpen(true);
-  };
-
-  const handleOpenProgramActivity = (activityId: string) => {
-    if (handleStartActivity(activityId as ActivityInstanceId, { preserveAnnualMenuSession: true })) {
-      setAnnualActivityId(activityId as ActivityInstanceId);
-    }
-  };
-
-  const handleOpenCategory = (categoryId: string) => {
-    const category = categories.find((item) => item.id === categoryId);
-    if (category && (category.targetAnnualLocation || category.annualCollection)) {
-      stopSpeech();
-      setAnnualAssessmentEntryId(undefined);
-      annualOpener.current = document.activeElement as HTMLElement | null;
-      const previous = isLearningPathsOpen ? menuSession : null;
-      setAnnualVisit((visit) => visit + 1);
-      setAnnualMenuSession({
-        levelId: schoolLevelId,
-        categoryId,
-        entryLessonId: category.targetAnnualLocation?.lessonId,
-        contextId: previous?.categoryId === categoryId ? previous.contextId : undefined,
-        location: category.targetAnnualLocation ?? {},
-        leftOrigin: previous?.leftOrigin ?? false,
-        restoreOrigin: previous?.restoreOrigin ?? (() => {
-          setSection(section);
-          setActiveCategoryId(activeCategoryId);
-          setActiveGame(activeGame);
-          setActiveActivityId(activeActivityId);
-          setActivityDifficultyId(activityDifficultyId);
-          setTraceLetterId(traceLetterId);
-          setHuntChapter(huntChapter);
-          setActivePathContext(activePathContext);
-        }),
-      });
-      setIsLearningPathsOpen(true);
-      return;
-    }
-    if (!category?.targetActivityId) return;
-    handleStartActivity(category.targetActivityId, {
-      difficultyId: category.targetDifficultyId, chapter: category.targetChapter,
-    });
-  };
-
-  const handleSelectSubActivity = (activityId: ActivityInstanceId) => {
-    if (!activeCategory?.activityIds.includes(activityId) || activeActivityId === activityId) return;
-    const isDefault = activityId === activeCategory.targetActivityId;
-    handleStartActivity(activityId, isDefault ? {
-      difficultyId: activeCategory.targetDifficultyId, chapter: activeCategory.targetChapter,
+  function handleOpenGuidedProgram() {
+    if (plan) open({ kind:'annual', location:{} });
+    else setIsLearningPathsOpen(true);
+  }
+  function selectActivity(id: string, origin = category) {
+    handleStartActivity(id, origin?.targetActivityId === id ? {
+      difficultyId:origin.targetDifficultyId, chapter:origin.targetChapter,
     } : undefined);
-  };
+  }
+  function handleOpenCategory(id: string) {
+    const entry = allCategories.find(t => t.id === id);
+    if (!entry) return;
+    if (entry.targetSection === 'home') return handleNavigate('home');
+    if (entry.annualCollection || entry.targetAnnualLocation) {
+      const only = entry.annualCollection?.length === 1 && entry.annualCollection[0];
+      const target = only ? {unitId:only.unit.id,lessonId:only.lesson.id,stepId:only.stepId} : entry.targetAnnualLocation;
+      open({ kind:'annual', categoryId:id, location:target ?? {} });
+    } else if (entry.activityIds.length > 1) open({ kind:'group', categoryId:id });
+    else if (entry.targetActivityId) selectActivity(entry.targetActivityId,entry);
+  }
+  const handleBackFromActivity = back;
+  const handleSchoolLevelChanged = () => setIsSettingsOpen(false);
 
   const handleLaunchPathStep = (
     pathId: string,
@@ -339,21 +218,6 @@ const AppShell: React.FC = () => {
     }
   };
 
-  const handleBackFromActivity = () => {
-    const returnToAnnual = annualActivityId !== null && annualActivityId === activeActivityId;
-    resetNavigation(activeCategory || activePathContext || returnToAnnual ? 'home' : 'games');
-    if (activePathContext || returnToAnnual) setIsLearningPathsOpen(true);
-  };
-
-  const handleSchoolLevelChanged = () => {
-    resetNavigation('home');
-    setAnnualMenuSession(null);
-    setAnnualLocation({});
-    setAnnualAssessmentEntryId(undefined);
-    setIsLearningPathsOpen(false);
-    setIsSettingsOpen(false);
-  };
-
   const resolvedActivePathStep = useMemo(() => {
     if (!activePathContext) return null;
     return resolveLearningPathStepById(
@@ -372,35 +236,23 @@ const AppShell: React.FC = () => {
     );
   }, [resolvedActivePathStep]);
 
-  const annualPage = isLearningPathsOpen && activeCurriculum.annualPlan;
-  const learningShell = schoolLevelId !== '1P';
-  const isHomeView = !annualPage && section === 'home' && !activeCategory && activeGame === null;
-  const activitySubnav = activeCategory && activeActivityId && activeCategory.activityIds.length > 1
-    ? { category: activeCategory, activeActivityId, onSelect: handleSelectSubActivity }
-    : null;
-
   return (
-    <div className="h-[100dvh] flex flex-col bg-[#F7F9FC] text-[#0F172A] overflow-hidden">
-      <header data-alif-shell="global" className="shrink-0 bg-white border-b border-[#E2E8F0]">
-        <div className="max-w-6xl mx-auto px-1 sm:px-3.5 h-[48px] md:h-[52px] flex items-center justify-between gap-1">
+    <div className="alif-shell h-[100dvh] flex flex-col overflow-hidden">
+      <header data-alif-shell="global" className="alif-nav shrink-0 bg-white border-b border-[#E2E8F0]">
+        <div className="mx-auto flex items-center justify-between gap-1">
           <div className="flex shrink-0 items-center">
-            {!isHomeView && <GlobalNavigation categories={categories} activeCategory={menuSession?.categoryId ?? activeCategoryId}
-              isProgram={Boolean(annualPage)} programPlan={annualPage ? activeCurriculum.annualPlan : undefined}
-              programLabel={`Programme ${activeCurriculum.metadata.code}`}
-              programLocation={menuSession?.location ?? annualLocation}
-              onProgramLocation={handleOpenProgramLocation} onProgramAssessment={handleOpenProgramAssessment}
-              onProgramActivity={handleOpenProgramActivity}
-              programActivityLabel={(id) => getActivityConfig(id as ActivityInstanceId)?.labelFr ?? id}
+            {!isHomeView ? <GlobalNavigation categories={categories} activeCategory={categoryId}
+              isProgram={Boolean(annualPage && !categoryId)}
+              onWorkshops={hub ? () => handleNavigate('games') : undefined}
               onCategory={handleOpenCategory} onHome={() => handleNavigate('home')}
-              onProgram={activeCurriculum.annualPlan || activeCurriculum.learningPaths?.length ? () => handleOpenGuidedProgram() : undefined}
-              onHelp={learningShell && supervisor?.preferences.enabled ? supervisor.openAssistance : undefined}
-              onProgress={() => setIsProgressionOpen(true)} />}
-            <AlifAbout wordmark={learningShell && !isHomeView} />
+              onProgram={plan || activeCurriculum.learningPaths?.length ? handleOpenGuidedProgram : undefined}
+              onHelp={supervisor?.preferences.enabled ? supervisor.openAssistance : undefined}
+              onProgress={() => setIsProgressionOpen(true)} /> : <AlifAbout />}
           </div>
 
           {/* Pinned Utility Actions (Stars, Sound, Mode & Online Status, Réglages, Quitter) */}
           <div className="flex shrink-0 items-center gap-1 max-[359px]:gap-0.5 sm:gap-2">
-            <span className="inline-flex items-center gap-1 text-xs font-bold text-[#D97706] tabular-nums px-1 max-[359px]:px-0 whitespace-nowrap" data-global-stars
+            <span className="stars inline-flex items-center gap-1 text-xs font-bold text-[#D97706] tabular-nums px-1 max-[359px]:px-0 whitespace-nowrap" data-global-stars
               aria-label={uiTranslate("screens.homeView.text001", { p0: progress.stars })}>
               <Star className="w-3.5 h-3.5 fill-[#F59E0B] text-[#D97706] shrink-0" />
               {progress.stars}
@@ -463,7 +315,7 @@ const AppShell: React.FC = () => {
               ) : (
                 <HardDrive className="w-3.5 h-3.5 shrink-0 text-[#475569]" />
               )}
-              <span className="max-[389px]:sr-only">{isOnlinePref ? uiTranslate("screens.app.text012") : uiTranslate("screens.app.text013")}</span>
+              <span >{isOnlinePref ? uiTranslate("screens.app.text012") : uiTranslate("screens.app.text013")}</span>
               {isOnlinePref && (
                 <span className="hidden md:inline-flex items-center gap-1 text-[10px] font-semibold opacity-85 border-l border-current/20 pl-1.5">
                   <span
@@ -578,57 +430,24 @@ const AppShell: React.FC = () => {
       <main key={`${schoolLevelId}:${resetId ?? 'initial'}`} className="flex-1 min-h-0 flex flex-col overflow-hidden">
         <ActivePedagogyProvider key={activityLaunch} curriculum={activeCurriculum} activityId={activeActivityId} path={activePathContext}>
           {!annualPage && <SupervisorSource page={isHomeView ? `home:${schoolLevelId}:${resetId ?? ''}` : `${section}:${activityLaunch}:${resetId ?? ''}`} />}
-        <PedagogicalSubnavContext.Provider value={annualPage || learningShell ? null : activitySubnav}>
-          <LearningInteractionHost enabled={learningShell && !annualPage && !isHomeView}
-            context={activeCategory?.label}
-            active={activeActivityId}
-            options={(activeCategory?.activityIds ?? []).flatMap(id => {
-              const config = getActivityConfig(id);
-              return config ? [{ id, label: config.labelFr }] : [];
-            })}
-            onSelect={handleSelectSubActivity}>
-          {annualPage ? (
-            <AnnualProgramPage
-              key={annualVisit}
-              collection={collection}
-              contextId={menuSession?.contextId}
-              onContext={(contextId) => {
-                if (menuSession) setAnnualMenuSession({ ...menuSession, contextId });
-              }}
-              relatedCollections={menuSession ? [] : categories.filter((item) =>
-                item.annualCollection?.some((entry) => entry.lessonId === annualLocation.lessonId)
-              ).map((item) => item.label)}
-              plan={annualPage}
-              level={activeCurriculum.metadata.code}
-              location={menuSession?.location ?? annualLocation}
-              entryAssessmentId={annualAssessmentEntryId}
-              entryLessonId={menuSession?.entryLessonId}
-              onLocation={(location) => {
-                if (menuSession) setAnnualMenuSession({ ...menuSession, location });
-                else setAnnualLocation(location);
-              }}
-              onClose={() => {
-                stopSpeech();
-                setAnnualAssessmentEntryId(undefined);
-                if (menuSession?.leftOrigin) menuSession.restoreOrigin();
-                setAnnualMenuSession(null);
-                setIsLearningPathsOpen(false);
-                const opener = annualOpener.current;
-                const categoryId = menuSession?.categoryId;
-                requestAnimationFrame(() => {
-                  if (opener?.isConnected && opener.getClientRects().length) opener.focus();
-                  else if (categoryId) {
-                    document.querySelector<HTMLButtonElement>(`[data-category-id="${CSS.escape(categoryId)}"]`)?.focus();
-                  } else document.querySelector<HTMLButtonElement>('[data-annual-program-entry]')?.focus();
-                });
-              }}
-              onLaunch={(id) => {
-                if (handleStartActivity(id, { chapter: 'all', preserveAnnualMenuSession: Boolean(menuSession) })) {
-                  if (menuSession) setAnnualMenuSession({ ...menuSession, leftOrigin: true });
-                  setAnnualActivityId(id);
-                }
-              }}
-            />
+          <LearningInteractionHost enabled={Boolean(launch)} context={activeCurriculum.metadata.code}>
+          {annualPage && visit.kind === 'annual' ? (
+            location.lessonId || visit.assessmentId ?
+            <AnnualProgramPage plan={annualPage} level={activeCurriculum.metadata.code}
+              collection={category} location={location} entryAssessmentId={visit.assessmentId}
+              memory={visit.memory} resume={visit.resume} bookmarkKey={bookmarkKey}
+              onLocation={next => update({ location:next })}
+              onOpen={(next, replace) => open({ kind:'annual', location:next, categoryId },replace)}
+              onClose={back} onLaunch={id => handleStartActivity(id,{chapter:'all'})} /> :
+            <div className="alif-nav flex min-h-0 flex-1 flex-col">
+              <ProgramChoices plan={annualPage} level={activeCurriculum.metadata.code} location={location}
+                bookmarkKey={bookmarkKey} collection={category} filter={visit.filter} setFilter={filter => update({filter})}
+                open={(next, assessmentId) => open({kind:'annual',categoryId,location:next,assessmentId})} />
+            </div>
+          ) : visit.kind === 'group' ? (
+            <div className="alif-nav flex min-h-0 flex-1 flex-col">
+              <ActivityChoices category={category} entries={category?.activityIds ?? tools} launch={selectActivity} />
+            </div>
           ) : activeGame === 'letter-hunt' ? (
             <LetterHuntGame
               key={`${schoolLevelId}:${activeActivityId ?? 'default-letter-hunt'}`}
@@ -680,27 +499,21 @@ const AppShell: React.FC = () => {
               initialDifficultyId={activityDifficultyId}
               onBack={handleBackFromActivity}
             />
-          ) : section === 'home' ? (
-            <HomeView
+          ) : isHomeView ? (
+            <div className="alif-nav flex min-h-0 flex-1 flex-col"><HomeView
               onNavigate={handleNavigate}
               onStartGame={handleStartGame}
               onStartActivity={handleStartActivity}
               onOpenSettings={() => setIsSettingsOpen(true)}
               onSchoolLevelChanged={handleSchoolLevelChanged}
-              legacyLayout={!learningShell}
+              resumeTitle={resumeTitle}
               onOpenCategory={handleOpenCategory}
               onOpenAnnualProgram={activeCurriculum.annualPlan ? handleOpenGuidedProgram : undefined}
-              onContinueAnnualProgram={activeCurriculum.annualPlan ? () => handleOpenGuidedProgram(true) : undefined}
-            />
-          ) : section === 'games' ? (
-            <MiniGamesHub
-              onStartGame={handleStartGame}
-              onNavigate={handleNavigate}
-              onStartActivity={handleStartActivity}
-              onOpenLearningPaths={handleOpenGuidedProgram}
-            />
+              onContinueAnnualProgram={resume ? () => open({kind:'annual',location:resume,resume}) : undefined}
+            /></div>
           ) : section === 'alphabet' ? (
             <AlphabetExplorer
+              selection={visit.memory}
               key={`${schoolLevelId}:${activeActivityId ?? 'default-alphabet'}`}
               activityId={activeActivityId ?? undefined}
               onPracticeTrace={traceShortcut ? (letterId) => handleStartActivity(traceShortcut, { letterId }) : undefined}
@@ -729,24 +542,12 @@ const AppShell: React.FC = () => {
             />
           )}
           </LearningInteractionHost>
-        </PedagogicalSubnavContext.Provider>
         </ActivePedagogyProvider>
       </main>
-
-      {/* Unified Bottom Pedagogical Navigation Dock (shown outside HomeView on ALL resolutions) */}
-      {!learningShell && !isHomeView && (
-        <BottomPedagogicalNav
-          variant="dock"
-          activeSection={annualPage ? 'games' : section}
-          activeGame={annualPage ? null : activeGame}
-          activeActivityId={annualPage ? null : activeActivityId}
-          activeCategoryId={annualPage ? menuSession?.categoryId : activeCategoryId}
-          onOpenCategory={handleOpenCategory}
-          onNavigate={handleNavigate}
-          onStartGame={handleStartGame}
-          onStartActivity={handleStartActivity}
-        />
-      )}
+      {!isHomeView && <footer className="alif-nav visit-footer">
+        <button type="button" data-visit-back onClick={back}><ArrowLeft />Retour</button>
+        <button type="button" data-visit-home onClick={() => handleNavigate('home')}><Home />Accueil</button>
+      </footer>}
 
       <AudioConfigModal
         isOpen={isAudioConfigOpen}
@@ -758,12 +559,7 @@ const AppShell: React.FC = () => {
         onClose={() => setIsSettingsOpen(false)}
         onSchoolLevelChanged={handleSchoolLevelChanged}
         onOpenProgression={() => setIsProgressionOpen(true)}
-        onOpenLearningPaths={handleOpenGuidedProgram}
-        onRequestExit={() => {
-          setIsSettingsOpen(false);
-          setExitSaveFailed(false);
-          setExitModalMode('confirm');
-        }}
+        onOpenLearningPaths={!plan ? handleOpenGuidedProgram : undefined}
       />
 
       {!activeCurriculum.annualPlan && (

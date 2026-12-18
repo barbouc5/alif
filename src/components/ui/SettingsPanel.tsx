@@ -257,37 +257,6 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
           </div>
         </section>
 
-        {/* Sound Toggle */}
-        <button
-          type="button"
-          onClick={() => {
-            const next = !progress.soundEnabled;
-            toggleSound();
-            if (next) {
-              playSoundEffect('success', true);
-            } else {
-              stopSpeech();
-            }
-          }}
-          className={`w-full min-h-[54px] px-4 py-3 rounded-2xl border-2 flex items-center justify-between gap-3 font-bold text-sm transition-colors ${
-            progress.soundEnabled
-              ? 'bg-[#E0F2FE] border-[#0284C7] text-[#0369A1]'
-              : 'bg-[#F8FAFC] border-[#CBD5E1] text-[#334155]'
-          }`}
-        >
-          <span className="inline-flex items-center gap-2.5">
-            {progress.soundEnabled ? (
-              <Volume2 className="w-5 h-5 shrink-0" />
-            ) : (
-              <VolumeX className="w-5 h-5 shrink-0" />
-            )}
-            <span>{progress.soundEnabled ? uiTranslate("screens.settingsPanel.text019") : uiTranslate("screens.settingsPanel.text020")}</span>
-          </span>
-          <span className="text-xs px-2.5 py-1 rounded-lg bg-white/80">
-            {progress.soundEnabled ? uiTranslate("screens.settingsPanel.text021") : uiTranslate("screens.settingsPanel.text022")}
-          </span>
-        </button>
-
         {/* Offline Audio Pack */}
         <OfflineAudioPackControl variant="banner" hasAnnualProgram={Boolean(activeCurriculum.annualPlan)} />
 
