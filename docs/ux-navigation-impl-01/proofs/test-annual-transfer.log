@@ -1,0 +1,100 @@
+TAP version 13
+# Subtest: 3P transfers are new assessments, without recycling a submission or stimulus
+ok 1 - 3P transfers are new assessments, without recycling a submission or stimulus
+  ---
+  duration_ms: 1.4924
+  type: 'test'
+  ...
+# Subtest: 3P soukoune requires independent transfer plus a distinct autonomous task, including after reload
+ok 2 - 3P soukoune requires independent transfer plus a distinct autonomous task, including after reload
+  ---
+  duration_ms: 2.989
+  type: 'test'
+  ...
+# Subtest: 3P chadda requires independent transfer plus a distinct autonomous task, including after reload
+ok 3 - 3P chadda requires independent transfer plus a distinct autonomous task, including after reload
+  ---
+  duration_ms: 0.6711
+  type: 'test'
+  ...
+# Subtest: 3P demonstratifs requires independent transfer plus a distinct autonomous task, including after reload
+ok 4 - 3P demonstratifs requires independent transfer plus a distinct autonomous task, including after reload
+  ---
+  duration_ms: 0.7166
+  type: 'test'
+  ...
+# Subtest: 3P tanwin requires independent transfer plus a distinct autonomous task, including after reload
+ok 5 - 3P tanwin requires independent transfer plus a distinct autonomous task, including after reload
+  ---
+  duration_ms: 0.6276
+  type: 'test'
+  ...
+# Subtest: 3P locatif requires independent transfer plus a distinct autonomous task, including after reload
+ok 6 - 3P locatif requires independent transfer plus a distinct autonomous task, including after reload
+  ---
+  duration_ms: 0.7064
+  type: 'test'
+  ...
+# Subtest: 6P transfers are new assessments, without recycling a submission or stimulus
+ok 7 - 6P transfers are new assessments, without recycling a submission or stimulus
+  ---
+  duration_ms: 0.5709
+  type: 'test'
+  ...
+# Subtest: 6P lecture-fluide requires independent transfer plus a distinct autonomous task, including after reload
+ok 8 - 6P lecture-fluide requires independent transfer plus a distinct autonomous task, including after reload
+  ---
+  duration_ms: 1.0078
+  type: 'test'
+  ...
+# Subtest: 6P agent requires independent transfer plus a distinct autonomous task, including after reload
+ok 9 - 6P agent requires independent transfer plus a distinct autonomous task, including after reload
+  ---
+  duration_ms: 0.8137
+  type: 'test'
+  ...
+# Subtest: 6P regle requires independent transfer plus a distinct autonomous task, including after reload
+ok 10 - 6P regle requires independent transfer plus a distinct autonomous task, including after reload
+  ---
+  duration_ms: 1.0428
+  type: 'test'
+  ...
+# Subtest: 6P notice requires independent transfer plus a distinct autonomous task, including after reload
+ok 11 - 6P notice requires independent transfer plus a distinct autonomous task, including after reload
+  ---
+  duration_ms: 0.929
+  type: 'test'
+  ...
+# Subtest: 6P voyelles-contexte requires independent transfer plus a distinct autonomous task, including after reload
+ok 12 - 6P voyelles-contexte requires independent transfer plus a distinct autonomous task, including after reload
+  ---
+  duration_ms: 0.5201
+  type: 'test'
+  ...
+# Subtest: 6P hamza requires independent transfer plus a distinct autonomous task, including after reload
+ok 13 - 6P hamza requires independent transfer plus a distinct autonomous task, including after reload
+  ---
+  duration_ms: 0.4566
+  type: 'test'
+  ...
+# Subtest: 6P idee requires independent transfer plus a distinct autonomous task, including after reload
+ok 14 - 6P idee requires independent transfer plus a distinct autonomous task, including after reload
+  ---
+  duration_ms: 0.4603
+  type: 'test'
+  ...
+# Subtest: orthographic transfers preserve the required marks, initial hamza and approved spelling
+ok 15 - orthographic transfers preserve the required marks, initial hamza and approved spelling
+  ---
+  duration_ms: 2.8921
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34.548

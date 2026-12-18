@@ -1,0 +1,10 @@
+PASS programme 2P : écoute Kore locale, réponse après lecture et bilan persisté.
+PASS programme 4P : scénario interactif d’ordre des actions en RTL.
+PASS programme 3P : sélection, diagnostic et bilan accessibles.
+PASS programme 5P : sélection, diagnostic et bilan accessibles.
+PASS programme 6P : sélection, diagnostic et bilan accessibles.
+PASS programme 7P : sélection, diagnostic et bilan accessibles.
+PASS programme 8P : sélection, diagnostic et bilan accessibles.
+PASS programme 8P : lecture accompagnée en Local lorsque l’audio est absent.
+PASS PWA : parcours actif et bilan accessibles après rechargement complètement hors réseau.
+PASS retour 1P : accueil historique et progression 2P isolée.

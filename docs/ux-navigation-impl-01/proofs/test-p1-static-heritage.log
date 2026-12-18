@@ -1,0 +1,12 @@
+=== ALIF-CURRICULUM-11 — Qualification du patrimoine statique 2P (Lot P1) ===
+
+  [PASS] 1. Cohérence documentaire des identifiants canoniques ta_emph / dha_emph
+  [PASS] 2. Intégrité historique préservée (284 manifest + 21 nombres = 305 audio, 122 lexique, >= 326 MP3)
+  [PASS] 3. Validation complète du patrimoine statique Lot P1 (identifiants, collisions, mutualisation, ardoise)
+  [PASS] 4. Intégration additive au LexicalCatalog unique (163 entrées) sans altérer le socle 1P (122 entrées)
+  [PASS] 5. Validité physique des 40 fichiers SVG sur disque (synchronisés, sûrs, légers)
+         (MP3 Kore vérifiés par ffprobe : 21/41 produits, 20/41 en attente de quota local)
+  [PASS] 6. Validité physique réelle des MP3 Kore produits (en-tête MPEG/ID3 + ffprobe + zéro faux fichier)
+  [PASS] 7. Couverture thématique hors ligne Lot P1 (famille, couleurs, corps, école, quotidien/temps, ardoise)
+
+Résultat : 7/7 tests réussis, 0 échec(s).

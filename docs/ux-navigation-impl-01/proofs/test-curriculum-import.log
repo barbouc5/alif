@@ -1,0 +1,11 @@
+=== ALIF-CURRICULUM-IMPORT-01 Qualification Suite ===
+
+  PASS  1. Registry uses automatic discovery (zero manual JSON imports) and discovers 1P & 2P in production
+  PASS  2. Auto-discovery of a temporary 2P program works without touching TypeScript (Windows & Linux paths)
+  PASS  3. Replacing a curriculum JSON version updates loaded metadata & parameters automatically
+  PASS  4. Rejects duplicate school levels, directory/ID mismatches, and duplicate programIds
+  PASS  5. Rejects invalid resourceRefs, path traversal, and invalid pedagogical references
+  PASS  6. Rejects unsupported active activities, unavailable engines, and uncovered number ranges
+  PASS  7. Context level selection, shared common resources, numbers authority & V2 progress isolation across 1P and 2P
+
+Result: 7/7 passed

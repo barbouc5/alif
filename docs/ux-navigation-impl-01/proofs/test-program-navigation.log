@@ -1,0 +1,31 @@
+{
+  plans: 7,
+  units: 37,
+  lessons: 83,
+  steps: 204,
+  assessments: 155,
+  tasks: 387,
+  activities: 60
+}
+TAP version 13
+# Subtest: Validated inventory and real resume positions on every level
+ok 1 - Validated inventory and real resume positions on every level
+  ---
+  duration_ms: 11.4399
+  type: 'test'
+  ...
+# Subtest: Recency wins over declaration order, stale and completed entries are skipped, no implicit mastery
+ok 2 - Recency wins over declaration order, stale and completed entries are skipped, no implicit mastery
+  ---
+  duration_ms: 0.6998
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26.9332

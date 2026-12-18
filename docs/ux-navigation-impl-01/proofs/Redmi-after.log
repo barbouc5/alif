@@ -1,0 +1,4 @@
+emulator-5584 com.alif.compagnie after Performing Streamed Install
+Success
+firstInstallTime and all previous localStorage keys identical 1
+PASS upgrade, overlay, Android Back, root confirmation, force-stop and resume

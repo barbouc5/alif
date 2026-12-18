@@ -1,0 +1,113 @@
+> react-example@0.0.0 android:apk:fireos5
+> npm run prebuild && vite build --config android-fireos5/web/vite.config.ts --mode fireos5 && node scripts/build-android-fireos5.mjs
+
+
+> react-example@0.0.0 prebuild
+> npm run verify:curriculum && npm run verify:audio-catalog && npm run verify:lexical-catalog && npm run verify:localization
+
+
+> react-example@0.0.0 verify:curriculum
+> tsx scripts/verify-curriculum.ts
+
+[AlifCurriculum][verify] OK : app="alif" (v1), langue="ar"/rtl (v1), 8 programme(s) auto-découvert(s) [1P, 2P, 3P, 4P, 5P, 6P, 7P, 8P] (v1, défaut 1P actif), 8 ressources pédagogiques JSON validées (v1 : 28 lettres, 75 animaux, 120 mots d'ardoise, 12 défis, 8 autocollants, 44 formes SVG, 21 nombres, 20 phrases FR).
+
+> react-example@0.0.0 verify:audio-catalog
+> tsx scripts/verify-audio-catalog.ts
+
+[AlifAudioCatalog][verify] OK : 305 ressources actives validées (284 manifeste + 21 nombres ; voix : Kore=285, Sana=0, Yvette=20, inconnue=0 ; disque=452 MP3 dont 147 historiques conservés).
+
+> react-example@0.0.0 verify:lexical-catalog
+> tsx scripts/verify-lexical-catalog.ts
+
+[AlifLexicalCatalog][verify] OK : 122 entrées vocalisées distinctes (121 formes sans voyelles, 243 occurrences historiques : 28/75/120/12/8, 408 associations lettre-mot, audio=122/122, visuels=122/122).
+[AlifLexicalCatalog][verify] INFO anomalies historiques préexistantes (non bloquantes) : TRANSLATION_VARIATION_ACROSS_BANKS=16, VISUAL_VARIATION_ACROSS_BANKS=45, VOCALIZATION_VARIANT_PAIR=1, LEGACY_WORDBANK_VARIANT_COLLAPSE=1.
+
+> react-example@0.0.0 verify:localization
+> tsx scripts/verify-localization.ts
+
+[AlifI18n] 564 interface and speech keys; 1389 historical presentation entries; 189 lexical IDs; fr: 73 MP3 / 78 references; en: 73 MP3 / 78 references.
+vite v8.4.1 building client environment for fireos5...
+transforming...
+
+new URL("./locales/", import.meta.url) doesn't exist at build time, it will remain unchanged to be resolved at runtime. If this is intended, you can use the /* @vite-ignore */ comment to suppress this warning.
+✓ 1827 modules transformed.
+rendering chunks...
+computing gzip size...
+android-fireos5/build/web/alif/index.html                     2.06 kB │ gzip:   0.80 kB
+android-fireos5/build/web/alif/assets/index-BRzF3AsS.css     82.93 kB │ gzip:  17.09 kB
+android-fireos5/build/web/alif/assets/index-C2-TUmef.js   2,034.39 kB │ gzip: 516.71 kB
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 648ms
+> Task :prepareFireOsResources UP-TO-DATE
+> Task :preBuild
+> Task :preDebugBuild
+> Task :mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :javaPreCompileDebug UP-TO-DATE
+> Task :checkDebugAarMetadata UP-TO-DATE
+> Task :processDebugNavigationResources UP-TO-DATE
+> Task :compileDebugNavigationResources UP-TO-DATE
+> Task :generateDebugResValues UP-TO-DATE
+> Task :mapDebugSourceSetPaths UP-TO-DATE
+> Task :generateDebugResources UP-TO-DATE
+> Task :mergeDebugResources UP-TO-DATE
+> Task :packageDebugResources UP-TO-DATE
+> Task :parseDebugLocalResources UP-TO-DATE
+> Task :createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :extractDeepLinksDebug UP-TO-DATE
+> Task :processDebugMainManifest UP-TO-DATE
+> Task :processDebugManifest UP-TO-DATE
+> Task :processDebugManifestForPackage UP-TO-DATE
+> Task :processDebugResources UP-TO-DATE
+> Task :compileDebugJavaWithJavac UP-TO-DATE
+> Task :mergeDebugShaders UP-TO-DATE
+> Task :compileDebugShaders NO-SOURCE
+> Task :generateDebugAssets UP-TO-DATE
+> Task :mergeDebugAssets
+> Task :processDebugJavaRes NO-SOURCE
+> Task :mergeDebugJavaResource UP-TO-DATE
+> Task :checkDebugDuplicateClasses UP-TO-DATE
+> Task :desugarDebugFileDependencies UP-TO-DATE
+> Task :mergeExtDexDebug UP-TO-DATE
+> Task :mergeLibDexDebug UP-TO-DATE
+> Task :dexBuilderDebug UP-TO-DATE
+> Task :mergeProjectDexDebug UP-TO-DATE
+> Task :mergeDebugJniLibFolders UP-TO-DATE
+> Task :mergeDebugNativeLibs NO-SOURCE
+> Task :stripDebugDebugSymbols NO-SOURCE
+> Task :validateSigningDebug UP-TO-DATE
+> Task :writeDebugAppMetadata UP-TO-DATE
+> Task :writeDebugSigningConfigVersions UP-TO-DATE
+> Task :bundleDebugClassesToCompileJar UP-TO-DATE
+> Task :preDebugAndroidTestBuild SKIPPED
+> Task :generateDebugAndroidTestResValues UP-TO-DATE
+> Task :generateDebugAndroidTestLintModel UP-TO-DATE
+> Task :extractProguardFiles UP-TO-DATE
+> Task :generateDebugLintReportModel
+> Task :preDebugUnitTestBuild
+> Task :generateDebugUnitTestLintModel UP-TO-DATE
+> Task :compressDebugAssets
+> Task :packageDebug
+> Task :createDebugApkListingFileRedirect UP-TO-DATE
+> Task :assembleDebug
+> Task :lintAnalyzeDebug
+> Task :lintAnalyzeDebugAndroidTest UP-TO-DATE
+> Task :lintAnalyzeDebugUnitTest UP-TO-DATE
+> Task :lintReportDebug UP-TO-DATE
+> Task :lintDebug
+
+[Incubating] Problems report is available at: file:///D:/dev/IA/alif-codex-fireos5/android-fireos5/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1s
+46 actionable tasks: 7 executed, 39 up-to-date
+D:\dev\IA\alif-codex-fireos5\android-fireos5\build\outputs\apk\debug\alif-fireos5.apk

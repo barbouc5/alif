@@ -1,0 +1,30 @@
+PASS contact simple
+PASS début de tracé
+PASS tracé partiel avec le doigt encore posé
+PASS tracé partiel après avoir levé le doigt
+PASS geste aléatoire
+PASS pointercancel invalide le geste interrompu
+PASS Alif décalé et encore incomplet
+PASS Alif décalé, irrégulier et inversé, en deux gestes avec redimensionnement
+PASS tracé complet à la souris après navigation
+PASS deux réalisations et exactement deux récompenses
+PASS Bāʾ sans son point
+PASS Bāʾ avec point tracé séparément
+PASS Tāʾ sans ses points
+PASS Tāʾ avec un seul point
+PASS Tāʾ avec deux gestes de points séparés
+PASS aucune réussite après changement de lettre pendant le geste
+PASS aucun tracé transféré après changement d’activité
+2P navigation : ["Mon programme","Formes & Syllabes","Mots du quotidien","Écriture en contexte","Vocabulaire thématique","Nombres 0 à 20","Test Vocal"]
+PASS 2P position finale : tracé partiel, Valider et Effacer contrôlés, modèle complet validé.
+PASS 2P position médiane : corps décalé et inversé, puis point distinct.
+PASS 3P local : ouverture directe des catégories et isolation après changement de niveau.
+PASS programme 2P : écoute Kore locale, réponse après lecture et bilan persisté.
+PASS programme 4P : scénario interactif d’ordre des actions en RTL.
+PASS programme 3P : sélection, diagnostic et bilan accessibles.
+PASS programme 5P : sélection, diagnostic et bilan accessibles.
+PASS programme 6P : sélection, diagnostic et bilan accessibles.
+PASS programme 7P : sélection, diagnostic et bilan accessibles.
+PASS programme 8P : sélection, diagnostic et bilan accessibles.
+PASS programme 8P : lecture accompagnée en Local lorsque l’audio est absent.
+PASS retour 1P : accueil historique et progression 2P isolée.

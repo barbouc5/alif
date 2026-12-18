@@ -1,0 +1,22 @@
+tests chrome--all.log
+
+PASS 01 huit niveaux disponibles en incluant les transitions 3P/6P du scénario suivant, accueil 1P intact
+Error: [aria-labelledby="annual-program-title"] button[data-lesson-id="biblio-voyelles"][data-step-id="contraste"]
+tests chrome--fix-02.log
+AssertionError [ERR_ASSERTION]: 1P: profil non présenté sur une ligne
+tests chrome--global-fix.log
+Error: icône Alif historique seule à gauche
+tests chrome--ux.log
+Error: #alif-global-navigation [data-program-lesson="biblio-voyelles"]
+base chrome--all.log
+PASS 01 huit niveaux disponibles en incluant les transitions 3P/6P du scénario suivant, accueil 1P intact
+Error: Les ateliers
+base chrome--fix-02.log
+PASS programme menu Alif unique : évaluations, unités, leçons et menus globaux en 3P/6P
+PASS responsive Redmi, Fire 7, Fire HD 8 et Web sans débordement horizontal
+base chrome--global-fix.log
+PASS atelier-vocal une barre, un titre et Fennec
+PASS reprise accueil direct du dernier niveau et contrôles à cinq dimensions
+base chrome--ux.log
+PASS niveau 7p 3 menus libres, liste, phases, exercice et acquis
+PASS niveau 8p 3 menus libres, liste, phases, exercice et acquis
