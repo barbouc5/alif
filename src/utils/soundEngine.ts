@@ -328,10 +328,16 @@ function getReusableSpeechAudio(): HTMLAudioElement {
   return activeSpeechAudio;
 }
 
+type AssetPlaybackOptions = AudioPlayOptions & {
+  signal?: AbortSignal;
+  /** Transient media activity, including buffering and resumption, for the speaking animation. */
+  onPlayingChange?: (playing: boolean) => void;
+};
+
 function startAssetPlayback(
   relativePath: string,
   keyForErrors: string,
-  options: AudioPlayOptions,
+  options: AssetPlaybackOptions,
   token: number,
   signal?: AbortSignal
 ): Promise<void> {
@@ -341,7 +347,8 @@ function startAssetPlayback(
   let startReported = false;
 
   const reportStart = () => {
-    if (startReported || token !== activePlaybackToken) return;
+    if (token !== activePlaybackToken || startReported) return;
+    options.onPlayingChange?.(true);
     startReported = true;
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
     options.onStart?.(Math.max(0, Math.round(now - startedAt)));
@@ -349,11 +356,18 @@ function startAssetPlayback(
 
   return new Promise<void>((resolve) => {
     let settled = false;
+    const suspend = () => {
+      if (token === activePlaybackToken && !audio.ended) options.onPlayingChange?.(false);
+    };
     const finish = () => {
       if (settled) return;
       settled = true;
       if (lessonPlaybackToken === token) lessonPlaybackToken = null;
       signal?.removeEventListener('abort', abort);
+      if (options.onPlayingChange) {
+        audio.removeEventListener('waiting', suspend);
+        audio.removeEventListener('pause', suspend);
+      }
       if (finishCancellableAssetPlayback === finish) finishCancellableAssetPlayback = undefined;
       if (token === activePlaybackToken) {
         audio.onended = null;
@@ -370,8 +384,13 @@ function startAssetPlayback(
       signal.addEventListener('abort', abort, { once: true });
     }
 
+    if (options.onPlayingChange) {
+      audio.addEventListener('waiting', suspend);
+      audio.addEventListener('pause', suspend);
+    }
     audio.onplaying = () => {
-      reportStart();
+      if (!startReported) reportStart();
+      else if (token === activePlaybackToken) options.onPlayingChange?.(true);
     };
 
     audio.onended = () => {
@@ -443,7 +462,7 @@ function startAssetPlayback(
  * Plays a specific relative MP3 asset path (e.g. "audio/ar/word-bayt.mp3")
  * using the exact shared low-latency WebView audio element.
  */
-export function playAudioFileUrl(relativePath: string, options: AudioPlayOptions & { signal?: AbortSignal } = {},
+export function playAudioFileUrl(relativePath: string, options: AssetPlaybackOptions = {},
   supervisor = false): Promise<void> {
   if (options.signal?.aborted || (supervisor && lessonPlaybackToken !== null)) return Promise.resolve();
   if (options.enabled === false) {

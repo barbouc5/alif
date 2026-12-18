@@ -56,7 +56,6 @@ export interface SupervisorController {
   readonly preferences: SupervisorPreferences;
   readonly setSource: (context: ActivePedagogicalContext | null, page: string) => void;
   readonly publish: (message: SupervisorIntervention, manual?: boolean) => void;
-  readonly withdraw: (id: string) => void;
   readonly openAssistance?: () => void;
 }
 
@@ -93,12 +92,11 @@ export function PedagogicalFeedback({ text, messageKey, values, detail, audio, k
   const instance = useId();
   const id = JSON.stringify([instance, exerciseScope(context), eventKey, messageKey, values, text, detail]);
   const publish = supervisor?.publish;
-  const withdraw = supervisor?.withdraw;
   useEffect(() => {
     if (essential || !publish || !text) return;
+    // The supervisor owns the lifetime, including when this feedback node re-renders.
     publish({ id, kind, text, messageKey, values, detail, audio, context });
-    return () => withdraw?.(id);
-  }, [id, kind, text, messageKey, values, detail, audio, essential, publish, withdraw]);
+  }, [id, kind, text, messageKey, values, detail, audio, essential, publish]);
   if (supervisor && !essential) return null;
   return children ?? (messageKey ? t(messageKey, values, text) : legacy(text));
 }

@@ -5,7 +5,7 @@ import { createDefaultStoredProgressV2, validateStoredProgressV2 } from '../src/
 import { allowsIntervention, exerciseScope, showsPedagogicalMessage } from '../src/components/ui/SupervisorContext';
 import { buildActivePedagogicalContext } from '../src/curriculum/tutorConsultationService';
 import { curriculumManager } from '../src/curriculum/curriculumRegistry';
-import { noticeExpiry, SUPERVISOR_MESSAGE_DURATION_MS, updateSupervisorNotice } from '../src/components/ui/supervisorNotice';
+import { dismissNotice, enqueueNotice, noticePlayback, noticeExpiry, SUPERVISOR_MESSAGE_DURATION_MS, updateSupervisorNotice } from '../src/components/ui/supervisorNotice';
 import { localAudioForCaption, resolveUiLocale } from '../src/curriculum/localization';
 
 test('les anciennes données de progression chargent les réglages par défaut sans migration destructive', () => {
@@ -60,10 +60,13 @@ test('une félicitation, sa référence audio et sa récompense restent un seul 
   assert.equal(notice.event.text, activity.text);
   assert.equal(notice.event.reward?.stars, 2);
   assert.equal(notice.until, 20 + SUPERVISOR_MESSAGE_DURATION_MS);
-  assert.equal(noticeExpiry(notice, null, notice.until - 1), 1);
-  assert.equal(noticeExpiry(notice, activity, notice.until + 1), null, 'seule la lecture de ce message prolonge sa durée');
-  assert.equal(noticeExpiry(notice, caption, notice.until + 1), 0, 'une autre félicitation ne prolonge pas le message');
-  assert.equal(noticeExpiry(notice, null, notice.until + 1), 0, 'la fin de la lecture libère le message');
+  assert.equal(noticeExpiry(notice, notice.until - 1), 1);
+  const pending = noticePlayback([notice], activity.id, 'pending', 20);
+  assert.equal(noticeExpiry(pending[0], notice.until + 1), null);
+  assert.equal(noticePlayback(pending, caption.id, 'ended', 5000), pending);
+  const finished = noticePlayback(pending, activity.id, 'ended', 5000);
+  assert.equal(noticeExpiry(finished[0], 5000), 1000);
+  assert.equal(noticeExpiry(finished[0], 6000), 0);
   assert.equal(updateSupervisorNotice(notice, caption, 'audio', 40), notice, 'la légende ne remplace pas le texte exact');
 });
 
@@ -84,5 +87,40 @@ test('un nouvel encouragement remplace la réussite sans conserver sa récompens
   const notice = updateSupervisorNotice(updateSupervisorNotice(null, success, 'activity', 0), retry, 'activity', 100);
   assert.equal(notice.event.id, retry.id);
   assert.equal(notice.event.reward, undefined);
-  assert.equal(noticeExpiry(notice, success, 100), SUPERVISOR_MESSAGE_DURATION_MS);
+  assert.equal(noticeExpiry(notice, 100), SUPERVISOR_MESSAGE_DURATION_MS);
+});
+
+test('short and long speech, late callbacks, error and dismissal have independent lifetimes', () => {
+  const a = { id: 'a', kind: 'hint', text: 'Indice', context: null } as const;
+  const b = { ...a, id: 'b', kind: 'failure' } as const;
+  const first = enqueueNotice([], a, 'activity', 0);
+  const playing = noticePlayback(first, 'a', 'pending', 1);
+  assert.equal(noticeExpiry(playing[0], 90_000), null);
+  const short = noticePlayback(playing, 'a', 'ended', 200);
+  assert.equal(noticeExpiry(short[0], 200), 1000);
+  assert.equal(noticePlayback(short, 'a', 'interrupted', 201), short);
+  const failed = noticePlayback(playing, 'a', 'interrupted', 20);
+  assert.equal(noticeExpiry(failed[0], 20), 2980);
+  const waiting = enqueueNotice(playing, b, 'activity', 500);
+  const done = noticePlayback(waiting, 'a', 'ended', 15_000);
+  assert.equal(dismissNotice(done, first[0], 15_001), done);
+  const next = dismissNotice(done, done[0], 16_000);
+  assert.equal(next[0].event.id, 'b');
+  assert.equal(noticeExpiry(next[0], 16_000), 3000);
+  assert.equal(noticePlayback(next, 'a', 'ended', 16_001), next);
+  const closed = dismissNotice(waiting, waiting[0], 4000);
+  assert.ok(closed[0].dismissed);
+  assert.equal(noticeExpiry(closed[0], 9000), null);
+  assert.equal(noticePlayback(closed, 'a', 'ended', 9200)[0].event.id, 'b');
+});
+
+test('late rewards preserve the playing caption and a single end deadline', () => {
+  const a = { id: 'clip', kind: 'success', text: 'Bravo !', context: null } as const;
+  const playing = noticePlayback(enqueueNotice([], a, 'audio', 0), 'clip', 'pending', 10);
+  const withStars = enqueueNotice(playing, { ...a, id: 'stars', kind: 'reward',
+    reward: { text: 'Gagné', stars: 2 } }, 'reward', 450);
+  assert.equal(withStars.length, 1);
+  assert.equal(withStars[0].event.id, 'clip');
+  assert.equal(withStars[0].event.reward?.stars, 2);
+  assert.equal(noticeExpiry(withStars[0], 5000), null);
 });

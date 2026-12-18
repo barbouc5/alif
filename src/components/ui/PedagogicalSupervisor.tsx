@@ -10,7 +10,7 @@ import { playAudioFileUrl } from '../../utils/soundEngine';
 import { FennecHead } from './FennecHead';
 import { SlidingPanel } from './SlidingPanel';
 import { allowsIntervention, exerciseScope, showsPedagogicalMessage, SupervisorContext, type SupervisorIntervention } from './SupervisorContext';
-import { learningNoticeDuration, noticeExpiry, updateSupervisorNotice, type SupervisorNotice } from './supervisorNotice';
+import { dismissNotice, enqueueNotice, noticeExpiry, noticePlayback, type Notices } from './supervisorNotice';
 import { LearningNotification } from '../learning/LearningNotification';
 import { hasExerciseDialog, subscribeModalLayers } from './useModalFocus';
 import { useSupervisorPlacement } from './useSupervisorPlacement';
@@ -24,7 +24,8 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
   const instanceId = useId();
   const [source, setSourceState] = useState<{ context: ActivePedagogicalContext | null; page: string }>({ context: null, page: 'home' });
   const sourceRef = useRef(source);
-  const [notice, setNotice] = useState<SupervisorNotice | null>(null);
+  const [notices, setNotices] = useState<Notices>([]);
+  const notice = notices[0];
   const [reaction, setReaction] = useState<'success' | 'encouragement' | null>(null);
   const [speech, setSpeech] = useState<SupervisorIntervention | null>(null);
   const [open, setOpen] = useState(false);
@@ -35,7 +36,6 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
   const dialog = useSyncExternalStore(subscribeModalLayers, hasExerciseDialog, () => false);
   const launcher = useRef<HTMLButtonElement>(null);
   const playback = useRef<AbortController | null>(null);
-  const automaticPlayback = useRef(false);
   const spokenNotice = useRef<string | undefined>(undefined);
   const seen = useRef(new Set<string>());
   const lastReward = useRef<number | null>(null);
@@ -46,9 +46,6 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
 
   const cancelSpeech = useCallback(() => {
     playback.current?.abort();
-    playback.current = null;
-    automaticPlayback.current = false;
-    setSpeech(null);
   }, []);
 
   const setSource = useCallback((context: ActivePedagogicalContext | null, page: string) => {
@@ -56,7 +53,8 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
     if (previous.page !== page || exerciseScope(previous.context) !== exerciseScope(context)) {
       cancelSpeech();
       seen.current.clear();
-      setNotice(null);
+      spokenNotice.current = undefined;
+      setNotices([]);
       setOpen(false);
       setShowHint(false);
       setAudioError(false);
@@ -66,10 +64,6 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
     sourceRef.current = { context, page };
     setSourceState(sourceRef.current);
   }, [cancelSpeech]);
-
-  const withdraw = useCallback((id: string) => {
-    setNotice((previous) => previous?.event.id === id ? null : previous);
-  }, []);
 
   const speak = useCallback((event: SupervisorIntervention, manual: boolean) => {
     if (event.context && exerciseScope(event.context) !== exerciseScope(sourceRef.current.context)) return;
@@ -85,19 +79,39 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
     cancelSpeech();
     setAudioError(false);
     const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 12_000);
     playback.current = controller;
-    automaticPlayback.current = !manual;
-    void playAudioFileUrl(asset, {
-      signal: controller.signal,
-      onStart: () => { if (!controller.signal.aborted) setSpeech(event); },
-      onError: () => { if (manual && !controller.signal.aborted) setAudioError(true); },
-    }, true).catch(() => {
-      if (manual && !controller.signal.aborted) setAudioError(true);
-    }).finally(() => {
-      window.clearTimeout(timeout);
-      if (playback.current === controller) cancelSpeech();
-    });
+    const track = (state: 'pending' | 'ended' | 'interrupted') => {
+      if (manual) return;
+      const now = performance.now();
+      setNotices(queue => noticePlayback(queue, event.id, state, now));
+    };
+    track('pending');
+
+    // Only a real ended event starts the one-second visual grace period.
+    // The promise also settles for a busy lesson player, abort or error.
+    const finish = (ended: boolean) => {
+      if (playback.current !== controller) return;
+      playback.current = null;
+      setSpeech(null);
+      track(ended ? 'ended' : 'interrupted');
+    };
+    const fail = () => {
+      if (manual && playback.current === controller) setAudioError(true);
+      finish(false);
+    };
+    controller.signal.addEventListener('abort', () => finish(false), { once: true });
+    try {
+      void playAudioFileUrl(asset, {
+        signal: controller.signal,
+        onPlayingChange: playing => {
+          if (playback.current === controller) setSpeech(playing ? event : null);
+        },
+        onEnd: () => finish(true),
+        onError: fail,
+      }, true).then(() => finish(false), fail);
+    } catch {
+      fail();
+    }
   }, [cancelSpeech]);
 
   const publish = useCallback((event: SupervisorIntervention, manual = false) => {
@@ -111,10 +125,10 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
     }
     const messageKey = event.messageKey ?? (!event.text && event.caption !== false && event.audio ? `audio.${event.audio}` : undefined);
     const text = event.text ?? (messageKey ? latest.current.uiTranslate(messageKey, event.values) : undefined);
-    if (text) setNotice((previous) => updateSupervisorNotice(
-      previous, { ...event, messageKey, text }, event.text ? 'activity' : 'audio', performance.now(),
-      learningNoticeDuration(event.kind, text.length),
-    ));
+    if (text) {
+      const now = performance.now();
+      setNotices(queue => enqueueNotice(queue, { ...event, messageKey, text }, event.text ? 'activity' : 'audio', now));
+    }
   }, [speak]);
 
   useEffect(() => {
@@ -124,12 +138,10 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
 
   const noticeEvent = notice?.event;
   useEffect(() => {
-    if (noticeEvent && spokenNotice.current === noticeEvent.id) return;
-    if (automaticPlayback.current) cancelSpeech();
-    if (!noticeEvent) return;
+    if (!noticeEvent || spokenNotice.current === noticeEvent.id) return;
     spokenNotice.current = noticeEvent.id;
     speak(noticeEvent, false);
-  }, [noticeEvent, cancelSpeech, speak]);
+  }, [noticeEvent, speak]);
 
   useEffect(() => {
     if (hidden || microphone || !preferences.enabled || !preferences.audio || !progress.soundEnabled) cancelSpeech();
@@ -139,13 +151,19 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
     }
   }, [cancelSpeech, dialog, hidden, microphone, preferences.audio, preferences.enabled, progress.soundEnabled]);
 
+  const hideNotice = useCallback(() => {
+    if (!notice) return;
+    const now = performance.now();
+    setNotices(queue => dismissNotice(queue, notice, now));
+  }, [notice]);
+
   useEffect(() => {
     if (!notice) return;
-    const delay = noticeExpiry(notice, null, performance.now());
+    const delay = noticeExpiry(notice, performance.now());
     if (delay === null) return;
-    const timer = window.setTimeout(() => withdraw(notice.event.id), delay);
+    const timer = window.setTimeout(hideNotice, delay);
     return () => window.clearTimeout(timer);
-  }, [notice, speech, withdraw]);
+  }, [notice, hideNotice]);
 
   const displayedKind = notice?.event.kind;
   const reactionKind = displayedKind && allowsIntervention(preferences, displayedKind)
@@ -222,19 +240,20 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
   const openAssistance = useCallback(() => {
     if (latest.current.preferences.enabled) requestAnimationFrame(() => setOpen(true));
   }, []);
-  const controller = useMemo(() => ({ preferences, setSource, publish, withdraw, openAssistance }),
-    [preferences, setSource, publish, withdraw, openAssistance]);
+  const controller = useMemo(() => ({ preferences, setSource, publish, openAssistance }),
+    [preferences, setSource, publish, openAssistance]);
 
   useEffect(() => {
     if (!rewardToast || rewardToast.id === lastReward.current) return;
     lastReward.current = rewardToast.id;
-    setNotice((previous) => updateSupervisorNotice(previous, {
+    const now = performance.now();
+    setNotices(queue => enqueueNotice(queue, {
       id: `reward:${rewardToast.id}`, kind: 'reward', context: sourceRef.current.context,
       text: rewardToast.message, reward: { text: rewardToast.message, stars: rewardToast.starsDelta },
-    }, 'reward', performance.now()));
+    }, 'reward', now));
   }, [rewardToast]);
 
-  const displayed = notice?.event;
+  const displayed = notice?.dismissed ? undefined : notice?.event;
   const text = displayed?.messageKey
     ? uiTranslate(displayed.messageKey, displayed.values, displayed.text)
     : uiLegacy(displayed?.text);
@@ -243,10 +262,6 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
     text && displayed && showsPedagogicalMessage(preferences, displayed.kind));
   const portalHost = typeof document === 'undefined' ? null : document.body;
   const placement = useSupervisorPlacement(portalHost?.querySelector('#root') ?? null, !hidden && preferences.enabled);
-  const dismissNotice = () => {
-    setNotice(null);
-    if (notice && noticeExpiry(notice, speech, performance.now()) === null) cancelSpeech();
-  };
   const response = source.context ? resolvePedagogicalCompanion(source.context) : {
     ...companion.fallback, instructionAudio: undefined, encouragementFr: undefined,
   };
@@ -269,7 +284,7 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
     <SupervisorContext.Provider value={controller}>
       {children}
       {portalHost && showText && displayed && text && createPortal(
-        <LearningNotification kind={displayed.kind} text={text} close={dismissNotice}>
+        <LearningNotification kind={displayed.kind} text={text} close={hideNotice}>
           {displayed.detail && <p>{uiLegacy(displayed.detail)}</p>}
           {award?.stars && !text.includes(`+${award.stars} étoile`) ? <span className="ms-2">
             {locale.id === 'fr' ? uiTranslate("screens.pedagogicalSupervisor.text001", {p0:award.stars}) : plural('rewards.stars',award.stars)}

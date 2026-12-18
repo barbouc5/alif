@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { annualLessons, type AnnualLesson, type AnnualTask } from '../src/curriculum/annualPlan';
 import { learningModel, lessonPhases } from '../src/curriculum/learningPresentation';
 import { validateCurriculum } from '../src/curriculum/curriculumValidator';
-import { learningNoticeDuration, noticeExpiry, updateSupervisorNotice } from '../src/components/ui/supervisorNotice';
+import { noticeExpiry, updateSupervisorNotice } from '../src/components/ui/supervisorNotice';
 import two from '../src/curriculum/levels/2p/curriculum.json';
 import three from '../src/curriculum/levels/3p/curriculum.json';
 import four from '../src/curriculum/levels/4p/curriculum.json';
@@ -47,14 +47,14 @@ test('the renderer chooses different presentations using resources and task type
   assert.equal(learningModel({ review: true, task }), 'review');
 });
 
-test('notice timing is based on its kind while the historical default remains three seconds', () => {
-  const time = 800;
-  const event = { id: 'given', kind: 'failure' as const, text: 'Essaie encore.', context: null };
-  const legacy = updateSupervisorNotice(null, event, 'activity', time);
-  assert.equal(noticeExpiry(legacy, null, time), 3000);
-  const modern = updateSupervisorNotice(null, event, 'activity', time, learningNoticeDuration(event.kind, event.text.length));
-  assert.equal(noticeExpiry(modern, null, time), 4100);
-  assert.equal(learningNoticeDuration('success', 7), 2700);
-  assert.equal(learningNoticeDuration('hint', 90), 6000);
-  assert.equal(noticeExpiry(modern, null, time + 5000), 0);
+test('silent messages stay three seconds regardless of length and intervention kind', () => {
+  for (const kind of ['success', 'failure', 'hint', 'assistance', 'warning', 'technical-error'] as const) {
+    for (const text of ['Bravo !', 'Une aide plus longue. '.repeat(5)]) {
+      const event = { id: 'given', kind, text, context: null };
+      const notice = updateSupervisorNotice(null, event, 'activity', 800);
+      assert.equal(noticeExpiry(notice, 800), 3000);
+      assert.equal(noticeExpiry(notice, 3799), 1);
+      assert.equal(noticeExpiry(notice, 3800), 0);
+    }
+  }
 });
