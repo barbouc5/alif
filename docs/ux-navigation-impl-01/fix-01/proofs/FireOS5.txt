@@ -1,0 +1,42 @@
+package: name='com.alif.compagnie.fireos5' versionCode='1' versionName='1.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'22'
+targetSdkVersion:'36'
+application-label:'Alif (Fire OS 5)'
+Verifies
+Verified using v1 scheme (JAR signing): true
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
+Signer #1 certificate SHA-256 digest: 1947f4a2d8debe732afd96791dd7828d33fb3b8c88ee671788530257e9838968
+Signer #1 certificate SHA-1 digest: aed807e585aa6214855fa519b4774c998631f315
+Signer #1 certificate MD5 digest: ac2644032f057f5bbd80ed30f80b25d3
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: 1578f96057b678fe7d2fde82d7dc085b90bbc25ffaa2a619b33d0762f9d2d075
+Signer #1 public key SHA-1 digest: b9b6760539c6d2833de8707db090f7337d350984
+Signer #1 public key MD5 digest: 4465747138b60b57653a4064962df7d9
+WARNING: META-INF/com/android/build/gradle/app-metadata.properties not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+verify exit 0
+IMPL-01
+Verifies
+Verified using v1 scheme (JAR signing): true
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
+Signer #1 certificate SHA-256 digest: 1947f4a2d8debe732afd96791dd7828d33fb3b8c88ee671788530257e9838968
+Signer #1 certificate SHA-1 digest: aed807e585aa6214855fa519b4774c998631f315
+Signer #1 certificate MD5 digest: ac2644032f057f5bbd80ed30f80b25d3
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: 1578f96057b678fe7d2fde82d7dc085b90bbc25ffaa2a619b33d0762f9d2d075
+Signer #1 public key SHA-1 digest: b9b6760539c6d2833de8707db090f7337d350984
+Signer #1 public key MD5 digest: 4465747138b60b57653a4064962df7d9
+WARNING: META-INF/com/android/build/gradle/app-metadata.properties not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
