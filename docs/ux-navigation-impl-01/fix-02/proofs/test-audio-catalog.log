@@ -1,0 +1,18 @@
+=== ALIF-CURRICULUM-04 — Tests automatisés du catalogue audio unifié ===
+
+  [PASS] 1. Catalogue unifié agrège les 284 entrées du manifeste + 21 nombres = 305 ressources valides
+  [PASS] 2. Résolution complète des 28 lettres arabes (par ID, clé, nom vocalisé et lettre isolée)
+  [PASS] 3. Résolution complète des 84 syllabes / voyelles (fatha, kasra, damma)
+  [PASS] 4. Résolution des 122 mots statiques via catalogue unifié et staticResourceService
+  [PASS] 5. Résolution des nombres 0 à 50 avec les enregistrements Kore
+  [PASS] 6. Résolution complète des 20 audios français (9 consignes + 11 encouragements)
+  [PASS] 7. Préservation stricte des variantes linguistiques خُرُوف et خَرُوف
+  [PASS] 8. Voix du socle statique et couverture Kore
+  [PASS] 9-10. Réutilisation multi-contextes et indépendance vis-à-vis de schoolLevelId (1P / 2P)
+  [PASS] 11. Détection propre des identifiants, clés et nombres inconnus
+  [PASS] 12. Détection des références statiques invalides (doublons, chemins interdits, fichiers absents) tout en acceptant voix "unknown"
+  [PASS] 13. Absence de duplication physique parmi les 305 ressources actives
+  [PASS] 14-18. Zéro requête réseau, zéro génération IA, zéro touche IndexedDB/préférences en mode Local
+  [PASS] 19-20. Compatibilité SoundEngine, lecture catalogue (y compris nombres) et annulation via stopSpeech()
+
+Résultat : 14/14 tests réussis, 0 échec(s).

@@ -1,0 +1,8 @@
+emulator-5586 com.alif.compagnie FIX-01 Performing Streamed Install
+Success
+FIX-02 Performing Streamed Install
+Success
+PASS install -r, unchanged first install time and V2
+[["show",2521,"Félicitations ! Tu as terminé le jeu et gagné des étoiles."],["waiting",2526,0],["playing",2749,0],["talk",2761],["pause",8618,5568],["ended",8618,5568],["rest",8619],["hide",9619,""]]
+[["show",9653,"Essaie encore ! Compte bien un par un."],["waiting",9656,0],["playing",9676,0],["talk",9678],["pause",12040,2203],["ended",12040,2203],["rest",12042],["hide",13042,""]]
+PASS long and short playback, animation, caption expiry

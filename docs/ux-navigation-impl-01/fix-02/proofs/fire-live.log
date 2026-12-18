@@ -1,0 +1,14 @@
+159.0.8154.110
+Live preference selected, external connections blocked by test profile [
+  'En ligne · service Gemini indisponible',
+  'Firebase AI Logic non configuré',
+  'Enrichissement : indisponible',
+  'Firebase App Check',
+  'Firebase non configuré'
+]
+[["show",4661,"Félicitations ! Tu as terminé le jeu et gagné des étoiles."],["waiting",4665,0],["playing",4796,0],["talk",4798],["pause",10426,5568],["ended",10426,5568],["rest",10427],["hide",11431,""]]
+short [["show",11763,"Essaie encore ! Compte bien un par un."],["waiting",11764,0],["playing",11778,0],["talk",11780],["pause",14026,2203],["ended",14026,2203],["rest",14027],["hide",15035,""]]
+no-asset [["show",15173,"Aide sans fichier correspondant."],["hide",18180,""]]
+silent [["show",18294,"Félicitations ! Tu as terminé le jeu et gagné des étoiles."],["hide",21302,""]]
+dismiss [["show",21432,"Félicitations ! Tu as terminé le jeu et gagné des étoiles."],["waiting",21433,0],["playing",21445,0],["talk",21446],["hide",21492,""],["pause",27056,5568],["ended",27056,5568],["rest",27056]]
+sequence [["show",27178,"Essaie encore ! Tu vas y arriver."],["waiting",27180,0],["playing",27190,0],["talk",27192],["pause",31236,4008],["ended",31236,4008],["rest",31237],["show",32242,"Essaie encore ! Compte bien un par un."],["waiting",32243,0],["playing",32257,0],["talk",32258],["pause",34506,2203],["ended",34506,2203],["rest",34507],["hide",35518,""]]

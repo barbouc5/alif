@@ -1,0 +1,8 @@
+emulator-5586 com.alif.compagnie.fireos5 FIX-01 Performing Streamed Install
+Success
+FIX-02 Performing Streamed Install
+Success
+PASS install -r, unchanged first install time and V2
+[["show",1647,"Félicitations ! Tu as terminé le jeu et gagné des étoiles."],["waiting",1652,0],["playing",1683,0],["talk",1684],["pause",7517,5568],["ended",7517,5568],["rest",7519],["hide",8518,""]]
+[["show",8606,"Essaie encore ! Compte bien un par un."],["waiting",8608,0],["playing",8621,0],["talk",8623],["pause",11328,2203],["ended",11328,2203],["rest",11329],["hide",12330,""]]
+PASS long and short playback, animation, caption expiry

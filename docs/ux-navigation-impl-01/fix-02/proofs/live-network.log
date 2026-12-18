@@ -1,0 +1,10 @@
+159.0.8154.110
+Live preference selected, network enabled true [
+  'En ligne · service Gemini indisponible',
+  'Autorisation Firebase / App Check refusée',
+  'Enrichissement : indisponible',
+  'Firebase App Check',
+  'Refusé (App Check / clé)'
+]
+[["show",5244,"Félicitations ! Tu as terminé le jeu et gagné des étoiles."],["waiting",5248,0],["playing",5308,0],["talk",5309],["pause",10954,5568],["ended",10954,5568],["rest",10955],["hide",11966,""]]
+short [["show",12315,"Essaie encore ! Compte bien un par un."],["waiting",12317,0],["playing",12326,0],["talk",12327],["pause",14574,2203],["ended",14574,2203],["rest",14575],["hide",15583,""]]

@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: les anciennes données de progression chargent les réglages par défaut sans migration destructive
+ok 1 - les anciennes données de progression chargent les réglages par défaut sans migration destructive
+  ---
+  duration_ms: 2.7647
+  type: 'test'
+  ...
+# Subtest: chaque famille d’intervention suit la préférence correspondante
+ok 2 - chaque famille d’intervention suit la préférence correspondante
+  ---
+  duration_ms: 1.3193
+  type: 'test'
+  ...
+# Subtest: désactiver le personnage rétablit les retours texte indépendamment des réglages précédents
+ok 3 - désactiver le personnage rétablit les retours texte indépendamment des réglages précédents
+  ---
+  duration_ms: 0.3431
+  type: 'test'
+  ...
+# Subtest: le résultat seul garde le même exercice, la navigation invalide un ancien message
+ok 4 - le résultat seul garde le même exercice, la navigation invalide un ancien message
+  ---
+  duration_ms: 1.4165
+  type: 'test'
+  ...
+# Subtest: une félicitation, sa référence audio et sa récompense restent un seul message éphémère
+ok 5 - une félicitation, sa référence audio et sa récompense restent un seul message éphémère
+  ---
+  duration_ms: 0.8556
+  type: 'test'
+  ...
+# Subtest: la voix ne lit que la légende réellement affichée dans la langue active
+ok 6 - la voix ne lit que la légende réellement affichée dans la langue active
+  ---
+  duration_ms: 0.4976
+  type: 'test'
+  ...
+# Subtest: un nouvel encouragement remplace la réussite sans conserver sa récompense ou son délai audio
+ok 7 - un nouvel encouragement remplace la réussite sans conserver sa récompense ou son délai audio
+  ---
+  duration_ms: 0.3213
+  type: 'test'
+  ...
+# Subtest: short and long speech, late callbacks, error and dismissal have independent lifetimes
+ok 8 - short and long speech, late callbacks, error and dismissal have independent lifetimes
+  ---
+  duration_ms: 0.4062
+  type: 'test'
+  ...
+# Subtest: late rewards preserve the playing caption and a single end deadline
+ok 9 - late rewards preserve the playing caption and a single end deadline
+  ---
+  duration_ms: 0.6384
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28.9287

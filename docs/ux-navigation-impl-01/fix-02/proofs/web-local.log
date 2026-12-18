@@ -1,0 +1,11 @@
+159.0.8154.110
+[["show",659,"Félicitations ! Tu as terminé le jeu et gagné des étoiles."],["waiting",795,0],["playing",865,0],["talk",866],["pause",6508,5568],["ended",6508,5568],["rest",6510],["hide",7516,""]]
+short [["show",7848,"Essaie encore ! Compte bien un par un."],["waiting",7849,0],["playing",7862,0],["talk",7863],["pause",10109,2203],["ended",10109,2203],["rest",10110],["hide",11122,""]]
+no-asset [["show",11235,"Aide sans fichier correspondant."],["hide",14235,""]]
+silent [["show",14358,"Félicitations ! Tu as terminé le jeu et gagné des étoiles."],["hide",17358,""]]
+dismiss [["show",17484,"Félicitations ! Tu as terminé le jeu et gagné des étoiles."],["waiting",17485,0],["playing",17497,0],["talk",17498],["hide",17552,""],["pause",23108,5568],["ended",23108,5568],["rest",23109]]
+sequence [["show",23233,"Essaie encore ! Tu vas y arriver."],["waiting",23235,0],["playing",23245,0],["talk",23246],["pause",27298,4008],["ended",27298,4008],["rest",27299],["show",28304,"Essaie encore ! Compte bien un par un."],["waiting",28306,0],["playing",28318,0],["talk",28319],["pause",30569,2203],["ended",30569,2203],["rest",30570],["hide",31574,""]]
+pause/resume [["show",31687,"Félicitations ! Tu as terminé le jeu et gagné des étoiles."],["waiting",31689,0],["playing",31701,0],["talk",31702],["pause",31711,3],["rest",31712],["playing",32077,43],["talk",32078],["pause",37668,5568],["ended",37668,5568],["rest",37669],["hide",38674,""]]
+manual mute [["show",38805,"Félicitations ! Tu as terminé le jeu et gagné des étoiles."],["waiting",38808,0],["playing",38816,0],["talk",38817],["pause",38874,0],["rest",38875],["hide",41807,""]]
+missing-file [["show",41978,"On n’a pas bien entendu. Rapproche-toi du micro et réessaie."],["waiting",41980,0],["error",41982,0],["hide",44983,""]]
+slow [["show",45111,"Félicitations ! Tu as terminé le jeu et gagné des étoiles."],["waiting",45112,0],["playing",45122,0],["talk",45123],["pause",59028,5568],["ended",59028,5568],["rest",59029],["hide",60039,""]]
