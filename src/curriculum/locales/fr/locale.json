@@ -506,6 +506,7 @@
     "screens.app.text011": "Mode Local (hors ligne · catalogue statique uniquement)",
     "screens.app.text012": "En ligne",
     "screens.app.text013": "Local",
+    "screens.app.modeSelected": "Mode {p0} sélectionné",
     "screens.app.text014": "Réglages et mode hors ligne",
     "screens.app.text015": "Quitter l'application",
     "screens.curriculumContext.text001": "Langue non prise en charge",

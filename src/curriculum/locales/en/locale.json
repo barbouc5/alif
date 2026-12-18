@@ -586,6 +586,7 @@
     "screens.app.text011": "Local mode (offline · static catalogue only)",
     "screens.app.text012": "Online",
     "screens.app.text013": "Offline",
+    "screens.app.modeSelected": "{p0} mode selected",
     "screens.app.text014": "Offline settings and mode",
     "screens.app.text015": "Exit application",
     "screens.curriculumContext.text001": "Unsupported language",

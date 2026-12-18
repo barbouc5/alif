@@ -4,7 +4,6 @@ import {
   ArrowRight, Home, ArrowLeft,
   CheckCircle2,
   Compass,
-  HardDrive,
   Power,
   SlidersHorizontal,
   Star,
@@ -114,12 +113,15 @@ const AppShell: React.FC = () => {
   const quizShortcut = section === 'alphabet' && resolveAlphabetShortcut(activeCurriculum, activeActivityId, 'quizActivityId');
 
   const isOnlinePref = audioConfig.mode === 'gemini-live';
-  const isEnrichmentUnavailable =
-    isOnlinePref && enrichmentStatus.state === 'unavailable';
-  const isEnrichmentSuspended =
-    isOnlinePref && enrichmentStatus.state === 'suspended';
-  const isEnrichmentActive =
-    isOnlinePref && enrichmentStatus.state === 'active';
+  const previousMode = React.useRef(audioConfig.mode);
+  const [showModeNotice, setShowModeNotice] = useState(false);
+  useEffect(() => {
+    if (previousMode.current === audioConfig.mode) return;
+    previousMode.current = audioConfig.mode;
+    setShowModeNotice(true);
+    const timer = window.setTimeout(() => setShowModeNotice(false), 3000);
+    return () => window.clearTimeout(timer);
+  }, [audioConfig.mode]);
 
   const handleConfirmExit = async () => {
     if (isExiting) return;
@@ -298,41 +300,9 @@ const AppShell: React.FC = () => {
                   ? uiTranslate("screens.app.text010", { p0: enrichmentStatus.label, p1: enrichmentStatus.detail ? ` (${enrichmentStatus.detail})` : '' })
                   : uiTranslate("screens.app.text011")
               }
-              className={`min-h-[44px] min-w-[44px] px-2 sm:px-2.5 rounded-xl border text-[11px] font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors active:scale-[0.97] ${
-                isOnlinePref
-                  ? isEnrichmentUnavailable || isEnrichmentSuspended
-                    ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309] hover:bg-[#FEF3C7]'
-                    : 'bg-[#ECFDF5] border-[#A7F3D0] text-[#047857] hover:bg-[#D1FAE5]'
-                  : 'bg-[#F8FAFC] border-[#CBD5E1] text-[#334155] hover:bg-[#F1F5F9]'
-              }`}
+              className="min-h-[44px] min-w-[44px] shrink-0 transition-colors active:scale-[0.97]"
             >
-              {isOnlinePref ? (
-                isEnrichmentUnavailable ? (
-                  <WifiOff className="w-3.5 h-3.5 shrink-0" />
-                ) : (
-                  <Wifi className="w-3.5 h-3.5 shrink-0" />
-                )
-              ) : (
-                <HardDrive className="w-3.5 h-3.5 shrink-0 text-[#475569]" />
-              )}
-              <span >{isOnlinePref ? uiTranslate("screens.app.text012") : uiTranslate("screens.app.text013")}</span>
-              {isOnlinePref && (
-                <span className="hidden md:inline-flex items-center gap-1 text-[10px] font-semibold opacity-85 border-l border-current/20 pl-1.5">
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                      isEnrichmentActive
-                        ? 'bg-[#059669] animate-pulse'
-                        : isEnrichmentSuspended
-                        ? 'bg-[#D97706]'
-                        : isEnrichmentUnavailable
-                        ? 'bg-[#DC2626]'
-                        : 'bg-[#0284C7]'
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <span>{uiLegacy(enrichmentStatus.label)}</span>
-                </span>
-              )}
+              {isOnlinePref ? <Wifi aria-hidden="true" /> : <WifiOff aria-hidden="true" />}
             </button>
 
             <button
@@ -548,6 +518,18 @@ const AppShell: React.FC = () => {
         <button type="button" data-visit-back onClick={back}><ArrowLeft />Retour</button>
         <button type="button" data-visit-home onClick={() => handleNavigate('home')}><Home />Accueil</button>
       </footer>}
+
+      {showModeNotice && (
+        <div role="status" aria-live="polite" data-mode-notice=""
+          className="pointer-events-none fixed inset-x-0 top-3 z-[60] flex justify-center">
+          <div className="flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-lg">
+            <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+            {uiTranslate("screens.app.modeSelected", {
+              p0: isOnlinePref ? uiTranslate("screens.app.text012") : uiTranslate("screens.app.text013"),
+            })}
+          </div>
+        </div>
+      )}
 
       <AudioConfigModal
         isOpen={isAudioConfigOpen}

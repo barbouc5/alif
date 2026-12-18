@@ -35,7 +35,7 @@ export function GlobalNavigation({ categories, activeCategory, isProgram, onCate
     <button ref={trigger} type="button" className="brand" aria-label={title}
       data-global-menu aria-haspopup="dialog" aria-expanded={open}
       aria-controls={open ? 'alif-global-navigation' : undefined} onClick={() => setOpen(true)}>
-      <Menu className={iconClass} aria-hidden="true" />Alif
+      <Menu className={iconClass} aria-hidden="true" />
     </button>
     {open && <SlidingPanel id="alif-global-navigation" isOpen title={title} placement="bottom-md-left"
       onClose={close} returnFocus={() => trigger.current}>
