@@ -205,7 +205,7 @@
   .arabic-input [aria-label="Clavier arabe Alif"]{flex:2;min-width:295px}
 }
 
-.tool-body button,.tool-body select{min-height:44px}
+.embedded button,.tool-body select{min-height:44px}
 .tool-body .grid.flex-1{min-height:min-content}
 @media(max-height:550px){
   [data-learning-page].embedded{overflow-y:auto;display:block}

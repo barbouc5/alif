@@ -256,13 +256,12 @@ test('7-9. HomeView identity, school level selector, progress counters, and audi
     React.createElement(App, { manager: curriculumManager, storage })
   );
 
-  // HomeView visual identity preserved untouched
-  assert(html.includes('hero-arabic-letters-and-numbers.jpg'), 'The home illustration remains available locally');
-  assert(html.includes('hero-backdrop.webp'), 'Hero palms/palace backdrop preserved');
-  assert(html.includes('bottom-dunes.webp'), 'Bottom dunes landscape preserved');
-  assert(html.includes('Apprends l’arabe en t’amusant !'), 'Main hero title preserved');
+  assert(html.includes('data-supervisor-brand'), 'Historical logo on home');
+  assert(!html.includes('data-global-menu'), 'No global menu on home');
+  assert(html.includes('data-global-stars'), 'Stars remain visible');
+  assert(html.includes('data-supervisor-home-label'), 'Rank and level in profile');
   assert(html.includes('Jouer maintenant'), 'Jouer maintenant CTA preserved');
-  assert(html.includes('Tous les jeux'), 'Tous les jeux CTA preserved');
+  assertEqual(html.split('data-category-id="games"').length, 2, 'One games destination');
   assert(/<select[^>]*data-home-level[^>]*>/.test(html), 'Home badge is an interactive level selector');
   assert(html.includes('Niveau scolaire actif : Primaire 1P'), 'Selector names the active level');
   assert(/<option[^>]*value="1P"[^>]*selected=""/.test(html), 'Active level is selected in the native control');
@@ -290,18 +289,18 @@ test('10-15. Zero code duplication, no breakpoint-hidden dual nav, drawing canva
     'Old mobile-only Navigation tactile must be removed from App.tsx'
   );
   assert(
-    appSrc.includes('<BottomPedagogicalNav') && appSrc.includes('!isHomeView'),
-    'App.tsx must reuse BottomPedagogicalNav exclusively outside HomeView'
+    !appSrc.includes('<BottomPedagogicalNav') && appSrc.includes('!isHomeView') && appSrc.includes('<GlobalNavigation'),
+    'Global navigation replaces dock outside HomeView'
   );
   assert(
     appSrc.includes('overflow-hidden'),
     'App shell must prevent page-level horizontal overflow'
   );
 
-  // HomeView delegates cards to the single BottomPedagogicalNav component
+  // A common card is used in A, B and C
   assert(
-    homeSrc.includes('<BottomPedagogicalNav') && homeSrc.includes('variant="cards"'),
-    'HomeView must delegate bottom cards to shared BottomPedagogicalNav'
+    homeSrc.includes('<Card') && homeSrc.includes('resolveCurriculumNavEntries'),
+    'HomeView renders shared cards for resolved routes'
   );
   assert(
     !homeSrc.includes('activityShortcuts'),

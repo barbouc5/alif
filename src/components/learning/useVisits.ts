@@ -12,7 +12,7 @@ type Page =
   | { kind: 'activity'; launch: Extract<ActivityLaunchResolution, {ok: true}> }
   | { kind: 'annual'; categoryId?: string; location: AnnualLocation; assessmentId?: string; resume?: Bookmark };
 
-type Visit = Page & { memory: { reader?: ReaderPosition; letter?: string }; key: number; filter?: string; scroll?: number; focus?: string };
+type Visit = Page & { memory: { reader?: ReaderPosition; letter?: string }; key: number; filter?: string; scroll?: number; detailsOpen?: boolean; focus?: string };
 const home: Visit = { kind: 'home', key: 0, memory:{} };
 
 export function useVisits(exit: () => void, clearPath: () => void) {
@@ -35,6 +35,7 @@ export function useVisits(exit: () => void, clearPath: () => void) {
     else if (!replace) {
       const focus = document.activeElement?.closest<HTMLElement>('[data-visit]');
       stack.current.push({ ...current.current, focus: focus?.dataset.visit,
+        detailsOpen: !!document.querySelector('[data-visit-details][open]'),
         scroll: document.querySelector('[data-visit-scroll]')?.scrollTop });
     }
     change({ ...page, memory:{}, key: ++serial.current });
@@ -49,6 +50,8 @@ export function useVisits(exit: () => void, clearPath: () => void) {
   }
 
   useLayoutEffect(() => {
+    const details = document.querySelector<HTMLDetailsElement>('[data-visit-details]');
+    if (details && visit.detailsOpen) details.open = true;
     const scroll = document.querySelector<HTMLElement>('[data-visit-scroll]');
     if (scroll) scroll.scrollTop = visit.scroll ?? 0;
     const card = visit.focus && Array.from(document.querySelectorAll<HTMLElement>('[data-visit]'))

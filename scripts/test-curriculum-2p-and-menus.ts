@@ -443,20 +443,20 @@ test('4. Dynamic HomeView and BottomPedagogicalNav strictly obey JSON themes (vi
   );
 
   // 1P unchanged
-  assert(html1p.includes('Apprends l’arabe en t’amusant !'), '1P hero title unchanged');
+  assert(html1p.includes('data-supervisor-home-label'), '1P learner profile');
   assert(html1p.includes('Jouer maintenant'), '1P primary CTA unchanged');
   assert(html1p.includes('Abécédaire'), '1P theme card unchanged');
   assertEqual((html1p.match(/<nav\b/g) ?? []).length, 1, '1P renders single <nav>');
 
-  assert(html2p.includes(raw2p.homePresentation.heroTitleFr), '2P hero title rendered dynamically');
-  assert(html2p.includes(raw2p.homePresentation.primaryCtaLabelFr), '2P primary CTA rendered dynamically');
-  assert(html2p.includes(raw2p.homePresentation.secondaryCtaLabelFr), '2P secondary CTA rendered dynamically');
+  assert(html2p.includes('data-annual-program-entry'), '2P program card opens units');
+  assert(html2p.includes('data-program-resume'), '2P distinct resume action');
+  assertEqual(html2p.split('data-category-id="theme-2p-writing-context"').length,2,'Writing appears once');
   assert(html2p.includes('Formes &amp; Syllabes'), '2P theme card Formes & Syllabes rendered');
   assert(html2p.includes('Mots du quotidien'), '2P theme card Mots du quotidien rendered');
   assert(html2p.includes('Écriture en contexte'), '2P theme card Écriture en contexte rendered');
-  assert(html2p.includes('hero-arabic-letters-and-numbers.jpg'), '2P uses the shared home illustration');
-  assert(html2p.includes('hero-backdrop.webp'), '2P preserves hero backdrop');
-  assert(html2p.includes('bottom-dunes.webp'), '2P preserves dunes backdrop');
+  assert(html2p.includes('data-supervisor-brand'), 'Historical logo');
+  assert(!html2p.includes('data-global-menu'), 'No menu on home');
+  assert(!html2p.includes('data-category-id="theme-2p-home"'), 'No self link');
   assert(html2p.includes('>2P<'), '2P displays active 2P level badge');
   assertEqual((html2p.match(/<nav\b/g) ?? []).length, 1, '2P renders single <nav>');
   assert(!html2p.includes('Apprends l’arabe en t’amusant !'), '2P must NOT display 1P hero title');
@@ -523,8 +523,8 @@ test('5. Disabled themes, disabled CTA targets, and nonexistent CTA targets beha
     'HomeView SSR must NOT render suppressed primary CTA button'
   );
   assert(
-    noPrimaryHomeHtml.includes(raw2p.homePresentation.secondaryCtaLabelFr),
-    'HomeView SSR still renders active secondary CTA button'
+    noPrimaryHomeHtml.includes('data-category-id="theme-2p-writing-context"') && !noPrimaryHomeHtml.includes('data-workshops'),
+    'HomeView keeps the category without duplicating the secondary action'
   );
   assert(
     !resolveCurriculumNavEntries(noPrimaryValidated.curriculum, 28, 'home').some(

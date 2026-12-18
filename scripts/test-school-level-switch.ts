@@ -291,10 +291,9 @@ test('A.1-4 Shipped 1P and 2P are active; unregistered levels are disabled', () 
   assert(/<select[^>]*data-home-level[^>]*>/.test(homeHtml), 'HomeView must render a native level selector');
   assert(/<option[^>]*value="1P"[^>]*selected=""/.test(homeHtml), 'Home selector must display the selected 1P option');
   assert(/<option[^>]*value="8P"[^>]*disabled=""/.test(homeHtml), 'Home selector must show unavailable 8P as disabled');
-  assert(homeHtml.includes('hero-arabic-letters-and-numbers.jpg'), 'School level changes preserve the shared home illustration');
-  assert(homeHtml.includes('bottom-dunes.webp'), 'HomeView must preserve the dunes backdrop');
-  assert(homeHtml.includes('hero-backdrop.webp'), 'HomeView must preserve the hero palms backdrop');
-
+  assert(homeHtml.includes('data-supervisor-home-label'), 'Rank and selector share the profile');
+  assert(homeHtml.includes('data-category-id="games"'), 'Games remain selectable');
+  assert(!homeHtml.includes('data-category-id="home"'), 'No self link on home');
   // SettingsPanel renders Niveau scolaire section with 1P & 2P active and 3P..8P disabled "À venir"
   assert(settingsHtml.includes('Niveau scolaire'), 'SettingsPanel must display "Niveau scolaire" section');
   assert(settingsHtml.includes('1P · Primaire 1P'), 'SettingsPanel must show active 1P badge');

@@ -582,8 +582,8 @@ test('5. applicationConfig.name consumed in ExitAppModal, SettingsPanel & HomeVi
     })
   );
   assert(
-    homeHtml.includes('Apprends l’arabe en t’amusant !'),
-    'HomeView preserves hero pedagogical copy'
+    homeHtml.includes('data-category-id="alphabet"') && homeHtml.includes('Abécédaire'),
+    'HomeView preserves the alphabet destination and its label'
   );
 });
 

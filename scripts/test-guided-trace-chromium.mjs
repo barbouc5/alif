@@ -48,7 +48,7 @@ async function js(expression) {
   return res.result.value;
 }
 const nav = 'nav[aria-label="Navigation pédagogique"]';
-const homeIllustration = 'main img[src$="hero-arabic-letters-and-numbers.jpg"]';
+const homeIllustration = 'main [data-home-level]';
 const homeVisible = () => js(`Boolean(document.querySelector(${JSON.stringify(homeIllustration)}))`);
 const finder = (selector, expected, attr = 'aria-label') =>
   'Array.from(document.querySelectorAll('+JSON.stringify(selector)+')).find(node=>node.getAttribute('+JSON.stringify(attr)+')==='+JSON.stringify(expected)+')';
@@ -232,6 +232,8 @@ try {
   await selectLevel('2P');
   console.log('2P navigation : '+JSON.stringify(await cardLabels()));
   await openCard('Écriture en contexte');
+  await until(()=>js('Boolean(document.querySelector("[data-activity-id=draw-missing-letter]"))'),'carte de tracé');
+  await js('document.querySelector("[data-activity-id=draw-missing-letter]").click()');
   await until(()=>js('Boolean(document.querySelector("main canvas"))'),'ardoise contextuelle');
   await js("Array.from(document.querySelectorAll('main button')).find(button=>button.textContent.trim()==='28 lettres').click()");
   await clickText('[role="dialog"][aria-modal="true"] button','Bâ');
@@ -279,17 +281,16 @@ try {
   }
 
   const annual = '[aria-labelledby="annual-program-title"]';
-  const annualButton = (text) => clickText(`${annual} button`,text);
+  const annualButton = (text) => clickText('main button',text);
   const openAnnual = () => js('document.querySelector("main [data-annual-program-entry]").click()');
   async function closeAnnual() {
-    for(let depth=0; depth<4 && await js(`Boolean(document.querySelector('${annual}'))`); depth++) {
-      await click(`${annual} button`,'Retour');
-    }
+    await js('document.querySelector("[data-visit-home]").click()');
+    await until(homeVisible, 'retour au niveau');
     assert.equal(await js(`Boolean(document.querySelector('${annual}'))`),false);
   }
   await send('Emulation.setDeviceMetricsOverride',{width:600,height:1024,deviceScaleFactor:1,mobile:true});
   await selectLevel('2P');
-  await clickText('main button','Mon programme 2P');
+  await clickText('main button','Mon programme');
   await annualButton('Bonjour et la famille');
   await annualButton('Écouter les mots de la famille');
   await annualButton('À toi de jouer');
@@ -302,10 +303,10 @@ try {
   console.log('PASS programme 2P : écoute Kore locale, réponse après lecture et bilan persisté.');
 
   await selectLevel('4P');
-  await clickText('main button','Mon programme 4P');
+  await clickText('main button','Mon programme');
   await annualButton('Un petit récit au jardin');
   await annualButton('Suivre trois actions');
-  await annualButton('S’entraîner');
+  await annualButton('Entraîne-toi');
   await annualButton('زَرَعَتْ نُورٌ بَذْرَةً.');
   await annualButton('سَقَتْهَا.');
   await annualButton('نَبَتَتْ.');
@@ -318,17 +319,17 @@ try {
     if (level === '8P') await send('Emulation.setDeviceMetricsOverride',{width:800,height:1280,deviceScaleFactor:1,mobile:true});
     await selectLevel(level);
     await openAnnual();
-    await annualButton('Découvrir mon point de départ');
-    await click(`${annual} button`, 'Retour');
+    await annualButton('Évaluation de départ');
+    await js('document.querySelector("[data-visit-back]").click()');
     await annualButton('Bilan du niveau');
     await closeAnnual();
     console.log(`PASS programme ${level} : sélection, diagnostic et bilan accessibles.`);
   }
 
-  await clickText('main button','Mon programme 8P');
+  await clickText('main button','Mon programme');
   await annualButton('Préparer un débat');
   await annualButton('Entendre deux points de vue');
-  await annualButton('S’entraîner');
+  await annualButton('Entraîne-toi');
   assert.equal(await js(`Array.from(document.querySelectorAll('${annual} button')).some(b=>b.textContent==='Écouter')`), false);
   await clickText(`${annual} summary`, 'Pour l’adulte qui lit');
   await annualButton('Le texte a été lu');
@@ -343,7 +344,7 @@ try {
     await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
     await send('Page.reload');
     await until(homeVisible,'rechargement PWA sans réseau');
-    await clickText('main button','Mon programme 8P');
+    await clickText('main button','Mon programme');
     await annualButton('Bilan du niveau');
     await closeAnnual();
     console.log('PASS PWA : parcours actif et bilan accessibles après rechargement complètement hors réseau.');

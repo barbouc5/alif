@@ -361,11 +361,11 @@ export function AnnualProgramPage({ plan, level, location, entryAssessmentId, co
         {showReview && <p className="rounded-xl bg-[#eaf3ef] p-3">{lesson.remediationFr}</p>}
       </div> : null}
       {lesson && !exercise && !recap && (!!lesson.activityIds?.length || steps) &&
-        <details className="lesson-tools">
+        <details data-visit-details className="lesson-tools">
           <summary>{steps ? 'Modèle et activités' : 'Activités'}</summary>
           {steps && <><Arabic text={lesson.titleAr} /><p>{lesson.instructionFr}</p><Arabic text={lesson.modelAr} />
             <p>{lesson.remediationFr}</p></>}
-          {lesson.activityIds?.map(id => <button key={id} type="button" className={button} data-program-activity={id}
+          {lesson.activityIds?.map(id => <button key={id} type="button" className={button} data-program-activity={id} data-visit={id}
             onClick={() => onLaunch(id)}>{getActivityConfig(id)?.labelFr}</button>)}
           {lesson.transfer && steps && checkButton(lesson.transfer,'Nouvel exemple')}
         </details>}
