@@ -1,0 +1,35 @@
+{
+  "Redmi": {
+    "commit": "7fd9f74c631625975e979c01dc706baa5fba7557",
+    "minSdk": 24,
+    "alignment": true,
+    "originals": 467,
+    "new": 14,
+    "file": "D:\\dev\\IA\\alif-curriculum-work\\fennec-audio-impl-01\\deliverables\\Alif-FENNEC-AUDIO-IMPL-01-Redmi.apk",
+    "sha": "59b0adea60c7437b6a268d5013d6d215bdcc0b5bb3a92b6766c3278d33a7927f",
+    "size": 29122579,
+    "date": "2026-12-19T09:45:05+01:00",
+    "files": 565,
+    "prefix": "assets/public/",
+    "extra": [
+      "cordova.js",
+      "cordova_plugins.js"
+    ],
+    "certificate": "1947f4a2d8debe732afd96791dd7828d33fb3b8c88ee671788530257e9838968"
+  },
+  "FireOS5": {
+    "commit": "7fd9f74c631625975e979c01dc706baa5fba7557",
+    "minSdk": 22,
+    "alignment": true,
+    "originals": 467,
+    "new": 14,
+    "file": "D:\\dev\\IA\\alif-curriculum-work\\fennec-audio-impl-01\\deliverables\\Alif-FENNEC-AUDIO-IMPL-01-FireOS5.apk",
+    "sha": "6f52c5644e5c234d8e4f871bd06eb80dcf22c6f3377ad67f2b1b99a5bbd2230b",
+    "size": 25373007,
+    "date": "2026-12-19T09:45:34+01:00",
+    "files": 561,
+    "prefix": "assets/alif/",
+    "extra": [],
+    "certificate": "1947f4a2d8debe732afd96791dd7828d33fb3b8c88ee671788530257e9838968"
+  }
+}

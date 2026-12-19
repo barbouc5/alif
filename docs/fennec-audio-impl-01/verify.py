@@ -5,14 +5,18 @@ from subprocess import check_output
 from sys import argv
 from zipfile import ZipFile
 import json, os, re, csv
-work = Path(argv[1]).resolve().parent
-with (work/'proofs/before.csv').open(encoding="utf-8-sig") as f:
-    old_audio = {r["fichier"]:r["sha256"] for r in csv.DictReader(f,delimiter=";")}
-new_audio = {r["asset"]:r["sha256"] for r in json.loads((work/'proofs/new.json').read_text(encoding="utf8"))}
+# Separate the extraction directory from previous deliveries and evidence.
+work = Path(argv[3]).resolve()
+(work/'proofs').mkdir(parents=True, exist_ok=True)
+here = Path('docs/fennec-audio-impl-01')
+with Path('docs/fennec-audio-audit-01/preuves/MP3.csv').open(encoding="utf-8-sig") as f:
+    old_audio = {r["fichier"]:r["sha"] for r in csv.DictReader(f,delimiter=";")}
+new_audio = {r["asset"]:r["sha256"] for r in json.loads((here/'proofs/new.json').read_text(encoding="utf8"))}
+commit = check_output(['git','log','-1','--format=%H','--','.',':!docs']).decode().strip()
+check_output(['git','diff','--exit-code','HEAD','--','.',':!docs'])
 assert len(old_audio)==467 and len(new_audio)==14 and not old_audio.keys() & new_audio.keys()
 expected = old_audio | new_audio
 
-here = Path('docs/fennec-audio-impl-01')
 bt = Path(os.environ['ANDROID_HOME'])/'build-tools/36.0.0'
 info = {}
 def digest(data):
@@ -35,7 +39,7 @@ for variant, folder, prefix in [('Redmi','dist','assets/public/'),('FireOS5','an
     check_output([str(bt/'zipalign.exe'),'-c','4',str(apk)])
     check_output([str(bt/'apksigner.bat'),'verify','--min-sdk-version',str(sdk),'--max-sdk-version',str(sdk),str(apk)])
     assert "name='com.alif.compagnie"+('.fireos5' if variant=='FireOS5' else '')+"'" in aapt[0]
-    proof = here/'proofs'/variant
+    proof = work/'proofs'/variant
     proof.with_suffix('.txt').write_text('\n'.join([l for l in aapt if re.match('^(package:|sdkVersion|targetSdkVersion|application-label:)',l)]+cert+['verify exit 0','IMPL-01-FIX-02']+prior)+'\n',encoding='utf8')
     files = {p.relative_to(folder).as_posix():digest(p.read_bytes()) for p in Path(folder).rglob('*') if p.is_file()}
     assert 'index.html' in files
@@ -46,15 +50,19 @@ for variant, folder, prefix in [('Redmi','dist','assets/public/'),('FireOS5','an
         for k in files:
             target=work/variant/k
             target.parent.mkdir(parents=True,exist_ok=True)
-            target.write_bytes(z.read(prefix+k))
+            data=z.read(prefix+k)
+            if target.exists():
+                assert target.read_bytes()==data, target
+            else:
+                target.write_bytes(data)
         assert z.testzip() is None
         for k,h in files.items():
             assert h==digest(z.read(prefix+k)),k
         extra=sorted({k[len(prefix):] for k in z.namelist() if k.startswith(prefix) and not k.endswith('/')}-set(files))
     assert sorted(extra)==(['cordova.js','cordova_plugins.js'] if variant=='Redmi' else [])
-    info[variant]=dict(minSdk=sdk,alignment=True,originals=467,new=14,file=str(apk),sha=digest(apk.read_bytes()),size=apk.stat().st_size,date=datetime.fromtimestamp(apk.stat().st_mtime).astimezone().isoformat(timespec='seconds'),files=len(files),prefix=prefix,extra=extra,certificate=fingerprint(cert))
+    info[variant]=dict(commit=commit,minSdk=sdk,alignment=True,originals=467,new=14,file=str(apk),sha=digest(apk.read_bytes()),size=apk.stat().st_size,date=datetime.fromtimestamp(apk.stat().st_mtime).astimezone().isoformat(timespec='seconds'),files=len(files),prefix=prefix,extra=extra,certificate=fingerprint(cert))
     (work/'proofs'/(variant+'-web.sha256')).write_text(''.join(h+'  '+k+'\n' for k,h in sorted(files.items())),encoding='utf8')
-(here/'proofs/packages.json').write_text(json.dumps(info,indent=2)+'\n',encoding='utf8')
+(work/'proofs/packages.json').write_text(json.dumps(info,indent=2)+'\n',encoding='utf8')
 current={p.relative_to('public').as_posix():digest(p.read_bytes()) for p in Path('public').rglob('*.mp3')}
 assert current==expected
 with (work/'proofs/after.csv').open('w',encoding='utf8',newline='') as f:

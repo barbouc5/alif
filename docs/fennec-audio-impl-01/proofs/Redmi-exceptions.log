@@ -1,0 +1,14 @@
+159.0.8154.110
+missing [["show",1613,"Tracé réussi pour Alif !"],["waiting",1614,0,"/audio/ar/letters/ar_letter_01_alif_7f5a9aa5.mp3"],["error",1622,0,"/audio/ar/letters/ar_letter_01_alif_7f5a9aa5.mp3"],["show",1626,"Bravo ! +3 étoiles gagnées."],["waiting",1627,0,"/audio/fr/encouragements/fr_enc_bravo_2_e8db68dc.mp3"],["playing",1724,0,"/audio/fr/encouragements/fr_enc_bravo_2_e8db68dc.mp3"],["talk",1726],["pause",5861,4104,"/audio/fr/encouragements/fr_enc_bravo_2_e8db68dc.mp3"],["ended",5861,4104,"/audio/fr/encouragements/fr_enc_bravo_2_e8db68dc.mp3"],["rest",5863]]
+change [["show",6589,"Tracé réussi pour Alif !"],["waiting",6590,0,"/audio/ar/letters/ar_letter_01_alif_7f5a9aa5.mp3"],["hide",6609,""],["playing",6610,0,"/audio/ar/letters/ar_letter_01_alif_7f5a9aa5.mp3"],["pause",7541,892,"/audio/ar/letters/ar_letter_01_alif_7f5a9aa5.mp3"],["ended",7541,892,"/audio/ar/letters/ar_letter_01_alif_7f5a9aa5.mp3"]]
+muted [["show",9428,"Bravo ! +3 étoiles gagnées."]]
+PASS fr feedback.vocalCorrect enc_vocal_success Bravo ! Tu as très bien prononcé la lettre.
+PASS fr feedback.vocalIncorrect retry_1 Essaie encore ! Tu vas y arriver.
+PASS fr feedback.spoken.encouragement.vocalRetry retry_vocal_uncertain On n’a pas bien entendu. Rapproche-toi du micro et réessaie.
+PASS fr feedback.tracePassed enc_bravo_3 Excellent ! Tu fais de beaux progrès.
+PASS fr legacy.progressContext.message.3 enc_bravo_2 Super travail ! Continue comme ça.
+PASS en feedback.vocalCorrect enc_vocal_success Well done, you said the letter very well.
+PASS en feedback.vocalIncorrect retry_1 Try again. You can do it!
+PASS en feedback.spoken.encouragement.vocalRetry retry_vocal_uncertain We couldn't hear you clearly. Move closer to the microphone and try again.
+PASS en feedback.tracePassed enc_bravo_3 Excellent! You're making great progress.
+PASS en legacy.progressContext.message.3 enc_bravo_2 Great work! Keep it up.

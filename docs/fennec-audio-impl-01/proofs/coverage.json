@@ -1,0 +1,140 @@
+{
+  "Redmi": {
+    "local": {
+      "fr": 92,
+      "en": 78
+    },
+    "live": {
+      "fr": 92,
+      "en": 78
+    },
+    "panels": {
+      "1P": 11,
+      "2P": 11,
+      "3P": 8,
+      "4P": 6,
+      "5P": 6,
+      "6P": 6,
+      "7P": 6,
+      "8P": 6
+    },
+    "annual": {
+      "2P": {
+        "correct": 9,
+        "skipped": 26,
+        "silentSkip": 5
+      },
+      "3P": {
+        "correct": 28,
+        "skipped": 43,
+        "silentSkip": 16,
+        "review": 20,
+        "hint": 4
+      },
+      "4P": {
+        "correct": 20,
+        "skipped": 14,
+        "review": 1
+      },
+      "5P": {
+        "correct": 19,
+        "skipped": 15,
+        "silentSkip": 1,
+        "review": 1
+      },
+      "6P": {
+        "correct": 30,
+        "skipped": 40,
+        "review": 39,
+        "hint": 4,
+        "silentSkip": 10
+      },
+      "7P": {
+        "correct": 24,
+        "skipped": 17,
+        "silentSkip": 1
+      },
+      "8P": {
+        "correct": 20,
+        "skipped": 21,
+        "silentSkip": 2
+      }
+    },
+    "totals": {
+      "correct": 150,
+      "skipped": 176,
+      "silentSkip": 35,
+      "review": 61,
+      "hint": 8
+    }
+  },
+  "FireOS5": {
+    "local": {
+      "fr": 92,
+      "en": 78
+    },
+    "live": {
+      "fr": 92,
+      "en": 78
+    },
+    "panels": {
+      "1P": 11,
+      "2P": 11,
+      "3P": 8,
+      "4P": 6,
+      "5P": 6,
+      "6P": 6,
+      "7P": 6,
+      "8P": 6
+    },
+    "annual": {
+      "2P": {
+        "correct": 9,
+        "skipped": 26,
+        "silentSkip": 5
+      },
+      "3P": {
+        "correct": 28,
+        "skipped": 43,
+        "silentSkip": 16,
+        "review": 20,
+        "hint": 4
+      },
+      "4P": {
+        "correct": 20,
+        "skipped": 14,
+        "review": 1
+      },
+      "5P": {
+        "correct": 19,
+        "skipped": 15,
+        "silentSkip": 1,
+        "review": 1
+      },
+      "6P": {
+        "correct": 30,
+        "skipped": 40,
+        "review": 39,
+        "hint": 4,
+        "silentSkip": 10
+      },
+      "7P": {
+        "correct": 24,
+        "skipped": 17,
+        "silentSkip": 1
+      },
+      "8P": {
+        "correct": 20,
+        "skipped": 21,
+        "silentSkip": 2
+      }
+    },
+    "totals": {
+      "correct": 150,
+      "skipped": 176,
+      "silentSkip": 35,
+      "review": 61,
+      "hint": 8
+    }
+  }
+}

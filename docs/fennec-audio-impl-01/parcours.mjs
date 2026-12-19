@@ -37,15 +37,17 @@ await run(async p=>{
     }
     const btn=t=>[...document.querySelectorAll('main button')].find(b=>b.textContent.trim()===t)
     const advance=()=>click('[data-learning-actions] button:last-of-type:not([aria-label="Étape précédente"])')
+    let lastSkip = -Infinity
     async function answer(t){
       if(q('[data-task]')?.dataset.task!==t.id)throw Error(t.id+' vs '+q('[data-task]')?.dataset.task)
       check()
       const row={task:t.id,events:[]}
       tasks.push(row)
-      async function capture(action){
+      async function capture(action,quiet=false){
         const until=performance.now()+2500
         while(performance.now()<until && !window.media.some(e=>e[0]==='ended')){
-          if(performance.now()>until-2220 && !window.media.length)break
+          // Only consecutive skips may be silent. Cold-start playback can take over 280 ms.
+          if(quiet && performance.now()>until-2000 && !window.media.length)break
           await tick()
         }
         const current=q('[data-learning-notification]')
@@ -54,6 +56,7 @@ await run(async p=>{
       }
       window.media=[]
       if(t.hintFr&&btn('Un indice')){await click(btn('Un indice'));await capture('hint')}
+      row.answerAt=Math.round(performance.now())
       if(btn('Passer pour le moment'))await click(btn('Passer pour le moment'))
       else if(t.kind==='choice')await click(btn(t.options[t.correctIndex]))
       else if(t.kind==='ordering'){
@@ -63,7 +66,9 @@ await run(async p=>{
         await click(q('[data-arabic-key]'))
         await click(q('main button[type=submit]'))
       }else throw Error(t.kind)
-      await capture('response')
+      const skipped=q('[data-learning-notification] strong')?.innerText==='Tu pourras y revenir.'
+      await capture('response',skipped && row.answerAt-lastSkip<5000)
+      lastSkip=skipped?row.answerAt:-Infinity
       await advance()
     }
     const back=()=>click('[data-visit-back]')
