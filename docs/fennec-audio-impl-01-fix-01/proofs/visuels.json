@@ -1,0 +1,782 @@
+{
+ "FIX-01-FireOS5": [
+  {
+   "name": "01-ardoise",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "02-trait",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "03-apres",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "04-effacer",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "05-comparer",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "06-coffre",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "07-erreur",
+   "pixels": 179,
+   "hidden": false,
+   "state": "encouragement"
+  },
+  {
+   "name": "08-score",
+   "pixels": 170,
+   "hidden": false,
+   "state": "success"
+  },
+  {
+   "name": "09-repos",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "10-tresors-4-9",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "10-tresors-8-10",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "10-tresors-6-11",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "10-tresors-4-12",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "11-reinitialiser",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "12-rapide",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "13-felicitations-silence",
+   "pixels": 173,
+   "hidden": false,
+   "state": "success"
+  },
+  {
+   "name": "14-repos-silence",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "15-encouragement",
+   "pixels": 170,
+   "hidden": false,
+   "state": "encouragement"
+  },
+  {
+   "name": "16-voix",
+   "pixels": 195,
+   "hidden": false,
+   "state": "speaking"
+  },
+  {
+   "name": "17-voix-sans-texte",
+   "pixels": 195,
+   "hidden": false,
+   "state": "speaking"
+  },
+  {
+   "name": "18-fin-voix",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "19-annulation",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "20-absent",
+   "pixels": 170,
+   "hidden": false,
+   "state": "encouragement"
+  },
+  {
+   "name": "21-trait-3P",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "22-nouveau-3P",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "21-trait-4P",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "22-nouveau-4P",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "21-trait-5P",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "22-nouveau-5P",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "21-trait-6P",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "22-nouveau-6P",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "21-trait-7P",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "22-nouveau-7P",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "21-trait-8P",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "22-nouveau-8P",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "23-accueil",
+   "pixels": 356,
+   "hidden": false,
+   "state": "idle"
+  }
+ ],
+ "FIX-01-Redmi": [
+  {
+   "name": "01-ardoise",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "02-trait",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "03-apres",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "04-effacer",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "05-comparer",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "06-coffre",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "07-erreur",
+   "pixels": 173,
+   "hidden": false,
+   "state": "encouragement"
+  },
+  {
+   "name": "08-score",
+   "pixels": 170,
+   "hidden": false,
+   "state": "success"
+  },
+  {
+   "name": "09-repos",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "10-tresors-4-9",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "10-tresors-8-10",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "10-tresors-6-11",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "10-tresors-4-12",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "11-reinitialiser",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "12-rapide",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "13-felicitations-silence",
+   "pixels": 172,
+   "hidden": false,
+   "state": "success"
+  },
+  {
+   "name": "14-repos-silence",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "15-encouragement",
+   "pixels": 170,
+   "hidden": false,
+   "state": "encouragement"
+  },
+  {
+   "name": "16-voix",
+   "pixels": 195,
+   "hidden": false,
+   "state": "speaking"
+  },
+  {
+   "name": "17-voix-sans-texte",
+   "pixels": 195,
+   "hidden": false,
+   "state": "speaking"
+  },
+  {
+   "name": "18-fin-voix",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "19-annulation",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "20-absent",
+   "pixels": 170,
+   "hidden": false,
+   "state": "encouragement"
+  },
+  {
+   "name": "21-trait-3P",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "22-nouveau-3P",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "21-trait-4P",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "22-nouveau-4P",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "21-trait-5P",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "22-nouveau-5P",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "21-trait-6P",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "22-nouveau-6P",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "21-trait-7P",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "22-nouveau-7P",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "21-trait-8P",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "22-nouveau-8P",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "23-accueil",
+   "pixels": 356,
+   "hidden": false,
+   "state": "idle"
+  }
+ ],
+ "FIX-02-FireOS5": [
+  {
+   "name": "01-ardoise",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "02-trait",
+   "pixels": 0,
+   "hidden": true,
+   "state": "hidden"
+  },
+  {
+   "name": "03-apres",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "04-effacer",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "05-comparer",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "06-coffre",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "07-erreur",
+   "pixels": 173,
+   "hidden": false,
+   "state": "encouragement"
+  },
+  {
+   "name": "08-score",
+   "pixels": 164,
+   "hidden": false,
+   "state": "success"
+  },
+  {
+   "name": "09-repos",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "10-tresors-4-9",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "10-tresors-8-10",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "10-tresors-6-11",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "10-tresors-4-12",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "11-reinitialiser",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  }
+ ],
+ "FIX-02-Redmi": [
+  {
+   "name": "01-ardoise",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "02-trait",
+   "pixels": 0,
+   "hidden": true,
+   "state": "hidden"
+  },
+  {
+   "name": "03-apres",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "04-effacer",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "05-comparer",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "06-coffre",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "07-erreur",
+   "pixels": 0,
+   "hidden": true,
+   "state": "encouragement"
+  },
+  {
+   "name": "08-score",
+   "pixels": 0,
+   "hidden": false,
+   "state": "success"
+  },
+  {
+   "name": "09-repos",
+   "pixels": 0,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "10-tresors-4-9",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "10-tresors-8-10",
+   "pixels": 0,
+   "hidden": true,
+   "state": "compact"
+  },
+  {
+   "name": "10-tresors-6-11",
+   "pixels": 0,
+   "hidden": true,
+   "state": "compact"
+  },
+  {
+   "name": "10-tresors-4-12",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "11-reinitialiser",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  }
+ ],
+ "IMPL-FireOS5": [
+  {
+   "name": "01-ardoise",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "02-trait",
+   "pixels": 0,
+   "hidden": true,
+   "state": "hidden"
+  },
+  {
+   "name": "03-apres",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "04-effacer",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "05-comparer",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "06-coffre",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "07-erreur",
+   "pixels": 173,
+   "hidden": false,
+   "state": "encouragement"
+  },
+  {
+   "name": "08-score",
+   "pixels": 164,
+   "hidden": false,
+   "state": "success"
+  },
+  {
+   "name": "09-repos",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "10-tresors-4-9",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "10-tresors-8-10",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "10-tresors-6-11",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "10-tresors-4-12",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "11-reinitialiser",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  }
+ ],
+ "IMPL-Redmi": [
+  {
+   "name": "01-ardoise",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "02-trait",
+   "pixels": 0,
+   "hidden": true,
+   "state": "hidden"
+  },
+  {
+   "name": "03-apres",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "04-effacer",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "05-comparer",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "06-coffre",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "07-erreur",
+   "pixels": 0,
+   "hidden": true,
+   "state": "encouragement"
+  },
+  {
+   "name": "08-score",
+   "pixels": 0,
+   "hidden": false,
+   "state": "success"
+  },
+  {
+   "name": "09-repos",
+   "pixels": 0,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "10-tresors-4-9",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "10-tresors-8-10",
+   "pixels": 0,
+   "hidden": true,
+   "state": "compact"
+  },
+  {
+   "name": "10-tresors-6-11",
+   "pixels": 0,
+   "hidden": true,
+   "state": "compact"
+  },
+  {
+   "name": "10-tresors-4-12",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  },
+  {
+   "name": "11-reinitialiser",
+   "pixels": 195,
+   "hidden": false,
+   "state": "compact"
+  }
+ ]
+}

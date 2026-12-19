@@ -1,0 +1,28 @@
+{
+  "Redmi-fix02": {
+    "long": 1008,
+    "short": 1002,
+    "no-asset": 3007,
+    "silent": 3000,
+    "slow": 1002
+  },
+  "Redmi-live-sync": {
+    "long": 1003,
+    "short": 1002,
+    "no-asset": 2999,
+    "silent": 3009
+  },
+  "FireOS5-fix02": {
+    "long": 1006,
+    "short": 1015,
+    "no-asset": 3000,
+    "silent": 3009,
+    "slow": 1002
+  },
+  "FireOS5-live-sync": {
+    "long": 1009,
+    "short": 1001,
+    "no-asset": 2999,
+    "silent": 2999
+  }
+}

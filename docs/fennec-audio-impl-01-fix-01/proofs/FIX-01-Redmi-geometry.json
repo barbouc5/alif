@@ -1,0 +1,201 @@
+[
+  {
+    "phase": "initial",
+    "slot": [
+      319,
+      83,
+      379,
+      143
+    ],
+    "hit": [
+      null,
+      "alif-fennec",
+      "alif-supervisor absolute h-11 w-",
+      "fox-slot"
+    ],
+    "hidden": false,
+    "button": [
+      327,
+      91,
+      371,
+      135
+    ],
+    "blocks": []
+  },
+  {
+    "phase": "size-8",
+    "slot": [
+      319,
+      83,
+      379,
+      143
+    ],
+    "hit": [
+      null,
+      "alif-fennec",
+      "alif-supervisor absolute h-11 w-",
+      "fox-slot"
+    ],
+    "hidden": false,
+    "button": [
+      327,
+      91,
+      371,
+      135
+    ],
+    "blocks": []
+  },
+  {
+    "phase": "size-4",
+    "slot": [
+      319,
+      83,
+      379,
+      143
+    ],
+    "hit": [
+      null,
+      "alif-fennec",
+      "alif-supervisor absolute h-11 w-",
+      "fox-slot"
+    ],
+    "hidden": false,
+    "button": [
+      327,
+      91,
+      371,
+      135
+    ],
+    "blocks": []
+  },
+  {
+    "phase": "size-6",
+    "slot": [
+      319,
+      83,
+      379,
+      143
+    ],
+    "hit": [
+      null,
+      "alif-fennec",
+      "alif-supervisor absolute h-11 w-",
+      "fox-slot"
+    ],
+    "hidden": false,
+    "button": [
+      327,
+      91,
+      371,
+      135
+    ],
+    "blocks": []
+  },
+  {
+    "phase": "focus",
+    "slot": [
+      319,
+      83,
+      379,
+      143
+    ],
+    "hit": [
+      null,
+      "alif-fennec",
+      "alif-supervisor absolute h-11 w-",
+      "fox-slot"
+    ],
+    "hidden": false,
+    "button": [
+      327,
+      91,
+      371,
+      135
+    ],
+    "blocks": [
+      [
+        "DIV",
+        "button",
+        [
+          201,
+          38,
+          361,
+          196
+        ],
+        "md:col-span-8 min-h-0 flex flex-col bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-2.5 sm:p-3.5 overflow-y-auto",
+        [
+          21,
+          3,
+          372,
+          539
+        ],
+        0
+      ]
+    ]
+  },
+  {
+    "phase": "scroll-bottom",
+    "slot": [
+      319,
+      83,
+      379,
+      143
+    ],
+    "hit": [
+      null,
+      "alif-fennec",
+      "alif-supervisor absolute h-11 w-",
+      "fox-slot"
+    ],
+    "hidden": false,
+    "button": [
+      327,
+      91,
+      371,
+      135
+    ],
+    "blocks": [
+      [
+        "DIV",
+        "button",
+        [
+          201,
+          38,
+          361,
+          196
+        ],
+        "md:col-span-8 min-h-0 flex flex-col bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-3xl p-2.5 sm:p-3.5 overflow-y-auto",
+        [
+          21,
+          3,
+          372,
+          539
+        ],
+        0
+      ]
+    ]
+  },
+  {
+    "phase": "scroll-top",
+    "slot": [
+      319,
+      83,
+      379,
+      143
+    ],
+    "hit": [
+      null,
+      "alif-fennec",
+      "alif-supervisor absolute h-11 w-",
+      "fox-slot"
+    ],
+    "hidden": false,
+    "button": [
+      327,
+      91,
+      371,
+      135
+    ],
+    "blocks": []
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "version": "FIX-02",
+    "target": "Redmi",
+    "apk": "D:\\dev\\IA\\alif-curriculum-work\\ux-navigation-impl-01-fix-02\\deliverables\\Alif-UX-NAVIGATION-IMPL-01-FIX-02-Redmi.apk",
+    "sha256": "d14903f93541aa4748c3f28fec8aa318549766ef16403fe486fc9ba6e2b84321",
+    "web": 551
+  },
+  {
+    "version": "FIX-02",
+    "target": "FireOS5",
+    "apk": "D:\\dev\\IA\\alif-curriculum-work\\ux-navigation-impl-01-fix-02\\deliverables\\Alif-UX-NAVIGATION-IMPL-01-FIX-02-FireOS5.apk",
+    "sha256": "197436ae8e487d6af3589f1803482e2722208a6f05198a54796a4e1a2e5d56d5",
+    "web": 547
+  },
+  {
+    "version": "IMPL",
+    "target": "Redmi",
+    "apk": "D:\\dev\\IA\\alif-curriculum-work\\fennec-audio-impl-01\\deliverables\\Alif-FENNEC-AUDIO-IMPL-01-Redmi.apk",
+    "sha256": "59b0adea60c7437b6a268d5013d6d215bdcc0b5bb3a92b6766c3278d33a7927f",
+    "web": 565
+  },
+  {
+    "version": "IMPL",
+    "target": "FireOS5",
+    "apk": "D:\\dev\\IA\\alif-curriculum-work\\fennec-audio-impl-01\\deliverables\\Alif-FENNEC-AUDIO-IMPL-01-FireOS5.apk",
+    "sha256": "6f52c5644e5c234d8e4f871bd06eb80dcf22c6f3377ad67f2b1b99a5bbd2230b",
+    "web": 561
+  }
+]
