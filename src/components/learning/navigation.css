@@ -180,8 +180,10 @@
 .alif-nav [data-global-stars]{min-width:44px;justify-content:center}
 .alif-nav [data-global-menu]{min-width:44px}
 .alif-nav .stepbar small{white-space:nowrap}
+/* On narrow screens let the score wrap below its star before it consumes
+   the 44px Fennec target between the menu and the toolbar controls. */
 @media(max-width:345px){
-  .alif-nav [data-global-stars]{min-width:34px}
+  [data-alif-shell].alif-nav [data-global-stars]{min-width:34px;max-width:34px;padding:0;flex-wrap:wrap;align-content:center;line-height:1.1}
   .alif-nav .stepbar button svg{display:none}
 }
 @media(max-height:700px){

@@ -40,9 +40,10 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
   const seen = useRef(new Set<string>());
   const lastReward = useRef<number | null>(null);
   const microphone = source.context?.microphoneActive === true;
-  const hidden = dialog || working || !foreground;
-  const latest = useRef({ preferences, sound: progress.soundEnabled, hidden, microphone, open, uiTranslate, uiLegacy, audio, locale });
-  latest.current = { preferences, sound: progress.soundEnabled, hidden, microphone, open, uiTranslate, uiLegacy, audio, locale };
+  // Drawing and typing suspend interventions, not the child's visual companion.
+  const blocked = dialog || working || !foreground;
+  const latest = useRef({ preferences, sound: progress.soundEnabled, blocked, microphone, open, uiTranslate, uiLegacy, audio, locale });
+  latest.current = { preferences, sound: progress.soundEnabled, blocked, microphone, open, uiTranslate, uiLegacy, audio, locale };
 
   const cancelSpeech = useCallback(() => {
     playback.current?.abort();
@@ -67,7 +68,7 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
 
   const speak = useCallback((event: SupervisorIntervention, manual: boolean) => {
     if (event.context && exerciseScope(event.context) !== exerciseScope(sourceRef.current.context)) return;
-    const { preferences: policy, sound, hidden: blocked, microphone: recording, open: panelOpen,
+    const { preferences: policy, sound, blocked, microphone: recording, open: panelOpen,
       uiTranslate: translate, uiLegacy: legacy, audio: resolveAudio, locale: selectedLocale } = latest.current;
     const caption = event.spokenKey ? localizedAudioText(selectedLocale, event.spokenKey) :
       event.messageKey ? translate(event.messageKey, event.values, event.text) : legacy(event.text);
@@ -147,12 +148,12 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
   }, [noticeEvent, speak]);
 
   useEffect(() => {
-    if (hidden || microphone || !preferences.enabled || !preferences.audio || !progress.soundEnabled) cancelSpeech();
+    if (blocked || microphone || !preferences.enabled || !preferences.audio || !progress.soundEnabled) cancelSpeech();
     if (!preferences.enabled || dialog || microphone) setOpen(false);
     if (!preferences.enabled) {
       setShowHint(false);
     }
-  }, [cancelSpeech, dialog, hidden, microphone, preferences.audio, preferences.enabled, progress.soundEnabled]);
+  }, [cancelSpeech, dialog, blocked, microphone, preferences.audio, preferences.enabled, progress.soundEnabled]);
 
   const hideNotice = useCallback(() => {
     if (!notice) return;
@@ -265,10 +266,10 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
   const spokenCaption = notice?.voice && displayed?.spokenKey
     ? localizedAudioText(locale, displayed.spokenKey) : undefined;
   const award = displayed?.reward;
-  const showText = Boolean(!hidden && !microphone && !open &&
+  const showText = Boolean(!blocked && !microphone && !open &&
     text && displayed && showsPedagogicalMessage(preferences, displayed.kind));
   const portalHost = typeof document === 'undefined' ? null : document.body;
-  const placement = useSupervisorPlacement(portalHost?.querySelector('#root') ?? null, !hidden && preferences.enabled);
+  const placement = useSupervisorPlacement(portalHost?.querySelector('#root') ?? null, preferences.enabled, source.page);
   const response = source.context ? resolvePedagogicalCompanion(source.context) : {
     ...companion.fallback, instructionAudio: undefined, encouragementFr: undefined,
   };
@@ -278,7 +279,7 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
   const panelNotice = displayed && showsPedagogicalMessage(preferences, displayed.kind) ? displayed : undefined;
   const manualFeedback = (panelNotice ? text : undefined) || (preferences.encouragements ? response.encouragementFr : undefined);
   const home = source.page === 'home' || source.page.startsWith('home:');
-  const state = hidden ? 'hidden' : microphone ? 'listening' : speech ? 'speaking' : open ? 'assistance'
+  const state = microphone ? 'listening' : speech ? 'speaking' : open ? 'assistance'
     : reaction ?? (preferences.compact || !home ? 'compact' : 'idle');
 
   const close = () => {
@@ -291,7 +292,7 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
     <SupervisorContext.Provider value={controller}>
       {children}
       {portalHost && showText && displayed && text && createPortal(
-        <LearningNotification kind={displayed.kind} text={text} close={hideNotice}>
+        <LearningNotification kind={displayed.kind} text={text} close={hideNotice} placement={placement.notification}>
           {spokenCaption && !text.startsWith(spokenCaption) && <p data-spoken-caption>{spokenCaption}</p>}
           {displayed.detail && <p>{uiLegacy(displayed.detail)}</p>}
           {award?.stars && !text.includes(`+${award.stars} étoile`) ? <span className="ms-2">
@@ -305,14 +306,14 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
             aria-controls={open ? panelId : undefined} aria-expanded={open}
             data-alif-supervisor={instanceId} data-state={state} data-animated={preferences.animated}
             data-compact={preferences.compact || !home}
-            disabled={hidden || microphone} hidden={!placement.avatar || hidden}
+            disabled={blocked || microphone} hidden={!placement.avatar}
             style={placement.avatar} onClick={() => setOpen(true)}
             className="alif-supervisor absolute h-11 w-11 items-center justify-center rounded-md bg-transparent focus-visible:outline-2 focus-visible:outline-sky-700">
             <FennecHead />
           </button>}
         </div>, portalHost
       )}
-      {portalHost && preferences.enabled && open && !hidden && !microphone && createPortal(
+      {portalHost && preferences.enabled && open && !blocked && !microphone && createPortal(
         <SlidingPanel id={panelId} isOpen title={uiTranslate("screens.pedagogicalSupervisor.text003")} onClose={close} returnFocus={() => launcher.current}>
           <div className="space-y-3">
             {preferences.instructions && <p className="font-semibold">{instructionAudio && audio(instructionAudio) ?
