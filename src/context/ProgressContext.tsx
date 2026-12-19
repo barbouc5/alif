@@ -62,6 +62,7 @@ interface RewardToast {
   id: number;
   message: string;
   starsDelta?: number;
+  spokenKey?: 'enc_bravo_2';
 }
 
 export interface ActiveLearningPathContext {
@@ -262,6 +263,7 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
     setRewardToast({
       id: Date.now(),
       message: `Trésor débloqué : ${sticker.title} !`,
+      spokenKey: 'enc_bravo_2',
     });
     return true;
   };

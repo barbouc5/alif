@@ -1,5 +1,5 @@
 import { useUiLocale } from '../curriculum/UiLocaleContext';
-import { PedagogicalFeedback, useSupervisorSpeech } from './ui/SupervisorContext';
+import { PedagogicalFeedback } from './ui/SupervisorContext';
 import type { VocalTarget } from '../curriculum/languages/linguisticAdapter';
 import { assessVocalObservation, type VocalAssessment } from '../utils/vocalAssessment';
 import { useReportPedagogicalExercise } from '../curriculum/ActivePedagogyContext';
@@ -131,7 +131,6 @@ export const TestVocalView: React.FC<TestVocalViewProps> = (props) => {
 
 const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack }) => {
   const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
-  const { speakFrenchAudio, speakFrenchRetry } = useSupervisorSpeech();
   const { activeCurriculum, activeLanguage, activeResources } = useCurriculum();
   const fontClass = activeLanguage.typography.fontClass;
   const readingDir = activeLanguage.readingDirection;
@@ -370,7 +369,6 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
       if (result.status === 'correct') {
         const firstSuccessForLetter = !sessionSolvedIdsRef.current.has(targetLetter.id);
         playSoundEffect('success', progress.soundEnabled);
-        speakFrenchAudio('enc_vocal_success', { enabled: progress.soundEnabled });
         setCorrectCount((prev) => prev + 1);
         setAttemptsCount((prev) => prev + 1);
         recordPedagogicalEvent({
@@ -405,7 +403,6 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
         }
       } else if (result.status === 'incorrect') {
         playSoundEffect('tryAgain', progress.soundEnabled);
-        speakFrenchRetry({ enabled: progress.soundEnabled });
         setAttemptsCount((prev) => prev + 1);
         recordPedagogicalEvent({
           type: 'answer_incorrect',
@@ -420,9 +417,6 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
       } else {
         // Technical / VAD / offline / quota / local-practice results are NEVER counted as errors.
         playSoundEffect('pop', progress.soundEnabled);
-        if (result.source === 'vad') {
-          speakFrenchAudio('retry_vocal_uncertain', { enabled: progress.soundEnabled });
-        }
       }
     },
     [
@@ -1609,14 +1603,15 @@ const LegacyTestVocalView: React.FC<TestVocalViewProps> = ({ activityId, onBack 
           {phase === 'result' && evaluation && (
             <>
               {evaluation.status === 'correct' ? (
-                <PedagogicalFeedback kind="success" messageKey="feedback.vocalCorrect" values={{ letter: activeLetter.nameFr }}
+                <PedagogicalFeedback kind="success" spokenKey="enc_vocal_success" messageKey="feedback.vocalCorrect" values={{ letter: activeLetter.nameFr }}
                   text={`Bravo ! « ${activeLetter.nameFr} » (+1 point)`}
                   detail={evaluation.heardSummary || evaluation.tipFr} />
               ) : evaluation.status === 'incorrect' ? (
-                <PedagogicalFeedback kind="failure" messageKey="feedback.vocalIncorrect" values={{ letter: activeLetter.nameFr }}
+                <PedagogicalFeedback kind="failure" spokenKey="retry_1" messageKey="feedback.vocalIncorrect" values={{ letter: activeLetter.nameFr }}
                   text={`Essaie encore ! Ce n’était pas « ${activeLetter.nameFr} »`} />
               ) : evaluation.source !== 'local' ? (
-                <PedagogicalFeedback kind="encouragement" text="On recommence ? (aucune erreur comptée)" />
+                <PedagogicalFeedback kind="encouragement" spokenKey={evaluation.source === 'vad' ? 'retry_vocal_uncertain' : undefined}
+                  text="On recommence ? (aucune erreur comptée)" />
               ) : (
                 <p role="status" className="text-sm font-bold text-amber-900">{uiTranslate("screens.testVocalView.text019")}</p>
               )}

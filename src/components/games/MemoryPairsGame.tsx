@@ -111,6 +111,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
 }) => {
   const { t: uiTranslate, legacy: uiLegacy, word } = useUiLocale();
   const { speakFrenchAudio } = useSupervisorSpeech();
+  const lastModel = useRef<Promise<void> | undefined>(undefined);
   const { progress, recordPedagogicalEvent } = useProgress();
   const [progressSessionId] = useState(createPedagogicalSessionId);
   const { activeCurriculum, activeLanguage, activeResources, mergedManifest } = useCurriculum();
@@ -329,10 +330,10 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
     if (flippedUids.includes(card.uid) || matchedPairIds.includes(card.pairId)) return;
 
     if (card.kind === 'arabic') {
-      playPedagogicalWord(card.entry, {
-        enabled: progress.soundEnabled,
+      lastModel.current = new Promise(resolve => playPedagogicalWord(card.entry, {
+        enabled: progress.soundEnabled, onEnd: resolve,
         fallbackPool: [...activeResources.completeStaticWords],
-      });
+      }));
     } else {
       playSoundEffect('pop', progress.soundEnabled);
     }
@@ -397,7 +398,6 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
           timeoutRef.current = window.setTimeout(() => {
             if (sessionSeqRef.current !== scheduledSeq) return;
             playSoundEffect('fanfare', progress.soundEnabled);
-            speakFrenchAudio('enc_game_complete', { enabled: progress.soundEnabled });
             setPhase('ROUND_SUMMARY');
           }, 650);
         }
@@ -496,7 +496,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
             <div>
               <p className="text-xs font-bold text-[#059669] mb-1">{uiTranslate("screens.memoryPairsGame.text002")}</p>
               <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A]">
-                <PedagogicalFeedback kind="success" text="Quelle mémoire incroyable !" />
+                <PedagogicalFeedback kind="success" afterModel={lastModel.current} text="Quelle mémoire incroyable !" />
               </h2>
               <p className="text-sm text-[#475569] mt-1">{uiTranslate("screens.memoryPairsGame.text003", { p0: totalPairs, p1: moves })}</p>
             </div>

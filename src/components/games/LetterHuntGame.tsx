@@ -512,7 +512,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
   initialChapter = 1,
   onBack,
 }) => {
-  const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
+  const { t: uiTranslate, legacy: uiLegacy, locale } = useUiLocale();
   const { speakFrenchAudio, speakFrenchRetry } = useSupervisorSpeech();
   const {
     progress,
@@ -910,7 +910,6 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
         dedupeKey: `${progressSessionId}:lh_sess_${config.activityId}_${roundRunIdRef.current}`,
       }, config.schoolLevelId, { reward: { stars: totalAward, reason: `${config.labelFr} terminée (${nextCorrectCount}/${totalRounds}) !`, countGame: true } });
       playSoundEffect('fanfare', progress.soundEnabled);
-      speakFrenchAudio('enc_game_complete', { enabled: progress.soundEnabled });
       setPhase('ROUND_SUMMARY');
     } else {
       const nextIdx = roundIdx + 1;
@@ -1243,6 +1242,7 @@ export const LetterHuntGame: React.FC<LetterHuntGameProps> = ({
                   <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] text-xs sm:text-sm font-bold">
                     <CheckCircle2 aria-label={uiTranslate("screens.letterHuntGame.text015")} className="w-5 h-5 text-[#059669] shrink-0" />
                     <PedagogicalFeedback kind="success"
+                      spokenKey={locale.id === 'fr' && roundIdx + 1 < totalRounds ? 'annual.correct.fr' : undefined}
                       text={`Bravo ! C’est ${currentQuestion.target.nameFr} (${currentQuestion.target.letter}).`} />
                   </div>
                 ) : roundStatus === 'wrong' ? (

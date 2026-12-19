@@ -120,6 +120,7 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
 
   const prevConfigSignatureRef = useRef<string>(config.configSignature);
   const aoRunIdRef = useRef(1);
+  const lastModel = useRef<Promise<void> | undefined>(undefined);
 
   useEffect(() => {
     if (!isInstanceUnavailable) {
@@ -245,7 +246,6 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
       setBoardState('SOLVED');
       setEarnedStars(reward);
       playSoundEffect('fanfare', progress.soundEnabled);
-      speakFrenchAudio('enc_game_complete', { enabled: progress.soundEnabled });
       recordPedagogicalEvent({
         type: 'answer_correct',
         activityId: config.activityId,
@@ -309,10 +309,9 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
     const clickedTile = tiles[idx];
     if (!clickedTile) return;
 
-    speakArabicText(clickedTile.arabicName, {
-      enabled: progress.soundEnabled,
-      style: 'letter',
-    });
+    lastModel.current = new Promise(resolve => speakArabicText(clickedTile.arabicName, {
+      enabled: progress.soundEnabled, style: 'letter', onEnd: resolve, onError: () => resolve(),
+    }));
 
     if (boardState !== 'SHUFFLED') return;
 
@@ -343,10 +342,9 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
         contentType: 'letter',
         measurable: true,
       });
-      speakArabicText(expectedOrder[wrongSlotIdx].arabicName, {
-        enabled: progress.soundEnabled,
-        style: 'letter',
-      });
+      lastModel.current = new Promise(resolve => speakArabicText(expectedOrder[wrongSlotIdx].arabicName, {
+        enabled: progress.soundEnabled, style: 'letter', onEnd: resolve, onError: () => resolve(),
+      }));
       applySwap(wrongSlotIdx, currentPosOfNeeded);
     }
   };
@@ -430,7 +428,8 @@ export const AlphabetOrderGame: React.FC<AlphabetOrderGameProps> = ({
             <div className="flex items-center gap-2 min-w-0">
               <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0" />
               <span className="text-xs sm:text-sm font-bold text-[#065F46] truncate">
-                <PedagogicalFeedback kind="success" text={`Bravo ! Alphabet rangé en ${moves} échanges !`} />
+                <PedagogicalFeedback kind="success" afterModel={lastModel.current} spokenKey={earnedStars ? 'enc_game_complete' : 'bravo'}
+                  text={`Bravo ! Alphabet rangé en ${moves} échanges !`} />
               </span>
             </div>
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#A7F3D0] text-xs font-bold text-[#D97706] tabular-nums shrink-0">

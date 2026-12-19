@@ -11,7 +11,7 @@ import { practiceInstructions } from '../../curriculum/resources/instructions/fr
 import { playAudioFileUrl } from '../../utils/soundEngine';
 import { PracticeActivity, PracticeText, practiceButton, usePracticeSession } from '../ui/PracticeActivity';
 import { SlateCanvas } from '../ui/SlateCanvas';
-import { PedagogicalFeedback } from '../ui/SupervisorContext';
+import { allowsIntervention, PedagogicalFeedback, useSupervisor } from '../ui/SupervisorContext';
 
 const instructions: Partial<Record<ResolvedPracticeConfig['exerciseType'], string>> = practiceInstructions.writing;
 
@@ -40,7 +40,10 @@ function WritingExercise({ item, config, difficulty, index, total, next, complet
   next: () => void;
   complete: () => void;
 }) {
-  const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
+  const { t: uiTranslate, legacy: uiLegacy, audioKeyForText } = useUiLocale();
+  const supervisor = useSupervisor();
+  const comparison = 'Compare avec le modèle.';
+  const compareAudio = audioKeyForText(comparison);
   const { activeResources } = useCurriculum();
   const { progress } = useProgress();
   const [hasInk, setHasInk] = useState(false);
@@ -95,7 +98,14 @@ function WritingExercise({ item, config, difficulty, index, total, next, complet
             </button>}
             {compared ? (
               <div className="flex flex-wrap items-center justify-center gap-1.5">
-                <p role="status" className="text-xs"><PedagogicalFeedback kind="assistance" text="Compare avec le modèle." essential /></p>
+                <p role="status" className="text-xs"><PedagogicalFeedback kind="assistance" text={comparison} essential /></p>
+                {compareAudio && supervisor?.preferences.audio && allowsIntervention(supervisor.preferences, 'assistance') &&
+                  <button type="button" className={practiceButton} disabled={!progress.soundEnabled}
+                    aria-label={`${uiTranslate('actions.listen')} · ${uiLegacy(comparison)}`}
+                    onClick={() => supervisor.publish({ id: `compare:${performance.now()}`, kind: 'assistance',
+                      audio: compareAudio, context: null }, true)}>
+                    <Volume2 className="h-4 w-4" aria-hidden />
+                  </button>}
                 <button type="button" className={practiceButton} onClick={next}>{index + 1 < total ? uiTranslate("actions.next") : uiTranslate("screens.writingSlateGame.text005")}</button>
               </div>
             ) : (

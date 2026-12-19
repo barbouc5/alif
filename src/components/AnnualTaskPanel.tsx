@@ -170,7 +170,8 @@ function Manuscript({ task, compared, onCompare, onAnswer }: {
   </div>;
 }
 
-export function AnnualTaskPanel({ writing, task, support, layout, soundEnabled, onAttempt, onContinue, assisted = false, onReview, continueTarget }: {
+export function AnnualTaskPanel({ writing, task, support, layout, soundEnabled, lastSkip, onAttempt, onContinue, assisted = false, onReview, continueTarget }: {
+  lastSkip: React.RefObject<number>;
   writing?: boolean;
   task: AnnualTask;
   support?: AnnualSupport;
@@ -203,6 +204,7 @@ export function AnnualTaskPanel({ writing, task, support, layout, soundEnabled, 
   const messageScope = useId();
   const feedbackNumber = useRef(0);
   const lastHint = useRef(-Infinity);
+  const quietSkip = useRef(false);
   const registeredTool = ANNUAL_TASK_CATALOG[task.kind].sharedTool;
   const { activeLanguage } = useCurriculum();
   const listening = task.listenToSupport ? { audioId: support?.audioId } : task.listening;
@@ -214,6 +216,9 @@ export function AnnualTaskPanel({ writing, task, support, layout, soundEnabled, 
     stopSpeech();
     if (task.kind === 'short-answer' && outcome !== 'skipped') saveAnnualWriting(task.id,{draft:''});
     feedbackNumber.current += 1;
+    const now = performance.now();
+    quietSkip.current = outcome === 'skipped' && now - lastSkip.current < 5000;
+    lastSkip.current = outcome === 'skipped' ? now : -Infinity;
     outcomeRef.current = outcome;
     setFeedback(outcome);
     onAttempt?.({ outcome, assisted: assisted || helped || reading === 'assisted' || hintUsed || retried, firstTry: !retried });
@@ -364,7 +369,9 @@ export function AnnualTaskPanel({ writing, task, support, layout, soundEnabled, 
       {feedback !== null && (
         <div className="flex flex-wrap items-start gap-2" data-learning-feedback>
           <PedagogicalFeedback eventKey={feedbackNumber.current} text={feedbackText}
-            kind={feedback === 'correct' ? 'success' : feedback === 'review' ? 'failure' : 'information'} />
+            silent={quietSkip.current || feedback === 'practiced'}
+            kind={feedback === 'correct' ? 'success' : feedback === 'review' ? 'failure' :
+              feedback === 'skipped' ? 'encouragement' : 'information'} />
           {correction && <details className="w-full rounded-xl bg-white/80 px-3">
             <summary className="min-h-[44px] cursor-pointer py-2 font-semibold">Revoir la correction</summary>
             <p className="pb-2 text-sm" dir="auto">{correction}</p>

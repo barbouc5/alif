@@ -14,6 +14,8 @@ export interface UiLocale {
   readonly vocabulary: MessageCatalog;
   readonly audio: MessageCatalog;
   readonly audioVoices?: MessageCatalog;
+  /** Recorded captions without a UI translation (e.g. French annual hints). */
+  readonly audioCaptions?: MessageCatalog;
 }
 
 const empty: MessageCatalog = Object.freeze({});
@@ -31,15 +33,17 @@ const validMap = (value: unknown): value is MessageCatalog => value !== null &&
 
 export function readUiLocale(raw: unknown, folder: string): UiLocale | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-  const { id, name, direction, formatLocale, messages, heritage = {}, vocabulary = {}, audio = {}, audioVoices = {} } = raw as Record<string, unknown>;
+  const { id, name, direction, formatLocale, messages, heritage = {}, vocabulary = {}, audio = {}, audioVoices = {}, audioCaptions = {} } = raw as Record<string, unknown>;
   if (id !== folder || typeof id !== 'string' || !localePattern.test(id) ||
       typeof name !== 'string' || !name.trim() ||
       (direction !== 'ltr' && direction !== 'rtl') ||
       typeof formatLocale !== 'string' || !localePattern.test(formatLocale) ||
       !validMap(messages) || !validMap(heritage) || !validMap(vocabulary) ||
       !validMap(audio) || !validMap(audioVoices) || !Object.keys(audioVoices).every((key) => Object.hasOwn(audio, key)) ||
+      !validMap(audioCaptions) || !Object.keys(audioCaptions).every(key =>
+        Object.hasOwn(audio, key) && !messages[key] && !messages[`audio.${key}`] && !heritage[key]) ||
       !Object.values(audio).every((path) => /^audio\/[a-zA-Z0-9/_-]+\.mp3$/.test(path))) return null;
-  return { id, name, direction, formatLocale, messages, heritage, vocabulary, audio, audioVoices };
+  return { id, name, direction, formatLocale, messages, heritage, vocabulary, audio, audioVoices, audioCaptions };
 }
 
 function discoverUiLocales(): Record<string, unknown> {
@@ -76,7 +80,7 @@ const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$
 export const messageParameters = (text: string) => [...text.matchAll(parameters)].map((match) => match[1]).sort();
 
 export function localizedAudioText(locale: UiLocale, id: string) {
-  return locale.messages[`audio.${id}`] ?? locale.messages[id] ?? locale.heritage[id];
+  return locale.messages[`audio.${id}`] ?? locale.messages[id] ?? locale.heritage[id] ?? locale.audioCaptions?.[id];
 }
 
 export function localAudioForCaption(locale: UiLocale, caption: string, preferred?: string) {

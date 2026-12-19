@@ -69,9 +69,10 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
     if (event.context && exerciseScope(event.context) !== exerciseScope(sourceRef.current.context)) return;
     const { preferences: policy, sound, hidden: blocked, microphone: recording, open: panelOpen,
       uiTranslate: translate, uiLegacy: legacy, audio: resolveAudio, locale: selectedLocale } = latest.current;
-    const caption = event.messageKey ? translate(event.messageKey, event.values, event.text) : legacy(event.text);
+    const caption = event.spokenKey ? localizedAudioText(selectedLocale, event.spokenKey) :
+      event.messageKey ? translate(event.messageKey, event.values, event.text) : legacy(event.text);
     const asset = manual ? event.audio && resolveAudio(event.audio) :
-      caption && localAudioForCaption(selectedLocale, caption, event.audio ?? event.messageKey);
+      caption && localAudioForCaption(selectedLocale, caption, event.spokenKey ?? event.audio ?? event.messageKey);
     if (!asset || event.silent || !sound || !policy.audio || !allowsIntervention(policy, event.kind) ||
       ((blocked || panelOpen) && !manual) || recording || document.hidden) return;
     if (playback.current && !manual) return;
@@ -101,7 +102,7 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
     };
     controller.signal.addEventListener('abort', () => finish(false), { once: true });
     try {
-      void playAudioFileUrl(asset, {
+      return playAudioFileUrl(asset, {
         signal: controller.signal,
         onPlayingChange: playing => {
           if (playback.current === controller) setSpeech(playing ? event : null);
@@ -123,7 +124,7 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
       speak(event, true);
       return;
     }
-    const messageKey = event.messageKey ?? (!event.text && event.caption !== false && event.audio ? `audio.${event.audio}` : undefined);
+    const messageKey = event.messageKey ?? (!event.text && event.audio ? `audio.${event.audio}` : undefined);
     const text = event.text ?? (messageKey ? latest.current.uiTranslate(messageKey, event.values) : undefined);
     if (text) {
       const now = performance.now();
@@ -140,7 +141,9 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
   useEffect(() => {
     if (!noticeEvent || spokenNotice.current === noticeEvent.id) return;
     spokenNotice.current = noticeEvent.id;
-    speak(noticeEvent, false);
+    const playbackDone = speak(noticeEvent, false);
+    // Only the originating exercise decides what to play next, including on error or silence.
+    if (noticeEvent.afterVoice) void Promise.resolve(playbackDone).then(noticeEvent.afterVoice);
   }, [noticeEvent, speak]);
 
   useEffect(() => {
@@ -249,6 +252,7 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
     const now = performance.now();
     setNotices(queue => enqueueNotice(queue, {
       id: `reward:${rewardToast.id}`, kind: 'reward', context: sourceRef.current.context,
+      spokenKey: rewardToast.spokenKey,
       text: rewardToast.message, reward: { text: rewardToast.message, stars: rewardToast.starsDelta },
     }, 'reward', now));
   }, [rewardToast]);

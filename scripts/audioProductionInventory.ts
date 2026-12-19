@@ -204,10 +204,10 @@ export function collectProductionInventory(voices: Readonly<Record<string, strin
       const file = availableFile(path);
       return caption && file ? [[normalizeAudioText(caption), {key, file}] as const] : [];
     }));
-    const captions = [...Object.keys(locale.messages).filter((key) =>
+    const captions = new Set([...Object.keys(locale.audio), ...Object.keys(locale.messages).filter((key) =>
       key.startsWith('audio.') || key.startsWith('feedback.spoken.') || key in activeFeedback)
       .map((key) => key.startsWith('audio.') ? key.slice(6) : key), ...Object.keys(locale.heritage).filter((key) =>
-      companionCaption.test(key) || configuredInstruction.test(key))];
+      companionCaption.test(key) || configuredInstruction.test(key))]);
     for (const key of captions) {
       const text = localizedAudioText(locale, key);
       if (!text || messageParameters(text).length) continue;

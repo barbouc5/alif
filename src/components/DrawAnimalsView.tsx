@@ -95,6 +95,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
 }) => {
   const { t: uiTranslate, legacy: uiLegacy, word } = useUiLocale();
   const { speakFrenchAudio } = useSupervisorSpeech();
+  const lastModel = useRef<Promise<void> | undefined>(undefined);
   const {
     progress,
     recordPedagogicalEvent,
@@ -566,9 +567,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
     if (strokes.length === 0 || finishedRewarded) return;
     setFinishedRewarded(true);
     playSoundEffect('success', progress.soundEnabled);
-    playSuggestionAudio(currentSuggestion, () => {
-      speakFrenchAudio('enc_draw_success', { enabled: progress.soundEnabled });
-    });
+    lastModel.current = new Promise(resolve => playSuggestionAudio(currentSuggestion, resolve));
     const resId = buildLexicalId(normalizeAudioText(currentSuggestion.arabicWord));
     recordPedagogicalEvent({
       type: 'exercise_completed',
@@ -794,7 +793,8 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
           {finishedRewarded ? (
             <span role="status" className="inline-flex min-h-[44px] items-center gap-1 rounded-xl bg-[#ECFDF5] px-2.5 text-xs font-bold text-[#065F46]">
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <PedagogicalFeedback kind="success" text={`Bravo ! +${config.rewardStars} étoiles.`} />
+              <PedagogicalFeedback kind="success" afterModel={lastModel.current} spokenKey="enc_draw_success"
+                text={`Bravo ! +${config.rewardStars} étoiles.`} />
             </span>
           ) : (
             <button

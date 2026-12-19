@@ -54,7 +54,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
   onBack,
 }) => {
   const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
-  const { speakFrenchAudio, deferredFrenchBravo } = useSupervisorSpeech();
+  const { speakFrenchAudio } = useSupervisorSpeech();
   const {
     progress,
     recordPedagogicalEvent,
@@ -101,6 +101,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
   const lastPointRef = useRef<{ x: number; y: number } | null>(null);
   const demoTimerRef = useRef<number | null>(null);
   const completedRef = useRef(false);
+  const lastModel = useRef<Promise<void> | undefined>(undefined);
   const prevConfigSignatureRef = useRef<string>(config.configSignature);
   const calNonceRef = useRef(1);
 
@@ -191,11 +192,9 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
     completedRef.current = true;
     setCompleted(true);
     playSoundEffect('success', progress.soundEnabled);
-    speakArabicText(currentLetter.arabicName, {
-      enabled: progress.soundEnabled,
-      style: 'letter',
-      onEnd: deferredFrenchBravo({ enabled: progress.soundEnabled }),
-    });
+    lastModel.current = new Promise(resolve => speakArabicText(currentLetter.arabicName, {
+      enabled: progress.soundEnabled, style: 'letter', onEnd: resolve, onError: () => resolve(),
+    }));
     recordPedagogicalEvent({
       type: 'exercise_completed',
       activityId: config.activityId,
@@ -473,7 +472,8 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
 
         {completed ? (
           <>
-            <PedagogicalFeedback kind="success" messageKey="feedback.tracePassed" values={{ count: config.rewardStars }}
+            <PedagogicalFeedback kind="success" afterModel={lastModel.current} spokenKey="bravo"
+              messageKey="feedback.tracePassed" values={{ count: config.rewardStars }}
               text={`Bravo ! +${config.rewardStars} étoiles gagnées.`} />
             <div className="flex shrink-0 flex-wrap items-center gap-2">
               <CheckCircle2 aria-label={uiTranslate("screens.calligraphyTraceGame.text009")} className="w-5 h-5 text-[#059669] shrink-0" />

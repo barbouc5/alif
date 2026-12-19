@@ -64,6 +64,8 @@ interface ChoiceQuestionState {
   wrongGuesses: number[];
   solved: boolean;
   feedbackText: string | null;
+  afterModel?: Promise<void>;
+  afterVoice?: () => void;
   theme?: CountingThemeDefinition;
   /** Session epoch when this question was created (prevents stale rewards after config switch). */
   epoch: number;
@@ -211,6 +213,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
   const sessionEpochRef = useRef<number>(1);
   const questionIdRef = useRef(0);
   const audioRequestRef = useRef<AbortController | null>(null);
+  const numberPlayback = useRef<Promise<void> | undefined>(undefined);
   const pendingTimersRef = useRef<Set<number>>(new Set());
   const numbersPresentedKeyRef = useRef<string | null>(null);
   const numbersSessionCompletedRef = useRef<Set<string>>(new Set());
@@ -292,7 +295,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
 
       const staticAudio = resolveNumberAudioResource(item.value, getLoadedAudioCatalog());
       if (staticAudio?.path) {
-        void playCatalogAudio(staticAudio.key, options);
+        numberPlayback.current = playCatalogAudio(staticAudio.key, options);
         return;
       }
 
@@ -311,7 +314,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
         return;
       }
       if (resolved?.audioUrl) {
-        void playAudioMediaUrl(resolved.audioUrl, `num:${item.value}`, options);
+        numberPlayback.current = playAudioMediaUrl(resolved.audioUrl, `num:${item.value}`, options);
       } else {
         setIsSpeaking(false);
         if (!fallbackToWebSpeech(item)) setAudioStatus(reason);
@@ -324,6 +327,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
     clearPendingTimers();
     audioRequestRef.current?.abort();
     audioRequestRef.current = null;
+    numberPlayback.current = undefined;
     stopSpeech();
     setIsSpeaking(false);
     setAudioStatus(null);
@@ -591,6 +595,21 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
     speakNumberItem(effectiveRecognizeTarget);
   };
 
+  // Let an already started question finish. A new question, replay or exit
+  // invalidates the automatic replay, even if it uses the same number.
+  const numberSuccess = (question: ChoiceQuestionState) => {
+    clearPendingTimers();
+    const request = audioRequestRef.current;
+    return {
+      afterModel: numberPlayback.current,
+      afterVoice: () => {
+        if (question.epoch === sessionEpochRef.current && audioRequestRef.current === request && !document.hidden) {
+          void speakNumberItem(question.target);
+        }
+      },
+    };
+  };
+
   // --- Mode 3: Écouter et choisir handlers ---
   const handleChooseListenOption = (chosenValue: number) => {
     if (
@@ -644,18 +663,17 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
           dedupeKey: `${progressSessionId}:num_sess_${numbersConfig.activityId}_${activeDifficulty.id}_${epoch}`,
         });
       }
+      const sequence = numberSuccess(listenQuestion);
       setListenQuestion((prev) =>
         prev && prev.epoch === epoch
           ? {
               ...prev,
+              ...sequence,
               solved: true,
               feedbackText: 'Bravo ! Tu as trouvé le bon nombre !',
             }
           : prev
       );
-      scheduleTimer(() => {
-        speakNumberItem(listenQuestion.target);
-      }, 320, epoch);
     } else {
       playSoundEffect('tryAgain', progress.soundEnabled);
       if (!listenQuestion.wrongGuesses.includes(chosenValue)) {
@@ -737,18 +755,17 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
           dedupeKey: `${progressSessionId}:num_sess_${numbersConfig.activityId}_${activeDifficulty.id}_${epoch}`,
         });
       }
+      const sequence = numberSuccess(countQuestion);
       setCountQuestion((prev) =>
         prev && prev.epoch === epoch
           ? {
               ...prev,
+              ...sequence,
               solved: true,
               feedbackText: 'Super comptage ! Bravo !',
             }
           : prev
       );
-      scheduleTimer(() => {
-        speakNumberItem(countQuestion.target);
-      }, 320, epoch);
     } else {
       playSoundEffect('tryAgain', progress.soundEnabled);
       if (!countQuestion.wrongGuesses.includes(chosenValue)) {
@@ -1107,6 +1124,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
                         <Sparkles className="w-4 h-4 text-[#D97706] shrink-0" />
                       )}
                       <PedagogicalFeedback kind={listenQuestion.solved ? 'success' : 'failure'}
+                        afterModel={listenQuestion.afterModel} afterVoice={listenQuestion.afterVoice}
                         messageKey={listenQuestion.solved ? 'feedback.numberListenCorrect' : 'feedback.numberListenWrong'}
                         audio={!listenQuestion.solved ? 'retry_2' : undefined}
                         eventKey={`${listenQuestion.id}:${listenQuestion.wrongGuesses.length}`} text={listenQuestion.feedbackText} />
@@ -1214,6 +1232,7 @@ export const NumbersView: React.FC<NumbersViewProps> = ({
                         <Sparkles className="w-4 h-4 text-[#D97706] shrink-0" />
                       )}
                       <PedagogicalFeedback kind={countQuestion.solved ? 'success' : 'failure'}
+                        afterModel={countQuestion.afterModel} afterVoice={countQuestion.afterVoice}
                         messageKey={countQuestion.solved ? 'feedback.numberCountCorrect' : 'feedback.numberCountWrong'}
                         eventKey={`${countQuestion.id}:${countQuestion.wrongGuesses.length}`} text={countQuestion.feedbackText} />
                     </div>

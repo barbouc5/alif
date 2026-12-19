@@ -19,7 +19,9 @@ export interface SupervisorIntervention {
   readonly values?: MessageValues;
   readonly audio?: string;
   readonly silent?: boolean;
-  readonly caption?: false;
+  /** Independent, fixed encouragement for a variable result. */
+  readonly spokenKey?: FrenchAudioKey | 'annual.correct.fr';
+  readonly afterVoice?: () => void;
   readonly detail?: string;
   readonly context: ActivePedagogicalContext | null;
   readonly reward?: { readonly text: string; readonly stars?: number };
@@ -75,28 +77,44 @@ export function SupervisorSource({ page }: { page: string }) {
 }
 
 /** Essential instructions and corrections belong to the activity. */
-export function PedagogicalFeedback({ text, messageKey, values, detail, audio, kind, eventKey, children, essential }: {
+export function PedagogicalFeedback({ text, messageKey, values, detail, audio, kind, eventKey, children, essential,
+  spokenKey, silent, afterModel, afterVoice }: {
   text: string;
   messageKey?: string;
   values?: MessageValues;
   detail?: string;
   audio?: FrenchAudioKey;
+  spokenKey?: SupervisorIntervention['spokenKey'] | 'bravo';
+  silent?: boolean;
+  afterModel?: Promise<void>;
+  afterVoice?: () => void;
   kind: InterventionKind;
   eventKey?: string | number;
   children?: ReactNode;
   essential?: boolean;
 }) {
   const supervisor = useSupervisor();
-  const { t, legacy } = useUiLocale();
+  const { t, legacy, locale } = useUiLocale();
+  const initialLocale = useRef(locale.id);
   const context = useActivePedagogicalContext();
   const instance = useId();
   const id = JSON.stringify([instance, exerciseScope(context), eventKey, messageKey, values, text, detail]);
   const publish = supervisor?.publish;
   useEffect(() => {
-    if (essential || !publish || !text) return;
+    if (essential || !text) return;
+    let active = true;
+    const send = () => {
+      if (!active || (afterModel && initialLocale.current !== locale.id)) return;
+      if (!publish) return afterVoice?.();
+      publish({ id, kind, text, messageKey, values, detail, audio, context, silent,
+        spokenKey: spokenKey === 'bravo' ? pickFrenchEncouragement('bravo') : spokenKey,
+        afterVoice: afterVoice && (() => { if (active) afterVoice(); }) });
+    };
+    if (afterModel) void afterModel.then(send);
+    else send();
     // The supervisor owns the lifetime, including when this feedback node re-renders.
-    publish({ id, kind, text, messageKey, values, detail, audio, context });
-  }, [id, kind, text, messageKey, values, detail, audio, essential, publish]);
+    return () => { active = false; };
+  }, [id, kind, detail, audio, essential, publish, spokenKey, silent, afterModel, locale.id]);
   if (supervisor && !essential) return null;
   return children ?? (messageKey ? t(messageKey, values, text) : legacy(text));
 }
@@ -108,13 +126,8 @@ export function useSupervisorSpeech() {
   const source = useId();
   const latest = useRef({ supervisor, context, localization });
   latest.current = { supervisor, context, localization };
-  const mounted = useRef(false);
-  useLayoutEffect(() => {
-    mounted.current = true;
-    return () => { mounted.current = false; };
-  }, []);
   return useMemo(() => {
-    const say = (key: FrenchAudioKey, { enabled = true }: { enabled?: boolean } = {}, caption?: false,
+    const say = (key: FrenchAudioKey, { enabled = true }: { enabled?: boolean } = {},
       messageKind?: InterventionKind) => {
       const current = latest.current;
       const manual = key.startsWith('inst_');
@@ -126,22 +139,12 @@ export function useSupervisorSpeech() {
       const kind = messageKind ?? (manual || key === 'retry_rtl' ? 'instruction' :
         key === 'retry_draw_first' ? 'warning' : key.startsWith('enc_') ? 'success' : 'encouragement');
       current.supervisor.publish({ id: `${source}:${key}:${performance.now()}`, kind,
-        audio: key, caption, silent: !enabled, context: current.context }, manual);
+        audio: key, silent: !enabled, context: current.context }, manual);
     };
     return {
       speakFrenchAudio: say,
-      speakFrenchBravo: (options?: { enabled?: boolean }) => say(pickFrenchEncouragement('bravo'), options),
-      deferredFrenchBravo: (options?: { enabled?: boolean }) => {
-        const scope = exerciseScope(latest.current.context);
-        const locale = latest.current.localization.locale.id;
-        return () => {
-          if (mounted.current && exerciseScope(latest.current.context) === scope && latest.current.localization.locale.id === locale) {
-            say(pickFrenchEncouragement('bravo'), options, false);
-          }
-        };
-      },
       speakFrenchRetry: (options?: { enabled?: boolean }) =>
-        say(pickFrenchEncouragement('retry'), options, undefined, 'failure'),
+        say(pickFrenchEncouragement('retry'), options, 'failure'),
     };
   }, [source]);
 }

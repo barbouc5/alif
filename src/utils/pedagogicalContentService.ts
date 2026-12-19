@@ -180,6 +180,8 @@ export function playPedagogicalWord(
     enabled: options.enabled,
     style: 'word',
     onEnd: options.onEnd,
+    // As for a missing entry or failed dynamic word, release the activity's feedback.
+    onError: options.onEnd,
   });
 }
 

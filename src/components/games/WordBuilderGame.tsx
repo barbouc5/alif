@@ -154,6 +154,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
 }) => {
   const { t: uiTranslate, legacy: uiLegacy, word } = useUiLocale();
   const { speakFrenchAudio } = useSupervisorSpeech();
+  const lastModel = useRef<Promise<void> | undefined>(undefined);
   const { progress, recordPedagogicalEvent } = useProgress();
   const [progressSessionId] = useState(createPedagogicalSessionId);
   const {
@@ -287,9 +288,9 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
   const currentWord = deck[idx];
 
   const playWordEntry = useCallback(
-    (entry: AlifWordEntry) => {
-      if (!entryHasAudio(entry)) return;
+    (entry: AlifWordEntry, onEnd?: () => void) => {
       playPedagogicalWord(entry, {
+        onEnd,
         enabled: progress.soundEnabled,
         fallbackPool: [...activeResources.completeStaticWords],
       });
@@ -602,7 +603,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
     const resourceId = buildLexicalId(normalizeAudioText(word.entry.arabicWord));
     if (isMatch) {
       playSoundEffect('success', progress.soundEnabled);
-      playWordEntry(word.entry);
+      lastModel.current = new Promise(resolve => playWordEntry(word.entry, resolve));
       setStatus('correct');
       setEarnedStars((s) => s + config.rewardStars);
       setSolvedCount((c) => c + 1);
@@ -701,7 +702,6 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
         dedupeKey: `${progressSessionId}:wb_sess_${config.activityId}_${wbRunIdRef.current}`,
       }, config.schoolLevelId, { reward: { stars: total, reason: `Atelier des Mots terminé (${solvedCount}/${deck.length}) !`, countGame: true } });
       playSoundEffect('fanfare', progress.soundEnabled);
-      speakFrenchAudio('enc_game_complete', { enabled: progress.soundEnabled });
       setPhase('ROUND_SUMMARY');
     } else {
       const nextIdx = idx + 1;
@@ -800,7 +800,7 @@ export const WordBuilderGame: React.FC<WordBuilderGameProps> = ({
             <div>
               <p className="text-xs font-bold text-[#059669] mb-1">{uiTranslate("screens.wordBuilderGame.text003")}</p>
               <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A]">
-                <PedagogicalFeedback kind="success" text="Super constructeur de mots !" />
+                <PedagogicalFeedback kind="success" afterModel={lastModel.current} text="Super constructeur de mots !" />
               </h2>
               <p className="text-sm text-[#475569] mt-1">{uiTranslate("screens.wordBuilderGame.text004", { p0: solvedCount })}</p>
             </div>

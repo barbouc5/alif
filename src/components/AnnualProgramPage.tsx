@@ -48,6 +48,7 @@ export function AnnualProgramPage({ plan, level, location, entryAssessmentId, co
   const { progress, levelProgress, pedagogicalProgress, completePathStep, recordPedagogicalEvent, saveAnnualLearning } = progressContext;
   const { getActivityConfig } = useCurriculum();
   const heading = useRef<HTMLHeadingElement>(null);
+  const lastSkip = useRef(-Infinity);
   const initial = useRef(memory.reader).current;
   const [exercise, setExercise] = useState<Exercise | null>(initial?.exercise ?? null);
   const [outcomes, setOutcomes] = useState<AnnualOutcome[]>(initial?.outcomes ?? []);
@@ -332,6 +333,7 @@ export function AnnualProgramPage({ plan, level, location, entryAssessmentId, co
         {!exercise && step?.bodyFr && <p className="mb-2">{step.bodyFr}</p>}
         {!exercise && step?.textAr && <Arabic text={step.textAr} />}
         <AnnualTaskPanel writing={lesson?.domains.includes('writing')} task={task} support={support} layout={model} soundEnabled={progress.soundEnabled}
+          lastSkip={lastSkip}
           assisted={exercise ? isGuidedTask(task.id) : isGuidedTask(task.id) || reviewReturn === step?.id ||
             Boolean(pedagogicalProgress.byAnnualTask?.[task.id]?.attempts)}
           onAttempt={(response) => recordAttempt(task, response)}

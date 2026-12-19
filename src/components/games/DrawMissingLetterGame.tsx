@@ -76,7 +76,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
   onBack,
 }) => {
   const { t: uiTranslate, legacy: uiLegacy, word } = useUiLocale();
-  const { speakFrenchAudio, deferredFrenchBravo } = useSupervisorSpeech();
+  const { speakFrenchAudio } = useSupervisorSpeech();
   const {
     progress,
     recordPedagogicalEvent,
@@ -202,6 +202,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
   const lastPointRef = useRef<{ x: number; y: number } | null>(null);
   const demoTimerRef = useRef<number | null>(null);
   const completedRef = useRef(false);
+  const lastModel = useRef<Promise<void> | undefined>(undefined);
   const refreshAbortRef = useRef<AbortController | null>(null);
   const selectionSeqRef = useRef(0);
   const contextEpochRef = useRef(contextEpoch);
@@ -428,7 +429,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
     setFeedbackHint(null);
     setWordsSolvedCount((c) => c + 1);
     playSoundEffect('success', progress.soundEnabled);
-    playCurrentWordAudio(currentWord, deferredFrenchBravo({ enabled: progress.soundEnabled }));
+    lastModel.current = new Promise(resolve => playCurrentWordAudio(currentWord, resolve));
     recordPedagogicalEvent({
       type: 'exercise_completed',
       activityId: config.activityId,
@@ -892,7 +893,8 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
           {/* Status / Completion / Feedback */}
           {completed ? (
             <>
-              <PedagogicalFeedback kind="success" text={`Bravo ! ${currentWord.arabicWord} (+${config.rewardStars} étoiles)`} />
+              <PedagogicalFeedback kind="success" afterModel={lastModel.current} spokenKey="bravo"
+                text={`Bravo ! ${currentWord.arabicWord} (+${config.rewardStars} étoiles)`} />
               <div className="flex flex-wrap items-center gap-2">
                 <CheckCircle2 aria-label={uiTranslate("screens.calligraphyTraceGame.text009")} className="w-5 h-5 text-[#059669] shrink-0" />
                 {(effectiveAudioMode === 'gemini-live' || localWordsForLetter.length > 1) && (

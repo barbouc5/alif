@@ -1,5 +1,5 @@
 import { useUiLocale } from '../curriculum/UiLocaleContext';
-import { PedagogicalFeedback, useSupervisorSpeech } from './ui/SupervisorContext';
+import { PedagogicalFeedback } from './ui/SupervisorContext';
 import { useReportPedagogicalExercise } from '../curriculum/ActivePedagogyContext';
 import { createPedagogicalSessionId } from '../curriculum/progressionService';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -82,7 +82,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
   onBack,
 }) => {
   const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
-  const { speakFrenchBravo } = useSupervisorSpeech();
+  const lastModel = useRef<Promise<void> | undefined>(undefined);
   const {
     activeCurriculum,
     activeLanguage,
@@ -451,8 +451,9 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
   }, []);
 
   const speakSlotWord = useCallback(
-    (slot: TreasureSlot) => {
+    (slot: TreasureSlot, onEnd?: () => void) => {
       playPedagogicalWord(slot.entry, {
+        onEnd,
         enabled: progress.soundEnabled,
         fallbackPool: [...activeResources.completeStaticWords],
       });
@@ -531,7 +532,7 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
       }, config.schoolLevelId, { reward: { stars: alreadyAwarded ? 0 : result.awardedStars, reason: `Trésor ouvert : ${matched.entry.arabicWord} !` } });
 
       playSoundEffect('unlock', progress.soundEnabled);
-      speakSlotWord(matched);
+      lastModel.current = new Promise(resolve => speakSlotWord(matched, resolve));
 
       if (result.nextState.completed && !roundCompletedRef.current) {
         roundCompletedRef.current = true;
@@ -549,7 +550,6 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
         if (victoryTimerRef.current) window.clearTimeout(victoryTimerRef.current);
         victoryTimerRef.current = window.setTimeout(() => {
           playSoundEffect('fanfare', progress.soundEnabled);
-          speakFrenchBravo({ enabled: progress.soundEnabled });
         }, 650);
       }
     },
@@ -828,7 +828,8 @@ export const TreasureChestView: React.FC<TreasureChestViewProps> = ({
                 <span>{uiTranslate("screens.treasureChestView.text004")}</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A]">
-                <PedagogicalFeedback kind="success" text={`Bravo ! +${round.score} étoiles`} />
+                <PedagogicalFeedback kind="success" afterModel={lastModel.current} spokenKey="bravo"
+                  text={`Bravo ! +${round.score} étoiles`} />
               </h2>
               <p className="text-xs sm:text-sm text-[#475569]">{uiTranslate("screens.treasureChestView.text005", { p0: round.totalCount })}</p>
             </div>
