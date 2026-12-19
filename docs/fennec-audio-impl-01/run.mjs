@@ -42,7 +42,7 @@ await run(async p=>{
  await text('Réessayer')
  await test('3P-tanwin-true',()=>text('قَلَمٌ'))
  await click('[data-visit-home]');await p.waitForSelector('[data-home-level]')
- await reset();await p.evaluate(()=>window.send({id:'deferred',kind:'success',audio:'enc_bravo_1',}))
+ await reset();await p.evaluate(()=>window.send({id:'deferred',kind:'success',audio:'enc_bravo_1',caption:false}))
  await status.waitFor();await status.waitFor({state:'detached',timeout:11000});await save('deferred')
  await test('control',()=>p.evaluate(()=>window.send({id:'control',kind:'success',audio:'enc_bravo_1'})))
  for(const lang of ['fr','en']){

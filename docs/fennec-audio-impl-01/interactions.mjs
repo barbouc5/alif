@@ -50,7 +50,13 @@ await run(async p=>{
    }
    assert.equal(events.filter(e=>e[0]==='talk').length,1)
    assert.equal(events.filter(e=>e[0]==='rest').length,1)
-   assert.ok(expected.some(k=>'/'+fr.audio[k]===asset),asset)
+   const key=expected.find(k=>'/'+fr.audio[k]===asset)
+   assert.ok(key,asset)
+   if(name!=='compare'){
+     const caption=fr.messages['audio.'+key]??fr.messages[key]??fr.heritage[key]??fr.audioCaptions[key]
+     const notice=await p.locator('[data-learning-notification]').innerText()
+     assert.ok(notice.includes(caption),JSON.stringify({caption,notice}))
+   }
  }
  const bravo=['enc_bravo_1','enc_bravo_2','enc_bravo_3']
  const stroke=async points=>{

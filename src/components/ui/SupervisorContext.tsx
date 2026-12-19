@@ -95,16 +95,21 @@ export function PedagogicalFeedback({ text, messageKey, values, detail, audio, k
 }) {
   const supervisor = useSupervisor();
   const { t, legacy, locale } = useUiLocale();
-  const initialLocale = useRef(locale.id);
+  const pending = useRef<{ model: Promise<void>; scope: string } | null>(null);
   const context = useActivePedagogicalContext();
   const instance = useId();
   const id = JSON.stringify([instance, exerciseScope(context), eventKey, messageKey, values, text, detail]);
   const publish = supervisor?.publish;
   useEffect(() => {
     if (essential || !text) return;
+    if (afterModel) {
+      const scope = JSON.stringify([locale.id, exerciseScope(context)]);
+      if (pending.current?.model === afterModel && pending.current.scope !== scope) return;
+      pending.current = { model: afterModel, scope };
+    }
     let active = true;
     const send = () => {
-      if (!active || (afterModel && initialLocale.current !== locale.id)) return;
+      if (!active) return;
       if (!publish) return afterVoice?.();
       publish({ id, kind, text, messageKey, values, detail, audio, context, silent,
         spokenKey: spokenKey === 'bravo' ? pickFrenchEncouragement('bravo') : spokenKey,

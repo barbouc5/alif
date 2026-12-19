@@ -62,7 +62,9 @@ await run(async p=>{
      const events=await trace()
      assert.equal(events.find(e=>e[0]==='show')[2],text)
      assert.deepEqual(events.filter(e=>e[0]==='ended').map(e=>e[3]),['/'+l.audio[spokenKey]])
-     console.log('PASS',lang,key,spokenKey)
+     const caption=l.messages['audio.'+spokenKey]
+     assert.equal(await p.locator('[data-spoken-caption]').innerText(),caption)
+     console.log('PASS',lang,key,spokenKey,caption)
      await click('[data-learning-notification] button');await wait(90)
    }
  }

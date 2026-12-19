@@ -261,6 +261,9 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
   const text = displayed?.messageKey
     ? uiTranslate(displayed.messageKey, displayed.values, displayed.text)
     : uiLegacy(displayed?.text);
+  // Scores and names stay visible alongside the exact, localized spoken sentence.
+  const spokenCaption = notice?.voice && displayed?.spokenKey
+    ? localizedAudioText(locale, displayed.spokenKey) : undefined;
   const award = displayed?.reward;
   const showText = Boolean(!hidden && !microphone && !open &&
     text && displayed && showsPedagogicalMessage(preferences, displayed.kind));
@@ -289,6 +292,7 @@ export function PedagogicalSupervisorProvider({ children }: { children: ReactNod
       {children}
       {portalHost && showText && displayed && text && createPortal(
         <LearningNotification kind={displayed.kind} text={text} close={hideNotice}>
+          {spokenCaption && !text.startsWith(spokenCaption) && <p data-spoken-caption>{spokenCaption}</p>}
           {displayed.detail && <p>{uiLegacy(displayed.detail)}</p>}
           {award?.stars && !text.includes(`+${award.stars} étoile`) ? <span className="ms-2">
             {locale.id === 'fr' ? uiTranslate("screens.pedagogicalSupervisor.text001", {p0:award.stars}) : plural('rewards.stars',award.stars)}
