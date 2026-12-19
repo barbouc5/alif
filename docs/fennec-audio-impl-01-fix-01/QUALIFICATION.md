@@ -1,6 +1,10 @@
 # Qualification technique · Fennec FIX-01
 
-19 décembre 2026 · Application `9135381` · Tests `06236a0` · **PARTIAL** en attente du pilote.
+19 décembre 2026 · Application `9135381` · Tests `06236a0` · **PASS** pour la correction visuelle et interactive.
+
+## Validation fonctionnelle du pilote
+
+Le pilote confirme que la disparition de l’avatar est résolue et juge le comportement observé satisfaisant. Sa validation porte sur FIX-01. Les résultats automatisés ci-dessous restent distincts de cette décision. Le pilote n’a pas fourni de relevé par appareil ni par scénario.
 
 ## Résultats exécutés
 
@@ -44,4 +48,4 @@ node docs/fennec-audio-impl-01/panels.mjs Redmi
 
 Les codes de sortie et relevés sont dans `proofs`. Les journaux détaillés se trouvent sous `D:\dev\IA\alif-curriculum-work\fennec-audio-impl-01-fix-01`, dans `proofs` et `final\tests`.
 
-Restent à qualifier sur matériel le toucher, le rendu WebView, la fluidité, le son perçu, les interruptions système et la conservation réelle du profil lors de la mise à jour. Aucune installation, écoute humaine, session Gemini Live authentifiée ou utilisation du microphone physique pendant cette qualification.
+La mission principale conserve les contrôles non explicitement validés, notamment l’écoute, les vérifications détaillées par appareil, les interruptions système et la conservation du profil lors de la mise à jour. La campagne automatisée n’a comporté ni installation sur appareil, ni écoute humaine, ni session Gemini Live authentifiée, ni utilisation du microphone physique.

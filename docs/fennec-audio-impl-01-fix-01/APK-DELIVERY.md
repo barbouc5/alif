@@ -1,6 +1,6 @@
 # Livraison Android · Fennec FIX-01
 
-19 décembre 2026 · Branche `work/alif-fennec-audio-impl-01` · **PARTIAL** dans l’attente de la recette sur matériel.
+19 décembre 2026 · Branche `work/alif-fennec-audio-impl-01` · **PASS** pour la correction de l’avatar acceptée par le pilote. Les APK et leurs empreintes restent inchangés.
 
 Les deux builds Gradle Debug ont réussi. Contrôles réussis par aapt, apksigner, zipalign et lecture complète de l’archive. Les signatures ont aussi été vérifiées au niveau Android minimal déclaré. Même certificat Android Debug que FIX-02, empreinte SHA-256 `1947f4a2d8debe732afd96791dd7828d33fb3b8c88ee671788530257e9838968`. Les deux paquets gardent versionName 1.0 et versionCode 1. Identifier la livraison par son empreinte.
 

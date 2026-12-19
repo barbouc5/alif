@@ -1,6 +1,8 @@
 # ALIF-FENNEC-AUDIO-IMPL-01 · Bilan au pilote
 
-**19 décembre 2026 · PARTIAL.** Les deux APK sont prêts pour la recette. Les contrôles techniques ont abouti. L’acceptation finale dépend de l’écoute humaine des 14 enregistrements, particulièrement des sept prises mixtes, et de la recette sur Redmi et Fire OS 5. Une session Gemini Live authentifiée reste non qualifiée.
+**19 décembre 2026 · PARTIAL.** Les contrôles techniques ont abouti. Restent en attente l’écoute humaine des 14 enregistrements, particulièrement des sept prises mixtes, et les vérifications physiques non explicitement validées sur Redmi et Fire OS 5. Une session Gemini Live authentifiée reste non qualifiée.
+
+**FIX-01 · PASS.** Le pilote a validé la correction visuelle et interactive du Fennec sur la version applicative `9135381`. Il confirme que l’avatar ne disparaît plus et que son comportement est satisfaisant. Cette validation clôt le correctif sans étendre la décision aux autres contrôles de la mission principale.
 
 ## Reprise et décisions
 
@@ -19,7 +21,7 @@ Le commit `7137255` préserve le travail retrouvé. Le commit applicatif `7fd9f7
 
 Les 467 MP3 d’origine sont identiques à l’octet près. Les 14 prises déjà produites avant l’interruption sont intégrées aux deux APK, sans nouvelle synthèse. Les 481 fichiers sont décodables. Les 43 suites TypeScript et les 680 essais de références ont réussi. Chaque variante atteint 60/60 consignes et 60/60 indices du panneau. Sur 387 réponses annuelles par variante, 352 ont été lues et 35 passages rapprochés sont restés volontairement silencieux. Les huit indices annuels demandés ont été lus séparément.
 
-Les scénarios ont été exécutés sur les contenus Web extraits des APK, avec profils temporaires. Le premier parcours Fire avait laissé un succès sans observation. La reprise complète du scénario confirme sa lecture. Les tests automatisés établissent la correspondance des légendes, des fichiers et des événements. Seule l’écoute peut confirmer l’articulation. Aucune installation, migration du profil du pilote, fusion ou publication distante n’a eu lieu.
+Les scénarios ont été exécutés sur les contenus Web extraits des APK, avec profils temporaires. Le premier parcours Fire avait laissé un succès sans observation. La reprise complète du scénario confirme sa lecture. Les tests automatisés établissent la correspondance des légendes, des fichiers et des événements. Seule l’écoute peut confirmer l’articulation. La campagne automatisée n’a effectué aucune installation ni migration du profil du pilote. Aucune fusion n’a eu lieu.
 
 ## Livraison
 

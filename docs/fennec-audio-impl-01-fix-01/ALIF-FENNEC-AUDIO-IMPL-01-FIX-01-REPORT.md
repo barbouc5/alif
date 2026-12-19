@@ -1,6 +1,8 @@
 # Fennec · Diagnostic et correction de la disparition de l’avatar
 
-19 décembre 2026 · **PARTIAL** jusqu’à la recette physique du pilote sur les deux appareils.
+19 décembre 2026 · **PASS** · Correction visuelle et interactive du Fennec validée par le pilote.
+
+Le pilote confirme la réussite de la recette fonctionnelle. L’avatar ne disparaît plus et son comportement observé est satisfaisant. Cette décision clôt FIX-01 sur ce périmètre. La mission principale ALIF-FENNEC-AUDIO-IMPL-01 reste **PARTIAL** pour l’écoute et les contrôles physiques non explicitement validés.
 
 Branche `work/alif-fennec-audio-impl-01` dans `D:\dev\IA\alif-codex-fireos5`. Départ propre sur `f0caaf8` (application `7fd9f74`). Correctif applicatif `91353817b597d33888fff0dc053854bbe449ee86`. Les livraisons antérieures restent disponibles. Aucune installation, aucune fusion.
 
