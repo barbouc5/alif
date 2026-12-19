@@ -22,7 +22,8 @@ info = {}
 def digest(data):
     return sha256(data).hexdigest()
 for variant, folder, prefix in [('Redmi','dist','assets/public/'),('FireOS5','android-fireos5/build/web/alif','assets/alif/')]:
-    apk = Path(argv[1])/f'Alif-FENNEC-AUDIO-IMPL-01-{variant}.apk'
+    filename = argv[4] if len(argv) > 4 else 'Alif-FENNEC-AUDIO-IMPL-01'
+    apk = Path(argv[1])/f'{filename}-{variant}.apk'
     old = Path(argv[2])/f'Alif-UX-NAVIGATION-IMPL-01-FIX-02-{variant}.apk'
     aapt = check_output([bt/'aapt.exe','dump','badging',apk]).decode('utf-8',errors='replace').splitlines()
     def verify(path):

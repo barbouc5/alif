@@ -1,3 +1,4 @@
+import {foxPixels} from '../fennec-audio-impl-01-fix-01/pixels.mjs'
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 import {mkdtempSync,readFileSync} from 'node:fs'
@@ -46,6 +47,37 @@ try {
     console.log(key,result)
   }
   assert.equal(rows.length,14)
+  // Keep the network down after reload while opening and using the slate.
+  const checkFace=async disabled=>{
+    await p.waitForFunction(disabled=>{
+      const b=document.querySelector('[data-alif-supervisor]')
+      const svg=b?.querySelector('svg.alif-fennec')
+      const slot=document.querySelector('[data-supervisor-learning-anchor]')?.getBoundingClientRect()
+      if(!slot||!svg||b.disabled!==disabled)return false
+      const r=svg.getBoundingClientRect()
+      return r.width>=30&&r.height>=30&&getComputedStyle(svg).opacity!=='0'&&
+        (disabled||b.contains(document.elementFromPoint(slot.left+slot.width/2,slot.top+slot.height/2)))
+    },disabled,{timeout:5000})
+    // The disabled launcher deliberately ignores pointer hits while drawing.
+    const slot=await p.locator('[data-supervisor-learning-anchor]').boundingBox()
+    const pixels=await foxPixels(p,await p.screenshot(),[slot.x+slot.width/2,slot.y+slot.height/2])
+    console.log({disabled,pixels})
+    assert.ok(pixels>=100)
+  }
+  await p.locator('[data-workshops]').click()
+  await p.locator('[data-activity-id=copier-mots]').click()
+  const canvas=p.locator('main canvas:visible').first()
+  await canvas.waitFor()
+  await checkFace(false)
+  const b=await canvas.boundingBox()
+  await p.mouse.move(b.x+b.width/3,b.y+b.height/3)
+  await p.mouse.down()
+  await p.mouse.move(b.x+b.width/2,b.y+b.height/2)
+  await checkFace(true)
+  await p.mouse.up()
+  await checkFace(false)
+  assert.equal(await p.evaluate(()=>navigator.onLine),false)
+  console.log('Ardoise 3P hors ligne, Fennec visible avant, pendant et après le trait')
 } finally {
   await context?.close()
   server.close()

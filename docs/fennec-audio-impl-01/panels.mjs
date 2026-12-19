@@ -36,6 +36,16 @@ await run(async p=>{
          await p.waitForSelector('main h1')
          if(!activities.some(a=>a.n===n&&a.id===id)){
           await p.waitForTimeout(155)
+          const avatar = await p.evaluate(()=>{
+            const face=document.querySelector('[data-alif-supervisor] svg.alif-fennec')
+            const slot=document.querySelector('[data-supervisor-learning-anchor]')?.getBoundingClientRect()
+            if(!face)return false
+            const rect=face.getBoundingClientRect(), x=rect.x+rect.width/2, y=rect.y+rect.height/2
+            return rect.width>=30 && rect.height>=30 && getComputedStyle(face).opacity!=='0' &&
+              !!document.elementFromPoint(x,y)?.closest('[data-alif-supervisor]') &&
+              (!slot || (x>=slot.left && x<=slot.right && y>=slot.top && y<=slot.bottom))
+          })
+          assert.ok(avatar,n+' / '+id+' : avatar masqué ou hors de son emplacement')
           await click('[data-alif-supervisor]')
           const panel=p.locator('[role=dialog][aria-modal=true]').last()
           await panel.waitFor()
@@ -50,7 +60,7 @@ await run(async p=>{
            await p.waitForFunction(()=>window.media.some(e=>e[0]==='ended'),null,{timeout:1950}).catch(()=>{})
            media.push(await p.evaluate(()=>window.media))
           }
-          activities.push({n,g,id,captions,media})
+          activities.push({n,g,id,avatar,captions,media})
           writeFileSync(process.env.ALIF_PROOFS+'/panels-'+mode+'.json',JSON.stringify({activities,errors},null,1))
           await p.keyboard.press('Escape')
           await p.waitForSelector('[role=dialog][aria-modal=true]',{state:'detached'})
