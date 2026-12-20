@@ -7,17 +7,42 @@ export type BootStageMark =
   | 'alif:boot:checkpoint:timeout'
   | 'alif:boot:checkpoint:error'
   | 'alif:boot:react-mount'
+  | 'alif:boot:preferences:restored'
+  | 'alif:boot:level:restored'
   | 'alif:boot:first-content'
-  | 'alif:boot:home-ready';
+  | 'alif:boot:home-ready'
+  | 'alif:boot:menus-ready'
+  | 'alif:activity:first:start'
+  | 'alif:activity:first:ready';
+
+export interface ActivityLoadRecord {
+  readonly key: string;
+  readonly startMs: number;
+  readonly endMs: number;
+  readonly durationMs: number;
+  readonly status: 'loaded' | 'error';
+}
+
+export interface ActivityLoadDiagnostics {
+  firstActivity?: ActivityLoadRecord;
+  subsequentLoads: ActivityLoadRecord[];
+  totalLoads: number;
+  errorCount: number;
+}
 
 export interface BootDiagnosticsSnapshot {
   readonly marks: Record<string, number>;
   checkpointStatus?: SchoolLevelRestoreStatus | 'skipped';
   checkpointDurationMs?: number;
   mounted: boolean;
+  preferencesRestored: boolean;
+  levelRestored?: string;
   firstContentMarked: boolean;
   homeReadyMarked: boolean;
+  menusReadyMarked: boolean;
+  menuItemCount?: number;
   nativeNotified: boolean;
+  activities: ActivityLoadDiagnostics;
 }
 
 interface AlifBootWindow extends Window {
@@ -28,12 +53,21 @@ interface AlifBootWindow extends Window {
   };
 }
 
+const MAX_SUBSEQUENT_ACTIVITY_LOADS = 20;
+
 const diagnostics: BootDiagnosticsSnapshot = {
   marks: {},
   mounted: false,
+  preferencesRestored: false,
   firstContentMarked: false,
   homeReadyMarked: false,
+  menusReadyMarked: false,
   nativeNotified: false,
+  activities: {
+    subsequentLoads: [],
+    totalLoads: 0,
+    errorCount: 0,
+  },
 };
 
 function nowMs(): number {
@@ -50,6 +84,21 @@ function syncDiagnosticsToWindow(): void {
   const win = getBootWindow();
   if (!win) return;
   win.__ALIF_BOOT_DIAGNOSTICS__ = diagnostics;
+}
+
+function safeMeasure(name: string, startMark: BootStageMark, endMark: BootStageMark): void {
+  try {
+    if (
+      typeof performance !== 'undefined' &&
+      typeof performance.measure === 'function' &&
+      diagnostics.marks[startMark] !== undefined &&
+      diagnostics.marks[endMark] !== undefined
+    ) {
+      performance.measure(name, startMark, endMark);
+    }
+  } catch {
+    // Ignore missing marks or restricted performance APIs in tests / older WebViews.
+  }
 }
 
 export function markBootStage(stage: BootStageMark): number {
@@ -92,6 +141,18 @@ export function markBootMounted(): void {
   markBootStage('alif:boot:react-mount');
 }
 
+export function markPreferencesRestored(): void {
+  if (diagnostics.preferencesRestored) return;
+  diagnostics.preferencesRestored = true;
+  markBootStage('alif:boot:preferences:restored');
+}
+
+export function markSchoolLevelRestored(levelId: string): void {
+  if (diagnostics.levelRestored !== undefined) return;
+  diagnostics.levelRestored = levelId;
+  markBootStage('alif:boot:level:restored');
+}
+
 export function notifyNativeBootReady(stage: 'first-content' | 'home-ready'): boolean {
   const win = getBootWindow();
   if (!win || diagnostics.nativeNotified) return false;
@@ -112,37 +173,87 @@ export function markFirstUsefulContent(isHomeView: boolean): void {
   if (!diagnostics.firstContentMarked) {
     diagnostics.firstContentMarked = true;
     markBootStage('alif:boot:first-content');
-    try {
-      if (typeof performance !== 'undefined' && typeof performance.measure === 'function') {
-        if (diagnostics.marks['alif:boot:start'] !== undefined) {
-          performance.measure('alif:boot:to-first-content', 'alif:boot:start', 'alif:boot:first-content');
-        }
-      }
-    } catch {
-      // Ignore missing start mark when mounted in tests.
-    }
+    safeMeasure('alif:boot:to-first-content', 'alif:boot:start', 'alif:boot:first-content');
     notifyNativeBootReady('first-content');
   }
   if (isHomeView && !diagnostics.homeReadyMarked) {
     diagnostics.homeReadyMarked = true;
     markBootStage('alif:boot:home-ready');
-    try {
-      if (typeof performance !== 'undefined' && typeof performance.measure === 'function') {
-        if (diagnostics.marks['alif:boot:start'] !== undefined) {
-          performance.measure('alif:boot:to-home-ready', 'alif:boot:start', 'alif:boot:home-ready');
-        }
-      }
-    } catch {
-      // Ignore missing start mark when mounted in tests.
-    }
+    safeMeasure('alif:boot:to-home-ready', 'alif:boot:start', 'alif:boot:home-ready');
     notifyNativeBootReady('home-ready');
   }
+}
+
+/**
+ * Marks effective availability of interactive Home menus once real menu controls
+ * are mounted and interactive in the DOM (never solely on a blind rAF).
+ */
+export function markHomeMenusReady(menuItemCount: number): boolean {
+  if (diagnostics.menusReadyMarked) return false;
+  if (!Number.isFinite(menuItemCount) || menuItemCount <= 0) return false;
+  diagnostics.menusReadyMarked = true;
+  diagnostics.menuItemCount = Math.floor(menuItemCount);
+  markBootStage('alif:boot:menus-ready');
+  safeMeasure('alif:boot:to-menus-ready', 'alif:boot:start', 'alif:boot:menus-ready');
+  return true;
+}
+
+export function recordActivityLoadStart(activityKey: string): number {
+  const startMs = nowMs();
+  if (!diagnostics.activities.firstActivity && diagnostics.marks['alif:activity:first:start'] === undefined) {
+    markBootStage('alif:activity:first:start');
+  }
+  syncDiagnosticsToWindow();
+  void activityKey;
+  return startMs;
+}
+
+export function recordActivityLoadEnd(
+  activityKey: string,
+  startMs: number,
+  status: 'loaded' | 'error',
+): ActivityLoadRecord {
+  const endMs = nowMs();
+  const record: ActivityLoadRecord = {
+    key: activityKey,
+    startMs,
+    endMs,
+    durationMs: Math.max(0, endMs - startMs),
+    status,
+  };
+
+  diagnostics.activities.totalLoads += 1;
+  if (status === 'error') {
+    diagnostics.activities.errorCount += 1;
+  }
+
+  if (!diagnostics.activities.firstActivity) {
+    diagnostics.activities.firstActivity = record;
+    markBootStage('alif:activity:first:ready');
+    safeMeasure('alif:activity:first:load', 'alif:activity:first:start', 'alif:activity:first:ready');
+  } else {
+    diagnostics.activities.subsequentLoads.push(record);
+    if (diagnostics.activities.subsequentLoads.length > MAX_SUBSEQUENT_ACTIVITY_LOADS) {
+      diagnostics.activities.subsequentLoads.shift();
+    }
+  }
+
+  syncDiagnosticsToWindow();
+  return record;
 }
 
 export function getBootDiagnosticsSnapshot(): BootDiagnosticsSnapshot {
   return {
     ...diagnostics,
     marks: { ...diagnostics.marks },
+    activities: {
+      firstActivity: diagnostics.activities.firstActivity
+        ? { ...diagnostics.activities.firstActivity }
+        : undefined,
+      subsequentLoads: diagnostics.activities.subsequentLoads.map((entry) => ({ ...entry })),
+      totalLoads: diagnostics.activities.totalLoads,
+      errorCount: diagnostics.activities.errorCount,
+    },
   };
 }
 
@@ -156,9 +267,17 @@ export function resetBootDiagnosticsForTest(): void {
   diagnostics.checkpointStatus = undefined;
   diagnostics.checkpointDurationMs = undefined;
   diagnostics.mounted = false;
+  diagnostics.preferencesRestored = false;
+  diagnostics.levelRestored = undefined;
   diagnostics.firstContentMarked = false;
   diagnostics.homeReadyMarked = false;
+  diagnostics.menusReadyMarked = false;
+  diagnostics.menuItemCount = undefined;
   diagnostics.nativeNotified = false;
+  diagnostics.activities.firstActivity = undefined;
+  diagnostics.activities.subsequentLoads = [];
+  diagnostics.activities.totalLoads = 0;
+  diagnostics.activities.errorCount = 0;
   const win = getBootWindow();
   if (win) {
     delete win.__ALIF_BOOT_MOUNTED__;

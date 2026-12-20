@@ -48,6 +48,7 @@ import { createProgressSession, PROGRESS_LOCK } from './progressSession';
 import { checkpointSchoolLevel, usesNativeSchoolLevelCheckpoint } from './schoolLevelCheckpoint';
 import { readSupervisorPreferences, type SupervisorPreference, type SupervisorPreferences } from './supervisorPreferences';
 import { resolveUiLocale } from '../curriculum/localization';
+import { markPreferencesRestored, markSchoolLevelRestored } from '../utils/startupBoot';
 
 export type {
   LevelProgress,
@@ -200,6 +201,11 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
     session.update({ owner: storedProgress.resetId, update: (current) =>
       current.uiLocaleId === localeId ? current : { ...current, uiLocaleId: localeId } });
   }, [session, storedProgress.resetId]);
+
+  useEffect(() => {
+    markPreferencesRestored();
+    markSchoolLevelRestored(activeSchoolLevelId);
+  }, [activeSchoolLevelId]);
 
   useEffect(() => {
     void session.flush();
