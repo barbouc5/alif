@@ -36,6 +36,69 @@
   </head>
   <body class="bg-[#F7F9FC] text-[#0F172A] antialiased selection:bg-[#0284C7]/15 selection:text-[#0369A1]">
     <div id="root"></div>
+    <script>
+      (function () {
+        try {
+          if (typeof performance !== 'undefined' && typeof performance.mark === 'function') {
+            performance.mark('alif:boot:start');
+          }
+        } catch (e) {}
+
+        var shown = false;
+        function detectEnglish() {
+          try {
+            var raw = window.localStorage && window.localStorage.getItem('alif_compagnie_progress_v2');
+            if (raw) {
+              var parsed = JSON.parse(raw);
+              if (parsed && typeof parsed.uiLocaleId === 'string') {
+                return parsed.uiLocaleId.toLowerCase().indexOf('en') === 0;
+              }
+            }
+          } catch (e) {}
+          var lang = (document.documentElement && document.documentElement.lang) || (navigator && navigator.language) || 'fr';
+          return String(lang).toLowerCase().indexOf('en') === 0;
+        }
+
+        function showPreMountFallback() {
+          if (shown || window.__ALIF_BOOT_MOUNTED__) return;
+          var root = document.getElementById('root');
+          if (!root || root.childNodes.length > 0) return;
+          shown = true;
+          var isEn = detectEnglish();
+          var wrap = document.createElement('div');
+          wrap.setAttribute('role', 'alert');
+          wrap.setAttribute('data-alif-preboot-fallback', '');
+          wrap.style.cssText = 'min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#F7F9FC;color:#0F172A;font-family:system-ui,-apple-system,sans-serif;';
+          var card = document.createElement('div');
+          card.style.cssText = 'width:100%;max-width:420px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:24px;padding:24px;text-align:center;box-shadow:0 1px 2px rgba(15,23,42,0.06);';
+          var title = document.createElement('h1');
+          title.style.cssText = 'margin:0 0 12px;font-size:20px;font-weight:700;color:#0F172A;';
+          title.textContent = isEn ? 'Alif could not finish starting' : 'Alif n’a pas pu terminer son démarrage';
+          var msg = document.createElement('p');
+          msg.style.cssText = 'margin:0 0 20px;font-size:14px;line-height:1.5;color:#475569;';
+          msg.textContent = isEn
+            ? 'Your progress, stars, and settings remain safely preserved.'
+            : 'Ta progression, tes étoiles et tes réglages sont conservés.';
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.style.cssText = 'width:100%;min-height:48px;border:0;border-radius:16px;background:#0284C7;color:#FFFFFF;font-size:16px;font-weight:700;cursor:pointer;padding:12px 20px;';
+          btn.textContent = isEn ? 'Reload Alif' : 'Recharger Alif';
+          btn.onclick = function () { window.location.reload(); };
+          card.appendChild(title);
+          card.appendChild(msg);
+          card.appendChild(btn);
+          wrap.appendChild(card);
+          root.appendChild(wrap);
+        }
+
+        window.addEventListener('error', function () {
+          if (!window.__ALIF_BOOT_MOUNTED__) showPreMountFallback();
+        });
+        window.addEventListener('unhandledrejection', function () {
+          if (!window.__ALIF_BOOT_MOUNTED__) showPreMountFallback();
+        });
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

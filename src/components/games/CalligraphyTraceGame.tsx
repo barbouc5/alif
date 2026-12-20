@@ -35,6 +35,11 @@ import { SlidingPanel } from '../ui/SlidingPanel';
 import { DrawingFrame } from '../ui/DrawingFrame';
 import { DrawingOptions } from '../ui/DrawingOptions';
 import { LetterPickerGrid } from '../ui/LetterPickerGrid';
+import {
+  createManagedTimerGroup,
+  hasActiveCanvasBackingStore,
+  type ManagedTimerGroup,
+} from '../../utils/canvasLifecycle';
 
 interface CalligraphyTraceGameProps {
   activityId?: ActivityInstanceId;
@@ -99,7 +104,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const isDrawingRef = useRef(false);
   const lastPointRef = useRef<{ x: number; y: number } | null>(null);
-  const demoTimerRef = useRef<number | null>(null);
+  const demoTimersRef = useRef<ManagedTimerGroup | null>(null);
   const completedRef = useRef(false);
   const lastModel = useRef<Promise<void> | undefined>(undefined);
   const prevConfigSignatureRef = useRef<string>(config.configSignature);
@@ -121,17 +126,14 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
   const clearSlate = useCallback(() => {
     calNonceRef.current += 1;
     const canvas = canvasRef.current;
-    if (canvas) {
+    if (canvas && hasActiveCanvasBackingStore(canvas)) {
       const ctx = canvas.getContext('2d');
       if (ctx) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
     }
     resetTrace();
-    if (demoTimerRef.current !== null) {
-      window.clearInterval(demoTimerRef.current);
-      demoTimerRef.current = null;
-    }
+    demoTimersRef.current?.clearAll();
     setIsAnimatingDemo(false);
     setCompleted(false);
     completedRef.current = false;
@@ -159,10 +161,7 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
   useEffect(() => {
     if (prevConfigSignatureRef.current === config.configSignature) return;
     prevConfigSignatureRef.current = config.configSignature;
-    if (demoTimerRef.current) {
-      window.clearInterval(demoTimerRef.current);
-      demoTimerRef.current = null;
-    }
+    demoTimersRef.current?.clearAll();
     setIsAnimatingDemo(false);
     stopSpeech();
     const targetIdx = initialLetterId
@@ -181,8 +180,13 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
   }, [initialLetterId, letters]);
 
   useEffect(() => {
+    const timers = createManagedTimerGroup();
+    demoTimersRef.current = timers;
     return () => {
-      if (demoTimerRef.current) window.clearInterval(demoTimerRef.current);
+      timers.dispose();
+      if (demoTimersRef.current === timers) {
+        demoTimersRef.current = null;
+      }
       stopSpeech();
     };
   }, []);
@@ -252,7 +256,8 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
     setIsAnimatingDemo(true);
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx) {
+    const timers = demoTimersRef.current;
+    if (!canvas || !ctx || !hasActiveCanvasBackingStore(canvas) || !timers || timers.isDisposed()) {
       setIsAnimatingDemo(false);
       return;
     }
@@ -260,7 +265,13 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
     const pts = currentLetter.tracePoints;
     let step = 0;
 
-    demoTimerRef.current = window.setInterval(() => {
+    let intervalId: number | null = null;
+    intervalId = timers.setInterval(() => {
+      if (!hasActiveCanvasBackingStore(canvas)) {
+        timers.clearAll();
+        setIsAnimatingDemo(false);
+        return;
+      }
       if (step >= pts.length - 1) {
         if (currentLetter.traceDots) {
           currentLetter.traceDots.forEach((d) => {
@@ -270,8 +281,8 @@ export const CalligraphyTraceGame: React.FC<CalligraphyTraceGameProps> = ({
             ctx.fill();
           });
         }
-        if (demoTimerRef.current) window.clearInterval(demoTimerRef.current);
-        window.setTimeout(() => {
+        timers.clearInterval(intervalId);
+        timers.setTimeout(() => {
           setIsAnimatingDemo(false);
         }, 700);
         return;

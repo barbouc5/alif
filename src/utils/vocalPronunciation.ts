@@ -1,11 +1,12 @@
 import { DEFAULT_ACTIVE_LANGUAGE } from '../curriculum/configValidator.ts';
 import {
   type PronunciationStatus,
+  type PronunciationTargetType,
   evaluateTranscriptLocally,
   normalizeSpeechText,
 } from '../curriculum/languages/ar/arabicLanguageAdapter.ts';
 
-export type { PronunciationStatus };
+export type { PronunciationStatus, PronunciationTargetType };
 export { evaluateTranscriptLocally, normalizeSpeechText };
 
 export const VOICE_CONSENT_STORAGE_KEY = 'alif_vocal_online_consent_v1';
@@ -58,6 +59,29 @@ export interface PronunciationEvaluationResult {
   heardSummary: string;
   tipFr: string;
   source: 'server' | 'local' | 'vad';
+}
+
+export function computeRecommendedRecordingMs(
+  targetType: PronunciationTargetType = 'letter',
+  text = '',
+  overrideMs?: number
+): number {
+  if (typeof overrideMs === 'number' && Number.isFinite(overrideMs)) {
+    return Math.max(1000, Math.min(20000, Math.round(overrideMs)));
+  }
+  switch (targetType) {
+    case 'letter':
+    case 'syllable':
+      return 3800;
+    case 'word': {
+      const charCount = text.replace(/[\u064B-\u065F\u0670\s]/g, '').length;
+      return charCount >= 6 ? 5500 : 4800;
+    }
+    case 'sentence': {
+      const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
+      return Math.max(6500, Math.min(12000, 4500 + wordCount * 1500));
+    }
+  }
 }
 
 export function encodePcm16ToWavBlob(

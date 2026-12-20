@@ -7,6 +7,12 @@ import { DrawingOptions } from './DrawingOptions';
 import { DrawingSurface } from './DrawingSurface';
 import { drawStrokeOnContext, getCanvasCoordinates, type DrawingPoint, type DrawingStroke } from './drawingInk';
 import { practiceButton } from './PracticeActivity';
+import {
+  computeSlateCanvasSize,
+  hasActiveCanvasBackingStore,
+  observeCanvasResize,
+  syncCanvasBackingStore,
+} from '../../utils/canvasLifecycle';
 
 const palette = [
   ['Bleu', '#0369a1'], ['Noir', '#0f172a'], ['Vert', '#047857'], ['Rouge', '#b91c1c'],
@@ -31,7 +37,7 @@ export function SlateCanvas({ children, prompt, controls, onInkChange, square }:
   function draw(points: DrawingPoint[], stroke: DrawingStroke) {
     const canvas = canvasRef.current;
     const context = canvas?.getContext('2d');
-    if (!canvas || !context) return;
+    if (!canvas || !context || !hasActiveCanvasBackingStore(canvas)) return;
     const scale = canvas.width / (canvas.clientWidth || canvas.width);
     drawStrokeOnContext(context, {
       ...stroke,
@@ -42,7 +48,7 @@ export function SlateCanvas({ children, prompt, controls, onInkChange, square }:
 
   function redraw() {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || !hasActiveCanvasBackingStore(canvas)) return;
     canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
     for (const stroke of strokes.current) draw(stroke.points, stroke);
     if (current.current) draw(current.current.points, current.current);
@@ -51,17 +57,25 @@ export function SlateCanvas({ children, prompt, controls, onInkChange, square }:
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    let disposed = false;
     function resize() {
-      if (!canvas?.clientWidth || !canvas.clientHeight) return;
-      const ratio = Math.min(window.devicePixelRatio || 1, 1.5, 1024 / canvas.clientWidth);
-      canvas.width = Math.round(canvas.clientWidth * ratio);
-      canvas.height = Math.round(canvas.clientHeight * ratio);
-      redraw();
+      if (disposed || !canvas) return;
+      const targetSize = computeSlateCanvasSize(
+        canvas.clientWidth,
+        canvas.clientHeight,
+        window.devicePixelRatio || 1,
+      );
+      if (!targetSize) return;
+      if (syncCanvasBackingStore(canvas, targetSize.width, targetSize.height)) {
+        redraw();
+      }
     }
     resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(canvas);
-    return () => observer.disconnect();
+    const stopObserving = observeCanvasResize(canvas, resize);
+    return () => {
+      disposed = true;
+      stopObserving();
+    };
   }, []);
 
   function updateHistory() {
@@ -75,7 +89,11 @@ export function SlateCanvas({ children, prompt, controls, onInkChange, square }:
       return;
     }
     const canvas = canvasRef.current;
-    const pixels = canvas?.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data;
+    if (!hasActiveCanvasBackingStore(canvas)) {
+      onInkChange(false);
+      return;
+    }
+    const pixels = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data;
     onInkChange(Boolean(pixels?.some((value, index) => index % 4 === 3 && value > 0)));
   }
 

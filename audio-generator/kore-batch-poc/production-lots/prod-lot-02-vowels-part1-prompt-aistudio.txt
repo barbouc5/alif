@@ -1,0 +1,137 @@
+=== GOOGLE AI STUDIO — PROMPT PRÊT À COPIER (prod-lot-02-vowels-part1) ===
+Réglages Google AI Studio (Generate Speech / Native Audio TTS) :
+- Modèle conseillé : gemini-3.8-flash-lite-tts (ou gemini-3.8-flash-tts)
+- Mode : Single-speaker audio
+- Voix : Kore
+- Nombre d'éléments attendus : 27 (syllabes courtes voyellées (fatha / kasra / damma uniquement, jamais le nom complet de la lettre))
+- Durée estimée : ~63 secondes
+
+--- CHAMP "STYLE INSTRUCTIONS" (si séparé dans AI Studio) ---
+Voice persona: Kore — warm, clear, gentle native Modern Standard Arabic (Al-Fusha) female teacher speaking to young children (5 to 7 years old).
+Each of the 27 lines below is a single Arabic syllable with one short vowel (fatha [a], kasra [i], or damma [u]). Pronounce ONLY the short vocalized syllable with exact vowel quality — NEVER pronounce the full letter name.
+STRICT ORDER: Read all 27 Arabic lines in the EXACT order given, from line 1 to line 27.
+STRICT DIACRITICS: Respect every single written diacritic (fatha, kasra, damma, sukun, shadda, tanwin) in pure Modern Standard Arabic, with zero dialect.
+SILENT PAUSE: Insert a clean, completely silent pause of approximately 2 full seconds between every consecutive item.
+STRICT PROHIBITIONS: ZERO introduction, ZERO greeting, ZERO outro, ZERO commentary, ZERO spoken numbering or bullet labels, ZERO repetition, ZERO French or English words, ZERO merging of two items, ZERO skipping.
+OUTPUT: One single continuous studio-clean audio recording containing ONLY the spoken Arabic items separated by ~2-second silent pauses.
+
+--- CHAMP "TEXT" (si séparé dans AI Studio — copier exactement tel quel) ---
+رُ
+
+زُ
+
+سَ
+
+سِ
+
+سُ
+
+شَ
+
+شِ
+
+شُ
+
+صَ
+
+صِ
+
+صُ
+
+ضَ
+
+ضِ
+
+ضُ
+
+طَ
+
+طِ
+
+طُ
+
+ظَ
+
+ظِ
+
+ظُ
+
+عَ
+
+عِ
+
+عُ
+
+غَ
+
+غِ
+
+غُ
+
+فَ
+
+--- VERSION TOUT-EN-UN (si un seul champ prompt dans AI Studio) ---
+Lis à voix haute en arabe standard moderne (Al-Fusha) avec la voix Kore, d'une voix chaleureuse, lente, très claire et articulée, adaptée à de jeunes enfants.
+Catégorie : syllabes courtes voyellées (fatha / kasra / damma uniquement, jamais le nom complet de la lettre).
+Règles impératives :
+- Respecter strictement l'ordre exact des 27 éléments ci-dessous.
+- Respecter strictement chaque diacritique (fatha, kasra, damma, soukoun, chadda).
+- Insérer une pause complètement silencieuse d'environ 2 secondes entre chaque élément.
+- Aucune introduction, aucune conclusion, aucun commentaire.
+- Aucune numérotation prononcée, aucun séparateur prononcé.
+- Aucune répétition, aucun mot omis, aucun mot ajouté, aucun mot en français ou en anglais.
+- Produire un seul fichier audio propre sans bruit de fond.
+
+رُ
+
+زُ
+
+سَ
+
+سِ
+
+سُ
+
+شَ
+
+شِ
+
+شُ
+
+صَ
+
+صِ
+
+صُ
+
+ضَ
+
+ضِ
+
+ضُ
+
+طَ
+
+طِ
+
+طُ
+
+ظَ
+
+ظِ
+
+ظُ
+
+عَ
+
+عِ
+
+عُ
+
+غَ
+
+غِ
+
+غُ
+
+فَ

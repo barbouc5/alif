@@ -17,12 +17,17 @@ export type DynamicWordValidationResult =
   | { valid: false; reason: string };
 
 export type PronunciationStatus = 'correct' | 'incorrect' | 'uncertain';
+export type PronunciationTargetType = 'letter' | 'syllable' | 'word' | 'sentence';
 
 export interface PronunciationTargetUnit {
   readonly id: string;
   readonly letter: string;
   readonly arabicName: string;
   readonly nameFr: string;
+  readonly targetType?: PronunciationTargetType;
+  readonly targetText?: string;
+  readonly translationFr?: string;
+  readonly translit?: string;
 }
 
 export const VOCAL_CRITERIA = {

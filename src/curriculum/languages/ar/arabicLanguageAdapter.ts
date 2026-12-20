@@ -6,12 +6,13 @@ import type {
   LinguisticAdapter,
   MissingUnitGap,
   PronunciationStatus,
+  PronunciationTargetType,
   PronunciationTargetUnit,
   VocalTarget,
 } from '../linguisticAdapter.ts';
 
 export type ArabicGraphemePart = GraphemeSegment;
-export type { PronunciationStatus };
+export type { PronunciationStatus, PronunciationTargetType };
 
 const ARABIC_COMBINING_RE = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/;
 const ARABIC_DIACRITIC_RE = /[\u064B-\u0652\u0670]/;
@@ -237,7 +238,86 @@ export function evaluateTranscriptLocally(
   const normalized = normalizeSpeechText(rawTranscript);
   if (!normalized) return 'uncertain';
 
+  const targetType: PronunciationTargetType = targetLetter.targetType ?? 'letter';
   const tokens = normalized.split(' ').filter(Boolean);
+
+  if (targetType === 'syllable') {
+    const rawTarget = targetLetter.targetText || targetLetter.letter;
+    const expectedBase = normalizeSpeechText(rawTarget);
+    const expectedTranslit = normalizeSpeechText(targetLetter.translit || '');
+    const elongatedForms = new Set<string>();
+    if (expectedBase) {
+      elongatedForms.add(expectedBase);
+      if (rawTarget.includes('\u064E')) elongatedForms.add(`${expectedBase}ا`);
+      if (rawTarget.includes('\u0650')) elongatedForms.add(`${expectedBase}ي`);
+      if (rawTarget.includes('\u064F')) elongatedForms.add(`${expectedBase}و`);
+    }
+
+    if (
+      (expectedBase && (normalized === expectedBase || tokens.some((t) => elongatedForms.has(t)))) ||
+      (expectedTranslit && (normalized === expectedTranslit || tokens.includes(expectedTranslit)))
+    ) {
+      return 'correct';
+    }
+
+    // If spoken text contains another clear Arabic base letter or syllable that does not start with expectedBase
+    const arabicChars = Array.from(normalized).filter((ch) => /[\u0621-\u064A]/.test(ch));
+    if (arabicChars.length > 0 && expectedBase && !arabicChars.some((ch) => ch === expectedBase)) {
+      return 'incorrect';
+    }
+    return 'uncertain';
+  }
+
+  if (targetType === 'word') {
+    const expectedArabic = normalizeSpeechText(
+      targetLetter.targetText || targetLetter.arabicName || targetLetter.letter
+    );
+    const expectedTranslit = normalizeSpeechText(targetLetter.translit || '');
+
+    if (
+      (expectedArabic && (normalized === expectedArabic || tokens.includes(expectedArabic))) ||
+      (expectedTranslit && (normalized === expectedTranslit || tokens.includes(expectedTranslit)))
+    ) {
+      return 'correct';
+    }
+
+    const spokenArabic = Array.from(normalized).filter((ch) => /[\u0621-\u064A]/.test(ch));
+    const expectedChars = new Set(Array.from(expectedArabic).filter((ch) => /[\u0621-\u064A]/.test(ch)));
+    if (spokenArabic.length >= 2 && expectedChars.size > 0) {
+      const overlap = spokenArabic.filter((ch) => expectedChars.has(ch)).length;
+      if (overlap === 0) {
+        return 'incorrect';
+      }
+    }
+    return 'uncertain';
+  }
+
+  if (targetType === 'sentence') {
+    const expectedSentence = normalizeSpeechText(
+      targetLetter.targetText || targetLetter.arabicName || targetLetter.letter
+    );
+    const expectedTokens = expectedSentence.split(' ').filter(Boolean);
+    if (expectedTokens.length === 0) return 'uncertain';
+
+    const spokenSet = new Set(tokens);
+    let matchedCount = 0;
+    for (const token of expectedTokens) {
+      if (spokenSet.has(token)) {
+        matchedCount += 1;
+      }
+    }
+
+    const coverage = matchedCount / expectedTokens.length;
+    if (coverage >= 0.7) {
+      return 'correct';
+    }
+    if (matchedCount === 0 && tokens.length >= 1) {
+      return 'incorrect';
+    }
+    return 'uncertain';
+  }
+
+  // targetType === 'letter': preserve exact legacy letter-alias matching
   const targetAliases = (LETTER_ALIASES[targetLetter.id] || []).map(normalizeSpeechText);
   const fullTargetAliases = [
     ...targetAliases,

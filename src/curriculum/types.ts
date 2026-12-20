@@ -184,7 +184,9 @@ export const KNOWN_PEDAGOGICAL_CONTENT_TYPES = [
 export type PedagogicalContentType = (typeof KNOWN_PEDAGOGICAL_CONTENT_TYPES)[number];
 
 export const KNOWN_PEDAGOGICAL_EXERCISE_TYPES = [
+  'guided-trace',
   'isolated-trace',
+  'complete',
   'word-gap-trace',
   'guided-trace',
   'complete',

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { observeCanvasResize } from '../../utils/canvasLifecycle';
 
 const formats = {
   square: 'aspect-square w-[min(100cqw,100cqh,390px)]',
@@ -28,16 +29,24 @@ export function DrawingFrame({ format = 'square', className = '', children }: {
     if (!useLegacySize || !workspace || !frame || typeof ResizeObserver !== 'function') return;
 
     const { ratio, maxWidth } = legacySizes[format];
+    let lastWidthPx = '';
+    let lastHeightPx = '';
     const sizeFrame = () => {
       const width = Math.floor(Math.min(workspace.clientWidth, workspace.clientHeight * ratio, maxWidth));
-      frame.style.width = `${width}px`;
-      frame.style.height = `${Math.floor(width / ratio)}px`;
+      const widthPx = `${width}px`;
+      const heightPx = `${Math.floor(width / ratio)}px`;
+      if (widthPx !== lastWidthPx) {
+        frame.style.width = widthPx;
+        lastWidthPx = widthPx;
+      }
+      if (heightPx !== lastHeightPx) {
+        frame.style.height = heightPx;
+        lastHeightPx = heightPx;
+      }
     };
 
     sizeFrame();
-    const observer = new ResizeObserver(sizeFrame);
-    observer.observe(workspace);
-    return () => observer.disconnect();
+    return observeCanvasResize(workspace, sizeFrame);
   }, [format, useLegacySize]);
 
   return (

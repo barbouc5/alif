@@ -44,6 +44,11 @@ import {
   resetLiveServiceCooldown,
 } from '../../utils/pedagogicalContentService';
 import {
+  createManagedTimerGroup,
+  hasActiveCanvasBackingStore,
+  type ManagedTimerGroup,
+} from '../../utils/canvasLifecycle';
+import {
   playSoundEffect,
   speakArabicText,
   stopSpeech,
@@ -200,7 +205,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const isDrawingRef = useRef(false);
   const lastPointRef = useRef<{ x: number; y: number } | null>(null);
-  const demoTimerRef = useRef<number | null>(null);
+  const demoTimersRef = useRef<ManagedTimerGroup | null>(null);
   const completedRef = useRef(false);
   const lastModel = useRef<Promise<void> | undefined>(undefined);
   const refreshAbortRef = useRef<AbortController | null>(null);
@@ -285,17 +290,14 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
   const clearSlate = useCallback(() => {
     dmlNonceRef.current += 1;
     const canvas = canvasRef.current;
-    if (canvas) {
+    if (canvas && hasActiveCanvasBackingStore(canvas)) {
       const ctx = canvas.getContext('2d');
       if (ctx) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
     }
     resetTrace();
-    if (demoTimerRef.current !== null) {
-      window.clearInterval(demoTimerRef.current);
-      demoTimerRef.current = null;
-    }
+    demoTimersRef.current?.clearAll();
     setIsAnimatingDemo(false);
     setStrokeLength(0);
     setCompleted(false);
@@ -322,9 +324,14 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
   }, [config.configSignature, isInstanceUnavailable]);
 
   useEffect(() => {
+    const timers = createManagedTimerGroup();
+    demoTimersRef.current = timers;
     return () => {
       refreshAbortRef.current?.abort();
-      if (demoTimerRef.current) window.clearInterval(demoTimerRef.current);
+      timers.dispose();
+      if (demoTimersRef.current === timers) {
+        demoTimersRef.current = null;
+      }
       stopSpeech();
     };
   }, []);
@@ -374,10 +381,7 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
     selectionSeqRef.current += 1;
     refreshAbortRef.current?.abort();
     refreshAbortRef.current = null;
-    if (demoTimerRef.current) {
-      window.clearInterval(demoTimerRef.current);
-      demoTimerRef.current = null;
-    }
+    demoTimersRef.current?.clearAll();
     setIsAnimatingDemo(false);
     setIsRefreshingWord(false);
     stopSpeech();
@@ -623,7 +627,8 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
     setIsAnimatingDemo(true);
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx) {
+    const timers = demoTimersRef.current;
+    if (!canvas || !ctx || !hasActiveCanvasBackingStore(canvas) || !timers || timers.isDisposed()) {
       setIsAnimatingDemo(false);
       return;
     }
@@ -631,7 +636,13 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
     const pts = activeLetter.tracePoints;
     let step = 0;
 
-    demoTimerRef.current = window.setInterval(() => {
+    let intervalId: number | null = null;
+    intervalId = timers.setInterval(() => {
+      if (!hasActiveCanvasBackingStore(canvas)) {
+        timers.clearAll();
+        setIsAnimatingDemo(false);
+        return;
+      }
       if (step >= pts.length - 1) {
         if (activeLetter.traceDots) {
           activeLetter.traceDots.forEach((d) => {
@@ -641,8 +652,8 @@ export const DrawMissingLetterGame: React.FC<DrawMissingLetterGameProps> = ({
             ctx.fill();
           });
         }
-        if (demoTimerRef.current) window.clearInterval(demoTimerRef.current);
-        window.setTimeout(() => {
+        timers.clearInterval(intervalId);
+        timers.setTimeout(() => {
           setIsAnimatingDemo(false);
         }, 700);
         return;

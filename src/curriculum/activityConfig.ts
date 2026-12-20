@@ -3,6 +3,8 @@ import {
   extractBaseArabicLetters,
   getAllVerifiedLocalWords,
   normalizeArabicKey,
+  stripArabicDiacritics,
+  type AlifVisualKind,
   type AlifWordEntry,
 } from '../utils/alifWordBank';
 import {
@@ -28,9 +30,11 @@ import {
   type ResolvedNumbersActivityConfig,
 } from './numbersConfig';
 import {
+  buildCommonPedagogicalLibrary,
   intersectOptionalIdLists,
   resolveActivityResourceSetId,
   validateActivityResourceCompatibility,
+  type PedagogicalResource,
   type ResolvedResourceSet,
 } from './pedagogicalResources';
 import { VOCAL_CRITERIA, type VocalContentType } from './languages/linguisticAdapter';
@@ -43,6 +47,7 @@ import {
   type ActivityDifficultyParamValue,
   type ActivityId,
   type ActivityInstanceId,
+  type PedagogicalExerciseType,
   type SchoolLevelId,
   type ValidatedCurriculum,
 } from './types';
@@ -261,6 +266,73 @@ export interface ResolvedDrawMissingLetterConfig {
   readonly configSignature: string;
 }
 
+export type WritingSlateContentType = 'letter' | 'syllable' | 'word' | 'sentence';
+export type WritingSlateExerciseStyle = 'guided-trace' | 'complete' | 'copy' | 'dictation';
+
+export interface WritingSlateItem {
+  readonly id: string;
+  readonly contentType: WritingSlateContentType;
+  readonly text: string;
+  readonly vocalizedText: string;
+  readonly translationFr?: string;
+  readonly translit?: string;
+  readonly audioKeys: readonly string[];
+  readonly hasStaticAudio: boolean;
+  readonly visual?: AlifVisualKind;
+  readonly letter?: ArabicLetter;
+  readonly beforeGap?: string;
+  readonly afterGap?: string;
+  readonly gapText?: string;
+  readonly wordCount: number;
+  readonly baseLetterCount: number;
+}
+
+export interface ResolvedWritingSlateDifficulty {
+  readonly id: string;
+  readonly labelFr: string;
+  readonly shortLabel: string;
+  readonly questionsPerSession?: number;
+  readonly exerciseType?: WritingSlateExerciseStyle;
+  readonly showModel?: boolean;
+  readonly showGuide?: boolean;
+  readonly minWordLetters?: number;
+  readonly maxWordLetters?: number;
+  readonly minSentenceWords?: number;
+  readonly maxSentenceWords?: number;
+}
+
+export interface ResolvedWritingSlateConfig {
+  readonly activityId: ActivityInstanceId;
+  readonly schoolLevelId: SchoolLevelId;
+  readonly enabled: boolean;
+  readonly labelFr: string;
+  readonly labelAr: string;
+  readonly descriptionFr?: string;
+  readonly resourceSetId?: string;
+  readonly mode: 'isolated-trace' | 'word-gap-trace';
+  readonly contentType: WritingSlateContentType;
+  readonly exerciseType: WritingSlateExerciseStyle;
+  readonly rawExerciseType?: PedagogicalExerciseType;
+  readonly questionsPerSession: number;
+  readonly rewardStars: number;
+  readonly showModel: boolean;
+  readonly showGuide: boolean;
+  readonly requireAudio: boolean;
+  readonly minWordLetters?: number;
+  readonly maxWordLetters?: number;
+  readonly minSentenceWords?: number;
+  readonly maxSentenceWords?: number;
+  readonly defaultDifficultyId: string;
+  readonly difficulties: readonly ResolvedWritingSlateDifficulty[];
+  readonly letters: readonly ArabicLetter[];
+  readonly items: readonly WritingSlateItem[];
+  readonly allowedLetterIds: readonly string[] | null;
+  readonly allowedLexicalIds: readonly string[] | null;
+  readonly allowedSlateIds: readonly string[] | null;
+  readonly usedFallback: boolean;
+  readonly configSignature: string;
+}
+
 export interface ResolvedMemoryConfig {
   readonly activityId: ActivityInstanceId;
   readonly schoolLevelId: SchoolLevelId;
@@ -327,6 +399,18 @@ export interface ResolvedTreasureChestConfig {
   readonly configSignature: string;
 }
 
+export type VocalTargetType = 'letter' | 'syllable' | 'word' | 'sentence';
+
+export interface ResolvedVocalDifficulty {
+  readonly id: string;
+  readonly labelFr: string;
+  readonly shortLabel: string;
+  readonly questionsPerSession?: number;
+  readonly maxRecordingMs?: number;
+  readonly minWordLetters?: number;
+  readonly maxWordLetters?: number;
+}
+
 export interface ResolvedVocalConfig {
   readonly activityId: ActivityInstanceId;
   readonly schoolLevelId: SchoolLevelId;
@@ -335,10 +419,21 @@ export interface ResolvedVocalConfig {
   readonly labelAr: string;
   readonly descriptionFr?: string;
   readonly resourceSetId?: string;
+  readonly mode: string;
   readonly letters: readonly ArabicLetter[];
   readonly allowedLetterIds: readonly string[] | null;
+  readonly allowedLexicalIds: readonly string[] | null;
+  readonly items: readonly PedagogicalResource[];
   readonly rewardStars: number;
-  readonly targetType: 'letter';
+  readonly targetType: VocalTargetType;
+  readonly exerciseType: PedagogicalExerciseType;
+  readonly questionsPerSession: number;
+  readonly maxRecordingMs?: number;
+  readonly requireAudio: boolean;
+  readonly minWordLetters?: number;
+  readonly maxWordLetters?: number;
+  readonly defaultDifficultyId: string;
+  readonly difficulties: readonly ResolvedVocalDifficulty[];
   readonly usedFallback: boolean;
   readonly configSignature: string;
 }
@@ -1082,25 +1177,145 @@ export function validateActivityCurriculumConfig(
     }
 
     case 'writing-slate': {
-      checkEffectiveAllowedLetters(1);
       checkNonNegativeInt(id, activity.rewardStars ?? 3, `$.activities[${id}].rewardStars`, 'rewardStars', issues);
-      const allowedSlateIds = parseCsvParam(params, 'allowedSlateIds');
-      if (mode === 'isolated-trace') {
-        if (allowedSlateIds !== null) {
+      if (activity.questionsPerSession !== undefined) {
+        if (!Number.isInteger(activity.questionsPerSession) || activity.questionsPerSession < 1 || activity.questionsPerSession > 30) {
           issues.push({
             activityId: id,
-            scope: 'engine',
-            code: 'INCOMPATIBLE_TOOL_PARAMS',
-            path: `$.activities[${id}].params.allowedSlateIds`,
-            message:
-              'Le paramètre allowedSlateIds est réservé au mode "word-gap-trace" de writing-slate et n’est pas supporté en mode "isolated-trace".',
+            scope: 'pedagogical',
+            code: 'INVALID_SESSION_COUNT',
+            path: `$.activities[${id}].questionsPerSession`,
+            message: `questionsPerSession doit être un entier entre 1 et 30 (reçu ${String(activity.questionsPerSession)}).`,
           });
         }
-        return buildValidationResult(id, issues, binding);
+      }
+
+      const paramContentType = readStringParam(params, 'contentType');
+      const rsContentType = resolvedSet?.definition.contentType;
+      if (paramContentType && rsContentType && paramContentType !== rsContentType) {
+        issues.push({
+          activityId: id,
+          scope: 'engine',
+          code: 'INCOMPATIBLE_TOOL_PARAMS',
+          path: `$.activities[${id}].params.contentType`,
+          message: `contentType="${paramContentType}" contredit le lot de ressources ("${rsContentType}").`,
+        });
+      }
+
+      const resolvedContentTypeRaw =
+        paramContentType ?? rsContentType ?? (mode === 'word-gap-trace' ? 'word' : 'letter');
+      if (
+        resolvedContentTypeRaw !== 'letter' &&
+        resolvedContentTypeRaw !== 'syllable' &&
+        resolvedContentTypeRaw !== 'word' &&
+        resolvedContentTypeRaw !== 'sentence'
+      ) {
+        issues.push({
+          activityId: id,
+          scope: 'engine',
+          code: 'ENGINE_UNSUPPORTED_TARGET_TYPE',
+          path: `$.activities[${id}].params.contentType`,
+          message: `writing-slate supporte letter, syllable, word et sentence (reçu "${resolvedContentTypeRaw}").`,
+        });
+      }
+
+      const rawExerciseParam = readStringParam(params, 'exerciseType');
+      const effectiveRawExercise = activity.exerciseType ?? rawExerciseParam;
+      const normalizedEx = normalizeWritingExerciseStyle(effectiveRawExercise, mode, resolvedContentTypeRaw);
+      if (effectiveRawExercise !== undefined && normalizedEx === null) {
+        issues.push({
+          activityId: id,
+          scope: 'engine',
+          code: 'UNSUPPORTED_EXERCISE_TYPE',
+          path: `$.activities[${id}].exerciseType`,
+          message: `Type d'exercice non supporté par writing-slate : "${String(effectiveRawExercise)}".`,
+        });
+      }
+
+      const allowedSlateIds = parseCsvParam(params, 'allowedSlateIds');
+      if (
+        mode === 'isolated-trace' &&
+        allowedSlateIds !== null &&
+        resolvedContentTypeRaw !== 'word' &&
+        effectiveRawExercise !== 'complete' &&
+        effectiveRawExercise !== 'word-gap-trace'
+      ) {
+        issues.push({
+          activityId: id,
+          scope: 'engine',
+          code: 'INCOMPATIBLE_TOOL_PARAMS',
+          path: `$.activities[${id}].params.allowedSlateIds`,
+          message:
+            'Le paramètre allowedSlateIds est réservé au mode "word-gap-trace" / contenu mot de writing-slate.',
+        });
+      }
+
+      if (params && 'allowedLetterIds' in params) {
+        checkEffectiveAllowedLetters(1);
+      } else if (resolvedContentTypeRaw === 'letter') {
+        checkEffectiveAllowedLetters(1);
+      }
+
+      const paramLexicalIds = checkAllowedLexicalTokens(id, params, catalog, issues);
+      const minWordLetters = readIntParam(params, 'minWordLetters');
+      const maxWordLetters = readIntParam(params, 'maxWordLetters');
+      if (
+        (minWordLetters !== undefined && (!Number.isInteger(minWordLetters) || minWordLetters < 1 || minWordLetters > 12)) ||
+        (maxWordLetters !== undefined && (!Number.isInteger(maxWordLetters) || maxWordLetters < 1 || maxWordLetters > 12)) ||
+        (minWordLetters !== undefined && maxWordLetters !== undefined && minWordLetters > maxWordLetters)
+      ) {
+        issues.push({
+          activityId: id,
+          scope: 'pedagogical',
+          code: 'INVALID_WORD_LENGTH_BOUNDS',
+          path: `$.activities[${id}].params`,
+          message: `Bornes minWordLetters..maxWordLetters invalides (${String(minWordLetters)}..${String(maxWordLetters)}).`,
+        });
+      }
+
+      const minSentenceWords = readIntParam(params, 'minSentenceWords');
+      const maxSentenceWords = readIntParam(params, 'maxSentenceWords');
+      if (
+        (minSentenceWords !== undefined && (!Number.isInteger(minSentenceWords) || minSentenceWords < 1)) ||
+        (maxSentenceWords !== undefined && (!Number.isInteger(maxSentenceWords) || maxSentenceWords < 1)) ||
+        (minSentenceWords !== undefined && maxSentenceWords !== undefined && minSentenceWords > maxSentenceWords)
+      ) {
+        issues.push({
+          activityId: id,
+          scope: 'pedagogical',
+          code: 'INVALID_BOUNDS',
+          path: `$.activities[${id}].params`,
+          message: `Bornes minSentenceWords..maxSentenceWords invalides (${String(minSentenceWords)}..${String(maxSentenceWords)}).`,
+        });
+      }
+
+      if (
+        activity.defaultDifficultyId &&
+        !activity.difficulties.some((d) => d.id === activity.defaultDifficultyId)
+      ) {
+        issues.push({
+          activityId: id,
+          scope: 'pedagogical',
+          code: 'UNKNOWN_DEFAULT_DIFFICULTY',
+          path: `$.activities[${id}].defaultDifficultyId`,
+          message: `defaultDifficultyId "${activity.defaultDifficultyId}" introuvable.`,
+        });
+      }
+      for (const diff of activity.difficulties) {
+        const q = readIntParam(diff.params, 'questionsPerSession');
+        if (q !== undefined && (!Number.isInteger(q) || q < 1 || q > 30)) {
+          issues.push({
+            activityId: id,
+            scope: 'pedagogical',
+            code: 'INVALID_SESSION_COUNT',
+            path: `$.activities[${id}].difficulties[${diff.id}].params.questionsPerSession`,
+            message: `questionsPerSession doit être entre 1 et 30 (reçu ${String(q)}).`,
+          });
+        }
       }
 
       const mergedSlateIds = intersectOptionalIdLists(allowedSlateIds, rsSlateIds);
-      if (mergedSlateIds !== null) {
+      if (mergedSlateIds !== null && (mode === 'word-gap-trace' || allowedSlateIds !== null)) {
         const historicalSlate = catalog.reconstructHistoricalSets().slateWords;
         const knownSlateIds = effectiveResources
           ? effectiveResources.allDeclaredSlateIds
@@ -1117,13 +1332,41 @@ export function validateActivityCurriculumConfig(
             });
           }
         }
-        if (validIds.length === 0) {
+        if (validIds.length === 0 && (allowedSlateIds !== null || id === 'draw-missing-letter')) {
           issues.push({
             activityId: id,
             scope: 'pedagogical',
             code: 'EMPTY_SLATE_WORDS',
             path: `$.activities[${id}].params.allowedSlateIds`,
             message: 'Le lot de mots d’ardoise doit contenir au moins un mot valide.',
+          });
+        }
+      }
+
+      if (
+        issues.length === 0 &&
+        effectiveResources &&
+        (resolvedContentTypeRaw === 'letter' ||
+          resolvedContentTypeRaw === 'syllable' ||
+          resolvedContentTypeRaw === 'word' ||
+          resolvedContentTypeRaw === 'sentence')
+      ) {
+        const items = buildWritingSlateItemsForParams({
+          contentType: resolvedContentTypeRaw,
+          exerciseStyle: normalizedEx ?? 'copy',
+          params,
+          resolvedSet,
+          resources: effectiveResources,
+          languageId: curriculum?.metadata.languageId ?? 'ar',
+          allowedLexicalIdsOverride: intersectOptionalIdLists(paramLexicalIds, rsLexicalIds),
+        });
+        if (items.length === 0) {
+          issues.push({
+            activityId: id,
+            scope: 'pedagogical',
+            code: 'EMPTY_RESOURCE_SET',
+            path: `$.activities[${id}]`,
+            message: `Aucun élément éligible (${resolvedContentTypeRaw}) pour l'instance d'ardoise "${id}".`,
           });
         }
       }
@@ -1354,17 +1597,168 @@ export function validateActivityCurriculumConfig(
     }
 
     case 'pronunciation-studio': {
-      checkEffectiveAllowedLetters(1);
       checkNonNegativeInt(id, activity.rewardStars ?? 2, `$.activities[${id}].rewardStars`, 'rewardStars', issues);
-      const targetType = readStringParam(params, 'targetType') ?? 'letter';
-      if (targetType !== 'letter') {
+      if (activity.questionsPerSession !== undefined) {
+        if (!Number.isInteger(activity.questionsPerSession) || activity.questionsPerSession < 1 || activity.questionsPerSession > 30) {
+          issues.push({
+            activityId: id,
+            scope: 'pedagogical',
+            code: 'INVALID_SESSION_COUNT',
+            path: `$.activities[${id}].questionsPerSession`,
+            message: `questionsPerSession doit être un entier entre 1 et 30 (reçu ${String(activity.questionsPerSession)}).`,
+          });
+        }
+      }
+
+      const paramTargetType = readStringParam(params, 'targetType');
+      const exerciseTargetType =
+        activity.exerciseType === 'pronounce-letter'
+          ? 'letter'
+          : activity.exerciseType === 'pronounce-syllable'
+            ? 'syllable'
+            : activity.exerciseType === 'pronounce-word'
+              ? 'word'
+              : activity.exerciseType === 'read-sentence'
+                ? 'sentence'
+                : undefined;
+
+      if (mode !== 'default' && paramTargetType !== undefined && paramTargetType !== mode) {
         issues.push({
           activityId: id,
           scope: 'engine',
           code: 'ENGINE_UNSUPPORTED_TARGET_TYPE',
           path: `$.activities[${id}].params.targetType`,
-          message: `Le moteur Test Vocal actuel supporte uniquement targetType="letter" (reçu "${targetType}").`,
+          message: `Le mode "${mode}" de pronunciation-studio ne permet pas targetType="${paramTargetType}".`,
         });
+      }
+
+      const resolvedTargetTypeRaw =
+        paramTargetType ??
+        (mode !== 'default' ? mode : undefined) ??
+        resolvedSet?.definition.contentType ??
+        exerciseTargetType ??
+        'letter';
+
+      if (
+        resolvedTargetTypeRaw !== 'letter' &&
+        resolvedTargetTypeRaw !== 'syllable' &&
+        resolvedTargetTypeRaw !== 'word' &&
+        resolvedTargetTypeRaw !== 'sentence'
+      ) {
+        issues.push({
+          activityId: id,
+          scope: 'engine',
+          code: 'ENGINE_UNSUPPORTED_TARGET_TYPE',
+          path: `$.activities[${id}].params.targetType`,
+          message: `pronunciation-studio supporte letter, syllable, word et sentence (reçu "${resolvedTargetTypeRaw}").`,
+        });
+      }
+
+      if (
+        resolvedSet?.definition.contentType &&
+        resolvedSet.definition.contentType !== resolvedTargetTypeRaw
+      ) {
+        issues.push({
+          activityId: id,
+          scope: 'engine',
+          code: 'INCOMPATIBLE_RESOURCE_CONTENT_TYPE',
+          path: `$.activities[${id}].resourceSetId`,
+          message: `Le lot "${resolvedSet.definition.id}" (${resolvedSet.definition.contentType}) ne correspond pas à targetType="${resolvedTargetTypeRaw}".`,
+        });
+      }
+
+      const maxRecordingMs = readIntParam(params, 'maxRecordingMs');
+      if (maxRecordingMs !== undefined && (!Number.isInteger(maxRecordingMs) || maxRecordingMs < 1000 || maxRecordingMs > 20000)) {
+        issues.push({
+          activityId: id,
+          scope: 'engine',
+          code: 'ENGINE_RANGE_UNSUPPORTED',
+          path: `$.activities[${id}].params.maxRecordingMs`,
+          message: `maxRecordingMs doit être compris entre 1000 et 20000 ms (reçu ${String(maxRecordingMs)}).`,
+        });
+      }
+
+      if ((params && 'allowedLetterIds' in params) || resolvedTargetTypeRaw === 'letter') {
+        checkEffectiveAllowedLetters(1);
+      }
+
+      const paramLexicalIds = checkAllowedLexicalTokens(id, params, catalog, issues);
+      const minWordLetters = readIntParam(params, 'minWordLetters');
+      const maxWordLetters = readIntParam(params, 'maxWordLetters');
+      if (
+        (minWordLetters !== undefined && (!Number.isInteger(minWordLetters) || minWordLetters < 1 || minWordLetters > 12)) ||
+        (maxWordLetters !== undefined && (!Number.isInteger(maxWordLetters) || maxWordLetters < 1 || maxWordLetters > 12)) ||
+        (minWordLetters !== undefined && maxWordLetters !== undefined && minWordLetters > maxWordLetters)
+      ) {
+        issues.push({
+          activityId: id,
+          scope: 'pedagogical',
+          code: 'INVALID_WORD_LENGTH_BOUNDS',
+          path: `$.activities[${id}].params`,
+          message: `Bornes minWordLetters..maxWordLetters invalides (${String(minWordLetters)}..${String(maxWordLetters)}).`,
+        });
+      }
+
+      if (
+        activity.defaultDifficultyId &&
+        !activity.difficulties.some((d) => d.id === activity.defaultDifficultyId)
+      ) {
+        issues.push({
+          activityId: id,
+          scope: 'pedagogical',
+          code: 'UNKNOWN_DEFAULT_DIFFICULTY',
+          path: `$.activities[${id}].defaultDifficultyId`,
+          message: `defaultDifficultyId "${activity.defaultDifficultyId}" introuvable.`,
+        });
+      }
+      for (const diff of activity.difficulties) {
+        const q = readIntParam(diff.params, 'questionsPerSession');
+        if (q !== undefined && (!Number.isInteger(q) || q < 1 || q > 30)) {
+          issues.push({
+            activityId: id,
+            scope: 'pedagogical',
+            code: 'INVALID_SESSION_COUNT',
+            path: `$.activities[${id}].difficulties[${diff.id}].params.questionsPerSession`,
+            message: `questionsPerSession doit être entre 1 et 30 (reçu ${String(q)}).`,
+          });
+        }
+        const diffRec = readIntParam(diff.params, 'maxRecordingMs');
+        if (diffRec !== undefined && (!Number.isInteger(diffRec) || diffRec < 1000 || diffRec > 20000)) {
+          issues.push({
+            activityId: id,
+            scope: 'engine',
+            code: 'ENGINE_RANGE_UNSUPPORTED',
+            path: `$.activities[${id}].difficulties[${diff.id}].params.maxRecordingMs`,
+            message: `maxRecordingMs doit être entre 1000 et 20000 ms (reçu ${String(diffRec)}).`,
+          });
+        }
+      }
+
+      if (
+        issues.length === 0 &&
+        effectiveResources &&
+        (resolvedTargetTypeRaw === 'letter' ||
+          resolvedTargetTypeRaw === 'syllable' ||
+          resolvedTargetTypeRaw === 'word' ||
+          resolvedTargetTypeRaw === 'sentence')
+      ) {
+        const vocalItems = buildVocalItemsForParams({
+          targetType: resolvedTargetTypeRaw,
+          params,
+          resolvedSet,
+          resources: effectiveResources,
+          languageId: curriculum?.metadata.languageId ?? 'ar',
+          allowedLexicalIdsOverride: intersectOptionalIdLists(paramLexicalIds, rsLexicalIds),
+        });
+        if (vocalItems.length === 0) {
+          issues.push({
+            activityId: id,
+            scope: 'pedagogical',
+            code: 'EMPTY_RESOURCE_SET',
+            path: `$.activities[${id}]`,
+            message: `Aucun élément éligible (${resolvedTargetTypeRaw}) pour l'instance vocale "${id}".`,
+          });
+        }
       }
       return buildValidationResult(id, issues, binding);
     }
@@ -1784,6 +2178,359 @@ export function resolveWordBuilderConfig(
   };
 }
 
+const ARABIC_BASE_CHAR_SET = new Set<string>(ARABIC_LETTERS.map((l) => l.letter));
+const ARABIC_LETTER_BY_CHAR = new Map<string, ArabicLetter>(
+  ARABIC_LETTERS.map((l) => [l.letter, l])
+);
+
+function mapArabicCharToLetter(ch: string): ArabicLetter | undefined {
+  const normalized = ch
+    .replace(/[أإآ]/g, 'أ')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ت');
+  return ARABIC_LETTER_BY_CHAR.get(ch) ?? ARABIC_LETTER_BY_CHAR.get(normalized);
+}
+
+function splitArabicClusters(text: string): string[] {
+  const clusters: string[] = [];
+  for (const ch of text) {
+    if (ARABIC_BASE_CHAR_SET.has(ch) || /[أإآىة\u0621-\u064A]/.test(ch)) {
+      clusters.push(ch);
+    } else if (/[\u064B-\u065F\u0670]/.test(ch) && clusters.length > 0) {
+      clusters[clusters.length - 1] += ch;
+    } else if (clusters.length > 0) {
+      clusters[clusters.length - 1] += ch;
+    } else {
+      clusters.push(ch);
+    }
+  }
+  return clusters;
+}
+
+function buildDynamicGapForWord(
+  arabicText: string,
+  preferredLetterIds: readonly string[] | null
+): {
+  readonly beforeGap: string;
+  readonly afterGap: string;
+  readonly gapText: string;
+  readonly letter?: ArabicLetter;
+} {
+  const clusters = splitArabicClusters(arabicText.trim());
+  if (clusters.length === 0) {
+    return { beforeGap: '', afterGap: '', gapText: '' };
+  }
+  const preferredSet = preferredLetterIds ? new Set(preferredLetterIds) : null;
+  let targetIdx = -1;
+  if (preferredSet && preferredSet.size > 0) {
+    targetIdx = clusters.findIndex((c) => {
+      const base = stripArabicDiacritics(c)[0] ?? '';
+      const letter = mapArabicCharToLetter(base);
+      return Boolean(letter && preferredSet.has(letter.id));
+    });
+  }
+  if (targetIdx < 0) {
+    targetIdx = clusters.length >= 3 ? Math.floor(clusters.length / 2) : clusters.length - 1;
+  }
+  const gapCluster = clusters[targetIdx] ?? '';
+  const baseChar = stripArabicDiacritics(gapCluster)[0] ?? '';
+  const letter = mapArabicCharToLetter(baseChar);
+  return {
+    beforeGap: clusters.slice(0, targetIdx).join(''),
+    afterGap: clusters.slice(targetIdx + 1).join(''),
+    gapText: gapCluster,
+    ...(letter ? { letter } : {}),
+  };
+}
+
+function buildDynamicGapForSentence(
+  arabicText: string,
+  preferredLetterIds: readonly string[] | null
+): {
+  readonly beforeGap: string;
+  readonly afterGap: string;
+  readonly gapText: string;
+  readonly letter?: ArabicLetter;
+} {
+  const words = arabicText.trim().split(/\s+/).filter(Boolean);
+  if (words.length <= 1) {
+    return buildDynamicGapForWord(arabicText, preferredLetterIds);
+  }
+  const preferredSet = preferredLetterIds ? new Set(preferredLetterIds) : null;
+  let targetIdx = -1;
+  if (preferredSet && preferredSet.size > 0) {
+    targetIdx = words.findIndex((w) =>
+      extractBaseArabicLetters(w).some((ch) => {
+        const l = mapArabicCharToLetter(ch);
+        return Boolean(l && preferredSet.has(l.id));
+      })
+    );
+  }
+  if (targetIdx < 0) {
+    targetIdx = words.length - 1;
+  }
+  const gapWord = words[targetIdx] ?? '';
+  const firstLetter = extractBaseArabicLetters(gapWord)
+    .map((ch) => mapArabicCharToLetter(ch))
+    .find((l): l is ArabicLetter => Boolean(l));
+  return {
+    beforeGap: words.slice(0, targetIdx).join(' '),
+    afterGap: words.slice(targetIdx + 1).join(' '),
+    gapText: gapWord,
+    ...(firstLetter ? { letter: firstLetter } : {}),
+  };
+}
+
+function normalizeWritingExerciseStyle(
+  rawExercise: string | undefined,
+  mode: string,
+  contentType: string
+): WritingSlateExerciseStyle | null {
+  if (!rawExercise) {
+    if (mode === 'word-gap-trace') return 'complete';
+    return contentType === 'letter' ? 'guided-trace' : 'copy';
+  }
+  switch (rawExercise) {
+    case 'guided-trace':
+    case 'isolated-trace':
+    case 'syllable-trace':
+      return 'guided-trace';
+    case 'complete':
+    case 'word-gap-trace':
+      return 'complete';
+    case 'copy':
+    case 'full-word-write':
+    case 'sentence-write':
+      return 'copy';
+    case 'dictation':
+      return 'dictation';
+    default:
+      return null;
+  }
+}
+
+function countSentenceWords(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+function buildWritingSlateItemsForParams(options: {
+  readonly contentType: WritingSlateContentType;
+  readonly exerciseStyle: WritingSlateExerciseStyle;
+  readonly params: ParamsMap;
+  readonly resolvedSet: ResolvedResourceSet | null;
+  readonly resources: CurriculumResourceBundle;
+  readonly languageId: string;
+  readonly allowedLexicalIdsOverride?: readonly string[] | null;
+}): WritingSlateItem[] {
+  const {
+    contentType,
+    exerciseStyle,
+    params,
+    resolvedSet,
+    resources,
+    languageId,
+    allowedLexicalIdsOverride,
+  } = options;
+  const library = buildCommonPedagogicalLibrary(resources, languageId);
+  const allowedLetterIds = intersectOptionalIdLists(
+    parseCsvParam(params, 'allowedLetterIds'),
+    resolvedSet && resolvedSet.letterIds.length > 0 ? resolvedSet.letterIds : null
+  );
+  const allowedLexicalIds =
+    allowedLexicalIdsOverride !== undefined
+      ? allowedLexicalIdsOverride
+      : intersectOptionalIdLists(
+          parseCsvParam(params, 'allowedLexicalIds'),
+          resolvedSet && resolvedSet.lexicalIds.length > 0 ? resolvedSet.lexicalIds : null
+        );
+  const allowedSlateIds = intersectOptionalIdLists(
+    parseCsvParam(params, 'allowedSlateIds'),
+    resolvedSet && resolvedSet.slateIds.length > 0 ? resolvedSet.slateIds : null
+  );
+  const requireAudio =
+    readBoolParam(params, 'requireAudio') ?? resolvedSet?.definition.requireAudio ?? false;
+  const minWordLetters =
+    readIntParam(params, 'minWordLetters') ?? resolvedSet?.definition.minWordLetters;
+  const maxWordLetters =
+    readIntParam(params, 'maxWordLetters') ?? resolvedSet?.definition.maxWordLetters;
+  const minSentenceWords = readIntParam(params, 'minSentenceWords');
+  const maxSentenceWords = readIntParam(params, 'maxSentenceWords');
+
+  let basePool: readonly PedagogicalResource[];
+  if (resolvedSet) {
+    basePool = resolvedSet.items.filter((item) => item.contentType === contentType);
+  } else if (contentType === 'letter') {
+    basePool = library.letters;
+  } else if (contentType === 'syllable') {
+    basePool = library.syllables;
+  } else if (contentType === 'word') {
+    basePool = library.words;
+  } else {
+    basePool = library.sentences;
+  }
+
+  const allowedLetterSet = allowedLetterIds ? new Set(allowedLetterIds) : null;
+  const allowedLexSet = allowedLexicalIds ? new Set(allowedLexicalIds) : null;
+  const allowedSlateSet = allowedSlateIds ? new Set(allowedSlateIds) : null;
+
+  const filtered = basePool.filter((res) => {
+    if (requireAudio && !res.hasStaticAudio) return false;
+    if (allowedLetterSet && !res.letterIds.some((lid) => allowedLetterSet.has(lid))) return false;
+    if (allowedLexSet && !allowedLexSet.has(res.id)) return false;
+    if (allowedSlateSet && (!res.slateItemIds || !res.slateItemIds.some((sid) => allowedSlateSet.has(sid)))) {
+      return false;
+    }
+    if (contentType === 'word') {
+      const len = res.baseLetterCount ?? extractBaseArabicLetters(res.text).length;
+      if (typeof minWordLetters === 'number' && !Number.isNaN(minWordLetters) && len < minWordLetters) {
+        return false;
+      }
+      if (typeof maxWordLetters === 'number' && !Number.isNaN(maxWordLetters) && len > maxWordLetters) {
+        return false;
+      }
+    }
+    if (contentType === 'sentence') {
+      const wc = countSentenceWords(res.text);
+      if (typeof minSentenceWords === 'number' && !Number.isNaN(minSentenceWords) && wc < minSentenceWords) {
+        return false;
+      }
+      if (typeof maxSentenceWords === 'number' && !Number.isNaN(maxSentenceWords) && wc > maxSentenceWords) {
+        return false;
+      }
+    }
+    return true;
+  });
+
+  return filtered.map((res): WritingSlateItem => {
+    const primaryLetterId = res.letterIds[0];
+    const primaryLetter = primaryLetterId ? LETTER_BY_ID.get(primaryLetterId) : undefined;
+    const baseLetterCount = res.baseLetterCount ?? extractBaseArabicLetters(res.text).length;
+    const wordCount = countSentenceWords(res.text);
+
+    let beforeGap: string | undefined;
+    let afterGap: string | undefined;
+    let gapText: string | undefined;
+    let gapLetter = primaryLetter;
+
+    if (exerciseStyle === 'complete') {
+      if (contentType === 'word') {
+        const curatedSlateId = res.slateItemIds?.find((sid) =>
+          !allowedSlateSet || allowedSlateSet.has(sid)
+        );
+        const curated = curatedSlateId ? resources.completeSlateById.get(curatedSlateId) : undefined;
+        if (curated && (!allowedLetterSet || allowedLetterSet.has(curated.letterId))) {
+          beforeGap = curated.beforeGap;
+          afterGap = curated.afterGap;
+          gapLetter = LETTER_BY_ID.get(curated.letterId) ?? primaryLetter;
+          gapText = gapLetter?.letter ?? '';
+        } else {
+          const gap = buildDynamicGapForWord(res.vocalizedText ?? res.text, allowedLetterIds);
+          beforeGap = gap.beforeGap;
+          afterGap = gap.afterGap;
+          gapText = gap.gapText;
+          gapLetter = gap.letter ?? primaryLetter;
+        }
+      } else if (contentType === 'sentence') {
+        const gap = buildDynamicGapForSentence(res.vocalizedText ?? res.text, allowedLetterIds);
+        beforeGap = gap.beforeGap;
+        afterGap = gap.afterGap;
+        gapText = gap.gapText;
+        gapLetter = gap.letter ?? primaryLetter;
+      } else if (contentType === 'syllable') {
+        beforeGap = '';
+        afterGap = '';
+        gapText = res.vocalizedText ?? res.text;
+      }
+    }
+
+    return {
+      id: res.id,
+      contentType,
+      text: res.text,
+      vocalizedText: res.vocalizedText ?? res.text,
+      ...(res.translationFr ? { translationFr: res.translationFr } : {}),
+      ...(res.translit ? { translit: res.translit } : {}),
+      audioKeys: res.audioKeys,
+      hasStaticAudio: res.hasStaticAudio,
+      ...(res.visual ? { visual: res.visual } : {}),
+      ...(gapLetter ? { letter: gapLetter } : {}),
+      ...(beforeGap !== undefined ? { beforeGap } : {}),
+      ...(afterGap !== undefined ? { afterGap } : {}),
+      ...(gapText !== undefined ? { gapText } : {}),
+      wordCount,
+      baseLetterCount,
+    };
+  });
+}
+
+function buildVocalItemsForParams(options: {
+  readonly targetType: VocalTargetType;
+  readonly params: ParamsMap;
+  readonly resolvedSet: ResolvedResourceSet | null;
+  readonly resources: CurriculumResourceBundle;
+  readonly languageId: string;
+  readonly allowedLexicalIdsOverride?: readonly string[] | null;
+}): PedagogicalResource[] {
+  const {
+    targetType,
+    params,
+    resolvedSet,
+    resources,
+    languageId,
+    allowedLexicalIdsOverride,
+  } = options;
+  const library = buildCommonPedagogicalLibrary(resources, languageId);
+  const allowedLetterIds = intersectOptionalIdLists(
+    parseCsvParam(params, 'allowedLetterIds'),
+    resolvedSet && resolvedSet.letterIds.length > 0 ? resolvedSet.letterIds : null
+  );
+  const allowedLexicalIds =
+    allowedLexicalIdsOverride !== undefined
+      ? allowedLexicalIdsOverride
+      : intersectOptionalIdLists(
+          parseCsvParam(params, 'allowedLexicalIds'),
+          resolvedSet && resolvedSet.lexicalIds.length > 0 ? resolvedSet.lexicalIds : null
+        );
+  const requireAudio =
+    readBoolParam(params, 'requireAudio') ?? resolvedSet?.definition.requireAudio ?? false;
+  const minWordLetters =
+    readIntParam(params, 'minWordLetters') ?? resolvedSet?.definition.minWordLetters;
+  const maxWordLetters =
+    readIntParam(params, 'maxWordLetters') ?? resolvedSet?.definition.maxWordLetters;
+
+  let basePool: readonly PedagogicalResource[];
+  if (resolvedSet) {
+    basePool = resolvedSet.items.filter((item) => item.contentType === targetType);
+  } else if (targetType === 'letter') {
+    basePool = library.letters;
+  } else if (targetType === 'syllable') {
+    basePool = library.syllables;
+  } else if (targetType === 'word') {
+    basePool = library.words;
+  } else {
+    basePool = library.sentences;
+  }
+
+  const allowedLetterSet = allowedLetterIds ? new Set(allowedLetterIds) : null;
+  const allowedLexSet = allowedLexicalIds ? new Set(allowedLexicalIds) : null;
+
+  return basePool.filter((res) => {
+    if (requireAudio && !res.hasStaticAudio) return false;
+    if (allowedLetterSet && !res.letterIds.some((lid) => allowedLetterSet.has(lid))) return false;
+    if (allowedLexSet && !allowedLexSet.has(res.id)) return false;
+    if (targetType === 'word') {
+      const len = res.baseLetterCount ?? extractBaseArabicLetters(res.text).length;
+      if (typeof minWordLetters === 'number' && !Number.isNaN(minWordLetters) && len < minWordLetters) {
+        return false;
+      }
+      if (typeof maxWordLetters === 'number' && !Number.isNaN(maxWordLetters) && len > maxWordLetters) {
+        return false;
+      }
+    }
+    return true;
+  });
+}
+
 export function resolveCalligraphyConfig(
   curriculum: ValidatedCurriculum,
   activityId?: ActivityInstanceId,
@@ -1886,6 +2633,176 @@ export function resolveDrawMissingLetterConfig(
     consumesDynamicCache,
     usedFallback: !useAct,
     configSignature: `${curriculum.metadata.id}|${sigPrefix}|${safeLetters.map((l) => l.id).join(',')}|s=${allowedSlateIds?.join(',') ?? '*'}|r=${rewardStars}|e=${usesDynamicEnrichment}`,
+  };
+}
+
+export function resolveWritingSlateConfig(
+  curriculum: ValidatedCurriculum,
+  activityId?: ActivityInstanceId,
+  resources?: CurriculumResourceBundle
+): ResolvedWritingSlateConfig {
+  const act = findActivityForToolInstance(
+    curriculum,
+    'writing-slate',
+    null,
+    activityId,
+    'calligraphy'
+  );
+  const resBundle = resources ?? getStructuralResourcesForCurriculum(curriculum);
+  const valid = act
+    ? validateActivityCurriculumConfig(act, resBundle.lexicalCatalog, resBundle, curriculum).valid
+    : false;
+  const useAct = act && valid ? act : null;
+  const rsCtx = useAct ? resolveActivityResourceSetContext(useAct, curriculum, resBundle) : { resolvedSet: null };
+  const resolvedSet = rsCtx.resolvedSet;
+  const binding = useAct ? normalizeActivityToolBinding(useAct) : null;
+  const mode: 'isolated-trace' | 'word-gap-trace' =
+    binding && binding.valid && binding.mode === 'word-gap-trace' ? 'word-gap-trace' : 'isolated-trace';
+
+  const paramContentType = readStringParam(useAct?.params, 'contentType');
+  const contentTypeRaw =
+    paramContentType ??
+    resolvedSet?.definition.contentType ??
+    (mode === 'word-gap-trace' ? 'word' : 'letter');
+  const contentType: WritingSlateContentType =
+    contentTypeRaw === 'syllable' || contentTypeRaw === 'word' || contentTypeRaw === 'sentence'
+      ? contentTypeRaw
+      : 'letter';
+
+  const rawExerciseType = useAct?.exerciseType ?? (readStringParam(useAct?.params, 'exerciseType') as PedagogicalExerciseType | undefined);
+  const exerciseType =
+    normalizeWritingExerciseStyle(rawExerciseType, mode, contentType) ??
+    (contentType === 'letter' ? 'guided-trace' : 'copy');
+
+  const showModelDefault = exerciseType !== 'dictation';
+  const showGuideDefault = exerciseType === 'guided-trace' || exerciseType === 'complete';
+  const showModel = readBoolParam(useAct?.params, 'showModel') ?? showModelDefault;
+  const showGuide = readBoolParam(useAct?.params, 'showGuide') ?? showGuideDefault;
+  const requireAudio =
+    readBoolParam(useAct?.params, 'requireAudio') ?? resolvedSet?.definition.requireAudio ?? false;
+  const minWordLetters =
+    readIntParam(useAct?.params, 'minWordLetters') ?? resolvedSet?.definition.minWordLetters;
+  const maxWordLetters =
+    readIntParam(useAct?.params, 'maxWordLetters') ?? resolvedSet?.definition.maxWordLetters;
+  const minSentenceWords = readIntParam(useAct?.params, 'minSentenceWords');
+  const maxSentenceWords = readIntParam(useAct?.params, 'maxSentenceWords');
+
+  const allowedLetterIds = intersectOptionalIdLists(
+    useAct ? parseCsvParam(useAct.params, 'allowedLetterIds') : null,
+    resolvedSet && resolvedSet.letterIds.length > 0 ? resolvedSet.letterIds : null
+  );
+  const allowedLexicalIds = intersectOptionalIdLists(
+    useAct ? parseCsvParam(useAct.params, 'allowedLexicalIds') : null,
+    resolvedSet && resolvedSet.lexicalIds.length > 0 ? resolvedSet.lexicalIds : null
+  );
+  const allowedSlateIds = intersectOptionalIdLists(
+    useAct ? parseCsvParam(useAct.params, 'allowedSlateIds') : null,
+    resolvedSet && resolvedSet.slateIds.length > 0 ? resolvedSet.slateIds : null
+  );
+  const letters = allowedLetterIds
+    ? resolveLettersFromIds(allowedLetterIds).letters
+    : ARABIC_LETTERS;
+  const safeLetters = letters.length > 0 ? letters : ARABIC_LETTERS;
+
+  const questionsPerSession = useAct?.questionsPerSession ?? 5;
+  const rewardStars = useAct?.rewardStars ?? 3;
+  const descriptionFr = readStringParam(useAct?.params, 'descriptionFr');
+
+  const difficulties: readonly ResolvedWritingSlateDifficulty[] =
+    useAct && useAct.difficulties.length > 0
+      ? useAct.difficulties.map((d) => {
+          const diffEx = normalizeWritingExerciseStyle(
+            readStringParam(d.params, 'exerciseType'),
+            mode,
+            contentType
+          );
+          return {
+            id: d.id,
+            labelFr: d.labelFr,
+            shortLabel: d.shortLabel ?? d.labelFr,
+            ...(readIntParam(d.params, 'questionsPerSession') !== undefined
+              ? { questionsPerSession: readIntParam(d.params, 'questionsPerSession') }
+              : {}),
+            ...(diffEx ? { exerciseType: diffEx } : {}),
+            ...(readBoolParam(d.params, 'showModel') !== undefined
+              ? { showModel: readBoolParam(d.params, 'showModel') }
+              : {}),
+            ...(readBoolParam(d.params, 'showGuide') !== undefined
+              ? { showGuide: readBoolParam(d.params, 'showGuide') }
+              : {}),
+            ...(readIntParam(d.params, 'minWordLetters') !== undefined
+              ? { minWordLetters: readIntParam(d.params, 'minWordLetters') }
+              : {}),
+            ...(readIntParam(d.params, 'maxWordLetters') !== undefined
+              ? { maxWordLetters: readIntParam(d.params, 'maxWordLetters') }
+              : {}),
+            ...(readIntParam(d.params, 'minSentenceWords') !== undefined
+              ? { minSentenceWords: readIntParam(d.params, 'minSentenceWords') }
+              : {}),
+            ...(readIntParam(d.params, 'maxSentenceWords') !== undefined
+              ? { maxSentenceWords: readIntParam(d.params, 'maxSentenceWords') }
+              : {}),
+          };
+        })
+      : [
+          {
+            id: 'standard',
+            labelFr: 'Standard',
+            shortLabel: 'Standard',
+            questionsPerSession,
+            exerciseType,
+            showModel,
+            showGuide,
+          },
+        ];
+
+  const defaultDifficultyId =
+    useAct?.defaultDifficultyId && difficulties.some((d) => d.id === useAct.defaultDifficultyId)
+      ? useAct.defaultDifficultyId
+      : difficulties[0].id;
+
+  const items = buildWritingSlateItemsForParams({
+    contentType,
+    exerciseStyle: exerciseType,
+    params: useAct?.params,
+    resolvedSet,
+    resources: resBundle,
+    languageId: curriculum.metadata.languageId ?? 'ar',
+    allowedLexicalIdsOverride: allowedLexicalIds,
+  });
+
+  const sigPrefix = useAct?.id ?? activityId ?? 'writing-slate';
+
+  return {
+    activityId: useAct?.id ?? act?.id ?? activityId ?? 'writing-slate',
+    schoolLevelId: curriculum.metadata.id,
+    enabled: act?.enabled ?? true,
+    labelFr: useAct?.labelFr ?? 'Ardoise d’écriture',
+    labelAr: useAct?.labelAr ?? 'الْكِتَابَة',
+    ...(descriptionFr ? { descriptionFr } : {}),
+    ...(rsCtx.resourceSetId ? { resourceSetId: rsCtx.resourceSetId } : {}),
+    mode,
+    contentType,
+    exerciseType,
+    ...(rawExerciseType ? { rawExerciseType } : {}),
+    questionsPerSession,
+    rewardStars,
+    showModel,
+    showGuide,
+    requireAudio,
+    ...(typeof minWordLetters === 'number' ? { minWordLetters } : {}),
+    ...(typeof maxWordLetters === 'number' ? { maxWordLetters } : {}),
+    ...(typeof minSentenceWords === 'number' ? { minSentenceWords } : {}),
+    ...(typeof maxSentenceWords === 'number' ? { maxSentenceWords } : {}),
+    defaultDifficultyId,
+    difficulties,
+    letters: safeLetters,
+    items,
+    allowedLetterIds,
+    allowedLexicalIds,
+    allowedSlateIds,
+    usedFallback: !useAct,
+    configSignature: `${curriculum.metadata.id}|${sigPrefix}|ct=${contentType}|ex=${exerciseType}|q=${questionsPerSession}|n=${items.length}|m=${showModel ? 1 : 0}|g=${showGuide ? 1 : 0}|r=${rewardStars}`,
   };
 }
 
@@ -2111,7 +3028,7 @@ export function resolveVocalConfig(
   const act = findActivityForToolInstance(
     curriculum,
     'pronunciation-studio',
-    'letter',
+    null,
     activityId,
     'vocal'
   );
@@ -2122,16 +3039,107 @@ export function resolveVocalConfig(
   const useAct = act && valid ? act : null;
   const rsCtx = useAct ? resolveActivityResourceSetContext(useAct, curriculum, resBundle) : { resolvedSet: null };
   const resolvedSet = rsCtx.resolvedSet;
+  const binding = useAct ? normalizeActivityToolBinding(useAct) : null;
+  const mode = binding && binding.valid ? binding.mode : 'letter';
+
+  const paramTargetType = readStringParam(useAct?.params, 'targetType');
+  const exTargetType =
+    useAct?.exerciseType === 'pronounce-syllable'
+      ? 'syllable'
+      : useAct?.exerciseType === 'pronounce-word'
+        ? 'word'
+        : useAct?.exerciseType === 'read-sentence'
+          ? 'sentence'
+          : useAct?.exerciseType === 'pronounce-letter'
+            ? 'letter'
+            : undefined;
+  const targetTypeRaw =
+    paramTargetType ??
+    (mode !== 'default' ? mode : undefined) ??
+    resolvedSet?.definition.contentType ??
+    exTargetType ??
+    'letter';
+  const targetType: VocalTargetType =
+    targetTypeRaw === 'syllable' || targetTypeRaw === 'word' || targetTypeRaw === 'sentence'
+      ? targetTypeRaw
+      : 'letter';
+
+  const exerciseType: PedagogicalExerciseType =
+    useAct?.exerciseType ??
+    (targetType === 'syllable'
+      ? 'pronounce-syllable'
+      : targetType === 'word'
+        ? 'pronounce-word'
+        : targetType === 'sentence'
+          ? 'read-sentence'
+          : 'pronounce-letter');
 
   const allowedLetterIds = intersectOptionalIdLists(
     useAct ? parseCsvParam(useAct.params, 'allowedLetterIds') : null,
     resolvedSet && resolvedSet.letterIds.length > 0 ? resolvedSet.letterIds : null
   );
+  const allowedLexicalIds = intersectOptionalIdLists(
+    useAct ? parseCsvParam(useAct.params, 'allowedLexicalIds') : null,
+    resolvedSet && resolvedSet.lexicalIds.length > 0 ? resolvedSet.lexicalIds : null
+  );
   const letters = allowedLetterIds
     ? resolveLettersFromIds(allowedLetterIds).letters
     : ARABIC_LETTERS;
   const safeLetters = letters.length > 0 ? letters : ARABIC_LETTERS;
+
   const rewardStars = useAct?.rewardStars ?? 2;
+  const questionsPerSession = useAct?.questionsPerSession ?? 6;
+  const maxRecordingMs = readIntParam(useAct?.params, 'maxRecordingMs');
+  const requireAudio =
+    readBoolParam(useAct?.params, 'requireAudio') ?? resolvedSet?.definition.requireAudio ?? false;
+  const minWordLetters =
+    readIntParam(useAct?.params, 'minWordLetters') ?? resolvedSet?.definition.minWordLetters;
+  const maxWordLetters =
+    readIntParam(useAct?.params, 'maxWordLetters') ?? resolvedSet?.definition.maxWordLetters;
+
+  const difficulties: readonly ResolvedVocalDifficulty[] =
+    useAct && useAct.difficulties.length > 0
+      ? useAct.difficulties.map((d) => ({
+          id: d.id,
+          labelFr: d.labelFr,
+          shortLabel: d.shortLabel ?? d.labelFr,
+          ...(readIntParam(d.params, 'questionsPerSession') !== undefined
+            ? { questionsPerSession: readIntParam(d.params, 'questionsPerSession') }
+            : {}),
+          ...(readIntParam(d.params, 'maxRecordingMs') !== undefined
+            ? { maxRecordingMs: readIntParam(d.params, 'maxRecordingMs') }
+            : {}),
+          ...(readIntParam(d.params, 'minWordLetters') !== undefined
+            ? { minWordLetters: readIntParam(d.params, 'minWordLetters') }
+            : {}),
+          ...(readIntParam(d.params, 'maxWordLetters') !== undefined
+            ? { maxWordLetters: readIntParam(d.params, 'maxWordLetters') }
+            : {}),
+        }))
+      : [
+          {
+            id: 'standard',
+            labelFr: 'Standard',
+            shortLabel: 'Standard',
+            questionsPerSession,
+            ...(typeof maxRecordingMs === 'number' ? { maxRecordingMs } : {}),
+          },
+        ];
+
+  const defaultDifficultyId =
+    useAct?.defaultDifficultyId && difficulties.some((d) => d.id === useAct.defaultDifficultyId)
+      ? useAct.defaultDifficultyId
+      : difficulties[0].id;
+
+  const items = buildVocalItemsForParams({
+    targetType,
+    params: useAct?.params,
+    resolvedSet,
+    resources: resBundle,
+    languageId: curriculum.metadata.languageId ?? 'ar',
+    allowedLexicalIdsOverride: allowedLexicalIds,
+  });
+
   const descriptionFr = readStringParam(useAct?.params, 'descriptionFr');
   const sigPrefix = useAct?.id && useAct.id !== 'vocal' ? useAct.id : 'vocal';
 
@@ -2143,12 +3151,23 @@ export function resolveVocalConfig(
     labelAr: useAct?.labelAr ?? 'النُّطْق',
     ...(descriptionFr ? { descriptionFr } : {}),
     ...(rsCtx.resourceSetId ? { resourceSetId: rsCtx.resourceSetId } : {}),
+    mode,
     letters: safeLetters,
     allowedLetterIds,
+    allowedLexicalIds,
+    items,
     rewardStars,
-    targetType: 'letter',
+    targetType,
+    exerciseType,
+    questionsPerSession,
+    ...(typeof maxRecordingMs === 'number' && !Number.isNaN(maxRecordingMs) ? { maxRecordingMs } : {}),
+    requireAudio,
+    ...(typeof minWordLetters === 'number' ? { minWordLetters } : {}),
+    ...(typeof maxWordLetters === 'number' ? { maxWordLetters } : {}),
+    defaultDifficultyId,
+    difficulties,
     usedFallback: !useAct,
-    configSignature: `${curriculum.metadata.id}|${sigPrefix}|${safeLetters.map((l) => l.id).join(',')}|r=${rewardStars}`,
+    configSignature: `${curriculum.metadata.id}|${sigPrefix}|tt=${targetType}|m=${mode}|q=${questionsPerSession}|n=${items.length}|r=${rewardStars}`,
   };
 }
 
@@ -2166,6 +3185,7 @@ export type ResolvedAnyToolConfig =
   | ResolvedAlphabetOrderConfig
   | ResolvedCalligraphyConfig
   | ResolvedDrawMissingLetterConfig
+  | ResolvedWritingSlateConfig
   | ResolvedDrawAnimalsConfig
   | ResolvedNumbersActivityConfig
   | ResolvedVocalConfig;
@@ -2337,9 +3357,11 @@ export function resolveToolInstanceConfig(
         toolId: binding.toolId,
         mode: binding.mode,
         config:
-          binding.mode === 'word-gap-trace'
-            ? resolveDrawMissingLetterConfig(curriculum, resBundle, activityId)
-            : resolveCalligraphyConfig(curriculum, activityId, resBundle),
+          activityId !== 'calligraphy' && activityId !== 'draw-missing-letter'
+            ? resolveWritingSlateConfig(curriculum, activityId, resBundle)
+            : binding.mode === 'word-gap-trace'
+              ? resolveDrawMissingLetterConfig(curriculum, resBundle, activityId)
+              : resolveCalligraphyConfig(curriculum, activityId, resBundle),
         validation,
       };
     case 'creative-canvas':

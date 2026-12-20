@@ -214,8 +214,22 @@ export const TOOL_UI_BINDINGS: Readonly<Record<string, ToolUiBinding>> = {
 };
 
 export function getToolUiBinding(toolId: ToolId, mode?: string): ToolUiBinding | null {
-  const key = `${toolId}:${mode ?? 'default'}`;
-  return TOOL_UI_BINDINGS[key] ?? null;
+  const effectiveMode = mode ?? (toolId === 'pronunciation-studio' ? 'letter' : 'default');
+  const direct = TOOL_UI_BINDINGS[`${toolId}:${effectiveMode}`];
+  if (direct) return direct;
+  if (
+    toolId === 'pronunciation-studio' &&
+    (effectiveMode === 'default' ||
+      effectiveMode === 'syllable' ||
+      effectiveMode === 'word' ||
+      effectiveMode === 'sentence')
+  ) {
+    return {
+      ...TOOL_UI_BINDINGS['pronunciation-studio:letter'],
+      mode: effectiveMode,
+    };
+  }
+  return null;
 }
 
 export function isToolMultiInstanceRoutingSupported(toolId: ToolId, mode?: string): boolean {

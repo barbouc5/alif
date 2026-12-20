@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "mission": "ALIF-AUDIO-AR-02-POC",
+  "generatedAt": "2026-12-14T09:06:37.660Z",
+  "guards": {
+    "protectedKoreReused": 72,
+    "untouchedFrenchAssets": 20,
+    "excludedNonStaticSentences": 7,
+    "zeroStaticScopeEnrichment": true,
+    "humanValidationRequiredBeforeIntegration": true
+  },
+  "totalReplaceableNonKoreStatic": 204,
+  "apiRequestsComparison": {
+    "unitaryApproachRequests": 204,
+    "singleFileApproachRequests": 1,
+    "recommendedMinimalLotsRequests": 7,
+    "reductionPercentWithMinimalLots": 96.6
+  },
+  "optionA_singleFile": {
+    "batchId": "prod-all-non-kore-single-file",
+    "totalItems": 204,
+    "estimatedDurationSec": 566,
+    "riskNoteFr": "Un seul fichier de 204 éléments représente ~6 à 10 minutes d’audio : risque élevé de dépassement de durée max Gemini TTS ou de dérive de prosodie/pauses. À ne retenir que si la durée max vérifiée en Phase 4 le permet."
+  },
+  "optionB_recommendedMinimalHomogeneousLots": [
+    {
+      "batchId": "prod-lot-01-letters-non-kore",
+      "titleFr": "Lot 01 — 17 lettres non-Kore (سِين .. يَاء)",
+      "categoryScope": "letter",
+      "totalItems": 17,
+      "estimatedDurationSec": 45,
+      "manifestFile": "production-lots/prod-lot-01-letters-non-kore.json",
+      "aiStudioPromptFile": "production-lots/prod-lot-01-letters-non-kore-prompt-aistudio.txt"
+    },
+    {
+      "batchId": "prod-lot-02-vowels-part1",
+      "titleFr": "Lot 02 — Syllabes voyellées non-Kore (partie 1)",
+      "categoryScope": "vowel",
+      "totalItems": 27,
+      "estimatedDurationSec": 63,
+      "manifestFile": "production-lots/prod-lot-02-vowels-part1.json",
+      "aiStudioPromptFile": "production-lots/prod-lot-02-vowels-part1-prompt-aistudio.txt"
+    },
+    {
+      "batchId": "prod-lot-03-vowels-part2",
+      "titleFr": "Lot 03 — Syllabes voyellées non-Kore (partie 2)",
+      "categoryScope": "vowel",
+      "totalItems": 26,
+      "estimatedDurationSec": 60,
+      "manifestFile": "production-lots/prod-lot-03-vowels-part2.json",
+      "aiStudioPromptFile": "production-lots/prod-lot-03-vowels-part2-prompt-aistudio.txt"
+    },
+    {
+      "batchId": "prod-lot-04-words-part1",
+      "titleFr": "Lot 04 — Mots arabes non-Kore (partie 1)",
+      "categoryScope": "word",
+      "totalItems": 38,
+      "estimatedDurationSec": 108,
+      "manifestFile": "production-lots/prod-lot-04-words-part1.json",
+      "aiStudioPromptFile": "production-lots/prod-lot-04-words-part1-prompt-aistudio.txt"
+    },
+    {
+      "batchId": "prod-lot-05-words-part2",
+      "titleFr": "Lot 05 — Mots arabes non-Kore (partie 2)",
+      "categoryScope": "word",
+      "totalItems": 38,
+      "estimatedDurationSec": 108,
+      "manifestFile": "production-lots/prod-lot-05-words-part2.json",
+      "aiStudioPromptFile": "production-lots/prod-lot-05-words-part2-prompt-aistudio.txt"
+    },
+    {
+      "batchId": "prod-lot-06-words-part3",
+      "titleFr": "Lot 06 — Mots arabes non-Kore (partie 3)",
+      "categoryScope": "word",
+      "totalItems": 37,
+      "estimatedDurationSec": 105,
+      "manifestFile": "production-lots/prod-lot-06-words-part3.json",
+      "aiStudioPromptFile": "production-lots/prod-lot-06-words-part3-prompt-aistudio.txt"
+    },
+    {
+      "batchId": "prod-lot-07-numbers-non-kore",
+      "titleFr": "Lot 07 — 21 nombres arabes non-Kore (0..20)",
+      "categoryScope": "number",
+      "totalItems": 21,
+      "estimatedDurationSec": 64,
+      "manifestFile": "production-lots/prod-lot-07-numbers-non-kore.json",
+      "aiStudioPromptFile": "production-lots/prod-lot-07-numbers-non-kore-prompt-aistudio.txt"
+    }
+  ]
+}

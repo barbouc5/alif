@@ -4,7 +4,7 @@ import { SLATE_WORDS_BANK } from '../data/wordSlateBank.ts';
 import { FRENCH_AUDIO_PHRASES, type FrenchAudioCategory } from '../data/frenchAudioPhrases.ts';
 
 export type AudioLang = 'ar' | 'fr';
-export type ArabicAudioType = 'letter' | 'vowel' | 'word';
+export type ArabicAudioType = 'letter' | 'vowel' | 'word' | 'phrase';
 export type AudioItemType = ArabicAudioType | FrenchAudioCategory;
 
 export interface AudioInventoryItem {

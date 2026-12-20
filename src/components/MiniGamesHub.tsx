@@ -289,22 +289,47 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
         if (!resolved.ok) continue;
 
         const gameId = uiBinding.routeTargetId as GameId;
-        const fallbackTag =
-          binding.toolId === 'qcm-recognition'
-            ? binding.mode === 'syllables-and-forms'
-              ? 'Syllabes & formes'
-              : 'Écoute & trouve'
-            : binding.toolId === 'tile-assembly'
-            ? 'Former des mots'
-            : binding.toolId === 'pair-matching'
-            ? binding.mode === 'memory-flip'
-              ? 'Cartes & sons'
-              : 'Associer mots & trésors'
-            : binding.toolId === 'sequence-ordering'
-            ? 'Ranger les lettres'
-            : binding.mode === 'word-gap-trace'
-            ? 'Compléter un mot'
-            : 'Tracer les lettres';
+        let fallbackTag: string;
+        if (binding.toolId === 'qcm-recognition') {
+          fallbackTag =
+            binding.mode === 'syllables-and-forms' ? 'Syllabes & formes' : 'Écoute & trouve';
+        } else if (binding.toolId === 'tile-assembly') {
+          fallbackTag = 'Former des mots';
+        } else if (binding.toolId === 'pair-matching') {
+          fallbackTag =
+            binding.mode === 'memory-flip' ? 'Cartes & sons' : 'Associer mots & trésors';
+        } else if (binding.toolId === 'sequence-ordering') {
+          fallbackTag = 'Ranger les lettres';
+        } else if ('contentType' in resolved.config && 'exerciseType' in resolved.config) {
+          const styleLabel =
+            resolved.config.exerciseType === 'dictation'
+              ? 'Dictée'
+              : resolved.config.exerciseType === 'complete'
+                ? 'Compléter'
+                : resolved.config.exerciseType === 'copy'
+                  ? 'Copie'
+                  : 'Tracé guidé';
+          const contentLabel =
+            resolved.config.contentType === 'sentence'
+              ? 'Phrases'
+              : resolved.config.contentType === 'word'
+                ? 'Mots'
+                : resolved.config.contentType === 'syllable'
+                  ? 'Syllabes'
+                  : 'Lettres';
+          fallbackTag = `${styleLabel} · ${contentLabel}`;
+        } else {
+          fallbackTag =
+            binding.mode === 'word-gap-trace' ? 'Compléter un mot' : 'Tracer les lettres';
+        }
+
+        const customWritingPreview =
+          binding.toolId === 'writing-slate' &&
+          'items' in resolved.config &&
+          Array.isArray(resolved.config.items) &&
+          resolved.config.items.length > 0
+            ? resolved.config.items[0].vocalizedText
+            : undefined;
 
         result.push({
           key: `activity:${act.id}`,
@@ -313,7 +338,9 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
           gameId,
           title: resolved.config.labelFr,
           shortTag: readTag(act.id, resolved.config.descriptionFr || fallbackTag),
-          imageSrc: GAME_DEFAULT_PREVIEW_IMAGE[gameId],
+          arabicBadge: customWritingPreview,
+          imageSrc:
+            binding.toolId === 'writing-slate' ? undefined : GAME_DEFAULT_PREVIEW_IMAGE[gameId],
           buttonLabel: 'Jouer',
         });
         continue;
@@ -363,11 +390,23 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
         'letters' in resolved.config && Array.isArray(resolved.config.letters)
           ? resolved.config.letters.length
           : 0;
+      const vocalTargetType =
+        'targetType' in resolved.config ? resolved.config.targetType : undefined;
+      const vocalItemsCount =
+        'items' in resolved.config && Array.isArray(resolved.config.items)
+          ? resolved.config.items.length
+          : lettersCount;
       const fallbackTag =
         sectionId === 'alphabet'
           ? `${lettersCount} lettres · Découvrir`
           : sectionId === 'draw'
           ? 'Dessin & vocabulaire'
+          : vocalTargetType === 'sentence'
+          ? `Lire des phrases (${vocalItemsCount})`
+          : vocalTargetType === 'word'
+          ? `Prononcer des mots (${vocalItemsCount})`
+          : vocalTargetType === 'syllable'
+          ? `Prononcer des syllabes (${vocalItemsCount})`
           : 'Prononciation au micro';
 
       result.push({
@@ -377,7 +416,20 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
         sectionId,
         title: resolved.config.labelFr,
         shortTag: readTag(act.id, resolved.config.descriptionFr || fallbackTag),
-        rangeBadge: sectionId === 'alphabet' ? `${lettersCount} lettres` : undefined,
+        rangeBadge:
+          sectionId === 'alphabet'
+            ? `${lettersCount} lettres`
+            : sectionId === 'vocal'
+              ? `${vocalItemsCount} ${
+                  vocalTargetType === 'sentence'
+                    ? 'phrases'
+                    : vocalTargetType === 'word'
+                      ? 'mots'
+                      : vocalTargetType === 'syllable'
+                        ? 'syllabes'
+                        : 'lettres'
+                }`
+              : undefined,
         buttonLabel:
           sectionId === 'vocal' ? 'Parler' : sectionId === 'draw' ? 'Ouvrir' : 'Explorer',
       });

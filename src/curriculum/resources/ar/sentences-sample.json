@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "packId": "ar-sentences-sample",
+  "languageId": "ar",
+  "descriptionFr": "Lot de phrases simples vocalisées pour l'écriture, la copie et la lecture orale.",
+  "items": [
+    {
+      "id": "sent-porte-ouverte",
+      "arabicText": "الْبَابُ مَفْتُوحٌ",
+      "translit": "al-bābu maftūḥun",
+      "translationFr": "La porte est ouverte",
+      "semanticDomain": "dailyLife",
+      "categories": ["objects", "dailyLife"],
+      "letterIds": ["alif", "lam", "ba", "mim", "fa", "ta", "waw", "ha"]
+    },
+    {
+      "id": "sent-soleil-jaune",
+      "arabicText": "الشَّمْسُ صَفْرَاءُ",
+      "translit": "ash-shamsu ṣafrāʾu",
+      "translationFr": "Le soleil est jaune",
+      "semanticDomain": "nature",
+      "categories": ["nature", "colors"],
+      "letterIds": ["alif", "lam", "shin", "mim", "sin", "sad", "fa", "ra"]
+    },
+    {
+      "id": "sent-maison-grande",
+      "arabicText": "بَيْتٌ كَبِيرٌ",
+      "translit": "baytun kabīrun",
+      "translationFr": "Une grande maison",
+      "semanticDomain": "dailyLife",
+      "categories": ["dailyLife", "adjectives"],
+      "letterIds": ["ba", "ya", "ta", "kaf", "ra"]
+    },
+    {
+      "id": "sent-livre-nouveau",
+      "arabicText": "هَذَا كِتَابٌ جَدِيدٌ",
+      "translit": "hādhā kitābun jadīdun",
+      "translationFr": "Ceci est un nouveau livre",
+      "semanticDomain": "school",
+      "categories": ["school", "objects"],
+      "letterIds": ["ha_round", "dhal", "alif", "kaf", "ta", "ba", "jim", "dal", "ya"]
+    },
+    {
+      "id": "sent-lion-fort",
+      "arabicText": "الأَسَدُ قَوِيٌّ",
+      "translit": "al-asadu qawiyyun",
+      "translationFr": "Le lion est fort",
+      "semanticDomain": "animals",
+      "categories": ["animals", "nature"],
+      "letterIds": ["alif", "lam", "sin", "dal", "qaf", "waw", "ya"]
+    },
+    {
+      "id": "sent-rose-rouge",
+      "arabicText": "الْوَرْدَةُ حَمْرَاءُ",
+      "translit": "al-wardatu ḥamrāʾu",
+      "translationFr": "La rose est rouge",
+      "semanticDomain": "nature",
+      "categories": ["nature", "colors"],
+      "letterIds": ["alif", "lam", "waw", "ra", "dal", "ta", "ha", "mim"]
+    },
+    {
+      "id": "sent-ecole-proche",
+      "arabicText": "الْمَدْرَسَةُ قَرِيبَةٌ",
+      "translit": "al-madrasatu qarībatun",
+      "translationFr": "L'école est proche",
+      "semanticDomain": "school",
+      "categories": ["school", "dailyLife"],
+      "letterIds": ["alif", "lam", "mim", "dal", "ra", "sin", "ta", "qaf", "ya", "ba"]
+    }
+  ]
+}

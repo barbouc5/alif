@@ -20,6 +20,7 @@ export type AudioContentType =
   | 'letter'
   | 'vowel'
   | 'word'
+  | 'phrase'
   | 'number'
   | 'sentence'
   | 'instruction'
@@ -35,6 +36,7 @@ const KNOWN_CONTENT_TYPES = new Set<AudioContentType>([
   'letter',
   'vowel',
   'word',
+  'phrase',
   'number',
   'sentence',
   'instruction',
@@ -492,6 +494,7 @@ export function createAudioCatalog(
     letter: 0,
     vowel: 0,
     word: 0,
+    phrase: 0,
     number: 0,
     sentence: 0,
     instruction: 0,

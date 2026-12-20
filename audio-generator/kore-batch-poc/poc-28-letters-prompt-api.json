@@ -1,0 +1,40 @@
+{
+  "_note": "SPÉCIFICATION UNIQUEMENT — NE PAS EXÉCUTER SANS AUTORISATION DU PILOTE (0 appel API effectué).",
+  "sdk": "@google/genai",
+  "apiVersion": "v1beta",
+  "model": "gemini-3.8-flash-lite-tts",
+  "fallbackModels": [
+    "gemini-3.8-flash-tts"
+  ],
+  "voiceName": "Kore",
+  "expectedItemsCount": 28,
+  "estimatedDurationSec": 75,
+  "request": {
+    "model": "gemini-3.8-flash-lite-tts",
+    "contents": [
+      {
+        "role": "user",
+        "parts": [
+          {
+            "text": "أَلِف\n\nبَاء\n\nتَاء\n\nثَاء\n\nجِيم\n\nحَاء\n\nخَاء\n\nدَال\n\nذَال\n\nرَاء\n\nزَاي\n\nسِين\n\nشِين\n\nصَاد\n\nضَاد\n\nطَاء\n\nظَاء\n\nعَيْن\n\nغَيْن\n\nفَاء\n\nقَاف\n\nكَاف\n\nلَام\n\nمِيم\n\nنُون\n\nهَاء\n\nوَاو\n\nيَاء",
+            "speechMetadata": {
+              "style": "Voice persona: Kore — warm, clear, gentle native Modern Standard Arabic (Al-Fusha) female teacher speaking to young children (5 to 7 years old).\nEach of the 28 lines below is the full classical name of an Arabic letter (e.g., أَلِف، بَاء، تَاء...). Pronounce each full letter name clearly and distinctly.\nSTRICT ORDER: Read all 28 Arabic lines in the EXACT order given, from line 1 to line 28.\nSTRICT DIACRITICS: Respect every single written diacritic (fatha, kasra, damma, sukun, shadda, tanwin) in pure Modern Standard Arabic, with zero dialect.\nSILENT PAUSE: Insert a clean, completely silent pause of approximately 2 full seconds between every consecutive item.\nSTRICT PROHIBITIONS: ZERO introduction, ZERO greeting, ZERO outro, ZERO commentary, ZERO spoken numbering or bullet labels, ZERO repetition, ZERO French or English words, ZERO merging of two items, ZERO skipping.\nOUTPUT: One single continuous studio-clean audio recording containing ONLY the spoken Arabic items separated by ~2-second silent pauses."
+            }
+          }
+        ]
+      }
+    ],
+    "config": {
+      "responseModalities": [
+        "AUDIO"
+      ],
+      "speechConfig": {
+        "voiceConfig": {
+          "prebuiltVoiceConfig": {
+            "voiceName": "Kore"
+          }
+        }
+      }
+    }
+  }
+}

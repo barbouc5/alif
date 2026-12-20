@@ -36,6 +36,7 @@ import { normalizeAudioText } from '../utils/audioInventory';
 import { buildLexicalId } from '../utils/lexicalCatalog';
 import { getUnifiedLexicalCatalog } from '../utils/staticResourceService';
 import { useAudioConfig } from '../utils/audioModeConfig';
+import { hasActiveCanvasBackingStore } from '../utils/canvasLifecycle';
 import {
   AlifWordEntry,
   entryHasAudio,
@@ -320,7 +321,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
   const redrawAllStrokes = useCallback((allStrokes: DrawingStroke[]) => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx) return;
+    if (!canvas || !ctx || !hasActiveCanvasBackingStore(canvas)) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (const s of allStrokes) {
       drawStrokeOnContext(ctx, s);
@@ -367,7 +368,7 @@ export const DrawAnimalsView: React.FC<DrawAnimalsViewProps> = ({
     isDrawingRef.current = false;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
-    if (canvas && ctx) {
+    if (canvas && ctx && hasActiveCanvasBackingStore(canvas)) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
   }, []);

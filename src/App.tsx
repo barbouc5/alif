@@ -55,6 +55,7 @@ import { LearningInteractionHost } from './components/learning/LearningInteracti
 import { useVisits } from './components/learning/useVisits';
 import { ActivityChoices, ProgramChoices } from './components/learning/ChoicePages';
 import { readBookmarks, resumeProgram } from './curriculum/programNavigation';
+import { markFirstUsefulContent } from './utils/startupBoot';
 
 const AppShell: React.FC = () => {
   const { t: uiTranslate, legacy: uiLegacy } = useUiLocale();
@@ -143,6 +144,25 @@ const AppShell: React.FC = () => {
     warmAudioManifest();
     return stopSpeech;
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const notify = () => {
+      if (!cancelled) markFirstUsefulContent(isHomeView);
+    };
+    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      const frame = window.requestAnimationFrame(notify);
+      return () => {
+        cancelled = true;
+        window.cancelAnimationFrame(frame);
+      };
+    }
+    const timer = setTimeout(notify, 0);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [isHomeView]);
 
   const handleStartActivity = (id: ActivityInstanceId, options?: {
     difficultyId?: string; chapter?: number | 'all'; letterId?: string; preservePathContext?: boolean;
